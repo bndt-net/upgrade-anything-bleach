@@ -1,16 +1,9 @@
-"""Build, validate and preview the 3D armour part models.
+"""SUPERSEDED. The armour is GeckoLib models now, written by geo_armor.py (or built in Blockbench: see the
+blockbench folder), drawn by client/armor/SoulArmorRenderer.java and checked by armor_check.py.
 
-Usage:  python ModSource/tools/models/armor/generate_armor.py [set ...]      (default: every set)
-        python ModSource/tools/models/armor/generate_armor.py --preview-only [set ...]
-Writes, per part model:
-  src/main/resources/assets/bleachmod/models/item/armor/<model>.json
-  src/main/resources/assets/bleachmod/textures/item/armor/<model>.png
-and the preview  tools/preview/armor_3d.png  (every set worn on a player figure over its painted shell:
-front, three-quarter, back, mid-stride side view, sneaking side view).
-
-Placement and sway follow client/armor/ArmorGeometryLayer.java exactly; anchors and sway values are read from
-client/armor/ArmorParts.java (the single table), and every design is checked against its row.
-Deterministic: no randomness, same input -> same files.
+This script wrote the old item-model parts (assets/bleachmod/models/item/armor, textures/item/armor) for the
+old ArmorGeometryLayer; the files and the layer are gone, and running it does nothing. It stays because
+geo_armor.py and geo_view.py still use its table reader and its player figure.
 """
 import json
 import math
@@ -391,6 +384,11 @@ def java_rows(sets):
 
 
 def main(argv):
+    print("generate_armor.py is superseded: run geo_armor.py (and armor_check.py) instead.")
+    return False
+
+
+def old_main(argv):
     if "--rows" in argv:
         print(java_rows([a for a in argv if not a.startswith("--")] or list(ad.BUILDERS)))
         return True

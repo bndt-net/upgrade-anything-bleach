@@ -28,3 +28,25 @@ src/main/resources/assets/bleachmod/geckolib/models/entity/vasto_ulquiorra.geo.j
 src/main/resources/assets/bleachmod/geckolib/animations/entity/vasto_ulquiorra.animation.json
 src/main/resources/assets/bleachmod/geckolib/models/entity/vasto_white.geo.json
 src/main/resources/assets/bleachmod/geckolib/animations/entity/vasto_white.animation.json
+
+# 2026-12-04, at the user's request ("make the hat model in Blockbench"): Urahara's bucket hat is built in
+# GeckoBench by tools/models/armor/blockbench/urahara_hat.js (project: urahara_hat.bbmodel beside it).
+# tools/models/armor/geo_armor.py skips an armour item whose .geo.json is listed here.
+src/main/resources/assets/bleachmod/geckolib/models/armor/urahara_hat.geo.json
+src/main/resources/assets/bleachmod/textures/armor/urahara_hat.png
+# The rest of his outfit, the same way (urahara_haori.js, urahara_geta.js; shared helpers in kit.js).
+src/main/resources/assets/bleachmod/geckolib/models/armor/urahara_haori.geo.json
+src/main/resources/assets/bleachmod/textures/armor/urahara_haori.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/urahara_geta.geo.json
+src/main/resources/assets/bleachmod/textures/armor/urahara_geta.png
+
+# 2026-12-04, at the user's request ("try remaking the armor in blockbench aswell"): the other armour sets, built
+# the same way, one script per item in tools/models/armor/blockbench (shared garments in garb.js, colours in
+# palettes.js). Worn pictures: tools/preview/blockbench/<set>.png.
+# shihakusho
+src/main/resources/assets/bleachmod/geckolib/models/armor/shihakusho_kosode.geo.json
+src/main/resources/assets/bleachmod/textures/armor/shihakusho_kosode.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/shihakusho_hakama.geo.json
+src/main/resources/assets/bleachmod/textures/armor/shihakusho_hakama.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/shihakusho_waraji.geo.json
+src/main/resources/assets/bleachmod/textures/armor/shihakusho_waraji.png

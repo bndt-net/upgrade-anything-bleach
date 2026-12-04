@@ -2,7 +2,10 @@
 
 Usage:  python ModSource/tools/models/armor/urahara_gear.py            build, validate, preview
         python ModSource/tools/models/armor/urahara_gear.py --rows     print the ArmorParts.java rows
-Writes  assets/bleachmod/models/item/armor/urahara_*.json, textures/item/armor/urahara_*.png
+SUPERSEDED for the hat, the haori and the geta: those are built in Blockbench now (blockbench/urahara_*.js,
+listed in tools/handmade.txt), and geo_armor.py skips them. The designs below remain as the source of their rows
+in ArmorParts.java and of the samue's layer. It used to write
+        assets/bleachmod/models/item/armor/urahara_*.json, textures/item/armor/urahara_*.png
         tools/preview/urahara_3d.png   (the set on a player figure, same views as armor_3d.png)
 
 A separate entry point on top of generate_armor.py: it adds the set to that script's tables for this run only,
@@ -38,23 +41,24 @@ WOOD = ramp("f6e2b4", "e0c48c", "c2a064", "9a7848", "705432", "4a3620")         
 
 # ----------------------------------------------------------------------------- the hat
 def hat_part():
-    """Bucket hat: a low crown that leans in a little, a flat top and a wide brim that droops to just above
-    the eyes. Sixteen stripes run from the middle of the top down the crown and out over the brim."""
+    """Bucket hat, built from square-cut blocks so every edge is crisp. A crown a little wider than the head
+    with a narrower cap on top, and a brim in two steps that comes down to just above the eyes, its corners
+    cut. Sixteen stripes, green and white, run from the middle of the top down the crown and out over the
+    brim; the corners of the crown are stripe edges."""
     h = ArmorModel("urahara_hat", "HEAD", (0, 0, 0)).row("urahara_hat")
     n = 16
 
     def stripes(X, Y, Z, nn):
         ang = np.degrees(np.arctan2(Z, X)) + 360.0
-        return None, np.floor(ang / (360.0 / 16) + 0.5).astype(int) % 2
+        return None, np.floor(ang / (360.0 / n)).astype(int) % 2
     G = cloth("hat", GRN, 2.0, streak=0.0).variant("hat_s", pattern=bpat(h, stripes), alts=[WHITE])
-    top = ring(-10.9, 4.75, 4.75, 0, 360, n, p=5.0)
-    foot = ring(-6.9, 5.4, 5.4, 0, 360, n, p=5.0)
-    h.loft(top, foot, 0.4, G, centre=np.array([0, -8.0, 0]))
-    h.bb((-4.8, -11.2, -3.9), (4.8, -10.8, 3.9), G)                 # the flat top, corners eased
-    h.bb((-3.9, -11.2, -4.8), (3.9, -10.8, 4.8), G)
-    inner = ring(-7.05, 5.2, 5.2, 0, 360, n, p=4.0)
-    outer = ring(-5.3, 7.9, 7.9, 0, 360, n, p=3.0)
-    h.loft(inner, outer, 0.4, G, outward=lambda k, a: (0, -1, 0), overlap=0.3)
+    h.bb((-4.8, -10.3, -4.8), (4.8, -6.5, 4.8), G, name="crown")
+    h.bb((-4.1, -10.85, -4.1), (4.1, -10.3, 4.1), G, name="cap")
+    h.bb((-5.9, -7.0, -5.9), (5.9, -6.4, 5.9), G, name="brim_in")                # the upper step of the brim
+    a, c, y0, y1 = 7.1, 5.6, -6.55, -5.95                                        # the lower step, corners cut
+    h.bb((-c, y0, -a), (c, y1, a), G, name="brim")
+    h.bb((-a, y0, -c), (-c, y1, c), G, name="brim_r")
+    h.bb((c, y0, -c), (a, y1, c), G, name="brim_l")
     return h
 
 

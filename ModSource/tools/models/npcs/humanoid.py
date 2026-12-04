@@ -76,6 +76,18 @@ class Skin:
         self.a = np.zeros((64, 64, 4), dtype=np.uint8)
         self.g = np.zeros((64, 64, 4), dtype=np.uint8)
         self.seed = seed
+        # for the high-detail painter (hd_npc.py): which material shade() last put under each texel (an index
+        # into mats, -1 = none) and the colour it put there. A texel whose final colour differs was drawn on top.
+        self.lab = np.full((64, 64), -1, dtype=np.int16)
+        self.sh = np.zeros((64, 64, 4), dtype=np.uint8)
+        self.mats = []              # (Mat, style)
+
+    def mat_id(self, mat, style):
+        for i, (mm, st) in enumerate(self.mats):
+            if mm is mat and st == style:
+                return i
+        self.mats.append((mat, style))
+        return len(self.mats) - 1
 
     def rect(self, part, face, layer=0):
         uv0, uv1, dims = SKIN_BOX[part]
@@ -86,6 +98,9 @@ class Skin:
         fc = FaceCanvas(None, face, w, h, (mat or GREY).ramp)
         fc.rgba = self.a[v:v + h, u:u + w]
         fc.glowa = self.g[v:v + h, u:u + w]
+        fc.lab = self.lab[v:v + h, u:u + w]
+        fc.shd = self.sh[v:v + h, u:u + w]
+        fc.owner = self
         return fc
 
     def cv(self, part, face, layer=0, mat=None):
@@ -197,6 +212,15 @@ def shade(fc, mat, seed, style="cloth", bias=0.0, grad=0.16, mask=None):
         fc.rgba[:, :] = out
     else:
         fc.rgba[mask] = out[mask]
+    owner = getattr(fc, "owner", None)
+    if owner is not None:           # a view into a Skin: remember the material for hd_npc.py
+        i = owner.mat_id(mat, style)
+        if mask is None:
+            fc.lab[:, :] = i
+            fc.shd[:, :] = out
+        else:
+            fc.lab[mask] = i
+            fc.shd[mask] = out[mask]
 
 
 # ============================================================================ common skin painters
@@ -588,23 +612,36 @@ class NpcModel(Model):
             if getattr(c, "skin", None) is not None:
                 continue
             for face, (u, v, w, h) in c.uv.items():
-                fc = FaceCanvas(c, face, w, h, c.mat.ramp)
-                st = PART_STYLE.get(c.mat.style, c.mat.style)
-                shade(fc, c.mat, "%s/%d/%s" % (self.id, ci, face), st, bias=SIDE_BIAS[face] + 0.04,
-                      grad=0.12 if face not in ("up", "down") else 0.0)
-                if w >= 3 and h >= 3 and face not in ("up", "down"):
-                    for x in range(w):
-                        fc.px(x, h - 1, c.mat.dark if fc.get(x, h - 1)[3] else (0, 0, 0, 0))
-                if c.paint is not None:
-                    c.paint(fc, face)
-                for faces, fn in c.decals:
-                    if face in faces or "all" in faces or ("sides" in faces and face in ("north", "south", "east", "west")):
-                        fn(fc)
+                fc = self.face_canvases(ci, c, face, w, h)[1]
                 img[v:v + h, u:u + w] = fc.rgba
                 glow[v:v + h, u:u + w] = fc.glowa
         from PIL import Image
         self.texture = Image.fromarray(img, "RGBA")
         self.glow = Image.fromarray(glow, "RGBA") if glow[:, :, 3].any() else None
+        # The same picture K times finer on the same UV layout (the model file does not change: GeckoLib scales
+        # UVs by the size written in it). See hd_npc.py.
+        import hd_npc
+        k = hd_npc.factor(self)
+        if k > 1:
+            self.texture, self.glow = hd_npc.paint(self, k)
+
+    def face_canvases(self, ci, c, face, w, h):
+        """One face of a 3D part at 1x: (shading alone as an RGBA array, the finished FaceCanvas with what the
+        NPC's script paints and draws on it). hd_npc.py lays the difference over its own paint."""
+        fc = FaceCanvas(c, face, w, h, c.mat.ramp)
+        st = PART_STYLE.get(c.mat.style, c.mat.style)
+        shade(fc, c.mat, "%s/%d/%s" % (self.id, ci, face), st, bias=SIDE_BIAS[face] + 0.04,
+              grad=0.12 if face not in ("up", "down") else 0.0)
+        if w >= 3 and h >= 3 and face not in ("up", "down"):
+            for x in range(w):
+                fc.px(x, h - 1, c.mat.dark if fc.get(x, h - 1)[3] else (0, 0, 0, 0))
+        base = fc.rgba.copy()
+        if c.paint is not None:
+            c.paint(fc, face)
+        for faces, fn in c.decals:
+            if face in faces or "all" in faces or ("sides" in faces and face in ("north", "south", "east", "west")):
+                fn(fc)
+        return base, fc
 
 
 def _pack_regions(cubes, regions):
@@ -769,6 +806,7 @@ def katana(m, parent="right_arm", name="sword", hand=(-6.0, 13.5, 0.0), blade_le
     b.cube((guard_size, guard_size, 0.5), c=(x, y, z - 2.25), mat=mix_mat(guard, "smooth"))
     bm = Mat(blade, light="#ffffff", style="smooth")
     bl = b.cube((0.5, width, blade_len), o=(x - 0.25, y - width / 2, z - 2.5 - blade_len), mat=bm)
+    bl.hd = "blade"           # hd_npc.py paints it as steel: back, ridge line, temper line, edge
 
     def edge(fc):
         if fc.face in ("east", "west"):
@@ -1560,12 +1598,15 @@ def hakama(m, mat, pleat=None, hem=2.0, waist_top=14.6, back_board=True, foot="t
         def xr(f):
             return (-(4.0 + f), 0.0) if sg < 0 else (0.0, 4.0 + f)
         a, c = xr(f0)
-        box(leg, (a, 8.0, -(2.0 + f0)), (c, 12.0, 2.0 + f0), mat)
+        tiers = [box(leg, (a, 8.0, -(2.0 + f0)), (c, 12.0, 2.0 + f0), mat)]
         a, c = xr(f1)
-        box(leg, (a, 4.5, -(2.0 + f1)), (c, 8.0, 2.0 + f1), mat)
+        tiers.append(box(leg, (a, 4.5, -(2.0 + f1)), (c, 8.0, 2.0 + f1), mat))
         a, c = xr(f2)
         walls = bell(leg, a, c, -(2.0 + f2), 2.0 + f2, hem, 4.6, mat)
         walls[0].decal("north", d_rows(mat.edge, [-1]))
+        if pleats:
+            for t in tiers + walls:
+                t.hd = "pleat"          # hd_npc.py draws pressed pleats down these
         if pleats:
             for px in (cx - sg * 0.9, cx + sg * 1.1):
                 box(leg, (px - 0.2, 4.5, -(2.0 + f1) - 0.25), (px + 0.2, 8.0, -(2.0 + f1)), pm)

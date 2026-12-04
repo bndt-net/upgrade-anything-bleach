@@ -183,6 +183,9 @@ def main(argv):
     for mid in ids:
         m, anims = build(mid)
         written = geo.write_model(m, anim_file(anims), handmade)
+        if m.params.get("wear") and any(p.endswith(mid + ".geo.json") for p in written):
+            import wear                       # the mod's own armour, copied onto the NPC (see wear.py)
+            wear.dress(mid, scale=m.scale[1], **m.params["wear"])
         print("%-28s bones=%3d cubes=%4d tex=%dx%d files=%d" % (
             mid, len(m.order), sum(1 for _ in m.all_cubes()), m.tex_w, m.tex_h, len(written)))
     ok = validate.main(ids)

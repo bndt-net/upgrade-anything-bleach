@@ -217,10 +217,11 @@ def alpha(w, i, f, uu, vv):
     rect = b.uv[f]
     if rect is None:
         return np.ones(uu.shape, bool)
-    x, y, wd, ht = rect
+    k = w.owner[i].K                             # the picture may be K times finer than the model's layout
+    x, y, wd, ht = (v * k for v in rect)
     tex = w.owner[i].tex
-    tx = np.clip((x + uu * wd).astype(int), 0, tex.shape[1] - 1)
-    ty = np.clip((y + vv * ht).astype(int), 0, tex.shape[0] - 1)
+    tx = np.clip(np.floor(x + uu * wd - (1e-6 if wd < 0 else 0)).astype(int), 0, tex.shape[1] - 1)
+    ty = np.clip(np.floor(y + vv * ht - (1e-6 if ht < 0 else 0)).astype(int), 0, tex.shape[0] - 1)
     return tex[ty, tx, 3] > 24
 
 
@@ -270,8 +271,74 @@ def z_fights(w, C, A, Ms):
                 seen = ~inside_any(w, C, A, Pv + Z_PEEK * na) | ~inside_any(w, C, A, Pv - Z_PEEK * na)
                 area = seen.sum() * (la * lb) / (nu * nv)
                 if area >= Z_AREA:
-                    found.append((ia, ib, area, "%s|%s n=(%.2f %.2f %.2f) at %.2f" % (fa, fb, *na, da)))
+                    found.append((ia, ib, area, "%s|%s n=(%.2f %.2f %.2f) at %.2f near (%.1f %.1f %.1f)" % (
+                        fa, fb, *na, da, *Pv[seen].mean(0)), fa, fb, la * lb, np.linalg.norm(Ub) * np.linalg.norm(Vb)))
     return found
+
+
+# ----------------------------------------------------------------------------- the cure
+NUDGE = 0.06        # how far a fighting face is sunk; more than Z_EPS
+
+
+def sinks(w, pairs):
+    """What to sink so that no two of the fighting faces stay in one plane: [(item, bone, cube number, axis, side,
+    steps)] in the file's own terms. Faces that fight are grouped (a fights b, b fights c: one group); in each
+    group one face stays where it is and every other goes one step deeper than the last. A painted shell gives
+    way before a part (a part is meant to stand on the shell), then the larger face before the smaller (a small
+    piece is a detail on a big one). The wearer's own boxes and hand-made models are never moved; a face that
+    fights the wearer's second skin layer is moved outward instead (a negative step), so it stays on top."""
+    made = gx.handmade()
+    parent = {}
+
+    def find(x):
+        while parent.setdefault(x, x) != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    size = {}
+    for a, fa, sa, b, fb, sb in pairs:
+        size[(a, fa)], size[(b, fb)] = sa, sb
+        parent[find((a, fa))] = find((b, fb))
+    groups = {}
+    for node in size:
+        groups.setdefault(find(node), []).append(node)
+    out = []
+    for nodes in groups.values():
+        fixed = [n for n in nodes if w.kind[n[0]] not in ("part", "shell") or w.boxes[n[0]].item in made]
+        free = [n for n in nodes if n not in fixed]
+        free.sort(key=lambda n: (w.kind[n[0]] == "shell", size[n], n[0]))     # the first of these stays, if it may
+        out_ward = any(w.kind[n[0]] not in ("part", "shell") for n in fixed)
+        for step, (i, f) in enumerate(free, 1 if fixed else 0):
+            if not step:
+                continue
+            if out_ward:
+                step = -step
+            box = w.boxes[i]
+            sel, ud, vd = gx.CANON[f]
+            axis = [k for k in range(3) if not ud[k] and not vd[k]][0]
+            side = 1 if sel[axis] else -1                      # bone space: the high or the low end of the box
+            g = gx.G[axis][axis]                               # the file's y runs the other way
+            out.append((box.item, box.src[0], box.src[1], axis, int(side * g), step))
+    return out
+
+
+def remember(fixes):
+    """Adds what one run found to nudges.json."""
+    import json
+    table = gx.nudges()
+    for item, bone, ci, axis, side, step in fixes:
+        rows = table.setdefault(item, [])
+        for r in rows:
+            if r[:4] == [bone, ci, axis, side]:
+                grow = step < 0 or r[4] < 0          # once a face has been moved outward it keeps going that way
+                r[4] = round(max(min(r[4], 0.0) - NUDGE * abs(step), -0.36) if grow else min(r[4] + NUDGE * step, 0.36), 3)
+                break
+        else:
+            rows.append([bone, ci, axis, side, round(max(min(NUDGE * step, 0.36), -0.36), 3)])
+    with open(gx.NUDGES, "w", encoding="utf-8", newline=chr(10)) as f:
+        f.write("{" + chr(10) + ("," + chr(10)).join('  "%s": [%s%s%s  ]' % (k, chr(10), ("," + chr(10)).join("    " + json.dumps(r) for r in sorted(v)), chr(10))
+                                           for k, v in sorted(table.items())) + chr(10) + "}" + chr(10))
+    return sum(len(v) for v in table.values())
 
 
 # ----------------------------------------------------------------------------- one outfit
@@ -294,6 +361,7 @@ def check(outfit, items, verbose=False):
     armour = (w.kind == "part") | (w.kind == "shell")
     solid = w.kind != "overlay"
     Z, S, Mv = {}, {}, {}
+    fixes = {}
 
     # S: fixed boxes in the skin of another body part, standing
     i, j = close_pairs(C0, A0, w.half)
@@ -306,8 +374,9 @@ def check(outfit, items, verbose=False):
 
     for name, p, st, slim in ps:
         C, A, Ms = w.placed(rows, K, p, st, slim)
-        for a, b, area, where in z_fights(w, C, A, Ms):
+        for a, b, area, where, fa, fb, sa, sb in z_fights(w, C, A, Ms):
             key = tuple(sorted((w.label(a), w.label(b))))
+            fixes[(a, fa, b, fb)] = (a, fa, sa, b, fb, sb)
             old = Z.get(key)
             if old is None or area > old[0]:
                 Z[key] = (area, name + ("; " + where if verbose else ""))
@@ -351,7 +420,7 @@ def check(outfit, items, verbose=False):
             out.append("    M  %-44s | %-44s +%4.2f px  (%s)" % (a, b, m, pose))
         if not verbose and max(len(Z), len(S), len(Mv)) > 6:
             out.append("    ... -v lists everything")
-    return (len(Z), len(S), len(Mv)), "\n".join(out)
+    return (len(Z), len(S), len(Mv)), "\n".join(out), sinks(w, list(fixes.values()))
 
 
 def _one(args):
@@ -363,11 +432,15 @@ def main(argv):
     verbose = "-v" in argv
     names = [a for a in argv if not a.startswith("-")] or list(gx.OUTFITS)
     tot = np.zeros(3, int)
+    fixes = set()
     with ProcessPoolExecutor() as ex:
-        for counts, text in ex.map(_one, [(o, gx.OUTFITS[o], verbose) for o in names]):
+        for counts, text, fx in ex.map(_one, [(o, gx.OUTFITS[o], verbose) for o in names]):
             print(text, flush=True)
             tot += counts
+            fixes |= set(fx)
     print("\n%d outfit(s): z-fighting %d, standing overlap %d, moving overlap %d" % (len(names), *tot))
+    if "--fix" in argv and fixes:
+        print("nudges.json: %d face(s) to sink on the next build, %d in all" % (len(fixes), remember(sorted(fixes))))
     return 1 if tot.sum() else 0
 
 

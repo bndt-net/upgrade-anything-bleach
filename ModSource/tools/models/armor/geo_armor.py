@@ -242,7 +242,7 @@ def box_corners(lo, hi):
     return [np.array([(lo, hi)[i][0], (lo, hi)[j][1], (lo, hi)[k][2]]) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
 
 
-SEGMENT_INSET = 0.05
+SEGMENT_INSET = 0.06
 
 
 def slim_piece(m, piece, d):
@@ -401,6 +401,13 @@ def shell_boxes(asset, slot, fit=None):
         vhi = np.array(lo, float) + np.array(size, float) + grow
         blo = ak.fit_point(fit, bone, vlo, shell=True)
         bhi = ak.fit_point(fit, bone, vhi, shell=True)
+        # a shell stops short of the neighbouring body parts (vanilla's reach a pixel into them)
+        if bone == "HEAD":
+            bhi[1] = min(bhi[1], 0.62 if grow <= 1.0 else 0.68)
+        elif bone == "BODY":
+            blo[1], bhi[1] = max(blo[1], -0.75), min(bhi[1], 12.75)
+        elif bone.endswith("LEG"):
+            blo[1] = max(blo[1], -0.75 if grow > 0.5 else -0.7)
         b = Box(bone, "shell", 0, blo, bhi, kind="shell")
         for P, UV in vanilla_polygons(lo, size, grow, tex, mirror):
             axis = int(np.argmin(np.ptp(P, 0)))
@@ -545,7 +552,47 @@ def dump(js):
 
 
 # ----------------------------------------------------------------------------- build one item
+NUDGES = os.path.join(HERE, "nudges.json")
+HANDMADE = os.path.join(HERE, "..", "..", "handmade.txt")
+
+
+def handmade():
+    """Items whose model was made by hand (Blockbench) and is listed in tools/handmade.txt: never written here."""
+    out = set()
+    if os.path.exists(HANDMADE):
+        with open(HANDMADE, encoding="utf-8") as f:
+            for ln in f:
+                ln = ln.strip()
+                if ln.endswith(".geo.json") and "/geckolib/models/armor/" in ln and not ln.startswith("#"):
+                    out.add(os.path.basename(ln)[:-len(".geo.json")])
+    return out
+
+
+def nudges():
+    """item -> [[bone, cube number, axis, side, amount], ...]: faces armor_check.py --fix found lying in the same
+    plane as another face. Each is sunk by its amount (below zero: moved outward), so only one of the two is
+    drawn on top."""
+    if not os.path.exists(NUDGES):
+        return {}
+    with open(NUDGES, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def nudge(js, todo):
+    bones = {b["name"]: b for b in js["minecraft:geometry"][0]["bones"]}
+    for bone, ci, axis, side, amount in todo:
+        cubes = bones.get(bone, {}).get("cubes", [])
+        if ci >= len(cubes) or cubes[ci]["size"][axis] - amount < 0.1:
+            continue
+        c = cubes[ci]
+        c["size"][axis] = r4(c["size"][axis] - amount)
+        if side < 0:
+            c["origin"][axis] = r4(c["origin"][axis] + amount)
+
+
 def build_item(item):
+    if item in handmade():
+        return item, 0, 0, 0, []
     asset, slot = ITEMS[item]
     rows, _ = read_table()
     by_model = {r["model"]: r for r in rows}
@@ -574,18 +621,40 @@ def build_item(item):
     os.makedirs(TEX_DIR, exist_ok=True)
     Image.fromarray(img, "RGBA").save(os.path.join(TEX_DIR, item + ".png"))
     with open(os.path.join(GEO_DIR, item + ".geo.json"), "w", newline="\n") as f:
-        f.write(dump(geo_json(item, slot, boxes, joints, W, H)))
+        js = geo_json(item, slot, boxes, joints, W, H)
+        nudge(js, nudges().get(item, []))
+        f.write(dump(js))
     return item, len(boxes), W, H, notes
 
 
+def kept_rows():
+    """item -> the row lines ArmorParts.java has for it now, exactly as written."""
+    out = {}
+    with open(PARTS_JAVA, encoding="utf-8") as f:
+        for ln in f.read().split("\n"):
+            m = ROW.search(ln)
+            if m:
+                out.setdefault(m.group(1), []).append(ln)
+    return out
+
+
 def java_rows():
-    """The ArmorParts.java rows the designs expect, keeping what the table has tuned."""
+    """The ArmorParts.java rows the designs expect, keeping what the table has tuned. The rows of a hand-made
+    item (tools/handmade.txt) are not derived from a design: its Blockbench script decides its bones, so its
+    rows are kept as they stand in the file."""
     rows, _ = read_table()
     by_model = {r["model"]: r for r in rows}
+    made, kept = handmade(), kept_rows()
     lines = []
     last = None
     for s in SETS:
         for item, _ in SETS[s][1]:
+            if item in made:
+                if kept.get(item) and s != last:
+                    lines.append("        // ---- " + s)
+                    last = s
+                lines += kept.get(item, [])
+                continue
             for m in designs().get(item, []):
                 r = by_model.get(m.id, dict(sway=m.sway, gain=m.gain, cape=m.cape, slim=m.slim, segments=None))
                 m.sway = r["sway"]
@@ -596,7 +665,7 @@ def java_rows():
                 a = ["%gf" % (0.0 if abs(v) < 1e-9 else round(float(v), 4)) for v in m.anchor]
                 lines.append('        row(%-22s %-32s Bone.%-10s %-7s %-7s %-7s Sway.%-12s %-6s %-6s %-6s %d);' % (
                     '"%s",' % item, '"%s",' % m.id, m.bone + ",", a[0] + ",", a[1] + ",", a[2] + ",",
-                    r["sway"] + ",", "%gf," % r["gain"], "%gf," % r["cape"], "%gf," % r["slim"], n))
+                    r["sway"] + ",", "%gf," % r["gain"], "%gf," % r["cape"], "0f,", n))    # armour does not move on slim arms
     return "\n".join(lines)
 
 
@@ -629,6 +698,9 @@ def main(argv):
                 for t in notes:
                     print("     ", t)
                 ok &= not notes
+    if "--preview-only" not in argv and "--plain" not in argv:
+        import hd_armor  # noqa: E402  (the high-detail pass over what was just written; --plain leaves it out)
+        hd_armor.main([i for i in items if i not in handmade()])
     import geo_view  # noqa: E402  (reads the written files back)
     print("preview:", geo_view.preview(list(OUTFITS), PREVIEW))
     return ok

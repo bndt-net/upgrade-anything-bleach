@@ -658,8 +658,8 @@ def same_layout(m):
 
 
 # ----------------------------------------------------------------------------- which mobs, how fine
-# The Hollows of the roster. Not the Plus soul, not the player-shaped NPCs (npcs/humanoid.py paints those its own way) and not
-# the small passive creatures, which are already painted finely.
+# The Hollows of the roster. Not the Plus soul, not the player-shaped NPCs (hd_npc.py repaints those, with patterns
+# for clothes, hair and faces) and not the small passive creatures, which are already painted finely.
 HD_MOBS = {
     "fishbone_d", "hexapodus", "acidwire", "shrieker", "grand_fisher",
     "gillian", "forest_gillian", "evolving_gillian", "hooleer", "runuganga",

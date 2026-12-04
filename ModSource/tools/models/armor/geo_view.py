@@ -44,7 +44,9 @@ class Item:
             geo = json.load(f)["minecraft:geometry"][0]
         self.tex = np.asarray(Image.open(os.path.join(gx.TEX_DIR, item + ".png")).convert("RGBA"))
         d = geo["description"]
-        if (d["texture_width"], d["texture_height"]) != (self.tex.shape[1], self.tex.shape[0]):
+        self.tex_w, self.tex_h = d["texture_width"], d["texture_height"]
+        self.K = self.tex.shape[1] // self.tex_w          # hd_armor.py paints the picture K times finer
+        if (self.tex_w * self.K, self.tex_h * self.K) != (self.tex.shape[1], self.tex.shape[0]):
             raise ValueError(item + ": texture size in the model does not match the picture")
         bones = {b["name"]: b for b in geo["bones"]}
         self.boxes, self.pivots = [], {}
@@ -62,8 +64,10 @@ class Item:
             bone = ROOTS[n["name"]]
             P = np.asarray(gx.PIVOT[bone], float)
             self.pivots[b["name"]] = gx.G @ (np.asarray(b["pivot"], float) - P)
-            for c in b.get("cubes", []):
+            for ci, c in enumerate(b.get("cubes", [])):
                 o, s = np.asarray(c["origin"], float), np.asarray(c["size"], float)
+                if c.get("inflate"):          # Blockbench: the box grown on every side, its picture unchanged
+                    o, s = o - c["inflate"], s + 2 * c["inflate"]
                 R = piv = None
                 if "rotation" in c:
                     rx, ry, rz = c["rotation"]
@@ -73,6 +77,7 @@ class Item:
                              gx.G @ (o - P), gx.G @ (o + s - P), R, piv, "part" if chain else "shell")
                 box.chain = chain
                 box.item = item
+                box.src = (b["name"], ci)        # bone and cube number in the file
                 box.uv = {f: (v["uv"][0], v["uv"][1], v["uv_size"][0], v["uv_size"][1]) for f, v in c["uv"].items()}
                 self.boxes.append(box)
 
@@ -222,8 +227,9 @@ def quads(it, box, M):
         P = box.face_quad(f)
         P = P @ M[:3, :3].T + M[:3, 3]
         n = M[:3, :3] @ box.normal(f)
-        uv = np.array([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], float)
-        rect = (int(x), int(y), int(x + w), int(y + h))
+        uv = np.array([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], float) * it.K
+        rect = tuple(it.K * v for v in (int(min(x, x + w)), int(min(y, y + h)), int(max(x, x + w)), int(max(y, y + h))))   # Blockbench
+        # writes the top and bottom faces with a negative size (the picture turned half round)
         for s in (1.0, -1.0):          # the game draws armour without culling: both sides show
             out.append({"P": P / 16.0, "uv": uv, "rect": rect, "n": s * n})
     return out
@@ -235,12 +241,12 @@ def figure(p):
     return ga.figure(p, [], "")[0]
 
 
-def panel(outfit, yaw, p, st, title, W=250, H=380, pp=150.0, pitch=10, bare=False):
+def panel(outfit, yaw, p, st, title, W=250, H=380, pp=150.0, pitch=10, bare=False, look=1.08):
     rows, K = table()
     cv = hr.Canvas(W, H, (150, 158, 172))
     R = hk.Rx(pitch) @ hk.Ry(yaw)
     cam = hr.Camera(W, H, R, scale=pp)
-    cam.t = -(R @ np.array([0, 1.08, 0]))
+    cam.t = -(R @ np.array([0, look, 0]))
     E = hr.entity_matrix(0)
     cv.draw(figure(p), np.eye(4), cam, None, is_item=False)
     if not bare:

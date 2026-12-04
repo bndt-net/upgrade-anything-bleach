@@ -1,0 +1,183 @@
+{
+  "academy_kosode": [
+    ["academy_sleeve_l", 5, 0, -1, 0.12],
+    ["academy_tamoto_l", 0, 0, -1, 0.06],
+    ["academy_tamoto_r", 1, 0, 1, 0.12],
+    ["academy_tamoto_r_s2", 1, 0, 1, 0.06]
+  ],
+  "adjuchas_claws": [
+    ["adjuchas_claws_l", 1, 0, -1, 0.06],
+    ["adjuchas_claws_l", 2, 0, -1, 0.06],
+    ["adjuchas_claws_l", 3, 2, -1, 0.12],
+    ["adjuchas_claws_l", 3, 2, 1, 0.06],
+    ["adjuchas_claws_r", 7, 0, 1, 0.06],
+    ["adjuchas_claws_r", 8, 0, 1, 0.06],
+    ["adjuchas_claws_r", 9, 0, -1, 0.06],
+    ["adjuchas_claws_r", 9, 0, 1, 0.06]
+  ],
+  "arrancar_hakama": [
+    ["arrancar_hakama_r", 14, 0, -1, 0.06],
+    ["arrancar_hakama_r", 14, 0, 1, 0.06]
+  ],
+  "arrancar_jacket": [
+    ["arrancar_sleeve_l", 5, 1, 1, 0.06],
+    ["arrancar_sleeve_r", 10, 1, 1, 0.06]
+  ],
+  "captains_haori": [
+    ["captains_haori_back_s3", 2, 0, -1, 0.06],
+    ["captains_haori_back_s3", 2, 0, 1, 0.06]
+  ],
+  "hierro_cuirass": [
+    ["armorBody", 0, 1, 1, 0.06],
+    ["hierro_breastplate", 1, 1, -1, 0.18],
+    ["hierro_breastplate", 3, 0, -1, 0.12],
+    ["hierro_breastplate", 3, 0, 1, 0.12],
+    ["hierro_breastplate", 5, 1, 1, 0.06]
+  ],
+  "hierro_greaves": [
+    ["hierro_belt", 3, 0, 1, 0.06],
+    ["hierro_greave_l", 1, 0, -1, 0.18],
+    ["hierro_greave_r", 1, 0, 1, 0.18]
+  ],
+  "hierro_sabatons": [
+    ["hierro_sabaton_l", 10, 0, -1, 0.06],
+    ["hierro_sabaton_r", 10, 0, 1, 0.06]
+  ],
+  "kido_robe": [
+    ["kido_tamoto_l", 0, 0, -1, 0.06],
+    ["kido_tamoto_l", 0, 0, 1, 0.06],
+    ["kido_tamoto_r", 1, 0, -1, 0.06],
+    ["kido_tamoto_r", 1, 0, 1, 0.12],
+    ["kido_tamoto_r_s2", 1, 0, -1, 0.18],
+    ["kido_tamoto_r_s2", 1, 0, 1, 0.06]
+  ],
+  "onmitsu_leggings": [
+    ["onmitsu_wraps_l", 31, 0, 1, 0.06],
+    ["onmitsu_wraps_r", 34, 0, -1, 0.06]
+  ],
+  "quincy_trousers": [
+    ["armorRightLeg", 0, 1, 1, 0.12],
+    ["quincy_boot_cuff_r", 10, 0, 1, 0.06]
+  ],
+  "royal_guard_hakama": [
+    ["royal_guard_waist", 1, 2, -1, 0.24],
+    ["royal_guard_waist", 1, 2, 1, 0.06],
+    ["royal_guard_waist", 3, 2, -1, 0.12],
+    ["royal_guard_waist", 9, 2, 1, 0.36]
+  ],
+  "royal_guard_robe": [
+    ["royal_guard_mantle", 16, 2, -1, 0.06],
+    ["royal_guard_mantle", 16, 2, 1, 0.36],
+    ["royal_guard_mantle", 17, 2, -1, 0.36],
+    ["royal_guard_mantle", 17, 2, 1, 0.36],
+    ["royal_guard_mantle", 18, 2, -1, 0.18],
+    ["royal_guard_mantle", 18, 2, 1, 0.36],
+    ["royal_guard_mantle", 19, 2, -1, 0.36],
+    ["royal_guard_mantle", 19, 2, 1, 0.36],
+    ["royal_guard_mantle", 20, 2, -1, 0.36],
+    ["royal_guard_mantle", 20, 2, 1, 0.36],
+    ["royal_guard_mantle", 21, 2, -1, 0.36],
+    ["royal_guard_mantle", 21, 2, 1, 0.36],
+    ["royal_guard_mantle", 22, 1, -1, 0.06],
+    ["royal_guard_mantle", 22, 1, 1, 0.06],
+    ["royal_guard_mantle", 22, 2, -1, 0.36],
+    ["royal_guard_mantle", 22, 2, 1, 0.36],
+    ["royal_guard_mantle", 23, 0, -1, 0.06],
+    ["royal_guard_mantle", 23, 0, 1, 0.06],
+    ["royal_guard_mantle", 23, 2, -1, 0.36],
+    ["royal_guard_mantle", 23, 2, 1, 0.36],
+    ["royal_guard_mantle", 24, 2, 1, 0.06],
+    ["royal_guard_mantle", 25, 2, 1, 0.12],
+    ["royal_guard_mantle", 26, 2, 1, 0.18],
+    ["royal_guard_mantle", 28, 2, 1, 0.24],
+    ["royal_guard_mantle", 29, 2, 1, 0.3],
+    ["royal_guard_mantle", 30, 1, -1, 0.06],
+    ["royal_guard_mantle", 30, 1, 1, 0.12],
+    ["royal_guard_mantle", 30, 2, 1, 0.12],
+    ["royal_guard_mantle", 31, 0, -1, 0.12],
+    ["royal_guard_mantle", 31, 0, 1, 0.12],
+    ["royal_guard_mantle", 31, 2, 1, 0.18],
+    ["royal_guard_mantle", 32, 2, 1, 0.06],
+    ["royal_guard_mantle", 34, 2, 1, 0.12],
+    ["royal_guard_mantle", 35, 2, 1, 0.18],
+    ["royal_guard_mantle", 36, 0, -1, 0.24],
+    ["royal_guard_mantle", 36, 0, 1, 0.24],
+    ["royal_guard_mantle", 37, 0, -1, 0.18],
+    ["royal_guard_mantle", 37, 0, 1, 0.3],
+    ["royal_guard_mantle", 38, 0, -1, 0.18],
+    ["royal_guard_mantle", 38, 0, 1, 0.12],
+    ["royal_guard_mantle", 39, 0, -1, 0.3],
+    ["royal_guard_mantle", 39, 0, 1, 0.18],
+    ["royal_guard_mantle", 40, 0, 1, 0.06],
+    ["royal_guard_mantle", 41, 0, -1, 0.36],
+    ["royal_guard_mantle", 41, 0, 1, 0.36],
+    ["royal_guard_mantle", 42, 0, -1, 0.36],
+    ["royal_guard_mantle", 42, 0, 1, 0.36],
+    ["royal_guard_mantle", 43, 0, -1, 0.06],
+    ["royal_guard_sleeve_l", 5, 0, -1, 0.06],
+    ["royal_guard_tamoto_l", 0, 0, -1, 0.06],
+    ["royal_guard_tamoto_l", 0, 0, 1, 0.06],
+    ["royal_guard_tamoto_r", 1, 0, -1, 0.06],
+    ["royal_guard_tamoto_r", 1, 0, 1, 0.12],
+    ["royal_guard_tamoto_r_s2", 1, 0, -1, 0.12],
+    ["royal_guard_tamoto_r_s2", 1, 0, 1, 0.06]
+  ],
+  "royal_guard_zori": [
+    ["royal_guard_zori_r", 0, 1, -1, 0.06]
+  ],
+  "shihakusho_hakama": [
+    ["shihakusho_waist", 6, 2, -1, 0.12],
+    ["shihakusho_waist", 9, 2, -1, 0.12]
+  ],
+  "shihakusho_kosode": [
+    ["shihakusho_tamoto_l", 0, 0, -1, 0.06],
+    ["shihakusho_tamoto_l", 0, 0, 1, 0.06],
+    ["shihakusho_tamoto_r", 1, 0, -1, 0.06],
+    ["shihakusho_tamoto_r", 1, 0, 1, 0.12],
+    ["shihakusho_tamoto_r_s2", 1, 0, -1, 0.18],
+    ["shihakusho_tamoto_r_s2", 1, 0, 1, 0.06]
+  ],
+  "shihakusho_waraji": [
+    ["shihakusho_waraji_r", 0, 1, -1, 0.06]
+  ],
+  "tentoken": [
+    ["tentoken_cloak_s3", 7, 2, -1, 0.06],
+    ["tentoken_cloak_s3", 7, 2, 1, 0.06],
+    ["tentoken_cloak_s3", 9, 2, -1, 0.36],
+    ["tentoken_cloak_s3", 10, 2, -1, 0.12],
+    ["tentoken_cloak_s3", 11, 2, -1, 0.06],
+    ["tentoken_cloak_s3", 12, 2, -1, 0.06],
+    ["tentoken_cloak_s3", 13, 2, -1, 0.3],
+    ["tentoken_cloak_s3", 15, 2, -1, 0.12],
+    ["tentoken_cloak_s3", 17, 2, -1, 0.36],
+    ["tentoken_cloak_s3", 18, 2, -1, 0.12],
+    ["tentoken_cloak_s3", 19, 2, 1, 0.06],
+    ["tentoken_cloak_s3", 20, 2, -1, 0.06],
+    ["tentoken_collar", 0, 1, -1, 0.12],
+    ["tentoken_collar", 1, 0, -1, 0.06],
+    ["tentoken_collar", 1, 1, -1, 0.06],
+    ["tentoken_collar", 3, 1, -1, 0.18],
+    ["tentoken_collar", 6, 1, -1, 0.24],
+    ["tentoken_collar", 7, 1, -1, 0.06],
+    ["tentoken_collar", 8, 1, -1, 0.18],
+    ["tentoken_collar", 10, 1, -1, 0.12],
+    ["tentoken_collar", 11, 0, 1, 0.12],
+    ["tentoken_collar", 12, 1, -1, 0.06]
+  ],
+  "urahara_geta": [
+    ["urahara_geta_l", 0, 0, 1, 0.06],
+    ["urahara_geta_r", 0, 0, -1, 0.06],
+    ["urahara_geta_r", 1, 2, -1, 0.12]
+  ],
+  "urahara_haori": [
+    ["urahara_haori_back_s3", 2, 0, -1, 0.06],
+    ["urahara_haori_body", 0, 0, -1, 0.06],
+    ["urahara_haori_front_l_s2", 1, 0, 1, 0.06],
+    ["urahara_haori_front_r_s2", 1, 0, -1, 0.06],
+    ["urahara_haori_sleeve_l", 1, 0, -1, 0.06],
+    ["urahara_haori_sleeve_r", 1, 0, 1, 0.06]
+  ],
+  "urahara_samue": [
+    ["armorRightLeg", 0, 1, 1, -0.06]
+  ]
+}

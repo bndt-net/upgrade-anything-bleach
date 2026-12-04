@@ -1,6 +1,8 @@
 # Upgrade Arsenal wildlife: passive mobs for Jujutsu Kaisen, Hunter x Hunter and Attack on Titan
 
-Written 2026-12-04 from the owner's picks. **Spec only: nothing here is built.** The Bleach mobs of the same request
+Written 2026-12-04 from the owner's picks. **Built 2026-12-04** in the `UpgradeArsenal` working copy (modules
+`Wild6Jjk`, `Wild6Hxh`, `Wild6Aot`): compiled, loaded by the self-test, not yet played, not committed. State and
+what is left: `Pack/docs/Wildlife-HANDOFF.md`. The Bleach mobs of the same request
 (Hell Butterfly, Spirit Koi, Rukongai Sweetfish) are in `Design/HollowRoster.md`, "Passive creatures".
 
 These mobs belong in **Upgrade Arsenal** (`upgradearsenal:` ids), not in Bleach: Soul Reaper. They follow that mod's
@@ -109,12 +111,28 @@ The seafood of this mod's Paradis. A lobster is not a fish, but it is the catch 
 - **Art is hand-made**: GeckoLib models and textures drawn for this pack; nothing copied from official artwork.
 - **Lang and guide**: an `entity.upgradearsenal.<id>` name for each, a spawn egg each, and a Grand Compendium entry. The Compendium has no Hunter x Hunter chapter yet (`compendium_topics_todo.md`).
 
-## To check before building
+## What the build settled
+
+| Question | Answer |
+|---|---|
+| Do `jujutsu_high`, `kyoto_gate` and `sunken_shrine` contain water? | Only `sunken_shrine` does. The other two are dry (`JjkStructure.level` refuses wet ground), so Shrine Goldfish live only at the Sunken Shrine. A shrine with fewer than 3 gets a new school, at most every 3 days. |
+| Is card 53 the King White Stag Beetle? | The `GreedIsland` table has 36 cards and the binder screen assumes numbers 1 to 36. The beetle gives card **No.018 "Iron Shell Coat"** instead; a card of its own needs a binder rework. |
+| Critical-hit hook and fishing pull in 26.3? | `CriticalHitEvent` sets the Great Stamp's x3. The fish fight cancels the rod's right-click while the fish is hooked and has the server drag the fish (one pull per 8 ticks, 1 rod durability each). |
+| Reward sizes | The doll's renown is `Wild6Jjk.TRAINING_RENOWN = 15`, a placeholder for the quest owner. No quest step for the fish yet. |
+
+Other choices made while building:
+
+- **Great Stamp** calms 10 s after the last provocation. The herd beside the Exam site is placed at most once every 3 days, and only when no Great Stamp is within 48 blocks.
+- **Foxbear** cubs in the wild never grow up; only a bonded cub does. A different player feeding a cub restarts the day count. Forest pairs spawn as a mother and her cub.
+- **Master of the Swamp** drops cod however it dies. The trophy is not in `#minecraft:fishes`; the grilled fish is.
+- **Supply Ox**: the 3 wheat must come in a row from one player. A lead can still drag it toward a Titan; it only refuses to walk there itself. Oxen are placed once per structure and not replaced.
+- **Training Corpse**: dolls stand only on the school's yard ground. The 3-day replacement clock starts when a doll dies.
+
+## Still open
 
 | Question | Why it matters |
 |---|---|
 | Which branch does this go on? `bleach-addons` holds only the patches Bleach needs. | Wildlife is unrelated to Bleach and probably wants its own branch off `main`. Owner's call. |
-| Do `jujutsu_high`, `kyoto_gate` and `sunken_shrine` contain water? | The goldfish need a pond. |
-| Is card 53 the King White Stag Beetle, and is it in the `GreedIsland` card table? | The catch gives that card. |
-| Does 26.3 expose a critical-hit hook and the fishing hook's pull on a hooked entity as expected? | The Great Stamp's weak spot and the Master of the Swamp fight depend on them. Confirm in `References/ModdingDocs` first. |
-| Reward sizes: renown for the doll, the quest step for the fish. | Numbers belong to the quest owner. |
+| Grand Compendium entries | None written. The Compendium has no Hunter x Hunter chapter yet. |
+| Upgrader blacklist | The `swamp_master` trophy probably belongs on it. |
+| Play test | Nothing has been seen in game: the bobber hitting the fish, the charge, the reel pull and the pond position are untested. |

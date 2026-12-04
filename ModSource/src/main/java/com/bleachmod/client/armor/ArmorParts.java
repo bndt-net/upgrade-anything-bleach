@@ -43,8 +43,8 @@ public final class ArmorParts {
     public static final float CROUCH_BACK_PITCH = -0.45f;
     /** Extra pitch of CAPE panels while sneaking (vanilla's cape adds nothing either). */
     public static final float CROUCH_CAPE_PITCH = 0.0f;
-    /** The top segment of a part never swings further than this (radians). */
-    public static final float MAX_SWAY = 1.25f;
+    /** The top segment of a part never swings further than this (radians). A sprinting leg reaches 1.4. */
+    public static final float MAX_SWAY = 1.45f;
     /** A lower segment never bends further than this against the one above it (radians). */
     public static final float MAX_BEND = 0.5f;
     /** Each lower segment bends on by this share of the top segment's leg-pushed angle, so a kicked panel curls. */
@@ -68,30 +68,27 @@ public final class ArmorParts {
     static {
         //   item                  model                            bone            x       y       z       sway              gain   cape   slimDx segments
         // ---- shihakusho
-        row("shihakusho_kosode",   "shihakusho_sleeve_r",           Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("shihakusho_kosode",   "shihakusho_tamoto_r",           Bone.RIGHT_ARM, -0.65f, 3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    0.5f,  2);
-        row("shihakusho_kosode",   "shihakusho_sleeve_l",           Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
-        row("shihakusho_kosode",   "shihakusho_tamoto_l",           Bone.LEFT_ARM,  0.65f,  3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    -0.5f, 2);
-        row("shihakusho_kosode",   "shihakusho_collar",             Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("shihakusho_kosode",   "shihakusho_sleeve_r",           Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("shihakusho_kosode",   "shihakusho_tamoto_r",           Bone.RIGHT_ARM, -1f,    3.5f,   0f,     Sway.SLEEVE,      0.2f,  0f,    0f,    1);
+        row("shihakusho_kosode",   "shihakusho_sleeve_l",           Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("shihakusho_kosode",   "shihakusho_tamoto_l",           Bone.LEFT_ARM,  1f,     3.5f,   0f,     Sway.SLEEVE,      0.2f,  0f,    0f,    1);
         row("shihakusho_hakama",   "shihakusho_hakama_r",           Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("shihakusho_hakama",   "shihakusho_hakama_l",           Bone.LEFT_LEG,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("shihakusho_hakama",   "shihakusho_hakama_front",       Bone.BODY,      0f,     11f,    -2.715f, Sway.FRONT,       1f,    0f,    0f,    2);
-        row("shihakusho_hakama",   "shihakusho_hakama_back",        Bone.BODY,      0f,     10f,    2.715f, Sway.BACK,        1f,    0f,    0f,    2);
         row("shihakusho_hakama",   "shihakusho_waist",              Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("shihakusho_waraji",   "shihakusho_waraji_r",           Bone.RIGHT_LEG, 0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("shihakusho_waraji",   "shihakusho_waraji_l",           Bone.LEFT_LEG,  0f,     12.06f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("shihakusho_waraji",   "shihakusho_waraji_l",           Bone.LEFT_LEG,  0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- captains_haori
         row("captains_haori",      "captains_haori_body",           Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("captains_haori",      "captains_haori_front_r",        Bone.BODY,      0f,     12.333f, -3.515f, Sway.FRONT_RIGHT, 1f,    0f,    0f,    3);
-        row("captains_haori",      "captains_haori_front_l",        Bone.BODY,      0f,     12.333f, -3.515f, Sway.FRONT_LEFT,  1f,    0f,    0f,    3);
-        row("captains_haori",      "captains_haori_back",           Bone.BODY,      0f,     12.333f, 3.515f, Sway.BACK,        1f,    0f,    0f,    3);
-        row("captains_haori",      "captains_haori_sleeve_r",       Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("captains_haori",      "captains_haori_sleeve_l",       Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
+        row("captains_haori",      "captains_haori_front_r",        Bone.BODY,      0f,     12f,    -0.5f,  Sway.FRONT_RIGHT, 1f,    0f,    0f,    3);
+        row("captains_haori",      "captains_haori_front_l",        Bone.BODY,      0f,     12f,    -0.5f,  Sway.FRONT_LEFT,  1f,    0f,    0f,    3);
+        row("captains_haori",      "captains_haori_back",           Bone.BODY,      0f,     12f,    0.5f,   Sway.BACK,        1f,    0f,    0f,    3);
+        row("captains_haori",      "captains_haori_sleeve_r",       Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("captains_haori",      "captains_haori_sleeve_l",       Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- academy_uniform
-        row("academy_kosode",      "academy_sleeve_r",              Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("academy_kosode",      "academy_tamoto_r",              Bone.RIGHT_ARM, -0.65f, 3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    0.5f,  2);
-        row("academy_kosode",      "academy_sleeve_l",              Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
-        row("academy_kosode",      "academy_tamoto_l",              Bone.LEFT_ARM,  0.65f,  3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    -0.5f, 2);
+        row("academy_kosode",      "academy_sleeve_r",              Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("academy_kosode",      "academy_tamoto_r",              Bone.RIGHT_ARM, -0.65f, 3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    0f,    2);
+        row("academy_kosode",      "academy_sleeve_l",              Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("academy_kosode",      "academy_tamoto_l",              Bone.LEFT_ARM,  0.65f,  3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    0f,    2);
         row("academy_kosode",      "academy_collar",                Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("academy_hakama",      "academy_hakama_r",              Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("academy_hakama",      "academy_hakama_l",              Bone.LEFT_LEG,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
@@ -100,10 +97,10 @@ public final class ArmorParts {
         row("academy_hakama",      "academy_waist",                 Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- kido_corps
         row("kido_hood",           "kido_hood",                     Bone.HEAD,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("kido_robe",           "kido_sleeve_r",                 Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("kido_robe",           "kido_tamoto_r",                 Bone.RIGHT_ARM, -0.65f, 3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    0.5f,  2);
-        row("kido_robe",           "kido_sleeve_l",                 Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
-        row("kido_robe",           "kido_tamoto_l",                 Bone.LEFT_ARM,  0.65f,  3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    -0.5f, 2);
+        row("kido_robe",           "kido_sleeve_r",                 Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("kido_robe",           "kido_tamoto_r",                 Bone.RIGHT_ARM, -0.65f, 3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    0f,    2);
+        row("kido_robe",           "kido_sleeve_l",                 Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("kido_robe",           "kido_tamoto_l",                 Bone.LEFT_ARM,  0.65f,  3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    0f,    2);
         row("kido_robe",           "kido_collar",                   Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("kido_robe",           "kido_sash_tails",               Bone.BODY,      0f,     10.2f,  3.065f, Sway.CAPE,        0.45f, 0.6f,  0f,    3);
         row("kido_sash",           "kido_hakama_r",                 Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
@@ -115,8 +112,8 @@ public final class ArmorParts {
         row("arrancar_jacket",     "arrancar_collar",               Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("arrancar_jacket",     "arrancar_collar_arm_r",         Bone.RIGHT_ARM, 5f,     -2f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("arrancar_jacket",     "arrancar_collar_arm_l",         Bone.LEFT_ARM,  -5f,    -2f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("arrancar_jacket",     "arrancar_sleeve_r",             Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("arrancar_jacket",     "arrancar_sleeve_l",             Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
+        row("arrancar_jacket",     "arrancar_sleeve_r",             Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("arrancar_jacket",     "arrancar_sleeve_l",             Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("arrancar_jacket",     "arrancar_coat_tails",           Bone.BODY,      0f,     12.189f, 3.015f, Sway.BACK,        0.95f, 0f,    0f,    2);
         row("arrancar_jacket",     "arrancar_front_r",              Bone.BODY,      0f,     12.189f, -3.015f, Sway.FRONT_RIGHT, 1f,    0f,    0f,    1);
         row("arrancar_jacket",     "arrancar_front_l",              Bone.BODY,      0f,     12.189f, -3.015f, Sway.FRONT_LEFT,  1f,    0f,    0f,    1);
@@ -129,10 +126,10 @@ public final class ArmorParts {
         row("royal_guard_robe",    "royal_guard_mantle",            Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("royal_guard_robe",    "royal_guard_mantle_arm_r",      Bone.RIGHT_ARM, 5f,     -2f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("royal_guard_robe",    "royal_guard_mantle_arm_l",      Bone.LEFT_ARM,  -5f,    -2f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("royal_guard_robe",    "royal_guard_sleeve_r",          Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("royal_guard_robe",    "royal_guard_tamoto_r",          Bone.RIGHT_ARM, -0.65f, 3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    0.5f,  2);
-        row("royal_guard_robe",    "royal_guard_sleeve_l",          Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
-        row("royal_guard_robe",    "royal_guard_tamoto_l",          Bone.LEFT_ARM,  0.65f,  3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    -0.5f, 2);
+        row("royal_guard_robe",    "royal_guard_sleeve_r",          Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("royal_guard_robe",    "royal_guard_tamoto_r",          Bone.RIGHT_ARM, -0.65f, 3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    0f,    2);
+        row("royal_guard_robe",    "royal_guard_sleeve_l",          Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("royal_guard_robe",    "royal_guard_tamoto_l",          Bone.LEFT_ARM,  0.65f,  3f,     2.413f, Sway.SLEEVE,      0.6f,  0f,    0f,    2);
         row("royal_guard_robe",    "royal_guard_collar",            Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("royal_guard_hakama",  "royal_guard_hakama_r",          Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("royal_guard_hakama",  "royal_guard_hakama_l",          Bone.LEFT_LEG,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
@@ -140,40 +137,40 @@ public final class ArmorParts {
         row("royal_guard_hakama",  "royal_guard_hakama_back",       Bone.BODY,      0f,     10f,    2.715f, Sway.BACK,        1f,    0f,    0f,    2);
         row("royal_guard_hakama",  "royal_guard_waist",             Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("royal_guard_zori",    "royal_guard_zori_r",            Bone.RIGHT_LEG, 0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("royal_guard_zori",    "royal_guard_zori_l",            Bone.LEFT_LEG,  0f,     12.06f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("royal_guard_zori",    "royal_guard_zori_l",            Bone.LEFT_LEG,  0f,     12.11f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- quincy_uniform
         row("quincy_mantle",       "quincy_hood",                   Bone.HEAD,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("quincy_mantle",       "quincy_cape",                   Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("quincy_tunic",        "quincy_belt",                   Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("quincy_tunic",        "quincy_tunic_front",            Bone.BODY,      0f,     11f,    -2.915f, Sway.FRONT,       1f,    0f,    0f,    2);
         row("quincy_tunic",        "quincy_tunic_back",             Bone.BODY,      0f,     11f,    2.915f, Sway.BACK,        1f,    0f,    0f,    2);
-        row("quincy_tunic",        "quincy_cuff_r",                 Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("quincy_tunic",        "quincy_cuff_l",                 Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
+        row("quincy_tunic",        "quincy_cuff_r",                 Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("quincy_tunic",        "quincy_cuff_l",                 Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("quincy_trousers",     "quincy_boot_cuff_r",            Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("quincy_trousers",     "quincy_boot_cuff_l",            Bone.LEFT_LEG,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- hollow_bone
         row("bone_helm",           "bone_helm",                     Bone.HEAD,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("bone_cuirass",        "bone_ribs",                     Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("bone_cuirass",        "bone_ribs_arm_r",               Bone.RIGHT_ARM, 5f,     -2f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("bone_cuirass",        "bone_ribs_arm_l",               Bone.LEFT_ARM,  -5f,    -2f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("bone_cuirass",        "bone_pauldron_r",               Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("bone_cuirass",        "bone_pauldron_l",               Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
+        row("bone_cuirass",        "bone_pauldron_r",               Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("bone_cuirass",        "bone_pauldron_l",               Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("bone_greaves",        "bone_knee_r",                   Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("bone_greaves",        "bone_tasset_r",                 Bone.BODY,      -4.895f, 10.4f,  0f,     Sway.SIDE_RIGHT,  1f,    0f,    0f,    1);
+        row("bone_greaves",        "bone_tasset_r",                 Bone.BODY,      -4.465f, 12.545f, 0f,     Sway.SIDE_RIGHT,  1f,    0f,    0f,    1);
         row("bone_greaves",        "bone_knee_l",                   Bone.LEFT_LEG,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("bone_greaves",        "bone_tasset_l",                 Bone.BODY,      4.895f, 10.4f,  0f,     Sway.SIDE_LEFT,   1f,    0f,    0f,    1);
+        row("bone_greaves",        "bone_tasset_l",                 Bone.BODY,      4.465f, 12.545f, 0f,     Sway.SIDE_LEFT,   1f,    0f,    0f,    1);
         row("bone_sabatons",       "bone_sabaton_r",                Bone.RIGHT_LEG, 0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("bone_sabatons",       "bone_sabaton_l",                Bone.LEFT_LEG,  0f,     12.06f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("bone_sabatons",       "bone_sabaton_l",                Bone.LEFT_LEG,  0f,     12.11f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- onmitsukido
         row("onmitsu_hood",        "onmitsu_hood",                  Bone.HEAD,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("onmitsu_hood",        "onmitsu_scarf_tail",            Bone.BODY,      0f,     -0.405f, 3.115f, Sway.CAPE,        0.5f,  1f,    0f,    3);
+        row("onmitsu_hood",        "onmitsu_scarf_tail",            Bone.BODY,      0f,     0.1f,   3f,     Sway.CAPE,        0.5f,  1f,    0f,    2);
+        row("onmitsu_garb",        "onmitsu_jacket",                Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("onmitsu_garb",        "onmitsu_sash",                  Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("onmitsu_garb",        "onmitsu_guard_r",               Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("onmitsu_garb",        "onmitsu_guard_l",               Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
-        row("onmitsu_leggings",    "onmitsu_wraps_r",               Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("onmitsu_leggings",    "onmitsu_wraps_l",               Bone.LEFT_LEG,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("onmitsu_garb",        "onmitsu_sleeve_r",              Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("onmitsu_garb",        "onmitsu_sleeve_l",              Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("onmitsu_leggings",    "onmitsu_hips",                  Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("onmitsu_leggings",    "onmitsu_legs_r",                Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("onmitsu_leggings",    "onmitsu_legs_l",                Bone.LEFT_LEG,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("onmitsu_tabi",        "onmitsu_tabi_r",                Bone.RIGHT_LEG, 0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("onmitsu_tabi",        "onmitsu_tabi_l",                Bone.LEFT_LEG,  0f,     12.06f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("onmitsu_tabi",        "onmitsu_tabi_l",                Bone.LEFT_LEG,  0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- adjuchas_hide
         row("adjuchas_mask",       "adjuchas_mask",                 Bone.HEAD,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("adjuchas_mantle",     "adjuchas_fur_mantle",           Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
@@ -183,7 +180,7 @@ public final class ArmorParts {
         row("adjuchas_leggings",   "adjuchas_leg_r",                Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("adjuchas_leggings",   "adjuchas_leg_l",                Bone.LEFT_LEG,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("adjuchas_claws",      "adjuchas_claws_r",              Bone.RIGHT_LEG, 0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("adjuchas_claws",      "adjuchas_claws_l",              Bone.LEFT_LEG,  0f,     12.06f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("adjuchas_claws",      "adjuchas_claws_l",              Bone.LEFT_LEG,  0f,     12.11f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- menos_cloak
         row("menos_cloak",         "menos_cloak_back",              Bone.BODY,      0f,     -0.333f, 3.165f, Sway.CAPE,        0.55f, 1f,    0f,    3);
         row("menos_cloak",         "menos_cloak_collar",            Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
@@ -192,8 +189,6 @@ public final class ArmorParts {
         // ---- tentoken
         row("tentoken",            "tentoken_cloak",                Bone.BODY,      0f,     -0.457f, 3.165f, Sway.CAPE,        0.5f,  1.4f,  0f,    3);
         row("tentoken",            "tentoken_collar",               Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("tentoken",            "tentoken_collar_arm_r",         Bone.RIGHT_ARM, 5f,     -2f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("tentoken",            "tentoken_collar_arm_l",         Bone.LEFT_ARM,  -5f,    -2f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- crown_of_hueco_mundo
         row("crown_of_hueco_mundo", "crown_of_hueco_mundo",          Bone.HEAD,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- hierro
@@ -201,26 +196,26 @@ public final class ArmorParts {
         row("hierro_cuirass",      "hierro_breastplate",            Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("hierro_cuirass",      "hierro_breastplate_arm_r",      Bone.RIGHT_ARM, 5f,     -2f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("hierro_cuirass",      "hierro_breastplate_arm_l",      Bone.LEFT_ARM,  -5f,    -2f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("hierro_cuirass",      "hierro_arm_r",                  Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("hierro_cuirass",      "hierro_arm_l",                  Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
+        row("hierro_cuirass",      "hierro_arm_r",                  Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("hierro_cuirass",      "hierro_arm_l",                  Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("hierro_cuirass",      "hierro_coat_tails",             Bone.BODY,      0f,     12.245f, 3.495f, Sway.BACK,        0.95f, 0f,    0f,    2);
         row("hierro_greaves",      "hierro_belt",                   Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("hierro_greaves",      "hierro_tasset_r",               Bone.BODY,      -4.895f, 10.6f,  0f,     Sway.SIDE_RIGHT,  1f,    0f,    0f,    1);
+        row("hierro_greaves",      "hierro_tasset_r",               Bone.BODY,      -4.465f, 12.545f, 0f,     Sway.SIDE_RIGHT,  1f,    0f,    0f,    1);
         row("hierro_greaves",      "hierro_greave_r",               Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("hierro_greaves",      "hierro_tasset_l",               Bone.BODY,      4.895f, 10.6f,  0f,     Sway.SIDE_LEFT,   1f,    0f,    0f,    1);
+        row("hierro_greaves",      "hierro_tasset_l",               Bone.BODY,      4.465f, 12.545f, 0f,     Sway.SIDE_LEFT,   1f,    0f,    0f,    1);
         row("hierro_greaves",      "hierro_greave_l",               Bone.LEFT_LEG,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("hierro_sabatons",     "hierro_sabaton_r",              Bone.RIGHT_LEG, 0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("hierro_sabatons",     "hierro_sabaton_l",              Bone.LEFT_LEG,  0f,     12.06f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("hierro_sabatons",     "hierro_sabaton_l",              Bone.LEFT_LEG,  0f,     12.11f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
         // ---- urahara
         row("urahara_hat",         "urahara_hat",                   Bone.HEAD,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("urahara_haori",       "urahara_haori_body",            Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("urahara_haori",       "urahara_haori_front_r",         Bone.BODY,      0f,     12.333f, -3.515f, Sway.FRONT_RIGHT, 1f,    0f,    0f,    3);
         row("urahara_haori",       "urahara_haori_front_l",         Bone.BODY,      0f,     12.333f, -3.515f, Sway.FRONT_LEFT,  1f,    0f,    0f,    3);
         row("urahara_haori",       "urahara_haori_back",            Bone.BODY,      0f,     12.333f, 3.515f, Sway.BACK,        1f,    0f,    0f,    3);
-        row("urahara_haori",       "urahara_haori_sleeve_r",        Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f,  1);
-        row("urahara_haori",       "urahara_haori_sleeve_l",        Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f, 1);
+        row("urahara_haori",       "urahara_haori_sleeve_r",        Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("urahara_haori",       "urahara_haori_sleeve_l",        Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f,    1);
         row("urahara_geta",        "urahara_geta_r",                Bone.RIGHT_LEG, 0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f,    1);
-        row("urahara_geta",        "urahara_geta_l",                Bone.LEFT_LEG,  0f,     12.06f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
+        row("urahara_geta",        "urahara_geta_l",                Bone.LEFT_LEG,  0f,     12.11f, 0f,     Sway.NONE,        0f,    0f,    0f,    1);
     }
 
     private static void row(String item, String model, Bone bone, float x, float y, float z, Sway sway, float gain,

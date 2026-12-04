@@ -479,10 +479,11 @@ def bone_parts():
         g.strip((s * 2.65, 4.2, 0), (s * 2.8, 7.4, 0), 3.4, 0.6, Bd, out=(s, 0, 0))
         g.strip((0, 9.0, -2.7), (0, 11.4, -2.8), 3.6, 0.5, Bd, out=(0, 0, -1))
         out.append(g)
-        t = ArmorModel("bone_tasset_" + side, "BODY", (s * 5.1, 10.4, 0))
+        # thigh guards: they hang from just below the hand, so the arm never sits inside them
+        t = ArmorModel("bone_tasset_" + side, "BODY", (s * 4.6, 12.5, 0))
         t.row("bone_greaves", "SIDE_RIGHT" if side == "r" else "SIDE_LEFT", 1.0)
-        t.strip((s * 5.1, 10.4, 0), (s * 5.9, 15.6, 0), 4.8, 0.8, Bn, out=(s, 0, 0))
-        t.strip((s * 5.7, 13.2, 0), (s * 6.4, 17.0, 0), 4.0, 0.7, Bd, out=(s, 0, 0))
+        t.strip((s * 4.6, 12.5, 0), (s * 5.3, 16.6, 0), 4.8, 0.8, Bn, out=(s, 0, 0))
+        t.strip((s * 5.1, 14.6, 0), (s * 5.8, 18.2, 0), 4.0, 0.7, Bd, out=(s, 0, 0))
         out.append(t)
         f = ArmorModel("bone_sabaton_" + side, leg_bone(side), (0, 12, 0)).row("bone_sabatons")
         f.bb((-3.05, 9.4, -3.9), (3.05, 12.6, -1.4), Bn)
@@ -796,13 +797,14 @@ def hierro_parts():
     out.append(b)
     for side in "rl":
         s = side_sign(side)
-        ts = ArmorModel("hierro_tasset_" + side, "BODY", (s * 5.1, 10.6, 0))
+        # thigh guards: they hang from just below the hand, so the arm never sits inside them
+        ts = ArmorModel("hierro_tasset_" + side, "BODY", (s * 4.6, 12.5, 0))
         ts.row(item, "SIDE_RIGHT" if side == "r" else "SIDE_LEFT", 1.0)
-        ts.strip((s * 5.1, 10.6, 0), (s * 5.7, 14.6, 0), 4.6, 0.7, Bn, out=(s, 0, 0))
+        ts.strip((s * 4.6, 12.5, 0), (s * 5.2, 16.0, 0), 4.6, 0.7, Bn, out=(s, 0, 0))
 
         def tedge(X, Y, Z, n):
-            return None, (Y > 16.7).astype(int)
-        ts.strip((s * 5.5, 13.6, 0), (s * 6.1, 17.4, 0), 4.0, 0.65, Bd.variant("tedge", pattern=bpat(ts, tedge),
+            return None, (Y > 17.6).astype(int)
+        ts.strip((s * 5.0, 14.7, 0), (s * 5.6, 18.3, 0), 4.0, 0.65, Bd.variant("tedge", pattern=bpat(ts, tedge),
                                                                              alts=[BLACK]), out=(s, 0, 0))
         out.append(ts)
         g = ArmorModel("hierro_greave_" + side, leg_bone(side), (0, 0, 0)).row(item)
