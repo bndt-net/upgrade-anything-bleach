@@ -34,6 +34,9 @@
     "bleachmod:hueco_rock",
     "bleachmod:las_noches_stone",
     "bleachmod:quartz_tree_log",
-    "bleachmod:quartz_tree_branch"
+    "bleachmod:quartz_tree_branch",
+    "bleachmod:persimmon_log",
+    "bleachmod:stripped_persimmon_log",
+    "bleachmod:persimmon_planks"
   ]
 }

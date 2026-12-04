@@ -326,13 +326,28 @@ public final class SpiritPressure {
     }
 
     /**
-     * True if Hollows can notice this player: pressure rating 5 or more. Awakened players use the normal rating (level +
-     * 5 per stage + form, so they always qualify); players who have not awakened use their latent Reiatsu. Sneaking does
-     * not matter; Sekkiseki suppression (rating 0) does. Works on both sides: on the client, ask it for the local player
-     * only (latent Reiatsu and suppression are synced to their owner alone).
+     * True if Hollows can notice this player: {@link #senseRating} 5 or more. A Soul Reaper, Quincy or Fullbringer uses
+     * the normal rating (level + 5 per stage + form, so they always qualify). Everyone else uses latent Reiatsu: a Human,
+     * and also a player whose Reiatsu the pack's Awaken card woke but who has no discipline yet (owner rule 2026-12-04:
+     * the card alone never draws Hollows; carrying an Asauchi, a Quincy Cross or a memento fills latent Reiatsu, and the
+     * other latent sources count as for a Human). Sneaking does not matter; Sekkiseki suppression and cuffs (0) do.
+     * Works on both sides: on the client, ask it for the local player only (latent Reiatsu and suppression are synced to
+     * their owner alone).
      */
     public static boolean noticeable(Player player) {
-        return CombatHooks.alwaysNoticed(player) || rating(player) >= NOTICEABLE_RATING;
+        if (CombatHooks.alwaysNoticed(player)) {
+            return true;
+        }
+        return !CombatHooks.bound(player) && !suppressed(player) && senseRating(player, Progression.get(player)) >= NOTICEABLE_RATING;
+    }
+
+    /**
+     * The rating spirit sense goes by, ignoring Sekkiseki, cuffs and sneaking: {@link #playerRating} once the player has
+     * a discipline, latent Reiatsu before that (not awakened, or awakened with no discipline yet). The one place that
+     * rule is written; {@code entity.SpiritSense} (sight) asks here too.
+     */
+    public static int senseRating(Player player, SoulData data) {
+        return data.hasDiscipline() ? playerRating(data) : latent(player);
     }
 
     /** Latent Reiatsu, 0 to 10. Works on the client for the local player. */
@@ -371,17 +386,17 @@ public final class SpiritPressure {
             return;
         }
         state = state.withLatent(latent);
-        if (latent >= NOTICEABLE_RATING && !state.hasFlag(PressureState.FLAG_TOLD) && !Progression.get(player).isAwakened()) {
+        if (latent >= NOTICEABLE_RATING && !state.hasFlag(PressureState.FLAG_TOLD) && !Progression.get(player).hasDiscipline()) {
             state = state.withFlag(PressureState.FLAG_TOLD);
             player.sendSystemMessage(Component.translatable("message.bleachmod.spirit_sense_watched"));
         }
         player.setData(ModAttachments.PRESSURE, state);
     }
 
-    /** Once a second for a player who has not awakened: the time-based and carried-item latent sources. */
+    /** Once a second for a player with no discipline yet (not awakened, or undecided): the time-based and carried-item latent sources. */
     private static void senseTick(ServerPlayer player, ServerLevel level) {
         PressureState state = player.getData(ModAttachments.PRESSURE);
-        if (state.latent() >= MAX_LATENT || Progression.get(player).isAwakened()) {
+        if (state.latent() >= MAX_LATENT || Progression.get(player).hasDiscipline()) {
             return;
         }
         if (carriesLatentItem(player)) {
@@ -431,10 +446,10 @@ public final class SpiritPressure {
                 holder -> holder.unwrapKey().map(key -> BleachMod.MODID.equals(key.identifier().getNamespace())).orElse(false)).isValid();
     }
 
-    /** +1 latent Reiatsu per 10 hostile mobs a player who has not awakened kills. */
+    /** +1 latent Reiatsu per 10 hostile mobs a player with no discipline yet kills. */
     public static void onKill(LivingDeathEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player) || !(event.getEntity() instanceof Enemy)
-                || Progression.get(player).isAwakened()) {
+                || Progression.get(player).hasDiscipline()) {
             return;
         }
         PressureState state = player.getData(ModAttachments.PRESSURE);
@@ -593,7 +608,9 @@ public final class SpiritPressure {
             applyEffects(player, felt);
             if (felt >= MAX_BAND) {
                 player.sendOverlayMessage(Component.translatable("message.bleachmod.pressure_crushed"));
-                player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WARDEN_HEARTBEAT),
+                // The mod's own heartbeat (sound lane, technique.pressure_heartbeat), looked up by id so no lane class is imported.
+                player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(
+                        BuiltInRegistries.SOUND_EVENT.getOptional(BleachMod.id("technique.pressure_heartbeat")).orElse(SoundEvents.WARDEN_HEARTBEAT)),
                         SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), HEARTBEAT_VOLUME, 1f, player.getRandom().nextLong()));
             }
         }

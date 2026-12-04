@@ -46,6 +46,76 @@ public final class AbilityKeys {
         event.register(SPECIAL);
         event.register(SHUNPO);
         event.register(MASK);
+        linkPackKeys();
+        linkPackHud();
+    }
+
+    /**
+     * Beside the pack's keys, the pack's HUD: with the patched Upgrade Arsenal ({@code AwakenPaths.hud}) a Reiatsu
+     * holder's bar and four moves are drawn in that mod's HUD cluster, like every other power, and this mod's own bar
+     * and pips step aside ({@link PackHud}). Called by name like {@link #linkPackKeys}; silent without the hook.
+     */
+    private static void linkPackHud() {
+        PackHud.link();
+    }
+
+    /**
+     * In the pack every awakened power shares one set of binds: Upgrade Arsenal's ability keys (Z V B N and M by
+     * default). With the patched Upgrade Arsenal ({@code AwakenPaths.keys}, bleach-addons) a player whose power is
+     * Reiatsu gets those keys handed to {@link #packKey}. Called by name, so nothing of Upgrade Arsenal is loaded when
+     * it is absent, and an older build without the hook is left alone. This mod's own keys keep working beside them.
+     */
+    private static void linkPackKeys() {
+        try {
+            Class.forName("com.upgradearsenal.AwakenPaths")
+                    .getMethod("keys", String.class, java.util.function.IntConsumer.class)
+                    .invoke(null, "reiatsu", (java.util.function.IntConsumer) AbilityKeys::packKey);
+            packKeys = true;
+            BleachMod.LOGGER.info("Upgrade Arsenal ability keys: Reiatsu answers to the pack's binds");
+        } catch (ReflectiveOperationException | LinkageError e) {
+            packKeys = false;
+        }
+    }
+
+    /** True once Upgrade Arsenal hands its ability keys to this mod for Reiatsu holders. */
+    private static boolean packKeys;
+    /** Upgrade Arsenal's key for each of ours, by its mapping name (no class of that mod is needed to read it). */
+    private static final String[][] PACK_KEY_NAMES = {
+            {"release", "key.upgradearsenal.move_1"}, {"special", "key.upgradearsenal.move_2"},
+            {"shunpo", "key.upgradearsenal.move_3"}, {"hollow_mask", "key.upgradearsenal.move_4"}};
+
+    /**
+     * One press of a pack ability key by a Reiatsu holder: move 1 release, move 2 special (Sneak: second technique),
+     * move 3 Shunpo / Hirenkyaku / Bringer Light, move 4 Hollow Mask / Blut Vene; "cast selected" (-1) is the special.
+     */
+    public static void packKey(int slot) {
+        Ability ability = switch (slot) {
+            case 0 -> Ability.RELEASE;
+            case 1, -1 -> Ability.SPECIAL;
+            case 2 -> Ability.SHUNPO;
+            case 3 -> Ability.MASK;
+            default -> null;
+        };
+        if (ability != null && canSend()) {
+            ClientPacketDistributor.sendToServer(new AbilityKeyPayload(ability));
+        }
+    }
+
+    /** The pack key standing in for {@code mapping} while it is unbound, or null (no pack keys, or not one of ours). */
+    private static KeyMapping packKeyFor(KeyMapping mapping) {
+        if (!packKeys) {
+            return null;
+        }
+        for (String[] pair : PACK_KEY_NAMES) {
+            if (mapping.getName().equals("key.bleachmod." + pair[0])) {
+                for (KeyMapping other : Minecraft.getInstance().options.keyMappings) {
+                    if (other.getName().equals(pair[1])) {
+                        return other.isUnbound() ? null : other;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** Every client tick: one packet per press. Presses made while a screen is open are dropped. */
@@ -58,6 +128,9 @@ public final class AbilityKeys {
 
     /** On joining a world: one chat line while any of the four ability keys has no key. */
     public static void hintIfUnbound(LocalPlayer player) {
+        if (packKeys) {
+            return; // the pack's ability keys already drive them
+        }
         if (RELEASE.isUnbound() || SPECIAL.isUnbound() || SHUNPO.isUnbound() || MASK.isUnbound()) {
             player.sendSystemMessage(Component.translatable("message.bleachmod.keys_unbound").withStyle(ChatFormatting.AQUA));
         }
@@ -69,7 +142,11 @@ public final class AbilityKeys {
      */
     public static String shortLabel(KeyMapping mapping) {
         if (mapping.isUnbound()) {
-            return null;
+            KeyMapping pack = packKeyFor(mapping);
+            if (pack == null) {
+                return null;
+            }
+            mapping = pack; // unbound here, but the pack's key casts it
         }
         String name = mapping.getTranslatedKeyMessage().getString().trim();
         if (name.length() <= 3) {

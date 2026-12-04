@@ -3,6 +3,7 @@ package com.bleachmod.client.quest;
 import java.util.List;
 
 import com.bleachmod.client.QuestClient;
+import com.bleachmod.quest.PackQuests;
 import com.bleachmod.quest.QuestBook;
 import com.bleachmod.quest.QuestData;
 import com.bleachmod.quest.QuestState;
@@ -17,12 +18,16 @@ import org.joml.Matrix3x2fStack;
 
 /**
  * The pinned quest in the top left corner: title and each objective with its count, or "ready to claim".
- * Nothing is drawn when no quest is pinned, a screen is open, or the HUD is hidden (F1, F3).
+ * Nothing is drawn when no quest is pinned, a screen is open, the HUD is hidden (F1, F3), or the pack's quest screen has
+ * taken the quests over ({@link PackQuests#active}).
  */
 public final class QuestHud {
     private static final float W = 124f, S = 0.75f, LINE = 8f;
 
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+        if (PackQuests.active()) {
+            return; // one tracker in the pack: Upgrade Arsenal's, which follows the handbook's path too
+        }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.isSpectator() || mc.gui.screen() != null || mc.gui.hud.isHidden()
                 || mc.gui.hud.getDebugOverlay().showDebugScreen()) {

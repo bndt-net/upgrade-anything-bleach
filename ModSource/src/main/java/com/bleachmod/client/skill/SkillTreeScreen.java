@@ -36,7 +36,8 @@ import org.joml.Matrix3x2fStack;
  * The skill tree, laid out like Upgrade Arsenal's: a header (title, path and stage, spirit level bar, free points), tabs
  * (the four arts, then one per path), a pannable and zoomable canvas of nodes joined by lines, and a side panel with
  * branch progress, the reset button and the controls. Reads only the synced attachment and SoulData; a click sends a
- * request the server checks ({@link SkillNet}). CLIENT class.
+ * request the server checks ({@link SkillNet}). Opened through {@link SkillScreens#open()} only, which lets in awakened
+ * players alone; with no discipline yet the four arts are open and the path tabs stay locked. CLIENT class.
  */
 public class SkillTreeScreen extends Screen {
     static final int GX = 56, GY = 54;
@@ -217,7 +218,9 @@ public class SkillTreeScreen extends Screen {
         SkillDraw.panel(g, M, 4, width - M * 2, HEADER - 6, SkillDraw.PANEL, SkillDraw.BORDER);
         SkillDraw.text(g, font, Component.translatable("skill.bleachmod.screen.title").getString().toUpperCase(Locale.ROOT),
                 M + 8, 9, 1.25f, SkillDraw.GOLD, true, -1);
-        Component sub = soul.isAwakened()
+        // Awakened with no discipline yet: say so, and how the path tabs open, instead of a path and a stage.
+        Component sub = soul.isUndecided() ? Component.translatable("skill.bleachmod.screen.undecided")
+                : soul.isAwakened()
                 ? Component.translatable(Progression.pathKey(Progression.effectivePath(soul))).append(" · ")
                         .append(Component.translatable(Stage.key(soul.stage())))
                 : Component.translatable("skill.bleachmod.state.not_awakened");
@@ -696,6 +699,14 @@ public class SkillTreeScreen extends Screen {
     public void resize(int width, int height) {
         super.resize(width, height);
         java.util.Arrays.fill(ZOOM, 0f);
+    }
+
+    /** The tree belongs to an awakened soul: it closes if the player stops being one (left Reiatsu for another power). */
+    @Override
+    public void tick() {
+        if (!SkillScreens.available()) {
+            onClose();
+        }
     }
 
     @Override

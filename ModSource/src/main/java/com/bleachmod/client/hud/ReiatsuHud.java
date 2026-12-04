@@ -61,12 +61,17 @@ public final class ReiatsuHud {
         int top = bottom - blockH;
         int x0 = gw / 2 - WIDTH / 2 + OFFSET_X;
 
-        // Pressure and technique icons sit beside the bar; Quincy and Fullbringers (no bar here) still get them.
-        SideHud.render(g, font, player, data, x0, x0 + WIDTH, top, s);
-        if (!data.isSoulReaper()) {
+        // In the pack, Upgrade Arsenal's HUD cluster may draw the Reiatsu bar and the four moves (PackHud): then only
+        // the pressure icons are drawn here, in the same place, and nothing is reserved above the hotbar.
+        boolean pack = PackHud.showing();
+        // Pressure and technique icons sit beside the bar.
+        SideHud.render(g, font, player, data, x0, x0 + WIDTH, top, s, !pack);
+        if (pack) {
             primed = false;
             return;
         }
+        // Every awakened player has the Reiatsu pool, so the bar is theirs: Soul Reapers, Quincy, Fullbringers and those
+        // with no discipline yet.
         float max = Math.max(1f, Progression.maxReiatsu(player, data));
         float target = Math.clamp(data.reiatsu(), 0f, max);
         animate(data, target);

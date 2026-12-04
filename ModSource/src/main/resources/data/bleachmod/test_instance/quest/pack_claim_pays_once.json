@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:quest",
+  "check": "pack_claim_pays_once",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 20,
+  "required": true
+}

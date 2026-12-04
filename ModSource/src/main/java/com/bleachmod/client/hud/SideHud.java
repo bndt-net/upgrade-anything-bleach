@@ -97,12 +97,16 @@ public final class SideHud {
 
     /**
      * Draws both icon rows around a bar block whose left edge is {@code barLeft}, right edge {@code barRight} and top
-     * {@code top} (GUI units). {@code s} is the small-text scale the bar uses.
+     * {@code top} (GUI units). {@code s} is the small-text scale the bar uses. {@code pips} false leaves out the
+     * technique pips (the pack's HUD cluster shows those moves, see {@link PackHud}); the pressure icons always show.
      */
-    static void render(GuiGraphicsExtractor g, Font font, LocalPlayer player, SoulData data, int barLeft, int barRight, int top, float s) {
+    static void render(GuiGraphicsExtractor g, Font font, LocalPlayer player, SoulData data, int barLeft, int barRight, int top, float s,
+            boolean pips) {
         int gs = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
         renderPressure(g, font, player, barLeft - PRESSURE_OFFSET_X, top + PRESSURE_OFFSET_Y, s, gs);
-        renderPips(g, font, player, data, barRight + PIPS_OFFSET_X, top + PIPS_OFFSET_Y, s, gs);
+        if (pips) {
+            renderPips(g, font, player, data, barRight + PIPS_OFFSET_X, top + PIPS_OFFSET_Y, s, gs);
+        }
     }
 
     private static void renderPressure(GuiGraphicsExtractor g, Font font, Player player, int right, int top, float s, int gs) {
@@ -135,6 +139,9 @@ public final class SideHud {
     }
 
     private static void renderPips(GuiGraphicsExtractor g, Font font, LocalPlayer player, SoulData data, int left, int top, float s, int gs) {
+        if (data.isUndecided() && !player.isCreative()) {
+            return; // no discipline yet: the ability keys do nothing, so there is nothing to show
+        }
         boolean soulReaper = data.isSoulReaper();
         int x = left;
         // Release: a Soul Reaper only once the sword can be released; Quincy and Fullbringer always use the key.
@@ -168,7 +175,7 @@ public final class SideHud {
     }
 
     /** The released form of the sword in the main hand, if it matches the player's current release. */
-    private static ZanpakutoSpirit.Form heldForm(Player player, SoulData data) {
+    static ZanpakutoSpirit.Form heldForm(Player player, SoulData data) {
         ItemStack held = player.getMainHandItem();
         int form = ZanpakutoItem.formOf(held);
         if (form <= ZanpakutoItem.SEALED || form != data.release()) {

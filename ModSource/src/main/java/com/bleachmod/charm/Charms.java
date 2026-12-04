@@ -3,6 +3,7 @@ package com.bleachmod.charm;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntFunction;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.core.ModAttachments;
@@ -19,7 +20,9 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -84,6 +87,105 @@ public final class Charms {
     /** True if the stack may go in a charm slot at all (in {@code #bleachmod:charms}). */
     public static boolean fits(ItemStack stack) {
         return !stack.isEmpty() && stack.is(ModKeys.CHARMS);
+    }
+
+    /**
+     * The one placement rule of a charm slot, used by the charm screen and by the inventory's charm column: the stack is
+     * a charm, and no other slot than {@code slot} already holds the same item. {@code slots} reads the current slots.
+     */
+    public static boolean canPlace(IntFunction<ItemStack> slots, int slot, ItemStack stack) {
+        if (!fits(stack)) {
+            return false;
+        }
+        for (int i = 0; i < CharmData.SIZE; i++) {
+            if (i != slot && slots.apply(i).is(stack.getItem())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------ inventory charm column (server side)
+
+    /**
+     * True if the player may change charms from the survival inventory right now: alive, not spectating, and with no
+     * other container open (the carried stack then belongs to the player's own inventory menu).
+     */
+    public static boolean canEditFromInventory(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && player.containerMenu == player.inventoryMenu;
+    }
+
+    /**
+     * A click on charm slot {@code slot} in the inventory's charm column, decided against the carried stack of the
+     * player's inventory menu. Without shift: pick up, place one, or swap (as a vanilla one-item slot does). With shift:
+     * move the charm into the main inventory if there is a free slot. Returns true if anything changed. Server only.
+     */
+    public static boolean clickSlot(ServerPlayer player, int slot, boolean shift) {
+        if (slot < 0 || slot >= CharmData.SIZE || !canEditFromInventory(player)) {
+            return false;
+        }
+        AbstractContainerMenu menu = player.inventoryMenu;
+        List<ItemStack> slots = new ArrayList<>(player.getData(ModAttachments.CHARMS).slots());
+        ItemStack inSlot = slots.get(slot);
+        ItemStack carried = menu.getCarried();
+        boolean changed = false;
+        if (shift) {
+            if (inSlot.isEmpty() || player.getInventory().getFreeSlot() < 0) {
+                return false;
+            }
+            ItemStack moving = inSlot.copy();
+            player.getInventory().add(moving);
+            slots.set(slot, moving.isEmpty() ? ItemStack.EMPTY : moving);
+            changed = moving.isEmpty();
+        } else if (carried.isEmpty()) {
+            if (!inSlot.isEmpty()) {
+                menu.setCarried(inSlot.copy());
+                slots.set(slot, ItemStack.EMPTY);
+                changed = true;
+            }
+        } else if (canPlace(slots::get, slot, carried)) {
+            if (inSlot.isEmpty()) {
+                slots.set(slot, carried.split(1));
+                menu.setCarried(carried);
+                changed = true;
+            } else if (carried.getCount() == 1) {
+                slots.set(slot, carried.copy());
+                menu.setCarried(inSlot.copy());
+                changed = true;
+            }
+        }
+        if (changed) {
+            player.setData(ModAttachments.CHARMS, CharmData.of(slots));
+            menu.broadcastChanges();
+        }
+        return changed;
+    }
+
+    /**
+     * Shift-click on a charm in the player's own inventory while the charm column is shown: one of it goes to the first
+     * free charm slot that accepts it. {@code menuSlot} is a slot index of the inventory menu, checked here. Server only.
+     */
+    public static boolean equipFromInventory(ServerPlayer player, int menuSlot) {
+        AbstractContainerMenu menu = player.inventoryMenu;
+        if (!canEditFromInventory(player) || menuSlot < 0 || menuSlot >= menu.slots.size() || !menu.getCarried().isEmpty()) {
+            return false;
+        }
+        Slot from = menu.getSlot(menuSlot);
+        ItemStack stack = from.getItem();
+        if (from.container != player.getInventory() || !fits(stack) || !from.mayPickup(player)) {
+            return false;
+        }
+        List<ItemStack> slots = new ArrayList<>(player.getData(ModAttachments.CHARMS).slots());
+        for (int i = 0; i < CharmData.SIZE; i++) {
+            if (slots.get(i).isEmpty() && canPlace(slots::get, i, stack)) {
+                slots.set(i, from.remove(1));
+                from.setChanged();
+                player.setData(ModAttachments.CHARMS, CharmData.of(slots));
+                menu.broadcastChanges();
+                return true;
+            }
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ server actions

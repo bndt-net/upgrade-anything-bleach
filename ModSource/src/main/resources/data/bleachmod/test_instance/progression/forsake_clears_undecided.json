@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:progression",
+  "check": "forsake_clears_undecided",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 20,
+  "required": true
+}

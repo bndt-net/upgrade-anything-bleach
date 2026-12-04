@@ -170,19 +170,28 @@ public final class Skills {
 
     // ------------------------------------------------------------------ buying (server checks; the client mirrors them)
 
-    /** Why {@code node} cannot take another rank now, or {@link Lock#NONE}. Creative ignores everything but the cap. */
+    /** The tree belongs to an awakened soul: nobody else may open it, buy in it or reset it, Creative included. */
+    public static boolean available(Player player) {
+        return Progression.get(player).isAwakened();
+    }
+
+    /**
+     * Why {@code node} cannot take another rank now, or {@link Lock#NONE}. Creative ignores everything but the cap and
+     * the awakening: a player who has not awakened learns nothing, in any game mode. An awakened player with no
+     * discipline yet ({@code effectivePath} none) can learn the shared arts and no path's branch.
+     */
     public static Lock lock(Player player, Node node) {
         SkillData data = get(player);
         int have = rank(data, node.id());
         if (have >= node.maxRank()) {
             return Lock.MAXED;
         }
-        if (player.isCreative()) {
-            return Lock.NONE;
-        }
         SoulData soul = Progression.get(player);
         if (!soul.isAwakened()) {
             return Lock.NOT_AWAKENED;
+        }
+        if (player.isCreative()) {
+            return Lock.NONE;
         }
         if (!node.branch().openTo(Progression.effectivePath(soul))) {
             return Lock.WRONG_PATH;
@@ -249,7 +258,10 @@ public final class Skills {
     }
 
     /** Server: buys one rank. Returns null on success or the reason it was refused. */
-    static Component buy(ServerPlayer player, String id) {
+    public static Component buy(ServerPlayer player, String id) {
+        if (!available(player)) {
+            return Component.translatable("skill.bleachmod.state.not_awakened");
+        }
         Node node = SkillTree.get(id);
         if (node == null) {
             return Component.translatable("skill.bleachmod.state.unknown");
@@ -265,8 +277,14 @@ public final class Skills {
         return null;
     }
 
-    /** Server: the paid reset (5 experience levels, free in Creative). Returns null on success or the reason it was refused. */
-    static Component respec(ServerPlayer player) {
+    /**
+     * Server: the paid reset (5 experience levels, free in Creative). Returns null on success or the reason it was
+     * refused. Refused for a player who has not awakened, Creative included ({@code /bleach skills reset} still works).
+     */
+    public static Component respec(ServerPlayer player) {
+        if (!available(player)) {
+            return Component.translatable("skill.bleachmod.state.not_awakened");
+        }
         SkillData data = get(player);
         if (data.isEmpty()) {
             return Component.translatable("skill.bleachmod.respec.nothing");

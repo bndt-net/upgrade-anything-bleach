@@ -13,9 +13,12 @@ import com.bleachmod.core.ModKeys;
 import com.bleachmod.core.SpiritPressure;
 import com.bleachmod.skill.SkillStat;
 import com.bleachmod.skill.Skills;
+import com.bleachmod.vfx.Vfx;
+import com.bleachmod.vfx.VfxKind;
 import com.bleachmod.world.Dangai;
 import com.bleachmod.world.KakakuCannon;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -26,6 +29,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -166,18 +170,26 @@ public final class Progression {
 
     /**
      * The player's path, one of the SoulData.PATH_ constants. A player saved before paths existed who is already
-     * awakened reports PATH_SOUL_REAPER.
+     * awakened reports PATH_SOUL_REAPER; an awakened player with no discipline yet ({@link SoulData#isUndecided()})
+     * reports PATH_NONE, like a Human.
      */
     public static int path(Player player) {
         return effectivePath(get(player));
     }
 
     public static int effectivePath(SoulData data) {
-        return data.path() == SoulData.PATH_NONE && data.isAwakened() ? SoulData.PATH_SOUL_REAPER : data.path();
+        // isSoulReaper() is what tells the old save (stage 1+, no path) from the undecided player (the same, flagged).
+        return data.path() == SoulData.PATH_NONE && data.isSoulReaper() ? SoulData.PATH_SOUL_REAPER : data.path();
     }
 
-    /** Ranks belong to the Soul Reaper path (or a human who has not chosen yet, e.g. an Academy Student). */
+    /**
+     * Ranks belong to the Soul Reaper path (or a human who has not chosen yet, e.g. an Academy Student). An awakened
+     * player with no discipline holds none: a rank earned as a Human stays stored and counts again as a Soul Reaper.
+     */
     public static boolean canHoldRank(SoulData data) {
+        if (data.isUndecided()) {
+            return false;
+        }
         int path = effectivePath(data);
         return path == SoulData.PATH_NONE || path == SoulData.PATH_SOUL_REAPER;
     }
@@ -200,6 +212,16 @@ public final class Progression {
     /** Translation key of a path's name, e.g. {@code path.bleachmod.quincy}. */
     public static String pathKey(int path) {
         return "path.bleachmod." + PATH_KEYS[Math.clamp(path, 0, PATH_KEYS.length - 1)];
+    }
+
+    /** Translation key of this player's path as shown to people: {@code path.bleachmod.undecided} while undecided. */
+    public static String pathKey(SoulData data) {
+        return data.isUndecided() ? "path.bleachmod.undecided" : pathKey(effectivePath(data));
+    }
+
+    /** Translation key of this player's stage as shown to people: stage 1 with no discipline is "Awakened", not "Soul Reaper". */
+    public static String stageKey(SoulData data) {
+        return data.isUndecided() ? "stage.bleachmod.awakened" : Stage.key(data.stage());
     }
 
     public static final String[] RANK_KEYS = {"none", "academy_student", "unseated_officer", "seated_officer",
@@ -245,9 +267,44 @@ public final class Progression {
     public static Consumer<ServerPlayer> onAwakened = player -> {
     };
 
+    /** Tint of the awakening burst: the Reiatsu card's colour on the pack's Awaken screen. */
+    private static final int AWAKEN_COLOR = 0x5FB8E8;
+    private static final float AWAKEN_AURA_SCALE = 1.5f;
+
     /**
-     * Awakens a human on {@code path} (stage 1, full Reiatsu). Fails, with the "soul already has a shape" message,
-     * if the player is on a different path; fails quietly if they are already awakened on this one.
+     * Wakes a Human's Reiatsu without a discipline (the Reiatsu card of the pack's Awaken screen): stage 1, a full
+     * pool, spirit levels and XP, and {@link SoulData#isUndecided()} until an Asauchi, a Quincy Cross or a memento
+     * decides Soul Reaper, Quincy or Fullbringer through {@link #choosePath}. Nothing is handed out (discipline 10),
+     * and spirit sense does not change: Hollows notice this player by latent Reiatsu, as they notice a Human
+     * ({@code SpiritPressure.noticeable}). The moment is announced here: a chat line, a sound and an aura burst.
+     *
+     * <p>Neither {@link #awakenGate} nor {@link #onAwakened} is asked: the caller is the pack's own awakening, which has
+     * already checked that the player holds no other power and has recorded this one. Returns false, and does nothing,
+     * for a player who is already awakened. Server only.
+     */
+    public static boolean awaken(ServerPlayer player) {
+        SoulData data = get(player);
+        if (data.isAwakened()) {
+            return false;
+        }
+        data = data.withPath(SoulData.PATH_NONE).withStage(Stage.SOUL_REAPER).withRelease(0).withMasked(false)
+                .withFlag(SoulData.FLAG_UNDECIDED);
+        data = data.withReiatsu(maxReiatsu(player, data));
+        set(player, data);
+        applyAttributes(player, data);
+        player.sendSystemMessage(Component.translatable("message.bleachmod.paths.awakened").withStyle(ChatFormatting.AQUA));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, player.getSoundSource(), 0.9f, 1.3f);
+        Vfx.play(player.level(), player.position(), VfxKind.AURA, Vec3.ZERO, AWAKEN_AURA_SCALE, AWAKEN_COLOR);
+        Vfx.play(player.level(), player.position(), VfxKind.LEVEL_UP, Vec3.ZERO, AWAKEN_AURA_SCALE, AWAKEN_COLOR);
+        return true;
+    }
+
+    /**
+     * Puts a player on {@code path}. A Human awakens on it (stage 1, full Reiatsu, announced, {@link #awakenGate} asked
+     * first and {@link #onAwakened} told after). A player who is awakened with no discipline yet
+     * ({@link SoulData#isUndecided()}) takes it as their discipline: no gate, no second announcement, Reiatsu, level and
+     * XP kept. Fails, with the "soul already has a shape" message, if the player is on a different path; fails quietly
+     * if they are already awakened on this one.
      */
     public static boolean choosePath(ServerPlayer player, int path) {
         if (path <= SoulData.PATH_NONE || path > SoulData.PATH_FULLBRINGER) {
@@ -265,7 +322,7 @@ public final class Progression {
             }
             return false;
         }
-        boolean wasAwakened = data.isAwakened();
+        boolean wasAwakened = data.isAwakened(); // true here only for an undecided player
         if (!wasAwakened && !player.isCreative()) {
             Component refusal = awakenGate.apply(player);
             if (refusal != null) {
@@ -290,7 +347,7 @@ public final class Progression {
 
     /**
      * Makes the player an un-awakened Human again (leaving spiritual pressure for another ability path in the pack).
-     * Path none, stage Human, release 0, mask off, rank 0, Reiatsu 0. Spirit level and XP are kept, like
+     * Path none (and no longer undecided), stage Human, release 0, mask off, rank 0, Reiatsu 0. Spirit level and XP are kept, like
      * {@code /bleach path none}: they give nothing while Human (no attribute bonus, no XP gain) and count again only
      * if the player awakens again. Every sword bound to the player in their inventory (Asauchi or Zanpakuto) ends as
      * the Ritual of Surrender leaves it: a blank Asauchi still bound to them, Imprint 0, Shikai and Bankai flags
@@ -310,15 +367,18 @@ public final class Progression {
             }
         }
         surrenderSword(player);
-        SoulData data = get(player).withPath(SoulData.PATH_NONE).withStage(Stage.HUMAN).withRelease(0).withMasked(false)
-                .withRank(0).withReiatsu(0f);
+        SoulData data = get(player).withPath(SoulData.PATH_NONE).withoutFlag(SoulData.FLAG_UNDECIDED).withStage(Stage.HUMAN)
+                .withRelease(0).withMasked(false).withRank(0).withReiatsu(0f);
         set(player, data);
         applyAttributes(player, data);
         Skills.reset(player);
     }
 
-    /** Highest stage the player's path allows (Fullbring stops at stage 3). */
+    /** Highest stage the player's path allows (Fullbring stops at stage 3; no discipline yet stops at stage 1). */
     public static int maxStage(SoulData data) {
+        if (data.isUndecided()) {
+            return Stage.SOUL_REAPER;
+        }
         return MAX_STAGE_BY_PATH[Math.clamp(effectivePath(data), 0, MAX_STAGE_BY_PATH.length - 1)];
     }
 

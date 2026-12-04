@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * Operator-only test commands:
  * {@code /bleach info}, {@code /bleach level <n>}, {@code /bleach stage <0-4>}, {@code /bleach refill}, {@code /bleach reset},
- * {@code /bleach rank <0-6>}, {@code /bleach path <none|soul_reaper|quincy|fullbringer>}, {@code /bleach pressure},
+ * {@code /bleach rank <0-6>}, {@code /bleach path <none|soul_reaper|quincy|fullbringer|undecided>}, {@code /bleach pressure},
  * {@code /bleach spirit <id>}, {@code /bleach charms clear [targets]}, {@code /bleach skills reset [player]}.
  */
 public final class BleachCommands {
@@ -64,10 +64,23 @@ public final class BleachCommands {
             int chosen = path;
             node.then(Commands.literal(Progression.PATH_KEYS[path]).executes(ctx -> update(ctx, d -> forPath(d, chosen))));
         }
+        node.then(Commands.literal("undecided").executes(ctx -> update(ctx, BleachCommands::undecided)));
         return node;
     }
 
-    /** Puts the player on a path directly. "none" makes them human again (level kept). Changing path drops forms and rank. */
+    /**
+     * Awakened with no discipline, as the pack's Awaken screen leaves a player: stage 1, no path, no forms, level kept.
+     * The stored rank is kept and counts for nothing until a Soul Reaper holds it.
+     */
+    private static SoulData undecided(SoulData data) {
+        return data.withPath(SoulData.PATH_NONE).withStage(Stage.SOUL_REAPER).withRelease(0).withMasked(false)
+                .withFlag(SoulData.FLAG_UNDECIDED);
+    }
+
+    /**
+     * Puts the player on a path directly. "none" makes them human again (level kept). Changing path drops forms and rank.
+     * Either way the player is no longer undecided ({@code withPath} clears it).
+     */
     private static SoulData forPath(SoulData data, int path) {
         if (path == SoulData.PATH_NONE) {
             return data.withPath(path).withStage(Stage.HUMAN).withRelease(0).withMasked(false).withRank(0);
@@ -149,10 +162,16 @@ public final class BleachCommands {
         return data.isAwakened() ? data : data.withStage(Stage.SOUL_REAPER);
     }
 
-    /** Sets a stage directly, raising the level and flags to whatever that stage normally needs. */
+    /**
+     * Sets a stage directly, raising the level and flags to whatever that stage normally needs. A player with no
+     * discipline yet who is set above stage 1 becomes a Soul Reaper, as a Human set to any stage always has.
+     */
     private static SoulData forStage(SoulData data, int stage) {
         if (stage == Stage.HUMAN) {
             return SoulData.DEFAULT;
+        }
+        if (data.isUndecided() && stage > Stage.SOUL_REAPER) {
+            data = data.withPath(SoulData.PATH_SOUL_REAPER);
         }
         SoulData result = data.withStage(Math.min(stage, Progression.maxStage(data))).withLevel(Math.max(data.level(), Stage.LEVEL_REQUIRED[stage]));
         if (stage >= Stage.SHIKAI) {
@@ -194,9 +213,9 @@ public final class BleachCommands {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         SoulData d = Progression.get(player);
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.bleachmod.info",
-                Component.translatable(Progression.pathKey(Progression.effectivePath(d))),
+                Component.translatable(Progression.pathKey(d)),
                 Component.translatable(Progression.rankKey(Progression.effectiveRank(d))),
-                Component.translatable(Stage.key(d.stage())), d.level(), d.xp(), Progression.xpToNext(d.level()),
+                Component.translatable(Progression.stageKey(d)), d.level(), d.xp(), Progression.xpToNext(d.level()),
                 Math.round(d.reiatsu()), Math.round(Progression.maxReiatsu(player))), false);
         return 1;
     }

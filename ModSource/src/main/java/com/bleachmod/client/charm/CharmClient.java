@@ -38,6 +38,7 @@ public final class CharmClient {
         modBus.addListener(CharmLayer::registerModels);
         modBus.addListener((RegisterRenderStateModifiersEvent event) -> event.registerAvatarEntityModifier(CharmLayer.MODIFIER));
         modBus.addListener(CharmClient::addLayers);
+        CharmInventory.init();
     }
 
     private static void addLayers(EntityRenderersEvent.AddLayers event) {

@@ -29,8 +29,19 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
     public static final int FLAG_VASTO_SLAIN = 1 << 1;
     /** Killed the Horned Hollow; needed for Hollowfication. */
     public static final int FLAG_INNER_HOLLOW = 1 << 2;
+    /**
+     * Awakened with no discipline taken yet (the pack's Awaken screen woke the Reiatsu; an Asauchi, a Quincy Cross or
+     * a memento still decides Soul Reaper, Quincy or Fullbringer). Not an achievement: it only counts together with
+     * stage 1+ and {@link #PATH_NONE}, see {@link #isUndecided()}. Set by {@link Progression#awaken} alone and cleared
+     * by every {@link #withPath}. Without it, stage 1+ and {@link #PATH_NONE} is a save from before paths existed and
+     * counts as a Soul Reaper.
+     */
+    public static final int FLAG_UNDECIDED = 1 << 3;
 
-    /** No path chosen yet. A player saved before paths existed with stage 1+ counts as a Soul Reaper. */
+    /**
+     * No path chosen yet. A player saved before paths existed with stage 1+ counts as a Soul Reaper; one with
+     * {@link #FLAG_UNDECIDED} is awakened and has not chosen ({@link #isUndecided()}).
+     */
     public static final int PATH_NONE = 0;
     public static final int PATH_SOUL_REAPER = 1;
     public static final int PATH_QUINCY = 2;
@@ -67,14 +78,31 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
         return (flags & flag) != 0;
     }
 
-    /** Has awakened spirit power on any path (Soul Reaper, Quincy or Fullbringer). */
+    /** Has awakened spirit power: on a path (Soul Reaper, Quincy or Fullbringer), or with none taken yet. */
     public boolean isAwakened() {
         return stage >= Stage.SOUL_REAPER;
     }
 
+    /**
+     * Awakened, and no discipline taken yet: Reiatsu, spirit levels and the shared skills, but no path's abilities,
+     * ranks or stages, and Hollows notice this player no sooner than a Human ({@link #hasDiscipline()}). Never true for
+     * a save from before paths existed (that one is a Soul Reaper).
+     */
+    public boolean isUndecided() {
+        return stage >= Stage.SOUL_REAPER && path == PATH_NONE && (flags & FLAG_UNDECIDED) != 0;
+    }
+
+    /**
+     * Awakened as a Soul Reaper, a Quincy or a Fullbringer. Only then does the awakened spirit show to Hollows by
+     * itself; a Human and an undecided player are judged by latent Reiatsu ({@code SpiritPressure.noticeable}).
+     */
+    public boolean hasDiscipline() {
+        return isAwakened() && !isUndecided();
+    }
+
     /** Awakened and on the Soul Reaper path (the default path for players saved before paths existed). */
     public boolean isSoulReaper() {
-        return stage >= Stage.SOUL_REAPER && (path == PATH_SOUL_REAPER || path == PATH_NONE);
+        return stage >= Stage.SOUL_REAPER && (path == PATH_SOUL_REAPER || path == PATH_NONE && (flags & FLAG_UNDECIDED) == 0);
     }
 
     public boolean isQuincy() {
@@ -85,8 +113,9 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
         return stage >= Stage.SOUL_REAPER && path == PATH_FULLBRINGER;
     }
 
+    /** Sets the path (or none) and ends the undecided state: only {@link Progression#awaken} makes a player undecided. */
     public SoulData withPath(int v) {
-        return new SoulData(stage, level, xp, reiatsu, release, masked, flags, v, rank);
+        return new SoulData(stage, level, xp, reiatsu, release, masked, flags & ~FLAG_UNDECIDED, v, rank);
     }
 
     public SoulData withRank(int v) {

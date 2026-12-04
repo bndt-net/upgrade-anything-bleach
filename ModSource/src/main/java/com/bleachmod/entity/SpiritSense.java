@@ -116,13 +116,12 @@ public final class SpiritSense {
 
     /**
      * Sight: the player's own spirit awareness, ignoring Sekkiseki and cuffs (sealed power still sees; Rukia in a
-     * gigai sees Hollows). Awakened players use their rating (level + 5 per stage, so always), others latent Reiatsu 5.
+     * gigai sees Hollows). Players with a discipline use their rating (level + 5 per stage, so always), others latent
+     * Reiatsu 5: {@link SpiritPressure#senseRating}, the same rule Hollows notice a player by.
      */
     public static boolean aware(Player player) {
         if (CombatHooks.alwaysNoticed(player)) return true;
-        SoulData data = Progression.get(player);
-        int rating = data.isAwakened() ? SpiritPressure.playerRating(data) : SpiritPressure.latent(player);
-        return rating >= SpiritPressure.NOTICEABLE_RATING;
+        return SpiritPressure.senseRating(player, Progression.get(player)) >= SpiritPressure.NOTICEABLE_RATING;
     }
 
     /**

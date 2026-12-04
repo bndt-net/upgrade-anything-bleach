@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:quest",
+  "check": "old_claims_carried_over",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 20,
+  "required": true
+}

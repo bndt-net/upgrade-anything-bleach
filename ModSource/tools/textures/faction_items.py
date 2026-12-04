@@ -154,8 +154,10 @@ def seele_schneider():
                 return QB[1]
             if v == 1:
                 return blade_mid
-            if abs(v) == 2 and u % 2 == 0 and u < 56:
-                return C("9adcff", 200) if v < 0 else C("4aa8f0", 200)
+            if abs(v) == 2 and (u // 2) % 2 == 0 and 24 <= u < 56:
+                return QB[1] if v < 0 else QB[3]          # saw teeth, notched between
+            if abs(v) == 3 and u % 8 == 1 and 26 <= u < 54:
+                return QB[2] if v < 0 else QB[4]          # tooth points
         # small silver guard
         if 19 <= u <= 21 and abs(v) <= 3:
             return SILVER[0] if v < -1 else SILVER[3] if v > 1 else SILVER[1]

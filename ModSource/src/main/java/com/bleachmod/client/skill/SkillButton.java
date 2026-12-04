@@ -16,7 +16,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 
 /**
  * The "Skills" icon at the left edge of the inventory, under Upgrade Arsenal's Guide and Quests icons (same size and
- * edge, so the three stack). It glows while points are free. CLIENT class.
+ * edge, so the three stack). It glows while points are free. Only an awakened player has it. CLIENT class.
  */
 final class SkillButton extends AbstractButton {
     private static final int W = 38, H = 44, EDGE = 5;
@@ -29,9 +29,10 @@ final class SkillButton extends AbstractButton {
         setTooltip(Tooltip.create(Component.translatable("skill.bleachmod.button.tip")));
     }
 
+    /** Adds the button to the inventory of an awakened player; anyone else has no tree, so no button. */
     static void onInit(ScreenEvent.Init.Post event) {
         Screen s = event.getScreen();
-        if (s instanceof InventoryScreen || s instanceof CreativeModeInventoryScreen) {
+        if ((s instanceof InventoryScreen || s instanceof CreativeModeInventoryScreen) && SkillScreens.available()) {
             event.addListener(new SkillButton(EDGE, s.height / 2 + OFFSET_Y));
         }
     }

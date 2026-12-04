@@ -1,16 +1,18 @@
-"""The Reiatsu card art for Upgrade Arsenal's Awaken screen: the emblem and the card's painted backdrop.
+"""The Reiatsu card's emblem for Upgrade Arsenal's Awaken screen.
 
 Writes into assets/bleachmod/textures/gui/awaken/:
-  reiatsu.png           the emblem, 8 frames of 48x48 stacked top to bottom (Upgrade Arsenal plays a texture taller
-                        than wide as a loop): a Zanpakuto driven point-down into split ground, its spiritual pressure
-                        erupting from it as a blue-white flare, tongues tearing upward and fragments lifting
-  reiatsu_card.png      the backdrop's far layer, 256x216: Karakura-style rooftops and a power line under the moon
-  reiatsu_card_mid.png  its mid layer (transparent): a far-off pillar of spiritual pressure and drifting reishi
+  reiatsu.png        the emblem's resting loop: 16 frames of 48x48 stacked top to bottom (Upgrade Arsenal plays a
+                     texture taller than wide as a loop, 8 frames a second). A blade standing point down in a tall
+                     flame of spiritual pressure, blue-white at its rim and dark within, a ring of pressure pushed out
+                     round its foot
+  reiatsu_awake.png  the stronger loop the card cross-fades to while it is hovered or chosen: the flame reaches
+                     higher, ring after ring is thrown outward, reishi streams up beside it
 Upgrade Arsenal finds the emblem through AwakenPaths.look (compat/arsenal/PathBridge.EMBLEM) or by convention
-("<icon's namespace>:textures/gui/awaken/<path id>.png") and the two layers next to it ("<emblem>_card.png",
-"<emblem>_card_mid.png"); both layers are optional. Same drawing rules as Upgrade Arsenal's own emblems
-(UpgradeArsenal/tools/gen_awaken_emblems.py): the shared block below is kept identical in both scripts, so this mod's
-files and Upgrade Arsenal's stand-ins (tools/out/reiatsu*.png) stay byte-identical.
+("<icon's namespace>:textures/gui/awaken/<path id>.png") and the awake loop next to it ("<emblem>_awake.png",
+optional). The card itself is Upgrade Arsenal's: its original card frame, given this path's colour. Same drawing
+rules as Upgrade Arsenal's own emblems (UpgradeArsenal/tools/gen_awaken_emblems.py): the shared block below is kept
+identical in both scripts, so this mod's files and Upgrade Arsenal's stand-ins (tools/out/reiatsu*.png) stay
+byte-identical.
 
 Every pixel comes from the code below: no file or network input. Run: python tools/textures/awaken_emblem.py
 """
@@ -25,50 +27,24 @@ OUT = os.path.join(HERE, "..", "..", "src", "main", "resources", "assets", "blea
 # ==== SHARED BEGIN: kept identical in UpgradeArsenal/tools/gen_awaken_emblems.py and
 # ==== ModSource/tools/textures/awaken_emblem.py, so both write byte-identical reiatsu files.
 
-N = 48            # one emblem frame: N x N texels, drawn at one texel per GUI unit
-BW, BH = 256, 216  # a backdrop layer: one texel per GUI unit, wider and taller than the largest card plus its bleed
+N = 48        # one emblem frame: N x N texels
+FRAMES = 16   # frames in a loop (2 seconds at 8 frames a second)
 CLEAR = (0, 0, 0, 0)
+INK = 0x010204
 META = '{"texture": {"blur": false, "clamp": true}}'
-BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
 
 
 def hx(h, a=255):
     return ((h >> 16) & 255, (h >> 8) & 255, h & 255, a)
 
 
-def dither(x, y):
-    return (BAYER[y & 3][x & 3] + 0.5) / 16
-
-
-def ramp(cols, t, x, y):
-    """A tone of a short palette for t in 0..1, ordered-dithered between neighbours (painted pixel gradients)."""
-    t = max(0.0, min(1.0, t))
-    v = t * (len(cols) - 1)
-    i = int(v)
-    if v - i > dither(x, y):
-        i += 1
-    return cols[min(i, len(cols) - 1)]
-
-
 def gauss(v, s):
     return math.exp(-(v / s) ** 2)
 
 
-def hash01(x, y, seed=0):
-    n = (x * 374761393 + y * 668265263 + seed * 1442695041) & 0xFFFFFFFF
-    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
-    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
-
-
-def vnoise(x, y, s, seed=0):
-    """Smooth value noise 0..1 at feature size s."""
-    fx, fy = x / s, y / s
-    ix, iy = math.floor(fx), math.floor(fy)
-    tx, ty = fx - ix, fy - iy
-    tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
-    a, b = hash01(ix, iy, seed), hash01(ix + 1, iy, seed)
-    c, d = hash01(ix, iy + 1, seed), hash01(ix + 1, iy + 1, seed)
-    return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty
+def wave(ph, n=1, off=0.0):
+    """A sine that closes over the loop: n whole turns for ph 0..1."""
+    return math.sin(math.tau * (ph * n + off))
 
 
 class Grid:
@@ -122,201 +98,146 @@ def strip(frames):
     return img
 
 
-def vignette(g, strength=0.55):
-    """Darkens a backdrop toward its top corners and its bottom, where the card's text sits."""
-    for y in range(g.h):
-        for x in range(g.w):
-            r, gg, b, a = g.px[y][x]
-            if a == 0:
-                continue
-            ex = abs(x - g.w / 2) / (g.w / 2)
-            f = 1 - strength * (0.55 * ex ** 3 * (1 - y / g.h) + 0.6 * max(0.0, (y - g.h * 0.55) / (g.h * 0.45)) ** 1.5)
-            g.px[y][x] = (int(r * f), int(gg * f), int(b * f), a)
+def rim_fill(g, m, cx, cy, rim, inner, deep, core, speck, hi_at=5.0, lo_at=-4.0):
+    """The family look: a bright rim one texel wide (three tones by the light from the upper left), two darker
+    texels inside it, a near-black core."""
+    for (x, y) in m:
+        d = edge_dist(m, x, y)
+        lit = (x - cx) * -0.55 + (y - cy) * -0.45
+        if d == 1:
+            c = rim[0] if lit > hi_at else rim[1] if lit > lo_at else rim[2]
+        elif d == 2:
+            c = inner[0] if lit > -2 else inner[1]
+        elif d == 3:
+            c = deep
+        else:
+            c = core if (x * 3 + y) % 9 else speck
+        g.set(x, y, hx(c))
+
+
+def glyph(g, rows, ox, oy, shadow, stroke, top):
+    """A pixel glyph as the glowing mark: a shadow under each stroke, the stroke, its upper edge lit."""
+    def on(i, j):
+        return 0 <= j < len(rows) and 0 <= i < len(rows[j]) and rows[j][i] == "#"
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch == "#" and not on(i, j + 1):
+                g.set(ox + i, oy + j + 1, hx(shadow))
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch == "#":
+                g.set(ox + i, oy + j, hx(top if not on(i, j - 1) else stroke))
 
 
 # ---------------------------------------------------------------- Reiatsu (the Bleach mod's path)
 
-REI_FRAMES = 8
-REI_DARK, REI_DEEP, REI_MID, REI_PALE, REI_WHITE = 0x0E2A40, 0x2A6A9A, 0x5FB8E8, 0xBFE8FF, 0xFFFFFF
+REI_RIM = (0xFFFFFF, 0xBFE8FF, 0x5FB8E8)
+REI_IN = (0x2A6A9A, 0x1A4468)
+# the flame's tongues: (direction in degrees, -90 = straight up; reach; spread)
+REI_TONGUES = ((-90, 17.0, 24), (-132, 7.0, 15), (-48, 8.0, 15), (-106, 10.5, 9), (-72, 9.0, 9))
 
 
-def reiatsu_frame(f):
-    """A Zanpakuto driven point-down into cracked ground, its spiritual pressure erupting from it: a blue-white flare
-    with tongues tearing upward, bright bands rushing up it and fragments of the ground lifting."""
+def reiatsu_flame(ph, awake):
+    """The silhouette: a tall flame of spiritual pressure, its tongues swaying and reaching as they rise."""
+    cx, cy = 24.0, 31.0
+    reach = 1.08 if awake else 1.0
+    sway_by, flick_by = (9.0, 0.20) if awake else (6.0, 0.13)
+
+    def body(x, y):
+        dx, dy = (x - cx) / 0.86, y - cy
+        r = math.hypot(dx, dy)
+        if r < 1:
+            return True
+        a = math.degrees(math.atan2(dy, dx))
+        up, down = max(0.0, -dy / r), max(0.0, dy / r)
+        ext = 0.0
+        for i, (ang, ln, wd) in enumerate(REI_TONGUES):
+            sway = sway_by * wave(ph, 1, i * 0.33) * min(1.0, r / 24)
+            ln_ = ln * reach * (1 - flick_by + flick_by * wave(ph, 2, i * 0.38))
+            ext = max(ext, ln_ * gauss(a - ang - sway, wd) ** (1.0 + r / 26))
+        return r <= 10.8 + ext + 1.2 * up + 1.6 * down ** 2
+    return mask(body)
+
+
+def reiatsu_ring(g, cx, cy, rx, flame, tones):
+    """A ring of pressure pushed out round the flame's foot: the near half in front, the far half hidden by it."""
+    ry = rx * 0.25
+    cells = mask(lambda x, y: ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+                 and ((x - cx) / (rx - 1.7)) ** 2 + ((y - cy) / max(0.5, ry - 1.5)) ** 2 > 1)
+    front = {(x, y) for (x, y) in cells if y + 0.5 >= cy or (x, y) not in flame}
+    g.outline(hx(INK), front)
+    for (x, y) in front:
+        near = y + 0.5 >= cy
+        g.set(x, y, hx(tones[0] if near and abs(x + 0.5 - cx) < rx * 0.55 else tones[1] if near else tones[2]))
+
+
+def reiatsu_blade(g, cx, top, length, grip, ph, awake):
+    """A katana, point down, as the glowing mark: a wrapped grip, the guard, the blade with a glint running down it."""
+    sh, st, hi = 0x1E5C8C, (0xFFFFFF if awake else 0xDDF2FF), 0xFFFFFF
+    g.set(cx, top - 1, hx(st))
+    g.set(cx + 1, top - 1, hx(sh))
+    for y in range(top, top + grip):
+        g.set(cx, y, hx(hi if (y - top) % 2 == 0 else 0x5FB8E8))
+        g.set(cx + 1, y, hx(0x5FB8E8 if (y - top) % 2 == 0 else sh))
+    gy = top + grip
+    for x in range(cx - 3, cx + 5):
+        g.set(x, gy, hx(hi))
+        g.set(x, gy + 1, hx(st if cx - 2 <= x <= cx + 3 else sh))
+    for x in range(cx - 2, cx + 4):
+        g.set(x, gy + 2, hx(sh))
+    end = top + length
+    glint = gy + 3 + int(((ph * (2 if awake else 1)) % 1.0) * (end - gy + 4))
+    for y in range(gy + 2, end):
+        g.set(cx, y, hx(hi))
+        g.set(cx + 1, y, hx(st))
+        if gy + 2 < y < end - 3:
+            g.set(cx + 2, y, hx(0xBFE8FF if awake else sh))
+        if glint - 2 <= y <= glint:
+            g.set(cx + 1, y, hx(0xFFFFFF))
+            g.set(cx + 2, y, hx(0xFFFFFF if y == glint - 1 else 0xBFE8FF))
+    g.set(cx, end, hx(hi))
+    g.set(cx + 1, end, hx(sh))
+    g.set(cx, end + 1, hx(st))
+
+
+def reiatsu_frame(f, awake=0):
+    """Spiritual pressure standing up off a blade: a tall flame, blue-white at its rim and dark within, a katana point
+    down in its core, a ring of pressure round its foot. Awake, the flame reaches higher, ring after ring is thrown
+    outward and reishi streams up beside it."""
     g = Grid()
-    ph = f / REI_FRAMES
-    cx = 24.0
-    col = set()
-    for y in range(N):  # the flare: widest at its foot, its edges torn into upward tongues that travel up
-        for x in range(N):
-            px, py = x + 0.5, y + 0.5
-            if py > 43:
-                continue
-            right = px >= cx
-            tooth = ((py / 7.0 + ph + (0.5 if right else 0.0)) % 1.0)
-            w = 5.5 + 8.5 * gauss(py - 43, 8.0) + 2.6 * tooth
-            tip = 3.0 + abs(px - cx) * 0.35 + 4.0 * (0.5 + 0.5 * math.sin((px - cx) * 0.75 + ph * math.tau))
-            if py < tip:
-                continue
-            d = abs(px - cx) / w
-            if d > 1:
-                continue
-            band = 0.5 + 0.5 * math.sin(math.tau * (py / 11 + ph))
-            d -= 0.14 * band * (1 - d)
-            col.add((x, y))
-            g.set(x, y, hx(REI_WHITE if d < 0.13 else REI_PALE if d < 0.42 else REI_MID if d < 0.76 else REI_DEEP))
-    g.outline(hx(REI_DARK), col)
-    for i in range(7):  # spirit particles streaming up beside the flare
-        t = (ph + i / 7) % 1.0
-        sx = int(cx + (-1 if i % 2 else 1) * (14 + (i * 5) % 6) + math.sin(t * math.tau + i) * 1.2)
-        sy = int(42 - t * 40)
-        if 0 < sy < 44 and not g.filled(sx, sy):
-            g.set(sx, sy, hx(REI_PALE if t < 0.6 else REI_MID))
-
-    # the sword, leaning a little: a dark line all round so it reads in front of the light
-    def at(y):  # blade centre at row y (one texel of lean every seven rows)
-        return 24 + (y - 41) // -7
-    sword = {}
-    for y in range(17, 42):
-        c = at(y)
-        sword[(c - 1, y)] = 0xF4F8FF
-        sword[(c, y)] = 0xB8C2D2
-        sword[(c + 1, y)] = 0x6A7486
-    c = at(16)
-    for x in range(c - 4, c + 5):  # tsuba: a dark iron guard, its rim catching the light
-        for y in (14, 15, 16):
-            if y != 15 and x in (c - 4, c + 4):
-                continue
-            sword[(x, y)] = 0xD8B060 if y == 14 else 0x3A3426 if y == 16 else 0x6A5A38
-    for y in range(3, 14):  # grip: dark wrap with pale diamonds
-        c = at(y)
-        for dx in (-1, 0, 1):
-            diamond = (y - 3) % 3 == 1 and dx == 0
-            sword[(c + dx, y)] = 0xE8ECF4 if diamond else 0x2A3460 if dx < 0 else 0x141A34
-    c = at(2)
-    for dx in (-1, 0, 1):  # pommel
-        sword[(c + dx, 2)] = 0xD8B060 if dx < 1 else 0x8A6428
-    g.outline(hx(0x060A14), set(sword))
-    for (x, y), cc in sword.items():
-        g.set(x, y, hx(cc))
-
-    # the ground: split open round the blade, the two halves heaved up at the break, the cracks lit from below
-    def ground_fn(x, y):
-        if abs(x - 24) < 1.2 and y < 43:
-            return False
-        top = 41 - 2.5 * gauss(x - 24, 5) + 0.8 * math.sin(x * 1.3)
-        return top <= y <= 46 and abs(x - 24) <= 22 - (y - 41) * 1.6
-    ground = mask(ground_fn)
-    for (x, y) in ground:
-        lift = not g.filled(x, y - 1) or (x, y - 1) not in ground
-        g.set(x, y, hx(0x4A5670 if lift and x < 24 else 0x3A4458 if lift else 0x262E40 if y < 44 else 0x161C2A))
-    glow = REI_PALE if f % 4 in (1, 2) else REI_MID
-    for ang, ln in ((-2.75, 10), (-0.35, 11), (3.0, 7), (0.2, 7)):  # cracks, from the blade outward
-        for s_ in range(2, ln):
-            x = int(24 + math.cos(ang) * s_ * 1.6)
-            y = int(43 + abs(math.sin(ang)) * s_ * 0.4 + (s_ % 3 == 0))
-            if (x, y) in ground:
-                g.set(x, y, hx(glow if s_ < ln - 3 else REI_MID))
-    g.outline(hx(0x060A14), ground)
-    for x in range(22, 27):  # where the blade went in
-        if not g.filled(x, 42) or (x, 42) in ground:
-            g.set(x, 42, hx(REI_WHITE if x in (23, 24, 25) else REI_PALE))
-    for i, (ox, size) in enumerate(((-16, 2), (14, 2), (-10, 1), (18, 1), (8, 1))):  # chunks torn up and lifting
-        t = (ph + i * 0.37) % 1.0
-        fx = int(24 + ox + (1 if ox > 0 else -1) * t * 3)
-        fy = int(40 - t * 24)
-        sz = size if t < 0.75 else 1
-        cells = {(fx + dx, fy + dy) for dx in range(sz + 1) for dy in range(sz)}
-        g.outline(hx(0x060A14), cells)
-        for (x, y) in cells:
-            g.set(x, y, hx(0x5A6680 if y == fy else 0x2E3648))
+    ph = f / FRAMES
+    cx, cy = 24.0, 31.0
+    m = reiatsu_flame(ph, awake)
+    rim_fill(g, m, cx, 28, REI_RIM, REI_IN, 0x0E2A40, 0x03060C, 0x081220, hi_at=5.0 - (3.0 if awake else 0.0) + 1.5 * wave(ph, 2))
+    seam = (0x2A6A9A if wave(ph, 2) > 0 else 0x1A4A72) if awake else 0x123A5C
+    for (x, y) in m:  # the well: a tall pit ringed by a thin seam, where the blade stands
+        e = ((x + 0.5 - cx) / 7.2) ** 2 + ((y + 0.5 - cy + 1.0) / 11.2) ** 2
+        if e < 1 and edge_dist(m, x, y) > 2:
+            g.set(x, y, hx(0x020408 if e < 0.8 else seam))
+    g.outline(hx(INK))
+    reiatsu_blade(g, 23, 16, 25, 5, ph, awake)
+    if awake:
+        for j in range(2):  # rings thrown outward, one after the other, fading as they widen
+            q = (ph * 2 + j * 0.5) % 1.0
+            if q < 0.9:
+                tones = (0xFFFFFF, 0xBFE8FF, 0x5FB8E8) if q < 0.4 else (0xBFE8FF, 0x5FB8E8, 0x2A6A9A) if q < 0.7 else (0x5FB8E8, 0x2A6A9A, 0x1A4468)
+                reiatsu_ring(g, cx, 40.0, 11.0 + 12.5 * q, m, tones)
+    else:
+        reiatsu_ring(g, cx, 40.0, 19.6 + 0.9 * wave(ph), m, (0xFFFFFF, 0xBFE8FF, 0x5FB8E8) if wave(ph) > -0.3 else (0xBFE8FF, 0xBFE8FF, 0x5FB8E8))
+    count = 9 if awake else 5
+    for i in range(count):  # reishi streaming up beside the flame
+        t = (ph + i / count) % 1.0
+        side = -1 if i % 2 else 1
+        sx = int(cx + side * (10.5 + (i * 5) % 7) + 1.2 * wave(t, 1, i * 0.21))
+        sy = int(38 - t * 34)
+        for dy in range(2 if awake and i % 3 == 0 else 1):
+            if 0 <= sy + dy < 36 and not g.filled(sx, sy + dy):
+                g.set(sx, sy + dy, hx(0xFFFFFF if t < 0.25 else 0xBFE8FF if t < 0.6 else 0x5FB8E8))
     return g
 
 
-def reiatsu_frames():
-    return [reiatsu_frame(f) for f in range(REI_FRAMES)]
-
-
-def reiatsu_backdrop():
-    """Far layer: Karakura-style rooftops and a power line under a moon, at night."""
-    g = Grid(BW, BH)
-    for y in range(BH):
-        for x in range(BW):
-            g.set(x, y, hx(ramp((0x05070F, 0x080C1A, 0x0C1426, 0x121D34), y / 125, x, y)))
-    for i in range(70):  # stars
-        sx, sy = int(hash01(i, 1, 7) * BW), int(hash01(i, 2, 7) * 110)
-        g.set(sx, sy, hx(0x3A4A6A if hash01(i, 3, 7) < 0.7 else 0x8A9ABA))
-    mx, my = 196, 38  # the moon, off to one side
-    for y in range(my - 16, my + 17):
-        for x in range(mx - 16, mx + 17):
-            d = math.hypot(x + 0.5 - mx, y + 0.5 - my)
-            if d < 11.5:
-                spot = vnoise(x, y, 4, 11) > 0.62
-                g.set(x, y, hx(0x9AA8C0 if spot else 0xC8D2E2 if d < 10.5 else 0x8090A8))
-            elif d < 16:
-                g.set(x, y, hx(ramp((0x0E1830, 0x16223E), (16 - d) / 4.5, x, y)))
-    roofs = []  # houses: (left, right, eave y, ridge rise)
-    x = -6
-    i = 0
-    while x < BW + 6:
-        wdt = 22 + int(hash01(i, 5, 3) * 24)
-        eave = 104 + int(hash01(i, 6, 3) * 20) - (10 if i % 4 == 1 else 0)
-        roofs.append((x, x + wdt, eave, 6 + int(hash01(i, 7, 3) * 8)))
-        x += wdt - 3
-        i += 1
-    for (l, r, eave, rise) in roofs:
-        midx = (l + r) / 2
-        for xx in range(l, r):
-            top = eave - rise * (1 - abs(xx + 0.5 - midx) / ((r - l) / 2))
-            for yy in range(int(top), BH):
-                edge = yy <= top + 1
-                g.set(xx, yy, hx(0x1A2438 if edge and xx < midx else 0x141C2E if edge else 0x0A0F1C))
-        for k in range(int(hash01(l, 8, 3) * 3)):  # a lit window or two
-            wx = int(l + 5 + hash01(l, 9 + k, 3) * (r - l - 12))
-            wy = eave + 7 + k * 6
-            for dx in range(3):
-                for dy in range(3):
-                    g.set(wx + dx, wy + dy, hx(0x4A4428 if dy else 0x6A5E34))
-    for px_ in (40, 214):  # power poles and the sagging wire between them
-        for yy in range(58, 130):
-            g.set(px_, yy, hx(0x0A0F1C))
-            g.set(px_ + 1, yy, hx(0x101828))
-        for dx in range(-6, 8):
-            g.set(px_ + dx, 62, hx(0x0E1524))
-    for xx in range(41, 214):
-        t = (xx - 41) / 173
-        g.set(xx, int(64 + 22 * 4 * t * (1 - t)), hx(0x182238))
-    vignette(g)
-    return g
-
-
-def reiatsu_backdrop_mid():
-    """Mid layer: a far-off pillar of spiritual pressure in the sky and drifting reishi motes (transparent)."""
-    g = Grid(BW, BH)
-    bx = 92
-    for y in range(0, 116):
-        for x in range(bx - 14, bx + 15):
-            w = 4.5 + 6 * gauss(y - 114, 22)
-            d = abs(x + 0.5 - bx) / w
-            if d <= 1:
-                a = 150 if d < 0.3 else 95 if d < 0.65 else 50
-                if a < 100 and dither(x, y) > 0.75:
-                    continue
-                g.set(x, y, hx(0xDDF2FF if d < 0.3 else REI_PALE if d < 0.65 else REI_MID, a))
-    for y in range(102, 122):  # the burst where it meets the roofs
-        for x in range(bx - 30, bx + 31):
-            e = ((x + 0.5 - bx) / 30) ** 2 + ((y + 0.5 - 114) / 7) ** 2
-            if 0.55 < e <= 1 and dither(x, y) < 0.6:
-                g.set(x, y, hx(REI_MID, 110))
-    for i in range(46):  # reishi motes
-        sx, sy = int(hash01(i, 1, 21) * BW), int(hash01(i, 2, 21) * 200)
-        big = hash01(i, 3, 21) > 0.8
-        c = hx(REI_PALE, 170 if big else 120)
-        g.set(sx, sy, c)
-        if big:
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                g.set(sx + dx, sy + dy, hx(REI_MID, 90))
-    return g
+def reiatsu_frames(awake=0):
+    return [reiatsu_frame(f, awake) for f in range(FRAMES)]
 
 # ==== SHARED END
 
@@ -331,6 +252,5 @@ def save(img, name):
 
 
 if __name__ == "__main__":
-    save(strip(reiatsu_frames()), "reiatsu")
-    save(reiatsu_backdrop().image(), "reiatsu_card")
-    save(reiatsu_backdrop_mid().image(), "reiatsu_card_mid")
+    save(strip(reiatsu_frames(0)), "reiatsu")
+    save(strip(reiatsu_frames(1)), "reiatsu_awake")

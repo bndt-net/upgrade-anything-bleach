@@ -22,6 +22,7 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -38,6 +39,8 @@ public final class Quests {
     public static void init(IEventBus modBus) {
         QuestRegistry.register(modBus);
         modBus.addListener(QuestNet::register);
+        // LOWEST: the pack bridge of this lane starts after compat.PackCompat has queued the others (see PackQuests).
+        modBus.addListener(EventPriority.LOWEST, PackQuests::onCommonSetup);
         NeoForge.EVENT_BUS.addListener(Quests::onLogin);
         NeoForge.EVENT_BUS.addListener(Quests::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Quests::onChangeDimension);
@@ -138,6 +141,12 @@ public final class Quests {
                 l.progressChanged(player);
             }
         }
+        if (PackQuests.active()) {
+            return; // the pack's quest screen shows its own "quest complete"
+        }
+        if (!player.connection.hasChannel(QuestNet.Completed.TYPE)) {
+            return; // no client that knows the toast packet (a game-test player, or a client without the mod)
+        }
         for (QuestBook.Quest q : finished) {
             PacketDistributor.sendToPlayer(player, new QuestNet.Completed(q.id()));
         }
@@ -231,11 +240,13 @@ public final class Quests {
     /** STAGE, LEVEL and "already in that dimension" are states, so they are compared rather than counted. */
     private static void checkState(ServerPlayer player) {
         SoulData soul = Progression.get(player);
-        trigger(player, QuestEvent.STAGE, Integer.toString(soul.stage()), 1);
+        if (!soul.isUndecided()) { // awakened with no discipline yet: stage 1 means a discipline was taken
+            trigger(player, QuestEvent.STAGE, Integer.toString(soul.stage()), 1);
+        }
         if (soul.isSoulReaper()) {
             trigger(player, QuestEvent.LEVEL, "", soul.level());
         }
-        trigger(player, QuestEvent.LATENT, "", soul.isAwakened() ? SpiritPressure.MAX_LATENT : SpiritPressure.latent(player));
+        trigger(player, QuestEvent.LATENT, "", soul.hasDiscipline() ? SpiritPressure.MAX_LATENT : SpiritPressure.latent(player));
         trigger(player, QuestEvent.PATH, Integer.toString(Progression.path(player)), 1);
         QuestChecks.run(player);
         String name = dimensionName(player.level().dimension());
@@ -260,12 +271,37 @@ public final class Quests {
         if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
-        QuestBook.Quest quest = QuestBook.get(payload.quest());
+        claim(player, QuestBook.get(payload.quest()));
+    }
+
+    /**
+     * The handbook's own Claim: pays a complete quest's whole reward, once. Refused while the pack's quest screen pays
+     * the rewards ({@link PackQuests}).
+     *
+     * @return whether the reward was paid
+     */
+    static boolean claim(ServerPlayer player, QuestBook.Quest quest) {
+        if (PackQuests.active()) {
+            return false;
+        }
         QuestData data = QuestData.get(player);
         if (quest == null || !data.isCompleted(quest.id()) || data.isClaimed(quest.id())) {
-            return;
+            return false;
         }
-        data.claimed.add(quest.id());
+        data.claimed.add(quest.id()); // first, so nothing that happens while paying can pay it again
+        payItems(player, quest);
+        payBonus(player, quest);
+        if (quest.id().equals(data.pinned)) {
+            data.pinned = nextOpen(data);
+        }
+        player.sendSystemMessage(Component.translatable("quest.bleachmod.claimed", Component.translatable(quest.key("title"))));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, player.getSoundSource(), 0.6f, 1.4f);
+        sync(player);
+        return true;
+    }
+
+    /** The quest's item rewards. The caller has recorded the claim. */
+    static void payItems(ServerPlayer player, QuestBook.Quest quest) {
         for (QuestBook.Reward reward : quest.items()) {
             Identifier id = Identifier.tryParse(reward.item());
             if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
@@ -283,18 +319,16 @@ public final class Quests {
                 give(player, stack);
             }
         }
+    }
+
+    /** The quest's spirit XP and Kan: what only this mod can pay. The caller has recorded the claim. */
+    static void payBonus(ServerPlayer player, QuestBook.Quest quest) {
         if (quest.xp() > 0) {
             Progression.awardXp(player, quest.xp());
         }
         if (quest.kan() > 0) {
             Kan.give(player, quest.kan());
         }
-        if (quest.id().equals(data.pinned)) {
-            data.pinned = nextOpen(data);
-        }
-        player.sendSystemMessage(Component.translatable("quest.bleachmod.claimed", Component.translatable(quest.key("title"))));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, player.getSoundSource(), 0.6f, 1.4f);
-        sync(player);
     }
 
     static void onPin(QuestNet.Pin payload, IPayloadContext context) {

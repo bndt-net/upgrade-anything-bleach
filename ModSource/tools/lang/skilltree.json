@@ -3,6 +3,7 @@
   "screen.bleachmod.skill_tree": "Skill Tree",
   "skill.bleachmod.button": "Skills",
   "skill.bleachmod.button.tip": "Skill Tree: spend the points your spirit level earns",
+  "skill.bleachmod.locked": "Awaken your Reiatsu first",
 
   "skill.bleachmod.tab.arts": "Zankensoki",
   "skill.bleachmod.branch.hoho": "Hoho",
@@ -15,6 +16,7 @@
   "skill.bleachmod.branch.fullbring": "Fullbring",
 
   "skill.bleachmod.screen.title": "Skill Tree",
+  "skill.bleachmod.screen.undecided": "Awakened · no discipline yet",
   "skill.bleachmod.screen.level": "Spirit Level %s",
   "skill.bleachmod.screen.points": "Skill Points",
   "skill.bleachmod.screen.progress": "Progress",
@@ -36,8 +38,8 @@
   "skill.bleachmod.state.open": "Click to learn",
   "skill.bleachmod.state.upgrade": "Click to raise the rank",
   "skill.bleachmod.state.maxed": "Mastered",
-  "skill.bleachmod.state.not_awakened": "Your spiritual power has not awakened",
-  "skill.bleachmod.state.wrong_path": "Only for the %s path",
+  "skill.bleachmod.state.not_awakened": "Your Reiatsu has not awakened",
+  "skill.bleachmod.state.wrong_path": "Only for the %s discipline",
   "skill.bleachmod.state.rival": "You chose %s instead",
   "skill.bleachmod.state.requires": "Requires %s",
   "skill.bleachmod.state.level": "Needs spirit level %s (you are %s)",

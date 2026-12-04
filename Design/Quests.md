@@ -41,38 +41,71 @@ A target ending in `*` matches by prefix. The quest lane's own checks run once a
 
 **Item specs:** `path` (an item; count = how many), `#tag` (a `bleachmod` item tag; count = how many different items), `*` (any item), each optionally with `@component>=n` or `@component.field>=n` (an integer data component, or an integer field of one, read through its codec). Examples: `#hollow_masks`, `#zanpakuto@forged.temper>=3`, `*@forge_quality>=2`, `asauchi@forge_imprint_bonus>=1`. Every id is checked at server start and missing ones are logged.
 
-**Rewards** are items, spirit XP and Kan (paid with `Kan.give`; amounts from the `QuestBook.Pay` table: 5 / 15 / 30 / 60 / 120 / 250 / 500). Each quest has an icon item. A quest may grant a **title** (lang `quest.bleachmod.<id>.honour`), shown beside the book's header once complete; Proving Pit tier V is the only one.
+Each quest has an icon item. A quest may grant a **title** (lang `quest.bleachmod.<id>.honour`), shown beside the book's header once complete; Proving Pit tier V is the only one.
+
+## Rewards (raised 2026-12-04)
+
+Every quest is worth claiming, and the last quest of a chapter is an event. All numbers live in `QuestBook`: the `Tier` table for Kan and spirit XP, the quest table for items.
+
+- **Every quest has a tier** and pays that tier's Kan (`Kan.give`) and spirit XP. No quest pays nothing.
+
+| Tier | Trivial | Easy | Modest | Fair | Hard | Severe | Legend |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kan | 10 | 25 | 50 | 100 | 200 | 400 | 800 |
+| Spirit XP | 20 | 50 | 100 | 200 | 400 | 800 | 1600 |
+
+- A quest may name **more XP than its tier** (the milestones of chapters 1 to 5, the first-kill hunts, the Privaron, the Pit), never less.
+- **One quest ends each chapter** (`finale()`): it pays its tier's Kan and XP twice (`FINALE_BONUS`) and carries the chapter's best items. The table refuses to load without exactly one per chapter.
+- **Items are things to use**: food, Soul Candy, Bandages, salves, Reishi Crystal, Spirit Thread, Spirit Steel, Tempering Stones (17 in the whole book), and for the hardest quests golden apples, diamonds, one Netherite Ingot and two Enchanted Golden Apples. At most 6 kinds per quest (`MAX_REWARD_ITEMS`; the pack's quest screen shows them in one row).
+- **Discipline 10 holds.** What is earned is handed out only where this document already named it, in the same numbers: 1 Asauchi, 1 Hell Butterfly, 5 Garganta Shard (2 + 3), 5 Vasto Core, 4 Menos Shard, 12 Hollow Fragment, 6 Hollow Mask Shard. No Zanpakuto, no Hollow Mask, no boss drop was added. The game test `book_rules` holds these totals.
+- The whole book pays about 25,700 Kan and 60,100 spirit XP (before: 12,455 and 34,400).
 
 ## The quest line
 
-| Chapter | Quest | Needs | Objective | Reward |
-| --- | --- | --- | --- | --- |
-| 1 Awakening | Something in the Dark | — | Kill 1 Hollow (any) | **Asauchi** |
-| 1 | Substitute | previous | Become a Soul Reaper | Shihakusho set, **Substitute Badge** |
-| 1 | Konso | previous | Send on 3 Plus souls | 4 Reishi Crystal |
-| 1 | Hollow Hunter | Substitute | Kill 10 Hollows (tier 1) | Spirit Thread, 100 spirit XP |
-| 2 Zanpakuto | Sleep With Your Sword | Substitute | 60 seconds of Jinzen | 2 Reishi Crystal |
-| 2 | A Blade of Your Own | previous | Complete the Imprint | **Hell Butterfly** |
-| 2 | Ask Its Name | previous | Reach Shikai | 150 spirit XP |
-| 2 | First Technique | previous | Use your Shikai's special 10 times (`ABILITY` target `shikai_special`) | Tempering Stone |
-| 2 | Flash Step | Substitute | Use Shunpo 25 times | 50 spirit XP |
-| 3 Soul Society | The Gate Between Worlds | A Blade of Your Own | Open a Senkaimon | 2 Spirit Lantern, 100 spirit XP |
-| 3 | Rukongai | previous | Enter Soul Society | 200 spirit XP |
-| 4 Hueco Mundo | Garganta | Ask Its Name | Enter Hueco Mundo | 2 **Garganta Shard** |
-| 4 | Menos Grande | previous | Kill a Gillian-class Hollow | 300 spirit XP |
-| 4 | The Forest of Menos | previous | Kill 5 Gillian-class Hollows | 4 Menos Shard (Tenshintai removed, Expansion.md section 5) |
-| 4 | Adjuchas | Menos Grande | Kill 3 Adjuchas | 600 spirit XP |
-| 4 | Vasto Lorde | Adjuchas | Kill a Vasto Lorde | 1000 spirit XP |
-| 4 | Ban-kai | Vasto Lorde | Reach Bankai | 3 Garganta Shard |
-| 5 Hollowfication | The Other Me | Ban-kai | Kill the Horned Hollow | 1500 spirit XP |
-| 5 | Visored | previous | Reach Visored | 5 Vasto Core |
-| 5 | Cero | previous | Fire 10 Cero | 2000 spirit XP |
-| 5 | The Mask Holds | Visored, The Garganta | Earn 1 s of mask mastery | 500 spirit XP, 60 Kan |
-| 5 | Mastery of the Mask | previous | Earn 60 s of mask mastery | Hollow Mask Shard, 3000 spirit XP, 500 Kan |
+**Main** marks the main line: 14 quests in one chain, each needing the one before it. In the pack's quest screen they are the chain it draws and its tracker follows; every other quest is a side quest.
+
+| Chapter | Quest | Needs | Objective | Tier | Reward besides the tier |
+| --- | --- | --- | --- | --- | --- |
+| 1 Awakening | Something in the Dark (**main**) | — | Kill 1 Hollow (any) | Trivial | **Asauchi**, 4 Onigiri |
+| 1 | Substitute (**main**, chapter end) | previous | Become a Soul Reaper | Easy ×2 | Shihakusho set, **Substitute Badge**, 3 Soul Candy |
+| 1 | Konso | Substitute | Send on 3 Plus souls | Easy | 6 Reishi Crystal, 2 Soul Candy |
+| 1 | Hollow Hunter | Substitute | Kill 10 Hollows (tier 1) | Modest, 150 XP | 2 Spirit Thread, 3 Bandage |
+| 2 Zanpakuto | Sleep With Your Sword (**main**) | Substitute | 60 seconds of Jinzen | Easy | 4 Reishi Crystal, 2 Green Tea |
+| 2 | A Blade of Your Own (**main**) | previous | Complete the Imprint | Modest, 200 XP | **Hell Butterfly**, 4 Reishi Crystal |
+| 2 | Ask Its Name (**main**, chapter end) | previous | Reach Shikai | Fair ×2, 300 XP ×2 | Tempering Stone, 2 Spirit Thread, 4 Soul Candy |
+| 2 | First Technique | Ask Its Name | Use your Shikai's special 10 times (`ABILITY` target `shikai_special`) | Modest | Tempering Stone, 4 Reishi Crystal |
+| 2 | Flash Step | Substitute | Use Shunpo 25 times | Easy | 3 Soul Candy |
+| 3 Soul Society | The Gate Between Worlds | A Blade of Your Own | Open a Senkaimon | Modest, 150 XP | 4 Spirit Lantern, 4 Onigiri |
+| 3 | Rukongai (chapter end) | previous | Enter Soul Society | Fair ×2, 300 XP ×2 | 6 Dango, Bento |
+| 4 Hueco Mundo | Garganta (**main**) | Ask Its Name | Enter Hueco Mundo | Fair | 2 **Garganta Shard**, 2 Healing Salve |
+| 4 | Menos Grande (**main**) | previous | Kill a Gillian-class Hollow | Fair, 400 XP | 4 Bandage, 4 Soul Candy |
+| 4 | The Forest of Menos | Menos Grande | Kill 5 Gillian-class Hollows | Hard | 4 Menos Shard, 3 Healing Salve (Tenshintai removed, Expansion.md section 5) |
+| 4 | Adjuchas (**main**) | Menos Grande | Kill 3 Adjuchas | Hard, 800 XP | Tempering Stone |
+| 4 | Vasto Lorde (**main**) | Adjuchas | Kill a Vasto Lorde | Severe, 1200 XP | 4 Healing Salve, 2 Golden Apple |
+| 4 | Ban-kai (**main**, chapter end) | Vasto Lorde | Reach Bankai | Severe ×2 | 3 Garganta Shard, 2 Tempering Stone, 4 Golden Apple, 6 Diamond |
+| 5 Hollowfication | The Other Me (**main**) | Ban-kai | Kill the Horned Hollow | Legend, 2000 XP | 4 Healing Salve, 2 Golden Apple |
+| 5 | Visored (**main**) | previous | Reach Visored | Severe | 5 Vasto Core, 2 Golden Apple |
+| 5 | Cero | Visored | Fire 10 Cero | Hard, 2000 XP | 8 Soul Candy |
+| 5 | The Mask Holds (**main**) | Visored, The Garganta | Earn 1 s of mask mastery | Fair, 500 XP | 2 Moon Salve |
+| 5 | Mastery of the Mask (**main**, chapter end) | previous | Earn 60 s of mask mastery | Legend ×2 | Hollow Mask Shard, 2 Tempering Stone, Netherite Ingot, Enchanted Golden Apple |
 
 "Something in the Dark" is how a new player gets their first Asauchi, so an ordinary Hollow must be killable with iron gear.
 
-Every quest above also pays Kan now (5 to 500).
+Chapter ends of the later chapters: Handmade Charms (6), The Crown of Hueco Mundo (7), What the Vault Keeps (8), Proving Pit tier V (9), A Smith of Souls (10), Every Offering (11), The Big Meal (12), A Lion in the Body (13), A Room for Tea (14).
+
+## In the Upgrade Anything pack (one quest screen)
+
+Two quest trackers overlapped in the pack. With Upgrade Arsenal installed (a build that has `QuestPath.Step.extra` and `Quests.settle`), its quest screen is the only quest GUI:
+
+- **Not shown:** the handbook's tracker and its "quest complete" toast. The handbook still opens (Lore and Index); its **Quests** tab opens Upgrade Arsenal's quest screen on the Soul Reaper path, on top of the book. The handbook has no key of its own, so Upgrade Arsenal's quest key is the only one.
+- **One list.** The path is built from `QuestBook` at start-up (`compat/arsenal/QuestBridge`): one chapter per handbook chapter, one step per quest, with the handbook's texts, objectives and rewards. Chapters with main-line quests are main chapters; the others are side chapters.
+- **Progress** stays in the handbook's data, fed by `Quests.trigger`; Upgrade Arsenal's goals read it live. Nothing is counted twice.
+- **Claims** are made in Upgrade Arsenal's screen, once. It gives the items; the handbook's side pays the spirit XP and Kan through the step's "extra" reward and records the claim in its own data too, so removing Upgrade Arsenal later does not offer the reward again. The handbook's own Claim is refused meanwhile.
+- **Old saves.** At login and once a second: a quest claimed in the handbook before is closed in Upgrade Arsenal without paying; a quest finished but never claimed that Upgrade Arsenal already counts as closed (the earlier bridge closed finished quests by itself) has its whole reward handed over at once, with a chat line.
+- Upgrade Arsenal's tracker follows a path only once the player ticks "Track this path" on its tab (its default for every path but the first).
+- Without Upgrade Arsenal, or with a stock build that lacks the two hooks, nothing changes: the handbook shows, tracks and pays as described above.
+
+Game tests (`bleachmod:quest`): `standalone_claim_pays_once`, `progress_reaches_pack`, `pack_claim_pays_once`, `old_claims_carried_over`, `book_rules`.
 
 ## Chapters 6 to 14 (expansion, 2026-12-03)
 
@@ -107,3 +140,12 @@ The formerly wanted triggers (Great Forge kindled, Asauchi forged, offering kind
 | 7 | Keyed Bait | — | Keyed Hollow Bait |
 
 Wanted trigger: a mined-ore event, so Reishi Ore need not be picked with Silk Touch.
+
+## Build pages (2026-12-04)
+
+A multiblock's page in the Handbook Index shows the build as a small 3D scene that places its blocks step by step
+(`client/quest/BuildScene`, drawn by `BuildSceneRenderer`), in place of the earlier flat layer grid. "Full view" opens
+`BuildScreen`: the same scene across the screen, each step's text on a pointer, a progress bar, and arrows to the other
+builds (Space pauses, Left and Right step, R restarts, drag turns, the wheel zooms). The steps and block lists come from
+`quest/MultiblockGuide`, which reads the shapes from the lanes that own them (Senkaimon, Summoning circle, Surrender
+altar, Great Forge), so a page cannot drift from the real build.

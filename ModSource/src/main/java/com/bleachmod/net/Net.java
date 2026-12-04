@@ -17,6 +17,7 @@ public final class Net {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(AbilityKeyPayload.TYPE, AbilityKeyPayload.STREAM_CODEC, Net::onAbilityKey);
         registrar.playToServer(OpenCharmsPayload.TYPE, OpenCharmsPayload.STREAM_CODEC, Net::onOpenCharms);
+        registrar.playToServer(CharmClickPayload.TYPE, CharmClickPayload.STREAM_CODEC, Net::onCharmClick);
         registrar.playToClient(CooldownSyncPayload.TYPE, CooldownSyncPayload.STREAM_CODEC); // handler: client.HudClient
     }
 
@@ -29,6 +30,18 @@ public final class Net {
     private static void onOpenCharms(OpenCharmsPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
             Charms.open(player);
+        }
+    }
+
+    /** Every check (index range, open menu, carried stack, alive, spectator) is in {@link Charms}. */
+    private static void onCharmClick(CharmClickPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player) {
+            switch (payload.action()) {
+                case CharmClickPayload.CLICK -> Charms.clickSlot(player, payload.index(), false);
+                case CharmClickPayload.SHIFT_CLICK -> Charms.clickSlot(player, payload.index(), true);
+                case CharmClickPayload.EQUIP -> Charms.equipFromInventory(player, payload.index());
+                default -> { }
+            }
         }
     }
 

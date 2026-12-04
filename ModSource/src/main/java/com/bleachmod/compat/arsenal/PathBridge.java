@@ -25,8 +25,14 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * Heaven's Pact and Nen.
  *
  * <ul>
- * <li>On the Awaken screen a player with no path sees a "Reiatsu" choice. Picking it only commits them
- * ({@link #chosen}): an Asauchi is still earned (discipline 10), so nothing is handed out.</li>
+ * <li>On the Awaken screen a player with no path sees a "Reiatsu" choice. Picking it wakes their Reiatsu at once
+ * ({@link #chosen}, {@link Progression#awaken}): the pool, spirit levels and the shared skills, with no discipline
+ * yet, and Hollows no quicker to notice them than a Human. Nothing is handed out (discipline 10): an Asauchi, a Quincy
+ * Cross or a memento is still earned, and
+ * binding it decides Soul Reaper, Quincy or Fullbringer. A player who picked the card before it did this is awakened
+ * the next time they log in ({@link #onLogin}).</li>
+ * <li>The other way round still works: a player with no path who earns an Asauchi, a Cross or a memento first awakens on
+ * that discipline and the path is recorded in Upgrade Arsenal ({@code AwakenPaths.claim}).</li>
  * <li>A player holding cursed energy, a pact or Nen who tries to awaken here is refused ({@link #gate}) with a warning;
  * trying again within {@link #CONFIRM_TICKS} wipes their Upgrade Arsenal path ({@code AwakenPaths.wipeOwn}) and the
  * awakening goes on. Creative players are never asked (Progression skips the gate).</li>
@@ -45,8 +51,8 @@ public final class PathBridge {
     static final String TITLE = "Reiatsu";
     /** Card text (Upgrade Arsenal draws it as given; plain sentences). */
     static final List<String> LINES = List.of(
-            "Awaken your soul's own power: Soul Reaper, Quincy or Fullbringer.",
-            "Nothing is handed to you. Earn an Asauchi, a Quincy Cross or a Fullbring memento.");
+            "Your Reiatsu wakes at once: a pool of spirit energy, spirit levels and a skill tree.",
+            "Your discipline is still earned: an Asauchi, a Quincy Cross or a Fullbring memento.");
     static final int COLOR = 0x5FB8E8;
     static final String ICON = "bleachmod:asauchi";
     /** Card emblem (tools/textures/awaken_emblem.py) and the sound of choosing the card: a blade's ring. */
@@ -74,6 +80,7 @@ public final class PathBridge {
         Progression.awakenGate = PathBridge::gate;
         Progression.onAwakened = p -> AwakenPaths.claim(p, ID);
         NeoForge.EVENT_BUS.addListener(PathBridge::onUse);
+        NeoForge.EVENT_BUS.addListener(PathBridge::onLogin);
         NeoForge.EVENT_BUS.addListener(PathBridge::onLogout);
         BleachMod.LOGGER.info("Upgrade Arsenal awakening: spiritual pressure is one path among its own");
     }
@@ -87,12 +94,34 @@ public final class PathBridge {
         }
     }
 
-    /** The player picked the Reiatsu card: say how to begin. Nothing else (an Asauchi is earned). */
+    /**
+     * The player picked the Reiatsu card: their Reiatsu wakes now, with no discipline ({@link Progression#awaken} does
+     * it and announces it), and the chat says how each discipline is earned. Nothing is handed out. Upgrade Arsenal has
+     * already stored the path and checked that the player held no other.
+     */
     static void chosen(ServerPlayer player) {
+        Progression.awaken(player);
+        disciplines(player);
+    }
+
+    /** How a discipline is earned, for a player whose Reiatsu is awake with none yet. */
+    private static void disciplines(ServerPlayer player) {
         player.sendSystemMessage(Component.translatable(KEY + "chosen").withStyle(ChatFormatting.AQUA));
         player.sendSystemMessage(Component.translatable(KEY + "chosen.soul_reaper").withStyle(ChatFormatting.GRAY));
         player.sendSystemMessage(Component.translatable(KEY + "chosen.quincy").withStyle(ChatFormatting.GRAY));
         player.sendSystemMessage(Component.translatable(KEY + "chosen.fullbringer").withStyle(ChatFormatting.GRAY));
+    }
+
+    /**
+     * A player who picked the Reiatsu card before it woke anything: Upgrade Arsenal has "reiatsu" stored as their only
+     * path and their soul here is still un-awakened. They are awakened now, as the card does today. A player with one
+     * of Upgrade Arsenal's own paths is left alone ({@code current} reports that path, not ours).
+     */
+    private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && !Progression.get(player).isAwakened()
+                && ID.equals(AwakenPaths.current(player)) && Progression.awaken(player)) {
+            disciplines(player);
+        }
     }
 
     /**

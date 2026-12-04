@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.bleachmod.client.QuestClient;
+import com.bleachmod.quest.PackQuests;
 import com.bleachmod.quest.QuestBook;
 import com.bleachmod.quest.QuestData;
 import com.bleachmod.quest.QuestNet;
@@ -29,6 +30,9 @@ import org.joml.Matrix3x2fStack;
  * (story, objectives with progress, rewards, Claim and Pin). Drawn on a 400 x 232 canvas scaled to fit any GUI size.
  * Shows only what the server synced; Claim and Pin are requests the server checks. Two more tabs in the header:
  * Lore (the history books) and Index (structures, beings, dimensions, items, with search), see {@link HandbookPages}.
+ *
+ * <p>In the pack ({@link PackQuests#active}) the quests are shown and claimed in Upgrade Arsenal's quest screen: the book
+ * opens on Lore and its Quests tab opens that screen on top of the book.
  */
 public class QuestScreen extends Screen {
     private static final float W = 400f, H = 232f;
@@ -63,6 +67,12 @@ public class QuestScreen extends Screen {
         super(Component.translatable("screen.bleachmod.quests"));
     }
 
+    /** Makes the next handbook opened show the Index tab on one entry, by entry id ({@code build:senkaimon}). */
+    public static void showIndex(String entryId) {
+        tab = 2;
+        HandbookPages.select(HandbookPages.Mode.INDEX, entryId);
+    }
+
     /** The Lore or Index pages, built on first use (they read generated assets and the registries). */
     private HandbookPages pages() {
         if (tab == 0) {
@@ -78,6 +88,9 @@ public class QuestScreen extends Screen {
 
     @Override
     protected void init() {
+        if (PackQuests.active() && tab == 0) {
+            tab = 1; // in the pack the quests are in Upgrade Arsenal's screen (the Quests tab opens it): the book opens on Lore
+        }
         QuestData data = data();
         if (data != null && QuestBook.get(selected) == null) {
             QuestBook.Quest q = QuestBook.get(data.pinned());
@@ -498,6 +511,11 @@ public class QuestScreen extends Screen {
         }
         for (int i = 0; i < TABS.length; i++) {
             if (inside(TAB_X + i * (TAB_W + 2), TAB_Y, TAB_W, TAB_H)) {
+                if (i == 0 && PackQuests.active()) {
+                    click();
+                    QuestClient.openPackQuests();
+                    return true;
+                }
                 if (tab != i) {
                     tab = i;
                     click();
@@ -563,6 +581,27 @@ public class QuestScreen extends Screen {
     }
 
     @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        HandbookPages pages = pages();
+        if (pages != null && event.button() == 0) {
+            layout();
+            if (pages.drag((float) event.x() / k - ox, (float) event.y() / k - oy, (float) dx / k, (float) dy / k)) {
+                return true;
+            }
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        HandbookPages pages = pages();
+        if (pages != null && pages.release()) {
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         layout();
         mx = (float) x / k - ox;
@@ -591,6 +630,9 @@ public class QuestScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         HandbookPages pages = pages();
         if (pages != null && event.shortcutKey() == KEY_BACKSPACE && pages.backspace()) {
+            return true;
+        }
+        if (pages != null && pages.key(event)) {
             return true;
         }
         return super.keyPressed(event);

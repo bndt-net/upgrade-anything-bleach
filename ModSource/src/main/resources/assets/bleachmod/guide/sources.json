@@ -187,7 +187,12 @@
    "chapter": "food",
    "group": "Bleach: Rukongai supplies",
    "from": [
+    "Reward of the Handbook quest \"Hollow Hunter\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Menos Grande\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Know Your Enemy\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Relics of the Lesser\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"The Lost Expedition\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Proving Pit: First Gong\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Rukongai Merchant.|bleachmod:kan_coin|mob:bleachmod:rukongai_merchant",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
@@ -224,7 +229,10 @@
   "bento": {
    "chapter": "food",
    "group": "Bleach: tea and food",
-   "from": []
+   "from": [
+    "Reward of the Handbook quest \"Rukongai\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Big Meal\".|bleachmod:soul_handbook|topic:bleach_handbook"
+   ]
   },
   "bento_box": {
    "chapter": "food",
@@ -322,6 +330,7 @@
    "group": "Bleach: tea and food",
    "from": [
     "Reward of the Handbook quest \"The Shopkeeper's Trinkets\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Lion in the Body\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
     "Found in chests: Urahara Shop.|bleachmod:converter_core|topic:bleach_site_urahara_shop"
    ],
@@ -430,6 +439,8 @@
    "chapter": "food",
    "group": "Bleach: tea and food",
    "from": [
+    "Reward of the Handbook quest \"Rukongai\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Room for Tea\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Rukongai Merchant.|bleachmod:kan_coin|mob:bleachmod:rukongai_merchant",
     "Found in chests: Lost Expedition Camp.|bleachmod:hell_butterfly|topic:bleach_site_lost_expedition_camp"
    ]
@@ -710,7 +721,9 @@
   "green_tea": {
    "chapter": "food",
    "group": "Bleach: tea and food",
-   "from": []
+   "from": [
+    "Reward of the Handbook quest \"Sleep With Your Sword\".|bleachmod:soul_handbook|topic:bleach_handbook"
+   ]
   },
   "grilled_spirit_koi": {
    "chapter": "food",
@@ -736,6 +749,15 @@
    "chapter": "food",
    "group": "Bleach: Rukongai supplies",
    "from": [
+    "Reward of the Handbook quest \"Garganta\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Forest of Menos\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Vasto Lorde\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Other Me\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Giants of the Sand\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Relics of the Great\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Hierro\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Proving Pit: Second Gong\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Field Medic\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
     "Found in chests: Lost Expedition Camp.|bleachmod:hell_butterfly|topic:bleach_site_lost_expedition_camp"
    ]
@@ -1154,7 +1176,10 @@
   "moon_salve": {
    "chapter": "food",
    "group": "Bleach: Rukongai supplies",
-   "from": [],
+   "from": [
+    "Reward of the Handbook quest \"The Mask Holds\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Red Moon\".|bleachmod:soul_handbook|topic:bleach_handbook"
+   ],
    "note": "Use: Regeneration III for 6 seconds"
   },
   "name_slip": {
@@ -1211,6 +1236,9 @@
    "chapter": "food",
    "group": "Bleach: tea and food",
    "from": [
+    "Reward of the Handbook quest \"Something in the Dark\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Gate Between Worlds\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Rukongai Merchant\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Rukongai Merchant.|bleachmod:kan_coin|mob:bleachmod:rukongai_merchant",
     "Found in chests: Lost Expedition Camp.|bleachmod:hell_butterfly|topic:bleach_site_lost_expedition_camp"
    ]
@@ -1266,6 +1294,8 @@
    "chapter": "building",
    "group": "Bleach: Soul Society blocks and furniture",
    "from": [
+    "Reward of the Handbook quest \"Paper Walls\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Room for Tea\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Rukongai Merchant.|bleachmod:kan_coin|mob:bleachmod:rukongai_merchant"
    ]
   },
@@ -1341,6 +1371,7 @@
    "chapter": "building",
    "group": "Bleach: Soul Society blocks and furniture",
    "from": [
+    "Reward of the Handbook quest \"Black Pine\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Harvested from Black Pine Leaves.|bleachmod:pine_leaves|item:bleachmod:pine_leaves",
     "Generates in the world: mine or gather it.|bleachmod:pine_sapling"
    ]
@@ -1522,7 +1553,12 @@
    "from": [
     "Reward of the Handbook quest \"Konso\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Sleep With Your Sword\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Blade of Your Own\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"First Technique\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Charm Against the Dark\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Three Knots\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Handmade Charms\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Heart of the Geode\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"A Gift from the Forge\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Silver Tubes\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Every Blend\".|bleachmod:soul_handbook|topic:bleach_handbook",
@@ -1901,7 +1937,18 @@
    "chapter": "food",
    "group": "Bleach: tea and food",
    "from": [
+    "Reward of the Handbook quest \"Substitute\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Konso\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Ask Its Name\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Flash Step\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Menos Grande\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Cero\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Something Watching\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Badge Rattles\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Shopkeeper's Trinkets\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Every Offering\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Open for Business\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Lion in the Body\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
     "Found in chests: Abandoned Clinic, Roadside Shrine, Seireitei, Soul Burial Ground, Urahara Shop and XCUTION Hideout.|minecraft:chest|chapter:structures"
@@ -2052,6 +2099,9 @@
    "chapter": "metals",
    "group": "Bleach: reishi ores and materials",
    "from": [
+    "Reward of the Handbook quest \"Fine Work\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Masterwork\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Great Forge\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Found in chests: Las Noches, Dordoni's Tower, Cirucci's Tower and Gantenbainne's Tower.|minecraft:chest|chapter:structures"
    ]
   },
@@ -2084,6 +2134,7 @@
    "group": "Zanpakuto",
    "from": [
     "Reward of the Handbook quest \"Hollow Hunter\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Ask Its Name\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"A Charm Against the Dark\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Handmade Charms\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
@@ -2257,7 +2308,17 @@
    "chapter": "bleach",
    "group": "Zanpakuto",
    "from": [
+    "Reward of the Handbook quest \"Ask Its Name\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"First Technique\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Adjuchas\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Ban-kai\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Mastery of the Mask\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Packs and Pride\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Crown of Hueco Mundo\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"What the Vault Keeps\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Proving Pit: Last Gong\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Smith of Souls\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Every Offering\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "First duel win against Captain Kenpachi Zaraki.|bleachmod:captains_haori|mob:bleachmod:captain_kenpachi",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
     "Found in chests: Soul Reaper Academy Dojo, Las Noches, Menos Pit, Dordoni's Tower, Cirucci's Tower, Gantenbainne's Tower, The Royal Palace, Seireitei, Senkaimon Shrine, Torii Shrine and Visored Warehouse.|minecraft:chest|chapter:structures"

@@ -72,16 +72,6 @@ public class CharmMenu extends AbstractContainerMenu {
         return clicked;
     }
 
-    /** True if another charm slot than {@code except} already holds this item. */
-    private boolean holdsElsewhere(ItemStack stack, int except) {
-        for (int i = 0; i < CharmData.SIZE; i++) {
-            if (i != except && charms.getItem(i).is(stack.getItem())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private final class CharmSlot extends Slot {
         CharmSlot(Container container, int index, int x, int y) {
             super(container, index, x, y);
@@ -89,7 +79,7 @@ public class CharmMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return Charms.fits(stack) && !holdsElsewhere(stack, getContainerSlot());
+            return Charms.canPlace(charms::getItem, getContainerSlot(), stack);
         }
 
         @Override

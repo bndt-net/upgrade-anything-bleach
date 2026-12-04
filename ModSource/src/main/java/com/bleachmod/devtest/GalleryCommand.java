@@ -421,6 +421,9 @@ public final class GalleryCommand {
         if (stage == Stage.HUMAN) {
             data = SoulData.DEFAULT.withLevel(level);
         } else {
+            if (data.isUndecided() && stage > Stage.SOUL_REAPER) {
+                data = data.withPath(SoulData.PATH_SOUL_REAPER); // as /bleach stage: no discipline yet stops at stage 1
+            }
             data = data.withStage(stage).withLevel(Math.max(level, Stage.LEVEL_REQUIRED[stage])).withXp(0);
             if (stage >= Stage.SHIKAI) {
                 data = data.withFlag(SoulData.FLAG_JINZEN);

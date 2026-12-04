@@ -108,7 +108,8 @@ GROUPS = {
     # -- tab "kitchen"
     "farming": ids("rice daikon azuki_beans soybeans tea_leaves healing_herb persimmon_sapling persimmon_leaves moon_lily"),
     "foods": ids("cooked_rice onigiri bento_box bento miso_soup tofu takuan dried_daikon persimmon dried_persimmon "
-                 "anko mochi daifuku ohagi dango taiyaki amanatto royal_feast water_jug sake_gourd candy_jar"),
+                 "anko mochi daifuku ohagi dango taiyaki amanatto royal_feast water_jug sake_gourd candy_jar "
+                 "spirit_koi grilled_spirit_koi rukon_ayu salted_ayu"),
     "teas": ids("dried_tea roasted_tea dried_persimmon_leaves lunar_tea_leaves green_tea lunar_tea "
                 "cup_of_green_tea cup_of_hojicha cup_of_kakinoha_tea cup_of_lunar_tea cup_of_medicinal_tea cup_of_bitter_tea"),
     "kitchenware": ids("drying_rack iron_kettle unfired_teapot teapot unfired_tea_cup tea_cup"),
@@ -117,6 +118,7 @@ GROUPS = {
     "building_blocks": ids(
         "pine_log pine_wood stripped_pine_log stripped_pine_wood pine_planks pine_stairs pine_slab pine_fence "
         "pine_fence_gate pine_door pine_trapdoor pine_leaves pine_sapling "
+        "persimmon_log stripped_persimmon_log persimmon_planks "
         "rukon_planks engawa_planks "
         "blue_kawara_tiles blue_kawara_tile_stairs blue_kawara_tile_slab "
         "orange_kawara_tiles orange_kawara_tile_stairs orange_kawara_tile_slab "
@@ -130,7 +132,8 @@ GROUPS = {
     "travel": ids("hell_butterfly garganta_shard senkaimon_frame senkaimon_lintel senkaimon_threshold reishukaku "
                   "spirit_paper converter_core reishi_converter kakaku_cannon recall_talisman reiraku_compass denreishinki"),
     "soul_reaper_tools": ids("soul_handbook name_slip soul_candy kikanshinki tenshintai mod_soul_pill caja_negacion "
-                             "sekkiseki_cuffs soul_glove summoning_brazier healing_spring reforging_pool"),
+                             "sekkiseki_cuffs soul_glove summoning_brazier healing_spring reforging_pool "
+                             "spirit_koi_bucket rukon_ayu_bucket"),
     "currency": ids("kan_coin kan_string kan_ingot"),
     "baits": ids("hollow_bait gillian_bait adjuchas_bait keyed_hollow_bait"),
     "relics": ids("grand_fisher_lure hooleer_eye runuganga_heart vasto_crown_shard vasto_shark_tooth vasto_wing_bone "
