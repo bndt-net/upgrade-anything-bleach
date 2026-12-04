@@ -31,7 +31,31 @@ public final class VfxTimeline {
         if (kind == null) {
             return null;
         }
-        return play(kind, VfxGraphData.forKind(kind), x, y, z, dx, dy, dz, scale, color, follow);
+        return play(kind, graphFor(kind, (float) Math.sqrt(dx * dx + dy * dy + dz * dz)), x, y, z, dx, dy, dz, scale, color, follow);
+    }
+
+    /**
+     * The graph a kind plays with a direction of this length. {@link VfxKind#EMPOWERED_HIT} carries its role there
+     * ({@code VfxKind.HIT_*}); every other kind has one graph.
+     */
+    static VfxGraph.Effect graphFor(VfxKind kind, float dirLen) {
+        if (kind == VfxKind.EMPOWERED_HIT) {
+            return switch (VfxKind.hitRole(dirLen)) {
+                case VfxKind.HIT_SOUL_REAPER_MASKED -> VfxGraphData.EMPOWERED_HIT_MASKED;
+                case VfxKind.HIT_QUINCY -> VfxGraphData.EMPOWERED_HIT_QUINCY;
+                case VfxKind.HIT_FULLBRINGER -> VfxGraphData.EMPOWERED_HIT_BRINGER;
+                case VfxKind.HIT_HOLLOW -> VfxGraphData.EMPOWERED_HIT_HOLLOW;
+                default -> VfxGraphData.forKind(kind);
+            };
+        }
+        if (kind == VfxKind.ENCROACHMENT) {
+            // the trial's progress (0 to 1) rides in the direction's length; ENCROACHMENT_FAILED and up = it failed
+            return dirLen >= VfxKind.ENCROACHMENT_FAILED * 0.75f ?VfxGraphData.ENCROACHMENT_FAIL
+                    : dirLen >= VfxTune.ENCROACH_LATE ? VfxGraphData.ENCROACHMENT_LATE
+                    : dirLen >= VfxTune.ENCROACH_MID ? VfxGraphData.ENCROACHMENT_MID
+                    : VfxGraphData.forKind(kind);
+        }
+        return VfxGraphData.forKind(kind);
     }
 
     /** As {@link #play(VfxKind, double, double, double, float, float, float, float, int, Entity)} with an explicit graph (variants). */
@@ -81,6 +105,7 @@ public final class VfxTimeline {
         }
         LIVE.add(e);
         VfxBigMoment.start(e);
+        VfxMoment.start(e);
         step(e);
         // Started before this tick's tick() (e.g. from a packet): tick() must not step it again this tick.
         e.justAdded = !afterTick;

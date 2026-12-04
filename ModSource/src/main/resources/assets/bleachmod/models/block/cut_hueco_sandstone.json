@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bleachmod:block/smooth_hueco_sandstone",
+    "side": "bleachmod:block/cut_hueco_sandstone"
+  }
+}

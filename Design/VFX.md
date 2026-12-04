@@ -257,6 +257,91 @@ Picture moments come from each effect's own graph (its strongest shake is the be
 
 One report line per job: `KIND pass=noon|night|self|screen peakParticles=.. peakEffects=.. peakMeshes=.. worstFrameMs=.. shots=.. ages=.. sounds=.. error=none|<exception>`. The peaks are the counters of `/bleachvfx stats`. `worstFrameMs` is the most work one frame took while the effect played (that frame's client ticks plus its draw call, without the wait for vsync), to be read against the baseline line at the top. A sound id that is not registered is marked `(MISSING)`. A failure in this lane's tick or draw hooks is caught, written on that line, and the run goes on. The last two lines are the totals and `VFXSHOTS DONE`.
 
+## The big-moment director (`client/vfx/VfxMoment.java`)
+
+Not the big-moment pass. The pass (`VfxBigMoment`) is the full-screen shader that draws a pillar, sphere or crescent. The director stages the moment around an effect: camera, letterbox bars, name card, rings on the ground and sound, all timed against the effect's **hit**. The hit is the effect graph's strongest shake; with no shake, its first screen, big, flash or pressure layer after the start. The effect's own graph still draws the move. Numbers are the four columns of the `MOMENT_*` tables in `VfxTune`; the table below copies them as they stand on 2026-12-04, and `VfxTune` has the last word.
+
+| | Technique | Shikai | Mask | Bankai |
+| --- | --- | --- | --- | --- |
+| Kinds (`VfxMoment.tier`) | `HAKKA_NO_TOGAME`, `KYOKUJITSUJIN`, `RAIKOBEN_EXPLOSION`, `BOSS_ROAR`, and `CERO_IMPACT` when its colour is dark (Cero Oscuras) | `RELEASE_SHIKAI`, the nine Shikai `REL_*`, `REL_QUINCY`, `REL_FULLBRING` | `MASK_ON` | `RELEASE_BANKAI`, the nine Bankai `REL_*`, `REL_VOLLSTANDIG`, `REL_FULLBRING_COMPLETE`, `RESURRECCION` |
+| Letterbox bars (share of the screen's height) | none | 0.075 | 0.09 | 0.125 |
+| Name card | none | command and name | none | label and name, larger |
+| Border darkens in the wind-up | no | 0.55 | 0.7 | 0.85 |
+| FOV: tighten before the hit, punch out on it | 0, +0.04 | -0.04, +0.07 | -0.05, +0.08 | -0.08, +0.12 |
+| Ring drawn in along the ground (blocks) | none | 4.5 | 4 | 7 |
+| Hit-stop (ticks) | 1 | 2 | 3 | 4 |
+| View kick, shake, shake length (ticks) | 0.8, 0.7, 10 | 1.6, 1.3, 14 | 2.2, 1.7, 18 | 3.6, 2.6, 28 |
+| Edge flash: strength, ticks | 0.45, 3 | 0.75, 4 | 0.85, 5 | 1.0, 6 |
+| Shock ring on the ground, pressure wave in the air (blocks) | 5, none | 7.5, 4.5 | 8, 5 | 14, 10 |
+| Border keeps the moment's colour (ticks) | 14 | 32 | 36 | 64 |
+| Bars hold after the hit (ticks) | | 30 | 26 | 46 |
+| Bystanders within (blocks, times the effect's scale) | 16 | 20 | 20 | 32 |
+
+The three parts:
+
+1. **Wind-up** (start to hit). The bars slide in over 8 ticks and the release command types itself into the top bar. The border of the view darkens. The FOV tightens for the local player. A ring is drawn in along the ground when the wind-up is at least 6 ticks long. A rising tone is cued so that it ends on the hit (none at the technique tier).
+2. **Hit.** A short hit-stop: this lane's effects stand still for the ticks in the table, on the client only. The centre pulse and a hard edge flash. A kick of the view and a shake. The FOV punches out. The name slams into the bottom bar. A shock ring rolls out along the ground and a pressure wave through the air. A two-layer boom.
+3. **Aftermath.** The border keeps the moment's colour and eases back. The bars hold, then slide away in 10 ticks. A low tail sound 16 ticks after the hit.
+
+Who sees what: the world part (rings, wave, dust) is drawn on every client that plays the effect. The camera and screen part is for the player it happens to. Bystanders inside the radius get a weaker shake and edge treatment, no FOV change and no bars. The exception is a Bankai-tier release called by the server (a boss): everyone near sees its bars and card. At most 4 moments run at once.
+
+Options: `bigMoments` off leaves a plain shake and pulse at 0.6 strength. `reducedMotion` drops the shake, kick, FOV, flashes, dimming and hit-stop; the bars and card stay and fade instead of sliding. `screenEffects` 0 drops everything on the screen. Card text: `bleachmod.vfx.card.*` in `tools/lang/vfx.json`.
+
+A new kind joins a tier by one line in `VfxMoment.tier` (and one in the card table if it has a card). Nothing else is needed: the director reads the hit from the kind's own graph.
+
+## Hollow path: the effects it needs (designed and built 2026-12-04)
+
+For the fourth player path (`Paths.md`, "Hollow (Arrancar)"). Kinds are appended to `VfxKind`; graphs go in `tools/vfx/`. The path's colours are already in the palette: `HOLLOW_BONE`, `HOLLOW_RED`, `HOLLOW_EYE`, `CERO_RED`, `CERO_BLACK`. Its look in one line: bone white and dried-blood red, hard edges, dry sounds; nothing glows blue and nothing leaves an afterimage.
+
+**As built:** the graphs are in `tools/vfx/vfx_hollow.py`; the preview sheet is `tools/preview/hollow_path_vfx.png` (`python tools/vfx/preview_hollow.py`). Two colours were added to the palette (`VfxTune`): `HIERRO_STEEL` (pale steel, Hierro's default) and `CHAIN_RUST` (the Encroachment's links). One new sprite family, `hollowmark` (11 frames, all drawn by `draw_particles.py`): 0 claw rake, 1 four-point star, 2 shoulder plate, 3 forearm blade, 4 half-helm with one horn, 5 chain link, 6 spine ridge, 7 to 10 four slices of a standing figure (Sonído). A particle layer can now `home`: its attraction point is the far end of the direction instead of the spawn point (used by `DEVOUR`).
+
+**Reused as they are, no new kind:**
+
+| Moment | Kind | Note |
+| --- | --- | --- |
+| Cero (stage 2 and up) | `CERO_CHARGE`, `CERO_TRAIL`, `CERO_IMPACT` in `CERO_RED` | the trail is attached to `ProjectileKind.CERO` already |
+| Descorrer | `GARGANTA_OPEN`, `GARGANTA_DRIFT` | `Rifts.openRift` plays them itself |
+| Becoming a Hollow (the Encroachment succeeds, or the pack's roll) | `MASK_ON` at the head, colour `HOLLOW_BONE` | white matter pours over the face; it is a mask-tier big moment already |
+| Reaching stage 3 (the mask breaks) | `MASK_BREAK` at the head, then `LEVEL_UP` | |
+| Resurrección ends | `RELEASE_SEAL` | |
+| Crater of Gran Rey Cero | `TERRAIN_SCORCH`, `SCORCH_EMBERS`, `TERRAIN_DEBRIS` | called by Combat with the crater, as for a black Cero |
+
+**New kinds:**
+
+| Kind | When | pos | direction | scale / color | Build-up | Hit | Aftermath | Starts from | Size |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `HOLLOW_LUNGE` | Lunge (V, stages 1 and 2) | start | **to the end point** | - | 1 tick: a dust ring kicked up at the feet | a low dark-red streak along the path, close to the ground, with three bone-white scratch lines beside it | a landing scuff and dust for 8 ticks | `SHUNPO` without its afterimage; the `HIRENKYAKU` call shape | Small |
+| `REND` | Rend | the player's chest (0.7 of its height) | facing | reach / 3.5 | 2 ticks: one glint at the drawn-back hand | three parallel bone-white claw arcs sweep 90 degrees in 3 ticks, each with a dark-red trailing edge | a three-score claw rake (one `hollowmark` sprite) hangs in the air for 8 ticks and fades | `SLASH` (three `arc` layers side by side) | Small |
+| `BALA_TRAIL` | while a Bala flies (player's or the Arrancar mob's) | segment start | travel per tick | size | first tick only: a flat ring 0.4 blocks wide at the fist | a short hard bolt: white core, `CERO_RED` shell, a tail tapering over 1.5 blocks, no smoke | none | `QUINCY_ARROW_TRAIL`; the client attaches it to `ProjectileKind.BALA` | Small |
+| `BALA_IMPACT` | a Bala hits | hit point | travel | size | 1 tick: a white point | a four-point red star 0.6 blocks across and six sparks | gone in 5 ticks; no scorch, no decal | `NAKE_IMPACT`, smaller | Small (fired twice a second) |
+| `SONIDO` | Sonído (V, stage 3 and up) | start | **to the end point** | - | none: it is instant | the body shears into four flat slices that slide apart for 2 ticks; a hard thin pressure ring at the start, a thin dark-red line to the end point for 2 ticks, a smaller ring at the end. A dry crack, not a whoosh. `speed` lines for the stepping player, 3 ticks | bone-white grit falls at both ends for 6 ticks | `HIRENKYAKU` | Small |
+| `HIERRO_ON` | Hierro is turned on | the player's feet | - | size; colour `Vfx.DEFAULT_COLOR` = `HIERRO_STEEL` | none | a pale steel sheen runs from the feet to the head in 6 ticks; a plate-shaped flash at the chest; a dull clang | grit falls from the shoulders | `BLUT_VENE` | Small |
+| `HIERRO_BLOCK` | a blow or shot lands on Hierro (the caller sends at most 4 a second) | the body's middle, 0.4 blocks toward the attacker | from the attacker to the victim (zero when there is no direct attacker) | size; colour default (`HIERRO_STEEL`) | none | 1 tick: a pale flat plate facing the attacker, and a fan of five pale sparks thrown back along the blow; a metal tick | none | `BLUT_VENE`, one layer | Small |
+| `DEVOUR` | a Hollow player's kill is eaten | the dead Hollow's middle | **to the player's chest (length = distance)** | colour: `HOLLOW_RED`; pale gold for a Plus soul | 2 ticks: the remains break into 12 motes | the motes are pulled along a curve into the player's chest over 10 ticks (a `home` layer) | a red flash on the chest at tick 12 | `HOLLOW_PURIFY` turned round: pulled in instead of rising | Small |
+| `ENCROACHMENT` | the Broken Chain trial, every 40 ticks for its 60 s | the player's chest | **up, its length = how far the trial has run, 0 to 1; `VfxKind.ENCROACHMENT_FAILED` (2) = it failed** | scale 1 (scale would shrink the links); colour default (`CHAIN_RUST`) | loops 2 s a call: three rust-grey chain links circle the chest, and black motes are drawn into one point on it | the links circle tighter and faster as progress rises (variants `ENCROACHMENT_MID` from 0.34, `ENCROACHMENT_LATE` from 0.67, with a red pulse) | on failure (`ENCROACHMENT_FAIL`, length 2) the links fall and break into grey sparks | `SENKEI_AURA` (each call plays 2 s) | Continuous |
+| `GRAN_REY_CERO_CHARGE` | the 1.5 s charge | the open hand | aim | size | ticks 0 to 8: dark-red drops rise from the hand into one point (the blood price). Ticks 8 to 24: the orb grows to 0.9 blocks: crimson with a spinning `CERO_BLACK` band and two thin counter-turning rings; dust and small debris are drawn in along the ground. Ticks 24 to 30: stillness, the orb shrinks by a third, one glint | (the shot itself is the trail) | none | `CERO_CHARGE`, 30 ticks instead of 20 | Medium |
+| `GRAN_REY_CERO_TRAIL` | while it flies | segment start | travel per tick | size | none | a bolt twice a Cero's width: white-hot core, crimson body, a `CERO_BLACK` helix wound round it; a ripple ring shed at ticks 0, 4 and 8 of each 12-tick cycle | the rings hang 6 ticks | `CERO_TRAIL`; attached to Gran Rey Cero's own `ProjectileKind` | Medium |
+| `GRAN_REY_CERO_IMPACT` | it lands | hit point | travel | scale 1 = blast radius 5 | 2 ticks: a white point (the impact frame) | a crimson `dome` of radius 5 with a black rim that holds 6 ticks and collapses; a flat shock ring out to 8 blocks and a second, slower, dark ring; screen `pulse` and `ink` | red-black wisps rise for 3 s over the scorch | `CERO_IMPACT` in its Cero Oscuras size | Large; a big moment at the **technique** tier |
+| `REL_RESURRECCION` | a Hollow player releases (Sneak + Z) | the player's feet | - | colour ignored | see the release row below | | | the boss kind `RESURRECCION` stays as it is for mobs | Huge; a big moment at the **Bankai** tier |
+| `RESURRECCION_FORM` | client-driven while a Hollow-path player is in release 2, starting 36 ticks after the release (`VfxTune.RESURRECCION_FORM_DELAY`, when its plates have locked on) | - | - | - | first cycle (`once`): the plates snap on | body-attached planes: shoulder plates, a spine ridge, forearm blades, a half-helm with one horn over the mask remnant, a faint red glow at the eyes | later cycles: two red wisps a second off the shoulders | `FULLBRING_CLAD` | Continuous |
+
+The release, in the pass 4 table's form:
+
+| Kind | Ticks | Release at | What it is, without its colour | Screen treatment | Peak particles / mesh quads |
+| --- | --- | --- | --- | --- | --- |
+| `REL_RESURRECCION` | 78 | 24 | The blade is held point down before the chest. Reiatsu is drawn in along a helix round it (ticks 0 to 18). Six still ticks, one glint at the guard. At 24 the blade bursts into a dense column 1.5 blocks wide and 8 high with one flat shock ring. Bone plates fly in out of the column and lock onto the body in three waves (ticks 26, 30, 34); a 2-tick yellow glint at the eyes (`HOLLOW_EYE`). Bone dust settles, red wisps cling to the limbs, a crack decal stays 4 s. | fangs, pulse | target: at most 200 / 500 |
+
+Rules for the VFX Artist:
+
+- **Resurrección is the path's top tier.** `REL_RESURRECCION` goes in the Bankai column of `VfxMoment.tier`. Its card is the label `bleachmod.vfx.card.resurreccion` (it exists already) with no name line: a player's release has no name of its own. `GRAN_REY_CERO_IMPACT` goes in the technique column, next to Cero Oscuras. Nothing else on the path is a big moment: Bala, Sonído, Rend and Hierro are used many times a fight and must stay small.
+- **Release kind for the path.** `VfxWatch` plays `REL_RESURRECCION` when a `PATH_HOLLOW` player's release goes to 2, and `RELEASE_SEAL` when it leaves it. While it is 2 the form effect is `RESURRECCION_FORM` in place of the plain `AURA`, the way a Quincy gets `VOLLSTANDIG_WINGS` and a Fullbringer `FULLBRING_CLAD`. Drawing the Sealed Blade is not a release and plays nothing.
+- **Sonído is not Shunpo.** Shunpo blurs and leaves an afterimage. Sonído cuts: slices, a ring, a crack of sound, and the player is simply somewhere else.
+- **Sounds** follow the pass 4 rules. From the existing set: `technique.cero_charge`, `cero_fire` and `cero_impact` for Bala (pitched up, short) and Gran Rey Cero (pitched down, with `pressure_heartbeat` under the charge); `technique.slash` pitched down for Rend; `technique.shunpo` pitched up with a short low thud for Sonído. New one-shots, synthesised by `tools/vfx/synth_moments.py` (2026-12-04): `technique.sonido` (dry crack, 3 variants), `technique.hierro` (dull clang, 2), `technique.devour` (bone crunch and a low swallow, 2); `HIERRO_BLOCK` uses `technique.hierro` pitched up.
+- **Screen effects** obey the middle-60-percent rule. Only three kinds touch the screen: `SONIDO` (`speed`, 3 ticks, the stepping player only), `GRAN_REY_CERO_IMPACT` (`pulse`, `ink`) and `REL_RESURRECCION` (`fangs`, `pulse`).
+- Every new kind is found by the screenshot run and the `/test` gallery from the enum; no list needs editing.
+- **Empowered hit, role 5.** `EMPOWERED_HIT` with `VfxKind.HIT_HOLLOW` plays the variant `EMPOWERED_HIT_HOLLOW`: a dark `CERO_RED` heart under a bone-white rim, a three-score claw rake across it, a thin ring, sparks and a fleck of bone.
+- **Hierro has no continuous sheen.** It is server-only with no synced flag, so only `HIERRO_ON` and `HIERRO_BLOCK` show it.
+
 ## Budget
 
 | Effect size | Max particles at once per instance | Max life |
@@ -276,3 +361,20 @@ Meshes are pooled: 64 ribbons, 24 beams, 48 rings, 48 arcs, 64 decals (the oldes
 - Server side: `Vfx.play(level, position, VfxKind, direction, scale)` sends the effect to nearby clients.
 - Form changes, auras and mask effects need no call: the client watches each visible player's synced `SoulData`.
 - Projectile trails: the client attaches trails to projectile entities by their kind.
+
+## Empowered hits (`EMPOWERED_HIT`, 2026-12-04)
+
+The strike stance ("Reiatsu Empowered Hits", key R) used to borrow big effects for every punch (a Slash and a Getsuga impact for a Soul Reaper, Licht Regen and Blut Vene for a Quincy, Bringer Light and Bringer Blast for a Fullbringer). A Getsuga on every swing cheapened the real technique. Now every empowered hit plays one small effect of its own, sized like Upgrade Arsenal's cursed-energy punch: about half a block at the stance's scale, gone in 8 ticks.
+
+- **Call** (combat lane, `Stances.impact`): `Vfx.play(level, contact, EMPOWERED_HIT, dir.scale(role), size, color)`. `contact` = the target's surface facing the attacker (chest height minus half its width along the hit); `dir` = eye to target, unit; `size` = `STRIKE_VFX_BASE + bonus * STRIKE_VFX_PER_BONUS` (about 0.55 to 0.9).
+- **Role = the direction's length** (`VfxKind.HIT_*`, read back with `VfxKind.hitRole`; `VfxTimeline.graphFor` picks the graph): 1 Soul Reaper, 2 Soul Reaper masked, 3 Quincy, 4 Fullbringer, 5 the playable Hollow (its own `EMPOWERED_HIT_HOLLOW` variant: dark Cero-red heart, bone-white rim, a claw rake). The `/test` gallery shows role 1.
+- **Skeleton, every role:** a tight flare at the contact (two ticks of white), the role's mark flat across the hit, one thin shock ring facing along the hit, a few short sparks thrown on through the target. A hair of shake (0.3 degrees, only within 5 blocks of the contact, falling off with distance). No flash, no screen treatment, no FOV, no hit-stop, no sound of its own (the stance plays the hit sound); `VfxMoment` does not treat it as a moment.
+
+| Role | Variant | Look |
+| --- | --- | --- |
+| Soul Reaper | `EMPOWERED_HIT` | the player's spirit colour; a clean crescent nick across the flare, at a random angle, like a sword's edge |
+| Soul Reaper, mask on | `EMPOWERED_HIT_MASKED` | black core under a red rim, the same nick and ring in red, a breath of black Reiatsu |
+| Quincy (Blut Arterie) | `EMPOWERED_HIT_QUINCY` | pale blue-white; an upright five-point cross flashing open, hard faceted Reishi shards flying on |
+| Fullbringer (Bringer strike) | `EMPOWERED_HIT_BRINGER` | green; a hexagonal ring (a second, smaller one turned half a side), a quick Bringer Light skid back along the fist's path |
+
+Files: definitions `ModSource/tools/vfx/vfx_hits.py` (merged by `vfx_defs.py`); the new sprite family `hitmark` (nick, five-point cross, hexagon, Reishi shard; hard edges, no falloff) drawn by `draw_particles.py`; close-up preview `ModSource/tools/vfx/preview_hits.py` writes `ModSource/tools/preview/empowered_hit.png`.

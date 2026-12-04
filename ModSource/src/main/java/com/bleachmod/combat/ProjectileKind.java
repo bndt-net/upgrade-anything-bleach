@@ -71,9 +71,17 @@ public enum ProjectileKind {
     LUZ_DE_LA_LUNA(() -> CombatItems.LUZ_DE_LA_LUNA.get(), 0, true, 0.4, 0, 50, new DustParticleOptions(0x3CFF6A, 1.3f), null, 0),
     /** A thrown Bone Spear (Design/Expansion.md section 17). The real spear flies and drops where it stops. Not an ability. */
     BONE_SPEAR(() -> CombatItems.BONE_SPEAR.get(), CombatStats.BONE_SPEAR_GRAVITY, false, 0, 0, CombatStats.BONE_SPEAR_LIFETIME,
-            ParticleTypes.CRIT, null, 0);
+            ParticleTypes.CRIT, null, 0),
+    /**
+     * The Hollow player's Gran Rey Cero (Design/Paths.md): a Cero with its own kind so the client can give it its own
+     * trail. The Cero rules (Sekkiseki, crater, impact) apply; crater {@link PathStats#GRAN_REY_CERO_CRATER}.
+     */
+    GRAN_REY_CERO(() -> CombatItems.GRAN_REY_CERO.get(), 0, false, 0.6, PathStats.GRAN_REY_CERO_BLAST, PathStats.GRAN_REY_CERO_LIFETIME,
+            new DustParticleOptions(0x8A0A14, 2.5f), null, 0);
 
     private static final int CERO_RED = 0xFF2A2A;
+    /** Gran Rey Cero: crimson (VFX palette CERO_RED darkened; the black band is the VFX lane's). */
+    private static final int GRAN_REY_COLOR = 0xB0101E;
     private static final int CERO_GREEN_COLOR = 0x3CFF6A;
     private static final int CERO_BLACK_COLOR = 0x1A0A22;
     /** The red Cero's burst radius: the size the VFX lane's CERO_IMPACT is drawn for at scale 1. */
@@ -170,7 +178,7 @@ public enum ProjectileKind {
         return switch (this) {
             case GETSUGA, GETSUGA_BLACK, CERO, CERO_GREEN, CERO_BLACK, ACID_SPIT, LEECH_BOMB, ICE_DRAGON, RYUSENKA, FLAME_WAVE, NAKE,
                     HIKOTSU_TAIHO, RAIKOBEN_MISSILE, HEILIG_PFEIL, SEELE_SCHNEIDER, GINTO, BRINGER_BLAST, BRINGER_BLADE, SOUL_PULL, BALA,
-                    LUZ_DE_LA_LUNA, BONE_SPEAR -> true;
+                    LUZ_DE_LA_LUNA, BONE_SPEAR, GRAN_REY_CERO -> true;
         };
     }
 
@@ -180,6 +188,8 @@ public enum ProjectileKind {
             case GETSUGA -> VfxKind.GETSUGA_IMPACT;
             case GETSUGA_BLACK -> VfxKind.GETSUGA_BLACK_IMPACT;
             case CERO, CERO_GREEN, CERO_BLACK -> VfxKind.CERO_IMPACT;
+            case GRAN_REY_CERO -> VfxKind.GRAN_REY_CERO_IMPACT;
+            case BALA -> VfxKind.BALA_IMPACT;
             case ICE_DRAGON, RYUSENKA -> VfxKind.ICE_IMPACT;
             case FLAME_WAVE -> VfxKind.FLAME_IMPACT;
             case NAKE -> VfxKind.NAKE_IMPACT;
@@ -195,6 +205,7 @@ public enum ProjectileKind {
             case CERO -> CERO_RED;
             case CERO_GREEN -> CERO_GREEN_COLOR;
             case CERO_BLACK -> CERO_BLACK_COLOR;
+            case GRAN_REY_CERO -> GRAN_REY_COLOR;
             default -> Vfx.DEFAULT_COLOR;
         };
     }

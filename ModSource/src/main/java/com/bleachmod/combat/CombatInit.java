@@ -69,6 +69,21 @@ public final class CombatInit {
         NeoForge.EVENT_BUS.addListener(PathEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(PathEvents::onFall);
         NeoForge.EVENT_BUS.addListener(PathEvents::onDeath);
+        // Leaving the Hollow path (Progression.forsake): Devoured points back to 0, Hierro, trial and claws gone.
+        com.bleachmod.progression.Progression.onForsake(player -> {
+            CombatAttachments.setDevoured(player, 0);
+            Hollow.forget(player);
+            Hollow.clear(player);
+        });
+
+        // The pack's shared power keys: empowered strikes, guard, spirit sense (Stances).
+        NeoForge.EVENT_BUS.addListener(Stances::onSwing);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Stances::onStrikeDamage);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Stances::onGuardDamage);
+        NeoForge.EVENT_BUS.addListener(Stances::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Stances::onDeath);
+        NeoForge.EVENT_BUS.addListener(Stances::onRespawn);
+        NeoForge.EVENT_BUS.addListener(Stances::onLogout);
     }
 
     private CombatInit() {
@@ -80,5 +95,7 @@ public final class CombatInit {
         Binding.clear();
         Unbound.clear();
         WorldDamage.clear();
+        Stances.clearAll();
+        Hollow.clearAll();
     }
 }

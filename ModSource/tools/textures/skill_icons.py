@@ -23,6 +23,7 @@ import sys
 
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pixlib import C, Sprite, mix, darken, ellipse_set, poly_set, line_pts, sphere, contact_sheet, TEX, PREVIEW_DIR, ROOT  # noqa: E402
 
@@ -613,6 +614,9 @@ def icons():
         s.put(4, 12, darken(BROWN, 0.6))
         s.put(8, 11, darken(BROWN, 0.6))
 
+    # Hollow (Arrancar): drawn in hollow_skill_icons.py
+    from hollow_skill_icons import ICONS as ARRANCAR_ICONS
+    d.update(ARRANCAR_ICONS)
     return d
 
 
@@ -663,6 +667,8 @@ def seals():
         s.fill(poly_set([(7.5, 6), (10, 8), (7.5, 12), (5, 8)]), GREEN)
         s.put(7, 7, WHITE)
 
+    from hollow_skill_icons import SEALS as ARRANCAR_SEALS
+    d.update(ARRANCAR_SEALS)
     return d
 
 
@@ -732,7 +738,7 @@ def intersect(p1, p2, p3, p4):
 def preview(branches, nodes, path):
     S = 2  # preview scale
     tabs = sorted({n["tab"] for n in nodes})
-    names = {0: "ZANKENSOKI ARTS", 1: "HOLLOWFICATION", 2: "QUINCY", 3: "FULLBRING"}
+    names = {0: "ZANKENSOKI ARTS", 1: "HOLLOWFICATION", 2: "QUINCY", 3: "FULLBRING", 4: "HOLLOW (ARRANCAR)"}
     panels = []
     for tab in tabs:
         on = [n for n in nodes if n["tab"] == tab]

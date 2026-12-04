@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dirt",
+    "minecraft:dirt",
+    "minecraft:clay_ball",
+    "minecraft:wheat"
+  ],
+  "result": {
+    "id": "bleachmod:earthen_plaster",
+    "count": 4
+  }
+}

@@ -1,0 +1,1127 @@
+From 6bf223e80edb0c5a75776540226d89978b3ddd03 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 10:39:33 -0800
+Subject: [PATCH 18/22] Power keys for every power: Empowered Hits for Nen and
+ Heaven's Pact, the move wheel and selected move for outside paths, key names
+ by power
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ClientOutside.java     | 137 ++++++++++
+ .../java/com/upgradearsenal/ClientPunch.java  |  54 +++-
+ .../java/com/upgradearsenal/ClientUiHud.java  |  34 ++-
+ .../java/com/upgradearsenal/ClientUiKeys.java |  23 +-
+ .../ClientUiOutsideWheelScreen.java           | 207 +++++++++++++++
+ .../java/com/upgradearsenal/GuardTest.java    |  40 ++-
+ src/main/java/com/upgradearsenal/NenTree.java |   9 +-
+ src/main/java/com/upgradearsenal/Punch.java   | 249 +++++++++++++++---
+ .../assets/upgradearsenal/lang/en_us.json     |  38 +--
+ 9 files changed, 700 insertions(+), 91 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/ClientOutside.java
+ create mode 100644 src/main/java/com/upgradearsenal/ClientUiOutsideWheelScreen.java
+
+diff --git a/src/main/java/com/upgradearsenal/ClientOutside.java b/src/main/java/com/upgradearsenal/ClientOutside.java
+new file mode 100644
+index 0000000..36f2b1f
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/ClientOutside.java
+@@ -0,0 +1,137 @@
++package com.upgradearsenal;
++
++import net.minecraft.client.Minecraft;
++
++/**
++ * An outside path's holder and our power keys (client). Every power key does something for every power: for a player
++ * whose one path is another mod's ({@link AwakenPaths}), the keys reach that mod through {@link AwakenPaths#keys}, and
++ * what is ours to keep is kept here: which of its four moves is the selected one (next / previous, the wheel, "use
++ * selected move"), drawn by the HUD cluster as it is for our own paths. CLIENT class.
++ */
++final class ClientOutside {
++    private ClientOutside() {}
++
++    /** Codes handed to an {@link AwakenPaths#keys} handler besides the moves 0..3. */
++    static final int CAST = -1, SIGHT = -2, STRIKE = -3, GUARD = -4;
++
++    /** The player's pick (0..3), -1 until they pick one. */
++    private static int picked = -1;
++    private static String pickedFor = "";
++    /** When the selection last changed (ClientUiState.millis), for the HUD's marker and label. */
++    static long selectedAt = -100000;
++
++    /** The outside path that owns the power keys now: held, with none of ours; "" otherwise. */
++    static String id() {
++        return ClientUiState.path().isEmpty() ? ClientUiState.extValue(AwakenPaths.EXT, "") : "";
++    }
++
++    /** The HUD feed of that path, or null. */
++    static AwakenPaths.HudFeed feed() {
++        String id = id();
++        return id.isEmpty() ? null : AwakenPaths.hudOf(id);
++    }
++
++    /** {name, icon} of move i (0..3) of the held outside path, or null when it has none there (or no feed at all). */
++    static String[] slot(int i) {
++        AwakenPaths.HudFeed feed = i < 0 || i > 3 ? null : feed();
++        if (feed == null) return null;
++        try {
++            return feed.slot().apply(i);
++        } catch (RuntimeException | LinkageError e) {
++            return null; // the HUD logs a failing feed once
++        }
++    }
++
++    /**
++     * The selected move (0..3): the player's pick while that slot holds a move, else the path's own starting move
++     * ({@link AwakenPaths#selected}), else the first move there is. -1 with no moves (or no feed).
++     */
++    static int selected() {
++        String id = id();
++        if (id.isEmpty()) return -1;
++        if (!id.equals(pickedFor)) {
++            pickedFor = id;
++            picked = -1;
++        }
++        if (picked >= 0 && slot(picked) != null) return picked;
++        int start = AwakenPaths.selectedOf(id);
++        if (slot(start) != null) return start;
++        for (int i = 0; i < 4; i++) if (slot(i) != null) return i;
++        return -1;
++    }
++
++    /** Picks move i if the path has one there. */
++    static boolean select(int i) {
++        if (slot(i) == null) return false;
++        boolean changed = i != selected();
++        picked = i;
++        pickedFor = id();
++        if (changed) selectedAt = ClientUiState.millis();
++        return true;
++    }
++
++    /** Next (+1) or previous (-1) move that exists; false when there is no other. */
++    static boolean cycle(int step) {
++        int cur = selected();
++        if (cur < 0 || step == 0) return false;
++        for (int n = 1; n < 4; n++) {
++            int i = Math.floorMod(cur + (step > 0 ? n : -n), 4);
++            if (slot(i) != null) return select(i);
++        }
++        return false;
++    }
++
++    /**
++     * One press of a power key by the holder of an outside path: 0..3 a move, {@link #CAST} "use selected move" (sent as
++     * the selected move's number when the path shows its moves in our HUD), {@link #SIGHT}, {@link #STRIKE},
++     * {@link #GUARD}. Never while a screen is open. False when the path's mod takes no keys (nothing happened).
++     */
++    static boolean key(int code) {
++        if (Minecraft.getInstance().gui.screen() != null) return false;
++        String id = id();
++        if (id.isEmpty()) return ClientUiState.path().isEmpty() && spare(code);
++        java.util.function.IntConsumer keys = AwakenPaths.keysOf(id);
++        if (keys == null) return false;
++        if (code == CAST) {
++            int s = selected();
++            if (s >= 0) code = s;
++        }
++        try {
++            keys.accept(code);
++            return true;
++        } catch (RuntimeException | LinkageError e) {
++            UpgradeArsenal.LOG.error("Awakening: the power keys of path {} failed", id, e);
++            return false;
++        }
++    }
++
++    /** A power key pressed with no path at all: offered to {@link AwakenPaths#spare}. True when one took it. */
++    private static boolean spare(int code) {
++        for (java.util.function.IntPredicate taker : AwakenPaths.spares()) {
++            try {
++                if (taker.test(code)) return true;
++            } catch (RuntimeException | LinkageError e) {
++                UpgradeArsenal.LOG.error("Awakening: a spare power key handler failed", e);
++            }
++        }
++        return false;
++    }
++
++    /** True when the player holds no path at all, ours or an outside one. */
++    static boolean pathless() {
++        return ClientUiState.path().isEmpty() && id().isEmpty();
++    }
++
++    /** The tags the held outside path shows under the crosshair ("TEXT" or "TEXT\tRRGGBB"), never null. */
++    static String[] tags() {
++        String id = id();
++        java.util.function.Supplier<String[]> tags = id.isEmpty() ? null : AwakenPaths.tagsOf(id);
++        if (tags == null) return new String[0];
++        try {
++            String[] out = tags.get();
++            return out == null ? new String[0] : out;
++        } catch (RuntimeException | LinkageError e) {
++            return new String[0];
++        }
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/ClientPunch.java b/src/main/java/com/upgradearsenal/ClientPunch.java
+index acc6e73..0dca63d 100644
+--- a/src/main/java/com/upgradearsenal/ClientPunch.java
++++ b/src/main/java/com/upgradearsenal/ClientPunch.java
+@@ -14,9 +14,10 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
+ import net.neoforged.neoforge.common.NeoForge;
+ 
+ /**
+- * Client side of the guard module: the R key that toggles cursed-energy punches and the [ key for Cursed Energy
+- * Reinforcement (rebindable, in the mod's key category), and small tags under the crosshair while punches,
+- * reinforcement or PvP are on. State comes from Net.Ext.
++ * Client side of the guard module: the R key that toggles empowered strikes (cursed-energy punches, Ko strikes for
++ * Nen, Heavenly Might for a Heaven's Pact; {@link Punch}) and the [ key for the guard (Cursed Energy Reinforcement),
++ * both rebindable in the mod's key category, and small tags under the crosshair while strikes, guard or PvP are on.
++ * For the holder of an outside path both keys go to that path's mod ({@link ClientOutside}). State comes from Net.Ext.
+  */
+ public final class ClientPunch {
+     private ClientPunch() {}
+@@ -48,8 +49,10 @@ public final class ClientPunch {
+         }
+         while (REINFORCE.consumeClick()) {
+             if (mc.gui.screen() != null || !ClientUiState.has()) continue;
+-            if (ClientUiState.path().isEmpty()) {
+-                ClientUi.sound(ClientUi.Sfx.DENY);
++            if (ClientUiState.path().isEmpty()) { // an outside path's own guard, if its mod takes the key
++                if (ClientOutside.key(ClientOutside.GUARD)) ClientUi.sound(ClientUi.Sfx.SELECT);
++                else if (ClientOutside.pathless()) ClientUi.send(Net.TOGGLE, 0, "reinforce"); // the server says "awaken first"
++                else ClientUi.sound(ClientUi.Sfx.DENY);
+                 continue;
+             }
+             ClientUi.send(Net.TOGGLE, 0, "reinforce"); // the server decides (pact, Nen and Titans are refused)
+@@ -57,11 +60,13 @@ public final class ClientPunch {
+         }
+         while (TOGGLE.consumeClick()) {
+             if (mc.gui.screen() != null || !ClientUiState.has()) continue;
+-            if (ClientUiState.path().isEmpty()) {
+-                ClientUi.sound(ClientUi.Sfx.DENY);
++            if (ClientUiState.path().isEmpty()) { // an outside path's own empowered strikes
++                if (ClientOutside.key(ClientOutside.STRIKE)) ClientUi.sound(ClientUi.Sfx.SELECT);
++                else if (ClientOutside.pathless()) ClientUi.send(Net.TOGGLE, 0, "punch"); // the server says "awaken first"
++                else ClientUi.sound(ClientUi.Sfx.DENY);
+                 continue;
+             }
+-            ClientUi.send(Net.TOGGLE, 0, "punch"); // the server decides (and refuses a pact body or a Titan)
++            ClientUi.send(Net.TOGGLE, 0, "punch"); // the server decides (cursed energy, Ko or Heavenly Might; never a Titan)
+             ClientUi.sound(ClientUi.Sfx.SELECT);
+         }
+     }
+@@ -80,24 +85,49 @@ public final class ClientPunch {
+         return ClientUiState.ext != null && ClientUiState.ext.pvp();
+     }
+ 
+-    /** A small tag under the crosshair: blue "CE FISTS" while punches are charged, a red "PVP" while PvP is on. */
++    /** Label and colour of the "strikes are on" tag for each of our paths. */
++    private static final String FISTS_ENERGY = "CE EMPOWERED HITS", FISTS_NEN = "NEN EMPOWERED HITS", FISTS_PACT = "HEAVENLY EMPOWERED HITS";
++    private static final int FISTS_NEN_RGB = 0xFFE08A, FISTS_PACT_RGB = 0xE6E2D8;
++
++    /**
++     * Small tags under the crosshair for what is switched on: the empowered strikes in the player's own power ("CE EMPOWERED HITS",
++     * "NEN EMPOWERED HITS", "HEAVENLY EMPOWERED HITS"), "REINFORCED", whatever an outside path reports ({@link AwakenPaths#tags}), and a red "PVP".
++     */
+     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.player == null || mc.gui.hud.isHidden() || mc.player.isSpectator() || mc.gui.screen() != null) return;
+         if (mc.gui.hud.getDebugOverlay().showDebugScreen()) return;
+         boolean fists = punching(), war = pvp(), guard = reinforced();
+-        if (!fists && !war && !guard) return;
++        String[] outside = ClientUiState.has() ? ClientOutside.tags() : new String[0];
++        if (!fists && !war && !guard && outside.length == 0) return;
+         float cx = g.guiWidth() / 2f, y = g.guiHeight() / 2f + 9f;
+         float s = 0.75f;
++        float pulse = 0.75f + 0.25f * (float) Math.sin(System.currentTimeMillis() / 220.0);
+         if (fists) {
+-            float pulse = 0.75f + 0.25f * (float) Math.sin(System.currentTimeMillis() / 220.0);
+-            ClientUiDraw.textC(g, mc.font, "CE FISTS", cx, y, ClientUiDraw.argb(pulse, Punch.IMPACT_A), s, true);
++            String path = ClientUiState.path();
++            boolean nen = path.equals(Nen.PATH), pact = path.equals("pact");
++            ClientUiDraw.textC(g, mc.font, nen ? FISTS_NEN : pact ? FISTS_PACT : FISTS_ENERGY, cx, y,
++                    ClientUiDraw.argb(pulse, nen ? FISTS_NEN_RGB : pact ? FISTS_PACT_RGB : Punch.IMPACT_A), s, true);
+             y += 8f;
+         }
+         if (guard) {
+             ClientUiDraw.textC(g, mc.font, "REINFORCED", cx, y, ClientUiDraw.argb(0.85f, 0x8FD3FF), s, true);
+             y += 8f;
+         }
++        for (String tag : outside) {
++            if (tag == null || tag.isEmpty()) continue;
++            int tab = tag.indexOf('\t');
++            int rgb = 0x8FD3FF;
++            if (tab >= 0) {
++                try {
++                    rgb = Integer.parseInt(tag.substring(tab + 1).trim(), 16) & 0xFFFFFF;
++                } catch (NumberFormatException e) {
++                    // keep the default colour
++                }
++            }
++            ClientUiDraw.textC(g, mc.font, tab < 0 ? tag : tag.substring(0, tab), cx, y, ClientUiDraw.argb(0.9f, rgb), s, true);
++            y += 8f;
++        }
+         if (war) ClientUiDraw.textC(g, mc.font, "PVP", cx, y, ClientUiDraw.argb(0.85f, 0xFF4A4A), s, true);
+     }
+ }
+diff --git a/src/main/java/com/upgradearsenal/ClientUiHud.java b/src/main/java/com/upgradearsenal/ClientUiHud.java
+index 78b0378..f4d1d02 100644
+--- a/src/main/java/com/upgradearsenal/ClientUiHud.java
++++ b/src/main/java/com/upgradearsenal/ClientUiHud.java
+@@ -536,8 +536,8 @@ public final class ClientUiHud {
+ 
+     /**
+      * The cluster for an outside path: its label, the same bar art in its colour, the four move slots with our move
+-     * keys' caps, and the roundel with the path's emblem (or its card item). No selected-move marker, wheel, Cursed
+-     * Sight eye or renown: those belong to our paths.
++     * keys' caps with the selected move marked (next / previous and the wheel pick it, {@link ClientOutside}), and the
++     * roundel with the path's emblem (or its card item). No Cursed Sight eye or renown: those belong to our paths.
+      */
+     private static void outside(GuiGraphicsExtractor g, Font font, OutFrame o) {
+         Out.frame(o);
+@@ -558,6 +558,7 @@ public final class ClientUiHud {
+                 Math.round(Math.max(0f, Out.shown)) + " / " + Math.round(o.max()));
+ 
+         for (int i = 0; i < 4; i++) outsideSlot(g, font, o, i, 1f + i * 20.5f, 8f, col, t);
++        outsideLabel(g, font, o, col);
+ 
+         float cx = W - 19f, cy = 27f;
+         ClientUiDraw.glow(g, cx, cy, 24f, col, 0.20f + 0.10f * ClientUiDraw.pulse(t, 3.2f));
+@@ -566,9 +567,29 @@ public final class ClientUiHud {
+         pathEmblem(g, font, o.id(), cx, cy, 24f);
+     }
+ 
++    /** The selected move's name, shown for a moment after the selection changes (as floatingLabel does for ours). */
++    private static void outsideLabel(GuiGraphicsExtractor g, Font font, OutFrame o, int col) {
++        float show = ClientUiState.since(ClientOutside.selectedAt);
++        int slot = ClientOutside.selected();
++        if (show > 2.4f || slot < 0 || o.slots()[slot] == null || !o.id().equals(ClientOutside.id())) return;
++        float a = show < 2.0f ? 1f : 1f - (show - 2.0f) / 0.4f;
++        String text = o.slots()[slot].length > 0 ? o.slots()[slot][0] : null;
++        if (text == null || text.isEmpty()) return;
++        float w = font.width(text) * S + 8f;
++        float rise = ClientUiDraw.easeOutCubic(Math.min(1f, show / 0.18f)) * 3f;
++        float ly = topAnchored ? H_OUTSIDE - 2f + rise : -10f - rise;
++        ClientUiDraw.nine(g, ClientUiDraw.PANEL_TIP, W - w - 1f, ly, w, 10f, 4f, 1f / 6f, argb(a * 0.95f, 0xFFFFFF));
++        ClientUiDraw.textR(g, font, text, W - 5f, ly + 2f, argb(a, ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.4f)), S, false);
++    }
++
+     private static void outsideSlot(GuiGraphicsExtractor g, Font font, OutFrame o, int i, float x, float y, int col, double t) {
+-        float cx = x + 10f, cy = y + 10f;
+         String[] s = o.slots()[i];
++        // The selected move (what "use selected move" casts) is marked as ours is; only for the real holder's cluster.
++        boolean sel = s != null && o.id().equals(ClientOutside.id()) && i == ClientOutside.selected();
++        float selT = sel ? ClientUiDraw.easeOutBack(Math.min(1f, ClientUiState.since(ClientOutside.selectedAt) / 0.22f)) : 0f;
++        y -= selT * 1.5f;
++        float cx = x + 10f, cy = y + 10f;
++        if (sel) ClientUiDraw.glow(g, cx, cy, 17f, col, 0.34f + 0.12f * ClientUiDraw.pulse(t, 1.8f));
+         ClientUiDraw.tex(g, SLOT, x - 2f, y - 2f, 24f, 24f, 0xFFFFFFFF);
+         String key = ClientUiKeys.shortName(ClientUiKeys.MOVES[i]);
+         if (s == null) { // no move here yet: an empty socket, its key dimmed
+@@ -595,6 +616,7 @@ public final class ClientUiHud {
+             }
+         }
+         if (dim) ClientUiDraw.texC(g, ClientUiDraw.LOCK, cx, cy, 11f, 11f, 0xC8FFFFFF);
++        if (sel) ClientUiDraw.addC(g, SLOT_SEL, cx, cy, 32f, 32f, argb(0.70f + 0.25f * ClientUiDraw.pulse(t, 1.8f), col));
+         float ready = ClientUiState.since(Out.READY_AT[i]);
+         if (ready < 0.6f) {
+             float p = ready / 0.6f;
+@@ -606,7 +628,7 @@ public final class ClientUiHud {
+         }
+         if (!key.isEmpty()) {
+             float kw = ClientUiDraw.keycapWidth(font, key, S);
+-            ClientUiDraw.keycap(g, font, key, cx - kw / 2f, y + 16.5f, S, usable ? 1f : 0.55f);
++            ClientUiDraw.keycap(g, font, key, cx - kw / 2f, y + 16.5f + selT * 1.5f, S, usable ? 1f : 0.55f);
+         }
+     }
+ 
+@@ -640,7 +662,7 @@ public final class ClientUiHud {
+     }
+ 
+     /** A move's icon: a texture (".png"), an item, else the name's initial. */
+-    private static void slotIcon(GuiGraphicsExtractor g, Font font, String name, String icon, float cx, float cy, float size, int tint, boolean dim) {
++    static void slotIcon(GuiGraphicsExtractor g, Font font, String name, String icon, float cx, float cy, float size, int tint, boolean dim) {
+         if (icon.endsWith(".png")) {
+             Identifier tex = texture(icon);
+             if (tex != null) {
+@@ -660,7 +682,7 @@ public final class ClientUiHud {
+     }
+ 
+     /** The path's emblem (AwakenPaths.look, or its mod's conventional awaken texture), first frame; else its card item. */
+-    private static void pathEmblem(GuiGraphicsExtractor g, Font font, String id, float cx, float cy, float size) {
++    static void pathEmblem(GuiGraphicsExtractor g, Font font, String id, float cx, float cy, float size) {
+         AwakenPaths.Path p = AwakenPaths.byId(id);
+         String icon = p == null || p.icon() == null ? "" : p.icon();
+         AwakenPaths.Look look = AwakenPaths.lookOf(id);
+diff --git a/src/main/java/com/upgradearsenal/ClientUiKeys.java b/src/main/java/com/upgradearsenal/ClientUiKeys.java
+index 3944cab..65ee5d8 100644
+--- a/src/main/java/com/upgradearsenal/ClientUiKeys.java
++++ b/src/main/java/com/upgradearsenal/ClientUiKeys.java
+@@ -10,9 +10,12 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
+ /**
+  * Key bindings of the ui module, in their own category ("Upgrade Arsenal") and all rebindable.
+  *
++ * The names in Options > Controls speak of "your power", not of one power (lang file): for a player whose path is another
++ * mod's, the same keys reach that mod ({@link ClientOutside}).
++ *
+  * Defaults avoid every vanilla 26.3 default (WASD, Space, Shift, Ctrl, E, F, Q, T, G quick actions, L, O, P, C, X,
+  * Tab, 1-9, F-keys):
+- *   M cast selected (R is the cursed-energy punch toggle, ClientPunch), Z V B N cast move 1-4, H next, Y previous, Left Alt hold for the wheel, K skill tree, J Cursed Sight.
++ *   M cast selected (R is the empowered strikes toggle, ClientPunch), Z V B N cast move 1-4, H next, Y previous, Left Alt hold for the wheel, K skill tree, J Cursed Sight.
+  * Codes are SDL scancodes: always InputConstants.KEY_*.
+  */
+ public final class ClientUiKeys {
+@@ -68,6 +71,7 @@ public final class ClientUiKeys {
+         while (PREVIOUS.consumeClick()) cycle(-1);
+         while (SIGHT.consumeClick()) {
+             if (!ClientUiState.path().isEmpty()) ClientUi.send(Net.SIGHT, 0, "");
++            else ClientOutside.key(ClientOutside.SIGHT); // an outside path's own sight
+         }
+         while (TREE.consumeClick()) {
+             if (mc.gui.screen() != null) continue;
+@@ -93,6 +97,8 @@ public final class ClientUiKeys {
+         while (WHEEL.consumeClick()) {
+             if (mc.gui.screen() == null && ClientUiState.energyPath() && !ClientUiState.moves.isEmpty()) {
+                 mc.gui.setScreen(new ClientUiWheelScreen());
++            } else if (mc.gui.screen() == null && ClientOutside.selected() >= 0) {
++                mc.gui.setScreen(new ClientUiOutsideWheelScreen()); // an outside path that shows its moves in our HUD
+             }
+         }
+     }
+@@ -122,15 +128,7 @@ public final class ClientUiKeys {
+ 
+     /** A cast key pressed by a player with none of our paths: hand it to the outside path's own mod, if it asked. */
+     private static void outsideKey(int slot) {
+-        if (Minecraft.getInstance().gui.screen() != null) return;
+-        String outside = ClientUiState.extValue(AwakenPaths.EXT, "");
+-        java.util.function.IntConsumer keys = outside.isEmpty() ? null : AwakenPaths.keysOf(outside);
+-        if (keys == null) return;
+-        try {
+-            keys.accept(slot);
+-        } catch (RuntimeException | LinkageError e) {
+-            UpgradeArsenal.LOG.error("Awakening: the ability keys of path {} failed", outside, e);
+-        }
++        ClientOutside.key(slot);
+     }
+ 
+     static void cast(int slot) {
+@@ -153,6 +151,11 @@ public final class ClientUiKeys {
+     }
+ 
+     static void cycle(int step) {
++        if (ClientUiState.path().isEmpty()) {
++            // An outside path's four moves: the selection is kept here (ClientOutside) and drawn by the HUD cluster.
++            if (Minecraft.getInstance().gui.screen() == null && ClientOutside.cycle(step)) ClientUi.sound(ClientUi.Sfx.SELECT);
++            return;
++        }
+         if (!ClientUiState.energyPath()) return;
+         ClientUi.send(Net.CYCLE, step, "");
+         ClientUiState.selectedAt = ClientUiState.millis();
+diff --git a/src/main/java/com/upgradearsenal/ClientUiOutsideWheelScreen.java b/src/main/java/com/upgradearsenal/ClientUiOutsideWheelScreen.java
+new file mode 100644
+index 0000000..86160b4
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/ClientUiOutsideWheelScreen.java
+@@ -0,0 +1,207 @@
++package com.upgradearsenal;
++
++import com.mojang.blaze3d.platform.InputConstants;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.input.MouseButtonEvent;
++import net.minecraft.network.chat.Component;
++import net.minecraft.resources.Identifier;
++import net.minecraft.util.Mth;
++import org.joml.Matrix3x2fStack;
++
++import static com.upgradearsenal.ClientUiDraw.argb;
++
++/**
++ * The move wheel for the holder of an outside path (another mod's power that shows its moves in our HUD,
++ * {@link AwakenPaths#hud}): the same wheel as {@link ClientUiWheelScreen}, with that path's four moves on the wedges.
++ * Open while the wheel key is held; point at a wedge and let go (or click) to make that move the selected one
++ * ({@link ClientOutside#select}), which "use selected move" then casts. Nothing is sent to the server from here.
++ */
++public class ClientUiOutsideWheelScreen extends ClientUiScreen {
++    private static final Identifier WEDGE = ClientUiDraw.tex("wheel/wedge");
++    private static final Identifier WEDGE_SEL = ClientUiDraw.tex("wheel/wedge_sel");
++    private static final Identifier HUB = ClientUiDraw.tex("wheel/hub");
++    private static final Identifier RUNES = ClientUiDraw.tex("wheel/runes");
++    private static final float S = 2f / 3f;
++
++    /** Screenshot harness: keep the wheel open although no key is held. */
++    public boolean pinned;
++    private int hover = -1;
++    private final float[] grow = new float[4];
++    private boolean closing;
++
++    public ClientUiOutsideWheelScreen() {
++        super(Component.translatableWithFallback("screen.upgradearsenal.wheel", "Techniques"));
++    }
++
++    @Override
++    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
++        // no blur and no menu dim: combat stays readable behind the wheel
++    }
++
++    @Override
++    protected void draw(GuiGraphicsExtractor g, float partialTick) {
++        AwakenPaths.HudFeed feed = ClientOutside.feed();
++        if (feed == null) return;
++        String[][] slots = new String[4][];
++        float[][] states = new float[4][];
++        float[] bar;
++        int col;
++        try {
++            for (int i = 0; i < 4; i++) {
++                slots[i] = feed.slot().apply(i);
++                states[i] = slots[i] == null ? null : feed.slotState().apply(i);
++            }
++            bar = feed.bar().get();
++            col = feed.color().getAsInt() & 0xFFFFFF;
++        } catch (RuntimeException | LinkageError e) {
++            return; // the HUD logs a failing feed once
++        }
++        double t = ClientUiDraw.now();
++        float in = ClientUiDraw.easeOutBack(age() / 0.16f);
++        float fade = clamp01(age() / 0.10f);
++        float cx = vw / 2f, cy = vh / 2f;
++
++        ClientUiDraw.tex(g, ClientUiDraw.GLOW, cx - 210f, cy - 170f, 420f, 340f, argb(0.86f * fade, 0x020208));
++
++        // which wedge the mouse points at
++        int h = -1;
++        if (!shotHover.isEmpty() && Character.isDigit(shotHover.charAt(0))) {
++            h = Mth.clamp(Integer.parseInt(shotHover.replaceAll("[^0-9]", "")) - 1, 0, 3);
++        } else {
++            float dx = mx - cx, dy = my - cy;
++            float dist = Mth.sqrt(dx * dx + dy * dy) / (0.86f + 0.14f * in);
++            if (dist > 14f) h = Math.floorMod(Math.round((float) Math.atan2(dx, -dy) / (Mth.PI / 2f)), 4);
++        }
++        if (h >= 0 && slots[h] == null) h = -1;
++        hover = h;
++        hoverSound(h < 0 ? "" : "w" + h);
++        int selected = ClientOutside.selected();
++
++        Matrix3x2fStack pose = g.pose();
++        pose.pushMatrix();
++        pose.translate(cx, cy);
++        pose.scale(0.86f + 0.14f * in, 0.86f + 0.14f * in);
++
++        ClientUiDraw.rotated(g, ClientUiDraw.ADD, RUNES, 0f, 0f, 168f, 168f, (float) (t * 0.10), argb(0.55f * fade, col));
++        ClientUiDraw.rotated(g, ClientUiDraw.ADD, RUNES, 0f, 0f, 150f, 150f, (float) (-t * 0.16), argb(0.25f * fade, 0xFFFFFF));
++
++        for (int i = 0; i < 4; i++) {
++            boolean present = slots[i] != null;
++            float[] st = present && states[i] != null ? states[i] : new float[0];
++            float left = st.length > 0 ? Mth.clamp(st[0], 0f, 1f) : 0f;
++            boolean cooling = left > 0f;
++            boolean usable = present && (st.length < 2 || st[1] >= 0.5f);
++            boolean hot = i == hover;
++            boolean current = present && i == selected;
++            grow[i] += ((hot ? 1f : 0f) - grow[i]) * 0.30f;
++            float ang = i * Mth.PI / 2f;
++            float sx = Mth.sin(ang), sy = -Mth.cos(ang);
++            float push = grow[i] * 4f;
++            float ox = sx * push, oy = sy * push;
++            float size = 132f + grow[i] * 6f;
++
++            ClientUiDraw.rotated(g, ClientUiDraw.BLEND, WEDGE, ox, oy, size, size, ang, argb(fade * (present ? 1f : 0.72f), present ? 0xFFFFFF : 0x9AA0B8));
++            if (hot) ClientUiDraw.rotated(g, ClientUiDraw.ADD, WEDGE_SEL, ox, oy, size, size, ang, argb(fade * (0.75f + 0.20f * ClientUiDraw.pulse(t, 1.2f)), col));
++            else if (current) ClientUiDraw.rotated(g, ClientUiDraw.ADD, WEDGE_SEL, ox, oy, size, size, ang, argb(fade * 0.30f, col));
++            if (!present) continue;
++
++            float ir = 43.5f + push;
++            float ix = sx * ir, iy = sy * ir;
++            float isz = 22f + grow[i] * 4f;
++            ClientUiDraw.texC(g, ClientUiDraw.tex("hud/slot"), ix, iy, isz * 1.42f, isz * 1.42f, argb(fade, 0xFFFFFF));
++            ClientUiDraw.glow(g, ix, iy, isz * 0.8f, col, fade * (hot ? 0.55f : 0.22f));
++            boolean dim = !usable && !cooling;
++            String name = slots[i].length > 0 && slots[i][0] != null ? slots[i][0] : "";
++            String icon = slots[i].length > 1 && slots[i][1] != null ? slots[i][1] : "";
++            ClientUiHud.slotIcon(g, this.font, name, icon, ix, iy, isz * 0.92f, dim ? 0xFF4A5068 : 0xFFFFFFFF, dim);
++            if (cooling) {
++                ClientUiDraw.sweep(g, ix, iy, isz * 0.56f, left, argb(0.70f * fade, 0x040410));
++                ClientUiDraw.sweepEdge(g, ix, iy, isz * 0.56f, left, argb(0.9f * fade, ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.6f)));
++                int secs = st.length > 2 ? (int) Math.ceil(st[2]) : 0;
++                if (secs > 0) {
++                    ClientUiDraw.textC(g, this.font, secs >= 100 ? (secs / 60) + "m" : String.valueOf(secs), ix + 0.5f, iy - 4f, argb(fade, 0xFFFFFF), 1f, true);
++                }
++            }
++
++            // label outside the ring
++            String label = ClientUiDraw.fit(this.font, name, i == 0 || i == 2 ? 190f : (vw / 2f - 86f) / (0.86f + 0.14f * in), 1f);
++            String info = current ? "Selected" : cooling ? "Cooling down" : usable ? "" : "Not now";
++            int nameCol = hot ? 0xFFFFFF : ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.55f);
++            int infoCol = current ? ClientUiTheme.GOLD : ClientUiTheme.TEXT_DIM;
++            float lr = 74f + push;
++            float lx = sx * lr, ly = sy * lr;
++            if (i == 0 || i == 2) {
++                float y0 = i == 0 ? ly - 17f : ly;
++                ClientUiDraw.textC(g, this.font, label, lx, y0, argb(fade, nameCol), 1f, true);
++                if (!info.isEmpty()) ClientUiDraw.textC(g, this.font, info, lx, y0 + 10.5f, argb(fade, infoCol), S, true);
++            } else if (i == 1) {
++                ClientUiDraw.text(g, this.font, label, lx, ly - 8f, argb(fade, nameCol), 1f, true);
++                if (!info.isEmpty()) ClientUiDraw.text(g, this.font, info, lx, ly + 2.5f, argb(fade, infoCol), S, true);
++            } else {
++                ClientUiDraw.textR(g, this.font, label, lx, ly - 8f, argb(fade, nameCol), 1f, true);
++                if (!info.isEmpty()) ClientUiDraw.textR(g, this.font, info, lx, ly + 2.5f, argb(fade, infoCol), S, true);
++            }
++            // key hint on the inner edge of the wedge
++            String key = ClientUiKeys.shortName(ClientUiKeys.MOVES[i]);
++            if (!key.isEmpty()) {
++                float kr = 27f + push;
++                float kw = ClientUiDraw.keycapWidth(this.font, key, S);
++                ClientUiDraw.keycap(g, this.font, key, sx * kr - kw / 2f + (i == 1 ? 3f : i == 3 ? -3f : 0f), sy * kr - 4f, S, fade * 0.95f);
++            }
++        }
++
++        // hub: the path's emblem and the energy it has to spend
++        ClientUiDraw.glow(g, 0f, 0f, 34f, col, 0.38f * fade);
++        ClientUiDraw.texC(g, HUB, 0f, 0f, 44f, 44f, argb(fade, 0xFFFFFF));
++        ClientUiDraw.addC(g, ClientUiDraw.tex("hud/roundel_ring"), 0f, 0f, 58f, 58f, argb(0.45f * fade, col));
++        ClientUiHud.pathEmblem(g, this.font, ClientOutside.id(), 0f, -3f, 22f);
++        if (bar != null && bar.length > 0) {
++            ClientUiDraw.textC(g, this.font, String.valueOf(Math.round(bar[0])), 0f, 9.5f, argb(fade, 0xCFE4FF), S, true);
++        }
++        pose.popMatrix();
++    }
++
++    private void commit() {
++        if (closing) return;
++        closing = true;
++        if (hover >= 0 && ClientOutside.select(hover)) ClientUi.sound(ClientUi.Sfx.SELECT);
++        this.onClose();
++    }
++
++    @Override
++    public void tick() {
++        if (pinned || closing) return;
++        // Safety net: if the release event went to another window, close as soon as the key is seen up.
++        InputConstants.Key key = ClientUiKeys.WHEEL.getKey();
++        if (key.getType() == InputConstants.Type.KEYBOARD && age() > 0.15f && !InputConstants.isKeyDown(key.getValue())) commit();
++        if (ClientOutside.feed() == null) this.onClose(); // the path changed under the wheel
++    }
++
++    @Override
++    public boolean keyReleased(KeyEvent event) {
++        if (ClientUiKeys.WHEEL.matches(event)) {
++            commit();
++            return true;
++        }
++        return super.keyReleased(event);
++    }
++
++    @Override
++    public boolean mouseReleased(MouseButtonEvent event) {
++        if (ClientUiKeys.WHEEL.matchesMouse(event)) {
++            commit();
++            return true;
++        }
++        return super.mouseReleased(event);
++    }
++
++    @Override
++    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
++        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
++            commit();
++            return true;
++        }
++        return super.mouseClicked(event, doubleClick);
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/GuardTest.java b/src/main/java/com/upgradearsenal/GuardTest.java
+index 2bda31d..028ad8d 100644
+--- a/src/main/java/com/upgradearsenal/GuardTest.java
++++ b/src/main/java/com/upgradearsenal/GuardTest.java
+@@ -312,10 +312,48 @@ final class GuardTest {
+             float dry = incoming(dummy, src, 10f);
+             ok("punch turns off when dry", !d.cePunch && Math.abs(dry - tech) < 0.01f, "on " + d.cePunch + ", damage " + dry + " plain " + tech);
+ 
++            // Nen: Ko strikes, the same cost and bonus paid in aura, and they push Ken out.
++            d.path = Nen.PATH;
++            d.energy = Arts.maxEnergy(d) * 10;
++            d.cePunch = true;
++            before = d.energy;
++            float nenPlain = incoming(dummy, src, 10f);
++            Punch.swing(a, dummy, 1f);
++            float ko = incoming(dummy, src, 10f);
++            boolean koHarder = nenPlain > 0 && Math.abs(ko / nenPlain - (1f + Punch.bonus(d))) < 0.02f;
++            ok("ko strikes spend aura and hit harder", koHarder && d.energy == before - Punch.cost(d) * 10 && Punch.active(a)
++                            && Punch.sparkBonus(a) == 0f,
++                    "damage " + ko + " plain " + nenPlain + ", aura " + before + " -> " + d.energy);
++            boolean kenDropped = Punch.dropForKen(a) && !d.cePunch;
++            d.cePunch = false;
++            NenTree.KEN_MOVE.cast().cast(l, a);
++            boolean kenOn = NenTree.on(a, NenTree.KEN);
++            Punch.toggle(a);
++            ok("ko strikes and ken exclude each other", kenDropped && kenOn && d.cePunch && !NenTree.on(a, NenTree.KEN),
++                    "ken dropped strikes " + kenDropped + ", ken was on " + kenOn + ", strikes on " + d.cePunch);
++            NenTree.clear(a);
++
++            // Heaven's Pact: Heavenly Might, only on a fully charged swing, paid in hunger.
+             d.path = "pact";
+             d.cePunch = true;
+-            ok("punch not for a pact body", !Punch.active(a) && Punch.sparkBonus(a) == 0f, "pact users cannot channel energy");
++            a.getFoodData().setFoodLevel(20);
++            float pactPlain = incoming(dummy, src, 10f);
++            Punch.swing(a, dummy, 0.5f);
++            float rushed = incoming(dummy, src, 10f);
++            Punch.swing(a, dummy, 1f);
++            float might = incoming(dummy, src, 10f);
++            boolean mightHarder = pactPlain > 0 && Math.abs(might / pactPlain - (1f + Punch.pactBonus(d))) < 0.02f;
++            ok("heavenly might on a charged swing", mightHarder && Math.abs(rushed - pactPlain) < 0.01f && Punch.active(a)
++                            && Punch.sparkBonus(a) == 0f,
++                    "charged " + might + " rushed " + rushed + " plain " + pactPlain + " (+" + Punch.pactBonus(d) + ")");
++            a.getFoodData().setFoodLevel(Punch.PACT_HUNGRY);
++            Punch.swing(a, dummy, 1f);
++            float starved = incoming(dummy, src, 10f);
++            ok("heavenly might turns off when hungry", !d.cePunch && Math.abs(starved - pactPlain) < 0.01f,
++                    "on " + d.cePunch + ", damage " + starved + " plain " + pactPlain);
++            a.getFoodData().setFoodLevel(20);
+         } finally {
++            NenTree.clear(a);
+             if (dummy != null) dummy.discard();
+             d.path = path;
+             d.gift = gift;
+diff --git a/src/main/java/com/upgradearsenal/NenTree.java b/src/main/java/com/upgradearsenal/NenTree.java
+index 4938c8f..befd272 100644
+--- a/src/main/java/com/upgradearsenal/NenTree.java
++++ b/src/main/java/com/upgradearsenal/NenTree.java
+@@ -146,6 +146,12 @@ public final class NenTree {
+         KO.remove(p.getUUID());
+     }
+ 
++    /** Drops one toggle quietly (Ko strikes turning Ken off); true if it was on. */
++    static boolean release(ServerPlayer p, String which) {
++        Set<String> s = ON.get(p.getUUID());
++        return s != null && s.remove(which);
++    }
++
+     /** A Hatsu fired: Zetsu cannot hold (In hides the flare a little: Zetsu ends either way). */
+     static void flare(ServerPlayer p) {
+         Set<String> s = ON.get(p.getUUID());
+@@ -189,7 +195,8 @@ public final class NenTree {
+             }
+             case KEN -> {
+                 Vfx.world(l, Vfx.AURA, c, null, 1.0f + 1.5f * lv, 30, rgb, 0xD0D0FF, p);
+-                U.overlay(p, "Ken: " + Math.round(kenReduction(p) * 100) + "% guard", ChatFormatting.BLUE);
++                boolean ko = Punch.dropForKen(p); // Ko strikes keep the aura in one fist: Ken spreads it out
++                U.overlay(p, "Ken: " + Math.round(kenReduction(p) * 100) + "% guard" + (ko ? "; Nen Empowered Hits OFF" : ""), ChatFormatting.BLUE);
+             }
+             default -> { }
+         }
+diff --git a/src/main/java/com/upgradearsenal/Punch.java b/src/main/java/com/upgradearsenal/Punch.java
+index 27abb6e..6de6a08 100644
+--- a/src/main/java/com/upgradearsenal/Punch.java
++++ b/src/main/java/com/upgradearsenal/Punch.java
+@@ -4,9 +4,11 @@ import java.util.HashMap;
+ import java.util.Map;
+ import java.util.UUID;
+ import net.minecraft.ChatFormatting;
++import net.minecraft.core.particles.ParticleTypes;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.sounds.SoundEvents;
++import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.phys.Vec3;
+ import net.neoforged.bus.api.EventPriority;
+@@ -16,22 +18,56 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+ 
+ /**
+- * Cursed-energy punches (key R, toggle "punch"): while on, every real melee swing of an energy user spends cursed
+- * energy (2% of the maximum, at least 3) and hits harder, +30% at level 0 up to +120% at the level cap, with a
+- * blue-violet impact; Black Flash comes a little more often. Turns itself off when the energy runs dry. Heaven's
+- * Pact bodies cannot do it, and nobody can while in Titan form. Other paths (Nen) may hook the same toggle through
+- * {@link #active}. COMMON class.
++ * Empowered Hits (key R, toggle "punch", saved as {@code PlayerData.cePunch}), one variant per power. The player
++ * reads them as "Cursed Energy Empowered Hits", "Nen Empowered Hits" and "Heavenly Empowered Hits" (owner naming,
++ * 2026-12-04; another mod's power says its own, e.g. "Reiatsu Empowered Hits"). In this file's comments the Nen
++ * variant is still called Ko strikes and the pact variant Heavenly Might:
++ * <ul>
++ *   <li><b>Cursed energy</b> ("energy"): every real melee swing spends cursed energy (2% of the maximum, at least 3)
++ *   and hits harder, +30% at level 0 up to +120% at the level cap, with a blue-violet burst and ring; Black Flash
++ *   comes a little more often. Turns itself off when the energy runs dry.</li>
++ *   <li><b>Ko strikes</b> (Nen): the same cost and bonus, paid in aura. All the aura goes into the striking limb, so
++ *   Ko strikes and Ken cannot both be on: turning one on releases the other. The carried Ko relic bonus applies to
++ *   these strikes too. A tight flare at the fist in the user's Nen-type colour, a shock ring, a ringing tone.</li>
++ *   <li><b>Heavenly Might</b> (Heaven's Pact): no energy at all. Each fully charged swing (attack strength at least
++ *   0.9) hits +25% up to +100% and costs food exhaustion instead; switches itself off when the body is too hungry to
++ *   sprint. A pale dust burst and ring, crit sparks, a short camera shake for the striker, a heavy thud and a little
++ *   extra knockback. Free in Creative.</li>
++ * </ul>
++ * Nobody can use any of them in Titan form. COMMON class.
+  */
+ public final class Punch {
+     private Punch() {}
+ 
++    // ---- cursed energy (also the Nen numbers: the powers should feel alike)
+     static final float MIN_BONUS = 0.30f, MAX_BONUS = 1.20f;
+-    /** Extra Black Flash chance while punches are on. */
++    /** Energy (or aura) per strike: this share of the maximum, at least {@link #MIN_COST}. */
++    static final float COST_SHARE = 0.02f;
++    static final int MIN_COST = 3;
++    /** Extra Black Flash chance while punches are on (cursed energy only). */
+     static final float SPARK_BONUS = 0.05f;
+     static final int IMPACT_A = 0x4FA8FF, IMPACT_B = 0x9A5CFF;
+ 
+-    /** The swing being resolved: who swung at which entity on which tick (AttackEntityEvent comes before the damage). */
+-    private record Swing(int target, long tick) {}
++    // ---- Nen: Ko strikes
++    /** Second colour of the Ko flare (gold-white), the first is the user's Nen type colour. */
++    static final int KO_WHITE = 0xFFF4D0;
++
++    // ---- Heaven's Pact: Heavenly Might
++    static final float PACT_MIN_BONUS = 0.25f, PACT_MAX_BONUS = 1.00f;
++    /** Food exhaustion per empowered strike (vanilla sprint-jumping is 0.2, a normal attack 0.1). */
++    static final float PACT_EXHAUSTION = 1.5f;
++    /** Attack strength a swing needs to count (1 = fully recharged). */
++    static final float PACT_MIN_CHARGE = 0.9f;
++    /** Food level at or below which the body cannot sprint, so the might fails. */
++    static final int PACT_HUNGRY = 6;
++    /** Extra horizontal knockback (blocks/tick) added on top of the vanilla push. */
++    static final double PACT_KNOCKBACK = 0.45;
++    static final int PACT_DUST_A = 0xECE8E0, PACT_DUST_B = 0x9C978E;
++    static final float PACT_SHAKE = 1.2f;
++    static final int PACT_SHAKE_TICKS = 5;
++
++    /** The swing being resolved: who swung at which entity on which tick, how charged (before the damage). */
++    private record Swing(int target, long tick, float charge) {}
+ 
+     private static final Map<UUID, Swing> SWINGS = new HashMap<>();
+ 
+@@ -39,52 +75,98 @@ public final class Punch {
+         Net.toggle("punch", Punch::toggle);
+     }
+ 
+-    /** True when this player's melee swings are charged with cursed energy right now. */
++    /** True when this player's empowered strikes are on right now (any of the three powers). */
+     public static boolean active(ServerPlayer p) {
+         PlayerData d = PlayerData.get(p);
+-        return d.cePunch && d.path.equals("energy") && !Forms.inTitan(p);
++        return d.cePunch && paid(d.path) && !Forms.inTitan(p);
++    }
++
++    /** The paths that have empowered strikes. */
++    private static boolean paid(String path) {
++        return path.equals("energy") || path.equals(Nen.PATH) || path.equals("pact");
+     }
+ 
+-    /** Energy one punch costs, in whole points. */
++    /** Energy (or aura) one strike costs, in whole points. */
+     static int cost(PlayerData d) {
+-        return Math.max(3, Math.round(Arts.maxEnergy(d) * 0.02f));
++        return Math.max(MIN_COST, Math.round(Arts.maxEnergy(d) * COST_SHARE));
++    }
++
++    private static float levelShare(PlayerData d) {
++        return Math.clamp(Progress.level(d) / (float) Progress.MAX_LEVEL, 0f, 1f);
+     }
+ 
+-    /** Damage bonus of a punch (0.3 = +30%): grows with the player's level. */
++    /** Damage bonus of a cursed-energy or Ko strike (0.3 = +30%): grows with the player's level. */
+     static float bonus(PlayerData d) {
+-        float t = Math.clamp(Progress.level(d) / (float) Progress.MAX_LEVEL, 0f, 1f);
+-        return MIN_BONUS + (MAX_BONUS - MIN_BONUS) * t;
++        return MIN_BONUS + (MAX_BONUS - MIN_BONUS) * levelShare(d);
+     }
+ 
+-    /** Extra Black Flash chance for Arts' spark roll. */
++    /** Damage bonus of a Heavenly Might strike: the same curve, a bit lower. */
++    static float pactBonus(PlayerData d) {
++        return PACT_MIN_BONUS + (PACT_MAX_BONUS - PACT_MIN_BONUS) * levelShare(d);
++    }
++
++    /** Extra Black Flash chance for Arts' spark roll (cursed energy only). */
+     public static float sparkBonus(ServerPlayer p) {
+-        return p != null && active(p) ? SPARK_BONUS : 0f;
++        return p != null && active(p) && PlayerData.get(p).path.equals("energy") ? SPARK_BONUS : 0f;
++    }
++
++    private static boolean hungry(ServerPlayer p) {
++        return !p.isCreative() && p.getFoodData().getFoodLevel() <= PACT_HUNGRY;
+     }
+ 
+     /** The R key. */
+     static void toggle(ServerPlayer p) {
+         PlayerData d = PlayerData.get(p);
+         if (d.cePunch) {
+-            set(p, false, "Cursed energy punches OFF.");
++            set(p, false, offMessage(d.path));
+             return;
+         }
+         if (d.path.isEmpty()) {
+-            Abilities.fail(p, AwakenPaths.unawakened(p, "Awaken first (K): your fists carry no cursed energy yet."));
++            Abilities.fail(p, AwakenPaths.unawakened(p, "Awaken first (K): your fists carry no power yet."));
+             return;
+         }
+-        if (d.path.equals("pact")) {
+-            Abilities.fail(p, "Your pact severed you from cursed energy: your strength is your own.");
++        if (!paid(d.path)) {
++            Abilities.fail(p, "Your power has no Empowered Hits.");
+             return;
+         }
+         if (Forms.inTitan(p)) {
+             Abilities.fail(p, Forms.TITAN);
+             return;
+         }
+-        if (d.energy < cost(d) * 10) {
+-            Abilities.fail(p, "Not enough cursed energy to charge your fists (" + cost(d) + " per hit).");
+-            return;
++        switch (d.path) {
++            case "pact" -> {
++                if (hungry(p)) {
++                    Abilities.fail(p, "Too hungry for Heavenly Empowered Hits: eat first (it needs the strength to sprint).");
++                    return;
++                }
++                set(p, true, "Heavenly Empowered Hits ON: fully charged swings hit +" + Math.round(pactBonus(d) * 100)
++                        + "%, paid in hunger.");
++            }
++            case Nen.PATH -> {
++                if (d.energy < cost(d) * 10) {
++                    Abilities.fail(p, "Not enough aura for Nen Empowered Hits (" + cost(d) + " per hit).");
++                    return;
++                }
++                boolean ken = NenTree.release(p, NenTree.KEN);
++                set(p, true, "Nen Empowered Hits ON: " + cost(d) + " aura per hit, +" + Math.round(bonus(d) * 100) + "% damage"
++                        + (ken ? ". Ken released: your body is open." : "."));
++            }
++            default -> {
++                if (d.energy < cost(d) * 10) {
++                    Abilities.fail(p, "Not enough cursed energy for Cursed Energy Empowered Hits (" + cost(d) + " per hit).");
++                    return;
++                }
++                set(p, true, "Cursed Energy Empowered Hits ON: " + cost(d) + " energy per hit, +" + Math.round(bonus(d) * 100) + "% damage.");
++            }
+         }
+-        set(p, true, "Cursed energy punches ON: " + cost(d) + " energy per hit, +" + Math.round(bonus(d) * 100) + "% damage.");
++    }
++
++    private static String offMessage(String path) {
++        return switch (path) {
++            case "pact" -> "Heavenly Empowered Hits OFF.";
++            case Nen.PATH -> "Nen Empowered Hits OFF.";
++            default -> "Cursed Energy Empowered Hits OFF.";
++        };
+     }
+ 
+     static void set(ServerPlayer p, boolean on, String why) {
+@@ -93,11 +175,26 @@ public final class Punch {
+         Net.sync(p);
+     }
+ 
++    /**
++     * Ken was just raised (NenTree): Ko strikes cannot hold, the aura leaves the fist. Turns them off without a
++     * message of its own (Ken's message says it) and tells whether they were on.
++     */
++    static boolean dropForKen(ServerPlayer p) {
++        PlayerData d = PlayerData.get(p);
++        if (!d.cePunch || !Nen.isNen(d)) return false;
++        d.cePunch = false;
++        Net.sync(p);
++        return true;
++    }
++
+     @SubscribeEvent
+     public static void onSwing(AttackEntityEvent event) {
+-        if (event.getEntity() instanceof ServerPlayer p) {
+-            SWINGS.put(p.getUUID(), new Swing(event.getTarget().getId(), p.level().getGameTime()));
+-        }
++        if (event.getEntity() instanceof ServerPlayer p) swing(p, event.getTarget(), p.getAttackStrengthScale(0.5f));
++    }
++
++    /** Records a real swing (the event, or a test with a chosen charge). */
++    static void swing(ServerPlayer p, Entity target, float charge) {
++        SWINGS.put(p.getUUID(), new Swing(target.getId(), p.level().getGameTime(), charge));
+     }
+ 
+     /** After the PvP gate (HIGHEST) and before the usual damage handlers. */
+@@ -110,30 +207,98 @@ public final class Punch {
+         // Only a real swing at this very entity: technique hits through U.damage look like melee otherwise.
+         if (s == null || s.target() != victim.getId() || l.getGameTime() - s.tick() > 1) return;
+         SWINGS.remove(p.getUUID());
+-        if (!PlayerData.get(p).cePunch) return;
+-        hit(l, p, victim, event);
++        if (!active(p)) return;
++        switch (PlayerData.get(p).path) {
++            case "pact" -> pactHit(l, p, victim, event, s.charge());
++            case Nen.PATH -> koHit(l, p, victim, event);
++            default -> energyHit(l, p, victim, event);
++        }
+     }
+ 
+-    private static void hit(ServerLevel l, ServerPlayer p, LivingEntity victim, LivingIncomingDamageEvent event) {
+-        PlayerData d = PlayerData.get(p);
+-        if (!active(p)) return;
+-        int cost = cost(d);
+-        if (d.energy < cost * 10) {
+-            set(p, false, "Out of cursed energy: punches OFF.");
+-            return;
++    private static Vec3 impact(LivingEntity victim) {
++        return victim.position().add(0, victim.getBbHeight() * 0.6, 0);
++    }
++
++    private static Vec3 dir(ServerPlayer p, Vec3 at) {
++        Vec3 dir = at.subtract(p.getEyePosition());
++        return dir.lengthSqr() > 1e-4 ? dir.normalize() : p.getLookAngle();
++    }
++
++    /** Spends the energy or aura of one strike; false (and the toggle off) when it cannot be paid. */
++    private static boolean pay(ServerPlayer p, PlayerData d, String dry) {
++        int cost = cost(d) * 10;
++        if (d.energy < cost) {
++            set(p, false, dry);
++            return false;
+         }
+-        if (!p.isCreative()) d.energy -= cost * 10;
++        if (!p.isCreative()) d.energy -= cost;
++        return true;
++    }
++
++    private static void energyHit(ServerLevel l, ServerPlayer p, LivingEntity victim, LivingIncomingDamageEvent event) {
++        PlayerData d = PlayerData.get(p);
++        String dry = "Out of cursed energy: Empowered Hits OFF.";
++        if (!pay(p, d, dry)) return;
+         float bonus = bonus(d);
+         event.setAmount(event.getAmount() * (1f + bonus));
+-        Vec3 at = victim.position().add(0, victim.getBbHeight() * 0.6, 0);
+-        Vec3 dir = at.subtract(p.getEyePosition());
+-        dir = dir.lengthSqr() > 1e-4 ? dir.normalize() : p.getLookAngle();
++        Vec3 at = impact(victim);
++        Vec3 dir = dir(p, at);
+         float size = 0.6f + bonus * 0.5f;
+         Vfx.world(l, Vfx.BURST, at, dir, size, 8, IMPACT_A, IMPACT_B, null);
+         Vfx.world(l, Vfx.RING, at, dir, size * 1.4f, 6, IMPACT_B, IMPACT_A, null);
+         Fx.sound(l, at, SoundEvents.PLAYER_ATTACK_CRIT, 0.9f, 0.7f + bonus * 0.2f);
+         Hud.touch(p);
+-        if (d.energy < cost * 10) set(p, false, "Out of cursed energy: punches OFF.");
++        if (d.energy < cost(d) * 10) set(p, false, dry);
++    }
++
++    private static void koHit(ServerLevel l, ServerPlayer p, LivingEntity victim, LivingIncomingDamageEvent event) {
++        PlayerData d = PlayerData.get(p);
++        String dry = "Out of aura: Nen Empowered Hits OFF.";
++        if (!pay(p, d, dry)) return;
++        float bonus = bonus(d);
++        // The Ko relic: a cast Ko already gets it later (ArtifactRelics.onHit), so only plain Ko strikes take it here.
++        float relic = NenTree.koCharged(p) ? 0f : ArtifactRelics.bonus(p, "ko");
++        event.setAmount(event.getAmount() * (1f + bonus) * (1f + relic));
++        Vec3 at = impact(victim);
++        Vec3 dir = dir(p, at);
++        Vec3 fist = at.subtract(dir.scale(Math.min(0.6, victim.getBbWidth() * 0.5 + 0.2)));
++        int rgb = Nen.type(d).rgb;
++        float size = 0.35f + bonus * 0.25f;
++        Vfx.world(l, Vfx.BURST, fist, dir, size, 6, KO_WHITE, rgb, null);
++        Vfx.world(l, Vfx.RING, at, dir, size * 2.4f, 7, rgb, KO_WHITE, null);
++        Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 1.3f + bonus * 0.2f);
++        Fx.sound(l, at, SoundEvents.PLAYER_ATTACK_STRONG, 0.7f, 1.1f);
++        Hud.touch(p);
++        if (d.energy < cost(d) * 10) set(p, false, dry);
++    }
++
++    private static void pactHit(ServerLevel l, ServerPlayer p, LivingEntity victim, LivingIncomingDamageEvent event, float charge) {
++        if (charge < PACT_MIN_CHARGE) return; // a rushed swing is just a swing
++        if (hungry(p)) {
++            set(p, false, "Too hungry: Heavenly Empowered Hits OFF.");
++            return;
++        }
++        PlayerData d = PlayerData.get(p);
++        if (!p.isCreative()) p.causeFoodExhaustion(PACT_EXHAUSTION);
++        float bonus = pactBonus(d);
++        event.setAmount(event.getAmount() * (1f + bonus));
++        Vec3 at = impact(victim);
++        Vec3 dir = dir(p, at);
++        float size = 0.6f + bonus * 0.5f;
++        Vfx.world(l, Vfx.BURST, at, dir, size, 6, PACT_DUST_A, PACT_DUST_B, null);
++        Vfx.world(l, Vfx.RING, victim.position().add(0, 0.1, 0), null, size * 1.8f, 7, PACT_DUST_B, PACT_DUST_A, null);
++        Fx.burst(l, ParticleTypes.CRIT, at, 12, 0.3, 0.35);
++        Fx.burst(l, Fx.dust(PACT_DUST_A, 1.4f), at, 10, 0.45, 0.05);
++        Vfx.screen(p, Vfx.SCREEN_SHAKE, PACT_SHAKE, PACT_SHAKE_TICKS, 0);
++        Fx.sound(l, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 0.7f, 1.1f);
++        Vec3 push = new Vec3(dir.x, 0, dir.z);
++        if (push.lengthSqr() > 1e-4) {
++            Vec3 kick = push.normalize().scale(PACT_KNOCKBACK).add(0, 0.1, 0);
++            Scheduler.after(1, () -> {
++                if (victim.isAlive()) U.fling(victim, victim.getDeltaMovement().add(kick));
++            });
++        }
++        Hud.touch(p);
+     }
+ 
+     @SubscribeEvent
+diff --git a/src/main/resources/assets/upgradearsenal/lang/en_us.json b/src/main/resources/assets/upgradearsenal/lang/en_us.json
+index 13cbdbd..2fd84a1 100644
+--- a/src/main/resources/assets/upgradearsenal/lang/en_us.json
++++ b/src/main/resources/assets/upgradearsenal/lang/en_us.json
+@@ -47,17 +47,17 @@
+   "block.upgradearsenal.storm_altar": "Storm Altar",
+   "block.upgradearsenal.void_altar": "Void Altar",
+   "block.upgradearsenal.sarcophagus": "Slumbering Sarcophagus",
+-  "key.category.upgradearsenal.main": "Upgrade Arsenal",
+-  "key.upgradearsenal.cast": "Cast Selected Technique",
+-  "key.upgradearsenal.move_1": "Cast Technique 1",
+-  "key.upgradearsenal.move_2": "Cast Technique 2",
+-  "key.upgradearsenal.move_3": "Cast Technique 3",
+-  "key.upgradearsenal.move_4": "Cast Technique 4 (Domain Expansion)",
+-  "key.upgradearsenal.next": "Next Technique",
+-  "key.upgradearsenal.previous": "Previous Technique",
+-  "key.upgradearsenal.wheel": "Technique Wheel (Hold)",
+-  "key.upgradearsenal.skill_tree": "Skill Tree / Awakening",
+-  "key.upgradearsenal.sight": "Toggle Cursed Sight",
++  "key.category.upgradearsenal.main": "Shonen Awakening",
++  "key.upgradearsenal.cast": "Power: Use Selected Move",
++  "key.upgradearsenal.move_1": "Power: Move 1",
++  "key.upgradearsenal.move_2": "Power: Move 2",
++  "key.upgradearsenal.move_3": "Power: Move 3",
++  "key.upgradearsenal.move_4": "Power: Move 4",
++  "key.upgradearsenal.next": "Power: Next Move",
++  "key.upgradearsenal.previous": "Power: Previous Move",
++  "key.upgradearsenal.wheel": "Power: Move Wheel (Hold)",
++  "key.upgradearsenal.skill_tree": "Power: Skill Tree / Awakening",
++  "key.upgradearsenal.sight": "Power: Sight On or Off",
+   "screen.upgradearsenal.skill_tree": "Skill Tree",
+   "screen.upgradearsenal.awakening": "Awakening",
+   "awaken.upgradearsenal.title": "AWAKENING",
+@@ -1108,11 +1108,11 @@
+   "quest.upgradearsenal.screen.helps": "Helps with: %s",
+   "quest.upgradearsenal.helps.netherite": "Netherite upgrade",
+   "quest.upgradearsenal.helps.scout_horse": "A scout horse",
+-  "key.upgradearsenal.squad_map": "Map",
+-  "key.upgradearsenal.squad_team": "Team",
+-  "key.upgradearsenal.squad_ping": "Ping (Hold for Kinds)",
+-  "key.upgradearsenal.squad_markers": "Team Markers On or Off",
+-  "key.upgradearsenal.squad_minimap": "Minimap On or Off",
++  "key.upgradearsenal.squad_map": "Squad: Map",
++  "key.upgradearsenal.squad_team": "Squad: Team",
++  "key.upgradearsenal.squad_ping": "Squad: Ping (Hold for Kinds)",
++  "key.upgradearsenal.squad_markers": "Squad: Team Markers On or Off",
++  "key.upgradearsenal.squad_minimap": "Squad: Minimap On or Off",
+   "screen.upgradearsenal.squad": "Team",
+   "screen.upgradearsenal.squad_map": "Map",
+   "screen.upgradearsenal.squad_wheel": "Ping",
+@@ -1275,8 +1275,8 @@
+   "item.upgradearsenal.river_koi_spawn_egg": "River Koi Spawn Egg",
+   "item.upgradearsenal.ascension_seal": "Seal of Ascension",
+   "item.upgradearsenal.reversal_talisman": "Reversal Talisman",
+-  "key.upgradearsenal.ce_punch": "Cursed Energy Punches On or Off",
+-  "key.upgradearsenal.cast_selected": "Cast Selected Technique",
++  "key.upgradearsenal.ce_punch": "Power: Empowered Hits On or Off",
++  "key.upgradearsenal.cast_selected": "Power: Use Selected Move",
+   "item.upgradearsenal.cursed_womb": "Cursed Womb",
+   "item.upgradearsenal.hunters_awakening": "Hunter's Awakening",
+   "item.upgradearsenal.greed_island_binder": "Greed Island Binder",
+@@ -1429,7 +1429,7 @@
+   "structure.upgradearsenal.kin_forest": "Fernhollow",
+   "structure.upgradearsenal.kin_seaside": "Gullhaven",
+   "entity.upgradearsenal.rika": "Rika",
+-  "key.upgradearsenal.reinforce": "Cursed Energy Reinforcement On or Off",
++  "key.upgradearsenal.reinforce": "Power: Guard On or Off",
+   "quest.upgradearsenal.hunter": "Hunter x Hunter",
+   "quest.upgradearsenal.hunter.chapter.exam": "The Hunter Exam",
+   "quest.upgradearsenal.hunter.chapter.heavens_arena": "Heavens Arena",
+-- 
+2.49.0.windows.1
+

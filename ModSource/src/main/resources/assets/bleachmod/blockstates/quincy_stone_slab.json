@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bleachmod:block/quincy_stone_slab"
+    },
+    "type=double": {
+      "model": "bleachmod:block/quincy_stone"
+    },
+    "type=top": {
+      "model": "bleachmod:block/quincy_stone_slab_top"
+    }
+  }
+}

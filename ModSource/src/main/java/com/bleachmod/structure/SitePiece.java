@@ -97,6 +97,7 @@ public final class SitePiece extends StructurePiece {
             case PRIVARON_TOWER_CIRUCCI -> HuecoLayouts.cirucciTower(b);
             case PRIVARON_TOWER_GANTENBAINNE -> HuecoLayouts.gantenbainneTower(b);
             case LOST_EXPEDITION_CAMP -> HuecoLayouts.lostExpeditionCamp(b);
+            case MENOS_RIFT -> MenosRiftLayout.build(b);
         }
     }
 }

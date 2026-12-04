@@ -153,6 +153,12 @@ Rules the set follows:
   `overrides/licenses/chunksfadein/`. It is a client mod: keep it out of a server pack. It is not a CurseForge or
   Modrinth download, so a pack uploaded to CurseForge may have it questioned in review; the fallback is to delete
   those four files. The pending file names it under `bundled_builds`; `build_packs.py` does not read that key.
+- **Cristel Lib does not manage our two mods.** It comes with Towns and Towers and writes the structure grid of
+  every mod to `config/cristellib/<mod>/structure_placement_config.json5` on first launch; from then on that file wins
+  over the data files in the jar, so a changed spacing in a new jar would be ignored on every existing install.
+  `overrides/config/cristellib/auto_config_settings.json5` puts `bleachmod` and `upgradearsenal` in `blacklistedMods`
+  (the other values are Cristel Lib 3.1.13's defaults). Checked in the game-test run: with the file the new grids of
+  the rare Bleach sets take effect, without it the old ones stay.
 - **Sounds is client-only.** Modrinth lists it for servers, but it crashes a dedicated server on the first tag load
   (`TagPairHelper.buildCache`, null sound definitions).
 - **Distant Horizons** casts the server to `DedicatedServer`, so it cannot run under the game-test server; its server

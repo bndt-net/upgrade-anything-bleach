@@ -113,6 +113,11 @@ public final class VfxTune {
     // Acid spit / leech bomb trails (creature attacks; not in the spec's table, kept quiet).
     public static final int ACID = 0x8BD13A;
     public static final int LEECH = 0x6E1030;
+    // The Hollow path (Design/VFX.md "Hollow path"): the rusted Chain of Fate of the Encroachment, Hierro's steel sheen.
+    public static final int CHAIN_RUST = 0x7C6A5E;
+    public static final int HIERRO_STEEL = 0xC9D2DA;
+    /** ENCROACHMENT: the trial's progress (0 to 1) from which the links circle at the middle and at the last step. */
+    public static final float ENCROACH_MID = 0.34f, ENCROACH_LATE = 0.67f;
 
     // ------------------------------------------------------------------------------------------------ budget
     /** Max particles one effect instance may spawn, by size class (Design/VFX.md budget table). */
@@ -179,11 +184,79 @@ public final class VfxTune {
     public static final int FOV_GETSUGA_TICKS = 9;
     public static final float FOV_MAX = 0.15f;
 
+    // ------------------------------------------------------------------------------------------------ big moments
+    // VfxMoment stages every peak beat (a release, the mask, a Cero Oscuras ...) as anticipation, hit and aftermath on
+    // top of the effect's own graph. One column per tier: technique, Shikai, mask, Bankai. Bankai must stay clearly the
+    // biggest, an ordinary technique the smallest. Times in ticks, sizes in blocks, screen sizes as fractions of its height.
+    /** Letterbox bar height (each, fraction of the screen height); 0 = no bars. Never past the outer fifth. */
+    public static final float[] MOMENT_BAR = {0f, 0.075f, 0.09f, 0.125f};
+    /** Ticks the bars take to slide in (from the start of the wind-up) and out. */
+    public static final int MOMENT_BAR_IN = 8, MOMENT_BAR_OUT_TICKS = 10;
+    /** Ticks the bars and the name card hold after the hit before they slide out. */
+    public static final int[] MOMENT_HOLD = {0, 30, 26, 46};
+    /** Hit-stop: ticks the lane's effects stand still right after the hit (client only; the server tick is never touched). */
+    public static final int[] MOMENT_HITSTOP = {1, 2, 3, 4};
+    /** A bystander's hit-stop is this many ticks shorter, and only within half the moment's radius. */
+    public static final int MOMENT_HITSTOP_BYSTANDER_CUT = 2;
+    /** Camera shake at the hit (degrees, ticks) and the upward kick that leads it (degrees, ticks). */
+    public static final float[] MOMENT_SHAKE = {0.7f, 1.3f, 1.7f, 2.6f};
+    public static final int[] MOMENT_SHAKE_TICKS = {10, 14, 18, 28};
+    public static final float[] MOMENT_KICK = {0.8f, 1.6f, 2.2f, 3.6f};
+    public static final int[] MOMENT_KICK_TICKS = {6, 8, 10, 14};
+    /** FOV: the breath held in the wind-up (negative) and the punch out at the hit, for the player it happens to. */
+    public static final float[] MOMENT_FOV_IN = {0f, -0.04f, -0.05f, -0.08f};
+    public static final float[] MOMENT_FOV_OUT = {0.04f, 0.07f, 0.08f, 0.12f};
+    public static final int[] MOMENT_FOV_OUT_TICKS = {8, 12, 14, 22};
+    /** The hit's flash: the short centre pulse (capped by PULSE_MAX_ALPHA) and the hard edge flash after it. */
+    public static final float[] MOMENT_PULSE = {0.16f, 0.22f, 0.22f, 0.22f};
+    public static final float[] MOMENT_EDGE_FLASH = {0.45f, 0.75f, 0.85f, 1f};
+    public static final int[] MOMENT_EDGE_FLASH_TICKS = {3, 4, 5, 6};
+    /** Wind-up: how dark the border of the view gets just before the hit (the world holding its breath). */
+    public static final float[] MOMENT_DIM = {0f, 0.55f, 0.7f, 0.85f};
+    /** Aftermath: the border keeps the moment's colour this long while the grade eases back. */
+    public static final int[] MOMENT_GRADE_TICKS = {14, 32, 36, 64};
+    public static final float[] MOMENT_GRADE = {0.3f, 0.55f, 0.6f, 0.75f};
+    /** World: the shock ring thrown along the ground at the hit (radius, life) and the pressure wave through the air. */
+    public static final float[] MOMENT_RING = {5f, 7.5f, 8f, 14f};
+    public static final int[] MOMENT_RING_LIFE = {12, 16, 18, 26};
+    public static final float[] MOMENT_WAVE = {0f, 4.5f, 5f, 10f};
+    public static final int[] MOMENT_WAVE_LIFE = {0, 10, 12, 16};
+    /** World: the ring drawn in along the ground during a wind-up of at least MOMENT_GATHER_MIN ticks. */
+    public static final float[] MOMENT_GATHER_RING = {0f, 4.5f, 4f, 7f};
+    public static final int MOMENT_GATHER_MIN = 6;
+    /** Bystanders within this many blocks (times the effect scale) feel the camera and screen part, weaker with distance. */
+    public static final float[] MOMENT_RADIUS = {16f, 20f, 20f, 32f};
+    /** Name card: letter height as a fraction of the screen height (rounded down to whole font pixels). */
+    public static final float[] MOMENT_CARD_LABEL = {0f, 0.05f, 0f, 0.1f};
+    public static final float[] MOMENT_CARD_NAME = {0f, 0.05f, 0f, 0.075f};
+    /** Name card: ticks the command takes to type in, and the slam of the name (it starts this much larger). */
+    public static final int MOMENT_CARD_TYPE_TICKS = 8, MOMENT_CARD_SLAM_TICKS = 3;
+    public static final float MOMENT_CARD_SLAM = 1.6f;
+    /** bigMoments off: what is left is a plain shake and pulse at this fraction of the tier's strength. */
+    public static final float MOMENT_PLAIN = 0.6f;
+    /** Sounds layered under the effect's own: wind-up rise, the hit (two layers) and the tail. Vanilla or bleachmod ids. */
+    public static final String[] MOMENT_SND_RISE = {null, "bleachmod:technique.moment_rise", "bleachmod:technique.pressure_heartbeat",
+            "bleachmod:technique.moment_rise"};
+    public static final float[] MOMENT_SND_RISE_PITCH = {1f, 1.25f, 0.8f, 0.85f};
+    public static final String[] MOMENT_SND_HIT = {"bleachmod:technique.moment_hit", "bleachmod:technique.moment_hit",
+            "block.trial_spawner.ominous_activate", "bleachmod:technique.moment_hit"};
+    public static final float[] MOMENT_SND_HIT_PITCH = {1.3f, 1.1f, 0.8f, 0.8f};
+    public static final String[] MOMENT_SND_HIT2 = {null, "entity.warden.sonic_boom", "bleachmod:technique.moment_hit",
+            "item.trident.thunder"};
+    public static final float[] MOMENT_SND_HIT2_PITCH = {1f, 1.6f, 0.7f, 0.7f};
+    public static final String[] MOMENT_SND_TAIL = {null, "block.beacon.deactivate", "block.beacon.deactivate", "block.beacon.deactivate"};
+    public static final float[] MOMENT_SND_TAIL_PITCH = {1f, 0.9f, 0.6f, 0.5f};
+    public static final int MOMENT_SND_TAIL_DELAY = 16;
+    /** Length of technique.moment_rise at pitch 1 (tools/sounds/synth_sounds.py): it is cued to end on the hit. */
+    public static final int MOMENT_RISE_TICKS = 24;
+
     // ------------------------------------------------------------------------------------------------ watcher
     /** Density multiplier between SECONDARY_DISTANCE and CULL_DISTANCE. */
     public static final float AURA_FAR_DENSITY = 0.35f;
     /** Ticks a player must have been in view before form changes fire effects (login / first sight are silent). */
     public static final int WATCH_GRACE_TICKS = 40;
+    /** A Hollow's Resurreccion plates (RESURRECCION_FORM) start this many ticks after its release, when REL_RESURRECCION locks the last wave on. */
+    public static final int RESURRECCION_FORM_DELAY = 36;
 
     // ------------------------------------------------------------------------------------------------ others
     /** Previews and server calls of continuous effects (aura, rift drift) run this long. */

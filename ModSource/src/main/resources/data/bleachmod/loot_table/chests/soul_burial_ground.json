@@ -195,6 +195,15 @@
           "name": "bleachmod:asauchi"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:broken_chain"
+        }
+      ]
     }
   ],
   "random_sequence": "bleachmod:chests/soul_burial_ground"

@@ -123,11 +123,33 @@ GROUPS = {
         "blue_kawara_tiles blue_kawara_tile_stairs blue_kawara_tile_slab "
         "orange_kawara_tiles orange_kawara_tile_stairs orange_kawara_tile_slab "
         "seireitei_wall seireitei_floor seireitei_roof sekkiseki sekkiseki_bricks sekkiseki_bars "
-        "soul_grass soul_dirt hueco_sand hueco_sandstone hueco_rock las_noches_stone quartz_tree_log quartz_tree_branch"),
+        "soul_grass soul_dirt hueco_sand hueco_sandstone hueco_rock las_noches_stone quartz_tree_log quartz_tree_branch "
+        # the decoration and building-material set (world/DecorationBlocks.java, tools/decor_data.py)
+        "seireitei_wall_stairs seireitei_wall_slab seireitei_low_wall seireitei_bricks seireitei_brick_stairs "
+        "seireitei_brick_slab seireitei_brick_wall seireitei_pillar chiseled_seireitei_wall seireitei_floor_stairs "
+        "seireitei_floor_slab seireitei_roof_stairs seireitei_roof_slab sekkiseki_brick_stairs sekkiseki_brick_slab "
+        "sekkiseki_brick_wall timbered_plaster namako_wall "
+        "rukon_stairs rukon_slab rukon_fence thatch thatch_stairs thatch_slab earthen_plaster earthen_plaster_stairs "
+        "earthen_plaster_slab earthen_plaster_wall "
+        "hueco_sandstone_stairs hueco_sandstone_slab hueco_sandstone_wall smooth_hueco_sandstone "
+        "smooth_hueco_sandstone_stairs smooth_hueco_sandstone_slab cut_hueco_sandstone cut_hueco_sandstone_slab "
+        "chiseled_hueco_sandstone "
+        "hueco_rock_stairs hueco_rock_slab hueco_rock_wall polished_hueco_rock polished_hueco_rock_stairs "
+        "polished_hueco_rock_slab hueco_rock_bricks hueco_rock_brick_stairs hueco_rock_brick_slab hueco_rock_brick_wall "
+        "las_noches_stone_stairs las_noches_stone_slab las_noches_stone_wall las_noches_bricks las_noches_brick_stairs "
+        "las_noches_brick_slab las_noches_brick_wall las_noches_pillar chiseled_las_noches_stone las_noches_tiles "
+        "bone_bricks bone_brick_stairs bone_brick_slab bone_brick_wall "
+        "quincy_stone quincy_stone_stairs quincy_stone_slab quincy_stone_wall quincy_bricks quincy_brick_stairs "
+        "quincy_brick_slab quincy_brick_wall quincy_pillar quincy_cross_tile "
+        "asphalt asphalt_slab lined_asphalt"),
     "furnishings": ids(
         "shoji_door shoji_screen fusuma_door tatami zabuton tea_table meditation_mat bonsai koi_pond_basin "
         "stone_lantern paper_lantern spirit_lantern reishi_lamp negacion_lamp division_banner zanpakuto_stand "
-        "kon_plush hide_bedroll hooleer_watcher"),
+        "kon_plush hide_bedroll hooleer_watcher "
+        "pine_lattice bamboo_blind hanging_scroll andon tansu scroll_shelf sake_barrel stepping_stones rice_bale "
+        "straw_mat clay_jar bone_pile dagashi_shelf shop_signboard noren "
+        "gotei_banner quincy_banner las_noches_banner urahara_shop_banner shiba_banner substitute_banner "
+        "hell_butterfly_banner"),
     # -- tab "artifacts"
     "travel": ids("hell_butterfly garganta_shard senkaimon_frame senkaimon_lintel senkaimon_threshold reishukaku "
                   "spirit_paper converter_core reishi_converter kakaku_cannon recall_talisman reiraku_compass denreishinki"),
@@ -250,12 +272,16 @@ NOT_SOLID = set(ids(
     "azuki_crop daikon_crop rice_crop soybean_crop healing_herb_crop tea_bush moon_lily persimmon_sapling pine_sapling "
     "senkaimon_portal garganta_portal dangai_exit quartz_tree_branch division_banner "
     "hollow_bait gillian_bait adjuchas_bait keyed_hollow_bait "
-    "tatami meditation_mat zabuton kon_plush tea_cup teapot") + BLOCK_TAGS["bleachmod:mask_trophies"])
+    "tatami meditation_mat zabuton kon_plush tea_cup teapot "
+    "straw_mat stepping_stones hanging_scroll shop_signboard noren gotei_banner quincy_banner las_noches_banner "
+    "urahara_shop_banner shiba_banner substitute_banner hell_butterfly_banner") + BLOCK_TAGS["bleachmod:mask_trophies"])
 # Blocks that rightly need no mineable tag: instant or near-instant to break by hand, cloth, or unbreakable.
 NO_TOOL = set(ids(
     "azuki_crop daikon_crop rice_crop soybean_crop healing_herb_crop tea_bush moon_lily persimmon_sapling pine_sapling "
     "senkaimon_portal garganta_portal dangai_exit koryu pit_gong vault_seal vault_stone "
-    "tatami meditation_mat zabuton kon_plush hide_bedroll negacion_lamp"))
+    "tatami meditation_mat zabuton kon_plush hide_bedroll negacion_lamp "
+    "hanging_scroll noren gotei_banner quincy_banner las_noches_banner urahara_shop_banner shiba_banner "
+    "substitute_banner hell_butterfly_banner"))
 
 
 # ====================================================================================================== helpers

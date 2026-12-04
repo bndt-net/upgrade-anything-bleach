@@ -76,9 +76,9 @@ public enum GintoSpell {
         }
     }
 
-    /** 1 for a Quincy (or no thrower), half for anyone else. */
+    /** 1 for a Quincy (or no thrower, or anyone in Creative: {@link Unbound}), half for anyone else. */
     static float power(@Nullable ServerPlayer user) {
-        return user == null || Progression.get(user).isQuincy() ? 1f : PathStats.GINTO_OUTSIDER_FRACTION;
+        return user == null || Progression.get(user).isQuincy() || Unbound.active(user) ? 1f : PathStats.GINTO_OUTSIDER_FRACTION;
     }
 
     // ------------------------------------------------------------------ shared

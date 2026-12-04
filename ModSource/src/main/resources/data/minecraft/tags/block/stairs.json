@@ -1,6 +1,23 @@
 {
   "values": [
     "bleachmod:blue_kawara_tile_stairs",
-    "bleachmod:orange_kawara_tile_stairs"
+    "bleachmod:orange_kawara_tile_stairs",
+    "bleachmod:seireitei_wall_stairs",
+    "bleachmod:seireitei_brick_stairs",
+    "bleachmod:seireitei_floor_stairs",
+    "bleachmod:seireitei_roof_stairs",
+    "bleachmod:sekkiseki_brick_stairs",
+    "bleachmod:thatch_stairs",
+    "bleachmod:earthen_plaster_stairs",
+    "bleachmod:las_noches_stone_stairs",
+    "bleachmod:las_noches_brick_stairs",
+    "bleachmod:hueco_sandstone_stairs",
+    "bleachmod:smooth_hueco_sandstone_stairs",
+    "bleachmod:hueco_rock_stairs",
+    "bleachmod:polished_hueco_rock_stairs",
+    "bleachmod:hueco_rock_brick_stairs",
+    "bleachmod:bone_brick_stairs",
+    "bleachmod:quincy_stone_stairs",
+    "bleachmod:quincy_brick_stairs"
   ]
 }

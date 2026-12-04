@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bleachmod:block/seireitei_pillar_top",
+    "side": "bleachmod:block/seireitei_pillar"
+  }
+}

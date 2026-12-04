@@ -54,6 +54,18 @@ public enum SkillStat {
     SHUNKO_DAMAGE(true, true),
     /** Shunko Wraps' wind burst cost. */
     SHUNKO_COST(true, true),
+    /** Hollow path: Reiatsu and health a devoured meal gives back (Devourer). */
+    DEVOUR_GAIN(true, true),
+    /** Hollow path: Gonzui keystone (above 0 = owned). Its numbers are {@link SkillTree#GONZUI_TICKS} and the two after it. */
+    GONZUI(false, true),
+    /** Hollow path: Bala cost. */
+    BALA_COST(true, true),
+    /** Hollow path: Hierro drain per second. */
+    HIERRO_DRAIN(true, true),
+    /** Hollow path: Descorrer cooldown. */
+    DESCORRER_COOLDOWN(true, true),
+    /** Hollow path: Gran Rey Cero's blood price (flat health, negative = less). */
+    BLOOD_PRICE(false, true),
 
     // ------------------------------------------------------------------ run by this lane
     SWORD_DAMAGE(true, false),
@@ -64,6 +76,8 @@ public enum SkillStat {
     FORM_MELEE(true, false),
     HOLLOW_REGEN(false, false),
     DEVOUR(false, false),
+    /** Hollow path: health a second after {@link SkillTree#AR_REGEN_DELAY} without being hurt (High-Speed Regeneration). */
+    ARRANCAR_REGEN(false, false),
     DANKU(true, false),
     /** Quincy regeneration in Reishi-dense dimensions; folded into REIATSU_REGEN by {@link Skills#bonus}. */
     REISHI_GATHER(true, false),

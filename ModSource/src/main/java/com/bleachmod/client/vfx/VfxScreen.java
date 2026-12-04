@@ -300,6 +300,17 @@ public final class VfxScreen {
         }
     }
 
+    /**
+     * One frame of a treatment's texture over the whole window, for {@link VfxMoment} (the wind-up darkening, the edge
+     * flash and the aftermath grade of a big moment are the iris drawn in their colour). Edge-only like every treatment.
+     */
+    static void overlay(GuiGraphicsExtractor g, int kind, int frame, float zoom, int argb) {
+        Look look = kind > 0 && kind < LOOKS.length ? LOOKS[kind] : null;
+        if (look != null && (argb >>> 24) > 2) {
+            blit(g, look, Math.min(frame, look.frames - 1), zoom, g.guiWidth(), g.guiHeight(), argb);
+        }
+    }
+
     /** One frame of a screen texture stretched over the window, scaled about the centre by {@code zoom} (>= 1). */
     private static void blit(GuiGraphicsExtractor g, Look look, int frame, float zoom, int w, int h, int color) {
         int zw = Math.round(w * Math.max(1f, zoom)), zh = Math.round(h * Math.max(1f, zoom));

@@ -7,11 +7,11 @@ How to build them: in code (a structure piece that places blocks), the way Upgra
 | Id | Dimension | Rarity | What it looks like | Guards | Guaranteed loot | Chance loot |
 | --- | --- | --- | --- | --- | --- | --- |
 | `urahara_shop` | Overworld (plains, forest, village-type biomes) | uncommon | Small old-fashioned Japanese shop: wooden walls, tiled roof, sliding-door front, a counter. A trapdoor leads to a large bare underground training room. | none | Soul Reaper's Handbook; 1 **Asauchi** in the training room chest | Reishi Crystal 2-5, Spirit Thread, Shihakusho pieces, **Converter Core** (35%), **Name Slip** (20%, random spirit), Soul Candy 2-4, Tenshintai (2%), **Hell Butterfly** (15%) |
-| `hollow_den` | Overworld (any, underground or hillside) | common | Rough cave hollow with bone blocks, cobwebs and soul sand; a cracked rift scar on the back wall | 2-3 ordinary Hollows | Hollow Fragment 3-6 | **Garganta Shard** (40%), Reishi Crystal 1-3 |
+| `hollow_den` | Overworld (any, underground or hillside) | common | Rough cave hollow with bone blocks, cobwebs and soul sand; a cracked rift scar on the back wall | 2-3 ordinary Hollows | Hollow Fragment 3-6 | **Garganta Shard** (40%), Reishi Crystal 1-3, **Broken Chain** (10%) |
 | `academy_dojo` | Soul Society | uncommon | Shin'o Academy training hall: white `seireitei_wall`, orange `seireitei_roof`, `rukon_planks` floor, weapon racks, practice dummies (armour stands) | none | 1 **Asauchi**, Shihakusho set | **Tempering Stone** (50%), **Hell Butterfly** (25%), **Name Slip** (50%, random spirit), Reishi Crystal 3-8 |
 | `senkaimon_shrine` | Soul Society | rare | Stone platform of `seireitei_floor` with a complete Senkaimon (threshold, pillars, lintel, closed Shoji Doors) and two Spirit Lanterns; it only needs a Hell Butterfly | none | **Hell Butterfly** | **Name Slip** (30%, random spirit), Tempering Stone (30%), Spirit Thread 1-2 |
 | `las_noches_outpost` | Hueco Mundo | uncommon | Broken white `las_noches_stone` pillars and a half-buried domed chamber in the sand | 2 Adjuchas (random kinds) | Menos Shard 2-5, **Garganta Shard** 1-3 | **Tenshintai** (8%), Adjuchas Fang 1-2, Vasto Core (10%) |
-| `menos_pit` | Hueco Mundo (caverns) | uncommon | Ring of dead quartz trees around a pit; chest on a ledge | 2 Gillians | Menos Shard 3-6 | Garganta Shard 1-2, Tempering Stone (15%) |
+| `menos_pit` | Hueco Mundo (caverns) | uncommon | Ring of dead quartz trees around a pit; chest on a ledge | 2 Gillians | Menos Shard 3-6 | Garganta Shard 1-2, Tempering Stone (15%), **Broken Chain** (25%) |
 
 ## More Overworld structures
 
@@ -19,7 +19,7 @@ How to build them: in code (a structure piece that places blocks), the way Upgra
 | --- | --- | --- | --- | --- | --- | --- |
 | `roadside_shrine` | any land biome, on the surface | common | A small stone hokora: a one-block wooden shrine box on a stone base under a tiny roof, a stone lantern, an offering box (the chest) | none; often a Plus soul lingering | Reishi Crystal 1-2 (60%) | **Asauchi** (5%), Spirit Paper 1-3, Soul Candy 1-2, **Name Slip** (5%), a history book (30%) |
 | `torii_shrine` | hills, mountains, cherry groves, forests | uncommon | A stair path under three red torii gates up to a wooden main hall with a bell rope, two fox or lion-dog statues, a sacred tree with a rope around it | 1-2 Plus souls by day; at night one ordinary Hollow stalks them | Spirit Lantern 2, a history book | **Asauchi** (35%), **Hell Butterfly** (10%), **Name Slip** (15%), Tempering Stone (10%), Reishi Crystal 2-6 |
-| `soul_burial_ground` | plains, taiga, swamp | uncommon | An old graveyard: rows of stone markers and wooden sotoba boards, a dead tree, a caretaker's hut | 3-5 Plus souls; 1 Hollow underground in a small den | Reishi Crystal 2-4 | Spirit Thread, Soul Candy 2-4, a history book (50%) |
+| `soul_burial_ground` | plains, taiga, swamp | uncommon | An old graveyard: rows of stone markers and wooden sotoba boards, a dead tree, a caretaker's hut | 3-5 Plus souls; 1 Hollow underground in a small den | Reishi Crystal 2-4, **Broken Chain** 1 | Spirit Thread, Soul Candy 2-4, a history book (50%) |
 | `abandoned_clinic` | plains and village biomes | uncommon | A two-storey town house with a clinic front (the Kurosaki Clinic in spirit): waiting room, beds, a family kitchen upstairs | none | Soul Candy 2-4, healing potions | **Substitute Badge** (10%), **Memento** (25%), Kikanshinki (30%), a history book (40%) |
 | `visored_warehouse` | plains, savanna, badlands | rare | A big rusted warehouse; inside, a staircase down to a vast bare training cavern with rock spires and a painted sky | none (a barrier: mobs do not spawn inside) | Tempering Stone | **Tenshintai** (15%), a cracked Hollow Mask shard (crafting material for nothing: trophy), **Name Slip** (25%), 2 history books |
 | `quincy_ruins` | snowy and mountain biomes, old growth forests | rare | Broken white stone walls and a pentagon courtyard with a five-pointed cross inlaid in blue; a half-buried archive room | none | **Quincy Cross**, Ginto 2-4 | Seele Schneider (30%), silver-looking loot (iron), 2 history books (Quincy titles) |
@@ -46,6 +46,33 @@ How to build them: in code (a structure piece that places blocks), the way Upgra
 | `lost_expedition_camp` | Hueco Mundo | uncommon (spacing 39 chunks) | 3 to 5 torn white tents half-buried round a dead campfire, supply crates, a planted banner, a lectern and the expedition chest | a surviving Soul Reaper (50% of camps) who trades | food, Squad 4 medicine, bandages, Spirit Paper, Kan 3-10 | Water Jug, Hell Butterfly (5%), a field kit (8%); journals once the Structure lane adds the pool (`ModSource/tools/books/expedition_journal_*.md`) |
 
 The three Privaron numbers craft the `exile_key`, which opens the Las Noches vault (`Factions.md`).
+
+## Menos Rift (2026-12-04, for the version after `v0.1.0-preview4`)
+
+The one new Bleach site of this round (owner ruling 2026-12-04: one new structure per anime this round). Code: `structure/MenosRiftLayout.java`.
+
+| Id | Dimension | Rarity | What it looks like | Guards | Guaranteed loot | Chance loot |
+| --- | --- | --- | --- | --- | --- | --- |
+| `menos_rift` | Overworld (any land) | uncommon to rare (spacing 58 / 23) | Where a Menos Grande tore through and fired a Cero: a scorched, glassy crater about 22 across with a thrown-up rim, burnt stumps, and a black tear hanging in the sky over it; at the bottom a fallen Soul Reaper's last stand | 1 Gillian in the crater, 1-2 ordinary Hollows on the rim | Menos Shard 2-4, Hollow Fragment 3-6, Kan 6-14 | **Garganta Shard** (50%), a Shihakusho piece (40%), **Asauchi** (30%), Tempering Stone (20%), Gillian Mask Plate (5%, as a Gillian drops it), **Hell Butterfly** (10%), `the_menos_classes` (50%) |
+
+- Placement `bleachmod:apart`, in `SiteApart.TABLE` after `xcution_hideout` (rank 5, half 16), so it never pushes out Urahara's Shop or the rarer hideouts; it keeps 4 chunks off vanilla villages.
+- Asauchi 30% (the fallen Soul Reaper's blade): add to the Asauchi rates below when the owner confirms it.
+
+## Planned, not built (owner liked these 2026-12-04; a later round)
+
+Specs only: nothing below is registered or generated. When one is built it needs an enum row in `Site.java`, a layout class, structure and structure-set files, a biome tag, a name and handbook text (the Menos Rift shows every place).
+
+| Id | Dimension | Rarity | What it looks like | Guards | Guaranteed loot | Chance loot |
+| --- | --- | --- | --- | --- | --- | --- |
+| `karakura_high` | Overworld (plains, meadow, village-type biomes) | rare (spacing 70 / 28) | Karakura High School after hours: a three-storey flat-roofed concrete block with a band of windows on every floor and a clock over the entrance, classrooms, a stairwell up to the fenced rooftop with its water tank, a walled front yard with a gate, flagpole and cherry trees | 1-2 Plus souls by day; at night one ordinary Hollow in the yard | `karakura_high` (staff room): school food, Soul Candy 1-3, Kan 4-10. `karakura_high_roof`: Soul Candy 2-4, Kan 6-12 | staff room: Chappy Keychain (40%), Kon Plush (25%), Kikanshinki (15%), Spirit Paper, a history book (40%). Roof: **Substitute Badge** (20%), Denreishinki (25%), Mod Soul Pill (20%), Gigai Charm (10%), a history book (30%) |
+| `maggots_nest` | Soul Society | rare (spacing 68 / 27; 12 chunks off the origin Seireitei) | The Onmitsukido's Detention Unit (Ujimushi no Su): a moat with one narrow bridge, a high dark wall with one roofed gate, a guardhouse where visitors leave their swords, and a barred cave mouth down to the cell block: a common hall, cells behind Sekkiseki bars, the warden's office | 2 wardens at the gate | `maggots_nest` (warden's office): one piece of the **Onmitsukido Garb**, Sekkiseki Shard 1-3, Kan 10-20. `maggots_nest_cells` (a stash in one cell): prison food, Kan 2-6 | office: a second Onmitsukido piece (35%), Sekkiseki Cuffs (30%), Tempering Stone (25%), Name Slip (20%), Limiter Seal (15%), Shunko Wraps (10%), a history book (50%). Stash: Sake Gourd (30%), Bone Knife (25%), Sekkiseki Dagger (10%) |
+| `colossus_boneyard` | Hueco Mundo | uncommon (spacing 48 / 19; 10 chunks off the origin Las Noches) | The skeleton of a colossal Hollow half-buried in the dunes: a 40-block spine, six or seven pairs of ribs arching 15 blocks over a nave, the great mask-skull staring out of the sand with a nest inside it, the tail sinking away | 2 Adjuchas (random kinds) in the rib nave | Hollow Fragment 4-8, Menos Shard 2-4, Kan 8-16, bones | a piece of the **Hollow Bone** armour (35%), Raw Hierro 1-3 (40%), Adjuchas Pelt 1-2 (40%), Adjuchas Fang 1-2 (40%), Bone Charm (20%), Fang Necklace (15%), Mask Fragment Charm (10%), Vasto Crown Shard (8%), a history book (40%) |
+
+- Suggested boxes (reach / below / above / steep): `karakura_high` 22 / 6 / 20 / 5, `maggots_nest` 19 / 16 / 12 / 6, `colossus_boneyard` 24 / 8 / 22 / 9.
+- `karakura_high` would use `bleachmod:apart` (after `xcution_hideout` in the table, half 22) and keep 4 chunks off vanilla villages.
+- The Maggot's Nest is canonically inside the 2nd Division's grounds; here it would stand on its own out in Rukongai so it can be found without the Seireitei. It is meant as the home of the Onmitsukido Garb, the Colossus Boneyard as a home of the Hollow Bone armour.
+- The Colossus Boneyard is our own invention in the spirit of Hueco Mundo (a desert of bone-white sand and dead things); it is not a place from the anime.
+- No Zanpakuto in any of them, and no Asauchi in the prison (weapons are left at the gate).
 
 ## Las Noches details
 
@@ -172,26 +199,52 @@ The Las Noches outpost and the Proving Pit used their one zone to keep 9 chunks 
 
 The nine Overworld sets each roll their own `random_spread` grid, so sites of different sets could stand within a few chunks of each other. They now use the placement `bleachmod:apart` (`structure/ApartPlacement.java`, rule and table in `structure/SiteApart.java`): the same fields, grid, salts, spacing, separation and frequency as `random_spread`, plus one rule.
 
-**Rule.** Each set has a rank (its line in the table, highest first) and a half size in blocks. A site builds only if no site of a higher-ranked set that actually builds (passes its own placement, this rule included, and finds a valid spot: biome, dry and level ground) has its middle within `max(LEAST, halfA + halfB + GAP)` blocks. Questions only go up the table, so there are no loops; answers depend only on seed and terrain noise (not on generation order) and are remembered per world. `/locate` asks the rule too, so it does not name a site that gave way. Only chunks generated after the change follow it.
+**Rule.** Each set has a rank (its line in the table, highest first) and a half size in blocks. A site builds only if no site of a higher-ranked set that actually builds (passes its own placement, this rule included, and finds a valid spot: biome, dry and level ground) has its middle within `max(LEAST, halfA + halfB + GAP)` blocks (`RARE_LEAST` and `RARE_GAP` when the site that would give way is a rare one). Questions only go up the table, so there are no loops; answers depend only on seed and terrain noise (not on generation order) and are remembered per world. `/locate` asks the rule too, so it does not name a site that gave way. Only chunks generated after the change follow it.
 
-**Constants.** `LEAST` = 96 blocks, `GAP` = 48 blocks.
+**Constants (raised 2026-12-04, second pass, see "Further apart" below).** Common sites: `LEAST` = 128 blocks, `GAP` = 64 blocks (were 96 and 48). Rare sites: `RARE_LEAST` = 80, `RARE_GAP` = 32.
 
-| Rank | Set | Half (blocks) | `Site.reach` |
-|---|---|---|---|
-| 1 | `visored_warehouse` | 24 | 23 |
-| 2 | `quincy_ruins` | 20 | 19 |
-| 3 | `urahara_shop` | 16 | 16 |
-| 4 | `xcution_hideout` | 14 | 13 |
-| 5 | `soul_burial_ground` | 14 | 13 |
-| 6 | `abandoned_clinic` | 12 | 10 |
-| 7 | `torii_shrine` | 18 | 17 |
-| 8 | `hollow_den` | 26 | 26 |
-| 9 | `roadside_shrine` | 8 | 6 |
+| Rank | Set | Half (blocks) | `Site.reach` | Kind |
+|---|---|---|---|---|
+| 1 | `visored_warehouse` | 24 | 23 | rare |
+| 2 | `quincy_ruins` | 20 | 19 | rare |
+| 3 | `urahara_shop` | 16 | 16 | rare |
+| 4 | `xcution_hideout` | 14 | 13 | rare |
+| 5 | `soul_burial_ground` | 14 | 13 | rare |
+| 6 | `abandoned_clinic` | 12 | 10 | rare |
+| 7 | `torii_shrine` | 18 | 17 | common |
+| 8 | `hollow_den` | 26 | 26 | common |
+| 9 | `roadside_shrine` | 8 | 6 | common |
 
 Ranked by rarity and importance, rarest first: rare and progression sites never give way to common filler, so only the dense `hollow_den` and `roadside_shrine` yield much. (A first order that put `hollow_den` third cost Urahara's Shop half its sites in the tests: 8 -> 4 over three seeds.)
 
-The pack's own mod (Upgrade Arsenal) uses the same rule for its sets and ranks these nine above its own. It only asks each Bleach placement whether it builds, so it does not depend on the order among them. Bleach does not depend on it.
+The pack's own mod (Upgrade Arsenal) uses the same rule for its sets and ranks these nine above its own. It only asks each Bleach placement whether it builds, so it does not depend on the order among them. Bleach does not depend on it, and never asks about its sets (`SiteApart.NEVER_ASKED`): the two rules would ask each other without end.
+
+### Further apart, and clear of other mods (2026-12-04, owner: "increase the distance that structures are able to spawn from each other")
+
+Measured in the owner's worlds first: the Bleach sites kept apart from each other but not from anything else (a Hollow den overlapping a taiga village, a roadside shrine 22 blocks from a jungle temple, a burial ground 30 blocks from another mod's ruin). So:
+
+- **Other mods and vanilla stand in the way.** Every plain `minecraft:random_spread` set of another mod, and vanilla's surface places (`SiteApart.VANILLA`: villages, woodland mansions, pillager outposts, desert pyramids, jungle temples, swamp huts, igloos), rank above all Bleach sets. They cannot give way, so the Bleach site does. Half width 24 for an unknown mod's set, its own for a vanilla one. The rest of vanilla (mineshafts, wrecks, ruined portals, everything below ground) takes no part.
+- **Underground places take no part.** A place of another mod whose start is 24 blocks or more below the ground (sea bed included, `DEEP`) is ignored, as are Terralith's two dense underground sets.
+- **Larger distances**, in two classes so the story sites stay findable: a common site (torii shrine, Hollow den, roadside shrine) gives way within 128 blocks, a rare one (the lines above them in the table) within 80.
+- **Tighter grid for six rare sets** (spacing and separation in chunks), to make up for the sites that now give way: `visored_warehouse` 72/29 to 58/23, `quincy_ruins` 77/31 to 62/25, `urahara_shop` 52/21 to 42/17, `xcution_hideout` 67/27 to 54/22, `soul_burial_ground` 39/16 to 31/12, `abandoned_clinic` 44/18 to 35/14. The three common sets keep their grid and simply become rarer. (The spacing table further up shows the values before this.)
+- **Cristel Lib.** Towns and Towers brings Cristel Lib, which writes every mod's structure grid to `config/cristellib/<mod>/structure_placement_config.json5` on first launch and from then on uses that file instead of the data files. A changed grid in the jar is ignored on any install that has the file. The pack therefore ships `config/cristellib/auto_config_settings.json5` with `bleachmod` and `upgradearsenal` in `blacklistedMods`: the jars decide.
+
+Measured by `ApartTest` over three seeds of 4096 x 4096 blocks (about 50 km2), before `menos_rift` was added; sites without the rule to sites with it:
+
+| Set | Dev run (Terralith, Friends and Foes, Ecologics) | With the pack's structure mods as well (Dungeons and Taverns, Towns and Towers) |
+|---|---|---|
+| `visored_warehouse` | 2 to 2 | 2 to 1 |
+| `quincy_ruins` | 1 to 1 | 1 to 0 |
+| `urahara_shop` | 7 to 6 | 7 to 5 |
+| `xcution_hideout` | 8 to 7 | 8 to 5 |
+| `soul_burial_ground` | 13 to 13 | 13 to 8 |
+| `abandoned_clinic` | 7 to 5 | 2 to 1 |
+| `torii_shrine` | 14 to 10 | 14 to 4 |
+| `hollow_den` | 66 to 44 | 66 to 22 |
+| `roadside_shrine` | 110 to 61 | 110 to 38 |
+
+In the full pack the other mods stand at about 12 surface places per square kilometre, so the common Bleach sites keep about a third of their places. At 160 blocks they kept under a quarter and the rare sites lost more than half, which is why the distances stop at 128 and 80. Places of other mods still stand close to each other: nothing in this mod can move them.
 
 **Exclusion zones removed** (each points from a higher-ranked set at a lower one in the table above too, so the rule would ask itself; the rule now covers them): `quincy_ruins` -> `torii_shrine` 5, `visored_warehouse` -> `urahara_shop` 6, `torii_shrine` -> `roadside_shrine` 2, `soul_burial_ground` -> `roadside_shrine` 2. The zones against `minecraft:villages` stay. Soul Society and Hueco Mundo sets are unchanged.
 
-**Tests** (`structure/ApartTest.java`, `data/bleachmod/test_instance/apart/`): `registered`, `table` (covers every Overworld Bleach set, no loops, halves >= reach), `spacing` (seed 20261204, 4096 x 4096 blocks, no pair closer than the table allows), `every_set_places` (three seeds).
+**Tests** (`structure/ApartTest.java`, `data/bleachmod/test_instance/apart/`): `registered`, `table` (covers every Overworld Bleach set, no loops, halves >= reach; the sets of vanilla and other mods rank above the table, villages among them, nothing of Upgrade Arsenal is asked about), `spacing` (seed 20261204, 4096 x 4096 blocks, no Bleach site closer to anything than the table allows, no set of another mod further from its chunk than its shift), `every_set_places` (three seeds: a set with four or more sites keeps some, all sets together keep a fifth).

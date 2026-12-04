@@ -28,12 +28,19 @@ public final class VfxClientHooks {
     static java.util.function.Consumer<Throwable> guard;
 
     /**
-     * Dev-only: arms the scripted screenshot run when {@code <game folder>/vfxshots/script.txt} exists. Called once at
-     * client start; without that file (and in the shipped jar) nothing is registered and {@link VfxShots} is never loaded.
+     * Dev-only: arms the scripted screenshot run when the JVM property {@code bleachmod.vfxshots=true} is set (pass it
+     * through {@code JAVA_TOOL_OPTIONS}) and {@code <game folder>/vfxshots/script.txt} exists. The file alone never arms
+     * it, and it stays off when another lane's harness ({@code bleachmod.buildshots}, {@code skillshots},
+     * {@code charmshots}) is running in this client. Otherwise nothing is registered and {@link VfxShots} is never loaded.
      */
     public static void armShotsIfAsked() {
-        if (net.neoforged.fml.loading.FMLEnvironment.isProduction()) {
+        if (net.neoforged.fml.loading.FMLEnvironment.isProduction() || !Boolean.getBoolean("bleachmod.vfxshots")) {
             return;
+        }
+        for (String other : new String[] {"bleachmod.buildshots", "bleachmod.skillshots", "bleachmod.charmshots"}) {
+            if (System.getProperty(other) != null) {
+                return;
+            }
         }
         java.nio.file.Path script = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve("vfxshots").resolve("script.txt");
         if (java.nio.file.Files.isRegularFile(script)) {
@@ -59,6 +66,7 @@ public final class VfxClientHooks {
         VfxMesh.clear();
         VfxScreen.clear();
         VfxBigMoment.clear();
+        VfxMoment.clear();
     }
 
     /** Once per client tick: run meshes and timelines, then start what the watcher, the trails and swings want this tick. */
@@ -86,11 +94,15 @@ public final class VfxClientHooks {
         }
         VfxCamera.tick();
         VfxScreen.tick();
-        VfxMesh.tick();
-        VfxBigMoment.tick();
-        VfxTimeline.tick();
+        // a big moment's hit-stop holds the lane's world effects for a few ticks; camera and screen keep moving
+        if (!VfxMoment.frozen()) {
+            VfxMesh.tick();
+            VfxBigMoment.tick();
+            VfxTimeline.tick();
+        }
         VfxTimeline.afterTick = true;
         try {
+            VfxMoment.tick();
             VfxWatch.tick(mc);
             VfxTrails.tick(mc);
             VfxSwing.tick(mc);
@@ -154,10 +166,12 @@ public final class VfxClientHooks {
     public static void renderScreen(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         if (guard == null) {
             VfxScreen.render(graphics, delta);
+            VfxMoment.render(graphics, delta);
             return;
         }
         try {
             VfxScreen.render(graphics, delta);
+            VfxMoment.render(graphics, delta);
         } catch (Throwable t) {
             failed(t);
         }

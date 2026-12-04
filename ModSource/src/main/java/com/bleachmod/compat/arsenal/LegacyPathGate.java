@@ -22,7 +22,7 @@ public final class LegacyPathGate {
     }
 
     public static void init() {
-        Progression.awakenGate = LegacyPathGate::gate;
+        Progression.awakenGate = (player, tried) -> gate(player);
         BleachMod.LOGGER.info("Upgrade Arsenal without AwakenPaths: its paths close spiritual pressure (no switching)");
     }
 

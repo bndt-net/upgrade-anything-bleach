@@ -29,12 +29,17 @@ public final class HudClient {
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, BleachMod.id("soul_fx"), SoulFx::render);
             // The bar comes after every vanilla status row so Hud.leftHeight / rightHeight are final when it is placed.
             event.registerAbove(VanillaGuiLayers.AIR_LEVEL, BleachMod.id("reiatsu_bar"), ReiatsuHud::render);
+            // What is switched on (strikes, guard, Reikaku), under the crosshair; the pack draws them itself where it can.
+            event.registerAbove(VanillaGuiLayers.CROSSHAIR, BleachMod.id("stance_tags"), com.bleachmod.client.hud.StanceTags::render);
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             SoulWatch.tick();
             AbilityKeys.tick();
             SideHud.tick();
         });
+        if (com.bleachmod.client.hud.KeyShots.DIR != null) { // development only: -Dbleachmod.keyshots=<folder>
+            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> com.bleachmod.client.hud.KeyShots.tick());
+        }
         // Cooldowns for the technique pips: sent by the server to this player only, when one changes.
         modBus.addListener((RegisterClientPayloadHandlersEvent event) ->
                 event.register(CooldownSyncPayload.TYPE, (payload, context) -> Cooldowns.receive(payload)));

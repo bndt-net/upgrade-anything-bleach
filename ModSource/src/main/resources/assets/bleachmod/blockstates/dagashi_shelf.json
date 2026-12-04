@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/dagashi_shelf"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/dagashi_shelf",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/dagashi_shelf",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/dagashi_shelf",
+      "y": 270
+    }
+  }
+}

@@ -69,6 +69,11 @@ public final class ArsenalBridge {
     static final Set<String> PACK_ANIMAL_MODS = Set.of("naturalist", "ecologics", "friendsandfoes", "untitledduckmod", "upgradearsenal");
 
     private static boolean started;
+    /**
+     * Set by PathBridge once AwakenPaths.register has run: from then on the stock gate (LegacyPathGate) never replaces
+     * it. Kept here, not in PathBridge, so checking it never loads PathBridge on an Upgrade Arsenal without AwakenPaths.
+     */
+    static volatile boolean pathRegistered;
 
     private ArsenalBridge() {
     }
@@ -79,64 +84,91 @@ public final class ArsenalBridge {
             return;
         }
         started = true;
-        Quests.register(build());
+        // Each stage stands alone: a stage whose hook is absent says so at info, a stage that fails says so at error
+        // (naming itself) and the next stage still runs.
+        stage("quest mirror", null, () -> Quests.register(build()));
         // Grand Compendium chapters: only a patched Upgrade Arsenal (Pack/upgradearsenal/*.patch) has GuideAddons.
-        try {
-            Class.forName("com.upgradearsenal.GuideAddons", false, ArsenalBridge.class.getClassLoader());
+        stage("compendium", "Upgrade Arsenal has no GuideAddons (stock build): no Bleach chapters in its Grand Compendium", () -> {
+            need("com.upgradearsenal.GuideAddons", null);
             CompendiumBridge.init();
-        } catch (ClassNotFoundException | LinkageError e) {
-            BleachMod.LOGGER.info("Upgrade Arsenal has no GuideAddons (stock build): no Bleach chapters in its Grand Compendium");
-        }
-        // PvP opt-in for side effects that deal no damage: Upgrade Arsenal 1.5.0 has Pvp, 1.4.1 does not.
-        try {
-            Class.forName("com.upgradearsenal.Pvp", false, ArsenalBridge.class.getClassLoader());
+        });
+        // PvP opt-in for side effects that deal no damage: Upgrade Arsenal has had Pvp since 1.4.1 at least.
+        stage("pvp", "Upgrade Arsenal has no PvP opt-in: spiritual pressure follows the pvp game rule", () -> {
+            need("com.upgradearsenal.Pvp", null);
             PvpBridge.init();
-        } catch (ClassNotFoundException | LinkageError e) {
-            BleachMod.LOGGER.info("Upgrade Arsenal has no PvP opt-in (before 1.5.0): spiritual pressure follows the pvp game rule");
-        }
+        });
         // One ability path in the pack: a patched Upgrade Arsenal has AwakenPaths (switching both ways), a stock one only
-        // PlayerData.path. Both set the same gate in Progression, so only one of them ever runs.
-        try {
-            Class.forName("com.upgradearsenal.AwakenPaths", false, ArsenalBridge.class.getClassLoader());
+        // PlayerData.path. Both set the same gate in Progression, so only one of them ever runs; once AwakenPaths.register
+        // has run, a later failure is reported and never falls back to the stock gate (the card is registered already).
+        boolean awakenPaths = stage("awakening paths", null, () -> {
+            need("com.upgradearsenal.AwakenPaths", null);
             PathBridge.init();
-        } catch (ClassNotFoundException | LinkageError e) {
-            try {
-                Class.forName("com.upgradearsenal.PlayerData", false, ArsenalBridge.class.getClassLoader());
+        });
+        if (!awakenPaths && !pathRegistered) {
+            stage("legacy path gate", "Upgrade Arsenal has no PlayerData: no one-path rule", () -> {
+                need("com.upgradearsenal.PlayerData", null);
                 LegacyPathGate.init();
-            } catch (ClassNotFoundException | LinkageError e2) {
-                BleachMod.LOGGER.info("Upgrade Arsenal has no PlayerData: no one-path rule");
-            }
+            });
         }
         // Cero craters obey the pack's block-damage switch and protected areas: Upgrade Arsenal 1.5.0 has Protect, 1.4.1 does not.
-        try {
-            Class.forName("com.upgradearsenal.Protect", false, ArsenalBridge.class.getClassLoader());
+        stage("destruction", "Upgrade Arsenal has no Protect (before 1.5.0): Cero craters follow bleachmod's own rules only", () -> {
+            need("com.upgradearsenal.Protect", null);
             DestructionBridge.init();
-        } catch (ClassNotFoundException | LinkageError e) {
-            BleachMod.LOGGER.info("Upgrade Arsenal has no Protect (before 1.5.0): Cero craters follow bleachmod's own rules only");
-        }
+        });
         // Enemy scaling: a patched Upgrade Arsenal lets spiritual pressure count as strength (Scaling.addStrength) and hands out
         // its buff numbers (Scaling.buffAt); a stock one has Scaling without them, and bleachmod then scales its own mobs itself.
-        try {
-            Class<?> scaling = Class.forName("com.upgradearsenal.Scaling", false, ArsenalBridge.class.getClassLoader());
-            scaling.getMethod("addStrength", String.class, java.util.function.ToDoubleFunction.class);
+        stage("scaling", "Upgrade Arsenal has no Scaling.addStrength (stock build): bleachmod scales its own mobs itself", () -> {
+            need("com.upgradearsenal.Scaling", "addStrength", String.class, java.util.function.ToDoubleFunction.class);
             ScalingBridge.init();
-        } catch (ReflectiveOperationException | LinkageError e) {
-            BleachMod.LOGGER.info("Upgrade Arsenal has no Scaling.addStrength (stock build): bleachmod scales its own mobs itself");
-        }
+        });
         // Map places: a patched Upgrade Arsenal lets other mods' structures be team-map places (SquadPlaces.addSource); a stock
         // one only knows its own, and bleachmod structures then simply do not show on its map.
-        try {
-            Class<?> places = Class.forName("com.upgradearsenal.SquadPlaces", false, ArsenalBridge.class.getClassLoader());
-            places.getMethod("addSource", String.class, java.util.function.Function.class);
+        stage("map places", "Upgrade Arsenal has no SquadPlaces.addSource (stock build): no bleachmod places on its map", () -> {
+            need("com.upgradearsenal.SquadPlaces", "addSource", String.class, java.util.function.Function.class);
             PlacesBridge.init();
-        } catch (ReflectiveOperationException | LinkageError e) {
-            BleachMod.LOGGER.info("Upgrade Arsenal has no SquadPlaces.addSource (stock build): no bleachmod places on its map");
-        }
+        });
         com.bleachmod.quest.Quests.addListener(ArsenalBridge::poke);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ArsenalBridge::onLogin);
         NeoForge.EVENT_BUS.addListener(ArsenalBridge::onDeath);
         NeoForge.EVENT_BUS.addListener(ArsenalBridge::onBreed);
         BleachMod.LOGGER.info("Upgrade Arsenal bridge: {} handbook quests mirrored into its quest screen", QuestBook.all().size());
+    }
+
+    /** Thrown by {@link #need} when this Upgrade Arsenal lacks a stage's class or method: the stage is skipped quietly. */
+    private static final class Absent extends RuntimeException {
+        Absent() {
+            super(null, null, false, false);
+        }
+    }
+
+    /** A class (and optionally a method) a stage needs; {@link Absent} when this Upgrade Arsenal build lacks it. */
+    private static void need(String className, String method, Class<?>... types) {
+        try {
+            Class<?> c = Class.forName(className, false, ArsenalBridge.class.getClassLoader());
+            if (method != null) {
+                c.getMethod(method, types);
+            }
+        } catch (ReflectiveOperationException | LinkageError e) {
+            throw new Absent();
+        }
+    }
+
+    /**
+     * Runs one bridge stage. Absent hook: {@code absent} at info (if given). Any other failure: an error naming the stage.
+     * Either way later stages still run. True when the stage completed.
+     */
+    private static boolean stage(String name, String absent, Runnable run) {
+        try {
+            run.run();
+            return true;
+        } catch (Absent e) {
+            if (absent != null) {
+                BleachMod.LOGGER.info(absent);
+            }
+        } catch (RuntimeException | LinkageError e) {
+            BleachMod.LOGGER.error("Upgrade Arsenal bridge: stage \"{}\" failed and is off for this session; the other stages still run", name, e);
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ the path

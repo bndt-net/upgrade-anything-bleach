@@ -33,7 +33,8 @@ public final class SoulFx {
             return;
         }
         SoulData data = Progression.get(player);
-        float maskGoal = data.isSoulReaper() && data.masked() ? 1f : 0f;
+        // the red edge while masked, and while a Hollow is in Resurrección (release 2)
+        float maskGoal = data.isSoulReaper() && data.masked() || data.isHollow() && data.release() == 2 ? 1f : 0f;
         maskMix += (maskGoal - maskMix) * (1f - (float) Math.exp(-4f * dt));
         if (Math.abs(maskGoal - maskMix) < 0.002f) {
             maskMix = maskGoal;

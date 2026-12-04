@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "bleachmod:quincy_stone"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "bleachmod:quincy_stone_slab",
+    "count": 6
+  }
+}

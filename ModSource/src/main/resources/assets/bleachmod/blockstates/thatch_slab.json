@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bleachmod:block/thatch_slab"
+    },
+    "type=double": {
+      "model": "bleachmod:block/thatch"
+    },
+    "type=top": {
+      "model": "bleachmod:block/thatch_slab_top"
+    }
+  }
+}

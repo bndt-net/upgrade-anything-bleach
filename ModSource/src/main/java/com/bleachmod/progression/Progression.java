@@ -1,7 +1,7 @@
 package com.bleachmod.progression;
 
-import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.charm.Charms;
@@ -74,8 +74,11 @@ public final class Progression {
     /** Seated Officer and up pay this share of the Shunpo cost. */
     private static final int SHUNPO_DISCOUNT_RANK = 3;
     private static final float SHUNPO_DISCOUNT_MULTIPLIER = 0.75f;
-    /** Highest stage per path (Fullbring ends at stage 3). Index = PATH_ constant. */
-    private static final int[] MAX_STAGE_BY_PATH = {Stage.VISORED, Stage.VISORED, Stage.VISORED, Stage.BANKAI};
+    /**
+     * Highest stage per path (Fullbring ends at stage 3; the Hollow goes to Resurrección, stage 4). Index = PATH_
+     * constant: none, Soul Reaper, Quincy, Fullbringer, Hollow.
+     */
+    private static final int[] MAX_STAGE_BY_PATH = {Stage.VISORED, Stage.VISORED, Stage.VISORED, Stage.BANKAI, Stage.VISORED};
 
     private static final double DAMAGE_PER_LEVEL = 0.1;
     private static final double HEALTH_PER_LEVEL = 0.2;
@@ -86,10 +89,17 @@ public final class Progression {
         return player.getData(ModAttachments.SOUL);
     }
 
-    /** Stores new data. On the server this also syncs it to clients. */
+    /**
+     * Stores new data. On the server this also syncs it to clients, and tells {@link #onAwakened} when the player has
+     * just awakened or just stopped being awakened, whatever the route (so pack compat never misses one).
+     */
     public static void set(Player player, SoulData data) {
-        if (!data.equals(get(player))) {
+        SoulData before = get(player);
+        if (!data.equals(before)) {
             player.setData(ModAttachments.SOUL, data);
+            if (before.isAwakened() != data.isAwakened() && player instanceof ServerPlayer server) {
+                onAwakened.accept(server, data.isAwakened());
+            }
         }
     }
 
@@ -219,14 +229,30 @@ public final class Progression {
         return data.isUndecided() ? "path.bleachmod.undecided" : pathKey(effectivePath(data));
     }
 
-    /** Translation key of this player's stage as shown to people: stage 1 with no discipline is "Awakened", not "Soul Reaper". */
+    /**
+     * Translation key of this player's stage as shown to people, named on their path: stage 1 with no discipline is
+     * "Awakened", a Quincy's stage 2 is "Ginrei Kojaku", a Hollow's stage 3 is "Arrancar" ({@link #stageKey(int, int)}).
+     */
     public static String stageKey(SoulData data) {
-        return data.isUndecided() ? "stage.bleachmod.awakened" : Stage.key(data.stage());
+        return data.isUndecided() ? "stage.bleachmod.awakened" : stageKey(effectivePath(data), data.stage());
+    }
+
+    /**
+     * Translation key of a stage's name on a path: the Soul Reaper ladder (and no path) uses {@link Stage#key}
+     * ({@code stage.bleachmod.shikai}); every other path {@code stage.bleachmod.<path key>.<stage>}
+     * ({@code stage.bleachmod.hollow.2} is "Adjuchas"). Stage 0 is "Human" on every path.
+     */
+    public static String stageKey(int path, int stage) {
+        if (stage <= Stage.HUMAN || path <= SoulData.PATH_SOUL_REAPER || path >= PATH_KEYS.length) {
+            return Stage.key(stage);
+        }
+        return "stage.bleachmod." + PATH_KEYS[path] + "." + Math.min(stage, Stage.VISORED);
     }
 
     public static final String[] RANK_KEYS = {"none", "academy_student", "unseated_officer", "seated_officer",
             "lieutenant", "captain", "captain_commander"};
-    public static final String[] PATH_KEYS = {"none", "soul_reaper", "quincy", "fullbringer"};
+    /** Path keys by PATH_ constant: lang {@code path.bleachmod.<key>} and the {@code /bleach path <key>} literals. */
+    public static final String[] PATH_KEYS = {"none", "soul_reaper", "quincy", "fullbringer", "hollow"};
 
     /** Raises the player's rank. Returns false if the rank would not go up or the player is on another path. */
     public static boolean setRank(ServerPlayer player, int rank) {
@@ -259,12 +285,18 @@ public final class Progression {
     }
 
     /**
-     * Asked before a Human awakens on any path (never for Creative players): the refusal to show, or null to let them.
+     * Asked before a Human awakens on a path (the SoulData.PATH_ constant being tried; never for Creative players): the
+     * refusal to show, or null to let them.
      * Pack compat sets it (one ability path per player in the pack: compat.arsenal.PathBridge). Server only.
      */
-    public static Function<ServerPlayer, Component> awakenGate = player -> null;
-    /** Told after a Human has awakened on a path (pack compat records the path). Server only. */
-    public static Consumer<ServerPlayer> onAwakened = player -> {
+    public static BiFunction<ServerPlayer, Integer, Component> awakenGate = (player, path) -> null;
+    /**
+     * Told from {@link #set} whenever a player's awakened state flips, by any route (the Awaken card, binding an
+     * Asauchi, a Cross or a memento, {@link #forsake}, {@code /bleach reset}, {@code /bleach stage}, {@code /bleach path}):
+     * {@code true} when they have just awakened, {@code false} when they have just become Human again. Pack compat
+     * records or releases the path in Upgrade Arsenal (compat.arsenal.PathBridge). Server only.
+     */
+    public static BiConsumer<ServerPlayer, Boolean> onAwakened = (player, awake) -> {
     };
 
     /** Tint of the awakening burst: the Reiatsu card's colour on the pack's Awaken screen. */
@@ -278,8 +310,8 @@ public final class Progression {
      * and spirit sense does not change: Hollows notice this player by latent Reiatsu, as they notice a Human
      * ({@code SpiritPressure.noticeable}). The moment is announced here: a chat line, a sound and an aura burst.
      *
-     * <p>Neither {@link #awakenGate} nor {@link #onAwakened} is asked: the caller is the pack's own awakening, which has
-     * already checked that the player holds no other power and has recorded this one. Returns false, and does nothing,
+     * <p>{@link #awakenGate} is not asked: the caller is the pack's own awakening, which has already checked that the
+     * player holds no other power and has recorded this one ({@link #onAwakened} is still told). Returns false, and does nothing,
      * for a player who is already awakened. Server only.
      */
     public static boolean awaken(ServerPlayer player) {
@@ -301,13 +333,13 @@ public final class Progression {
 
     /**
      * Puts a player on {@code path}. A Human awakens on it (stage 1, full Reiatsu, announced, {@link #awakenGate} asked
-     * first and {@link #onAwakened} told after). A player who is awakened with no discipline yet
+     * first and {@link #onAwakened} told through {@link #set}). A player who is awakened with no discipline yet
      * ({@link SoulData#isUndecided()}) takes it as their discipline: no gate, no second announcement, Reiatsu, level and
      * XP kept. Fails, with the "soul already has a shape" message, if the player is on a different path; fails quietly
      * if they are already awakened on this one.
      */
     public static boolean choosePath(ServerPlayer player, int path) {
-        if (path <= SoulData.PATH_NONE || path > SoulData.PATH_FULLBRINGER) {
+        if (path <= SoulData.PATH_NONE || path > SoulData.MAX_PATH) {
             return false;
         }
         SoulData data = get(player);
@@ -324,7 +356,7 @@ public final class Progression {
         }
         boolean wasAwakened = data.isAwakened(); // true here only for an undecided player
         if (!wasAwakened && !player.isCreative()) {
-            Component refusal = awakenGate.apply(player);
+            Component refusal = awakenGate.apply(player, path);
             if (refusal != null) {
                 player.sendSystemMessage(refusal);
                 return false;
@@ -337,12 +369,30 @@ public final class Progression {
         if (!wasAwakened) {
             data = data.withReiatsu(maxReiatsu(player, data));
         }
-        set(player, data);
+        set(player, data); // tells onAwakened for a Human
         if (!wasAwakened) {
             announceStage(player, Stage.SOUL_REAPER);
-            onAwakened.accept(player);
         }
         return true;
+    }
+
+    /**
+     * The Hollow path's own items, by id (Combat registers them; looked up at use time so this lane imports nothing of
+     * theirs): the Bound Mask and the Sealed Blade. {@link #forsake} takes them from the inventory and the charm slots.
+     */
+    private static final java.util.List<Identifier> HOLLOW_PATH_ITEMS = java.util.List.of(
+            BleachMod.id("bound_mask"), BleachMod.id("arrancar_zanpakuto"));
+
+    /**
+     * Told at the end of every {@link #forsake}, after the data is cleared: lanes reset their own per-path state there
+     * (Combat: the Hollow's Devoured points). Register once at setup. Server only.
+     */
+    private static final java.util.List<java.util.function.Consumer<ServerPlayer>> FORSAKE_LISTENERS =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Adds a {@link #forsake} listener (see {@link #FORSAKE_LISTENERS}). */
+    public static void onForsake(java.util.function.Consumer<ServerPlayer> listener) {
+        FORSAKE_LISTENERS.add(listener);
     }
 
     /**
@@ -367,11 +417,25 @@ public final class Progression {
             }
         }
         surrenderSword(player);
+        // A Hollow leaving the path loses the Bound Mask and a drawn Sealed Blade (Design/Paths.md, "Leaving the path").
+        for (Identifier id : HOLLOW_PATH_ITEMS) {
+            BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> {
+                for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                    if (inventory.getItem(slot).is(item)) {
+                        inventory.setItem(slot, ItemStack.EMPTY);
+                    }
+                }
+                Charms.remove(player, item);
+            });
+        }
         SoulData data = get(player).withPath(SoulData.PATH_NONE).withoutFlag(SoulData.FLAG_UNDECIDED).withStage(Stage.HUMAN)
                 .withRelease(0).withMasked(false).withRank(0).withReiatsu(0f);
         set(player, data);
         applyAttributes(player, data);
         Skills.reset(player);
+        for (var listener : FORSAKE_LISTENERS) {
+            listener.accept(player);
+        }
     }
 
     /** Highest stage the player's path allows (Fullbring stops at stage 3; no discipline yet stops at stage 1). */
@@ -456,7 +520,7 @@ public final class Progression {
 
     /**
      * True if a Soul Reaper meets every requirement for {@code stage} (which must be the next one up). Soul Reapers only:
-     * the Quincy and Fullbringer ladders are advanced by the Combat lane ({@code Paths.advance}).
+     * the Quincy, Fullbringer and Hollow ladders are advanced by the Combat lane ({@code Paths.advance}).
      */
     public static boolean canReach(SoulData data, int stage) {
         if (!data.isSoulReaper() || stage != data.stage() + 1 || stage > maxStage(data) || data.level() < Stage.LEVEL_REQUIRED[stage]) {
@@ -507,7 +571,8 @@ public final class Progression {
     }
 
     private static void announceStage(ServerPlayer player, int stage) {
-        player.sendSystemMessage(Component.translatable("message.bleachmod.stage_reached", Component.translatable(Stage.key(stage))));
+        player.sendSystemMessage(Component.translatable("message.bleachmod.stage_reached",
+                Component.translatable(stageKey(path(player), stage))));
         player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, player.getSoundSource(), 0.7f, 1f);
     }
 

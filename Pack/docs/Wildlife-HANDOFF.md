@@ -2,7 +2,12 @@
 
 Written 2026-12-04, 03:30, by the "passive mobs" session. Eleven passive mobs were built: three for Bleach in
 `ModSource`, eight for Jujutsu Kaisen, Hunter x Hunter and Attack on Titan in the `UpgradeArsenal` working copy.
-**Nothing is committed and nothing has been played in game.** One self-test fix is unverified (see "Left to do").
+**Nothing has been played in game.** One self-test fix is unverified (see "Left to do").
+
+**Update, 4 December, later:** another session has since committed all of it. Upgrade Arsenal: commit `cf1dfcd` on
+`bleach-addons`, exported as `Pack/upgradearsenal/0015-Wildlife-*.patch`. Bleach: in the repo and in the
+`UsableMod` jar of release v0.1.0-preview3. The "Git" row below and "nothing is committed" lines describe 03:30.
+What to try in game: `ToTest/parts/passive-mobs.md`.
 
 Specs: `Design/HollowRoster.md` section "Passive creatures" (Bleach) and `Pack/docs/Wildlife.md` (Upgrade Arsenal,
 including "What the build settled" for every place the build differs from the first spec).

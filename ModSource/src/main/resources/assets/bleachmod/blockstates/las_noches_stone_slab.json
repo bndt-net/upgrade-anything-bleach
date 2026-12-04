@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bleachmod:block/las_noches_stone_slab"
+    },
+    "type=double": {
+      "model": "bleachmod:block/las_noches_stone"
+    },
+    "type=top": {
+      "model": "bleachmod:block/las_noches_stone_slab_top"
+    }
+  }
+}

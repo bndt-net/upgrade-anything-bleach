@@ -183,6 +183,15 @@ final class TerrainMarks {
                     Vfx.play(level, centre, VfxKind.SCORCH_EMBERS, Vec3.ZERO, scale, color);
                 }
             }
+            case GRAN_REY_CERO -> {
+                // The crater itself is the Cero's (BleachProjectile.burst); its rim is scorched like a black Cero's (VFX.md, "Hollow path").
+                double rim = PathStats.GRAN_REY_CERO_CRATER + 1;
+                if (WorldDamage.scorch(level, owner, WorldDamage.sphere(centre, rim, 1.0), true, CombatStats.MARK_MAX_BLOCKS) > 0) {
+                    float scale = (float) (rim / 2);
+                    Vfx.play(level, centre, VfxKind.TERRAIN_SCORCH, Vec3.ZERO, scale, color);
+                    Vfx.play(level, centre, VfxKind.SCORCH_EMBERS, Vec3.ZERO, scale, color);
+                }
+            }
             case ICE_DRAGON -> {
                 // Spikes first, so the frost that settles meanwhile never takes a spike's footing.
                 spikes(level, owner, centre, CombatStats.ICE_DRAGON_SPIKES, CombatStats.ICE_DRAGON_SPIKE_HEIGHT,

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/shop_signboard"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/shop_signboard",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/shop_signboard",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/shop_signboard",
+      "y": 270
+    }
+  }
+}

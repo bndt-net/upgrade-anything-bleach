@@ -39,10 +39,22 @@ Minecraft 26.3 with NeoForge. You awaken **one** anime power (Cursed Energy, Hea
 | **O** | Artifacts |
 | **U** | Show the uses of the item under your mouse. Also works with a screen open. |
 | **,  .  `  ;  '** | Squads: map, team, ping (hold), markers, minimap |
+| **0** / **Ctrl+0** | JourneyMap: full map / minimap on or off |
+| **F7** | JourneyMap: create a waypoint |
+| **]** | Open your Traveler's Backpack |
+| **F9** | Voice chat menu (mute and the other switches are buttons in it) |
 
 - **Spiritual Pressure uses the same keys.** **Z** releases your sword (Shikai, then Bankai), **V** is your technique (sneak for the second one), **B** is the flash step (Shunpo), **N** is the Hollow mask, **M** also casts your technique, and **K** opens the Bleach skill tree. Your Reiatsu, form and level show in the same bar as the other powers.
 - Bleach: Soul Reaper also has keys of its own under Options > Controls > Key Binds > "Bleach: Soul Reaper". They ship unbound, and you do not need them in this pack.
-- Upgrade Arsenal's **O** key may share a key with a vanilla control. If something does not respond, check Key Binds for red entries.
+- **The power keys are kept clear.** No other mod's action sits on a key in the top part of the table. To make that so, these ship without a key, and you can give them one in Key Binds:
+  - JourneyMap: waypoint list (use the Waypoints button in the full map), minimap type, entity names.
+  - Traveler's Backpack: cycle tool.
+  - Voice chat: mute microphone, disable voice chat, hide icons (all three are buttons in the F9 menu).
+  - Punchy!: the inspect animations. Jacaranda: its editor. Spatial GUI: its two keys. First-person Model: body on or off.
+  - Minecraft's Friends list, which was on O: use the Friends button in the pause menu.
+- **Updating from an older install?** Your old keys stay as they were. In Key Binds, press **Reset** on the JourneyMap, Traveler's Backpack, Voice Chat, Punchy!, Jacaranda, Spatial GUI and Friends entries to get the keys above, and unbind Punchy!'s two sword inspect keys.
+- **Narrator turning on by itself?** Ctrl+B is Minecraft's narrator shortcut, and it fires when you sprint and press B. Turn it off in Options > Accessibility Settings > Narrator Hotkey. New installs have it off.
+- If a key does not respond, check Key Binds for red entries.
 
 ---
 
@@ -291,7 +303,7 @@ The **Grand Compendium** has a **Bleach** chapter (spiritual pressure, the Zanpa
   - PvP damage is reduced, and no single hit takes more than 40% of your health.
   - `/pvp off` turns it back off.
 - **Structures:**
-  - **Places keep apart.** The pack's places no longer stand in clusters: every place keeps at least about 100 blocks from the next one, whichever mod it comes from, and at most four stand within 256 blocks before a common ruin is left out. Rare and quest places always win over common ruins.
+  - **Places keep apart.** The places of Upgrade Arsenal and Bleach no longer stand in clusters: a common ruin, shrine or den keeps at least about 130 blocks from the next place, whichever mod or vanilla structure it is (villages, temples, outposts and the like count), and a rare or quest place at least about 80. At most four stand within 256 blocks before a common ruin is left out. Rare and quest places always win over common ruins. Structures of the other mods can still stand close to each other: only our two mods can give way.
   - This holds for newly generated land only. Land you explored before this version keeps its clusters.
   - Bleach structures are spread out further (about 60% of their old density) and keep clear of villages.
 - **Boss fights lock the arena:** while a boss is alive inside its structure, you cannot break or place blocks there.

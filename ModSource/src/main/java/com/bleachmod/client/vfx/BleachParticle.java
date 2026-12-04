@@ -131,6 +131,9 @@ public class BleachParticle extends SingleQuadParticle {
 
     @Override
     public void tick() {
+        if (VfxMoment.frozen()) {
+            return;      // a big moment's hit-stop: hold this exact frame (drawn at partial 1, see extract)
+        }
         xo = x;
         yo = y;
         zo = z;
@@ -267,6 +270,9 @@ public class BleachParticle extends SingleQuadParticle {
 
     @Override
     public void extract(QuadParticleRenderState state, Camera camera, float partial) {
+        if (VfxMoment.frozen()) {
+            partial = 1f;
+        }
         float t = life01(partial);
         float a = alphaPeak;
         if (fadeIn > 0f && t < fadeIn) {

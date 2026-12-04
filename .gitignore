@@ -28,3 +28,7 @@ ModSource/libs/
 BlockbenchRemake/projects/
 BlockbenchRemake/resources/
 BlockbenchRemake/pictures/
+
+# The finished pack files (over GitHub's 100 MB per-file limit; attached to the GitHub release instead)
+UsableModpack/*
+!UsableModpack/README.md

@@ -48,12 +48,18 @@ final class SkillButton extends AbstractButton {
         int x = getX(), y = getY();
         var player = Minecraft.getInstance().player;
         boolean free = player != null && Skills.pointsFree(player) > 0;
-        SkillDraw.panel(g, x, y, W, H, SkillDraw.PANEL, SkillDraw.BORDER);
-        int rgb = free ? 0xE4B64C : 0x9A7CFF;
-        SkillDraw.glow(g, x + W / 2, y + 18, 8, rgb, 0.2f + 0.4f * hot + (free ? 0.3f * SkillDraw.pulse(1.5f) : 0f));
-        SkillDraw.icon(g, SkillDraw.tex("button"), x + W / 2 - 12, y + 6, 24, 0xFFFFFFFF);
-        int color = 0xFF000000 | SkillDraw.lerpRgb(SkillDraw.TEXT & 0xFFFFFF, 0xE4B64C, free ? 1f : hot);
-        SkillDraw.text(g, Minecraft.getInstance().font, getMessage().getString(), x + W / 2f, y + H - 13, 1f, color, true, 0);
+        int rgb = free ? SkillDraw.GOLD : SkillDraw.ACCENT;
+        double t = SkillDraw.now();
+        if (hot > 0.05f || free) {
+            SkillDraw.glow(g, x + W / 2f, y + H / 2f, W * 0.62f, rgb, 0.30f * hot + (free ? 0.18f + 0.12f * SkillDraw.pulse(t, 1.5f) : 0f));
+        }
+        SkillDraw.nine(g, SkillDraw.PANEL_TIP, x, y, W, H, 6f, 0xFFFFFFFF);
+        if (hot > 0.05f) {
+            SkillDraw.rectAdd(g, x + 2f, y + 2f, W - 4f, H - 4f, SkillDraw.argb(0.16f * hot, rgb));
+        }
+        SkillDraw.texC(g, SkillDraw.tex("button"), x + W / 2f, y + 17f, 24f, 24f, 0xFFFFFFFF);
+        int color = SkillDraw.lerpRgb(SkillDraw.lerpRgb(rgb, 0xFFFFFF, 0.55f), 0xFFFFFF, hot);
+        SkillDraw.textC(g, Minecraft.getInstance().font, getMessage().getString(), x + W / 2f, y + H - 12f, SkillDraw.argb(1f, color), 1f, true);
     }
 
     @Override

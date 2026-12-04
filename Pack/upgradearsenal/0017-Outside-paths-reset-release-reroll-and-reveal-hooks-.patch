@@ -1,0 +1,263 @@
+From a196af5b98ff1d5b340c230ca224d7bb1986c36a Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 10:39:33 -0800
+Subject: [PATCH 17/22] Outside paths: reset, release, reroll and reveal hooks;
+ the Fate Die rerolls another mod's role
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ArsenalCommands.java   |   2 +-
+ .../java/com/upgradearsenal/AwakenPaths.java  | 132 +++++++++++++++++-
+ .../upgradearsenal/ClientUiAwakenScreen.java  |   2 +
+ src/main/java/com/upgradearsenal/Sorcery.java |  28 +++-
+ 4 files changed, 157 insertions(+), 7 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ArsenalCommands.java b/src/main/java/com/upgradearsenal/ArsenalCommands.java
+index 8e5838d..8703626 100644
+--- a/src/main/java/com/upgradearsenal/ArsenalCommands.java
++++ b/src/main/java/com/upgradearsenal/ArsenalCommands.java
+@@ -58,10 +58,10 @@ public final class ArsenalCommands {
+         d.gift = "";
+         d.skills = "";
+         d.selected = 0;
+-        d.outside = ""; // an outside path's own data is left to its mod
+         Sorcery.remove(p, Sorcery.CURSED_FOCUS.get());
+         Pacts.apply(p);
+         Sorcery.kit(p, true);
++        AwakenPaths.end(p); // an outside path is ended through its mod's own wipe, or its mod would hand it straight back
+         say(ctx, p.getName().getString() + " may choose a path again.");
+         return 1;
+     }
+diff --git a/src/main/java/com/upgradearsenal/AwakenPaths.java b/src/main/java/com/upgradearsenal/AwakenPaths.java
+index 1b7dfa9..a2f0c49 100644
+--- a/src/main/java/com/upgradearsenal/AwakenPaths.java
++++ b/src/main/java/com/upgradearsenal/AwakenPaths.java
+@@ -86,10 +86,15 @@ public final class AwakenPaths {
+     private static final Map<String, java.util.function.IntConsumer> KEYS = new LinkedHashMap<>();
+ 
+     /**
+-     * Client only: the pack's ability keys for a player who holds this outside path and none of ours. The handler gets
+-     * -1 for "cast selected" (M) and 0..3 for move 1..4 (Z V B N), once per press, never while a screen is open; the
+-     * other mod maps them to its own abilities and sends its own packets. Every awakened power then shares one set of
+-     * binds. Without a handler those keys do nothing for the path's holder, as before.
++     * Client only: the pack's power keys for a player who holds this outside path and none of ours. The handler gets
++     * one number per press, never while a screen is open; the other mod maps it to its own abilities and sends its own
++     * packets. Every awakened power then shares one set of binds, and no power key is dead for any power:
++     *   0..3  move 1..4 (Z V B N)
++     *   -1    "use selected move" (M), only when the path shows no moves in our HUD ({@link #hud}); when it does, M
++     *         arrives as the selected move's number 0..3 (next / previous and the wheel pick it, see {@link #selected})
++     *   -2    sight on or off (J)        -3  empowered strikes on or off (R)        -4  guard on or off ([)
++     * A handler ignores numbers it does not know (more may follow). Without a handler those keys do nothing for the
++     * path's holder, as before.
+      */
+     public static synchronized void keys(String id, java.util.function.IntConsumer onKey) {
+         if (id == null || id.isEmpty() || onKey == null) return;
+@@ -100,6 +105,21 @@ public final class AwakenPaths {
+         return KEYS.get(id);
+     }
+ 
++    private static final java.util.List<java.util.function.IntPredicate> SPARE = new java.util.ArrayList<>();
++
++    /**
++     * Client only: the power keys of a player who holds no path at all, ours or an outside one (a Creative player trying
++     * another mod's items, say). Each handler gets the same numbers as {@link #keys} and tells whether it took the press;
++     * the first that does ends it. When none does, the key behaves as it does for anyone unawakened.
++     */
++    public static synchronized void spare(java.util.function.IntPredicate onKey) {
++        if (onKey != null) SPARE.add(onKey);
++    }
++
++    static synchronized java.util.List<java.util.function.IntPredicate> spares() {
++        return java.util.List.copyOf(SPARE);
++    }
++
+     /**
+      * What the always-on HUD cluster shows for an outside path, read every drawn frame (ClientUiHud). Only JDK types,
+      * so another mod can register it by reflection without linking any class of ours.
+@@ -137,6 +157,77 @@ public final class AwakenPaths {
+         return HUDS.get(id);
+     }
+ 
++    private static final Map<String, Integer> SELECTED = new LinkedHashMap<>();
++
++    /**
++     * Client only: the move (0..3) "use selected move" starts on for this outside path's holder, until they pick another
++     * with next / previous or the wheel. Without one it is the first move the path has.
++     */
++    public static synchronized void selected(String id, int slot) {
++        if (id == null || id.isEmpty() || slot < 0 || slot > 3) return;
++        SELECTED.put(id, slot);
++    }
++
++    static synchronized int selectedOf(String id) {
++        return SELECTED.getOrDefault(id, 0);
++    }
++
++    private static final Map<String, java.util.function.Supplier<String[]>> TAGS = new LinkedHashMap<>();
++
++    /**
++     * Client only: the small tags under the crosshair for this outside path's holder, where ours say "CE FISTS" or
++     * "REINFORCED": what is switched on right now. Read every drawn frame; each entry is the text, or the text, a tab
++     * and its colour as six hex digits ("BLUT ARTERIE\t8FD3FF"). Null or empty = nothing.
++     */
++    public static synchronized void tags(String id, java.util.function.Supplier<String[]> tags) {
++        if (id == null || id.isEmpty() || tags == null) return;
++        TAGS.put(id, tags);
++    }
++
++    static synchronized java.util.function.Supplier<String[]> tagsOf(String id) {
++        return TAGS.get(id);
++    }
++
++    private static final Map<String, Predicate<ServerPlayer>> REROLLS = new LinkedHashMap<>();
++
++    /**
++     * Optional: what a Fate Die does for this outside path's holder (one who holds none of ours), as it rerolls an art,
++     * a pact or a Hatsu for ours. The hook rerolls on the server, saves the result first and plays its reveal (see
++     * {@link #reveal}); it returns true when it rerolled (the die is used up) or false when it refused (it has told the
++     * player why; the die stays). The die is never used while a reveal is still spinning. Without a hook the die
++     * refuses for the path, as before. Register on both sides: the Awaken screen then lists the reroll rule for the card.
++     * Only JDK and Minecraft types, so another mod can register it by reflection.
++     */
++    public static synchronized void reroll(String id, Predicate<ServerPlayer> reroll) {
++        if (id == null || id.isEmpty() || reroll == null) return;
++        REROLLS.put(id, reroll);
++    }
++
++    static synchronized Predicate<ServerPlayer> rerollOf(String id) {
++        return id == null ? null : REROLLS.get(id);
++    }
++
++    /**
++     * Server only: the awakening reveal our own rolls play (names flicker past, slow down and land on {@code result}
++     * with {@code subtitle}, tinted {@code rgb}), then {@code after} runs. Save the result BEFORE calling this: a player
++     * who logs out mid-spin keeps it. While it spins, {@link #spinning} is true and the Fate Die refuses.
++     */
++    public static void reveal(ServerPlayer p, List<String> names, net.minecraft.network.chat.Component result,
++                              net.minecraft.network.chat.Component subtitle, int rgb, Runnable after) {
++        Runnable then = after == null ? () -> {} : after;
++        if (!(p.level() instanceof net.minecraft.server.level.ServerLevel l) || names == null || names.isEmpty()) {
++            U.title(p, result, subtitle, 2, 70, 20);
++            then.run();
++            return;
++        }
++        Sorcery.spin(l, p, List.copyOf(names), result, subtitle, rgb & 0xFFFFFF, then);
++    }
++
++    /** True while an awakening reveal is spinning for this player (a second roll must wait). */
++    public static boolean spinning(ServerPlayer p) {
++        return Arts.SPINNING.contains(p.getUUID());
++    }
++
+     static synchronized List<Path> all() {
+         return new ArrayList<>(PATHS.values());
+     }
+@@ -232,6 +323,39 @@ public final class AwakenPaths {
+         }
+     }
+ 
++    /**
++     * Ends the player's outside path whatever else they hold (/arsenal reset): its mod's wipe runs, then the stored id
++     * goes. Without the wipe, a mod that still counts the player as awakened would hand the path straight back.
++     */
++    static void end(ServerPlayer p) {
++        PlayerData d = PlayerData.get(p);
++        String o = outside(p);
++        d.outside = "";
++        Path x = byId(o);
++        if (x != null) {
++            try {
++                x.wipe().accept(p);
++            } catch (RuntimeException e) {
++                UpgradeArsenal.LOG.error("Awakening: wiping path {} failed", o, e);
++            }
++        }
++        Hud.touch(p);
++        Net.sync(p);
++    }
++
++    /**
++     * The other mod has ended its path for this player itself (its own reset command, say): the stored outside id goes
++     * if it is {@code id}, WITHOUT running the path's wipe (the mod has done its own clearing), and the client is told.
++     * Safe to call from inside that path's wipe or {@code has}; does nothing for an unknown id.
++     */
++    public static void release(ServerPlayer p, String id) {
++        if (p == null || id == null || byId(id) == null) return;
++        PlayerData d = PlayerData.get(p);
++        if (id.equals(d.outside)) d.outside = "";
++        Hud.touch(p);
++        Net.sync(p);
++    }
++
+     /** Net CHOOSE with an outside path id: true when handled (chosen or refused). */
+     static boolean choose(ServerPlayer p, String id) {
+         Path x = byId(id);
+diff --git a/src/main/java/com/upgradearsenal/ClientUiAwakenScreen.java b/src/main/java/com/upgradearsenal/ClientUiAwakenScreen.java
+index 2dd874b..23e9f78 100644
+--- a/src/main/java/com/upgradearsenal/ClientUiAwakenScreen.java
++++ b/src/main/java/com/upgradearsenal/ClientUiAwakenScreen.java
+@@ -273,6 +273,8 @@ public class ClientUiAwakenScreen extends ClientUiScreen {
+             rules.add(ui("rule.reroll", "A Fate Die can reroll what fate gives you, once."));
+         } else {
+             rules.add(ui("rule.switch", "Later, only a Cursed Womb or a Hunter's Awakening can switch you, and switching ends this path for good."));
++            // an outside path that rolls what it gives (AwakenPaths.reroll) takes the Fate Die as ours do
++            if (AwakenPaths.rerollOf(c.id()) != null) rules.add(ui("rule.reroll", "A Fate Die can reroll what fate gives you, once."));
+         }
+         String gets = ui("gets", "WHAT YOU RECEIVE"), perm = ui("permanent", "WHAT IS PERMANENT");
+ 
+diff --git a/src/main/java/com/upgradearsenal/Sorcery.java b/src/main/java/com/upgradearsenal/Sorcery.java
+index 741beaa..bacc07c 100644
+--- a/src/main/java/com/upgradearsenal/Sorcery.java
++++ b/src/main/java/com/upgradearsenal/Sorcery.java
+@@ -49,7 +49,7 @@ public final class Sorcery {
+     public static final DeferredItem<AbilityItem> FATE_DIE = ModItems.reg("fate_die",
+             p -> p.stacksTo(16).rarity(Rarity.EPIC).fireResistant(),
+             ModItems.spec().ability(80, Sorcery::fateDie).foil()
+-                    .tip("Right-click: gamble away your art or pact for a new random one",
++                    .tip("Right-click: gamble away your art, pact, Hatsu or Reiatsu role for a new random one",
+                             "Your level and skill points are kept. Used up on roll."));
+ 
+     public static final DeferredItem<AbilityItem> SCROLL_ENERGY = ModItems.reg("scroll_energy",
+@@ -129,7 +129,7 @@ public final class Sorcery {
+ 
+     static boolean fateDie(ServerLevel l, ServerPlayer p, ItemStack s) {
+         PlayerData d = PlayerData.get(p);
+-        if (d.path.isEmpty()) return Abilities.fail(p, AwakenPaths.unawakened(p, "Awaken first: press K"));
++        if (d.path.isEmpty()) return fateDieOutside(p, s);
+         if (Arts.SPINNING.contains(p.getUUID())) return false;
+         s.shrink(1);
+         // 2.5.0: a new technique starts a new build: every skill point comes back.
+@@ -152,6 +152,30 @@ public final class Sorcery {
+         return true;
+     }
+ 
++    /**
++     * The Fate Die for a player who holds none of our paths: an outside path with a reroll hook (AwakenPaths.reroll)
++     * rerolls through it, and the die is used up only when the hook says it rerolled. Anyone else is refused as before.
++     */
++    static boolean fateDieOutside(ServerPlayer p, ItemStack s) {
++        String o = AwakenPaths.outside(p);
++        var hook = AwakenPaths.rerollOf(o);
++        if (hook == null) return Abilities.fail(p, AwakenPaths.unawakened(p, "Awaken first: press K"));
++        if (Arts.SPINNING.contains(p.getUUID())) return false;
++        boolean rerolled;
++        try {
++            rerolled = hook.test(p);
++        } catch (RuntimeException e) {
++            UpgradeArsenal.LOG.error("Fate Die: rerolling path {} failed", o, e);
++            rerolled = false;
++        }
++        if (rerolled) {
++            s.shrink(1);
++            Hud.touch(p);
++            Net.sync(p);
++        }
++        return rerolled;
++    }
++
+     // ------------------------------------------------------------------ the spin
+ 
+     /**
+-- 
+2.49.0.windows.1
+

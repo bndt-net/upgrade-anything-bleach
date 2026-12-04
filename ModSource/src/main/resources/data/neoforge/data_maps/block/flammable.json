@@ -67,6 +67,106 @@
     "bleachmod:persimmon_planks": {
       "burn_odds": 20,
       "ignite_odds": 5
+    },
+    "bleachmod:rukon_stairs": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:rukon_slab": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:rukon_fence": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:tansu": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:scroll_shelf": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:dagashi_shelf": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:sake_barrel": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:pine_lattice": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:shop_signboard": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:thatch": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:thatch_stairs": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:thatch_slab": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:rice_bale": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:straw_mat": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:bamboo_blind": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:hanging_scroll": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:noren": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:andon": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:gotei_banner": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:quincy_banner": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:las_noches_banner": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:urahara_shop_banner": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:shiba_banner": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:substitute_banner": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:hell_butterfly_banner": {
+      "burn_odds": 60,
+      "ignite_odds": 30
     }
   }
 }

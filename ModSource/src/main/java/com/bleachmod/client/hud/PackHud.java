@@ -1,7 +1,11 @@
 package com.bleachmod.client.hud;
 
 import com.bleachmod.BleachMod;
+import com.bleachmod.charm.Charms;
+import com.bleachmod.combat.CombatAttachments;
+import com.bleachmod.combat.CombatItems;
 import com.bleachmod.combat.CombatStats;
+import com.bleachmod.combat.PathStats;
 import com.bleachmod.combat.Technique;
 import com.bleachmod.combat.ZanpakutoItem;
 import com.bleachmod.combat.ZanpakutoSpirit;
@@ -18,6 +22,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -35,6 +41,11 @@ public final class PackHud {
     static final int COLOR = 0x8FD3FF;
     static final int COLOR_SHIKAI = 0xB4E4FF;
     static final int COLOR_MASKED = 0xE6DED6;
+    /** A Hollow's bar: mask bone, and Cero red in Resurrección (the Combat lane's Hollow palette). */
+    static final int COLOR_HOLLOW = 0xEDE6D6;
+    static final int COLOR_RESURRECCION = 0xE0162B;
+    /** A Hollow's {@code SoulData.release} while in Resurrección (combat/Hollow). */
+    private static final int RESURRECCION_RELEASE = 2;
     /** The cluster counts as drawing Reiatsu for this long after it last read the bar. */
     private static final long POLL_GRACE_MS = 500L;
 
@@ -59,6 +70,32 @@ public final class PackHud {
         } catch (ReflectiveOperationException | LinkageError e) {
             linked = false;
         }
+        linkStances();
+    }
+
+    /**
+     * Two later hooks of the same class, each optional: "use selected move" starts on move 2, the special (it was the
+     * special before the pack let a Reiatsu holder pick), and the tags under the crosshair for strikes, guard and
+     * Reikaku are drawn by the pack next to its own ({@link StanceTags}).
+     */
+    private static void linkStances() {
+        try {
+            Class<?> paths = Class.forName("com.upgradearsenal.AwakenPaths");
+            paths.getMethod("selected", String.class, int.class).invoke(null, "reiatsu", 1);
+            paths.getMethod("tags", String.class, java.util.function.Supplier.class)
+                    .invoke(null, "reiatsu", (java.util.function.Supplier<String[]>) StanceTags::packTags);
+            stancesLinked = true;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            // an Upgrade Arsenal from before those hooks: this mod draws the tags itself
+            stancesLinked = false;
+        }
+    }
+
+    private static boolean stancesLinked;
+
+    /** For the start-up log line (AbilityKeys): which of this class's hooks linked. */
+    static String links() {
+        return "hud " + (linked ? "yes" : "NO") + ", selected+tags " + (stancesLinked ? "yes" : "NO");
     }
 
     /**
@@ -103,6 +140,9 @@ public final class PackHud {
             return COLOR;
         }
         SoulData data = Progression.get(player);
+        if (data.isHollow()) {
+            return resurreccion(data) ? COLOR_RESURRECCION : COLOR_HOLLOW;
+        }
         if (!data.isSoulReaper()) {
             return COLOR;
         }
@@ -137,6 +177,12 @@ public final class PackHud {
             name = I18n.get("path.bleachmod.quincy");
         } else if (data.isFullbringer()) {
             name = I18n.get("path.bleachmod.fullbringer");
+        } else if (data.isHollow()) {
+            // the stage on the Hollow ladder: Hollow, Adjuchas, Arrancar, Resurrección
+            name = resurreccion(data) ? I18n.get("hud.bleachmod.form.resurreccion") : I18n.get(Progression.stageKey(data));
+            if (data.stage() <= Stage.SOUL_REAPER) {
+                name += " " + I18n.get("hud.bleachmod.pack.devoured", CombatAttachments.devoured(player), PathStats.HOLLOW_STAGE2_DEVOURED);
+            }
         } else {
             name = I18n.get("hud.bleachmod.pack.reiatsu");
         }
@@ -169,6 +215,9 @@ public final class PackHud {
                 case 2 -> named("bringer_light", "bleachmod:memento");
                 default -> null; // the mask key does nothing for a Fullbringer
             };
+        }
+        if (data.isHollow()) {
+            return hollowSlot(player, data, i);
         }
         return switch (i) {
             case 0 -> Progression.canRelease(data, ZanpakutoItem.SHIKAI) ? named("release", heldSwordId(player)) : null;
@@ -224,6 +273,9 @@ public final class PackHud {
         if (data.isFullbringer()) {
             return i != 0 || data.release() != 0 || data.stage() >= Stage.SHIKAI;
         }
+        if (data.isHollow()) {
+            return hollowUsable(player, data, i);
+        }
         return switch (i) {
             case 0 -> ZanpakutoItem.formOf(player.getMainHandItem()) >= 0;
             case 1 -> data.masked() ? reiatsu >= CombatStats.COST_CERO : SideHud.heldForm(player, data) != null;
@@ -235,6 +287,91 @@ public final class PackHud {
 
     private static String[] named(String key, String icon) {
         return new String[] {I18n.get("hud.bleachmod.pack.move." + key), icon};
+    }
+
+    // ------------------------------------------------------------------ the Hollow's keys (as combat/Hollow.key maps them)
+
+    /** In Resurrección: a Hollow's own release 2. */
+    private static boolean resurreccion(SoulData data) {
+        return data.isHollow() && data.release() == RESURRECCION_RELEASE;
+    }
+
+    /**
+     * The stage the Hollow's keys follow (combat/Hollow.stage): the saved stage, the top of the ladder in Creative, and
+     * the stage-2 set in Creative with the Bound Mask held in the main hand.
+     */
+    private static int hollowStage(LocalPlayer player, SoulData data) {
+        if (!player.isCreative()) {
+            return data.stage();
+        }
+        return player.getMainHandItem().is(CombatItems.BOUND_MASK.get()) ? Stage.SHIKAI : Stage.VISORED;
+    }
+
+    /** What each pack move does for a Hollow now; the sneak variants follow the sneak key as it is held. */
+    private static String[] hollowSlot(LocalPlayer player, SoulData data, int i) {
+        int stage = hollowStage(player, data);
+        boolean form = resurreccion(data);
+        boolean sneak = player.isShiftKeyDown();
+        return switch (i) {
+            case 0 -> form || sneak && stage >= Stage.VISORED ? technique("resurreccion", "bleachmod:bound_mask")
+                    : stage >= Stage.BANKAI ? new String[] {I18n.get("item.bleachmod.arrancar_zanpakuto"), "bleachmod:arrancar_zanpakuto"}
+                    : null;
+            case 1 -> form ? (sneak ? technique("bala", "bleachmod:bala") : technique("gran_rey_cero", "bleachmod:gran_rey_cero"))
+                    : stage < Stage.SHIKAI ? technique("rend", "bleachmod:adjuchas_claws")
+                    : stage == Stage.SHIKAI ? (sneak ? technique("rend", "bleachmod:adjuchas_claws") : technique("cero", "bleachmod:cero"))
+                    : sneak ? technique("bala", "bleachmod:bala") : technique("cero", "bleachmod:cero");
+            case 2 -> stage < Stage.BANKAI ? technique("hollow_lunge", "bleachmod:adjuchas_fang")
+                    : sneak ? technique("descorrer", "bleachmod:garganta_shard") : technique("sonido", "bleachmod:arrancar_hakama");
+            case 3 -> stage >= Stage.BANKAI ? technique("hierro", "bleachmod:hierro_cuirass") : null;
+            default -> null;
+        };
+    }
+
+    /** {name, icon} of a path technique, named by the Combat lane's {@code technique.bleachmod.<key>}. */
+    private static String[] technique(String key, String icon) {
+        return new String[] {I18n.get("technique.bleachmod." + key), icon};
+    }
+
+    /** What this client can tell: the Bound Mask carried, the stage gate and the Reiatsu cost (free in Creative). */
+    private static boolean hollowUsable(LocalPlayer player, SoulData data, int i) {
+        boolean creative = player.isCreative();
+        if (!creative && !carriesMask(player)) {
+            return false;
+        }
+        int stage = hollowStage(player, data);
+        boolean form = resurreccion(data);
+        boolean sneak = player.isShiftKeyDown();
+        float cost = switch (i) {
+            case 0 -> form ? 0f : sneak && stage >= Stage.VISORED ? PathStats.COST_RESURRECCION : 0f;
+            case 1 -> form ? (sneak ? PathStats.COST_BALA : PathStats.COST_GRAN_REY_CERO)
+                    : stage < Stage.SHIKAI || stage == Stage.SHIKAI && sneak ? PathStats.COST_REND
+                    : stage > Stage.SHIKAI && sneak ? PathStats.COST_BALA : PathStats.COST_HOLLOW_CERO;
+            case 2 -> stage < Stage.BANKAI ? PathStats.COST_LUNGE : sneak ? PathStats.COST_DESCORRER : PathStats.COST_SONIDO;
+            default -> 0f;
+        };
+        if (!creative && data.reiatsu() < cost) {
+            return false;
+        }
+        return switch (i) {
+            case 0 -> form || stage >= Stage.BANKAI;
+            case 3 -> stage >= Stage.BANKAI;
+            default -> true;
+        };
+    }
+
+    /** The Bound Mask anywhere in the inventory or a charm slot (combat/Paths.carries). */
+    private static boolean carriesMask(LocalPlayer player) {
+        Item mask = CombatItems.BOUND_MASK.get();
+        if (Charms.has(player, mask)) {
+            return true;
+        }
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (inventory.getItem(slot).is(mask)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The Zanpakuto in the main hand (its own look), else the sealed blade. */

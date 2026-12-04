@@ -79,6 +79,15 @@ public final class VfxParticles {
     public static final Supplier<SimpleParticleType> BLADE = simple("blade");
     /** Solid pieces: 0 Zabimaru blade segment, 1 bone vertebra, 2 serpent skull, 3 ice dragon head, 4 Quincy cross, 5 armour plate. Tintable. */
     public static final Supplier<SimpleParticleType> SEGMENT = simple("segment");
+    // ---- empowered hits
+    /** Hit marks, hard-edged: 0 Soul Reaper nick (thin crescent), 1 Quincy five-point cross, 2 Fullbring hexagon ring, 3 Reishi shard (point up). Tintable. */
+    public static final Supplier<SimpleParticleType> HITMARK = simple("hitmark");
+    // ---- the Hollow path
+    /**
+     * Hollow marks, hard-edged: 0 claw rake, 1 Bala's four-point star, 2 shoulder plate, 3 forearm blade, 4 half-helm with
+     * one horn, 5 chain link, 6 spine ridge, 7-10 the four slices of a standing figure (Sonido). Tintable.
+     */
+    public static final Supplier<SimpleParticleType> HOLLOWMARK = simple("hollowmark");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         // overrideLimiter = true: these only ever come from deliberate effects with their own budgets.

@@ -253,7 +253,7 @@ public final class StructurePreview {
     static String dimension(Site s) {
         return switch (s) {
             case URAHARA_SHOP, HOLLOW_DEN, ROADSIDE_SHRINE, TORII_SHRINE, SOUL_BURIAL_GROUND, ABANDONED_CLINIC, VISORED_WAREHOUSE,
-                    QUINCY_RUINS, XCUTION_HIDEOUT -> "overworld";
+                    QUINCY_RUINS, XCUTION_HIDEOUT, MENOS_RIFT -> "overworld";
             case ACADEMY_DOJO, SENKAIMON_SHRINE, RUKONGAI_VILLAGE, SEIREITEI, SHIBA_HOUSE, ROYAL_PALACE -> "soul_society";
             default -> "hueco_mundo";
         };

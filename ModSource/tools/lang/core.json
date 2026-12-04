@@ -1,5 +1,5 @@
 {
-  "itemGroup.bleachmod": "Bleach: Soul Reaper",
+  "itemGroup.bleachmod": "Shonen Awakening: Bleach",
   "stage.bleachmod.human": "Human",
   "stage.bleachmod.soul_reaper": "Soul Reaper",
   "stage.bleachmod.shikai": "Shikai",
@@ -14,6 +14,7 @@
   "path.bleachmod.soul_reaper": "Soul Reaper",
   "path.bleachmod.quincy": "Quincy",
   "path.bleachmod.fullbringer": "Fullbringer",
+  "path.bleachmod.hollow": "Hollow",
   "rank.bleachmod.none": "Unranked",
   "rank.bleachmod.academy_student": "Academy Student",
   "rank.bleachmod.unseated_officer": "Unseated Officer",
@@ -42,7 +43,7 @@
   "gui.bleachmod.charms.slot_hint": "Holds one charm; you wear it on your body",
   "test_instance.type.bleachmod.charm": "Charm slots",
   "test_instance.description.bleachmod.charm": "Check: %s",
-  "message.bleachmod.charm_link_broke":"The Soul Chain Link breaks, holding one charm to you",
+  "message.bleachmod.charm_link_broke": "The Soul Chain Link breaks, holding one charm to you",
   "message.bleachmod.spirit_sense_watched": "You feel something watching you.",
   "commands.bleachmod.charms_cleared": "Cleared %s charm(s) from %s",
   "commands.bleachmod.pressure_sense": "Latent Reiatsu: %s/10 | noticeable by Hollows: %s",

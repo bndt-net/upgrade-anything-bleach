@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:las_noches_bricks",
+  "result": {
+    "id": "bleachmod:las_noches_brick_slab",
+    "count": 2
+  }
+}

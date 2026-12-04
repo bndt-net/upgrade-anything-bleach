@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:seireitei_roof",
+  "result": {
+    "id": "bleachmod:seireitei_roof_slab",
+    "count": 2
+  }
+}

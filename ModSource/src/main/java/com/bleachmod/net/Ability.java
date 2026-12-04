@@ -9,11 +9,18 @@ public enum Ability {
     /** Flash step. */
     SHUNPO,
     /** Put on or take off the Hollow mask. */
-    MASK;
+    MASK,
+    /** Empowered strikes on or off: melee swings spend Reiatsu and hit harder (the pack's "empowered strike" key). */
+    STRIKE,
+    /** Guard on or off: Reiatsu wraps the body and cuts damage taken (the pack's "guard" key). */
+    GUARD,
+    /** Spirit sense on or off: see the spiritual pressure of what is near (the pack's "sight" key). */
+    SENSE;
 
     private static final Ability[] VALUES = values();
 
+    /** The ability with this ordinal, or null for an id this build does not know (a newer client): drop the packet. */
     public static Ability byId(int id) {
-        return id >= 0 && id < VALUES.length ? VALUES[id] : RELEASE;
+        return id >= 0 && id < VALUES.length ? VALUES[id] : null;
     }
 }

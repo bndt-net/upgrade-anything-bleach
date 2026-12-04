@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "bleachmod:block/sekkiseki_bricks",
+    "side": "bleachmod:block/sekkiseki_bricks",
+    "top": "bleachmod:block/sekkiseki_bricks"
+  }
+}

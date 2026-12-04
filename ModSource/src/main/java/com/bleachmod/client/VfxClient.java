@@ -41,7 +41,8 @@ public final class VfxClient {
                     VfxParticles.BUTTERFLY, VfxParticles.RIFT, VfxParticles.GLOW, VfxParticles.SHOJI, VfxParticles.SWORD,
                     VfxParticles.SILHOUETTE, VfxParticles.PETAL, VfxParticles.FLAKE, VfxParticles.FLAME, VfxParticles.BOLT,
                     VfxParticles.BURST, VfxParticles.WING, VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH,
-                    VfxParticles.ICEWING, VfxParticles.PETAL2, VfxParticles.BLADE, VfxParticles.SEGMENT}) {
+                    VfxParticles.ICEWING, VfxParticles.PETAL2, VfxParticles.BLADE, VfxParticles.SEGMENT, VfxParticles.HITMARK,
+                    VfxParticles.HOLLOWMARK}) {
                 event.registerSpriteSet((SimpleParticleType) type.get(), BleachParticle.Provider::new);
             }
         });
@@ -115,12 +116,12 @@ public final class VfxClient {
                  CANNON_FIRE, HAKKA_NO_TOGAME, RESURRECCION, REL_ZANGETSU, REL_TENSA_ZANGETSU, REL_SENBONZAKURA, REL_KAGEYOSHI,
                  REL_HYORINMARU, REL_DAIGUREN, REL_SHIRAYUKI, REL_HAKKA, REL_ZABIMARU, REL_HIHIO_ZABIMARU, REL_RYUJIN_JAKKA, REL_ZANKA,
                  REL_SHINSO, REL_KAMISHINI, REL_BENIHIME, REL_BENIHIME_ARATAME, REL_SUZUMEBACHI, REL_JAKUHO_RAIKOBEN, REL_QUINCY,
-                 REL_VOLLSTANDIG, REL_FULLBRING, REL_FULLBRING_COMPLETE -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, 0f, 0f, 0f, 1f,
+                 REL_VOLLSTANDIG, REL_FULLBRING, REL_FULLBRING_COMPLETE, REL_RESURRECCION, RESURRECCION_FORM, HIERRO_ON -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, 0f, 0f, 0f, 1f,
                          -1, player);
             case RELEASE_SEAL -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, 0f, 0f, 0f, 1f, VfxTune.SHIKAI_BLUE, player);
             case PETAL_STORM -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, 0f, 0f, 0f, 6f, -1, player);
             case DANGAI_KORYU -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, 0f, 0f, 1f, 1f, -1, player);
-            case SHUNPO, HIRENKYAKU, BRINGER_LIGHT -> {
+            case SHUNPO, HIRENKYAKU, BRINGER_LIGHT, HOLLOW_LUNGE, SONIDO -> {
                 Vec3 to = flat.scale(6);
                 VfxTimeline.play(kind, feet.x, feet.y, feet.z, (float) to.x, (float) to.y, (float) to.z, 1f, -1, null);
             }
@@ -136,14 +137,14 @@ public final class VfxClient {
                         : kind == VfxKind.KAMISHINI_EXTEND ? 30 : 20);
                 VfxTimeline.play(kind, hand.x, hand.y, hand.z, (float) v.x, (float) v.y, (float) v.z, 1f, -1, null);
             }
-            case CERO_CHARGE, HIKOTSU_TAIHO_CHARGE, PETAL_CONE, LICHT_REGEN, RAIKOBEN_LAUNCH -> {
+            case CERO_CHARGE, HIKOTSU_TAIHO_CHARGE, PETAL_CONE, LICHT_REGEN, RAIKOBEN_LAUNCH, GRAN_REY_CERO_CHARGE -> {
                 Vec3 at = eye.add(look.scale(1.2));
                 VfxTimeline.play(kind, at.x, at.y, at.z, (float) look.x, (float) look.y, (float) look.z, 1f, -1, null);
             }
             case HAKUREN, KYOKUJITSUJIN, BRINGER_BLAST, DUEL_START, DUEL_END, SHUNKO_BURST, SENKEI_CAST -> VfxTimeline.play(kind, feet.x,
                     feet.y, feet.z, (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
             case GETSUGA_TRAIL, CERO_TRAIL, ICE_DRAGON_TRAIL, FLAME_WAVE_TRAIL, RAIKOBEN_TRAIL, QUINCY_ARROW_TRAIL, BONE_SPEAR_TRAIL,
-                 GETSUGA_BLACK_TRAIL, RYUSENKA_TRAIL, HIKOTSU_TRAIL, NAKE_TRAIL -> {
+                 GETSUGA_BLACK_TRAIL, RYUSENKA_TRAIL, HIKOTSU_TRAIL, NAKE_TRAIL, BALA_TRAIL, GRAN_REY_CERO_TRAIL -> {
                 // a flying segment: it starts ahead of the player and travels along the look for a second
                 Vec3 at = eye.add(look.scale(2.5)).add(0, -0.3, 0);
                 Vec3 v = look.scale(0.9);
@@ -165,6 +166,18 @@ public final class VfxClient {
             case KOTOTSU_APPROACH -> {
                 Vec3 at = feet.add(flat.scale(14));
                 VfxTimeline.play(kind, at.x, at.y, at.z, (float) -flat.x, 0f, (float) -flat.z, 1f, -1, null);
+            }
+            case REND -> VfxTimeline.play(kind, feet.x, feet.y + 1.2, feet.z, (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
+            case DEVOUR -> {
+                // a kill four blocks ahead, eaten into the chest
+                Vec3 at = feet.add(flat.scale(4)).add(0, 0.8, 0);
+                Vec3 to = feet.add(0, 1.2, 0).subtract(at);
+                VfxTimeline.play(kind, at.x, at.y, at.z, (float) to.x, (float) to.y, (float) to.z, 1f, -1, null);
+            }
+            case ENCROACHMENT -> VfxTimeline.play(kind, feet.x, feet.y + 1.2, feet.z, 0f, 0.5f, 0f, 1f, -1, null);
+            case GRAN_REY_CERO_IMPACT -> {
+                Vec3 at = feet.add(flat.scale(10));
+                VfxTimeline.play(kind, at.x, at.y, at.z, (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
             }
             case RAIKOBEN_EXPLOSION -> {
                 Vec3 at = feet.add(flat.scale(12));

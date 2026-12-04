@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/lined_asphalt"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/lined_asphalt",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/lined_asphalt",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/lined_asphalt",
+      "y": 270
+    }
+  }
+}

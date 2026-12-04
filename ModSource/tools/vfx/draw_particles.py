@@ -1316,6 +1316,227 @@ def segment(frame):
     return img
 
 
+def hitmark(frame):
+    """Empowered-hit marks on 32 x 32, tintable greys, every edge hard (no falloff at all: these flash for a few
+    ticks and must read as cut shapes): 0 the Soul Reaper's nick, a thin crescent like a blade's edge, bright on its
+    outer rim; 1 the Quincy's five-point cross, thin hard points round a white heart; 2 the Fullbringer's hexagonal
+    ring with lit corners; 3 a hard Reishi shard, a tall faceted diamond, point up (for velocity-facing spawns)."""
+    s = 32
+    img = new(s)
+    c = 15.5
+    if frame == 0:
+        # a crescent between two circles: thickest in the middle, both ends tapering to a point
+        cx, cy, r_out = 15.5, 23.5, 14.0
+        for y in range(s):
+            for x in range(s):
+                do = math.hypot(x - cx, y - cy)
+                ang = abs(math.atan2(x - cx, cy - y))
+                if ang > 1.2 or do > r_out:
+                    continue
+                thick = 4.2 * (1 - (ang / 1.2) ** 1.6)
+                depth = r_out - do
+                if depth > thick:
+                    continue
+                v = 1.0 if depth < 1.2 else 0.7           # the edge, then the body a hard step darker
+                put(img, x, y, grey(v), 255)
+    elif frame == 1:
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+        pts, spines = [], []
+        for i in range(10):
+            a = -math.pi / 2 + i * math.pi / 5
+            r = 14.6 if i % 2 == 0 else 3.9
+            pts.append((c + r * math.cos(a), c + r * math.sin(a)))
+            if i % 2 == 0:
+                spines.append((c + 12.6 * math.cos(a), c + 12.6 * math.sin(a)))
+        d.polygon(pts, fill=grey(0.72) + (255,))
+        for sx_, sy_ in spines:
+            d.line([(c, c), (sx_, sy_)], fill=WHITE + (255,))       # a white spine down each point
+        d.ellipse([c - 2.6, c - 2.6, c + 2.6, c + 2.6], fill=WHITE + (255,))      # the white heart
+    elif frame == 2:
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+
+        def hexagon(r):
+            return [(c + r * math.cos(i * math.pi / 3), c + r * math.sin(i * math.pi / 3)) for i in range(6)]
+
+        d.polygon(hexagon(15.0), fill=WHITE + (255,))                 # the lit outer rim
+        d.polygon(hexagon(13.8), fill=grey(0.7) + (255,))             # the band
+        d.polygon(hexagon(12.2), fill=(0, 0, 0, 0))
+        d.polygon(hexagon(9.6), outline=grey(0.7) + (110,))           # a faint inner hexagon: one hard step
+        for (vx, vy) in hexagon(14.0):
+            d.rectangle([round(vx) - 1, round(vy) - 1, round(vx), round(vy)], fill=WHITE + (255,))   # lit corners
+    else:
+        for y in range(s):
+            for x in range(s):
+                dx, dy = x - c, y - c
+                half = 4.2 * (1 - abs(dy) / 14.5)
+                if abs(dy) > 14.5 or abs(dx) > half:
+                    continue
+                v = 1.0 if dx >= 0 else 0.66            # two facets: lit right, shaded left
+                if abs(dx) < 0.6:
+                    v = 1.0                              # the ridge
+                put(img, x, y, grey(v), 255)
+    return img
+
+
+def _poly_mask(pts, s=32):
+    """Pixel centres inside a polygon (even-odd), as a set of (x, y): hard-edged fills for the bone shapes."""
+    inside = set()
+    n = len(pts)
+    for y in range(s):
+        py = y + 0.5
+        for x in range(s):
+            px = x + 0.5
+            hit = False
+            for i in range(n):
+                ax, ay = pts[i]
+                bx, by = pts[(i + 1) % n]
+                if (ay > py) != (by > py) and px < ax + (py - ay) * (bx - ax) / (by - ay):
+                    hit = not hit
+            if hit:
+                inside.add((x, y))
+    return inside
+
+
+def _shade_fill(img, cells, light=1.0, body=0.8, dark=0.45, rim=None):
+    """Fills a cell set: a one-pixel dark outline, the body, and a lit rim on the top-left edges (hard steps only)."""
+    for (x, y) in cells:
+        out = [(x + dx, y + dy) not in cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        if any(out):
+            v = light if (out[1] or out[3]) and not (out[0] or out[2]) else dark
+        else:
+            v = body
+        if rim is not None and rim(x, y):
+            v = light
+        put(img, x, y, grey(v), 255)
+
+
+def _figure_cells():
+    """A hard-edged standing figure on 32 x 32 (head, shoulders, arms at the sides, legs apart): Sonido's slices."""
+    cells = set()
+    for y in range(32):
+        for x in range(32):
+            dx = x - 15.5
+            if math.hypot(dx, y - 4.5) < 3.4:                     # head
+                cells.add((x, y))
+            if 8 <= y <= 9 and abs(dx) < 2.0:                     # neck
+                cells.add((x, y))
+            if 9 <= y <= 19:                                      # chest, narrowing to the waist
+                half = 6.2 - max(0, y - 11) * 0.22
+                if abs(dx) < half:
+                    cells.add((x, y))
+            if 10 <= y <= 21 and 6.2 <= abs(dx) <= 8.2:           # arms
+                cells.add((x, y))
+            if 20 <= y <= 31:                                     # legs, apart
+                if 1.0 <= abs(dx) <= 4.4 + (y - 20) * 0.04:
+                    cells.add((x, y))
+                if y <= 22 and abs(dx) < 4.6:
+                    cells.add((x, y))
+    return cells
+
+
+FIGURE_BANDS = ((0, 7), (8, 14), (15, 22), (23, 31))
+
+
+def hollowmark(frame):
+    """The Hollow path on 32 x 32, tintable greys, hard edges only (no falloff): 0 a claw rake (three parallel
+    scores), 1 Bala's four-point star, 2 a shoulder plate of bone, 3 a forearm blade (point up), 4 a half-helm with
+    one horn, 5 a rusted chain link, 6 a spine ridge (four spikes, points up), 7-10 the four horizontal slices of a
+    standing figure (Sonido: drawn on the full frame, so the four line up into one body at the same size)."""
+    s = 32
+    img = new(s)
+    if frame == 0:
+        # three claw scores, top-left to bottom-right, each a thin crescent sliver tapering at both ends
+        for k, off in enumerate((-7.0, 0.0, 7.0)):
+            reach = 13.0 - abs(off) * 0.75          # the outer scores are shorter, so none is cut by the frame
+            for y in range(s):
+                for x in range(s):
+                    # along = position on the stroke (-1..1), across = distance from its curved centre line
+                    u, v = (x - 15.5 + y - 15.5) / 2.0, (x - 15.5 - (y - 15.5)) / 2.0 - off * 0.72
+                    along = u / reach
+                    if abs(along) > 1:
+                        continue
+                    centre = 1.6 * (1 - along * along)                # the score bows outward a little
+                    half = 1.9 * (1 - along * along) ** 0.7
+                    d = v - centre
+                    if abs(d) <= half:
+                        put(img, x, y, grey(1.0 if d < 0 else 0.7), 255)
+    elif frame == 1:
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+        c = 15.5
+        pts = []
+        for i in range(8):
+            a = -math.pi / 2 + i * math.pi / 4
+            r = (15.0 if i % 4 == 0 else 11.0) if i % 2 == 0 else 2.6     # long up/down points, shorter sideways
+            pts.append((c + r * math.cos(a), c + r * math.sin(a)))
+        d.polygon(pts, fill=grey(0.72) + (255,))
+        d.line([(c, c - 14), (c, c + 14)], fill=WHITE + (255,))
+        d.line([(c - 10, c), (c + 10, c)], fill=WHITE + (255,))
+        d.rectangle([c - 1.5, c - 1.5, c + 1.5, c + 1.5], fill=WHITE + (255,))
+    elif frame == 2:
+        # a pauldron: three stacked bone lames, the top one a rounded dome with a ridge
+        lames = [[(4, 14), (8, 7), (16, 4), (24, 7), (28, 14), (24, 13), (16, 11), (8, 13)],
+                 [(4, 17), (8, 13), (16, 11), (24, 13), (28, 17), (24, 19), (16, 17), (8, 19)],
+                 [(6, 22), (9, 18), (16, 17), (23, 18), (26, 22), (22, 25), (16, 23), (10, 25)]]
+        for i, pts in enumerate(lames):
+            cells = _poly_mask(pts)
+            _shade_fill(img, cells, light=1.0, body=0.86 - 0.08 * i, dark=0.42)
+        for y in range(5, 12):
+            put(img, 16, y, grey(1.0), 255)                       # the ridge
+    elif frame == 3:
+        # a forearm blade: a long fin of bone curving back to a point, on a cuff
+        cells = _poly_mask([(12, 31), (12, 22), (13, 14), (15, 7), (19, 1), (18, 9), (18, 18), (20, 24), (20, 31)])
+        _shade_fill(img, cells, light=1.0, body=0.82, dark=0.42, rim=lambda x, y: x <= 13 and 8 < y < 24)
+        for y in range(25, 31):
+            put(img, 13, y, grey(0.5), 255)
+            put(img, 19, y, grey(0.5), 255)
+        for x in range(12, 21):
+            put(img, x, 25, grey(0.42), 255)                     # the cuff's top edge
+    elif frame == 4:
+        # the half-helm: one side of a skull cap down to the cheek, an eye slit, one horn sweeping up and out
+        helm = _poly_mask([(16, 9), (22, 9), (27, 13), (28, 20), (26, 27), (21, 30), (16, 30)])
+        horn = _poly_mask([(22, 10), (25, 6), (27, 2), (30, 0), (29, 4), (28, 9), (26, 12)])
+        _shade_fill(img, helm | horn, light=1.0, body=0.86, dark=0.42)
+        for x in range(18, 25):
+            put(img, x, 17, grey(0.12), 255)                      # the eye slit
+            put(img, x, 18, grey(0.12), 255)
+        for x in range(17, 25, 2):
+            put(img, x, 26, grey(0.42), 255)                      # teeth along the jaw edge
+            put(img, x, 27, grey(0.42), 255)
+    elif frame == 5:
+        # a rusted chain link: a thick upright oval, notched with rust (a few dark pixels on the band)
+        rnd = random.Random(5105)
+        for y in range(s):
+            for x in range(s):
+                e = ((x - 15.5) / 8.5) ** 2 + ((y - 15.5) / 13.5) ** 2
+                i = ((x - 15.5) / 4.5) ** 2 + ((y - 15.5) / 9.5) ** 2
+                if e <= 1 and i > 1:
+                    v = 0.85 if x < 15 and y < 16 else 0.6
+                    if rnd.random() < 0.14:
+                        v = 0.32
+                    put(img, x, y, grey(v), 255)
+    elif frame == 6:
+        # the spine ridge: four spikes up a short column, each sloping upward
+        cells = set()
+        for k in range(4):
+            y0 = 29 - k * 7
+            cells |= _poly_mask([(13, y0), (24, y0 - 9), (19, y0)])     # a fin raked back, not a tree
+        for y in range(4, 31):
+            cells.add((15, y))
+            cells.add((16, y))
+        _shade_fill(img, cells, light=1.0, body=0.84, dark=0.42)
+    else:
+        lo, hi = FIGURE_BANDS[frame - 7]
+        cells = {(x, y) for (x, y) in _figure_cells() if lo <= y <= hi}
+        _shade_fill(img, cells, light=1.0, body=0.86, dark=0.5)
+        for (x, y) in cells:
+            if y in (lo, hi) and (x, y) in cells:
+                put(img, x, y, grey(1.0), 255)                   # the cut faces catch the light
+    return img
+
+
 # ------------------------------------------------------------------------------------------------ output
 
 # name -> list of frames. The order of this dict is the order of VfxParticles.
@@ -1349,6 +1570,8 @@ PARTICLES = {
     "petal2": [petal4(i, True) for i in range(8)],
     "blade": [blade(i) for i in range(6)],
     "segment": [segment(i) for i in range(6)],
+    "hitmark": [hitmark(i) for i in range(4)],
+    "hollowmark": [hollowmark(i) for i in range(11)],
 }
 
 

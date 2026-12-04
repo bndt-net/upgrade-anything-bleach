@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "bleachmod:thatch"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "bleachmod:thatch_slab",
+    "count": 6
+  }
+}

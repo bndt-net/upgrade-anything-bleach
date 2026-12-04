@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.bleachmod.combat.Imprint;
 import com.bleachmod.core.ModKeys;
+import com.bleachmod.core.SpiritPressure;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.quest.QuestEvent;
 import com.bleachmod.quest.Quests;
@@ -28,6 +29,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -53,6 +55,10 @@ import net.minecraft.world.phys.Vec3;
 public class PlusSoul extends PathfinderMob implements BleachAnimatable {
     private static final EntityDataAccessor<Boolean> KONSO = SynchedEntityData.defineId(PlusSoul.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> SHOWCASE = SynchedEntityData.defineId(PlusSoul.class, EntityDataSerializers.STRING);
+
+    /** A Plus flees Hollows (and Hollow players) seen within this range, at these speed factors. */
+    private static final float FLEE_RANGE = 12.0f;
+    private static final double FLEE_WALK = 1.0, FLEE_SPRINT = 1.4;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int konsoTicks;
@@ -86,7 +92,11 @@ public class PlusSoul extends PathfinderMob implements BleachAnimatable {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, HollowEntity.class, 12.0f, 1.0, 1.4));
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, HollowEntity.class, FLEE_RANGE, FLEE_WALK, FLEE_SPRINT));
+        // A player on the Hollow path (any stage) is a Hollow to a wandering soul (Design/Paths.md "Path rules").
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class,
+                e -> e instanceof Player p && SpiritPressure.hollowPlayer(p) && SpiritSense.senses(this, p),
+                FLEE_RANGE, FLEE_WALK, FLEE_SPRINT, EntitySelector.NO_CREATIVE_OR_SPECTATOR));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.7));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0f));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));

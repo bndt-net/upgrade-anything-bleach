@@ -7,13 +7,14 @@ import java.util.function.Supplier;
 import com.bleachmod.BleachMod;
 import com.mojang.serialization.Codec;
 
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** Player data owned by the Combat lane: the Quincy and Fullbringer counters ({@link PathData}). */
+/** Player data owned by the Combat lane: the Quincy and Fullbringer counters ({@link PathData}), the Hollow's Devoured points. */
 public final class CombatAttachments {
     static final DeferredRegister<AttachmentType<?>> REGISTER =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, BleachMod.MODID);
@@ -58,6 +59,40 @@ public final class CombatAttachments {
                     .serialize(ItemStack.OPTIONAL_CODEC.orElse(ItemStack.EMPTY).listOf().optionalFieldOf("items", List.of()),
                             kept -> !kept.isEmpty())
                     .build());
+
+    /**
+     * The shared power keys' toggles ({@link Stances}): a bit set of empowered strikes, guard and spirit sense. Synced
+     * to the owning player only (the HUD tags). Not saved and not copied on death, so a relog or a respawn starts with
+     * everything off.
+     */
+    public static final Supplier<AttachmentType<Integer>> STANCES = REGISTER.register("stances",
+            () -> AttachmentType.builder(() -> 0)
+                    .sync((holder, to) -> holder == to, ByteBufCodecs.VAR_INT)
+                    .build());
+
+    /**
+     * The Hollow path's Devoured points (Design/Paths.md, "Devouring"): what feeds the Adjuchas stage. Saved, kept
+     * through death, synced to the owning player only (the HUD may show it). Back to 0 when the path is left
+     * ({@code Progression.onForsake}, wired in {@link CombatInit}).
+     */
+    public static final Supplier<AttachmentType<Integer>> DEVOURED = REGISTER.register("devoured",
+            () -> AttachmentType.builder(() -> 0)
+                    .serialize(Codec.INT.fieldOf("points"))
+                    .copyOnDeath()
+                    .sync((holder, to) -> holder == to, ByteBufCodecs.VAR_INT)
+                    .build());
+
+    /** A Hollow player's Devoured points (0 for anyone else). Safe on either side: synced to the owner. */
+    public static int devoured(Player player) {
+        return player.getData(DEVOURED);
+    }
+
+    static void setDevoured(Player player, int points) {
+        int want = Math.max(0, points);
+        if (want != devoured(player)) {
+            player.setData(DEVOURED, want);
+        }
+    }
 
     public static PathData get(Player player) {
         return player.getData(PATH);

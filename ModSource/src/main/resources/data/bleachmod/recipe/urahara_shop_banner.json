@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "minecraft:stick",
+    "W": "minecraft:green_wool",
+    "M": "minecraft:paper"
+  },
+  "pattern": [
+    "SSS",
+    "WMW",
+    " W "
+  ],
+  "result": {
+    "id": "bleachmod:urahara_shop_banner",
+    "count": 2
+  }
+}

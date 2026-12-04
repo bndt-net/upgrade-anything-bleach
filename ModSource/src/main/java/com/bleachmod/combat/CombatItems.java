@@ -220,6 +220,18 @@ public final class CombatItems {
     public static final DeferredItem<FullbringFocusItem> FULLBRING_FOCUS = tab(REGISTER.registerItem("fullbring_focus",
             FullbringFocusItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
 
+    // ------------------------------------------------------------------ Hollow (Design/Paths.md, "Hollow (Arrancar)"); never craftable
+
+    /** A Human with no path uses it to start the Encroachment ({@link Hollow#startEncroachment}). Loot only. */
+    public static final DeferredItem<BrokenChainItem> BROKEN_CHAIN = tab(REGISTER.registerItem("broken_chain", BrokenChainItem::new,
+            p -> p.stacksTo(1).rarity(Rarity.RARE)));
+    /** The Hollow's own mask: soul-bound, kept on death, must be carried; "Mask Remnant" from stage 3. A charm. */
+    public static final DeferredItem<BoundMaskItem> BOUND_MASK = tab(REGISTER.registerItem("bound_mask", BoundMaskItem::new,
+            p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    /** The Sealed Blade: drawn into the main hand with the release key like Kojaku; never loot, not a Zanpakuto. */
+    public static final DeferredItem<SealedBladeItem> ARRANCAR_ZANPAKUTO = tab(REGISTER.registerItem("arrancar_zanpakuto", SealedBladeItem::new,
+            p -> sword(p, PathStats.SEALED_BLADE_DAMAGE, PathStats.SEALED_BLADE_SPEED).rarity(Rarity.EPIC)));
+
     // ------------------------------------------------------------------ faction gear (Design/Factions.md, Dimensions.md); never craftable
 
     public static final DeferredItem<Item> CAPTAINS_HAORI = tab(REGISTER.<Item>registerItem("captains_haori", GeoArmorItem::new,
@@ -425,6 +437,7 @@ public final class CombatItems {
     public static final DeferredItem<Item> BRINGER_BLADE = REGISTER.registerSimpleItem("bringer_blade");
     public static final DeferredItem<Item> BALA = REGISTER.registerSimpleItem("bala");
     public static final DeferredItem<Item> LUZ_DE_LA_LUNA = REGISTER.registerSimpleItem("luz_de_la_luna");
+    public static final DeferredItem<Item> GRAN_REY_CERO = REGISTER.registerSimpleItem("gran_rey_cero");
 
     static {
         ModTab.setIcon(ZANGETSU);

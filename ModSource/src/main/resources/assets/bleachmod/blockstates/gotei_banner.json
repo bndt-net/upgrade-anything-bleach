@@ -1,0 +1,394 @@
+{
+  "variants": {
+    "division=1,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_1"
+    },
+    "division=1,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_1_pole"
+    },
+    "division=1,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_1",
+      "y": 90
+    },
+    "division=1,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_1_pole",
+      "y": 90
+    },
+    "division=1,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_1",
+      "y": 180
+    },
+    "division=1,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_1_pole",
+      "y": 180
+    },
+    "division=1,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_1",
+      "y": 270
+    },
+    "division=1,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_1_pole",
+      "y": 270
+    },
+    "division=2,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_2"
+    },
+    "division=2,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_2_pole"
+    },
+    "division=2,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_2",
+      "y": 90
+    },
+    "division=2,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_2_pole",
+      "y": 90
+    },
+    "division=2,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_2",
+      "y": 180
+    },
+    "division=2,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_2_pole",
+      "y": 180
+    },
+    "division=2,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_2",
+      "y": 270
+    },
+    "division=2,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_2_pole",
+      "y": 270
+    },
+    "division=3,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_3"
+    },
+    "division=3,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_3_pole"
+    },
+    "division=3,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_3",
+      "y": 90
+    },
+    "division=3,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_3_pole",
+      "y": 90
+    },
+    "division=3,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_3",
+      "y": 180
+    },
+    "division=3,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_3_pole",
+      "y": 180
+    },
+    "division=3,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_3",
+      "y": 270
+    },
+    "division=3,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_3_pole",
+      "y": 270
+    },
+    "division=4,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_4"
+    },
+    "division=4,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_4_pole"
+    },
+    "division=4,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_4",
+      "y": 90
+    },
+    "division=4,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_4_pole",
+      "y": 90
+    },
+    "division=4,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_4",
+      "y": 180
+    },
+    "division=4,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_4_pole",
+      "y": 180
+    },
+    "division=4,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_4",
+      "y": 270
+    },
+    "division=4,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_4_pole",
+      "y": 270
+    },
+    "division=5,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_5"
+    },
+    "division=5,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_5_pole"
+    },
+    "division=5,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_5",
+      "y": 90
+    },
+    "division=5,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_5_pole",
+      "y": 90
+    },
+    "division=5,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_5",
+      "y": 180
+    },
+    "division=5,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_5_pole",
+      "y": 180
+    },
+    "division=5,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_5",
+      "y": 270
+    },
+    "division=5,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_5_pole",
+      "y": 270
+    },
+    "division=6,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_6"
+    },
+    "division=6,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_6_pole"
+    },
+    "division=6,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_6",
+      "y": 90
+    },
+    "division=6,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_6_pole",
+      "y": 90
+    },
+    "division=6,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_6",
+      "y": 180
+    },
+    "division=6,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_6_pole",
+      "y": 180
+    },
+    "division=6,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_6",
+      "y": 270
+    },
+    "division=6,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_6_pole",
+      "y": 270
+    },
+    "division=7,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_7"
+    },
+    "division=7,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_7_pole"
+    },
+    "division=7,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_7",
+      "y": 90
+    },
+    "division=7,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_7_pole",
+      "y": 90
+    },
+    "division=7,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_7",
+      "y": 180
+    },
+    "division=7,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_7_pole",
+      "y": 180
+    },
+    "division=7,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_7",
+      "y": 270
+    },
+    "division=7,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_7_pole",
+      "y": 270
+    },
+    "division=8,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_8"
+    },
+    "division=8,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_8_pole"
+    },
+    "division=8,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_8",
+      "y": 90
+    },
+    "division=8,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_8_pole",
+      "y": 90
+    },
+    "division=8,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_8",
+      "y": 180
+    },
+    "division=8,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_8_pole",
+      "y": 180
+    },
+    "division=8,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_8",
+      "y": 270
+    },
+    "division=8,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_8_pole",
+      "y": 270
+    },
+    "division=9,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_9"
+    },
+    "division=9,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_9_pole"
+    },
+    "division=9,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_9",
+      "y": 90
+    },
+    "division=9,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_9_pole",
+      "y": 90
+    },
+    "division=9,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_9",
+      "y": 180
+    },
+    "division=9,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_9_pole",
+      "y": 180
+    },
+    "division=9,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_9",
+      "y": 270
+    },
+    "division=9,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_9_pole",
+      "y": 270
+    },
+    "division=10,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_10"
+    },
+    "division=10,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_10_pole"
+    },
+    "division=10,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_10",
+      "y": 90
+    },
+    "division=10,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_10_pole",
+      "y": 90
+    },
+    "division=10,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_10",
+      "y": 180
+    },
+    "division=10,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_10_pole",
+      "y": 180
+    },
+    "division=10,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_10",
+      "y": 270
+    },
+    "division=10,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_10_pole",
+      "y": 270
+    },
+    "division=11,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_11"
+    },
+    "division=11,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_11_pole"
+    },
+    "division=11,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_11",
+      "y": 90
+    },
+    "division=11,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_11_pole",
+      "y": 90
+    },
+    "division=11,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_11",
+      "y": 180
+    },
+    "division=11,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_11_pole",
+      "y": 180
+    },
+    "division=11,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_11",
+      "y": 270
+    },
+    "division=11,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_11_pole",
+      "y": 270
+    },
+    "division=12,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_12"
+    },
+    "division=12,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_12_pole"
+    },
+    "division=12,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_12",
+      "y": 90
+    },
+    "division=12,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_12_pole",
+      "y": 90
+    },
+    "division=12,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_12",
+      "y": 180
+    },
+    "division=12,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_12_pole",
+      "y": 180
+    },
+    "division=12,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_12",
+      "y": 270
+    },
+    "division=12,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_12_pole",
+      "y": 270
+    },
+    "division=13,facing=north,pole=false": {
+      "model": "bleachmod:block/gotei_banner_13"
+    },
+    "division=13,facing=north,pole=true": {
+      "model": "bleachmod:block/gotei_banner_13_pole"
+    },
+    "division=13,facing=east,pole=false": {
+      "model": "bleachmod:block/gotei_banner_13",
+      "y": 90
+    },
+    "division=13,facing=east,pole=true": {
+      "model": "bleachmod:block/gotei_banner_13_pole",
+      "y": 90
+    },
+    "division=13,facing=south,pole=false": {
+      "model": "bleachmod:block/gotei_banner_13",
+      "y": 180
+    },
+    "division=13,facing=south,pole=true": {
+      "model": "bleachmod:block/gotei_banner_13_pole",
+      "y": 180
+    },
+    "division=13,facing=west,pole=false": {
+      "model": "bleachmod:block/gotei_banner_13",
+      "y": 270
+    },
+    "division=13,facing=west,pole=true": {
+      "model": "bleachmod:block/gotei_banner_13_pole",
+      "y": 270
+    }
+  }
+}

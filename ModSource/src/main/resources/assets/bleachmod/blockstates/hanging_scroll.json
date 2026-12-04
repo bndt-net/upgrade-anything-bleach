@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/hanging_scroll"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/hanging_scroll",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/hanging_scroll",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/hanging_scroll",
+      "y": 270
+    }
+  }
+}

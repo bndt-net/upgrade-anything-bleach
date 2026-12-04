@@ -1,0 +1,64 @@
+From 4b320e1d56f491ccc41ad34923167320430a7ca6 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 10:39:34 -0800
+Subject: [PATCH 20/22] Boss drops: another mod's bosses scale and give renown
+ but no guaranteed card or Void Shards
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ src/main/java/com/upgradearsenal/GreedIsland.java |  2 +-
+ src/main/java/com/upgradearsenal/Mobs.java        | 11 +++++++++++
+ src/main/java/com/upgradearsenal/SixEyes.java     |  2 +-
+ 3 files changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/GreedIsland.java b/src/main/java/com/upgradearsenal/GreedIsland.java
+index 217dc66..e919405 100644
+--- a/src/main/java/com/upgradearsenal/GreedIsland.java
++++ b/src/main/java/com/upgradearsenal/GreedIsland.java
+@@ -240,7 +240,7 @@ public final class GreedIsland {
+         if (!(dead instanceof Enemy) || !(dead.level() instanceof ServerLevel l)) return;
+         if (!(event.getSource().getEntity() instanceof ServerPlayer)) return;
+         if (dead.entityTags().contains(HunterArena.TAG) || dead.entityTags().contains(Foes.MINION_TAG)) return;
+-        boolean boss = dead.entityTags().contains(Mobs.BOSS_TAG);
++        boolean boss = Mobs.ownBoss(dead); // another mod's tagged boss counts as an ordinary monster here
+         boolean ours = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType())
+                 .getNamespace().equals(UpgradeArsenal.MODID);
+         double chance = boss ? 1.0 : HunterConfig.cardDropChance() * (ours ? 2.5 : 1.0);
+diff --git a/src/main/java/com/upgradearsenal/Mobs.java b/src/main/java/com/upgradearsenal/Mobs.java
+index b3bf10a..8204114 100644
+--- a/src/main/java/com/upgradearsenal/Mobs.java
++++ b/src/main/java/com/upgradearsenal/Mobs.java
+@@ -17,6 +17,17 @@ public final class Mobs {
+ 
+     private Mobs() {}
+ 
++    /**
++     * A boss of ours, for the boss drops (Greed Island card, Void Shard): it carries {@link #BOSS_TAG} and its type is
++     * ours or vanilla (the version 1 bosses are vanilla mobs). Another mod's boss that carries the tag for our scaling
++     * and fight rules (Bleach: Soul Reaper's) gets no boss drop.
++     */
++    static boolean ownBoss(Entity e) {
++        if (e == null || !e.entityTags().contains(BOSS_TAG)) return false;
++        String ns = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace();
++        return ns.equals(UpgradeArsenal.MODID) || ns.equals("minecraft");
++    }
++
+     public static void attr(LivingEntity e, Holder<Attribute> attribute, double value) {
+         AttributeInstance inst = e.getAttribute(attribute);
+         if (inst != null) inst.setBaseValue(value);
+diff --git a/src/main/java/com/upgradearsenal/SixEyes.java b/src/main/java/com/upgradearsenal/SixEyes.java
+index d557f56..d7799f0 100644
+--- a/src/main/java/com/upgradearsenal/SixEyes.java
++++ b/src/main/java/com/upgradearsenal/SixEyes.java
+@@ -302,7 +302,7 @@ public final class SixEyes {
+         boolean special = e instanceof CreatureEntity c && Curses.RANK.getOrDefault(c.def().id, 0) >= 5
+                 && !c.entityTags().contains(Foes.MINION_TAG);
+         if (special && r < 0.30f) Foes.drop(event, l, new ItemStack(VOID_SHARD.get()));
+-        else if (e.entityTags().contains(Mobs.BOSS_TAG) && r < 0.25f) Foes.drop(event, l, new ItemStack(VOID_SHARD.get()));
++        else if (Mobs.ownBoss(e) && r < 0.25f) Foes.drop(event, l, new ItemStack(VOID_SHARD.get()));
+         if (e.getType() == EntityTypes.WARDEN && r < 0.60f) Foes.drop(event, l, new ItemStack(CLOUDED_IRIS.get()));
+         if (e.getType() == EntityTypes.ELDER_GUARDIAN && r < 0.35f) Foes.drop(event, l, new ItemStack(CLOUDED_IRIS.get()));
+     }
+-- 
+2.49.0.windows.1
+

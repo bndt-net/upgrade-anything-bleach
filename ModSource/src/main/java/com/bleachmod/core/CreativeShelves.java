@@ -81,6 +81,9 @@ public final class CreativeShelves {
         group(Shelf.ARMOUR, "trinkets");              // charms, badges, Espada sigils
         group(Shelf.PATHS, "quincy_gear");
         group(Shelf.PATHS, "fullbring_gear");
+        // The Hollow path's items (Design/Paths.md "Hollow (Arrancar)"), by id until gen_tags.py has a hollow_gear tag.
+        rule(Shelf.PATHS, "hollow path items",
+                item -> List.of("broken_chain", "bound_mask", "arrancar_zanpakuto").contains(path(item)), false);
         group(Shelf.FORGING, "forging_materials");    // ore, raw, refined, block per material
         group(Shelf.FORGING, "forge_equipment");
         group(Shelf.FORGING, "forge_workpieces");

@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "menos_rift",
+  "biomes": "#bleachmod:has_structure/menos_rift",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

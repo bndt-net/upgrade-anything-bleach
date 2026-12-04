@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "bleachmod:block/hueco_sandstone",
+    "side": "bleachmod:block/hueco_sandstone",
+    "top": "bleachmod:block/hueco_sandstone"
+  }
+}

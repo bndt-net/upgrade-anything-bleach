@@ -18,13 +18,23 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 
 /**
- * The ability keys, in their own "Bleach: Soul Reaper" category (Design/Expansion.md section 8, "Keys"): release,
- * special, Hollow Mask / Blut Vene, Shunpo / Hirenkyaku / Bringer Light. The charm screen key is registered by
- * {@code client.charm.CharmClient}.
+ * The ability keys (Design/Expansion.md section 8, "Keys"): release, special, Hollow Mask / Blut Vene, Shunpo /
+ * Hirenkyaku / Bringer Light, and the three toggles every power in the pack has: empowered strikes, guard and spirit
+ * sense ({@code combat.Stances}). The charm screen key ({@code client.charm.CharmClient}) and the skill tree key
+ * ({@code client.skill.SkillClient}) are made here too and follow the same rule.
  *
- * <p>Owner ruling 2026-12-03: every key ships UNBOUND. The pack this mod lives in (Upgrade Anything) already uses most
- * of the keyboard, so the player picks the keys; {@link #hintIfUnbound} tells them once per login while any is unset.
- * There is no separate "second technique" key: the server reads Sneak + special as the second technique.
+ * <p><b>Standalone</b> the nine keys are listed under Options > Controls in their own "Shonen Awakening: Bleach" category and
+ * ship UNBOUND (owner ruling 2026-12-03); {@link #hintIfUnbound} tells the player once per login while any is unset.
+ *
+ * <p><b>In the pack</b> (Upgrade Arsenal with {@code AwakenPaths.keys}) they are not registered at all, so nothing of
+ * this mod shows in Options > Controls (owner ruling 2026-12-04): the pack's power keys drive the abilities
+ * ({@link #packKey}: the four moves, "use selected move", and its strikes, guard and sight keys), its path key opens
+ * the skill tree, and the charm slots and the skill tree have buttons in the
+ * inventory. The {@link KeyMapping} objects still exist, unbound and never pressed, so every reader
+ * ({@code consumeClick}, {@code isUnbound}, the HUD key caps) behaves as it does for an unset key.
+ * {@code -Dbleachmod.keys=own} lists them in the pack as well.
+ *
+ * <p>There is no separate "second technique" key: the server reads Sneak + special as the second technique.
  * IN_GAME conflict context so the keys never fire inside screens.
  */
 public final class AbilityKeys {
@@ -34,20 +44,51 @@ public final class AbilityKeys {
     public static final KeyMapping SPECIAL = key("special");
     public static final KeyMapping SHUNPO = key("shunpo");
     public static final KeyMapping MASK = key("hollow_mask");
+    /** Empowered strikes on or off: Reiatsu-clad strikes, Blut Arterie, Bringer strike. */
+    public static final KeyMapping STRIKE = key("strike");
+    /** Guard on or off: Reiatsu Guard, Bringer Guard; a Quincy's is Blut Vene. */
+    public static final KeyMapping GUARD = key("guard");
+    /** Reikaku (spirit sense) on or off. */
+    public static final KeyMapping SENSE = key("sense");
 
-    /** An unbound key in the mod's category; other client classes (charm screen) make theirs here too. */
+    /** {@code -Dbleachmod.keys=own}: list this mod's own keys in Options > Controls even where the pack's keys drive it. */
+    private static final boolean FORCE_OWN = "own".equalsIgnoreCase(System.getProperty("bleachmod.keys"));
+
+    /** An unbound key in the mod's category; other client classes (charm screen, skill tree) make theirs here too. */
     public static KeyMapping key(String name) {
         return new KeyMapping("key.bleachmod." + name, KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.UNKNOWN, CATEGORY);
     }
 
     public static void register(RegisterKeyMappingsEvent event) {
-        event.registerCategory(CATEGORY);
-        event.register(RELEASE);
-        event.register(SPECIAL);
-        event.register(SHUNPO);
-        event.register(MASK);
-        linkPackKeys();
+        if (listed()) {
+            event.registerCategory(CATEGORY);
+            event.register(RELEASE);
+            event.register(SPECIAL);
+            event.register(SHUNPO);
+            event.register(MASK);
+            event.register(STRIKE);
+            event.register(GUARD);
+            event.register(SENSE);
+        }
         linkPackHud();
+    }
+
+    /**
+     * True when this mod's own keys belong in Options > Controls: always standalone, never where the pack's keys drive
+     * the mod (unless {@code -Dbleachmod.keys=own}). The charm and skill tree keys ask this before registering theirs.
+     * Safe to call from any key-registration listener, in any order: the first call links the pack's keys.
+     */
+    public static boolean listed() {
+        return !packKeys() || FORCE_OWN;
+    }
+
+    /** True where Upgrade Arsenal hands its ability keys to this mod (the pack). Links them on the first call. */
+    public static synchronized boolean packKeys() {
+        if (!linkTried) {
+            linkTried = true;
+            linkPackKeys();
+        }
+        return packKeys;
     }
 
     /**
@@ -63,7 +104,8 @@ public final class AbilityKeys {
      * In the pack every awakened power shares one set of binds: Upgrade Arsenal's ability keys (Z V B N and M by
      * default). With the patched Upgrade Arsenal ({@code AwakenPaths.keys}, bleach-addons) a player whose power is
      * Reiatsu gets those keys handed to {@link #packKey}. Called by name, so nothing of Upgrade Arsenal is loaded when
-     * it is absent, and an older build without the hook is left alone. This mod's own keys keep working beside them.
+     * it is absent, and an older build without the hook is left alone (this mod's own keys are then listed as they
+     * are standalone).
      */
     private static void linkPackKeys() {
         try {
@@ -71,12 +113,14 @@ public final class AbilityKeys {
                     .getMethod("keys", String.class, java.util.function.IntConsumer.class)
                     .invoke(null, "reiatsu", (java.util.function.IntConsumer) AbilityKeys::packKey);
             packKeys = true;
-            BleachMod.LOGGER.info("Upgrade Arsenal ability keys: Reiatsu answers to the pack's binds");
+            BleachMod.LOGGER.info("Upgrade Arsenal ability keys: Reiatsu answers to the pack's binds{}",
+                    FORCE_OWN ? "; this mod's own keys stay listed (-Dbleachmod.keys=own)" : "; this mod's own keys are not listed in Controls");
         } catch (ReflectiveOperationException | LinkageError e) {
             packKeys = false;
         }
     }
 
+    private static boolean linkTried;
     /** True once Upgrade Arsenal hands its ability keys to this mod for Reiatsu holders. */
     private static boolean packKeys;
     /** Upgrade Arsenal's key for each of ours, by its mapping name (no class of that mod is needed to read it). */
@@ -85,20 +129,29 @@ public final class AbilityKeys {
             {"shunpo", "key.upgradearsenal.move_3"}, {"hollow_mask", "key.upgradearsenal.move_4"}};
 
     /**
-     * One press of a pack ability key by a Reiatsu holder: move 1 release, move 2 special (Sneak: second technique),
-     * move 3 Shunpo / Hirenkyaku / Bringer Light, move 4 Hollow Mask / Blut Vene; "cast selected" (-1) is the special.
+     * One press of a pack power key by a Reiatsu holder: move 1 release, move 2 special (Sneak: second technique),
+     * move 3 Shunpo / Hirenkyaku / Bringer Light, move 4 Hollow Mask / Blut Vene. "Use selected move" arrives as the
+     * selected move's number (next / previous and the wheel pick it; it starts on the special), or as -1 from an
+     * Upgrade Arsenal without that, which is the special. -2 the sight key (Reikaku), -3 the strikes key, -4 the guard
+     * key. Returns true when the press was sent to the server.
      */
-    public static void packKey(int slot) {
+    public static boolean packKey(int slot) {
         Ability ability = switch (slot) {
             case 0 -> Ability.RELEASE;
             case 1, -1 -> Ability.SPECIAL;
             case 2 -> Ability.SHUNPO;
             case 3 -> Ability.MASK;
+            case -2 -> Ability.SENSE;
+            case -3 -> Ability.STRIKE;
+            case -4 -> Ability.GUARD;
             default -> null;
         };
-        if (ability != null && canSend()) {
+        boolean send = ability != null && canSend();
+        BleachMod.LOGGER.debug("Pack ability key {}: {}{}", slot, ability, send ? "" : " (not sent)");
+        if (send) {
             ClientPacketDistributor.sendToServer(new AbilityKeyPayload(ability));
         }
+        return send;
     }
 
     /** The pack key standing in for {@code mapping} while it is unbound, or null (no pack keys, or not one of ours). */
@@ -124,12 +177,55 @@ public final class AbilityKeys {
         poll(SPECIAL, Ability.SPECIAL);
         poll(SHUNPO, Ability.SHUNPO);
         poll(MASK, Ability.MASK);
+        poll(STRIKE, Ability.STRIKE);
+        poll(GUARD, Ability.GUARD);
+        poll(SENSE, Ability.SENSE);
+        if (packKeys && !packGlueFailed) {
+            // The only reference to the pack glue: the JVM loads PackKeys (and Upgrade Arsenal's client classes) here,
+            // and only where AwakenPaths.keys exists. A build of Upgrade Arsenal that does not fit it only loses the glue.
+            try {
+                com.bleachmod.compat.arsenal.PackKeys.tick(AbilityKeys::packKey);
+            } catch (LinkageError | RuntimeException e) {
+                packGlueFailed = true;
+                BleachMod.LOGGER.warn("Pack key glue disabled (this Upgrade Arsenal version does not fit it): {}", e.toString());
+            }
+        }
+        if (!linksLogged) {
+            linksLogged = true;
+            logPackLinks();
+        }
     }
 
-    /** On joining a world: one chat line while any of the four ability keys has no key. */
+    private static boolean packGlueFailed;
+    private static boolean linksLogged;
+
+    /**
+     * Once, on the first client tick (after every client hook has been tried): one line naming which of Upgrade
+     * Arsenal's client hooks this build linked, so a mismatched pair of jars shows in the log. {@code spare} and
+     * {@code opener} are linked by PackKeys and the skill lane; here they are looked up by name only.
+     */
+    private static void logPackLinks() {
+        if (!net.neoforged.fml.ModList.get().isLoaded("upgradearsenal")) {
+            return;
+        }
+        BleachMod.LOGGER.info("Upgrade Arsenal client hooks: keys {}, spare {}, {}, opener {}",
+                packKeys ? "yes" : "NO", packKeys && hasPackHook("spare", java.util.function.IntPredicate.class) ? "yes" : "NO",
+                PackHud.links(), hasPackHook("opener", String.class, Runnable.class) ? "yes" : "NO");
+    }
+
+    private static boolean hasPackHook(String method, Class<?>... types) {
+        try {
+            Class.forName("com.upgradearsenal.AwakenPaths").getMethod(method, types);
+            return true;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /** On joining a world: one chat line while any of the four ability keys is listed and has no key (never in the pack). */
     public static void hintIfUnbound(LocalPlayer player) {
-        if (packKeys) {
-            return; // the pack's ability keys already drive them
+        if (!listed()) {
+            return; // the pack's ability keys drive them; this mod's own are not listed
         }
         if (RELEASE.isUnbound() || SPECIAL.isUnbound() || SHUNPO.isUnbound() || MASK.isUnbound()) {
             player.sendSystemMessage(Component.translatable("message.bleachmod.keys_unbound").withStyle(ChatFormatting.AQUA));

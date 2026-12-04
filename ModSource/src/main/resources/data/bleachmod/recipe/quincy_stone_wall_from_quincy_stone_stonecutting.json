@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:quincy_stone",
+  "result": {
+    "id": "bleachmod:quincy_stone_wall"
+  }
+}

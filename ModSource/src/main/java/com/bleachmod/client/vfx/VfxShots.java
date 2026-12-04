@@ -48,7 +48,8 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * The scripted screenshot run: plays every effect of this lane in the real client and saves pictures of it, with nobody
  * at the keyboard. It is a development aid only. {@link VfxClientHooks#armShotsIfAsked()} loads this class when, in a
- * development run, the file {@code <game folder>/vfxshots/script.txt} exists; otherwise the class is never touched.
+ * development run started with {@code -Dbleachmod.vfxshots=true} (through {@code JAVA_TOOL_OPTIONS}), the file
+ * {@code <game folder>/vfxshots/script.txt} exists; otherwise the class is never touched.
  *
  * <p>What it does, all from the client tick:
  * <ol>
@@ -72,6 +73,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * screen on|off           the screen-treatment pass (default on)
  * only KIND,KIND          only these kinds (for a quick second look)
  * shot KIND a b c         the effect ages (ticks) to photograph for that kind, instead of the ones worked out
+ * selfshot KIND a b c     the same for the first-person pass (a sequence: wind-up, hit, aftermath ...)
+ * compare on              every job twice: first without the big-moment director (file suffix _before), then with it
  * floor &lt;block id&gt;        replaces the grass under the stage, e.g. minecraft:gray_concrete
  * keep                    leave the game open at the end
  * </pre>
@@ -150,6 +153,8 @@ final class VfxShots {
         int treatment = -1, pressure;
         int cam;
         int[] ages;
+        /** Played with {@link VfxMoment} switched off (the compare run's "before"). */
+        boolean noMoment;
         int peakParticles, peakEffects, peakMeshes, shots;
         long worstNs;
         String error;
@@ -164,7 +169,8 @@ final class VfxShots {
     private static final List<String> TIMES = new ArrayList<>();
     private static final Set<String> ONLY = new TreeSet<>();
     private static final EnumMap<VfxKind, int[]> SCRIPT_AGES = new EnumMap<>(VfxKind.class);
-    private static boolean selfPass = true, screenPass = true, keepOpen;
+    private static final EnumMap<VfxKind, int[]> SELF_AGES = new EnumMap<>(VfxKind.class);
+    private static boolean selfPass = true, screenPass = true, keepOpen, compare;
     private static int windowW, windowH;
     private static String floorBlock;
 
@@ -385,14 +391,14 @@ final class VfxShots {
                             }
                         }
                     }
-                    case "shot" -> {
+                    case "shot", "selfshot" -> {
                         VfxKind kind = VfxKind.valueOf(a[1].toUpperCase(Locale.ROOT));
                         int[] ages = new int[a.length - 2];
                         for (int i = 0; i < ages.length; i++) {
                             ages[i] = Integer.parseInt(a[i + 2]);
                         }
                         if (ages.length > 0) {
-                            SCRIPT_AGES.put(kind, ordered(ages));
+                            (a[0].equalsIgnoreCase("shot") ? SCRIPT_AGES : SELF_AGES).put(kind, ordered(ages));
                         }
                     }
                     case "floor" -> {
@@ -401,6 +407,7 @@ final class VfxShots {
                         }
                     }
                     case "keep" -> keepOpen = true;
+                    case "compare" -> compare = a[1].equalsIgnoreCase("on");
                     default -> BleachMod.LOGGER.warn("VFXSHOTS unknown script line: {}", row);
                 }
             } catch (RuntimeException e) {
@@ -567,7 +574,7 @@ final class VfxShots {
                 j.pass = "self";
                 j.file = kind.name().toLowerCase(Locale.ROOT) + "_self";
                 j.cam = SELF;
-                j.ages = new int[] {beat + SELF_AFTER_BEAT_A, beat + SELF_AFTER_BEAT_B};
+                j.ages = SELF_AGES.containsKey(kind) ? SELF_AGES.get(kind) : new int[] {beat + SELF_AFTER_BEAT_A, beat + SELF_AFTER_BEAT_B};
                 JOBS.add(j);
             }
         }
@@ -592,6 +599,26 @@ final class VfxShots {
                 j.ages = new int[] {PRESSURE_AGE};
                 JOBS.add(j);
             }
+        }
+        if (compare) {
+            List<Job> both = new ArrayList<>();
+            for (Job j : JOBS) {
+                if (j.kind != null) {
+                    Job b = new Job();
+                    b.kind = j.kind;
+                    b.name = j.name;
+                    b.pass = j.pass + "-before";
+                    b.time = j.time;
+                    b.file = j.file + "_before";
+                    b.cam = j.cam;
+                    b.ages = j.ages;
+                    b.noMoment = true;
+                    both.add(b);
+                }
+                both.add(j);
+            }
+            JOBS.clear();
+            JOBS.addAll(both);
         }
         int expected = 0;
         for (Job j : JOBS) {
@@ -825,6 +852,7 @@ final class VfxShots {
     }
 
     private static void play(Minecraft mc) {
+        VfxMoment.enabled = !job.noMoment;
         if (job.kind != null) {
             if (VfxGraphData.forKind(job.kind) == null) {
                 job.error = "no effect graph";
@@ -859,6 +887,7 @@ final class VfxShots {
         Job j = job;
         job = null;
         measuring = false;
+        VfxMoment.enabled = true;
         j.worstNs = worstNs;
         StringBuilder ages = new StringBuilder();
         for (int a : j.ages) {

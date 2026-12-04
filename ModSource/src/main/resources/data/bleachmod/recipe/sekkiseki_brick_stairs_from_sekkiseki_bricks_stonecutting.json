@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:sekkiseki_bricks",
+  "result": {
+    "id": "bleachmod:sekkiseki_brick_stairs"
+  }
+}

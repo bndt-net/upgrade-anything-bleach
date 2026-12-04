@@ -81,7 +81,7 @@ public final class QuestBook {
     public static final int MAX_REWARD_ITEMS = 6;
 
     /** Chapter numbers are 1-based; names come from {@code quest.bleachmod.chapter.<n>}. */
-    public static final int CHAPTERS = 14;
+    public static final int CHAPTERS = 15;
 
     private static final Map<String, Quest> BY_ID = new LinkedHashMap<>();
     private static final List<Quest> ALL = new ArrayList<>();
@@ -401,6 +401,35 @@ public final class QuestBook {
                 .pay(Tier.HARD).add();
         q("keyed_bait", 7, "keyed_hollow_bait").have("keyed_hollow_bait", 1)
                 .pay(Tier.MODEST).add();
+
+        // ============================================================ Chapter 15: The Hollow Road
+        // The Hollow path's side chapter (Design/Quests.md "Chapter 15"), gated like Silver Tubes: STAGE ignores the
+        // path, so every quest here needs chain_breaks (PATH 4). Techniques fire ABILITY <technique id> (combat/
+        // PathTechniques), only for what the player has earned; "devour" once per meal and "hierro_block" per blow
+        // (combat/Hollow). Descorrer also fires its own technique id, which tells it from a Garganta Shard.
+        q("chain_breaks", 15, "broken_chain").obj(QuestEvent.PATH, "4", 1)
+                .give("onigiri", 4).give("bandage", 2).pay(Tier.EASY).add();
+        q("first_meal", 15, "bound_mask").needs("chain_breaks").obj(QuestEvent.ABILITY, "devour", 5)
+                .give("soul_candy", 3).pay(Tier.EASY).add();
+        q("tooth_and_claw", 15, "adjuchas_fang").needs("chain_breaks").obj(QuestEvent.ABILITY, "rend", 20)
+                .give("bandage", 3).pay(Tier.EASY).add();
+        q("what_menos_become", 15, "menos_shard").needs("first_meal").obj(QuestEvent.STAGE, "2", 1)
+                .give("soul_candy", 4).give("healing_salve", 2).xp(300).pay(Tier.FAIR).add();
+        q("hollow_flash", 15, "cero").needs("what_menos_become").obj(QuestEvent.ABILITY, "cero", 10)
+                .give("soul_candy", 4).pay(Tier.MODEST).add();
+        q("the_mask_breaks", 15, "bound_mask").needs("what_menos_become").obj(QuestEvent.STAGE, "3", 1)
+                .give("healing_salve", 4).give("minecraft:golden_apple", 2).pay(Tier.SEVERE).add();
+        q("sound_not_flash", 15, "onmitsu_tabi").needs("the_mask_breaks").obj(QuestEvent.ABILITY, "sonido", 25)
+                .give("soul_candy", 3).pay(Tier.EASY).add();
+        q("skin_of_iron", 15, "hierro_plate").needs("the_mask_breaks").obj(QuestEvent.ABILITY, "hierro_block", 30)
+                .give("moon_salve", 2).pay(Tier.MODEST).add();
+        q("road_of_ones_own", 15, "garganta_shard").needs("the_mask_breaks").obj(QuestEvent.ABILITY, "descorrer", 1)
+                .give("healing_salve", 2).give("onigiri", 4).pay(Tier.FAIR).add();
+        q("return_of_the_blade", 15, "arrancar_zanpakuto").needs("the_mask_breaks").obj(QuestEvent.ABILITY, "resurreccion", 1)
+                .give("minecraft:golden_apple", 4).give("minecraft:diamond", 6).give("moon_salve", 2)
+                .pay(Tier.LEGEND).finale().add();
+        q("gran_rey_cero", 15, "cero").needs("return_of_the_blade").obj(QuestEvent.ABILITY, "gran_rey_cero", 3)
+                .give("soul_candy", 8).pay(Tier.HARD).add();
 
         for (int c = 1; c <= CHAPTERS; c++) {
             int finales = 0;

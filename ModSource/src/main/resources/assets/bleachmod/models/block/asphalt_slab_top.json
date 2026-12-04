@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "bleachmod:block/asphalt",
+    "side": "bleachmod:block/asphalt",
+    "top": "bleachmod:block/asphalt"
+  }
+}

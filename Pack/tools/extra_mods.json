@@ -1,7 +1,7 @@
 {
  "minecraft": "26.3",
  "loader": "neoforge",
- "note": "Extra set on top of the Upgrade Anything base pack; every file is a pinned Modrinth download. Tested 2026-12-04 with the 2.5.0-preview-bleach profile jars: client in a world for 75 s with no errors (111 jars), and again for 90 s with the patched Chunks Fade In jar added (112 jars); game-test server 35/35 (Distant Horizons left out of the server harness). No shader loader: Iris 1.11.7 is the only Iris for 26.3 and conflicts with Sodium 0.9.3+ and Distant Horizons 3.4.0. Sounds is client-only (it crashes a dedicated server). Rename this file to extra_mods.json to put the set in the build. CurseForge ids: looked up 2026-12-04 through api.cfwidget.com and CurseForge's own file pages; every file has a projectID/fileID. 98 are the same bytes as the Modrinth file (same name and size); Macaw's Paths and Pavings and Jacaranda are not, see differs_from_modrinth on those two entries.",
+ "note": "Extra set on top of the Upgrade Anything base pack; every file is a pinned Modrinth download. Tested 2026-12-04 with the 2.5.0-preview-bleach profile jars: client in a world for 75 s with no errors (111 jars), and again for 90 s with the patched Chunks Fade In jar added (112 jars); game-test server 35/35 (Distant Horizons left out of the server harness). No shader loader: Iris 1.11.7 is the only Iris for 26.3 and conflicts with Sodium 0.9.3+ and Distant Horizons 3.4.0. Sounds is client-only (it crashes a dedicated server). Rename this file to extra_mods.json to put the set in the build. CurseForge ids: looked up 2026-12-04 through api.cfwidget.com and CurseForge's own file pages; every file has a projectID/fileID. 98 are the same bytes as the Modrinth file (same name and size); Macaw's Paths and Pavings and Jacaranda are not, see differs_from_modrinth on those two entries. Default Options 26.3.0.1 (client only, needs Balm, which the set already has) was added 2026-12-04 to ship the pack's key defaults from overrides/config/defaultoptions/; its Modrinth and CurseForge files have the same name and size. It was added after the load tests above and has not been run in the client yet.",
  "left_out_after_testing": {
   "iris": "Iris 1.11.7 is the only Iris for 26.3; current Sodium (0.9.3+) declares it incompatible and Distant Horizons 3.4.0 crashes against it.",
   "complementary-reimagined": "Shader pack; needs Iris.",
@@ -402,6 +402,26 @@
     "fileID": 8921501,
     "page": "https://www.curseforge.com/minecraft/mc-mods/cristel-lib/files/8921501",
     "file_name": "cristellib-neoforge-26.3-3.1.13.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "default-options",
+   "title": "Default Options",
+   "dependency_only": false,
+   "version": "26.3.0.1+neoforge-26.3",
+   "path": "mods/defaultoptions-neoforge-26.3-26.3.0.1.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/WEg59z5b/versions/peusN710/defaultoptions-neoforge-26.3-26.3.0.1.jar",
+   "size": 110159,
+   "sha1": "b87d28703d027ca4fdbf1e67156ecf58cda4b9dc",
+   "sha512": "79ed8c0326e5ff5b71638c5c8df23e6e9166c100ad0466c3e6f5e58ca447cd53cb8c70c13a9a7566b0ca2ca44575674caeb0a12e3d237d6a6bb7e541d0418c5a",
+   "curseforge": {
+    "projectID": 232131,
+    "fileID": 8893539,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/default-options/files/8893539",
+    "file_name": "defaultoptions-neoforge-26.3-26.3.0.1.jar",
     "matched_by": "file name and size match"
    }
   },

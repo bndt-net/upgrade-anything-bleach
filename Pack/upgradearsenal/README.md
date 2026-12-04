@@ -1,12 +1,12 @@
 # Upgrade Arsenal: bleach-addons
 
-Fifteen patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `cf1dfcd`,
+Twenty-one patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `98dcd0b`,
 2026-12-04). Some are additive hooks that Bleach: Soul Reaper uses (with nothing registered, Upgrade Arsenal behaves as
 before); the rest change the pack's own look, quests, structures and creatures. The patches carry their textures and
 models, so they are large (about 21 MB together; `bleach-addons.bundle` is 11 MB).
 
 The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 111 MB, built 2026-12-04
-04:28, sha1 `943a9039f82571165d114333d05ec27bbd915d60`). `Pack/tools/build_packs.py` puts it in both pack files.
+11:05, sha1 `cad1c1718cf717752f77ee5fb0f46c5b5a849a2b`). `Pack/tools/build_packs.py` puts it in both pack files.
 
 | Patch | What it does |
 |---|---|
@@ -25,6 +25,15 @@ The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (
 | `0013` | ODM gear: auto refuel from a canister in the inventory, steadier winch, look steering, 3D held model |
 | `0014` | Hunter x Hunter: the 20 mobs as GeckoLib models with detailed textures (`tools/hxh_models/`) |
 | `0015` | Wildlife: eight passive creatures (Jujutsu, Hunter x Hunter, Attack on Titan) with food and buckets (`Pack/docs/Wildlife.md`) |
+| `0016` | Player-shaped NPCs wear their own skins on one shared player model (`ClientNpcModel`); Compendium previews stand upright and centred |
+| `0017` | Outside paths: reset, release, reroll and reveal hooks on `AwakenPaths`; `/arsenal reset` and the Fate Die reach another mod's role |
+| `0018` | Power keys for every power: Empowered Hits for Nen and Heaven's Pact, the move wheel and selected move for outside paths (`ClientOutside`), key names by power |
+| `0019` | Creative tabs and the tooltip label by series (JJK, HxH, AOT, Arsenal), from `series.json` (`Series`, `ClientSeriesLabel`, `tools/series_report.py`) |
+| `0020` | Boss drops: another mod's bosses scale and give renown but no guaranteed Greed Island card or Void Shards |
+| `0021` | Giant groves: small groves of giant trees (40 blocks at most) in Overworld forest biomes (`GiantGroveFeature`, biome modifier `giant_groves`); the Forest of Giant Trees is unchanged |
+
+Patches 0016 to 0021 were committed on 2026-12-04 between 10:40 and 11:03 from the working tree of several sessions. They compile
+and the jar builds; the self-test below is from before them.
 
 ## Self-test (2026-12-04, tip `cf1dfcd`)
 
@@ -107,7 +116,9 @@ same run gave 3,250 pass and 90 fail.
 - While an outside path is a player's only path, Upgrade Arsenal's own paths are refused (Awaken screen, the retired
   scrolls, `Nen.awaken` without wipe) with a message naming it. The confirm-then-wipe switch items (Cursed Womb,
   Hunter's Awakening, Wing at Heavens Arena and in the Hunter quest) now also warn about and end the outside path.
-  Commands stay unrestricted; `/arsenal reset` also clears the stored outside id.
+  Commands stay unrestricted. `/arsenal reset <player>` clears our path and also ends an outside path: it runs that
+  path's own wipe (as the switch items do), then clears the stored outside id, so a mod that still counts the player as
+  awakened does not hand the path straight back.
 - Awaken screen: each outside path is a button in a row under the three cards ("Also in this pack:"). Choosing it opens
   a plain card drawn with the screen's own helpers (panel frame, colour tint, the icon item, text; no painted art) and
   the usual confirm panel. A player whose path is an outside one sees that card when they press the path key.
@@ -179,6 +190,8 @@ AwakenPaths.current(p);   // "energy", "pact", "nen", an outside id, or ""
 AwakenPaths.outside(p);   // the outside id the player holds (stored, or by has), or ""
 AwakenPaths.claim(p, id); // store an outside id after the other mod's own awakening (no-op if one is stored)
 AwakenPaths.wipeOwn(p);   // clear Upgrade Arsenal's path like its switch items do, so the other mod can switch a player in
+AwakenPaths.release(p, id); // the other mod ended its path itself (its own reset): clears the stored id if it is id,
+                            // WITHOUT running the path's wipe, and syncs the client
 
 // Client only, for an outside path (0004, 0008, 0012):
 AwakenPaths.look("reiatsu", emblemTexture, soundId, pitch);      // the card's animated emblem and its sound
@@ -195,7 +208,9 @@ Scaling.level(p);       // the level the module counts: own level or the highest
 Scaling.strength(p);    // S = level + gear + 5 per New Game Plus tier
 Scaling.bossFactor(p);  // g of this player, 0.6 .. 3.0
 // A hostile mob of "mymod" is buffed like any other. To have a boss scaled per person, give it the entity tag
-// "upgradearsenal.boss" (Mobs.BOSS_TAG) before it has been in the world for a tick.
+// "upgradearsenal.boss" (Mobs.BOSS_TAG) before it has been in the world for a tick. It then gets the boss rules
+// (per-person factor, techniques that spare bosses, no gore, triple renown) but not the boss drops: the guaranteed
+// Greed Island card and the Void Shard go only to bosses whose type is Upgrade Arsenal's or vanilla (Mobs.ownBoss).
 // A mob that deals damage outside the attack attribute: addTag("upgradearsenal.scaled") in its constructor, then once,
 // a tick after it joins a level (not when loaded from disk):
 Scaling.Buff b = Scaling.buffAt(serverLevel, mob.position());   // null: leave the mob as it is

@@ -70,27 +70,35 @@ final class Fullbring {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.need_focus"));
             return 0;
         }
-        SoulData data = Progression.get(player);
+        int form = Unbound.pathForm(player, SoulData.PATH_FULLBRINGER);
+        // In Creative every stage gate is open and the form, not the stage, picks the wave (none: Bringer Blast, Clad:
+        // Bringer Blade, Completed: the piercing wave), so release cycles Clad, Completed, off and every attack is reachable.
+        boolean creative = Unbound.active(player);
+        int stage = creative ? Stage.SOUL_REAPER + form : Progression.get(player).stage();
         switch (ability) {
             case RELEASE -> {
-                if (data.release() != 0) {
-                    Progression.set(player, data.withRelease(0));
+                if (form != 0 && !(creative && form == CLAD)) {
+                    Unbound.setPathForm(player, SoulData.PATH_FULLBRINGER, 0);
                     player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.form_off"));
                     return CombatStats.COOLDOWN_RELEASE;
                 }
-                if (data.stage() < Stage.SHIKAI) {
+                if (creative) {
+                    PathTechniques.use(player, form == CLAD ? PathTechnique.COMPLETED_FULLBRING : PathTechnique.CLAD_FULLBRING);
+                    return CombatStats.COOLDOWN_RELEASE;
+                }
+                if (stage < Stage.SHIKAI) {
                     player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.form_locked"));
                     return 0;
                 }
-                PathTechniques.use(player, data.stage() >= Stage.BANKAI ? PathTechnique.COMPLETED_FULLBRING : PathTechnique.CLAD_FULLBRING);
+                PathTechniques.use(player, stage >= Stage.BANKAI ? PathTechnique.COMPLETED_FULLBRING : PathTechnique.CLAD_FULLBRING);
                 return CombatStats.COOLDOWN_RELEASE;
             }
             case SPECIAL -> {
-                if (player.isShiftKeyDown() && data.stage() >= Stage.SHIKAI) {
+                if (player.isShiftKeyDown() && (creative || stage >= Stage.SHIKAI)) {
                     PathTechniques.use(player, PathTechnique.SOUL_PULL);
                 } else {
-                    PathTechniques.use(player, data.stage() >= Stage.BANKAI ? PathTechnique.BRINGER_BLAST_COMPLETED
-                            : data.stage() >= Stage.SHIKAI ? PathTechnique.BRINGER_BLADE : PathTechnique.BRINGER_BLAST);
+                    PathTechniques.use(player, stage >= Stage.BANKAI ? PathTechnique.BRINGER_BLAST_COMPLETED
+                            : stage >= Stage.SHIKAI ? PathTechnique.BRINGER_BLADE : PathTechnique.BRINGER_BLAST);
                 }
                 return 0;
             }
@@ -147,12 +155,12 @@ final class Fullbring {
     }
 
     static void cladOn(ServerPlayer player, ServerLevel level) {
-        Progression.set(player, Progression.get(player).withRelease(CLAD));
+        Unbound.setPathForm(player, SoulData.PATH_FULLBRINGER, CLAD);
         level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_DIAMOND.value(), player.getSoundSource(), 1f, 0.8f);
     }
 
     static void completedOn(ServerPlayer player, ServerLevel level) {
-        Progression.set(player, Progression.get(player).withRelease(COMPLETED));
+        Unbound.setPathForm(player, SoulData.PATH_FULLBRINGER, COMPLETED);
         level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), player.getSoundSource(), 1f, 0.6f);
     }
 
@@ -237,8 +245,13 @@ final class Fullbring {
 
     // ------------------------------------------------------------------ every tick
 
-    static void tick(ServerPlayer player, SoulData data) {
-        int form = data.release();
+    /**
+     * Every tick for a Fullbringer, and for a Creative player borrowing the Fullbring keys ({@code own} false: the
+     * passives and the borrowed form run, but nothing about the ladder does; Unbound clears the modifiers when the
+     * borrow ends).
+     */
+    static void tick(ServerPlayer player, SoulData data, boolean own) {
+        int form = Unbound.pathForm(player, SoulData.PATH_FULLBRINGER);
         setModifier(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, PathStats.FULLBRING_SAFE_FALL_BONUS, AttributeModifier.Operation.ADD_VALUE);
         setModifier(player, Attributes.BLOCK_BREAK_SPEED, MINING_ID, PathStats.FULLBRING_MINING_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         setModifier(player, Attributes.ARMOR, ARMOR_ID,
@@ -252,8 +265,8 @@ final class Fullbring {
         }
         walkOnWater(player);
 
-        if (player.tickCount % SECOND != 0) {
-            return;
+        if (player.tickCount % SECOND != 0 || !own) {
+            return; // borrowed in Creative: free, and the ladder is not this player's
         }
         float drain = form == COMPLETED ? Paths.extraDrain(player, data, PathStats.COMPLETED_DRAIN, false)
                 : form == CLAD ? Paths.extraDrain(player, data, PathStats.CLAD_DRAIN, true) : 0f;
@@ -270,9 +283,26 @@ final class Fullbring {
         });
     }
 
+    /**
+     * Out of Creative (from {@link Unbound#settle}): a Fullbringer's form above what the stage has earned (entered
+     * through Creative's open gates) ends now. A no-op for anyone else and for an earned form.
+     */
+    static void dropUnearned(ServerPlayer player) {
+        SoulData data = Progression.get(player);
+        if (!data.isFullbringer() || data.release() == 0) {
+            return;
+        }
+        int earned = data.stage() >= PathTechnique.COMPLETED_FULLBRING.stage() ? COMPLETED
+                : data.stage() >= PathTechnique.CLAD_FULLBRING.stage() ? CLAD : 0;
+        if (data.release() > earned) {
+            Progression.set(player, data.withRelease(0));
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.form_off"));
+        }
+    }
+
     /** Clad and Completed Fullbring take less damage (Balance.md finding 13). Returns the damage to take. */
     static float onHurt(Player victim, float amount) {
-        int form = Progression.get(victim).release();
+        int form = Unbound.pathForm(victim, SoulData.PATH_FULLBRINGER);
         return form == COMPLETED ? amount * PathStats.COMPLETED_DAMAGE_TAKEN : form == CLAD ? amount * PathStats.CLAD_DAMAGE_TAKEN : amount;
     }
 

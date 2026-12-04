@@ -22,12 +22,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The shared rules of the Quincy and Fullbringer techniques: suppression, cooldowns, costs, quest triggers, and the
- * flash-step both paths use. Everything runs on the server.
+ * The shared rules of the Quincy, Fullbringer and Hollow techniques: suppression, cooldowns, costs, quest triggers,
+ * and the flash-step the paths use. Everything runs on the server.
  */
 final class PathTechniques {
     /** Game time at which each player's path techniques are ready again. */
     private static final Map<UUID, Map<PathTechnique, Long>> READY = new HashMap<>();
+    /** Set by a technique's act that found, once paid, that it could not happen (Descorrer with no room for a rift). */
+    private static boolean aborted;
+
+    /** Called from inside a technique's act: it did not happen. {@link #use} refunds it, clears the cooldown, fires nothing. */
+    static void abort() {
+        aborted = true;
+    }
 
     /**
      * Fires a technique if spirit power is not sealed, it is off cooldown, allowed and paid for, then fires the quest
@@ -54,6 +61,9 @@ final class PathTechniques {
             return false;
         }
         float cost = technique.arrow && Quincy.sklavereiActive(player) ? 0f : technique.cost();
+        if (technique.airCost && !player.onGround()) {
+            cost *= PathStats.HOLLOW_AIR_COST_MULTIPLIER; // Lunge, Sonído
+        }
         if (technique.arrow) {
             cost *= Artifacts.quiverMultiplier(player);
         }
@@ -62,22 +72,41 @@ final class PathTechniques {
         }
         // Skill tree. Flash steps and the bow's shots have their own nodes; entering a form (like a Soul Reaper's
         // release) is not a technique and keeps its price and toggle delay.
-        boolean flash = technique == PathTechnique.HIRENKYAKU || technique == PathTechnique.BRINGER_LIGHT;
+        boolean flash = technique == PathTechnique.HIRENKYAKU || technique == PathTechnique.BRINGER_LIGHT
+                || technique == PathTechnique.HOLLOW_LUNGE || technique == PathTechnique.SONIDO;
         boolean form = technique == PathTechnique.VOLLSTANDIG || technique == PathTechnique.CLAD_FULLBRING
-                || technique == PathTechnique.COMPLETED_FULLBRING || technique == PathTechnique.BLUT_VENE;
+                || technique == PathTechnique.COMPLETED_FULLBRING || technique == PathTechnique.BLUT_VENE
+                || technique == PathTechnique.HIERRO || technique == PathTechnique.RESURRECCION;
         if (!form) {
             cost *= Skills.bonus(player, flash ? SkillStat.FLASH_COST : technique.arrow ? SkillStat.ARROW_COST : SkillStat.TECHNIQUE_COST);
         }
-        if (!Progression.spend(player, cost)) {
+        cost *= Hollow.costMultiplier(player, technique); // the Hollow tab's Cero, Bala and Gonzui nodes; 1 for anything else
+        boolean paid = !Unbound.active(player) && cost > 0f;
+        if (!Unbound.pay(player, cost)) { // free in Creative (Unbound), also for a player who is not awakened
             return false;
         }
         if (technique.cooldown() > 0) {
             float cooldown = form ? 1f : Skills.bonus(player, flash ? SkillStat.FLASH_COOLDOWN : SkillStat.TECHNIQUE_COOLDOWN);
+            cooldown *= Hollow.cooldownMultiplier(player, technique); // Descorrer's node; 1 for anything else
             ready.put(technique, now + Math.round(technique.cooldown() * cooldown));
         }
+        aborted = false;
         technique.act.run(player, level);
+        if (aborted) {
+            aborted = false;
+            ready.remove(technique);
+            if (paid) {
+                var data = Progression.get(player);
+                Progression.set(player, data.withReiatsu(Math.min(data.reiatsu() + cost, Math.max(data.reiatsu(), Progression.maxReiatsu(player)))));
+            }
+            return false;
+        }
         if (!technique.arrow) {
             player.sendOverlayMessage(Component.translatable(technique.nameKey()));
+        }
+        // A technique only Creative allows (another path's, or a stage not yet earned) counts for no quest.
+        if (!Unbound.earned(player, technique)) {
+            return true;
         }
         Quests.trigger(player, QuestEvent.ABILITY, technique.id(), 1);
         if (technique.tier.questId != null) {

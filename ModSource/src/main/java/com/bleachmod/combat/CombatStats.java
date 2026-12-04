@@ -814,6 +814,64 @@ public final class CombatStats {
     public static final int SHOOT_TO_KILL_BORE_THICKNESS = 2;
     public static final int KAMISHINI_BORE_THICKNESS = 5;
 
+    // ------------------------------------------------------------------ the pack's shared power keys (Stances)
+    // Mirrors Upgrade Arsenal's Punch / Reinforce / Sight so every power in the pack plays by the same numbers.
+
+    /** STRIKE, GUARD and SENSE: key cooldown of each toggle. */
+    public static final int COOLDOWN_STANCE = 10;
+
+    /** Empowered strikes: Reiatsu per hit, a share of the max Reiatsu, and never less than the floor. */
+    public static final float STRIKE_COST_SHARE = 0.02f;
+    public static final float STRIKE_COST_MIN = 3f;
+    /** Empowered strikes: damage bonus at spirit level 0 and at the level cap (linear between). */
+    public static final float STRIKE_BONUS_MIN = 0.30f;
+    public static final float STRIKE_BONUS_MAX = 1.20f;
+    /** A swing and its damage must land within this many ticks to count as one melee hit. */
+    public static final int STRIKE_SWING_WINDOW = 1;
+    /** Size of the impact effect: base plus this much per point of bonus (1.0 = +100%). */
+    public static final float STRIKE_VFX_BASE = 0.45f;
+    public static final float STRIKE_VFX_PER_BONUS = 0.35f;
+    /** Soul Reaper colours: plain Reiatsu, and the black-red of the mask. Bringer Light green for the Fullbringer. */
+    public static final int STANCE_REIATSU_COLOR = 0x9FE6FF;
+    public static final int STANCE_MASK_COLOR = 0xFF2A2A;
+    public static final int STANCE_QUINCY_COLOR = 0xBFE8FF;
+    public static final int STANCE_BRINGER_COLOR = 0x4CFF7A;
+    /** The Hollow path's stance colour: Cero red (Design/Paths.md, "Path rules"; VFX palette CERO_RED). */
+    public static final int STANCE_HOLLOW_COLOR = 0xE0162B;
+
+    /** Guard: share of incoming damage taken away at spirit level 0 and at the level cap (linear between). */
+    public static final float GUARD_MIN = 0.35f;
+    public static final float GUARD_MAX = 0.60f;
+    /** Guard: knockback resistance added while up (transient attribute modifier). */
+    public static final double GUARD_KNOCKBACK_RESISTANCE = 0.6;
+    /** Guard drain, percent of max Reiatsu per second: the base, plus this much for every second it has been up. */
+    public static final float GUARD_DRAIN_PERCENT = 1.5f;
+    public static final float GUARD_DRAIN_RAMP_PERCENT = 0.1f;
+    /** Never less than this much Reiatsu per second while up. */
+    public static final float GUARD_DRAIN_MIN = 0.1f;
+    /** Guard: Reiatsu per blocked hit, percent of max Reiatsu, never less than the floor. */
+    public static final float GUARD_HIT_PERCENT = 0.5f;
+    public static final float GUARD_HIT_MIN = 1f;
+    /** Raising the guard needs this many seconds of its base drain in hand. */
+    public static final int GUARD_RAISE_SECONDS = 3;
+    /** Guard aura: strength on raise, strength of the shimmer while held, and how often (ticks) the shimmer plays. */
+    public static final float GUARD_AURA_RAISE = 0.7f;
+    public static final float GUARD_AURA_HELD = 0.35f;
+    public static final int GUARD_AURA_INTERVAL = 40;
+
+    /** Reikaku (spirit sense): reach in blocks and how often (ticks) the auras are re-sent to the viewer. */
+    public static final double SENSE_RANGE = 28;
+    public static final int SENSE_INTERVAL = 20;
+    /** Reikaku: aura size for the faintest and for the heaviest spirit, and the rating that reads as the heaviest. */
+    public static final float SENSE_SCALE_MIN = 0.3f;
+    public static final float SENSE_SCALE_MAX = 3.5f;
+    public static final float SENSE_RATING_FULL = 120f;
+    /** Reikaku aura colours: Hollows, Plus souls, this mod's other spirits, and anything else with pressure. */
+    public static final int SENSE_HOLLOW_COLOR = 0xE03030;
+    public static final int SENSE_PLUS_COLOR = 0xFFE7A0;
+    public static final int SENSE_SPIRIT_COLOR = 0x9FE6FF;
+    public static final int SENSE_OTHER_COLOR = 0x9A7FC0;
+
     private CombatStats() {
     }
 }

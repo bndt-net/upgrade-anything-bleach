@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bleachmod:block/cut_hueco_sandstone_slab"
+    },
+    "type=double": {
+      "model": "bleachmod:block/cut_hueco_sandstone"
+    },
+    "type=top": {
+      "model": "bleachmod:block/cut_hueco_sandstone_slab_top"
+    }
+  }
+}

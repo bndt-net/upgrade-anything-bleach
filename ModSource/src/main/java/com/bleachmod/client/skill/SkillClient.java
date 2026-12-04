@@ -9,6 +9,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -18,7 +19,15 @@ import net.neoforged.neoforge.common.NeoForge;
  * client init. CLIENT class.
  */
 public final class SkillClient {
-    public static final KeyMapping OPEN = AbilityKeys.key("skill_tree");
+    /** This mod's own skill tree key: listed in Controls standalone, never in the pack ({@link AbilityKeys#listed}). */
+    private static final KeyMapping OWN = AbilityKeys.key("skill_tree");
+    /**
+     * The key that opens and closes the skill tree, for the screen's hint and its close-on-key: {@link #OWN}, or in
+     * the pack Upgrade Arsenal's path key (K). Only {@link #OWN} is ever polled here; the pack's key is Upgrade Arsenal's.
+     */
+    public static KeyMapping OPEN = OWN;
+    private static final String ARSENAL_TREE_KEY = "key.upgradearsenal.skill_tree";
+    private static boolean packKeyLooked;
 
     /** Upgrade Arsenal's mod id and the class and method of its hook, named by strings only: nothing of it is loaded here. */
     private static final String ARSENAL = "upgradearsenal";
@@ -28,9 +37,17 @@ public final class SkillClient {
     private static final String ARSENAL_PATH_ID = "reiatsu";
 
     public static void init(IEventBus modBus) {
-        modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(OPEN));
+        modBus.addListener((RegisterKeyMappingsEvent event) -> {
+            if (AbilityKeys.listed()) {
+                event.register(OWN);
+            }
+        });
+        modBus.addListener((RegisterRenderPipelinesEvent event) -> SkillDraw.registerPipelines(event));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
         NeoForge.EVENT_BUS.addListener(SkillButton::onInit);
+        if (SkillShots.DIR != null) {
+            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> SkillShots.tick());
+        }
         linkArsenalKey();
     }
 
@@ -56,7 +73,15 @@ public final class SkillClient {
 
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
-        while (OPEN.consumeClick()) {
+        if (!packKeyLooked) {
+            packKeyLooked = true;
+            // In the pack the tree's own key is not listed: its hint and close-on-key follow the pack's path key.
+            KeyMapping pack = AbilityKeys.listed() ? null : KeyMapping.get(ARSENAL_TREE_KEY);
+            if (pack != null) {
+                OPEN = pack;
+            }
+        }
+        while (OWN.consumeClick()) {
             if (mc.gui.screen() == null) {
                 SkillScreens.open();
             }

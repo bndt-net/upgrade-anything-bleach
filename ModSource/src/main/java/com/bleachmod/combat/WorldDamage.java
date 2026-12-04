@@ -475,6 +475,7 @@ public final class WorldDamage {
             case CERO -> CombatStats.CERO_CRATER_RED;
             case CERO_GREEN -> CombatStats.CERO_CRATER_GREEN;
             case CERO_BLACK -> CombatStats.CERO_CRATER_BLACK;
+            case GRAN_REY_CERO -> PathStats.GRAN_REY_CERO_CRATER;
             default -> 0f;
         };
         if (base <= 0 || owner == null) {

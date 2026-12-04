@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:hueco_sandstone",
+  "result": {
+    "id": "bleachmod:cut_hueco_sandstone"
+  }
+}

@@ -2,15 +2,17 @@
 
 The spec for the two paths besides Soul Reaper. A player picks a path by binding its first item; one path per player. Stage numbers, level requirements, Reiatsu, spirit XP and the ability keys are shared with the Soul Reaper path (`Progression.md`): Z release or form, X special, Sneak + X second technique, C mask or Blut Vene, V flash step, Sneak + C charms. Only what each key does changes. The numbers below are the built ones (`combat/PathStats.java`); `Balance.md` has the last word.
 
-| | Soul Reaper | Quincy | Fullbringer |
-| --- | --- | --- | --- |
-| Starts with | Asauchi (quest, shrines) | **Quincy Cross** (Quincy Ruins) | **Memento** (Xcution Hideout, Abandoned Clinic) + 8 Hollow Fragments |
-| Stage 1 | Soul Reaper | Quincy | Fullbringer |
-| Stage 2 (level 10) | Shikai | Ginrei Kojaku | Clad Fullbring |
-| Stage 3 (level 30) | Bankai | Vollständig | Completed Fullbring |
-| Stage 4 (level 40) | Visored | Quincy: Letzt Stil | (none: Fullbring ends at stage 3) |
-| Fights best at | melee | range | mobility and utility |
-| Weak at | range | melee (no sword until Seele Schneider) | raw damage |
+A fourth path, the **Hollow**, is designed in the section "Hollow (Arrancar)" below (2026-12-04). It is not built yet, so its numbers are proposals.
+
+| | Soul Reaper | Quincy | Fullbringer | Hollow (designed, not built) |
+| --- | --- | --- | --- | --- |
+| Starts with | Asauchi (quest, shrines) | **Quincy Cross** (Quincy Ruins) | **Memento** (Xcution Hideout, Abandoned Clinic) + 8 Hollow Fragments | **Broken Chain** (Soul Burial Ground den) + one Hollow kill |
+| Stage 1 | Soul Reaper | Quincy | Fullbringer | Hollow |
+| Stage 2 (level 10) | Shikai | Ginrei Kojaku | Clad Fullbring | Adjuchas |
+| Stage 3 (level 30) | Bankai | Vollständig | Completed Fullbring | Arrancar |
+| Stage 4 (level 40) | Visored | Quincy: Letzt Stil | (none: Fullbring ends at stage 3) | Resurrección |
+| Fights best at | melee | range | mobility and utility | close range, and feeding on Hollows to keep going |
+| Weak at | range | melee (no sword until Seele Schneider) | raw damage | Soul Society (hunted there), heavy armour against its small shots |
 
 ## Quincy
 
@@ -44,9 +46,136 @@ The spec for the two paths besides Soul Reaper. A player picks a path by binding
 - Sneak + X, from stage 2, **Book of the End**-style trick is NOT included (memory rewriting is not a game mechanic); instead **Soul Pull** (cost 10): pull the block you look at (up to 8 away) toward you as a thrown projectile: 10 damage, uses up the block if it is dirt, stone, sand or gravel.
 - A Fullbringer can use any vanilla weapon; the Focus adds its bonuses on top.
 
+## Hollow (Arrancar)
+
+Designed 2026-12-04, not built. Every number in this section is a proposal until `combat/PathStats.java` holds it; after that, that file and `Balance.md` have the last word. Path constant `SoulData.PATH_HOLLOW = 4`, path key `hollow`, stage names `stage.bleachmod.hollow.1` to `.4`.
+
+The player is a Hollow that climbs by eating. First a beast with claws, then an Adjuchas with a Cero, then an Arrancar whose mask has broken and whose power is sealed in a sword, and last the sword's release. The Gillian step is left out: a player cannot be a twelve-block giant. Lunge and Rend are our own designs for the beast stages; the other names are the anime's.
+
+### Becoming a Hollow, and its items
+
+- **In the pack**: by the role roll (`Progression.md`, "One ability path in the pack"). The roll hands over the Bound Mask and the trial below is skipped.
+- **Standalone: the Encroachment.** **Broken Chain** (`broken_chain`, never craftable): a few rusted links of a Chain of Fate. A Human with no path uses it, and the chain starts to eat at them for 60 seconds. Kill any Hollow (`ModKeys.HOLLOWS`) in that time and the player becomes a Hollow: the chain is used up and the Bound Mask is given. If the time runs out: 6 damage (never the killing blow), the chain is kept and cannot be used again for 5 minutes. The trial is held in memory only; logging out ends it with no penalty. Nothing is crafted and the role is earned by a kill, so discipline 10 holds.
+- Proposed sources of the Broken Chain (the Structure Builder decides): the chest in the den under the Soul Burial Ground 100%, Menos Pit 25%, Hollow Den 10%. It is a key item like the Quincy Cross (loot tier T3 in `Balance.md` section 14).
+- **Bound Mask** (`bound_mask`, never craftable, soulbound and kept on death like the Fullbring Focus): the player's own mask. It must be carried (inventory or a charm slot, `Paths.carries`) for the path's keys to work. One item id with two looks, picked by a component the stage sets: the whole mask, named "Bound Mask", at stages 1 and 2; a jaw fragment, named "Mask Remnant", at stages 3 and 4. It is never worn in the head slot.
+- **Sealed Blade** (`arrancar_zanpakuto`, never craftable, never loot, not in the `bleachmod:zanpakuto` tag): the Arrancar's sword, from stage 3. Z draws it into the main hand when the selected slot is empty. It lives there while held and vanishes when unselected, the way Kojaku does. It needs the Bound Mask carried.
+- **Worn look** (drawn from the synced path, stage and release, not from an armour slot). Stages 1 and 2: the whole bone-white mask over the face (our own design: a rounded skull plate, two narrow eye slits, a row of teeth, one dark-red stripe through the left eye). Stages 3 and 4: only the remnant, a jaw piece with three teeth along the left cheek (the client's `face_left` anchor). In Resurrección: bone plates over the body (`VFX.md`, `RESURRECCION_FORM`). No Hollow hole is cut into the player model.
+
+### Stages
+
+Level gates are the shared ones (`Stage.LEVEL_REQUIRED`). The deed is checked once a second through `Paths.advance`, as for the Quincy.
+
+| Stage | Name | Level | Deed | What it gives |
+| --- | --- | --- | --- | --- |
+| 1 | Hollow | 0 | become a Hollow (the Encroachment, or the pack's roll) | claws, Lunge, Rend, devouring |
+| 2 | Adjuchas | 10 | 30 Devoured points (table below) | stronger claws, Cero; lesser Hollows stop attacking |
+| 3 | Arrancar | 30 | devour a Vasto Lorde or an Espada (`FLAG_VASTO_SLAIN`). The mask breaks. | Sealed Blade, Bala, Sonído, Hierro, Descorrer, stronger Cero |
+| 4 | Resurrección | 40 | kill the Horned Hollow (`FLAG_INNER_HOLLOW`) | the release, Gran Rey Cero |
+
+The two flags are the ones the Quincy's stages 3 and 4 already use. `PathEvents.onDeath` grants them to Quincy and Fullbringers today; it must grant them to a Hollow too.
+
+### Keys and numbers
+
+All of the path's numbers are in this table and the two after it. In code they are named constants in `PathStats`. Costs and cooldowns go through `PathTechniques.use`, so suppression, skill bonuses, Creative and the `ABILITY <id>` quest trigger work as for the other paths.
+
+**Claws.** With the main hand empty a Hollow strikes with claws. They are attribute modifiers on the player (attack damage and attack speed), added while the hand is empty and taken off when it is not.
+
+| Weapon | Damage / attack speed | When |
+| --- | --- | --- |
+| Claws | 6 / 1.6 | stage 1 |
+| Claws | 8 / 1.6 | stage 2 and up |
+| Sealed Blade | 11 / 1.6 | stage 3 and up, drawn with Z |
+| Resurrección claws | 15 / 1.8 | in Resurrección |
+
+Cero, Bala, Rend and Gran Rey Cero need the main hand empty or holding the Sealed Blade. A Hollow may hold any vanilla weapon, but then only Lunge, Sonído, Hierro and Descorrer answer.
+
+| Key | Stage | Technique (id) | Reiatsu | Cooldown | Damage | Range, size | Drawback, notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| V | 1 and 2 | **Lunge** (`hollow_lunge`): a beast's leap, the flash step of the first two stages | 6, double in the air | 1 s | none | 6 blocks | shorter than Shunpo (8) |
+| X at stage 1, Sneak + X at stage 2 | 1 and 2 | **Rend** (`rend`): a claw sweep that hits every foe in front | 8 | 3 s | 6 (8 at stage 2) | cone 3.5 blocks long, 90° wide | gone at stage 3; the sword replaces it |
+| X | 2 and up | **Cero** (`cero`): the red Cero the mod already has (`ProjectileKind.CERO`, the Visored's numbers) | 30 | 2.5 s | 20 (26 from stage 3) | blast 2.5, crater 2 | not while Hierro is on |
+| Z | 3 and up | draw or dismiss the **Sealed Blade** | 0 | 1 s | 11 / 1.6 in melee | | no upkeep: a drawn sword is not a release |
+| Sneak + X | 3 and up | **Bala** (`bala`): a fast hardened bolt from the fist (`ProjectileKind.BALA`) | 4 | 0.5 s | 8 | 24 blocks, no burst, no crater | loses most to heavy armour |
+| V | 3 and up | **Sonído** (`sonido`): the Arrancar flash step | 9, double in the air | 0.75 s | none | 9 blocks | not while Hierro is on |
+| C | 3 and up | **Hierro** (`hierro`): toggled iron skin, the counterpart of Blut Vene | 5 a second, regeneration still running | 1 s | 40% less damage from melee blows and projectiles; nothing off magic, fire, falls or explosions | | while on: no Cero of any kind and no Sonído. Claws, sword and Bala still work. Ends at 0 Reiatsu. Kept in memory like Blut Vene. |
+| Sneak + V | 3 and up | **Descorrer** (`descorrer`): tears a Garganta without a shard | 60 | 3 minutes | none | the same rift a Garganta Shard tears (`Rifts.openRift`), and only where a shard would work | fires `OPEN_GATE garganta` like a shard |
+| Sneak + Z | 4 | **Resurrección** (`resurreccion`): the release, held as `SoulData.release = 2` | 40 to enter, then 6 a second in all with no regeneration | 1 s | claws 15 / 1.8 | +4 armour, +20% move speed, pressure rating +25 (the shared rule for release 2) | the Sealed Blade must be in hand; it is taken into the body for the form. Ends on Sneak + Z, at 0 Reiatsu, on death or under Sekkiseki suppression. |
+| X in Resurrección | 4 | **Gran Rey Cero** (`gran_rey_cero`): takes the place of Cero while released | 60, and 4 health as a blood price | 20 s | 36 | blast radius 5, crater 4 (`CERO_CRATER_BLACK`), 48 blocks | 1.5 s charge, rooted while charging. Refused at 4 health or less. The health is taken when the charge starts and is not given back if the charge is broken. |
+
+- Resurrección's drain: `Progression` already takes 4 a second with no regeneration at `release = 2`. Combat adds the other 2 through `Paths.extraDrain(player, data, 6, false)`. With no techniques the form lasts about 110 s at level 40 and 127 s at level 50 (pool 700 and 800, less the 40 to enter).
+- In Resurrección Sneak + X is still Bala, V is still Sonído, C is still Hierro. Z alone does nothing. There is no ordinary Cero in the form.
+- Each blow or shot that lands on Hierro fires `Quests.trigger(player, ABILITY, "hierro_block", 1)` and plays the `HIERRO_BLOCK` effect, at most 4 times a second.
+- Every technique's look is in `VFX.md`, "Hollow path: the effects it needs".
+- Cero is the existing `ProjectileKind.CERO` and Bala the existing `ProjectileKind.BALA`: nothing new. Gran Rey Cero needs one more `ProjectileKind` value (and its projectile item), so the client can tell it from a Cero and give it its own trail; it uses the existing Cero code, blast and crater rules.
+
+**Devouring.** Killing a Hollow feeds a Hollow. The kill hook is the one `PathEvents.onDeath` already has (killing blow, or last hurt by the player).
+
+| Eaten | Reiatsu back | Health back | Devoured points |
+| --- | --- | --- | --- |
+| Hollow (tier 1) | 6 | 2 | 1 |
+| Gillian class (tier 2) | 20 | 4 | 4 |
+| Adjuchas class, Arrancar, Privaron (tier 3) | 40 | 6 | 10 |
+| Vasto Lorde class, Espada (tier 4) | 100 | 10 | 40 |
+| Plus soul (use on it with an empty hand; not in Soul Society) | 10 | 0 | 1, and 10 spirit XP |
+
+Devoured points are one more counter in the Combat lane's `PathData`, next to the Quincy's arrows landed. Each meal fires `Quests.trigger(player, ABILITY, "devour", 1)`. There is no hunger penalty: eating is a bonus, never a need.
+
+### Path rules
+
+- **Hollows.** From stage 2, Hollows below tier 3 never start a fight with the player. It is the same rule the Crown of Hueco Mundo already gives (`SpiritSense.crownSpares`), so the hook only needs "or the player is a Hollow of stage 2 or more". Adjuchas, Arrancar, Vasto Lordes and Espada always fight. At stage 1 every Hollow still hunts the player: Hollows eat each other.
+- **Plus souls** flee a Hollow player, as they flee a Quincy.
+- **Soul Society.** The `soul_reaper` mobs attack a Hollow player on sight. Jidanbo never lets one pass. Ranks and captain duels are closed (they are Soul Reaper only already).
+- **Senkaimon.** A Hell Butterfly never guides a Hollow, so walking through a Senkaimon always drops them into the Dangai, the existing no-butterfly branch. The Garganta is the Hollow's road, and from stage 3 Descorrer opens it.
+- **Cannot:** perform Konso, earn Imprint, bind or use an Asauchi or a Zanpakuto, wear the Visored's Hollow Mask. No XP bonus from Hollows (that is the Quincy's). Ginto works at half effect, as for any non-Quincy.
+- **Is not a mob.** A Hollow player is not in `ModKeys.HOLLOWS`. Konso, purification and other players' anti-Hollow bonuses do not apply to them.
+- **Spiritual pressure** follows the shared formula: level, +5 a stage, +25 in Resurrección. Sekkiseki suppresses a Hollow like anyone else.
+- **The pack's shared power keys** (`combat/Stances.java`): Strike is named "Hollow Strike"; Guard stays the ordinary Reiatsu Guard; Sense is named "Pesquisa". Hierro and the Guard never run together: turning one on turns the other off (the same kind of rule as Blut Vene and Blut Arterie). Stance colour: Cero red.
+- **Skill tree.** Claw and Sealed Blade blows count as sword blows for the Zankensoki tab, not as bare-handed ones: the sword nodes apply, the Hakuda fist nodes do not. The path's own tab is in `SkillTree.md`, "Hollow (Hollow path)": 9 nodes, 18 points.
+- **Creative.** Holding the Bound Mask or the Sealed Blade lends the Hollow's keys to anyone (`Progression.md`, "Creative mode").
+- **Leaving the path** (the pack's Fate Die, or a switch item): `Progression.forsake` as for every path; in addition the Bound Mask and a drawn Sealed Blade are removed and Devoured points go back to 0.
+
+### Balance check
+
+Same model as `Balance.md` sections 5 to 7: one target, melee at the full swing rate plus the best technique the Reiatsu allows, damage a second after armour. Nothing here is play-tested.
+
+| Stage | Hollow | Soul Reaper (average) | Quincy | Fullbringer |
+| --- | --- | --- | --- | --- |
+| 1 (level 0, no armour) | claws 9.6 + Rend 1.1 = 10.7 | 8 to 11 | bow 7 | 9.6 + Bringer Blast |
+| 2 (level 20, 10 armour) | claws 12.8 + Rend and Cero 4.4 = 17.2 (97%) | 17.8 | 15.9 (89%) | 18 (100%) |
+| 3 (level 40, 18 armour) | Sealed Blade 13.9 + Bala 6.6 = 20.5 (88%) | 23.2 in Bankai | 17.7 (76%) | 25 (108%) |
+| 4 (level 40, 18 armour) | Resurrección 22.6 + Bala 4.6 = 27.2 (117%) | 23.2 in Bankai, 34.8 with the mask (150%) | 17.7, × 1.5 for 10 s a minute | no stage 4 |
+
+- Stage 3 is below a Bankai on purpose: the Arrancar pays no upkeep, so it holds 88% for as long as it likes, where Bankai lasts 162 s. Its 7.5 Reiatsu a second of regeneration is all free to spend, which is why Bala adds more here than in the release.
+- Stage 4 sits between a Bankai and a Bankai with the mask. It lasts 110 s against the masked Bankai's 65 s, and it costs health to use its big shot.
+- Bala is the best single-target technique on paper (0.9 damage a Reiatsu at 18 armour). Gran Rey Cero is worse on one target (30.8 after armour for 60 Reiatsu) and is there for groups and for the crater.
+- Hierro next to Blut Vene: 40% against 50%, and only against blows and shots, but the Hollow can still fight in melee while it is on. A Quincy in Blut Vene cannot shoot at all.
+- These figures leave out the pack's shared power keys, as `Balance.md` section 7 does. Finding P2 there (pack attack bonuses multiply fast forms) applies to Resurrección's 1.8 swings too.
+
+### Build list
+
+In order. Each lane edits only its own paths; paths are under `ModSource/src/main/java/com/bleachmod/` unless they start with another folder.
+
+| # | Lane | What | Where |
+| --- | --- | --- | --- |
+| 1 | Systems Engineer | `PATH_HOLLOW = 4` and `isHollow()`; stage cap 4 for the path; path key `hollow`; `choosePath` accepts it; `/bleach path` knows it | `progression/SoulData.java`, `progression/Progression.java` (`MAX_STAGE_BY_PATH`, `PATH_KEYS`) |
+| 2 | Systems Engineer | the skill tab and its 9 nodes; claws count as sword blows | `skill/SkillBranch.java` (`TABS`), `skill/SkillTree.java`, `skill/SkillEffects.java` |
+| 3 | Combat Designer | the key set, the Encroachment, the three items, claws, devouring, the stage ladder, Hierro, Resurrección; numbers as constants; Creative lending | new `combat/Hollow.java`; `PathTechnique.java`, `PathStats.java`, `PathData.java`, `Paths.java` (`PATH_KEYS`), `Abilities.java`, `Unbound.java`, `PathEvents.java` (flags, devour, soulbound mask), `Stances.java` (names, colour, Hierro and Guard); item JSON; `ModSource/tools/lang/combat.json` |
+| 4 | Systems Engineer | the role roll's fourth row and the four-role weights, after step 3 has the starter and the clear-out to call | `compat/arsenal/RoleRoll.java`, `compat/arsenal/PathBridge.java` (card text), `ModSource/tools/lang/paths.json` |
+| 5 | VFX Artist | the new kinds and the release's big moment (`VFX.md`, "Hollow path") | `vfx/VfxKind.java` (append), `ModSource/tools/vfx/`, `client/vfx/VfxMoment.java` (tier), `client/vfx/VfxWatch.java`, `ModSource/tools/lang/vfx.json` |
+| 6 | Creature Engineer | lesser Hollows spare a Hollow player of stage 2 or more; `soul_reaper` mobs and Jidanbo treat one as an enemy; Plus souls flee | `entity/SpiritSense.java` and the mobs' target goals |
+| 7 | World Builder | a Hollow through a Senkaimon always lands in the Dangai; confirm `Rifts.openRift` can be called for Descorrer | `world/` |
+| 8 | Structure Builder | Broken Chain in the three chests | `resources/data/bleachmod/loot_table/chests/` |
+| 9 | Client Engineer | path name, stage names and key names on the HUD; a Hierro pip; the pack HUD's path switch | `client/hud/PackHud.java`, `client/hud/StanceTags.java`, `client/hud/AbilityKeys.java` |
+| 10 | Quest Engineer | the Hollow chapter (`Quests.md`, chapter 15) | `quest/`, `ModSource/tools/lang/quest.json` |
+| 11 | Artist | item textures: Broken Chain, Bound Mask (whole and remnant), Sealed Blade; the worn mask and remnant textures | `ModSource/tools/` texture scripts |
+| 12 | Modeler | the Sealed Blade's held model; the worn mask, the remnant and the Resurrección plates, if they are models and not flat planes | `ModSource/tools/` model scripts |
+| 13 | Lore Keeper | optional: one history book on how a Hollow becomes an Arrancar. The existing books already cover the classes and the Espada. | `ModSource/tools/books/` |
+| 14 | Test Engineer | nothing: the gallery finds the new items and effects from the registries | |
+
 ## Shared rules
 
 - A player on one path cannot bind another path's first item ("Your soul already has a shape").
 - Asauchi, Zanpakuto and Hollow Mask do nothing for non-Soul Reapers; Kojaku does nothing for others.
 - The Senkaimon lets any awakened path through; ranks and captain duels are Soul Reaper only. Espada, the Dangai and the Royal Palace are open to all paths.
 - Quests: each path gets its own short chapter mirroring chapters 1 and 2 of the Soul Reaper line (see `Quests.md` when added).
+- Hollow path (when built): the Bound Mask and the Sealed Blade do nothing for the other paths, and the other paths' items do nothing for a Hollow. One exception to the Senkaimon rule above: a Hollow is never guided by a Hell Butterfly and always falls into the Dangai.

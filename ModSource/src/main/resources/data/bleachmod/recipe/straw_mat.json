@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "minecraft:wheat"
+  },
+  "pattern": [
+    "WW"
+  ],
+  "result": {
+    "id": "bleachmod:straw_mat",
+    "count": 3
+  }
+}

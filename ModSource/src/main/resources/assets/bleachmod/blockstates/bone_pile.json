@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/bone_pile"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/bone_pile",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/bone_pile",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/bone_pile",
+      "y": 270
+    }
+  }
+}

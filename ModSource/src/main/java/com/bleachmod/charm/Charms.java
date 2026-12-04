@@ -209,6 +209,29 @@ public final class Charms {
         return count;
     }
 
+    /**
+     * Destroys every charm of {@code item} in the player's charm slots (a role's tool taken by a Fate Die reroll). The
+     * other slots are left as they are. Returns how many were removed. Server only.
+     */
+    public static int remove(ServerPlayer player, Item item) {
+        CharmData data = player.getData(ModAttachments.CHARMS);
+        List<ItemStack> slots = new ArrayList<>(data.slots());
+        int removed = 0;
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).is(item)) {
+                slots.set(i, ItemStack.EMPTY);
+                removed++;
+            }
+        }
+        if (removed > 0) {
+            if (player.containerMenu instanceof CharmMenu) {
+                player.closeContainer();
+            }
+            player.setData(ModAttachments.CHARMS, CharmData.of(slots));
+        }
+        return removed;
+    }
+
     /** On a death that drops the inventory, the charms drop too (a Soul Chain Link saves one and breaks). */
     private static void onDrops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)

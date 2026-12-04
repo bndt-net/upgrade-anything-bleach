@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bleachmod:block/pine_planks",
+    "side": "bleachmod:block/scroll_shelf"
+  }
+}

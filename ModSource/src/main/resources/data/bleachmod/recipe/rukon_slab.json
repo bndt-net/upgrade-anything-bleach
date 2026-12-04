@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "bleachmod:rukon_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "bleachmod:rukon_slab",
+    "count": 6
+  }
+}

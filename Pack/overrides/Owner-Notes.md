@@ -13,7 +13,7 @@ Pack by **Bands**. Formerly Upgrade Anything. Short notes for running the pack a
 | Upgrader items | 1.3.1, All Rights Reserved: **referenced from CurseForge/Modrinth, never bundled** |
 
 Client-only additions are downloaded by the launcher and marked client-only in the Modrinth pack, so the server never loads them:
-- Mods: Sodium, Subtle Effects, Particular, Visuality, Inventory Interactions, Spatial GUI, EMF/ETF and Punchy!, with their libraries.
+- Mods: Sodium, Subtle Effects, Particular, Visuality, Inventory Interactions, Spatial GUI, EMF/ETF, Punchy! and Default Options, with their libraries.
 - Resource packs: Fresh Animations and Hyper Punchy.
 
 ## The rename (Upgrade Anything to Shonen Awakening)
@@ -46,7 +46,7 @@ The per-player chest blacklist is not a config file. It is the item tag `upgrade
 **Structure rates are baked into the jars, with no config:**
 - Upgrade Arsenal's structures, plus Ecologics, Terralith and Friends & Foes, appear at 92% of their old density and with more spacing.
 - Bleach structures appear at about 60% of theirs, with exclusion zones around villages.
-- **Places keep apart (new).** Upgrade Arsenal's and Bleach's Overworld sets use their own placement types (`upgradearsenal:apart`, `bleachmod:apart`): a ranked table decides which of two places that are too close is built (about 100 blocks apart at least, at most four of the pack's places within 256 blocks before a common ruin is left out). Sets of other mods count and never give way. Underground caverns take no part. It applies to newly generated chunks only, and `/locate` for a rare place can take a few seconds longer than before.
+- **Places keep apart (new).** Upgrade Arsenal's and Bleach's Overworld sets use their own placement types (`upgradearsenal:apart`, `bleachmod:apart`): a ranked table decides which of two places that are too close is built (common places at least 128 blocks apart, rare and quest places at least 80; at most four of the pack's places within 256 blocks before a common ruin is left out). Sets of other mods and vanilla's surface structures (villages, mansions, outposts, pyramids, temples, huts, igloos) count and never give way, for Bleach's sites as well as Upgrade Arsenal's. Underground places take no part; the hut or gate over a cavern's shaft is only built clear of other places. Structures of two other mods can still stand close together: making them give way would need a change inside those mods. `config/cristellib/auto_config_settings.json5` lists `bleachmod` and `upgradearsenal` under `blacklistedMods`: Cristel Lib (needed by Towns and Towers) otherwise freezes each mod's structure grid in `config/cristellib/<mod>/structure_placement_config.json5` on first launch and ignores later changes in the jars. Keep that line. It applies to newly generated chunks only, and `/locate` for a rare place can take a few seconds longer than before.
 - **Techniques change terrain (new).** Game rule `bleachmod:zanpakuto_terrain` (default on) switches every Bleach terrain mark off. Chests, bedrock, obsidian, protected blocks and generated structures are never touched.
 
 ## Keys that changed in 2.5.0
@@ -56,6 +56,60 @@ The per-player chest blacklist is not a config file. It is the item tag `upgrade
 - Reinforcement: **[**.
 - Every Bleach key ships **unbound**, and players do not need them: with Spiritual Pressure the pack's power keys (Z V B N, M and K) drive the Bleach abilities and skill tree.
 - If a player reports a dead key, check Options > Controls for red (conflicting) entries.
+
+## Key clashes removed (pack key defaults)
+
+**Rule: Upgrade Arsenal's keys always win.** Its 20 keys keep their defaults: M, Z V B N, H Y, Left Alt, K, J, U, I, O, R, `[`, and the squad keys `,` `.` `` ` `` `;` `'`. Any other mod's action that fired in the world on one of those keys was moved to a free key or left unbound. In 26.3 every action bound to a key fires together, so each clash below was a real double action, not only a red entry.
+
+**Moved to a free key**
+
+| Action | Mod | Was | Now |
+|---|---|---|---|
+| Open the full map | JourneyMap | J (Cursed Sight) | **0** |
+| Minimap on or off | JourneyMap | Ctrl+J | **Ctrl+0** |
+| Create a waypoint | JourneyMap | B (technique 3) | **F7** |
+| Open the backpack | Traveler's Backpack | B (technique 3) | **]** |
+| Voice chat menu | Simple Voice Chat | V (technique 2) | **F9** |
+
+**Left unbound** (a player who wants one binds it in Options > Controls > Key Binds)
+
+| Action | Mod | Was | Still reachable by |
+|---|---|---|---|
+| Waypoint list | JourneyMap | N (technique 4) | the Waypoints button in the full map |
+| Minimap type | JourneyMap | `[` (Reinforcement) | binding a key |
+| Entity names on the map | JourneyMap | G (also vanilla Quick Actions) | binding a key |
+| Cycle tool | Traveler's Backpack | Z (technique 1) | binding a key |
+| Mute microphone, disable voice chat, hide icons | Simple Voice Chat | M, N, H | buttons in the voice chat menu (F9) |
+| Open Jacaranda (item glow editor) | Jacaranda | J | binding a key |
+| Inspect item, and the two sword inspect animations | Punchy! | I (Quests), J, G | binding a key |
+| Free mouse, profile picker | Spatial GUI | Left Alt (technique wheel), `` ` `` (ping) | binding a key; the pack ships Spatial GUI switched off |
+| Friends list | Minecraft | O (Artifacts) | the Friends button in the pause menu |
+| First-person body on or off | First-person Model | a key code that no keyboard sends (it never worked) | binding a key |
+
+- **O was a dead key before this.** Minecraft handles its Friends key before any mod sees the press, so O opened the friends prompt and never reached Artifacts.
+- **The narrator.** Ctrl+B is Minecraft's narrator shortcut, so sprinting (Left Ctrl) and pressing B for technique 3 cycled the narrator. New installs get Narrator Hotkey off. It is under Options > Accessibility Settings.
+- **Left alone on purpose:**
+  - JourneyMap's keys that only work inside its full map (B, C, F, O, the arrow keys). Nothing of Upgrade Arsenal fires while a screen is open.
+  - Tab (JourneyMap shows entity names while the player list is held) and Left Shift (Jade shows details while sneaking): both are meant to share.
+  - C: Zoomify's zoom, and Minecraft's creative-mode "save hotbar" key, which needs a number key as well.
+
+**How the pack ships this**
+
+| File in `config/` | What it does |
+|---|---|
+| `defaultoptions/keybindings.txt` | The key defaults above. Read by the mod **Default Options** (client only, added to the mod set for this). It changes a key only when that key has no line in the player's `options.txt` yet, and it makes Reset in the Controls screen go to the pack's key. |
+| `defaultoptions/options.txt` | Two lines (`version`, `narratorHotkey:false`). Copied only when the instance has no `options.txt` at all, so on a first launch only. |
+| `punchy/triggerable-keybindings.json` | Punchy!'s two sword inspect keys. Punchy! keeps these in its own file, not in `options.txt`. A launcher may put the pack's copy back on update, so a player's own choice for these two can be lost then. |
+
+- The pack still ships **no** `options.txt` of its own. The Modrinth App writes a pack's `options.txt` over the player's on every update (it keeps the player's settings only where its settings sync is on), which would reset their settings.
+- To change a default: edit `keybindings.txt`. One line per key, `key_<id>:<key name>`, plus `:CONTROL`, `:SHIFT` or `:ALT` for a modifier. Ids and key names are the ones `options.txt` uses. `key.keyboard.unknown` means unbound. Punchy!'s `key.punchy.*` keys must stay unbound there: any other default is changed back by that mod.
+
+**An existing instance does not change by itself.** Every key already has a line in its `options.txt`, so the new defaults are not applied to it. After updating, a player does step 1 or step 2, then step 3:
+1. In Options > Controls > Key Binds, press **Reset** on each entry in the two tables above. With Default Options installed, Reset gives the pack's key.
+2. Or, with the game closed, delete those `key_...` lines from `options.txt`. On the next start they come back with the pack's keys.
+3. Turn off Options > Accessibility Settings > Narrator Hotkey, and check that Punchy!'s two sword inspect keys show no key (the pack's file unbinds them when the launcher copies it in; unbind them by hand if it did not).
+
+**Not verified in game.** The clashes and each mod's defaults were read from the jars and the 26.3 sources. Default Options has not been run in this pack yet.
 
 ## Commands (operator level 2 unless marked)
 
@@ -80,7 +134,7 @@ The per-player chest blacklist is not a config file. It is the item tag `upgrade
 4. Join, press K and see the four awakening cards (Cursed Energy, Heaven's Pact, Nen, and Spiritual Pressure under "Also in this pack").
 5. Open the Grand Compendium and check that the Bleach chapter is there.
 6. Notes:
-   - `options.txt` from a pack is only applied on a fresh install, so players turn on Fresh Animations and Hyper Punchy themselves (Options > Resource Packs).
+   - The pack ships no `options.txt` (see "Key clashes removed"), so players turn on Fresh Animations and Hyper Punchy themselves (Options > Resource Packs).
    - `bleachmod-balance.toml` may be rewritten on first load ("Correcting", leaves a `.bak`). The values are kept; only the comments change.
 
 ## Known gaps and decisions

@@ -93,7 +93,9 @@ public final class ReiatsuHud {
 
         float labelA = labelAlpha(SoulWatch.sinceFormChange());
         if (labelA > 0.03f) {
-            String label = I18n.get(formKey(data.release()));
+            // a Hollow's forms are its stage (Hollow .. Arrancar) and Resurrección, not a sword's release
+            String label = I18n.get(!data.isHollow() ? formKey(data.release())
+                    : data.release() == 2 ? "hud.bleachmod.form.resurreccion" : Progression.stageKey(data));
             if (data.masked()) {
                 label += "  " + I18n.get("hud.bleachmod.form.masked");
             }

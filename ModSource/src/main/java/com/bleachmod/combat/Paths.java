@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Paths {
     /** Stage names per path: lang {@code stage.bleachmod.<path>.<stage>}. */
-    private static final String[] PATH_KEYS = {"soul_reaper", "soul_reaper", "quincy", "fullbringer"};
+    private static final String[] PATH_KEYS = {"soul_reaper", "soul_reaper", "quincy", "fullbringer", "hollow"};
 
     /**
      * Binds a first item: true if the player may take {@code path} now (a Human with no path yet, or a player whose
@@ -38,6 +38,11 @@ public final class Paths {
             return false;
         }
         return true;
+    }
+
+    /** True if {@link #mayChoose} would refuse {@code path} (another path is taken), without telling the player. */
+    static boolean taken(SoulData data, int path) {
+        return !data.isUndecided() && (data.isAwakened() || data.path() != SoulData.PATH_NONE && data.path() != path);
     }
 
     /**

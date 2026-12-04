@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "bleachmod:block/rukon_planks",
+    "side": "bleachmod:block/rukon_planks",
+    "top": "bleachmod:block/rukon_planks"
+  }
+}

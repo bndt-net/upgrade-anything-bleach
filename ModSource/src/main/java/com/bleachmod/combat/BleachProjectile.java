@@ -55,6 +55,8 @@ public class BleachProjectile extends ThrowableItemProjectile {
     private double knockback;
     /** Crater radius for this shot; negative = the kind's own (Cero only, see {@link WorldDamage#ceroRadius}). */
     private float crater = -1;
+    /** Ticks this shot flies before it bursts; negative = the kind's own (the Hollow player's Bala, 24 blocks). */
+    private int lifetime = -1;
     /** Terrain trail ({@link TerrainMarks#trail}): where the shot started, where it was last tick, changes planned so far. */
     private Vec3 trailStart;
     private Vec3 trailLast;
@@ -101,6 +103,11 @@ public class BleachProjectile extends ThrowableItemProjectile {
     /** Overrides the crater this shot carves (Cero Metralleta's pock-marks); 0 = none. */
     public void setCrater(float radius) {
         this.crater = radius;
+    }
+
+    /** Overrides how many ticks this shot flies before it bursts (a shorter range than the kind's). */
+    public void setLifetime(int ticks) {
+        this.lifetime = ticks;
     }
 
     private double blastRadius() {
@@ -157,7 +164,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
                 }
             }
         }
-        if (tickCount > kind.lifetime) {
+        if (tickCount > (lifetime >= 0 ? lifetime : kind.lifetime)) {
             burst(server);
             discard();
         }
@@ -363,6 +370,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
         output.putBoolean("Piercing", piercing);
         output.putDouble("Knockback", knockback);
         output.putFloat("Crater", crater);
+        output.putInt("Lifetime", lifetime);
     }
 
     @Override
@@ -373,5 +381,6 @@ public class BleachProjectile extends ThrowableItemProjectile {
         piercing = input.getBooleanOr("Piercing", false);
         knockback = input.getDoubleOr("Knockback", 0);
         crater = input.getFloatOr("Crater", -1f);
+        lifetime = input.getIntOr("Lifetime", -1);
     }
 }

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,pole=false": {
+      "model": "bleachmod:block/hell_butterfly_banner"
+    },
+    "facing=north,pole=true": {
+      "model": "bleachmod:block/hell_butterfly_banner_pole"
+    },
+    "facing=east,pole=false": {
+      "model": "bleachmod:block/hell_butterfly_banner",
+      "y": 90
+    },
+    "facing=east,pole=true": {
+      "model": "bleachmod:block/hell_butterfly_banner_pole",
+      "y": 90
+    },
+    "facing=south,pole=false": {
+      "model": "bleachmod:block/hell_butterfly_banner",
+      "y": 180
+    },
+    "facing=south,pole=true": {
+      "model": "bleachmod:block/hell_butterfly_banner_pole",
+      "y": 180
+    },
+    "facing=west,pole=false": {
+      "model": "bleachmod:block/hell_butterfly_banner",
+      "y": 270
+    },
+    "facing=west,pole=true": {
+      "model": "bleachmod:block/hell_butterfly_banner_pole",
+      "y": 270
+    }
+  }
+}

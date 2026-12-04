@@ -132,7 +132,7 @@ public class BuildScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0 || this.guides.isEmpty()) {
+        if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT || this.guides.isEmpty()) {
             return super.mouseClicked(event, doubleClick);
         }
         float mx = (float) event.x(), my = (float) event.y();

@@ -25,8 +25,8 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li>plays the release / seal / mask effects when {@code release} or {@code masked} changes;</li>
  * <li>keeps one continuous form effect running while a form is active: the aura (tinted by the held sword's
- * {@code bleachmod:spirit}), Ryujin Jakka's Bankai heat, a Quincy's Vollstandig wings (release 2) or a Fullbringer's
- * clad (release 1 or 2);</li>
+ * {@code bleachmod:spirit}), Ryujin Jakka's Bankai heat, a Quincy's Vollstandig wings (release 2), a Fullbringer's
+ * clad (release 1 or 2) or a Hollow's Resurreccion plates (release 2, from the moment its release locks them on);</li>
  * <li>keeps the ice wings on whoever holds {@code bleachmod:daiguren_hyorinmaru}, and attaches server-called ice wings
  * to the nearest living entity (Captain Hitsugaya), extending them while the server keeps calling;</li>
  * <li>and, for the local player only, the Koryu drift while in {@code bleachmod:dangai}.</li>
@@ -51,6 +51,8 @@ final class VfxWatch {
         VfxInstance form;
         VfxGraph.Effect formGraph;
         int formColor;
+        /** No form effect before this clock tick (a Hollow's plates appear when Resurreccion locks them on). */
+        int formAfter;
         VfxInstance wings;
     }
 
@@ -94,11 +96,14 @@ final class VfxWatch {
                     w.release = data.release();
                     if (!hidden) {
                         switch (w.release) {
-                            case 0 -> VfxTimeline.playAt(VfxKind.RELEASE_SEAL, player,
-                                    spiritColor >= 0 ? spiritColor : old == 2 ? VfxTune.BANKAI_CRIMSON : VfxTune.SHIKAI_BLUE);
+                            case 0 -> VfxTimeline.playAt(VfxKind.RELEASE_SEAL, player, data.isHollow() ? VfxTune.HOLLOW_RED
+                                    : spiritColor >= 0 ? spiritColor : old == 2 ? VfxTune.BANKAI_CRIMSON : VfxTune.SHIKAI_BLUE);
                             default -> {
                                 // every sword has its own release sequence; a sword without a spirit gets the plain one
-                                VfxKind kind = releaseKind(data.isQuincy(), data.isFullbringer(), spirit, w.release);
+                                VfxKind kind = releaseKind(data.isQuincy(), data.isFullbringer(), data.isHollow(), spirit, w.release);
+                                if (kind == VfxKind.REL_RESURRECCION) {
+                                    w.formAfter = clock + VfxTune.RESURRECCION_FORM_DELAY;
+                                }
                                 VfxTimeline.playAt(kind, player, kind == VfxKind.RELEASE_BANKAI ? bankaiColor(spirit, spiritColor)
                                         : kind == VfxKind.RELEASE_SHIKAI ? spiritColor : -1);
                             }
@@ -119,8 +124,10 @@ final class VfxWatch {
             VfxKind formKind = null;
             VfxGraph.Effect graph = null;
             int color = -1;
-            if (visible && (w.release > 0 || w.masked)) {
-                if (data.isQuincy() && w.release >= 2) {
+            if (visible && (w.release > 0 || w.masked) && clock >= w.formAfter) {
+                if (data.isHollow() && w.release >= 2) {
+                    formKind = VfxKind.RESURRECCION_FORM;
+                } else if (data.isQuincy() && w.release >= 2) {
                     formKind = VfxKind.VOLLSTANDIG_WINGS;
                 } else if (data.isFullbringer() && w.release >= 1) {
                     formKind = VfxKind.FULLBRING_CLAD;
@@ -243,11 +250,15 @@ final class VfxWatch {
     }
 
     /**
-     * The release sequence of a form: by path first (a Quincy and a Fullbringer release without a Zanpakuto), then by
+     * The release sequence of a form: by path first (a Quincy, a Fullbringer and a Hollow release without a Zanpakuto), then by
      * the held sword's spirit and the release level (1 Shikai, 2 Bankai). Unknown spirits get the plain pillar.
      */
-    static VfxKind releaseKind(boolean quincy, boolean fullbringer, String spirit, int level) {
+    static VfxKind releaseKind(boolean quincy, boolean fullbringer, boolean hollow, String spirit, int level) {
         boolean second = level >= 2;
+        if (hollow) {
+            // Resurreccion; a Hollow has no first release (drawing the Sealed Blade is not one), so level 1 is the plain pillar
+            return second ? VfxKind.REL_RESURRECCION : VfxKind.RELEASE_SHIKAI;
+        }
         if (quincy) {
             return second ? VfxKind.REL_VOLLSTANDIG : VfxKind.REL_QUINCY;
         }

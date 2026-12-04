@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "bleachmod:seireitei_floor"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "bleachmod:seireitei_floor_slab",
+    "count": 6
+  }
+}

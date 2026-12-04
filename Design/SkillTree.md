@@ -33,7 +33,7 @@ Where it differs: ranks (most nodes are small ranked passives), two prerequisite
 
 `pointsSpent` = sum of rank x cost per rank over the table. Free = earned - spent. A save holding an id the table no longer has ignores it.
 
-What a full tree costs (every rank, one Kido doctrine): Zankensoki 75 + own path (Hollowfication 19, Quincy 17, Fullbring 16). At the cap a Soul Reaper affords 57 of 94 (61%), a Quincy 57 of 92 (62%), a Fullbringer 57 of 91 (63%). No one maxes everything; builds differ.
+What a full tree costs (every rank, one Kido doctrine): Zankensoki 75 + own path (Hollowfication 19, Quincy 17, Fullbring 16). At the cap a Soul Reaper affords 57 of 94 (61%), a Quincy 57 of 92 (62%), a Fullbringer 57 of 91 (63%). No one maxes everything; builds differ. The Hollow path's tab (designed, not built; "Hollow (Hollow path)" below) costs 18: a Hollow would afford 57 of 93 (61%).
 
 ## Rules
 
@@ -148,6 +148,24 @@ The Visored's inner Hollow. The mask itself stays the Horned Hollow's drop and t
 | Soul Pull Reach `fb_reach` | 2 | 1 | 15 | Soul Pull reaches 2 blocks farther per rank | Fullbring Focus |
 | **Dirty Boots** `fb_boots` (keystone) | 1 | 3 | 30 | Melee blows +2% damage for each health point you lost in the last 10 s (at most +16%). Jackie Tristan's Fullbring: the more beaten, the harder she kicks | Clad Armour |
 
+### Hollow (Hollow path), Cero red
+
+Designed 2026-12-04 with the path (`Paths.md`, "Hollow (Arrancar)"); not built. A fifth tab for `SoulData.PATH_HOLLOW`. The branch needs its own enum name, since `SkillBranch.HOLLOW` is the Hollowfication tab above: `ARRANCAR` is proposed, with ids `ar_*`. Like every tab it only deepens what the stages gave: no node hands out a technique.
+
+| Node | R | C | Lv | Effect | Needs |
+| --- | --- | --- | --- | --- | --- |
+| Devourer `ar_devour` | 2 | 1 | 0 | Devouring gives back 25% more Reiatsu and health per rank | |
+| High-Speed Regeneration `ar_regen` | 2 | 1 | 5 | After 5 s without taking damage, heal 0.3 health a second per rank | Devourer |
+| Cero Control `ar_cero` | 3 | 1 | 10 | Cero and Gran Rey Cero +4% damage per rank | Devourer |
+| Cero Efficiency `ar_cero_cost` | 2 | 1 | 10 | Cero and Gran Rey Cero cost 5% less Reiatsu per rank | Cero Control |
+| **Gonzui** `ar_gonzui` (keystone) | 1 | 3 | 25 | For 8 s after devouring, claw, Sealed Blade and Rend blows deal +10% and Cero and Bala cost 20% less. The Hollow's soul suction: a fresh meal makes the next one easier | Cero Control |
+| Bala `ar_bala` | 2 | 1 | 30 | Bala costs 5% less per rank | Cero Efficiency |
+| Hierro `ar_hierro` | 2 | 1 | 30 | Hierro drains 10% less per rank | High-Speed Regeneration |
+| Descorrer `ar_descorrer` | 1 | 1 | 30 | Descorrer's cooldown is halved (90 s) | High-Speed Regeneration |
+| Gran Rey Cero `ar_granrey` | 1 | 1 | 40 | Gran Rey Cero's blood price is 2 health less (2 instead of 4) | Cero Efficiency |
+
+18 points for every rank. `SkillStat.CERO_DAMAGE` and `CERO_COST` already exist and serve the two Cero nodes. New stats needed: devour gain, Bala cost, Hierro drain, Descorrer cooldown, blood price. Two shared nodes must learn about the path: Release Control (`zj_release`) also cuts Resurrección's upkeep, and the sword nodes (Kenjutsu, Sweeping Arc, Iaidō, Long Guard, Ryōte) count claw and Sealed Blade blows as sword blows, so an empty main hand is not "bare-handed" for a Hollow (Hakuda Strikes, Sōkotsu and Shunkō's fist bonus do not apply).
+
 ## Balance (Balance.md envelope: about +25% sustained damage, +30% effective health, +30% Reiatsu economy from the tree alone)
 
 Worked for a player who puts everything into one axis; PvP is scaled and capped separately by `core/Balance` and the pack.
@@ -158,6 +176,7 @@ Worked for a player who puts everything into one axis; PvP is scaled and capped 
 - **Effective health**: +4 health (13% of 30 at level 50), +3 toughness (~3%), Dankū (-12% from ranged, ~5% overall), Second Wind and Chōsokusaisei (~5%), Bōsō and Utsusemi (situational) = about **+28%**.
 - **Reiatsu economy**: pool 1.12 x regeneration 1.12 = 1.25 at rest; Bankai and mask time 1.12 / 0.88 = **+27%**; Reishi Gathering adds 10% regeneration in two dimensions only.
 - **Movement**: +9% speed, flash steps up to 2 blocks farther, 24% cheaper and 20% faster; no flight, no new movement mode.
+- **Hollow path (designed, not built)**: claws and Sealed Blade take the sword line, with Gonzui in Hollow Instinct's place (+10% for 8 s after a meal, about a third of the time: ~1.03) = 1.24. Cero: Cero Control 1.12 x Hadō 1.12 = 1.25. Bala and Cero economy: 1 / (0.90 x 0.88) = 1.26 with Incantation. Health: High-Speed Regeneration only works out of a fight and Devourer only after a kill, so both sit in the "situational" share. Hierro's drain -20% is the same size as Blut Vene's node gives per two ranks.
 
 ## Where things live
 

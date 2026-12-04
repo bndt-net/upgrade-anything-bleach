@@ -26,7 +26,8 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
  * <li><b>Our bosses are its bosses.</b> Vasto Lordes, captains, Jidanbo, Espada and Privaron carry
  * {@code upgradearsenal.boss}: its per-person factor (the boss hits a player g times as hard and takes 1 / g of that
  * player's damage) applies, and so does everything else it does for bosses (techniques that spare them, no gore
- * effect, triple renown).</li>
+ * effect, triple renown), except its boss drops: no guaranteed Greed Island card and no Void Shard, which it keeps for
+ * bosses of its own or vanilla type ({@code Mobs.ownBoss}).</li>
  * </ul>
  * {@link Balance#scaledBy} switches bleachmod's own scaling off, so only one system ever runs. The option
  * {@code scaling} in bleachmod-balance.toml turns all three off.

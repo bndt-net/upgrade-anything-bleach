@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "bleachmod:block/tansu_top",
+    "front": "bleachmod:block/tansu_front",
+    "side": "bleachmod:block/tansu_side"
+  }
+}

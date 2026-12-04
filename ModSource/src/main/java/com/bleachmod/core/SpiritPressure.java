@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.charm.Charms;
@@ -30,6 +31,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Enemy;
@@ -72,6 +74,22 @@ public final class SpiritPressure {
      * hears it). Set by the Creature lane at setup. Default: always.
      */
     public static volatile BiPredicate<Player, Entity> perceives = (player, entity) -> true;
+
+    /**
+     * Friendly to players, so a player's pressure never slows, weakens or scares it: anything with an owner (tamed and
+     * summoned creatures). Pack compat adds the pack's own marks (compat.PackCompat: Upgrade Arsenal's allies, summons,
+     * quest NPCs and residents). Hollows are never spared. Server side.
+     */
+    public static volatile Predicate<LivingEntity> friendly = SpiritPressure::owned;
+
+    private static boolean owned(LivingEntity entity) {
+        return entity instanceof OwnableEntity ownable && ownable.getOwnerReference() != null;
+    }
+
+    /** True when a player's pressure leaves this entity alone: a friend of players ({@link #friendly}), not a Hollow. */
+    public static boolean spared(LivingEntity entity) {
+        return !entity.getType().builtInRegistryHolder().is(ModKeys.HOLLOWS) && friendly.test(entity);
+    }
 
     // ------------------------------------------------------------------ numbers (Design/Progression.md)
 
@@ -145,7 +163,17 @@ public final class SpiritPressure {
     public static final int LATENT_HANDBOOK = 3;
     /** Carrying one of these (inventory or charm slot) sets latent Reiatsu to the maximum. Checked by id. */
     private static final List<Identifier> LATENT_ITEMS = List.of(BleachMod.id("asauchi"), BleachMod.id("quincy_cross"),
-            BleachMod.id("memento"), BleachMod.id("substitute_badge"));
+            BleachMod.id("memento"), BleachMod.id("substitute_badge"),
+            // The Hollow path's first item: a Human on the Encroachment must be able to see and touch the Hollow it kills.
+            BleachMod.id("broken_chain"));
+
+    // ------------------------------------------------------------------ Hollow players (Design/Paths.md, "Path rules")
+
+    /**
+     * From this stage (Adjuchas) a Hollow player is spared by lesser Hollows: the Crown of Hueco Mundo's rule
+     * ({@code entity.SpiritSense.crownSpares}, the same tier limit) also holds for {@link #hollowKin}.
+     */
+    public static final int HOLLOW_KIN_STAGE = 2;
 
     /** How far a being's pressure reaches, and how far for a player in a released form (Shikai, Bankai, mask). */
     public static final double REACH = 8.0;
@@ -290,7 +318,7 @@ public final class SpiritPressure {
 
     /**
      * THE one test for "can spiritual pressure weigh on this player at all". True only for a player on the Spiritual
-     * Pressure path (awakened in this mod: Soul Reaper, Visored, Quincy or Fullbringer) who is not in Creative or
+     * Pressure path (awakened in this mod: Soul Reaper, Visored, Quincy, Fullbringer or Hollow) who is not in Creative or
      * Spectator. A player on Cursed Energy, Heaven's Pact or Nen, or with no power yet, gets no pressure Slowness or
      * Weakness, no heartbeat, no crush message and no pressure screen effect, from players, mobs or anything else.
      * Direct attacks (swords, Ceros, techniques) are not pressure and are not covered by this.
@@ -348,6 +376,22 @@ public final class SpiritPressure {
      */
     public static int senseRating(Player player, SoulData data) {
         return data.hasDiscipline() ? playerRating(data) : latent(player);
+    }
+
+    /**
+     * True if this player is a Hollow of stage {@link #HOLLOW_KIN_STAGE} (Adjuchas) or more: Hollows below the crown's
+     * tier never start a fight with them (the Creature lane adds "or hollowKin" to {@code SpiritSense.crownSpares}). At
+     * stage 1 every Hollow still hunts them: Hollows eat each other. A Hollow player is never a Hollow mob
+     * ({@code ModKeys.HOLLOWS}); Konso and anti-Hollow bonuses do not apply to them. Works on both sides (SoulData is synced).
+     */
+    public static boolean hollowKin(Player player) {
+        SoulData data = Progression.get(player);
+        return data.isHollow() && data.stage() >= HOLLOW_KIN_STAGE;
+    }
+
+    /** True if this player is on the Hollow path (any stage): Soul Society's {@code soul_reaper} mobs and Jidanbo treat them as an enemy, Plus souls flee. */
+    public static boolean hollowPlayer(Player player) {
+        return Progression.get(player).isHollow();
     }
 
     /** Latent Reiatsu, 0 to 10. Works on the client for the local player. */
@@ -642,6 +686,9 @@ public final class SpiritPressure {
     }
 
     private static void pressMob(ServerPlayer player, LivingEntity target, int band, int gap) {
+        if (spared(target)) {
+            return; // allies, summons, pets and the pack's friendly NPCs
+        }
         applyEffects(target, band);
         if (band < NO_FIGHT_BAND || !(target instanceof Mob mob) || isBoss(mob) || isStubborn(mob)) {
             return;
@@ -665,7 +712,7 @@ public final class SpiritPressure {
     /** Stops a weaker non-boss, non-Hollow mob from picking a player that presses on it at band 3, unless the player hit it first. */
     public static void onChangeTarget(LivingChangeTargetEvent event) {
         if (!(event.getNewAboutToBeSetTarget() instanceof Player player) || !(event.getEntity() instanceof Mob mob)
-                || mob.level().isClientSide() || isBoss(mob) || isStubborn(mob) || mob.getLastHurtByMob() == player) {
+                || mob.level().isClientSide() || isBoss(mob) || isStubborn(mob) || spared(mob) || mob.getLastHurtByMob() == player) {
             return;
         }
         double reach = reach(player);

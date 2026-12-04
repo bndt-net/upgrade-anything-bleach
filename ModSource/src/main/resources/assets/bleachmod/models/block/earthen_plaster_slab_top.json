@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "bleachmod:block/earthen_plaster",
+    "side": "bleachmod:block/earthen_plaster",
+    "top": "bleachmod:block/earthen_plaster"
+  }
+}

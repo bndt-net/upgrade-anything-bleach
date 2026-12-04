@@ -36,6 +36,17 @@
     "bleachmod:zanpakuto_stand",
     "bleachmod:persimmon_log",
     "bleachmod:stripped_persimmon_log",
-    "bleachmod:persimmon_planks"
+    "bleachmod:persimmon_planks",
+    "bleachmod:rukon_stairs",
+    "bleachmod:rukon_slab",
+    "bleachmod:rukon_fence",
+    "bleachmod:dagashi_shelf",
+    "bleachmod:shop_signboard",
+    "bleachmod:pine_lattice",
+    "bleachmod:bamboo_blind",
+    "bleachmod:andon",
+    "bleachmod:tansu",
+    "bleachmod:scroll_shelf",
+    "bleachmod:sake_barrel"
   ]
 }

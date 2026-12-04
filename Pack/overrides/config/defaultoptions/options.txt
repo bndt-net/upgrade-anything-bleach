@@ -1,0 +1,2 @@
+version:5023
+narratorHotkey:false

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:las_noches_stone",
+  "result": {
+    "id": "bleachmod:las_noches_stone_stairs"
+  }
+}

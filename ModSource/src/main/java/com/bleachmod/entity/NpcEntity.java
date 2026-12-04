@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.bleachmod.core.ModKeys;
+import com.bleachmod.core.SpiritPressure;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
@@ -238,7 +239,7 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
             case SOUL_REAPER -> {
                 this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
                 this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true,
-                        (target, level) -> target.is(ModKeys.HOLLOWS)));
+                        (target, level) -> target.is(ModKeys.HOLLOWS) || hollowPlayer(target)));
             }
             case GATEKEEPER -> {
                 this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -269,10 +270,15 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
         super.setTarget(target);
     }
 
-    /** Jidanbo's gate rule: a player below the pass rank standing at his gate. */
+    /** Soul Society's enemy: a player on the Hollow path, any stage (Design/Paths.md "Path rules"). */
+    static boolean hollowPlayer(LivingEntity target) {
+        return target instanceof Player p && !p.isCreative() && !p.isSpectator() && SpiritPressure.hollowPlayer(p);
+    }
+
+    /** Jidanbo's gate rule: a player below the pass rank, or any Hollow player, standing at his gate. */
     boolean trespasser(LivingEntity target) {
         if (!(target instanceof Player p) || p.isCreative() || p.isSpectator()) return false;
-        if (Progression.rank(p) >= NpcKind.JIDANBO_PASS_RANK) return false;
+        if (!SpiritPressure.hollowPlayer(p) && Progression.rank(p) >= NpcKind.JIDANBO_PASS_RANK) return false;
         BlockPos post = hasHome() ? getHomePosition() : blockPosition();
         return post.closerToCenterThan(p.position(), NpcKind.JIDANBO_GATE_RADIUS);
     }

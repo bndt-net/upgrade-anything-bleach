@@ -56,20 +56,33 @@ final class Abilities {
             com.bleachmod.net.CooldownSyncPayload.sync(player, ready); // HUD pips
             return;
         }
+        // The pack's shared power keys (empowered strikes, guard, spirit sense) work on every discipline, and for an
+        // awakened player with none yet as a Soul Reaper's (Stances).
+        if (ability == Ability.STRIKE || ability == Ability.GUARD || ability == Ability.SENSE) {
+            int stance = Stances.key(player, ability);
+            if (stance > 0) {
+                ready[ability.ordinal()] = now + stance;
+            }
+            com.bleachmod.net.CooldownSyncPayload.sync(player, ready);
+            return;
+        }
         // Awakened with no discipline yet: the keys belong to a discipline, so they only say so (Creative keeps Unbound's rule).
         if (data.isUndecided() && !Unbound.active(player)) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.paths.undecided"));
             return;
         }
-        // One set of keys, routed by path: Quincy and Fullbringer have their own; everyone else gets the Soul Reaper's.
-        // In Creative a held Zanpakuto takes the keys on every path (Unbound).
-        boolean sword = Unbound.wields(player);
-        int cooldown = data.isQuincy() && !sword ? Quincy.key(player, ability)
-                : data.isFullbringer() && !sword ? Fullbring.key(player, ability) : switch (ability) {
+        // One set of keys, routed by path: Quincy, Fullbringer and Hollow have their own; everyone else gets the Soul Reaper's.
+        // In Creative the held item picks the set on every path (Unbound.keys): a Zanpakuto the Soul Reaper's, a Quincy
+        // item the Quincy's, the Fullbring Focus the Fullbringer's. Outside Creative this is the player's own path.
+        int keys = Unbound.keys(player);
+        int cooldown = keys == SoulData.PATH_QUINCY ? Quincy.key(player, ability)
+                : keys == SoulData.PATH_FULLBRINGER ? Fullbring.key(player, ability)
+                : keys == SoulData.PATH_HOLLOW ? Hollow.key(player, ability) : switch (ability) {
             case RELEASE -> release(player);
             case SPECIAL -> special(player);
             case SHUNPO -> shunpo(player);
             case MASK -> mask(player);
+            case STRIKE, GUARD, SENSE -> 0; // handled above (Stances)
         };
         if (cooldown > 0) {
             ready[ability.ordinal()] = now + cooldown;

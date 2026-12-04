@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.bleachmod.BleachMod;
+import com.bleachmod.combat.Hollow;
+import com.bleachmod.combat.Unbound;
 import com.bleachmod.core.ModKeys;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
@@ -104,6 +106,8 @@ public final class SkillEffects {
     private static final Map<UUID, ArrayDeque<float[]>> HURT = new HashMap<>();
     private static final Map<UUID, Vec3> LAST_POS = new HashMap<>();
     private static final Map<UUID, Boolean> STILL = new HashMap<>();
+    /** High-Speed Regeneration: game time the player last lost health. */
+    private static final Map<UUID, Long> LAST_HURT = new HashMap<>();
     /** Set while Sōkotsu's echo deals its damage, so it is not taken for a new blow. */
     private static boolean echo;
 
@@ -129,7 +133,7 @@ public final class SkillEffects {
             double amount = Skills.bonus(player, a.stat());
             if (a.stat() == SkillStat.MASKED_SPEED && !soul.masked()) {
                 amount = 0;
-            } else if (a.stat() == SkillStat.CLAD_ARMOR && !(soul.release() > 0 && (soul.isFullbringer() || player.isCreative()))) {
+            } else if (a.stat() == SkillStat.CLAD_ARMOR && Unbound.fullbringForm(player) <= 0) { // own or borrowed in Creative
                 amount = 0;
             }
             setModifier(player.getAttribute(a.attribute()), a.id(), amount, a.op());
@@ -187,6 +191,7 @@ public final class SkillEffects {
         HURT.remove(id);
         LAST_POS.remove(id);
         STILL.remove(id);
+        LAST_HURT.remove(id);
     }
 
     // ------------------------------------------------------------------ flash step (called by the combat lane)
@@ -231,9 +236,15 @@ public final class SkillEffects {
                 player.heal(regen);
             }
         }
+        // High-Speed Regeneration (Hollow path): heals once the player has gone a while unhurt.
+        float arRegen = Skills.bonus(player, SkillStat.ARRANCAR_REGEN);
+        if (arRegen > 0 && player.getHealth() < player.getMaxHealth()
+                && level.getGameTime() - LAST_HURT.getOrDefault(id, 0L) >= SkillTree.AR_REGEN_DELAY) {
+            player.heal(arRegen);
+        }
         // Kaidō: sneak and stand still to turn Reiatsu into health.
         if (still && player.isShiftKeyDown() && player.getHealth() < player.getMaxHealth() && Skills.has(player, "kd_kaido")
-                && (player.isCreative() || soul.reiatsu() >= SkillTree.KAIDO_COST) && Progression.spend(player, SkillTree.KAIDO_COST)) {
+                && (Unbound.active(player) || soul.reiatsu() >= SkillTree.KAIDO_COST && Progression.spend(player, SkillTree.KAIDO_COST))) {
             player.heal(SkillTree.KAIDO_HEAL);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 3, 0.35, 0.4, 0.35, 0.0);
         }
@@ -305,8 +316,10 @@ public final class SkillEffects {
             return;
         }
         ItemStack main = player.getMainHandItem();
-        boolean sword = main.is(ItemTags.SWORDS) || main.is(ModKeys.ZANPAKUTO);
-        boolean bare = main.isEmpty();
+        // A Hollow's claws and Sealed Blade count as sword blows, not bare-handed ones (Design/Paths.md, "Path rules").
+        boolean hollowBlow = Hollow.meleeIsSword(player);
+        boolean sword = main.is(ItemTags.SWORDS) || main.is(ModKeys.ZANPAKUTO) || hollowBlow;
+        boolean bare = main.isEmpty() && !hollowBlow;
         float mult = 1f;
         float flat = 0f;
         if (sword) {
@@ -354,7 +367,7 @@ public final class SkillEffects {
         if (SEELE_SCHNEIDER.equals(BuiltInRegistries.ITEM.getKey(main.getItem()))) {
             mult *= Skills.bonus(player, SkillStat.SEELE_DAMAGE);
         }
-        if (Progression.get(player).release() > 0) {
+        if (Unbound.released(player)) { // own form, or a sword or path form borrowed in Creative
             mult *= Skills.bonus(player, SkillStat.FORM_MELEE);
         }
         if (Skills.has(player, "fb_boots")) {
@@ -390,6 +403,7 @@ public final class SkillEffects {
         if (victim instanceof ServerPlayer hurt && event.getInflictedDamage() > 0) {
             UUID id = hurt.getUUID();
             long now = level.getGameTime();
+            LAST_HURT.put(id, now);
             if (Skills.has(hurt, "fb_boots")) {
                 ArrayDeque<float[]> log = HURT.computeIfAbsent(id, k -> new ArrayDeque<>());
                 log.addLast(new float[] {now, event.getInflictedDamage()});

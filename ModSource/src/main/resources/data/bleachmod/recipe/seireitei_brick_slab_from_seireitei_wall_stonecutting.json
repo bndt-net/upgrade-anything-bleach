@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:seireitei_wall",
+  "result": {
+    "id": "bleachmod:seireitei_brick_slab",
+    "count": 2
+  }
+}

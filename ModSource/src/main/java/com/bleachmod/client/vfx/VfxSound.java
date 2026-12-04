@@ -45,6 +45,10 @@ final class VfxSound {
             // "bleachmod:technique.shikai" or a bare vanilla id ("block.glass.break" = minecraft:block.glass.break)
             Identifier key = Identifier.tryParse(id);
             event = key == null ? null : BuiltInRegistries.SOUND_EVENT.getValue(key);
+            if (event == null && key != null && key.getNamespace().equals("bleachmod")) {
+                // the lane's own sounds (technique.moment_*) live only in sounds.json: the client plays them by location
+                event = SoundEvent.createVariableRangeEvent(key);
+            }
             CACHE.put(id, event);
             if (event == null) {
                 return;

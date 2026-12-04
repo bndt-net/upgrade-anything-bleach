@@ -160,7 +160,7 @@ def main():
     covers_h = cover_rows * (cover_cell + 10) + 120 if covers else 0
     H = top + covers_h + rows * cell_h + 40
     sheet = Image.new("RGBA", (W, H), SHEET_BG)
-    label(sheet, "Bleach: Soul Reaper - lore books (covers, title pages, inner pages)", 20, 20, scale=3)
+    label(sheet, "Shonen Awakening: Bleach - lore books (covers, title pages, inner pages)", 20, 20, scale=3)
     y = top
     if covers:
         ids = sorted(books)

@@ -20,6 +20,8 @@ Standalone, unofficial Bleach fan mod for the **Upgrade Anything** pack. Made fo
 | Folder | Purpose |
 |---|---|
 | `UsableMod/` | The finished jar. Written by the build only. |
+| `UsableModpack/` | The finished pack files (CurseForge zip and `.mrpack`). Written by `Pack/tools/build_packs.py` only; git-ignored except its README. |
+| `ToTest/` | What the owner should try in game. Each session keeps its own `ToTest/parts/<name>.md` up to date when it finishes a feature nobody has played; `README.md` is the list the owner reads and `Results.md` records what they reported. |
 | `ModSource/` | Gradle project: `src/` (code + assets), `tools/` (Python generators). |
 | `Design/` | What the mod should do: `Progression.md`, `Zanpakuto.md`, `Paths.md`, `Factions.md`, `Balance.md`, `HollowRoster.md`, `Dimensions.md`, `Structures.md`, `Quests.md`, `VFX.md`, `Expansion.md`. Read the relevant file before building a feature. |
 | `Research/` | `ResearchLibrary.md`: findings with source and a V / S / M mark. |

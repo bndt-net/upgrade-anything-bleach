@@ -18,6 +18,9 @@ public final class VfxCamera {
     private static final int[] FOV_AGE = new int[SLOTS];
     private static final int[] FOV_LIFE = new int[SLOTS];
     private static int clock;
+    /** The kick of a big moment's hit: the view jolts up and settles back (one at a time; the stronger one wins). */
+    private static float kickAmp;
+    private static int kickAge, kickLife;
 
     /**
      * Shakes the local camera if it is within {@code radius} of (x, y, z): full {@code degrees} at the source,
@@ -59,6 +62,32 @@ public final class VfxCamera {
         FOV_AMP[slot] = fraction;
         FOV_AGE[slot] = 0;
         FOV_LIFE[slot] = Math.max(1, ticks);
+    }
+
+    /**
+     * Jolts the local view upward by {@code degrees} in one tick and lets it settle back over {@code ticks}: the recoil
+     * of a big moment's hit, under the shake. Off under {@link VfxConfig#reducedMotion()}.
+     */
+    public static void kick(float degrees, int ticks) {
+        if (VfxConfig.reducedMotion() || degrees <= 0.01f) {
+            return;
+        }
+        float left = kickAge < kickLife ? kickAmp * (1f - (float) kickAge / kickLife) : 0f;
+        if (degrees >= left) {
+            kickAmp = degrees;
+            kickAge = 0;
+            kickLife = Math.max(2, ticks);
+        }
+    }
+
+    private static float kickLevel(float partial) {
+        if (kickAge >= kickLife) {
+            return 0f;
+        }
+        float t = kickAge + partial;
+        float attack = Math.min(1f, t);                       // one tick up
+        float u = 1f - Math.min(1f, t / kickLife);
+        return kickAmp * attack * u * u * u;                  // a long settle
     }
 
     private static int weakestFov() {
@@ -103,6 +132,9 @@ public final class VfxCamera {
                 FOV_AGE[i]++;
             }
         }
+        if (kickAge < kickLife) {
+            kickAge++;
+        }
     }
 
     static void clear() {
@@ -110,6 +142,7 @@ public final class VfxCamera {
             SHAKE_AGE[i] = SHAKE_LIFE[i];
             FOV_AGE[i] = FOV_LIFE[i];
         }
+        kickAge = kickLife;
     }
 
     private static float shakeLevel(float partial) {
@@ -145,8 +178,15 @@ public final class VfxCamera {
     }
 
     static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        if (VfxConfig.reducedMotion()) {
+            return;
+        }
+        float kick = kickLevel(event.getPartialTick());
+        if (kick > 0.002f) {
+            event.setPitch(event.getPitch() - kick);
+        }
         float s = shakeLevel(event.getPartialTick());
-        if (s <= 0.002f || VfxConfig.reducedMotion()) {
+        if (s <= 0.002f) {
             return;
         }
         float t = clock + event.getPartialTick();

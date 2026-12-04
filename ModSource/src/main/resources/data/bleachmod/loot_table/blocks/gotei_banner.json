@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:gotei_banner",
+          "modifier": [
+            {
+              "type": "minecraft:copy_state",
+              "block": "bleachmod:gotei_banner",
+              "properties": [
+                "division"
+              ]
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "bleachmod:blocks/gotei_banner"
+}

@@ -1,6 +1,11 @@
 {
   "values": [
     "bleachmod:persimmon_leaves",
-    "bleachmod:pine_leaves"
+    "bleachmod:pine_leaves",
+    "bleachmod:thatch",
+    "bleachmod:rice_bale",
+    "bleachmod:straw_mat",
+    "bleachmod:thatch_stairs",
+    "bleachmod:thatch_slab"
   ]
 }

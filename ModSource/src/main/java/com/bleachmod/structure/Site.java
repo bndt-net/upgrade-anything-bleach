@@ -37,7 +37,9 @@ enum Site {
     PRIVARON_TOWER_DORDONI("privaron_tower_dordoni", Placement.SURFACE, 25, 6, 40, 10),
     PRIVARON_TOWER_CIRUCCI("privaron_tower_cirucci", Placement.SURFACE, 15, 6, 54, 10),
     PRIVARON_TOWER_GANTENBAINNE("privaron_tower_gantenbainne", Placement.SURFACE, 16, 6, 36, 10),
-    LOST_EXPEDITION_CAMP("lost_expedition_camp", Placement.SURFACE, 14, 5, 8, 6);
+    LOST_EXPEDITION_CAMP("lost_expedition_camp", Placement.SURFACE, 14, 5, 8, 6),
+    // Overworld: where a Menos Grande came through (Design/Structures.md, "Menos Rift")
+    MENOS_RIFT("menos_rift", Placement.SURFACE, 16, 10, 22, 6);
 
     enum Placement {
         /** On the ground at the centre; refused on water or on ground steeper than {@code steep}. */

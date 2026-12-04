@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:earthen_plaster",
+  "result": {
+    "id": "bleachmod:earthen_plaster_stairs"
+  }
+}

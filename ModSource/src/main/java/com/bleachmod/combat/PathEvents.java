@@ -14,6 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,8 +37,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Game events of the Quincy and Fullbringer paths: the per-tick path logic, keeping the Reishi bow from ever being
- * stored or duplicated, keeping the Fullbring Focus soul-bound, Blut Vene, Wolke cushions, and the Hollow-kill rules.
+ * Game events of the Quincy, Fullbringer and Hollow paths: the per-tick path logic, keeping the Reishi bow and the
+ * Sealed Blade from ever being stored or duplicated, keeping the Fullbring Focus and the Bound Mask soul-bound, Blut
+ * Vene, Hierro, Wolke cushions, the Hollow-kill rules, devouring and the Encroachment.
  */
 final class PathEvents {
     private static final int SECOND = 20;
@@ -56,30 +59,45 @@ final class PathEvents {
         }
         guardItems(player, player.containerMenu);
         SoulData data = Progression.get(player);
-        if (data.isQuincy()) {
-            Quincy.tick(player, data);
-        } else if (data.isFullbringer()) {
-            Fullbring.tick(player, data);
+        // A Creative player borrowing a path's keys (Unbound) runs that path's forms too, without its ladder.
+        boolean quincy = data.isQuincy() || Unbound.borrows(player, SoulData.PATH_QUINCY);
+        boolean fullbring = data.isFullbringer() || Unbound.borrows(player, SoulData.PATH_FULLBRINGER);
+        boolean hollow = data.isHollow() || Unbound.borrows(player, SoulData.PATH_HOLLOW);
+        Hollow.tickEncroachment(player);
+        if (hollow) {
+            Hollow.tick(player, data, data.isHollow());
+        }
+        if (quincy) {
+            Quincy.tick(player, data, data.isQuincy());
+        }
+        if (fullbring) {
+            Fullbring.tick(player, data, data.isFullbringer());
         }
         if (player.tickCount % SECOND == 0) {
-            if (!data.isFullbringer()) {
+            if (!fullbring) {
                 Fullbring.clear(player);
                 Fullbring.forget(player);
             }
-            if (!data.isQuincy()) {
+            if (!quincy) {
                 Quincy.forget(player);
+            }
+            if (!hollow) {
+                Hollow.clear(player);
+                Hollow.forgetPath(player);
             }
         }
     }
 
     // ------------------------------------------------------------------ Reishi bow and Focus: never stored, never duplicated
 
+    /** Drawn weapons that exist only in the hand: the Reishi bows and the Sealed Blade. */
     private static boolean isBow(ItemStack stack) {
-        return stack.getItem() instanceof ReishiBowItem;
+        return stack.getItem() instanceof ReishiBowItem || stack.getItem() instanceof SealedBladeItem;
     }
 
+    /** Soul-bound path items: the Fullbring Focus and the Bound Mask (kept on death, never stored away from the owner). */
     private static boolean isFocus(ItemStack stack) {
-        return stack.is(CombatItems.FULLBRING_FOCUS.get());
+        return stack.is(CombatItems.FULLBRING_FOCUS.get()) || stack.is(CombatItems.BOUND_MASK.get());
     }
 
     /**
@@ -93,7 +111,7 @@ final class PathEvents {
                 continue;
             }
             ItemStack stack = slot.getItem();
-            if (isBow(stack)) {
+            if (isBow(stack) && !Unbound.active(player)) { // in Creative the Sealed Blade comes from the tab and may be stored
                 slot.set(ItemStack.EMPTY);
             } else if (isFocus(stack) && !inCharmSlot(player, stack) && inventory.add(stack.copy())) {
                 slot.set(ItemStack.EMPTY);
@@ -152,11 +170,18 @@ final class PathEvents {
             event.setCanceled(true);
             return;
         }
-        // Konso is the Soul Reaper's rite: a Quincy destroys, a Fullbringer cannot send souls on.
+        // A Hollow eats a Plus soul with an empty hand (Design/Paths.md, "Devouring").
+        if (event.getEntity() instanceof ServerPlayer eater && event.getHand() == InteractionHand.MAIN_HAND
+                && event.getTarget().getType().builtInRegistryHolder().is(ModKeys.PLUS_SOULS) && Hollow.devourPlus(eater, event.getTarget())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS_SERVER);
+            return;
+        }
+        // Konso is the Soul Reaper's rite: a Quincy destroys, a Fullbringer cannot send souls on, a Hollow eats.
         if (event.getEntity() instanceof ServerPlayer player && held.is(ModKeys.ZANPAKUTO)
                 && event.getTarget().getType().builtInRegistryHolder().is(ModKeys.PLUS_SOULS)) {
             SoulData data = Progression.get(player);
-            if (data.isQuincy() || data.isFullbringer()) {
+            if (data.isQuincy() || data.isFullbringer() || data.isHollow()) {
                 event.setCanceled(true);
                 player.sendOverlayMessage(Component.translatable("message.bleachmod.not_soul_reaper"));
             }
@@ -202,11 +227,20 @@ final class PathEvents {
     static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof ServerPlayer victim) {
             SoulData data = Progression.get(victim);
-            if (data.isQuincy()) {
+            if (data.isQuincy() || Unbound.borrows(victim, SoulData.PATH_QUINCY)) {
                 event.setAmount(Quincy.onHurt(victim, event.getAmount()));
-            } else if (data.isFullbringer()) {
+            }
+            if (data.isFullbringer() || Unbound.borrows(victim, SoulData.PATH_FULLBRINGER)) {
                 event.setAmount(Fullbring.onHurt(victim, event.getAmount()));
             }
+            if (Hollow.hierroActive(victim)) {
+                event.setAmount(Hollow.onHurt(victim, event.getSource(), event.getAmount()));
+            }
+        }
+        // Gonzui (Hollow skill keystone): a real claw or Sealed Blade blow just after a meal.
+        if (event.getSource().getEntity() instanceof ServerPlayer attacker && event.getSource().getDirectEntity() == attacker
+                && event.getEntity() != attacker && !Techniques.dealing) {
+            event.setAmount(Hollow.onMelee(attacker, event.getAmount()));
         }
     }
 
@@ -245,6 +279,9 @@ final class PathEvents {
      */
     static void onDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
+        if (victim instanceof ServerPlayer dead) {
+            Hollow.onOwnDeath(dead); // Resurrección, Hierro and a running Encroachment end
+        }
         int tier = ModKeys.tierOf(victim);
         if (tier <= 0 || victim.level().isClientSide()) {
             return;
@@ -254,8 +291,10 @@ final class PathEvents {
         if (player == null) {
             return;
         }
+        // The Encroachment's kill, or a Hollow's meal (Hollow.onHollowKilled decides which).
+        Hollow.onHollowKilled(player, victim, tier);
         SoulData data = Progression.get(player);
-        if (!data.isQuincy() && !data.isFullbringer()) {
+        if (!data.isQuincy() && !data.isFullbringer() && !data.isHollow()) {
             return;
         }
         // Espada count as tier 4 too, so this also covers "a Vasto Lorde or an Espada" for Vollständig.
@@ -274,6 +313,7 @@ final class PathEvents {
     static void forget(Player player) {
         Quincy.forget(player);
         Fullbring.forget(player);
+        Hollow.forget(player);
         PathTechniques.forget(player);
     }
 

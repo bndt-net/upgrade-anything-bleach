@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:barrel",
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "bleachmod:sake_barrel"
+  }
+}

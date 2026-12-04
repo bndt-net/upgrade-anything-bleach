@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bamboo",
+    "T": "minecraft:string"
+  },
+  "pattern": [
+    "BBB",
+    "TTT",
+    "BBB"
+  ],
+  "result": {
+    "id": "bleachmod:bamboo_blind",
+    "count": 8
+  }
+}

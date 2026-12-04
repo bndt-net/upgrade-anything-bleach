@@ -2,9 +2,13 @@ package com.bleachmod.combat;
 
 import org.jspecify.annotations.Nullable;
 
+import com.bleachmod.progression.SoulData;
+import com.bleachmod.progression.Stage;
+
 /**
- * Every Quincy and Fullbringer technique: quest/lang id, Reiatsu cost, cooldown (ticks), which shared quest counter
- * it also feeds, and what it does (in {@link Quincy} and {@link Fullbring}). Fired through {@link PathTechniques#use}.
+ * Every Quincy, Fullbringer and Hollow technique: quest/lang id, Reiatsu cost, cooldown (ticks), which shared quest
+ * counter it also feeds, and what it does (in {@link Quincy}, {@link Fullbring} and {@link Hollow}). Fired through
+ * {@link PathTechniques#use}.
  * The quest trigger is {@code ABILITY <id>}; the name is lang key {@code technique.bleachmod.<id>}. Numbers live in
  * {@link PathStats}.
  */
@@ -32,7 +36,23 @@ public enum PathTechnique {
             Fullbring::bringerCompleted, null),
     CLAD_FULLBRING("clad_fullbring", PathStats.COST_CLAD, PathStats.COOLDOWN_TOGGLE, Tier.NONE, false, Fullbring::cladOn, null),
     COMPLETED_FULLBRING("completed_fullbring", PathStats.COST_COMPLETED, PathStats.COOLDOWN_TOGGLE, Tier.NONE, false, Fullbring::completedOn, null),
-    SOUL_PULL("soul_pull", PathStats.COST_SOUL_PULL, PathStats.COOLDOWN_SOUL_PULL, Tier.SHIKAI, false, Fullbring::soulPull, Fullbring::canSoulPull);
+    SOUL_PULL("soul_pull", PathStats.COST_SOUL_PULL, PathStats.COOLDOWN_SOUL_PULL, Tier.SHIKAI, false, Fullbring::soulPull, Fullbring::canSoulPull),
+
+    // ------------------------------------------------------------------ Hollow (Design/Paths.md, "Hollow (Arrancar)")
+    /** V at stages 1 and 2: the beast's leap. Double cost in the air. */
+    HOLLOW_LUNGE("hollow_lunge", PathStats.COST_LUNGE, PathStats.COOLDOWN_LUNGE, Tier.NONE, false, Hollow::lunge, Hollow::canLunge, true),
+    REND("rend", PathStats.COST_REND, PathStats.COOLDOWN_REND, Tier.NONE, false, Hollow::rend, Hollow::canClaw),
+    /** The red Cero: a stage-2 special (20 damage, 26 from stage 3). */
+    HOLLOW_CERO("cero", PathStats.COST_HOLLOW_CERO, PathStats.COOLDOWN_HOLLOW_CERO, Tier.SHIKAI, false, Hollow::cero, Hollow::canCero),
+    BALA("bala", PathStats.COST_BALA, PathStats.COOLDOWN_BALA, Tier.BANKAI, false, Hollow::bala, Hollow::canClaw),
+    /** V from stage 3. Double cost in the air; not while Hierro is on. */
+    SONIDO("sonido", PathStats.COST_SONIDO, PathStats.COOLDOWN_SONIDO, Tier.NONE, false, Hollow::sonido, Hollow::canSonido, true),
+    HIERRO("hierro", 0f, PathStats.COOLDOWN_TOGGLE, Tier.NONE, false, Hollow::hierroOn, Hollow::canHierro),
+    DESCORRER("descorrer", PathStats.COST_DESCORRER, PathStats.COOLDOWN_DESCORRER, Tier.NONE, false, Hollow::descorrer, Hollow::canDescorrer),
+    RESURRECCION("resurreccion", PathStats.COST_RESURRECCION, PathStats.COOLDOWN_TOGGLE, Tier.NONE, false, Hollow::resurreccionOn,
+            Hollow::canResurreccion),
+    GRAN_REY_CERO("gran_rey_cero", PathStats.COST_GRAN_REY_CERO, PathStats.COOLDOWN_GRAN_REY_CERO, Tier.BANKAI, false, Hollow::granReyCero,
+            Hollow::canGranReyCero);
 
     /** Which shared quest counter a technique also fires: none, {@code shikai_special} or {@code bankai_special}. */
     public enum Tier {
@@ -53,8 +73,16 @@ public enum PathTechnique {
     final boolean arrow;
     final Technique.Act act;
     final Technique.@Nullable Check check;
+    /** Costs {@link PathStats#HOLLOW_AIR_COST_MULTIPLIER} times as much when used in the air (Lunge, Sonído). */
+    final boolean airCost;
 
     PathTechnique(String id, float cost, int cooldown, Tier tier, boolean arrow, Technique.Act act, Technique.@Nullable Check check) {
+        this(id, cost, cooldown, tier, arrow, act, check, false);
+    }
+
+    PathTechnique(String id, float cost, int cooldown, Tier tier, boolean arrow, Technique.Act act, Technique.@Nullable Check check,
+                  boolean airCost) {
+        this.airCost = airCost;
         this.id = id;
         this.cost = cost;
         this.cooldown = cooldown;
@@ -78,5 +106,26 @@ public enum PathTechnique {
 
     public String nameKey() {
         return "technique.bleachmod." + id;
+    }
+
+    /** The path whose technique this is ({@code SoulData.PATH_QUINCY}, {@code PATH_FULLBRINGER} or {@code PATH_HOLLOW}). */
+    public int path() {
+        return ordinal() <= SKLAVEREI.ordinal() ? SoulData.PATH_QUINCY
+                : ordinal() <= SOUL_PULL.ordinal() ? SoulData.PATH_FULLBRINGER : SoulData.PATH_HOLLOW;
+    }
+
+    /** The lowest stage at which the path's keys offer it outside Creative (Quincy.key, Fullbring.key, Hollow.key). */
+    public int stage() {
+        return switch (this) {
+            case LICHT_REGEN, BRINGER_BLADE, CLAD_FULLBRING, SOUL_PULL, HOLLOW_CERO -> Stage.SHIKAI;
+            case LICHT_REGEN_VOLLSTANDIG, VOLLSTANDIG, BRINGER_BLAST_COMPLETED, COMPLETED_FULLBRING, BALA, SONIDO, HIERRO, DESCORRER -> Stage.BANKAI;
+            case SKLAVEREI, RESURRECCION, GRAN_REY_CERO -> Stage.VISORED;
+            default -> Stage.SOUL_REAPER;
+        };
+    }
+
+    /** The spirit level it needs outside Creative (Blut Vene), else 0. */
+    public int minLevel() {
+        return this == BLUT_VENE ? PathStats.BLUT_VENE_LEVEL : 0;
     }
 }

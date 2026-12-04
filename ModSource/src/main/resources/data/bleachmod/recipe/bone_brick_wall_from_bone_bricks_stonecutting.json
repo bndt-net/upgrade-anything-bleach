@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:bone_bricks",
+  "result": {
+    "id": "bleachmod:bone_brick_wall"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "bleachmod:block/quincy_stone",
+    "side": "bleachmod:block/quincy_stone",
+    "top": "bleachmod:block/quincy_stone"
+  }
+}

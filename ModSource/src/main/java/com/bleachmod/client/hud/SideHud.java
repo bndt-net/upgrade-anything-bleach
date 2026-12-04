@@ -143,9 +143,11 @@ public final class SideHud {
             return; // no discipline yet: the ability keys do nothing, so there is nothing to show
         }
         boolean soulReaper = data.isSoulReaper();
+        // A Hollow's release key (Sealed Blade, Resurrección) and mask key (Hierro) open at the Arrancar stage.
+        boolean hollowLocked = data.isHollow() && !player.isCreative() && data.stage() < Stage.BANKAI;
         int x = left;
         // Release: a Soul Reaper only once the sword can be released; Quincy and Fullbringer always use the key.
-        if (!soulReaper || Progression.canRelease(data, ZanpakutoItem.SHIKAI)) {
+        if (soulReaper ? Progression.canRelease(data, ZanpakutoItem.SHIKAI) : !hollowLocked) {
             x = pip(g, font, 0, G_RELEASE, AbilityKeys.RELEASE, Cooldowns.ability(Ability.RELEASE), Cooldowns.abilityTotal(Ability.RELEASE), x, top, s, gs);
         }
         // Special: Cero while masked, else the held sword's technique (Shunko Wraps use the key's own cooldown).
@@ -169,7 +171,7 @@ public final class SideHud {
             x = pip(g, font, 2, G_SECOND, AbilityKeys.SPECIAL, Cooldowns.technique(second), Cooldowns.techniqueTotal(second), x, top, s, gs);
         }
         x = pip(g, font, 3, G_SHUNPO, AbilityKeys.SHUNPO, Cooldowns.ability(Ability.SHUNPO), Cooldowns.abilityTotal(Ability.SHUNPO), x, top, s, gs);
-        if (!soulReaper || data.stage() >= Stage.VISORED) {
+        if (soulReaper ? data.stage() >= Stage.VISORED : !hollowLocked) {
             pip(g, font, 4, G_MASK, AbilityKeys.MASK, Cooldowns.ability(Ability.MASK), Cooldowns.abilityTotal(Ability.MASK), x, top, s, gs);
         }
     }

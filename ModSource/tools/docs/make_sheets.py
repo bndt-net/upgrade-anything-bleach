@@ -205,7 +205,7 @@ def sheet(filename, title, subtitle, cards, columns, col_width):
     d.text((margin, 82), subtitle, font=F_B, fill=DIM)
     for card, c, y in placed:
         card.draw(d, margin + c * (col_width + gap), top + y)
-    d.text((margin, height - 38), "Bleach: Soul Reaper is an unofficial fan mod. Rates are read from the mod's loot tables.",
+    d.text((margin, height - 38), "Shonen Awakening: Bleach is an unofficial fan mod. Rates are read from the mod's loot tables.",
            font=F_S, fill=DIM)
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, filename)
@@ -280,7 +280,7 @@ FEATURES = [
         "The handbook quests also show in the pack's own quest book, plus crossover steps",
         "Asauchi are found in Bleach places only, never in the pack's personal chests; pack bosses have spiritual pressure",
         "The Upgrader cannot hand out or reroll earned Bleach items",
-        "Every key is unbound by default: set them under Key Binds, Bleach: Soul Reaper",
+        "Every key is unbound by default: set them under Key Binds, Shonen Awakening: Bleach",
     ]),
 ]
 
@@ -354,7 +354,7 @@ def structure_name(file_id):
 def main():
     sub = "Minecraft 26.3, NeoForge. Version 0.1.0."
     w = 560
-    sheet("features.png", "Bleach: Soul Reaper - feature list", sub,
+    sheet("features.png", "Shonen Awakening: Bleach - feature list", sub,
           [Card(t, w, bullets=b) for t, b in FEATURES], 3, w)
 
     w = 520

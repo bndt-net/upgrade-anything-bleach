@@ -2,8 +2,8 @@
   "placement": {
     "type": "bleachmod:apart",
     "salt": 1149537107,
-    "separation": 27,
-    "spacing": 67,
+    "separation": 22,
+    "spacing": 54,
     "exclusion_zone": {
       "other_set": "minecraft:villages",
       "chunk_count": 4

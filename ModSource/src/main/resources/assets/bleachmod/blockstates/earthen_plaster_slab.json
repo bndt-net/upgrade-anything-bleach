@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bleachmod:block/earthen_plaster_slab"
+    },
+    "type=double": {
+      "model": "bleachmod:block/earthen_plaster"
+    },
+    "type=top": {
+      "model": "bleachmod:block/earthen_plaster_slab_top"
+    }
+  }
+}

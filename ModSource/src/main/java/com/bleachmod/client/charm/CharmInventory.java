@@ -9,6 +9,7 @@ import com.bleachmod.core.ModAttachments;
 import com.bleachmod.core.ModKeys;
 import com.bleachmod.net.CharmClickPayload;
 import com.bleachmod.net.OpenCharmsPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -59,16 +60,16 @@ public final class CharmInventory {
     private static final int COLUMN_X1 = 25;
     private static final int COLUMN_Y1 = 79;
     /** Each charm slot owns a third of the column (24 px) for hover and clicks; its 16 x 16 item sits centred in it. */
-    private static final int BAND = 24;
-    private static final int SLOT_X = 8;
-    private static final int SLOT_Y0 = COLUMN_Y0 + 4;
+    static final int BAND = 24;
+    static final int SLOT_X = 8;
+    static final int SLOT_Y0 = COLUMN_Y0 + 4;
     /** The toggle: top-left corner of the player preview. */
-    private static final int TOGGLE_X = 27;
-    private static final int TOGGLE_Y = 9;
-    private static final int TOGGLE_SIZE = 10;
+    static final int TOGGLE_X = 27;
+    static final int TOGGLE_Y = 9;
+    static final int TOGGLE_SIZE = 10;
     /** Creative inventory tab: free space left of the off-hand slot. */
-    private static final int CREATIVE_TOGGLE_X = 12;
-    private static final int CREATIVE_TOGGLE_Y = 8;
+    static final int CREATIVE_TOGGLE_X = 12;
+    static final int CREATIVE_TOGGLE_Y = 8;
     /** How long each charm shows as the empty-slot hint before the next one, in milliseconds. */
     private static final long HINT_PERIOD_MS = 1500L;
 
@@ -81,7 +82,11 @@ public final class CharmInventory {
     private static final int HINT_VEIL = 0xB08B8B8B;
     private static final int HOVER = 0x80FFFFFF;
 
-    private static final Identifier BUTTON = Identifier.withDefaultNamespace("widget/button");
+    /** Mouse buttons as 26.3 numbers them: left is 1 and right is 3, not 0 and 1. */
+    private static final int LEFT = InputConstants.MOUSE_BUTTON_LEFT;
+    private static final int RIGHT = InputConstants.MOUSE_BUTTON_RIGHT;
+
+    private static final Identifier BUTTON =Identifier.withDefaultNamespace("widget/button");
     private static final Identifier BUTTON_HOVER = Identifier.withDefaultNamespace("widget/button_highlighted");
 
     /** True while the charm column replaces the armour column. Remembered until the game closes. */
@@ -279,7 +284,7 @@ public final class CharmInventory {
         if (creative != null) {
             if (onToggle(creative, mx, my)) {
                 take(event);
-                if (event.getButton() == 0 && creative.getMenu().getCarried().isEmpty() && mc.getConnection() != null) {
+                if (event.getButton() == LEFT && creative.getMenu().getCarried().isEmpty() && mc.getConnection() != null) {
                     click(mc);
                     ClientPacketDistributor.sendToServer(OpenCharmsPayload.INSTANCE);
                 }
@@ -292,7 +297,7 @@ public final class CharmInventory {
         }
         if (onToggle(screen, mx, my)) {
             take(event);
-            if (event.getButton() == 0) {
+            if (event.getButton() == LEFT) {
                 showCharms = !showCharms;
                 click(mc);
             }
@@ -305,14 +310,14 @@ public final class CharmInventory {
         if (onColumn(screen, mx, my)) {
             take(event);
             int slot = slotAt(screen, mx, my);
-            if (slot >= 0 && (event.getButton() == 0 || event.getButton() == 1)) {
+            if (slot >= 0 && (event.getButton() == LEFT || event.getButton() == RIGHT)) {
                 ClientPacketDistributor.sendToServer(new CharmClickPayload(shift ? CharmClickPayload.SHIFT_CLICK : CharmClickPayload.CLICK, slot));
             }
             return;
         }
         // Shift-click on a charm in the inventory goes to a free charm slot while the column is shown.
         Slot hovered = screen.getHoveredSlot();
-        if (shift && event.getButton() == 0 && hovered != null && hovered.container == mc.player.getInventory()
+        if (shift && event.getButton() == LEFT && hovered != null && hovered.container == mc.player.getInventory()
                 && screen.getMenu().getCarried().isEmpty() && hasRoomFor(mc.player, hovered.getItem())) {
             take(event);
             ClientPacketDistributor.sendToServer(new CharmClickPayload(CharmClickPayload.EQUIP, hovered.index));

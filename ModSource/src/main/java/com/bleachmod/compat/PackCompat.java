@@ -1,12 +1,16 @@
 package com.bleachmod.compat;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.core.SpiritPressure;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -165,7 +169,39 @@ public final class PackCompat {
             Map.entry("friendsandfoes:iceologer", 10),
             Map.entry("friendsandfoes:illusioner", 10));
 
+    /**
+     * Upgrade Arsenal's marks for the players' side, read by tag name (its own {@code Scaling.allied} reads the same):
+     * {@code upgradearsenal.ally} (recruits, friendly arc characters, Kin residents, summoned helpers), owner tags of
+     * summons and shikigami, Rika's helpers, and scenery props. Its enemies' minions ({@code upgradearsenal.minion}) are
+     * not friends.
+     */
+    static final Set<String> ARSENAL_FRIEND_TAGS = Set.of("upgradearsenal.ally", "upgradearsenal.teche_minion",
+            "upgradearsenal.creature_prop", "upgradearsenal.shiki_prop", "upgradearsenal.fx");
+    static final List<String> ARSENAL_OWNER_PREFIXES = List.of("upgradearsenal.owner.", "upgradearsenal.teche_owner.",
+            "upgradearsenal.techd_owner:");
+
     private PackCompat() {
+    }
+
+    /**
+     * A friend of players in Upgrade Arsenal: one of its marks above, or one of its own creatures that is not a monster
+     * (quest givers, the Hunter x Hunter and Jujutsu High cast, Scout recruits, wildlife). Its hostile arc characters are
+     * monsters ({@code Enemy}) without the ally tag, so pressure still weighs on them.
+     */
+    static boolean arsenalFriend(LivingEntity entity) {
+        Set<String> tags = entity.entityTags();
+        for (String tag : tags) {
+            if (ARSENAL_FRIEND_TAGS.contains(tag)) {
+                return true;
+            }
+            for (String prefix : ARSENAL_OWNER_PREFIXES) {
+                if (tag.startsWith(prefix)) {
+                    return true;
+                }
+            }
+        }
+        return !(entity instanceof Enemy)
+                && ARSENAL.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace());
     }
 
     @SubscribeEvent
@@ -186,6 +222,8 @@ public final class PackCompat {
                 BleachMod.LOGGER.info("Pack compat: pressure ratings for {} mobs of other mods", rated);
             }
             if (ModList.get().isLoaded(ARSENAL)) {
+                var owned = SpiritPressure.friendly;
+                SpiritPressure.friendly = e -> owned.test(e) || arsenalFriend(e);
                 // The only reference to the bridge: the JVM loads ArsenalBridge (and Upgrade Arsenal's classes) here, never before.
                 // An Upgrade Arsenal version that lacks something the bridge uses only loses the bridge, never the mod.
                 try {

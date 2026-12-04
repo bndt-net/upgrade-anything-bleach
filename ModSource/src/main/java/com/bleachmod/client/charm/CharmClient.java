@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Client side of the charm slots: the screen and its key (in the mod's key category; unbound by default like every key
- * of this mod, owner ruling 2026-12-03).
+ * of this mod, owner ruling 2026-12-03; not listed at all in the pack, {@link AbilityKeys#listed}).
  * Also wires the worn-charm rendering ({@link CharmLayer}): standalone worn models, the render-state modifier and the
  * layer on both player renderers (wide and slim).
  */
@@ -32,13 +32,18 @@ public final class CharmClient {
     public static final KeyMapping OPEN = AbilityKeys.key("charms");
 
     public static void init(IEventBus modBus) {
-        modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(OPEN));
+        modBus.addListener((RegisterKeyMappingsEvent event) -> {
+            if (AbilityKeys.listed()) { // not in the pack: the charm slots have their toggle in the inventory
+                event.register(OPEN);
+            }
+        });
         modBus.addListener((RegisterMenuScreensEvent event) -> event.register(Charms.MENU.get(), CharmScreen::new));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
         modBus.addListener(CharmLayer::registerModels);
         modBus.addListener((RegisterRenderStateModifiersEvent event) -> event.registerAvatarEntityModifier(CharmLayer.MODIFIER));
         modBus.addListener(CharmClient::addLayers);
         CharmInventory.init();
+        CharmShots.init();
     }
 
     private static void addLayers(EntityRenderersEvent.AddLayers event) {

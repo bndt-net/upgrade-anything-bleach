@@ -2,9 +2,6 @@ package com.bleachmod.combat;
 
 import org.jspecify.annotations.Nullable;
 
-import com.bleachmod.progression.Progression;
-import com.bleachmod.progression.SoulData;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +21,8 @@ import net.minecraft.world.level.Level;
 /**
  * Kojaku and Ginrei Kojaku: bows of Reishi that exist only in a Quincy's main hand. Drawn and released like a bow;
  * each shot costs Reiatsu instead of arrows. The stack vanishes as soon as it is anywhere else (another slot, the off
- * hand, a container, the cursor, the ground: see {@link PathEvents#guardItems}), or held by anyone but a Quincy, so
+ * hand, a container, the cursor, the ground: see {@link PathEvents#guardItems}), or held by anyone but a Quincy (or a
+ * Creative player, {@link Unbound}), so
  * it can never be stored or duplicated.
  */
 public class ReishiBowItem extends Item {
@@ -36,7 +34,7 @@ public class ReishiBowItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || !Progression.get(player).isQuincy()) {
+        if (hand != InteractionHand.MAIN_HAND || !Quincy.mayHoldBow(player)) {
             return InteractionResult.FAIL;
         }
         player.startUsingItem(hand);
@@ -55,7 +53,7 @@ public class ReishiBowItem extends Item {
 
     @Override
     public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTime) {
-        if (!(entity instanceof ServerPlayer player) || !Progression.get(player).isQuincy()) {
+        if (!(entity instanceof ServerPlayer player) || !Quincy.mayHoldBow(player)) {
             return false;
         }
         float power = BowItem.getPowerForTime(getUseDuration(stack, entity) - remainingTime);
@@ -72,13 +70,12 @@ public class ReishiBowItem extends Item {
             stack.setCount(0);
             return;
         }
-        SoulData data = Progression.get(player);
-        if (!data.isQuincy()) {
+        if (!Quincy.mayHoldBow(player)) { // a Quincy's, or anyone's in Creative (Unbound)
             stack.setCount(0);
             player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.bow_fades"));
             return;
         }
-        Item wanted = Quincy.bowFor(data.stage());
+        Item wanted = Quincy.bowFor(player);
         if (!stack.is(wanted)) {
             Inventory inventory = player.getInventory();
             inventory.setItem(inventory.getSelectedSlot(), new ItemStack(wanted));

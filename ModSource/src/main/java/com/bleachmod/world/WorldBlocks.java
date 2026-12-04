@@ -139,6 +139,7 @@ public final class WorldBlocks {
         HuecoResources.init();
         Ores.init();
         BuildingBlocks.init();
+        DecorationBlocks.init();
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BuildingBlocks.ENTITIES.register(modBus);

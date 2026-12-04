@@ -1,0 +1,246 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "bleachmod:block/stepping_stones",
+    "particle": "bleachmod:block/stepping_stones"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        8,
+        1,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            15,
+            15,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            1,
+            15,
+            8,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            8,
+            15,
+            14,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            2,
+            15,
+            8,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            1,
+            2,
+            8,
+            8
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        1,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            15,
+            6,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            10,
+            15,
+            15,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            10,
+            15,
+            15,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            1,
+            15,
+            6,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            10,
+            1,
+            15,
+            6
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        10
+      ],
+      "to": [
+        14,
+        1,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            15,
+            9,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            7,
+            15,
+            14,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            1,
+            15,
+            6,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            10,
+            15,
+            15,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            7,
+            10,
+            14,
+            15
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        10
+      ],
+      "to": [
+        5,
+        1,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            15,
+            15,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            1,
+            15,
+            5,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            2,
+            15,
+            6,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            10,
+            15,
+            14,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            1,
+            10,
+            5,
+            14
+          ],
+          "texture": "#stone"
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

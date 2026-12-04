@@ -16,6 +16,7 @@ public final class SoulWatch {
     private static LocalPlayer seen;
     private static int release;
     private static boolean masked;
+    /** On a path with forms the HUD names (Soul Reaper, Hollow); becoming one shows the form label. */
     private static boolean soulReaper;
 
     /** Real-time millis of the last form change, or a long time ago. */
@@ -35,14 +36,14 @@ public final class SoulWatch {
             seen = player;
             release = data.release();
             masked = data.masked();
-            soulReaper = data.isSoulReaper();
+            soulReaper = hasForms(data);
             return;
         }
         long now = Util.getMillis();
-        if (data.isSoulReaper() && !soulReaper) {
+        if (hasForms(data) && !soulReaper) {
             formChangedAt = now;
         }
-        soulReaper = data.isSoulReaper();
+        soulReaper = hasForms(data);
         if (data.release() != release || data.masked() != masked) {
             boolean maskOn = data.masked() && !masked;
             release = data.release();
@@ -53,7 +54,11 @@ public final class SoulWatch {
         }
     }
 
-    /** Seconds since the form (release or mask) last changed. */
+    private static boolean hasForms(SoulData data) {
+        return data.isSoulReaper() || data.isHollow();
+    }
+
+    /** Seconds since the form (release, mask or a Hollow's Resurrección) last changed. */
     public static float sinceFormChange() {
         return (Util.getMillis() - formChangedAt) / 1000f;
     }

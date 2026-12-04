@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:smooth_hueco_sandstone",
+  "result": {
+    "id": "bleachmod:smooth_hueco_sandstone_slab",
+    "count": 2
+  }
+}

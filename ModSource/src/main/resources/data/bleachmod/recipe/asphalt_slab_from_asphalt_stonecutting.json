@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:asphalt",
+  "result": {
+    "id": "bleachmod:asphalt_slab",
+    "count": 2
+  }
+}

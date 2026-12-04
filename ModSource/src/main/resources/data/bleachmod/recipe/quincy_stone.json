@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "minecraft:diorite",
+    "L": "minecraft:lapis_lazuli"
+  },
+  "pattern": [
+    "###",
+    "#L#",
+    "###"
+  ],
+  "result": {
+    "id": "bleachmod:quincy_stone",
+    "count": 8
+  }
+}

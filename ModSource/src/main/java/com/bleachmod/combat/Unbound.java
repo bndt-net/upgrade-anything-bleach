@@ -27,6 +27,11 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
  * Fullbringer holding a sword in Creative) is borrowed and kept only in memory here, because Quincy and Fullbringer
  * use {@code SoulData.release} for their own forms. {@link #settle} runs every tick and drops whatever the player is
  * no longer allowed, so leaving Creative ends sealed with nothing left over.
+ *
+ * <p>The same holds for the other paths' keys (owner request 2026-12-04, "in Creative I should have access to every
+ * attack"): holding a Quincy item or the Fullbring Focus in Creative gives that path's key set ({@link #keys}) with every
+ * stage gate open ({@link #stage}) and nothing to pay. A player not on that path borrows its forms in memory
+ * ({@link #pathForm}); {@link #settle} drops them when the item leaves the hand or Creative ends.
  */
 public final class Unbound {
     /** Borrowed release of players who are not Soul Reapers, by player. Absent means sealed. */
@@ -42,9 +47,123 @@ public final class Unbound {
         return active(player) && ZanpakutoItem.formOf(player.getMainHandItem()) >= 0;
     }
 
-    /** Pays for a sword ability: free in Creative (also for a player who is not awakened), else {@link Progression#spend}. */
+    /** Pays for an ability or technique: free in Creative (also for a player who is not awakened), else {@link Progression#spend}. */
     static boolean pay(ServerPlayer player, float cost) {
         return active(player) || Progression.spend(player, cost);
+    }
+
+    /** The stage every stage gate on the key paths asks: the top of the ladder in Creative, else the saved stage. */
+    static int stage(Player player) {
+        return active(player) ? Stage.VISORED : Progression.get(player).stage();
+    }
+
+    // ------------------------------------------------------------------ other paths' keys (Quincy, Fullbring)
+
+    /** A path's forms borrowed in Creative by a player not on that path: the path and its form (0 none). */
+    private record Lent(int path, int form) {
+    }
+
+    /** Borrowed path keys of players in Creative, by player. Absent means nothing borrowed. */
+    private static final Map<UUID, Lent> LENT = new HashMap<>();
+
+    /**
+     * In Creative, the path whose keys the item in the main hand lends: a Quincy Cross, a Reishi bow or a Seele
+     * Schneider lend the Quincy's, the Fullbring Focus the Fullbringer's. {@code PATH_NONE} outside Creative or for
+     * any other item (a Zanpakuto is {@link #wields}).
+     */
+    static int lends(Player player) {
+        if (!active(player)) {
+            return SoulData.PATH_NONE;
+        }
+        ItemStack held = player.getMainHandItem();
+        if (held.is(CombatItems.QUINCY_CROSS.get()) || held.getItem() instanceof ReishiBowItem || held.is(CombatItems.SEELE_SCHNEIDER.get())) {
+            return SoulData.PATH_QUINCY;
+        }
+        if (held.is(CombatItems.FULLBRING_FOCUS.get())) {
+            return SoulData.PATH_FULLBRINGER;
+        }
+        if (held.is(CombatItems.BOUND_MASK.get()) || held.getItem() instanceof SealedBladeItem) {
+            return SoulData.PATH_HOLLOW;
+        }
+        return SoulData.PATH_NONE;
+    }
+
+    /** Which key set the ability keys use: a held sword in Creative, then a lending item in Creative, then the player's own path. */
+    static int keys(Player player) {
+        if (wields(player)) {
+            return SoulData.PATH_SOUL_REAPER;
+        }
+        int lent = lends(player);
+        if (lent != SoulData.PATH_NONE) {
+            return lent;
+        }
+        SoulData data = Progression.get(player);
+        return data.isQuincy() ? SoulData.PATH_QUINCY : data.isFullbringer() ? SoulData.PATH_FULLBRINGER
+                : data.isHollow() ? SoulData.PATH_HOLLOW : SoulData.PATH_SOUL_REAPER;
+    }
+
+    /** True if the player is on {@code path} for real (saved in {@code SoulData}). */
+    static boolean owns(SoulData data, int path) {
+        return path == SoulData.PATH_QUINCY ? data.isQuincy() : path == SoulData.PATH_FULLBRINGER ? data.isFullbringer()
+                : path == SoulData.PATH_HOLLOW && data.isHollow();
+    }
+
+    /** True while a Creative player borrows {@code path}'s keys from the held item without being on that path. */
+    static boolean borrows(Player player, int path) {
+        return lends(player) == path && !owns(Progression.get(player), path);
+    }
+
+    /**
+     * The form of a Quincy or Fullbringer (Vollständig 2; Clad 1, Completed 2; 0 none): {@code SoulData.release} for a
+     * player on that path, the borrowed one for a Creative player holding that path's item, else 0.
+     */
+    static int pathForm(Player player, int path) {
+        SoulData data = Progression.get(player);
+        if (owns(data, path)) {
+            return data.release();
+        }
+        Lent lent = LENT.get(player.getUUID());
+        return lent != null && lent.path() == path && borrows(player, path) ? lent.form() : 0;
+    }
+
+    /** Enters or leaves a path form: in {@code SoulData} for a player on that path, borrowed in memory for anyone else. */
+    static void setPathForm(ServerPlayer player, int path, int form) {
+        SoulData data = Progression.get(player);
+        if (owns(data, path)) {
+            Progression.set(player, data.withRelease(form));
+            return;
+        }
+        LENT.put(player.getUUID(), new Lent(path, form));
+        // The client draws path forms by watching SoulData.release, which a borrowed form leaves alone: a burst here.
+        if (form != 0) {
+            VfxKind kind = path == SoulData.PATH_QUINCY ? VfxKind.REL_VOLLSTANDIG
+                    : path == SoulData.PATH_HOLLOW ? VfxKind.REL_RESURRECCION
+                    : form == Fullbring.COMPLETED ? VfxKind.REL_FULLBRING_COMPLETE : VfxKind.REL_FULLBRING;
+            Vfx.play(player.level(), player.position(), kind);
+        }
+    }
+
+    /** True if the player is in any released form now: their own, a borrowed sword release or a borrowed path form. */
+    public static boolean released(Player player) {
+        if (Progression.get(player).release() > 0 || BORROWED.containsKey(player.getUUID())) {
+            return true;
+        }
+        Lent lent = LENT.get(player.getUUID());
+        return lent != null && lent.form() > 0 && borrows(player, lent.path());
+    }
+
+    /** The Fullbring form that counts for the skill tree's Clad armour: own or borrowed, 0 for none. */
+    public static int fullbringForm(Player player) {
+        return pathForm(player, SoulData.PATH_FULLBRINGER);
+    }
+
+    /** True if firing {@code technique} counts for quests: outside Creative always, in Creative only if earned on the player's own path. */
+    static boolean earned(Player player, PathTechnique technique) {
+        if (!active(player)) {
+            return true;
+        }
+        SoulData data = Progression.get(player);
+        return owns(data, technique.path()) && data.stage() >= technique.stage() && data.level() >= technique.minLevel();
     }
 
     // ------------------------------------------------------------------ release
@@ -121,21 +240,62 @@ public final class Unbound {
             data = data.withRelease(ZanpakutoItem.SEALED);
             Progression.set(player, data);
         }
-        // A mask borrowed in Creative: off when Creative ends (unless earned), or for a Quincy or Fullbringer once the
-        // sword leaves the hand (their mask key is their own again and could not take it off).
-        boolean ownKeys = data.isQuincy() || data.isFullbringer();
-        if (data.masked() && (creative ? ownKeys && !wields(player) : !earnedMask(data))) {
+        // A mask borrowed in Creative: off when Creative ends (unless earned), or once the mask key belongs to a Quincy
+        // or Fullbring key set (their own path without a sword, or a lending item in hand), which could not take it off.
+        if (data.masked() && (creative ? keys(player) != SoulData.PATH_SOUL_REAPER : !earnedMask(data))) {
             Progression.set(player, data.withMasked(false));
             player.sendOverlayMessage(Component.translatable("message.bleachmod.mask_off"));
+        }
+        settlePaths(player, creative);
+    }
+
+    /**
+     * Borrowed Quincy and Fullbring keys end when the lending item leaves the hand or Creative ends: the borrowed form,
+     * Blut Vene, Sklaverei and the Fullbring attribute modifiers go at once. Out of Creative, a Quincy's or
+     * Fullbringer's own form that only Creative's open stage gates allowed is dropped as well.
+     */
+    private static void settlePaths(ServerPlayer player, boolean creative) {
+        UUID id = player.getUUID();
+        int lent = lends(player);
+        if (lent != SoulData.PATH_NONE && owns(Progression.get(player), lent)) {
+            lent = SoulData.PATH_NONE;
+        }
+        Lent was = LENT.get(id);
+        if (was != null && was.path() != lent) {
+            LENT.remove(id);
+            SoulData data = Progression.get(player);
+            if (was.path() == SoulData.PATH_QUINCY && !data.isQuincy()) {
+                Quincy.forget(player);
+            } else if (was.path() == SoulData.PATH_FULLBRINGER && !data.isFullbringer()) {
+                Fullbring.clear(player);
+                Fullbring.forget(player);
+            } else if (was.path() == SoulData.PATH_HOLLOW && !data.isHollow()) {
+                Hollow.clear(player);
+                Hollow.forgetPath(player);
+            }
+            if (was.form() != 0) {
+                player.sendOverlayMessage(Component.translatable(was.path() == SoulData.PATH_QUINCY ? "message.bleachmod.quincy.vollstandig_off"
+                        : was.path() == SoulData.PATH_HOLLOW ? "message.bleachmod.hollow.resurreccion_off" : "message.bleachmod.fullbring.form_off"));
+            }
+        }
+        if (lent != SoulData.PATH_NONE && !LENT.containsKey(id)) {
+            LENT.put(id, new Lent(lent, 0));
+        }
+        if (!creative) {
+            Quincy.dropUnearned(player);
+            Fullbring.dropUnearned(player);
+            Hollow.dropUnearned(player);
         }
     }
 
     static void forget(Player player) {
         BORROWED.remove(player.getUUID());
+        LENT.remove(player.getUUID());
     }
 
     static void clear() {
         BORROWED.clear();
+        LENT.clear();
     }
 
     // ------------------------------------------------------------------ tooltip

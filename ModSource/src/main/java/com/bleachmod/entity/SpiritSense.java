@@ -271,9 +271,23 @@ public final class SpiritSense {
         if (best != null) hollow.setTarget(best);
     }
 
-    /** Crown of Hueco Mundo: Hollows below Adjuchas never attack its wearer. */
+    /**
+     * Hollows below Adjuchas ({@link EncounterStats#CROWN_SPARES_BELOW_TIER}) leave this player alone:
+     * <ul>
+     * <li>the Crown of Hueco Mundo's wearer, always (they never attack the wearer, even when struck);</li>
+     * <li>a Hollow player of stage {@link SpiritPressure#HOLLOW_KIN_STAGE} or more ({@link SpiritPressure#hollowKin},
+     * Design/Paths.md "Path rules"): they never <i>start</i> a fight, but one the player has hit fights back
+     * ({@link #provoked}). A stage-1 Hollow player is still prey; tier 3 and up always fight.</li>
+     * </ul>
+     */
     public static boolean crownSpares(Entity hollow, Player player) {
-        return hollow instanceof HollowEntity h && h.kind().tier < EncounterStats.CROWN_SPARES_BELOW_TIER && RelicEffects.crowned(player);
+        if (!(hollow instanceof HollowEntity h) || h.kind().tier >= EncounterStats.CROWN_SPARES_BELOW_TIER) return false;
+        return RelicEffects.crowned(player) || (SpiritPressure.hollowKin(player) && !provoked(h, player));
+    }
+
+    /** True if this mob was hurt by the player lately (vanilla's 100-tick memory) or is already fighting them. */
+    static boolean provoked(Mob mob, Player player) {
+        return mob.getLastHurtByMob() == player || mob.getTarget() == player;
     }
 
     /** True if a Sekkiseki block is within {@link SpiritPressure#SEKKISEKI_RANGE} of the mob (loaded blocks only). */

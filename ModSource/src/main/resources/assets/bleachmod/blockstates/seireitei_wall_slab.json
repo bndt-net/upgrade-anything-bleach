@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bleachmod:block/seireitei_wall_slab"
+    },
+    "type=double": {
+      "model": "bleachmod:block/seireitei_wall"
+    },
+    "type=top": {
+      "model": "bleachmod:block/seireitei_wall_slab_top"
+    }
+  }
+}

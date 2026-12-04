@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bleachmod:block/polished_hueco_rock_slab"
+    },
+    "type=double": {
+      "model": "bleachmod:block/polished_hueco_rock"
+    },
+    "type=top": {
+      "model": "bleachmod:block/polished_hueco_rock_slab_top"
+    }
+  }
+}

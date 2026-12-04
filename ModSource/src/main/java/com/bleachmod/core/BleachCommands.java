@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * Operator-only test commands:
  * {@code /bleach info}, {@code /bleach level <n>}, {@code /bleach stage <0-4>}, {@code /bleach refill}, {@code /bleach reset},
- * {@code /bleach rank <0-6>}, {@code /bleach path <none|soul_reaper|quincy|fullbringer|undecided>}, {@code /bleach pressure},
+ * {@code /bleach rank <0-6>}, {@code /bleach path <none|soul_reaper|quincy|fullbringer|hollow|undecided>}, {@code /bleach pressure},
  * {@code /bleach spirit <id>}, {@code /bleach charms clear [targets]}, {@code /bleach skills reset [player]}.
  */
 public final class BleachCommands {
@@ -60,7 +60,7 @@ public final class BleachCommands {
 
     private static LiteralArgumentBuilder<CommandSourceStack> pathCommand() {
         LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("path");
-        for (int path = SoulData.PATH_NONE; path <= SoulData.PATH_FULLBRINGER; path++) {
+        for (int path = SoulData.PATH_NONE; path <= SoulData.MAX_PATH; path++) {
             int chosen = path;
             node.then(Commands.literal(Progression.PATH_KEYS[path]).executes(ctx -> update(ctx, d -> forPath(d, chosen))));
         }

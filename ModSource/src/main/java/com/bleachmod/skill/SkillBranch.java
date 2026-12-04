@@ -15,10 +15,12 @@ public enum SkillBranch {
     CROSS("cross", 0, SoulData.PATH_NONE, 0xF2CC5A, 0),
     HOLLOW("hollow", 1, SoulData.PATH_SOUL_REAPER, 0xE6DCC8, 0),
     QUINCY("quincy", 2, SoulData.PATH_QUINCY, 0x8EC4FF, 0),
-    FULLBRING("fullbring", 3, SoulData.PATH_FULLBRINGER, 0x6CDB7A, 0);
+    FULLBRING("fullbring", 3, SoulData.PATH_FULLBRINGER, 0x6CDB7A, 0),
+    /** The Hollow path's own tab (Design/SkillTree.md, "Hollow (Hollow path)"), Cero red. Not {@link #HOLLOW}: that is the Visored's. */
+    ARRANCAR("arrancar", 4, SoulData.PATH_HOLLOW, 0xE0162B, 0);
 
-    /** Number of tabs: Zankensoki, Hollowfication, Quincy, Fullbring. */
-    public static final int TABS = 4;
+    /** Number of tabs: Zankensoki, Hollowfication, Quincy, Fullbring, Hollow. */
+    public static final int TABS = 5;
 
     public final String id;
     public final int tab;

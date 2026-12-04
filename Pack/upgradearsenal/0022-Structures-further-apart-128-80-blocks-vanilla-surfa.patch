@@ -1,0 +1,323 @@
+From 38e28f993050b0f48095015caaee3d0b59c75d3b Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 11:06:57 -0800
+Subject: [PATCH 22/22] Structures further apart: 128 / 80 blocks, vanilla
+ surface places count, deep places of other mods do not, cavern buildings keep
+ clear
+
+StructureApart: GAP 64 and LEAST 128 for common places (were 48 / 96), RARE_GAP 32 and RARE_LEAST 80 for rare ones
+(were 24 / 64). Vanilla's surface sets (villages, woodland mansions, pillager outposts, desert pyramids, jungle
+temples, swamp huts, igloos) are lines of the table and rank above every set of this mod. A set of another mod that
+the table does not name takes no part where its structure starts 24 blocks or more below the ground (DEEP), and is
+looked for 96 blocks from its start chunk instead of 32 (Towns and Towers' towns stand up to 68 away).
+StructureApart.taken: the surface building over a cavern's shaft is not put within 32 blocks of open ground of any
+place that takes part (CavernStructure.findRoof).
+StructureApartTest: the area-cap check no longer needs a refused place on every seed (one check over the three seeds
+instead), the stand-in check no longer needs a portal inside a common place's area, and a place of vanilla or another
+mod may lie its shift beside what it builds.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/CavernStructure.java   |   2 +
+ .../com/upgradearsenal/StructureApart.java    | 128 +++++++++++++++---
+ .../upgradearsenal/StructureApartTest.java    |  16 ++-
+ 3 files changed, 126 insertions(+), 20 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/CavernStructure.java b/src/main/java/com/upgradearsenal/CavernStructure.java
+index 3b83a8c..75184a6 100644
+--- a/src/main/java/com/upgradearsenal/CavernStructure.java
++++ b/src/main/java/com/upgradearsenal/CavernStructure.java
+@@ -121,6 +121,8 @@ public final class CavernStructure extends Structure {
+                 others.addAll(Crowd.towns(c, reach + 14));
+             }
+             if (Crowd.hits(others, x, z, 12)) continue;
++            // nor beside any other place of the pack, of another mod or of vanilla
++            if (StructureApart.taken(c, x, z, 12)) continue;
+             if (best == null || cost < best.spread) best = new Roof(x, z, ground, rot, cost, front);
+             if (best.spread <= 2) break;
+         }
+diff --git a/src/main/java/com/upgradearsenal/StructureApart.java b/src/main/java/com/upgradearsenal/StructureApart.java
+index f5c9f4a..b4d2fba 100644
+--- a/src/main/java/com/upgradearsenal/StructureApart.java
++++ b/src/main/java/com/upgradearsenal/StructureApart.java
+@@ -26,6 +26,7 @@ import net.minecraft.world.level.biome.BiomeSource;
+ import net.minecraft.world.level.biome.Climate;
+ import net.minecraft.world.level.chunk.ChunkGenerator;
+ import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
++import net.minecraft.world.level.levelgen.Heightmap;
+ import net.minecraft.world.level.levelgen.LegacyRandomSource;
+ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+ import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+@@ -44,11 +45,13 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
+  * Keeps the places of the pack apart and limits how many stand in one area.
+  *
+  * <p><b>Who takes part.</b> Every structure set of this mod (placement {@code upgradearsenal:apart}, see
+- * {@link ApartPlacement}) and every random-spread set of any other mod that the world lists (namespace neither
+- * {@code minecraft} nor this mod's). The others are found by id in the world's own list of structure sets, so nothing
+- * here refers to a mod that may be absent. They cannot give way, so they rank above everything of this mod; the ones
+- * {@link #TABLE} names have their own half width, the rest {@link #FOREIGN_HALF}. Vanilla sets take no part: the set
+- * files keep their own exclusion zones for those.
++ * {@link ApartPlacement}), every random-spread set of any other mod that the world lists (namespace neither
++ * {@code minecraft} nor this mod's), and vanilla's places on the surface (villages, mansions, outposts, pyramids,
++ * temples, huts, igloos: the first lines of {@link #TABLE}). The others are found by id in the world's own list of
++ * structure sets, so nothing here refers to a mod that may be absent. They cannot give way, so they rank above
++ * everything of this mod; the ones {@link #TABLE} names have their own half width, the rest {@link #FOREIGN_HALF}. A
++ * place of another mod that starts deep underground ({@link #DEEP}) takes no part, and neither does the rest of
++ * vanilla (mineshafts, wrecks, ruined portals, everything below ground).
+  *
+  * <p><b>Rule one, the distance.</b> Every set has a rank (its line in the table) and a footprint. A set of this mod
+  * builds in a chunk only if no set of a higher rank builds a structure whose middle is nearer than {@link #ring}: the
+@@ -64,6 +67,9 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
+  * {@link #RARE_GAP} and {@link #RARE_LEAST}: with the sets of other mods standing everywhere, the common distances
+  * alone cost them half their number.
+  *
++ * <p><b>The caverns</b> take no part ({@link #UNDERGROUND}), but the surface building over the shaft of one is only put
++ * where no place that takes part stands near ({@link #taken}).
++ *
+  * <p>Why it holds and ends: a set only ever asks about sets above it (and, for rule two, about rule one for its own
+  * set), so the question goes up the table and stops at the top; the answer depends on the seed and the terrain noise
+  * alone, never on which chunks exist, so it is the same in whatever order the world is generated.
+@@ -86,11 +92,13 @@ public final class StructureApart {
+     static final Supplier<MapCodec<RandomSpreadStructurePlacement>> APART = PLACEMENTS.register("apart", () -> ApartPlacement.CODEC);
+ 
+     /** Open ground between two footprints, in blocks, when a common place gives way. */
+-    static final int GAP = 48;
++    static final int GAP = 64;
+     /** Least distance between the middles of two places, in blocks, when a common place gives way. */
+-    static final int LEAST = 96;
++    static final int LEAST = 128;
+     /** The same two numbers when a rare place (above {@link #CAP_FROM}) gives way. */
+-    static final int RARE_GAP = 24, RARE_LEAST = 64;
++    static final int RARE_GAP = 32, RARE_LEAST = 80;
++    /** Open ground between the surface building of a cavern and any place that takes part, in blocks. */
++    static final int ENTRY_GAP = 32;
+ 
+     /** A common place is not built where this many places of the pack stand within {@link #AREA} blocks already. */
+     static final int CAP = 4;
+@@ -100,13 +108,18 @@ public final class StructureApart {
+     static final String CAP_FROM = "upgradearsenal:jjk_places";
+ 
+     /** A set of another mod that the table does not name: half width and shift (see {@link Row}) in blocks. */
+-    static final int FOREIGN_HALF = 24, FOREIGN_SHIFT = 32;
++    static final int FOREIGN_HALF = 24, FOREIGN_SHIFT = 96;
+     /**
+      * Sets of other mods that take no part after all. Terralith's two dense underground sets (spacing 11 and 9 chunks):
+      * they sit deep below the surface, so a ruin above one is no cluster to a player or on the map, and counting them
+      * would thin our common sets to almost nothing.
+      */
+     static final Set<String> IGNORED = Set.of("terralith:underground", "terralith:underground_dungeon");
++    /**
++     * A place of another mod that the table does not name and that starts this many blocks or more below the ground (the
++     * sea bed counts as ground) is underground and takes no part, for the same reason.
++     */
++    static final int DEEP = 24;
+     /**
+      * Sets of this mod that take no part: the caverns. They are deep underground, so a place above one is no cluster to
+      * a player or on the map, and a cavern already keeps clear of the Titan towns by itself ({@link Crowd}). As the
+@@ -123,12 +136,21 @@ public final class StructureApart {
+     record Row(String id, int half, int shift) {}
+ 
+     /**
+-     * The sets with a known footprint, highest rank first: when two are too close, the upper one is built. Bleach's
+-     * Overworld sets (Site.reach in its source; they cannot give way). Then this mod's: the rare places, largest first
++     * The sets with a known footprint, highest rank first: when two are too close, the upper one is built. Vanilla's
++     * places on the surface and Bleach's Overworld sets (Site.reach in its source); neither can give way. Then this
++     * mod's: the rare places, largest first
+      * (fewer than about one in five square kilometres each), the other quest places and dungeons, largest first, and
+      * last the common places, which fill what room is left.
+      */
+     static final List<Row> TABLE = List.of(
++            // vanilla, on the surface (a village or an outpost starts on the corner of its chunk)
++            new Row("minecraft:villages", 48, 32),
++            new Row("minecraft:woodland_mansions", 56, 32),
++            new Row("minecraft:pillager_outposts", 24, 32),
++            new Row("minecraft:desert_pyramids", 12, 8),
++            new Row("minecraft:jungle_temples", 10, 8),
++            new Row("minecraft:swamp_huts", 6, 8),
++            new Row("minecraft:igloos", 6, 8),
+             // Bleach: Soul Reaper, Overworld sites (placed on the middle of their chunk)
+             new Row("bleachmod:visored_warehouse", 24, 8),
+             new Row("bleachmod:quincy_ruins", 20, 8),
+@@ -220,6 +242,8 @@ public final class StructureApart {
+         int index;
+         /** Line in the table; -1 for a set of another mod that is not listed, past the end for one of this mod. */
+         final int line;
++        /** True for a set of another mod that the table does not name: it takes no part where it starts deep underground. */
++        final boolean mayBeDeep;
+ 
+         Member(String id, StructureSet set, RandomSpreadStructurePlacement spread, int half, int shift, int line, int capLine) {
+             this.id = id;
+@@ -230,6 +254,7 @@ public final class StructureApart {
+             this.ours = spread instanceof ApartPlacement;
+             this.capped = ours && line >= capLine;
+             this.line = line;
++            this.mayBeDeep = !ours && line < 0;
+         }
+ 
+         /** Grid, frequency and the file's own exclusion zone; not the rules of this class. */
+@@ -576,6 +601,63 @@ public final class StructureApart {
+         return false;
+     }
+ 
++    /**
++     * For the surface building of a cavern, which looks for its own spot: true when a place that takes part (any set,
++     * of this mod or not) is built with less than {@link #ENTRY_GAP} blocks of open ground between it and a building of
++     * this half width at bx, bz. False when the world of this context cannot be found (a world a test made for itself).
++     */
++    static boolean taken(Structure.GenerationContext c, int bx, int bz, int half) {
++        try {
++            ChunkGeneratorStructureState state = null;
++            Roster r = null;
++            Env env = null;
++            synchronized (ROSTERS) {
++                for (Map.Entry<ChunkGeneratorStructureState, Roster> e : ROSTERS.entrySet()) {
++                    Env known = e.getValue().env;
++                    if (known != null && known.generator() == c.chunkGenerator() && e.getKey().randomState() == c.randomState()) {
++                        state = e.getKey();
++                        r = e.getValue();
++                        env = known;
++                        break;
++                    }
++                }
++            }
++            if (state == null) {
++                MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
++                if (server == null) return false;
++                for (ServerLevel l : server.getAllLevels()) {
++                    if (l.getChunkSource().getGenerator() == c.chunkGenerator()
++                            && l.getChunkSource().getGeneratorState().randomState() == c.randomState()) {
++                        state = l.getChunkSource().getGeneratorState();
++                        break;
++                    }
++                }
++                if (state == null || state == testBlind) return false;
++                r = roster(state);
++                env = env(state, r);
++                if (env == null) return false;
++            }
++            long seed = state.getLevelSeed();
++            for (Member t : r.members) {
++                int ring = t.half + half + ENTRY_GAP;
++                int reach = ring + t.shift;
++                int sp = t.spread.spacing();
++                int gx1 = Math.floorDiv(bx + reach >> 4, sp), gz1 = Math.floorDiv(bz + reach >> 4, sp);
++                for (int gx = Math.floorDiv(bx - reach >> 4, sp); gx <= gx1; gx++) {
++                    for (int gz = Math.floorDiv(bz - reach >> 4, sp); gz <= gz1; gz++) {
++                        ChunkPos at = t.spread.getPotentialStructureChunk(seed, gx * sp, gz * sp);
++                        if (!within(at.getMiddleBlockX() - bx, at.getMiddleBlockZ() - bz, reach)) continue;
++                        long there = spot(state, r, env, t, at.x(), at.z());
++                        if (there != NONE && within(x(there) - bx, z(there) - bz, ring)) return true;
++                    }
++                }
++            }
++            return false;
++        } catch (RuntimeException e) {
++            return false; // the list of levels is being changed (server start): as before this rule
++        }
++    }
++
+     /**
+      * The middle of the structure the game would start in this chunk for this set, or NONE: the same choice among the
+      * set's structures, in the same order, as ChunkGenerator.createStructures.
+@@ -597,7 +679,10 @@ public final class StructureApart {
+         ChunkPos at = new ChunkPos(cx, cz);
+         Climate.Sampler climate = state.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build());
+         List<StructureSet.StructureSelectionEntry> all = m.set.structures();
+-        if (all.size() == 1) return point(state, env, climate, all.get(0).structure().value(), at);
++        if (all.size() == 1) {
++            long only = point(state, env, climate, all.get(0).structure().value(), at, m.mayBeDeep);
++            return only == BURIED ? NONE : only;
++        }
+         List<StructureSet.StructureSelectionEntry> left = new ArrayList<>(all);
+         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
+         random.setLargeFeatureSeed(state.getLevelSeed(), cx, cz);
+@@ -613,16 +698,27 @@ public final class StructureApart {
+             }
+             StructureSet.StructureSelectionEntry picked = left.remove(index);
+             total -= picked.weight();
+-            long p = point(state, env, climate, picked.structure().value(), at);
+-            if (p != NONE) return p;
++            long p = point(state, env, climate, picked.structure().value(), at, m.mayBeDeep);
++            // The game builds the first structure of the set that finds a spot; one that is underground ends the choice too.
++            if (p != NONE) return p == BURIED ? NONE : p;
+         }
+         return NONE;
+     }
+ 
+-    private static long point(ChunkGeneratorStructureState state, Env env, Climate.Sampler climate, Structure s, ChunkPos at) {
++    /** Only inside {@link #choose}: the structure the game builds here starts deep underground. */
++    private static final long BURIED = Long.MIN_VALUE + 1;
++
++    private static long point(ChunkGeneratorStructureState state, Env env, Climate.Sampler climate, Structure s, ChunkPos at,
++            boolean mayBeDeep) {
+         Optional<Structure.GenerationStub> found = s.findValidGenerationPoint(new Structure.GenerationContext(env.registries(),
+                 env.generator(), env.biomes(), climate, state.randomState(), env.templates(), state.getLevelSeed(), at, env.heights(),
+                 s.biomes()::contains));
+-        return found.map(g -> pack(g.position().getX(), g.position().getZ())).orElse(NONE);
++        if (found.isEmpty()) return NONE;
++        int x = found.get().position().getX(), y = found.get().position().getY(), z = found.get().position().getZ();
++        if (mayBeDeep && y + DEEP <= env.generator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, env.heights(),
++                state.randomState())) {
++            return BURIED;
++        }
++        return pack(x, z);
+     }
+ }
+diff --git a/src/main/java/com/upgradearsenal/StructureApartTest.java b/src/main/java/com/upgradearsenal/StructureApartTest.java
+index a407a66..eb9a0d6 100644
+--- a/src/main/java/com/upgradearsenal/StructureApartTest.java
++++ b/src/main/java/com/upgradearsenal/StructureApartTest.java
+@@ -298,7 +298,7 @@ final class StructureApartTest {
+         Map<String, int[]> shifts = new TreeMap<>(); // id -> {largest seen, allowed}
+         List<String> ranks = new ArrayList<>();
+         double area = 0;
+-        int before = 0, after = 0, oursBefore = 0, oursAfter = 0, gaveWay = 0, overCap = 0;
++        int before = 0, after = 0, oursBefore = 0, oursAfter = 0, gaveWay = 0, overCap = 0, fullest = 0;
+         long closeBefore = 0;
+         Sample first = null;
+         for (long seed : SEEDS) {
+@@ -316,7 +316,8 @@ final class StructureApartTest {
+                             + "(%d pairs nearer than the table allows), %d places with them, %d pairs too near; tightest %s; %d ms",
+                     km2(RADIUS), s.roster.members.length, s.before.size(), then[0], s.after.size(), now[0], tight[0], s.ms));
+             int[] a = areas(s);
+-            ok("area cap seed " + seed, a[0] == 0 && a[3] == 0 && !s.overCap.isEmpty(), String.format("at most %d places of the pack within %d "
++            fullest = Math.max(fullest, a[1]);
++            ok("area cap seed " + seed, a[0] == 0 && a[3] == 0, String.format("at most %d places of the pack within %d "
+                             + "blocks before a common place is refused: %d common places built with that many before them, the fullest has %d; "
+                             + "%d places refused, %d of them looked at again and %d refused for nothing; %d gave way to a neighbour; the most "
+                             + "places of the pack within %d blocks of one place, itself included: %d", StructureApart.CAP, StructureApart.AREA,
+@@ -350,6 +351,9 @@ final class StructureApartTest {
+         ok("shift", far.isEmpty(), "no structure stands further from the middle of its start chunk than its line in the table says "
+                 + far + "; seen/allowed:" + seen);
+ 
++        // At these distances few neighbourhoods fill up: over the three seeds rule two must at least have come close.
++        ok("area cap reached", overCap > 0 || fullest >= StructureApart.CAP - 1, overCap + " common places refused over " + SEEDS.length
++                + " seeds; the fullest neighbourhood of a built common place has " + fullest + " places before it, the cap is " + StructureApart.CAP);
+         anyOrder(level, g, first);
+         noLevel(level, g, first);
+         matchesGeneration(level, g, first);
+@@ -440,7 +444,10 @@ final class StructureApartTest {
+                 StructureStart start = structure.generate(e.structure(), Level.OVERWORLD, level.registryAccess(), g, g.getBiomeSource(), climate,
+                         s.state.randomState(), level.getServer().getStructureTemplateManager(), s.seed, new ChunkPos(p.cx, p.cz), 0,
+                         s.env.heights(), structure.biomes()::contains);
+-                if (start.isValid() && start.getBoundingBox().intersects(p.x, p.z, p.x, p.z)) {
++                // A place of this mod is measured from its middle; one of vanilla or another mod from the point it reports,
++                // which may lie beside what it builds (a hut is laid out from the corner of its chunk).
++                int slack = p.member.ours ? 0 : p.member.shift;
++                if (start.isValid() && start.getBoundingBox().intersects(p.x - slack, p.z - slack, p.x + slack, p.z + slack)) {
+                     found = true;
+                     break;
+                 }
+@@ -520,7 +527,8 @@ final class StructureApartTest {
+         }
+         long[] now = pairs(with.after, null);
+         int[] a = areas(with);
+-        boolean good = above && stand > 0 && stand == wouldStand && now[0] == 0 && nearest >= 0 && ours > 0 && a[0] == 0 && a[3] == 0 && counted > 0;
++        // (How often a portal lies in the area of a common place is chance at these distances; areas() counts them either way.)
++        boolean good = above && stand > 0 && stand == wouldStand && now[0] == 0 && nearest >= 0 && ours > 0 && a[0] == 0 && a[3] == 0;
+         ok(check, good, String.format("ruined portals as %s (half width %d): above every set of this mod %s, %d of %d stand (none gives way), "
+                         + "this mod builds %d places instead of %d, %d pairs too near, the nearest keeps %.0f blocks more than it must; %d times "
+                         + "a portal is one of the places in the area of a common place, %d common places over the area cap, %d refused for nothing",
+-- 
+2.49.0.windows.1
+

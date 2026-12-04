@@ -4,6 +4,13 @@
     "property": "minecraft:display_context",
     "cases": [
       {
+        "when": "head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bleachmod:item/hollow_mask_worn"
+        }
+      },
+      {
         "when": [
           "gui",
           "ground",

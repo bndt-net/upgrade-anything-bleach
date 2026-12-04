@@ -1018,3 +1018,15 @@ from vfx_attacks import ATTACKS  # noqa: E402
 
 _merge(RELEASES)
 _merge(ATTACKS)
+
+# Empowered hits (vfx_hits.py): one kind with a look per role, the role in the direction's length.
+from vfx_hits import HITS, HIT_VARIANTS  # noqa: E402
+
+_merge(HITS)
+VARIANTS |= HIT_VARIANTS
+
+# The Hollow path (vfx_hollow.py): its techniques, Resurreccion and its form, and the Hollow's empowered hit.
+from vfx_hollow import HOLLOW, HOLLOW_VARIANTS  # noqa: E402
+
+_merge(HOLLOW)
+VARIANTS |= HOLLOW_VARIANTS

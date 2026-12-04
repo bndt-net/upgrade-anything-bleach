@@ -1,0 +1,17 @@
+# UsableModpack
+
+The finished modpack, ready to install. Written by `python Pack/tools/build_packs.py` only (it also keeps a copy in
+`Pack/out/`). The mod jar on its own is in `UsableMod/`.
+
+| File | For |
+|---|---|
+| `Shonen-Awakening-<version>-CurseForge.zip` | CurseForge app: Create Custom Profile > Import, pick the zip |
+| `Shonen-Awakening-<version>.mrpack` | Modrinth App, Prism Launcher, ATLauncher: Add Instance > Import |
+
+Both hold the same pack: the Bleach mod jar, the patched Upgrade Arsenal jar, the pack's config files and the list of
+mods the launcher downloads.
+
+The two pack files are over GitHub's 100 MB limit for a file, so they are git-ignored here and attached to the GitHub
+release of the same version instead: https://github.com/bndt-net/upgrade-anything-bleach/releases
+
+What to try in the game after installing is in `ToTest/README.md`.

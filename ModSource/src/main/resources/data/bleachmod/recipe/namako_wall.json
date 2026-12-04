@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "K": "bleachmod:blue_kawara_tiles",
+    "W": "bleachmod:seireitei_wall"
+  },
+  "pattern": [
+    "KW",
+    "WK"
+  ],
+  "result": {
+    "id": "bleachmod:namako_wall",
+    "count": 4
+  }
+}

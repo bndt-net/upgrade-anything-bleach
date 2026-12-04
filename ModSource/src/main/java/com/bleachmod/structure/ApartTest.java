@@ -46,8 +46,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * Game tests of {@link SiteApart}, run by {@code gradlew runGameTestServer}: test type {@code bleachmod:apart},
  * {@code "check": "<name>"} in {@code data/bleachmod/test_instance/apart/<name>.json}. The game-test world is flat, so the
  * checks build their own Overworld noise generator for a fixed seed and work out from the seed and the terrain noise
- * alone (no chunk is generated or loaded) where every Bleach Overworld set would build over a 4096 x 4096 block square,
- * using the placement's own {@code isStructureChunk}.
+ * alone (no chunk is generated or loaded) where every Bleach Overworld set, and every set of vanilla or another mod that
+ * stands in its way, would build over a 4096 x 4096 block square, using the placement's own {@code isStructureChunk}.
  */
 @EventBusSubscriber(modid = BleachMod.MODID)
 public final class ApartTest extends GameTestInstance {
@@ -66,6 +66,8 @@ public final class ApartTest extends GameTestInstance {
     /** The fixed seed of the spacing check; every_set_places adds two more. */
     static final long SEED = 20261204L;
     static final long[] SEEDS = {SEED, -4172144997902289642L, 77L};
+    /** A set with fewer sites than this over the three seeds may lose them all by chance. */
+    static final int FEW = 4;
 
     private final String check;
 
@@ -123,6 +125,8 @@ public final class ApartTest extends GameTestInstance {
         /** What would be built without the rule, and what is built with it. */
         final List<Place> before = new ArrayList<>(), after = new ArrayList<>();
         final List<String> odd = new ArrayList<>();
+        /** Sets of vanilla and other mods: the furthest a place was seen from the middle of its chunk, where over 8 blocks. */
+        final Map<String, Integer> shifts = new TreeMap<>();
         long ms;
     }
 
@@ -175,16 +179,24 @@ public final class ApartTest extends GameTestInstance {
         for (SiteApart.Member m : s.roster.members) {
             for (ChunkPos at : candidates(m, s.seed, RADIUS)) {
                 long spot = SiteApart.spot(s.state, s.roster, s.env, m, at.x(), at.z());
-                // the game's own question must give the same answer
-                if (m.spread.isStructureChunk(s.state, at.x(), at.z()) != (spot != SiteApart.NONE) && s.odd.size() < 5) {
+                // the game's own question must give the same answer (a set that is not ours may stand underground and count as absent)
+                if (!m.outside && m.spread.isStructureChunk(s.state, at.x(), at.z()) != (spot != SiteApart.NONE) && s.odd.size() < 5) {
                     s.odd.add(m.id + " " + at + ": isStructureChunk disagrees with the rule");
                 }
                 Long lost = s.roster.gaveWay.get(SiteApart.key(m.index, at.x(), at.z()));
                 long where = spot != SiteApart.NONE ? spot : lost != null ? lost : SiteApart.NONE;
                 if (where == SiteApart.NONE) continue;
                 // the rule measures from the middle of the start chunk; a site elsewhere would be looked for in the wrong place
-                if ((SiteApart.x(where) != at.getMiddleBlockX() || SiteApart.z(where) != at.getMiddleBlockZ()) && s.odd.size() < 5) {
+                if (!m.outside && (SiteApart.x(where) != at.getMiddleBlockX() || SiteApart.z(where) != at.getMiddleBlockZ()) && s.odd.size() < 5) {
                     s.odd.add(m.id + " " + at + ": site not on the middle of its chunk");
+                }
+                // the rule looks for a set that is not ours no further than its shift from the middle of the chunk
+                if (m.outside) {
+                    int off = (int) Math.ceil(Math.hypot(SiteApart.x(where) - at.getMiddleBlockX(), SiteApart.z(where) - at.getMiddleBlockZ()));
+                    if (off > 8) s.shifts.merge(m.id, off, Math::max);
+                    if (off > m.shift && s.odd.size() < 5) {
+                        s.odd.add(m.id + " " + at + ": stands " + off + " blocks from the middle of its chunk, further than its shift " + m.shift);
+                    }
                 }
                 Place p = new Place(m, at.x(), at.z(), SiteApart.x(where), SiteApart.z(where));
                 s.before.add(p);
@@ -192,9 +204,26 @@ public final class ApartTest extends GameTestInstance {
             }
         }
         s.ms = System.currentTimeMillis() - t0;
+        // For the log: what each rare site that gave way gave way to.
+        StringBuilder lost = new StringBuilder();
+        for (Place p : s.before) {
+            if (!p.member.rare || s.after.contains(p)) continue;
+            for (Place q : s.after) {
+                if (q.member.index >= p.member.index) continue;
+                double d = Math.hypot(p.x - q.x, p.z - q.z);
+                if (d < SiteApart.ring(p.member, q.member)) {
+                    lost.append(String.format(" %s <- %s (%.0f of %d)", p.member.id.substring(p.member.id.indexOf(':') + 1), q.member.id, d,
+                            SiteApart.ring(p.member, q.member)));
+                }
+            }
+        }
+        BleachMod.LOGGER.info("apart gave way, seed {}:{}", s.seed, lost);
     }
 
-    /** Pairs of sites of different sets nearer than the table allows; the tightest pair is written to {@code tightest[0]}. */
+    /**
+     * Pairs of places of different sets nearer than the table allows, where the lower of the two is a Bleach site (two
+     * places of other mods are theirs to keep apart); the tightest pair is written to {@code tightest[0]}.
+     */
     static int tooClose(List<Place> places, String[] tightest) {
         int bad = 0;
         double least = Double.MAX_VALUE;
@@ -203,6 +232,7 @@ public final class ApartTest extends GameTestInstance {
             for (int j = i + 1; j < places.size(); j++) {
                 Place b = places.get(j);
                 if (a.member == b.member) continue;
+                if (!(a.member.index > b.member.index ? a.member : b.member).ours) continue;
                 double d = Math.hypot(a.x - b.x, a.z - b.z);
                 int ring = SiteApart.ring(a.member, b.member);
                 if (d < ring) bad++;
@@ -262,12 +292,28 @@ public final class ApartTest extends GameTestInstance {
                 if (site.placement == Site.Placement.PALACE) wrong.add(row.id() + " is not placed on the middle of its chunk");
             }
         }
-        if (s.roster.members.length != SiteApart.TABLE.size()) {
-            wrong.add(s.roster.members.length + " sets take part in an Overworld, the table has " + SiteApart.TABLE.size());
+        // The sets of vanilla and other mods come first, the table after them in its own order.
+        List<SiteApart.Member> own = new ArrayList<>();
+        boolean villages = false;
+        for (SiteApart.Member m : s.roster.members) {
+            if (!m.outside) own.add(m);
+            else {
+                if (!own.isEmpty()) wrong.add(m.id + " is not ours but ranks below " + own.get(0).id);
+                if (m.ours) wrong.add(m.id + " is not ours but gives way");
+                if (m.id.startsWith("upgradearsenal:") || m.id.startsWith(BleachMod.MODID + ":")) wrong.add(m.id + " must not be asked about");
+                if (m.id.equals("minecraft:villages")) villages = true;
+                if (m.id.startsWith("minecraft:") && SiteApart.VANILLA.stream().noneMatch(o -> o.id().equals(m.id))) {
+                    wrong.add(m.id + " takes part without being in SiteApart.VANILLA");
+                }
+            }
         }
-        for (int i = 0; i < s.roster.members.length; i++) {
-            if (!s.roster.members[i].id.equals(SiteApart.TABLE.get(Math.min(i, SiteApart.TABLE.size() - 1)).id())) {
-                wrong.add("rank " + i + " is " + s.roster.members[i].id + ", not the table's line " + i);
+        if (!villages) wrong.add("minecraft:villages does not take part");
+        if (own.size() != SiteApart.TABLE.size()) {
+            wrong.add(own.size() + " Bleach sets take part in an Overworld, the table has " + SiteApart.TABLE.size());
+        }
+        for (int i = 0; i < own.size(); i++) {
+            if (!own.get(i).id.equals(SiteApart.TABLE.get(Math.min(i, SiteApart.TABLE.size() - 1)).id())) {
+                wrong.add("rank " + i + " is " + own.get(i).id + ", not the table's line " + i);
             }
         }
         if (!wrong.isEmpty()) fail(helper, String.join("; ", wrong));
@@ -277,20 +323,31 @@ public final class ApartTest extends GameTestInstance {
     /** Over a fixed seed and a 4096 x 4096 block square, no two sites that pass placement are closer than the table allows. */
     private static void spacing(GameTestHelper helper) {
         Sample s = measured(helper.getLevel(), SEED);
-        if (!s.odd.isEmpty()) fail(helper, String.join("; ", s.odd));
         String[] tight = {"no pair"};
         int bad = tooClose(s.after, tight);
         int was = tooClose(s.before, null);
-        String text = String.format("seed %d: %d sites without the rule (%d pairs too close), %d with it, %d pairs too close; tightest %s; %d ms",
-                s.seed, s.before.size(), was, s.after.size(), bad, tight[0], s.ms);
+        int ours = 0, oursWas = 0, others = 0, outsideSets = 0;
+        for (Place p : s.before) if (p.member.ours) oursWas++;
+        for (Place p : s.after) {
+            if (p.member.ours) ours++;
+            else others++;
+        }
+        for (SiteApart.Member m : s.roster.members) if (m.outside) outsideSets++;
+        String text = String.format("seed %d: %d Bleach sites without the rule (%d pairs too close), %d with it, %d pairs too close; "
+                        + "%d places of %d sets of vanilla and other mods stand in the way; tightest %s; %d ms",
+                s.seed, oursWas, was, ours, bad, others, outsideSets, tight[0], s.ms);
         BleachMod.LOGGER.info("apart spacing: {}", text);
-        if (bad != 0 || s.after.isEmpty()) fail(helper, text);
+        BleachMod.LOGGER.info("apart spacing: furthest from the middle of the chunk, per set that is not ours: {}", s.shifts);
+        if (!s.odd.isEmpty()) fail(helper, String.join("; ", s.odd));
+        if (bad != 0 || ours == 0 || others == 0) fail(helper, text);
         helper.succeed();
     }
 
     /**
-     * Every set still places at least once: over three seeds (one per tick) of 4096 x 4096 blocks each, since the rarer
-     * sets (Quincy ruins: snowy or old-growth ground, one candidate per 77 chunks) may find no spot in one square.
+     * Every set still places: over three seeds (one per tick) of 4096 x 4096 blocks each, a set that had at least
+     * {@link #FEW} sites without the rule keeps at least one, and all sets together keep at least a fifth. A rarer set
+     * (Quincy ruins: snowy or old-growth ground, one candidate per 77 chunks) may find no spot in three squares even
+     * without the rule, more so with other mods' terrain, so it is only named in the log.
      */
     private static void everySetPlaces(GameTestHelper helper) {
         Map<String, int[]> counts = new TreeMap<>(); // id -> {without the rule, with it}
@@ -299,23 +356,27 @@ public final class ApartTest extends GameTestInstance {
             sequence = sequence.thenExecuteAfter(1, () -> {
                 Sample s = measured(helper.getLevel(), seed);
                 if (!s.odd.isEmpty()) fail(helper, String.join("; ", s.odd));
-                for (SiteApart.Member m : s.roster.members) counts.computeIfAbsent(m.id, k -> new int[2]);
-                for (Place p : s.before) counts.get(p.member.id)[0]++;
-                for (Place p : s.after) counts.get(p.member.id)[1]++;
+                for (SiteApart.Member m : s.roster.members) if (!m.outside) counts.computeIfAbsent(m.id, k -> new int[2]);
+                for (Place p : s.before) if (!p.member.outside) counts.get(p.member.id)[0]++;
+                for (Place p : s.after) if (!p.member.outside) counts.get(p.member.id)[1]++;
             });
         }
         sequence.thenExecute(() -> {
             StringBuilder line = new StringBuilder();
             List<String> gone = new ArrayList<>();
+            int was = 0, now = 0;
             for (var e : counts.entrySet()) {
                 line.append(' ').append(e.getKey().substring(e.getKey().indexOf(':') + 1)).append(' ').append(e.getValue()[0]).append("->")
                         .append(e.getValue()[1]);
-                if (e.getValue()[1] == 0) gone.add(e.getKey());
+                if (e.getValue()[0] >= FEW && e.getValue()[1] == 0) gone.add(e.getKey());
+                was += e.getValue()[0];
+                now += e.getValue()[1];
             }
             for (SiteApart.Row row : SiteApart.TABLE) if (!counts.containsKey(row.id())) gone.add(row.id());
             String text = "sites per set over " + SEEDS.length + " seeds, without -> with the rule:" + line;
             BleachMod.LOGGER.info("apart every_set_places: {}", text);
             if (!gone.isEmpty()) fail(helper, text + "; nothing of " + gone);
+            if (now == 0 || now * 5 < was) fail(helper, text + "; fewer than a fifth of all sites are left");
         }).thenSucceed();
     }
 }

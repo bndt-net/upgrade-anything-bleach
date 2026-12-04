@@ -32,9 +32,10 @@ DEFAULT_JDK = os.path.join(os.path.expanduser("~"), ".jdks", "jdk-25.0.5.1+2")
 SITES = ["urahara_shop", "hollow_den", "academy_dojo", "senkaimon_shrine", "las_noches_outpost", "menos_pit",
          "roadside_shrine", "torii_shrine", "soul_burial_ground", "abandoned_clinic", "visored_warehouse", "quincy_ruins",
          "xcution_hideout", "rukongai_village", "seireitei", "shiba_house", "royal_palace", "las_noches", "proving_pit",
-         "privaron_tower_dordoni", "privaron_tower_cirucci", "privaron_tower_gantenbainne", "lost_expedition_camp"]
+         "privaron_tower_dordoni", "privaron_tower_cirucci", "privaron_tower_gantenbainne", "lost_expedition_camp",
+         "menos_rift"]
 OVERWORLD = ["urahara_shop", "hollow_den", "roadside_shrine", "torii_shrine", "soul_burial_ground", "abandoned_clinic",
-             "visored_warehouse", "quincy_ruins", "xcution_hideout"]
+             "visored_warehouse", "quincy_ruins", "xcution_hideout", "menos_rift"]
 
 
 # ---------------------------------------------------------------------------------------------------------- record

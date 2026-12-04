@@ -52,7 +52,9 @@ final class HollowSense {
         }
         UUID id = player.getUUID();
         State state = STATES.get(id);
-        if (!hasBadge(player) || player.isSpectator()) {
+        // Reikaku (Stances.sense) shows the nearest-Hollow marker as the badge does; only the badge rattles.
+        boolean badge = hasBadge(player);
+        if (!(badge || Stances.sense(player)) || player.isSpectator()) {
             if (state != null && state.shown()) {
                 PacketDistributor.sendToPlayer(player, new HollowSensePayload(HollowSensePayload.NONE, 0, 0f));
             }
@@ -80,7 +82,7 @@ final class HollowSense {
                 break;
             }
         }
-        if (newcomer && (time - lastRattle >= CombatStats.BADGE_RATTLE_INTERVAL || time < lastRattle)) {
+        if (badge && newcomer && (time - lastRattle >= CombatStats.BADGE_RATTLE_INTERVAL || time < lastRattle)) {
             lastRattle = time;
             player.level().playSound(null, player.blockPosition(), SoundEvents.CHAIN_HIT, player.getSoundSource(), 1f, 1.4f);
             player.sendOverlayMessage(Component.translatable("message.bleachmod.badge_rattle").withStyle(ChatFormatting.RED));

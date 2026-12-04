@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:quincy_bricks",
+  "result": {
+    "id": "bleachmod:quincy_brick_slab",
+    "count": 2
+  }
+}

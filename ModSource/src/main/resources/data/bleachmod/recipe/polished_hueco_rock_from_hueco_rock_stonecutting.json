@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:hueco_rock",
+  "result": {
+    "id": "bleachmod:polished_hueco_rock"
+  }
+}

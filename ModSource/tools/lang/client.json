@@ -1,9 +1,12 @@
 {
-  "key.category.bleachmod.soul_reaper": "Bleach: Soul Reaper",
+  "key.category.bleachmod.soul_reaper": "Shonen Awakening: Bleach",
   "key.bleachmod.release": "Release (cycle form)",
   "key.bleachmod.special": "Special technique (Sneak + key: second technique)",
   "key.bleachmod.shunpo": "Shunpo / Hirenkyaku / Bringer Light",
   "key.bleachmod.hollow_mask": "Hollow Mask / Blut Vene",
+  "key.bleachmod.strike": "Empowered Hits On or Off",
+  "key.bleachmod.guard": "Guard On or Off",
+  "key.bleachmod.sense": "Reikaku (Spirit Sense) On or Off",
   "hud.bleachmod.form.sealed": "Sealed",
   "hud.bleachmod.form.shikai": "Shikai",
   "hud.bleachmod.form.bankai": "Bankai",
@@ -22,5 +25,7 @@
   "hud.bleachmod.pack.move.fullbring": "Fullbring",
   "hud.bleachmod.pack.move.bringer": "Bringer",
   "hud.bleachmod.pack.move.bringer_light": "Bringer Light",
-  "message.bleachmod.keys_unbound": "Bleach: Soul Reaper keys are not set. Options > Controls > Key Binds > Bleach: Soul Reaper (release, special, Shunpo, mask, charms)."
+  "hud.bleachmod.form.resurreccion": "Resurrección: Released",
+  "hud.bleachmod.pack.devoured": "· Devoured %s/%s",
+  "message.bleachmod.keys_unbound": "Shonen Awakening: Bleach keys are not set. Options > Controls > Key Binds > Shonen Awakening: Bleach (release, special, Shunpo, mask, Empowered Hits, guard, Reikaku, skill tree, charms)."
 }

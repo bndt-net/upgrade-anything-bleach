@@ -185,7 +185,72 @@ public enum VfxKind {
     /** Scorched ground still hot: embers and standing heat over the position, no flame (scale = radius in blocks / 2). */
     SCORCH_EMBERS,
     /** Cherry petals drifting down and settling on the ground around the position (scale = radius in blocks / 3). */
-    PETAL_SETTLE;
+    PETAL_SETTLE,
+
+    // ---- appended 2026-12-04 (empowered hits). See Design/VFX.md "Empowered hits".
+    /**
+     * One empowered melee hit (the strike stance): a small flare, the role's mark, a thin ring and a few sparks at the
+     * point of contact, about half a block at the stance's scale and gone in 8 ticks. Play it at the target's surface
+     * facing the attacker; direction = the hit's (eye to target) scaled to the role, one of {@link #HIT_SOUL_REAPER} ..
+     * {@link #HIT_HOLLOW}; colour = the Soul Reaper's spirit colour (the other roles have their own, the colour tints them).
+     */
+    EMPOWERED_HIT,
+
+    // ---- appended 2026-12-04 (the Hollow path). See Design/VFX.md "Hollow path: the effects it needs".
+    /** Lunge: a low dark-red streak with bone scratches. Position = start (feet); direction = to the end point (length = the leap). */
+    HOLLOW_LUNGE,
+    /** Rend: three bone-white claw arcs, 90 degrees. Position = chest; direction = facing; scale = reach / 3.5. */
+    REND,
+    /** Client-driven (attached to {@code ProjectileKind.BALA}); a server call plays one segment along the direction (travel per tick). */
+    BALA_TRAIL,
+    /** A Bala hits: a white point, a red four-point star, six sparks. Position = hit point; direction = travel; scale = size. */
+    BALA_IMPACT,
+    /** Sonido: the body splits into slices, thin rings at both ends, a crack. Position = start (feet); direction = to the end point. */
+    SONIDO,
+    /** Hierro turned on: a steel sheen runs up the body and a plate flashes on the chest. Position = feet; scale = size. */
+    HIERRO_ON,
+    /** A blow or shot stopped by Hierro: a pale plate and five sparks thrown back. Position = hit point; direction = the blow's travel. */
+    HIERRO_BLOCK,
+    /**
+     * A kill eaten: the remains break into motes that are pulled along a curve into the eater's chest. Position = the dead
+     * Hollow's middle; direction = to the eater's chest (length = the distance); colour = HOLLOW_RED, or pale gold for a Plus soul.
+     */
+    DEVOUR,
+    /**
+     * The Broken Chain trial, 2 s a call (call every 40 ticks). Position = chest. Direction = straight up, its length = how far
+     * the trial has run (0 to 1): the chain links circle tighter and faster in three steps. Length {@link #ENCROACHMENT_FAILED}
+     * = the trial failed: the links fall as grey sparks.
+     */
+    ENCROACHMENT,
+    /** Gran Rey Cero's 1.5 s charge (30 ticks): the blood price, the orb with its black band. Position = the open hand; direction = aim. */
+    GRAN_REY_CERO_CHARGE,
+    /** Client-driven (attached to {@code ProjectileKind.GRAN_REY_CERO}); a server call plays one segment along the direction. */
+    GRAN_REY_CERO_TRAIL,
+    /** Gran Rey Cero lands: a crimson dome with a black rim, two ground rings, wisps for 3 s. Scale 1 = blast radius 5. */
+    GRAN_REY_CERO_IMPACT,
+    /** A Hollow player's Resurreccion (client-driven by VfxWatch at release 2; a server call plays it at the feet). Colour ignored. */
+    REL_RESURRECCION,
+    /** Client-driven while a Hollow-path player is in release 2: bone plates on the body; a server call plays 2 s of it. */
+    RESURRECCION_FORM;
+
+    /** {@link #ENCROACHMENT}: the direction's length that means "the trial failed" (anything from 1.5 up). */
+    public static final float ENCROACHMENT_FAILED = 2f;
+
+    /** {@link #EMPOWERED_HIT} roles, sent as the length of its direction. Never renumber: clients read them by value. */
+    public static final int HIT_SOUL_REAPER = 1;
+    /** A Soul Reaper with the Hollow mask on: black-red core. */
+    public static final int HIT_SOUL_REAPER_MASKED = 2;
+    /** A Quincy (Blut Arterie): pale blue-white five-point cross and Reishi shards. */
+    public static final int HIT_QUINCY = 3;
+    /** A Fullbringer (Bringer strike): green hexagon and a Bringer Light skid. */
+    public static final int HIT_FULLBRINGER = 4;
+    /** A Hollow (claws or the Sealed Blade): dark Cero red with a bone-white rim, a three-score claw rake. */
+    public static final int HIT_HOLLOW = 5;
+
+    /** The {@code HIT_*} role carried by a direction of this length (0 or nonsense = the Soul Reaper's). */
+    public static int hitRole(float directionLength) {
+        return Float.isFinite(directionLength) ? Math.round(directionLength) : HIT_SOUL_REAPER;
+    }
 
     private static final VfxKind[] VALUES = values();
 

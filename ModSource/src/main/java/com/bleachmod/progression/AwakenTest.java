@@ -127,7 +127,7 @@ public final class AwakenTest extends GameTestInstance {
         SoulData data = Progression.get(player);
         helper.assertTrue(data.isAwakened(), "awakened after the card");
         helper.assertTrue(data.isUndecided(), "undecided after the card");
-        helper.assertFalse(data.isSoulReaper() || data.isQuincy() || data.isFullbringer(), "no discipline after the card");
+        helper.assertFalse(data.isSoulReaper() || data.isQuincy() || data.isFullbringer() || data.isHollow(), "no discipline after the card");
         helper.assertValueEqual(Progression.effectivePath(data), SoulData.PATH_NONE, "effective path");
         helper.assertValueEqual(data.stage(), Stage.SOUL_REAPER, "stage");
         float max = Progression.maxReiatsu(player);
@@ -200,7 +200,7 @@ public final class AwakenTest extends GameTestInstance {
         decided(helper, bringer, before, data);
 
         // The straight call: every path is open to an undecided player, and only one of them.
-        for (int path = SoulData.PATH_SOUL_REAPER; path <= SoulData.PATH_FULLBRINGER; path++) {
+        for (int path = SoulData.PATH_SOUL_REAPER; path <= SoulData.MAX_PATH; path++) {
             ServerPlayer player = undecided(helper);
             helper.assertTrue(Progression.choosePath(player, path), "choosePath(" + path + ") accepts an undecided player");
             helper.assertValueEqual(Progression.path(player), path, "path after choosePath");
@@ -276,10 +276,13 @@ public final class AwakenTest extends GameTestInstance {
         helper.assertValueEqual(Progression.get(quincy).path(), SoulData.PATH_NONE, "a Quincy's path after forsake");
     }
 
-    /** The server refuses every purchase and reset from a player who has not awakened, in Survival and in Creative. */
+    /**
+     * Outside Creative the server refuses every purchase and reset from a player who has not awakened. In Creative
+     * every tab is open to anyone, free (owner ruling 2026-12-04: Creative has every attack).
+     */
     private static void unawakenedPurchaseRefused(GameTestHelper helper) {
         Node root = sharedRoot(helper);
-        for (GameType mode : new GameType[] {GameType.SURVIVAL, GameType.CREATIVE}) {
+        for (GameType mode : new GameType[] {GameType.SURVIVAL, GameType.ADVENTURE}) {
             ServerPlayer player = player(helper, mode);
             helper.assertFalse(Skills.available(player), mode.getName() + ": no tree before awakening");
             helper.assertValueEqual(Skills.lock(player, root), Skills.Lock.NOT_AWAKENED, mode.getName() + ": lock before awakening");
@@ -288,6 +291,18 @@ public final class AwakenTest extends GameTestInstance {
             helper.assertTrue(Skills.get(player).isEmpty(), mode.getName() + ": no ranks after the refused purchase");
             helper.assertTrue(Skills.respec(player) != null, mode.getName() + ": a reset is refused before awakening");
         }
+
+        // Creative, not awakened: the tree is open, a shared node and a path's node are both sold, and a reset works.
+        ServerPlayer creative = player(helper, GameType.CREATIVE);
+        helper.assertTrue(Skills.available(creative), "creative: the tree is open before awakening");
+        helper.assertValueEqual(Skills.lock(creative, root), Skills.Lock.NONE, "creative: no lock before awakening");
+        helper.assertTrue(Skills.buy(creative, root.id()) == null, "creative: a shared node is sold before awakening");
+        helper.assertValueEqual(Skills.rank(creative, root.id()), 1, "creative: rank after the purchase");
+        Node quincy = pathNode(helper, SoulData.PATH_QUINCY);
+        helper.assertValueEqual(Skills.lock(creative, quincy), Skills.Lock.NONE, "creative: a path's node is open before awakening");
+        helper.assertTrue(Skills.respec(creative) == null, "creative: a reset works before awakening");
+        helper.assertTrue(Skills.get(creative).isEmpty(), "creative: no ranks after the reset");
+        helper.assertFalse(Progression.get(creative).isAwakened(), "creative: buying does not awaken the player");
 
         // Once awakened (no discipline yet) the shared node is sold and a path's node is not.
         ServerPlayer player = undecided(helper);

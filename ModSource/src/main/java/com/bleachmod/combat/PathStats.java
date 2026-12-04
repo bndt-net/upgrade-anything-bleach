@@ -1,7 +1,7 @@
 package com.bleachmod.combat;
 
 /**
- * Every tunable number of the Quincy and Fullbringer paths and the faction gear, in one place. Values match
+ * Every tunable number of the Quincy, Fullbringer and Hollow paths and the faction gear, in one place. Values match
  * Design/Paths.md and Design/Factions.md; numbers those specs leave open are marked "not in spec".
  */
 public final class PathStats {
@@ -178,6 +178,111 @@ public final class PathStats {
     public static final float SOUL_PULL_DAMAGE = 10f;
     public static final float SOUL_PULL_SPEED = 1.4f;
     public static final int COOLDOWN_SOUL_PULL = 20;
+
+    // ================================================================== Hollow (Design/Paths.md, "Hollow (Arrancar)")
+
+    // ------------------------------------------------------------------ the Encroachment (Broken Chain)
+    /** The trial: kill a Hollow within this long after using the Broken Chain. */
+    public static final int ENCROACHMENT_TICKS = 60 * 20;
+    /** Failure: this much damage (never the killing blow); the chain is kept and rests this long. */
+    public static final float ENCROACHMENT_FAIL_DAMAGE = 6f;
+    public static final int ENCROACHMENT_RETRY_TICKS = 5 * 60 * 20;
+    /** The trial's effect is played this often while it runs. */
+    public static final int ENCROACHMENT_PULSE_TICKS = 40;
+
+    // ------------------------------------------------------------------ stage requirements
+    /** Adjuchas (stage 2): Devoured points. Stage 3 and 4 use FLAG_VASTO_SLAIN and FLAG_INNER_HOLLOW. */
+    public static final int HOLLOW_STAGE2_DEVOURED = 30;
+
+    // ------------------------------------------------------------------ claws, Sealed Blade, Resurrección claws
+    /** Claw damage by Hollow stage (index = stage; 0 unused), attack speed. Attribute modifiers while the hand is empty. */
+    public static final float[] CLAW_DAMAGE = {0f, 6f, 8f, 8f, 8f};
+    public static final float CLAW_SPEED = 1.6f;
+    public static final float SEALED_BLADE_DAMAGE = 11f;
+    public static final float SEALED_BLADE_SPEED = 1.6f;
+    public static final float RESURRECCION_CLAW_DAMAGE = 15f;
+    public static final float RESURRECCION_CLAW_SPEED = 1.8f;
+
+    // ------------------------------------------------------------------ Lunge (V, stages 1 and 2)
+    public static final float COST_LUNGE = 6f;
+    public static final double LUNGE_DISTANCE = 6;
+    public static final int COOLDOWN_LUNGE = 20;
+    /** Lunge and Sonído cost this many times as much in the air. */
+    public static final float HOLLOW_AIR_COST_MULTIPLIER = 2f;
+
+    // ------------------------------------------------------------------ Rend (X at stage 1, Sneak + X at stage 2)
+    public static final float COST_REND = 8f;
+    public static final int COOLDOWN_REND = 3 * 20;
+    public static final float REND_DAMAGE = 6f;
+    public static final float REND_DAMAGE_ADJUCHAS = 8f;
+    public static final double REND_RANGE = 3.5;
+    /** Half of the 90 degree sweep. */
+    public static final double REND_HALF_ANGLE = 45;
+
+    // ------------------------------------------------------------------ Cero (X, stage 2 and up): the Visored's numbers
+    public static final float COST_HOLLOW_CERO = CombatStats.COST_CERO;
+    public static final int COOLDOWN_HOLLOW_CERO = CombatStats.COOLDOWN_CERO;
+    public static final float HOLLOW_CERO_DAMAGE = CombatStats.PLAYER_CERO_DAMAGE;
+    public static final float HOLLOW_CERO_DAMAGE_ARRANCAR = 26f;
+
+    // ------------------------------------------------------------------ Bala (Sneak + X, stage 3 and up)
+    public static final float COST_BALA = 4f;
+    public static final int COOLDOWN_BALA = 10;
+    public static final float BALA_DAMAGE = 8f;
+    /** Speed (blocks a tick): the Arrancar mob's. Not in spec. */
+    public static final float BALA_SPEED = 2.6f;
+    public static final double BALA_RANGE = 24;
+    public static final int BALA_LIFETIME = (int) Math.ceil(BALA_RANGE / BALA_SPEED);
+
+    // ------------------------------------------------------------------ Sonído (V, stage 3 and up)
+    public static final float COST_SONIDO = 9f;
+    public static final int COOLDOWN_SONIDO = 15;
+    public static final double SONIDO_DISTANCE = 9;
+
+    // ------------------------------------------------------------------ Hierro (C, stage 3 and up)
+    /** Reiatsu a second, regeneration still running. */
+    public static final float HIERRO_DRAIN = 5f;
+    /** Melee blows and projectiles: damage taken times this (40% less). */
+    public static final float HIERRO_DAMAGE_TAKEN = 0.6f;
+    /** At most one HIERRO_BLOCK effect and quest count per this many ticks (4 a second). */
+    public static final int HIERRO_BLOCK_INTERVAL = 5;
+
+    // ------------------------------------------------------------------ Descorrer (Sneak + V, stage 3 and up)
+    public static final float COST_DESCORRER = 60f;
+    public static final int COOLDOWN_DESCORRER = 3 * 60 * 20;
+
+    // ------------------------------------------------------------------ Resurrección (Sneak + Z, stage 4)
+    public static final float COST_RESURRECCION = 40f;
+    /**
+     * Total Reiatsu a second in the form, no regeneration. Progression already takes 4 at release 2;
+     * {@link Paths#extraDrain} takes the other 2 (Design/Paths.md).
+     */
+    public static final float RESURRECCION_DRAIN = 6f;
+    public static final double RESURRECCION_ARMOR = 4;
+    public static final double RESURRECCION_SPEED = 0.20;
+
+    // ------------------------------------------------------------------ Gran Rey Cero (X in Resurrección)
+    public static final float COST_GRAN_REY_CERO = 60f;
+    /** Health paid when the charge starts; refused at this much health or less. */
+    public static final float GRAN_REY_CERO_BLOOD = 4f;
+    public static final int COOLDOWN_GRAN_REY_CERO = 20 * 20;
+    public static final float GRAN_REY_CERO_DAMAGE = 36f;
+    public static final double GRAN_REY_CERO_BLAST = 5;
+    public static final float GRAN_REY_CERO_CRATER = 4f;
+    public static final double GRAN_REY_CERO_RANGE = 48;
+    public static final float GRAN_REY_CERO_SPEED = CombatStats.CERO_SPEED;
+    public static final int GRAN_REY_CERO_LIFETIME = (int) Math.ceil(GRAN_REY_CERO_RANGE / GRAN_REY_CERO_SPEED);
+    /** The charge, rooted (1.5 s). */
+    public static final int GRAN_REY_CERO_CHARGE_TICKS = 30;
+
+    // ------------------------------------------------------------------ devouring (index = Hollow tier 1..4; 0 unused)
+    public static final float[] DEVOUR_REIATSU = {0f, 6f, 20f, 40f, 100f};
+    public static final float[] DEVOUR_HEALTH = {0f, 2f, 4f, 6f, 10f};
+    public static final int[] DEVOUR_POINTS = {0, 1, 4, 10, 40};
+    /** A Plus soul, eaten with an empty hand (not in Soul Society). */
+    public static final float PLUS_DEVOUR_REIATSU = 10f;
+    public static final int PLUS_DEVOUR_POINTS = 1;
+    public static final int PLUS_DEVOUR_XP = 10;
 
     // ================================================================== Faction gear (Design/Factions.md, Dimensions.md)
 

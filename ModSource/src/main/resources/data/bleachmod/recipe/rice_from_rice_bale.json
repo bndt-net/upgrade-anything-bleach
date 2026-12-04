@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:rice_bale"
+  ],
+  "result": {
+    "id": "bleachmod:rice",
+    "count": 9
+  }
+}

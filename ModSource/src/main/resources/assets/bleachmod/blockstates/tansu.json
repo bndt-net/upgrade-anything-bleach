@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/tansu"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/tansu",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/tansu",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/tansu",
+      "y": 270
+    }
+  }
+}

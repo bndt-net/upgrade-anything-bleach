@@ -38,7 +38,8 @@ final class VfxGraph {
             VfxParticles.BUTTERFLY, VfxParticles.RIFT, VfxParticles.GLOW, VfxParticles.SHOJI, VfxParticles.SWORD, VfxParticles.SILHOUETTE,
             VfxParticles.PETAL, VfxParticles.FLAKE, VfxParticles.FLAME, VfxParticles.BOLT, VfxParticles.BURST, VfxParticles.WING,
             VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH, VfxParticles.ICEWING,
-            VfxParticles.PETAL2, VfxParticles.BLADE, VfxParticles.SEGMENT};
+            VfxParticles.PETAL2, VfxParticles.BLADE, VfxParticles.SEGMENT, VfxParticles.HITMARK,
+            VfxParticles.HOLLOWMARK};
 
     // ------------------------------------------------------------------------------------------------ data
 
@@ -113,6 +114,8 @@ final class VfxGraph {
         boolean phase;
         /** Looping effects: {@code once} plays only in the first cycle (an opening), {@code later} only after it. */
         boolean once, later;
+        /** {@code attract} pulls toward the far end of the direction (its length) instead of the emission point. */
+        boolean home;
         int sprite = 11, fmode = FIX, fidx, fcount = 1, fticks = 4;
         int shape = POINT;
         float r0, r1, h0, h1, l0, l1, cone, twist = -1f;
@@ -138,6 +141,7 @@ final class VfxGraph {
         P onlyFirst() { onlyFirst = true; return this; }
         P once() { once = true; return this; }
         P later() { later = true; return this; }
+        P home() { home = true; return this; }
         /** Sizes are not multiplied by the instance scale (when scale means a radius, e.g. the petal storm). */
         P fixedSize() { fixedSize = true; return this; }
         P spr(int s, int mode, int idx, int count, int ticks) { sprite = s; fmode = mode; fidx = idx; fcount = count; fticks = ticks; return this; }
@@ -455,7 +459,13 @@ final class VfxGraph {
             b.curl(p.curl, RAND.nextFloat() * Mth.TWO_PI);
         }
         if (p.attract != 0f) {
-            b.attract(cx, cy, cz, p.attract);
+            if (p.home) {
+                // pulled to the far end of the direction (Devour: the remains into the eater's chest)
+                origin(e, p.ax, p.ay, p.az, p.face, true, false);
+                b.attract(ox, oy, oz, p.attract);
+            } else {
+                b.attract(cx, cy, cz, p.attract);
+            }
         }
         if (p.orbit != 0f) {
             float rad = Mth.sqrt(qx * qx + qz * qz);

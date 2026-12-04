@@ -65,7 +65,7 @@ public final class Projectiles {
     /** The Cero family: what Sealed and Bound shut off. */
     public static boolean isCero(ProjectileKind kind) {
         return kind == ProjectileKind.CERO || kind == ProjectileKind.CERO_GREEN || kind == ProjectileKind.CERO_BLACK
-                || kind == ProjectileKind.BALA;
+                || kind == ProjectileKind.BALA || kind == ProjectileKind.GRAN_REY_CERO;
     }
 
     private Projectiles() {

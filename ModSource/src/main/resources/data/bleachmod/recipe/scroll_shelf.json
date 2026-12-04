@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#minecraft:planks",
+    "R": "minecraft:paper"
+  },
+  "pattern": [
+    "PPP",
+    "RRR",
+    "PPP"
+  ],
+  "result": {
+    "id": "bleachmod:scroll_shelf"
+  }
+}

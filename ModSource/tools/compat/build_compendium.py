@@ -476,7 +476,7 @@ level = [x.strip() for x in level]
 
 # --- 1. Start here
 topic("bleach_welcome", "Bleach in this pack", "soul_handbook", [
-    "Bleach: Soul Reaper is an unofficial fan mod. You start as a human who can see the restless dead, and grow into a Soul Reaper, a Quincy or a Fullbringer.",
+    "Shonen Awakening: Bleach is an unofficial fan mod. You start as a human who can see the restless dead, and grow into a Soul Reaper, a Quincy or a Fullbringer.",
     "Hollows hunt the living world at night. Soul Society and Hueco Mundo wait beyond the gates.",
     "- This chapter holds what is Bleach's own: spiritual pressure, the paths, the Zanpakuto, its charms, gear and gates.",
     "- Like every series, the rest is in the book's reference chapters under groups named \"Bleach: ...\": Hollows in the Bestiary, Espada and captains in Bosses, the worlds and places in World and places, and its tools, food, ores and blocks in theirs. Souls are in People and allies under \"Bleach\", and each armor set has a group of its own in Armor.",

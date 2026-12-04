@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:signs",
+    "minecraft:black_dye"
+  ],
+  "result": {
+    "id": "bleachmod:shop_signboard"
+  }
+}

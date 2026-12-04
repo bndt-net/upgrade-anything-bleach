@@ -1,5 +1,6 @@
 package com.bleachmod.skill;
 
+import static com.bleachmod.skill.SkillBranch.ARRANCAR;
 import static com.bleachmod.skill.SkillBranch.CROSS;
 import static com.bleachmod.skill.SkillBranch.FULLBRING;
 import static com.bleachmod.skill.SkillBranch.HAKUDA;
@@ -8,21 +9,28 @@ import static com.bleachmod.skill.SkillBranch.HOLLOW;
 import static com.bleachmod.skill.SkillBranch.KIDO;
 import static com.bleachmod.skill.SkillBranch.QUINCY;
 import static com.bleachmod.skill.SkillBranch.ZANJUTSU;
+import static com.bleachmod.skill.SkillStat.ARRANCAR_REGEN;
 import static com.bleachmod.skill.SkillStat.ARROW_COST;
 import static com.bleachmod.skill.SkillStat.ARROW_DAMAGE;
+import static com.bleachmod.skill.SkillStat.BALA_COST;
+import static com.bleachmod.skill.SkillStat.BLOOD_PRICE;
 import static com.bleachmod.skill.SkillStat.BLUT_VENE_DRAIN;
 import static com.bleachmod.skill.SkillStat.BRINGER_CHAIN;
 import static com.bleachmod.skill.SkillStat.CERO_COST;
 import static com.bleachmod.skill.SkillStat.CERO_DAMAGE;
 import static com.bleachmod.skill.SkillStat.CLAD_ARMOR;
 import static com.bleachmod.skill.SkillStat.DANKU;
+import static com.bleachmod.skill.SkillStat.DESCORRER_COOLDOWN;
 import static com.bleachmod.skill.SkillStat.DEVOUR;
+import static com.bleachmod.skill.SkillStat.DEVOUR_GAIN;
 import static com.bleachmod.skill.SkillStat.FLASH_COOLDOWN;
 import static com.bleachmod.skill.SkillStat.FLASH_COST;
 import static com.bleachmod.skill.SkillStat.FLASH_RANGE;
 import static com.bleachmod.skill.SkillStat.FORM_MELEE;
 import static com.bleachmod.skill.SkillStat.FULLBRING_DAMAGE;
+import static com.bleachmod.skill.SkillStat.GONZUI;
 import static com.bleachmod.skill.SkillStat.HEALTH;
+import static com.bleachmod.skill.SkillStat.HIERRO_DRAIN;
 import static com.bleachmod.skill.SkillStat.HOLLOW_REGEN;
 import static com.bleachmod.skill.SkillStat.IAIDO;
 import static com.bleachmod.skill.SkillStat.IMPRINT_GAIN;
@@ -130,6 +138,12 @@ public final class SkillTree {
     public static final float BOOTS_PER_HEALTH = 0.02f;
     public static final float BOOTS_MAX = 0.16f;
     public static final int BOOTS_WINDOW = 200;
+    /** Gonzui (Hollow path): how long after a meal (ticks), the melee bonus and the Cero / Bala discount. */
+    public static final int GONZUI_TICKS = 160;
+    public static final float GONZUI_DAMAGE = 0.10f;
+    public static final float GONZUI_COST = 0.20f;
+    /** High-Speed Regeneration (Hollow path): ticks without being hurt before it heals. */
+    public static final int AR_REGEN_DELAY = 100;
 
     // ------------------------------------------------------------------ node record
 
@@ -279,6 +293,17 @@ public final class SkillTree {
         add(n("fb_focus", FULLBRING, 1, 2, 2, 1, 15, FORM_MELEE, 0.02).req("fb_blast").pct());
         add(n("fb_reach", FULLBRING, 1, 3, 2, 1, 15, SOUL_PULL_RANGE, 2).req("fb_focus").num());
         add(n("fb_boots", FULLBRING, 0, 4, 1, 3, 30, NONE, 0).req("fb_clad").key(pct(BOOTS_PER_HEALTH), pct(BOOTS_MAX), sec(BOOTS_WINDOW)));
+
+        // Hollow path (Design/SkillTree.md, "Hollow (Hollow path)")
+        add(n("ar_devour", ARRANCAR, 0, 0, 2, 1, 0, DEVOUR_GAIN, 0.25).pct());
+        add(n("ar_regen", ARRANCAR, -1, 1, 2, 1, 5, ARRANCAR_REGEN, 0.3).req("ar_devour").num().args(sec(AR_REGEN_DELAY)));
+        add(n("ar_cero", ARRANCAR, 1, 1, 3, 1, 10, CERO_DAMAGE, 0.04).req("ar_devour").pct());
+        add(n("ar_cero_cost", ARRANCAR, 1, 2, 2, 1, 10, CERO_COST, -0.05).req("ar_cero").pct());
+        add(n("ar_hierro", ARRANCAR, -1, 2, 2, 1, 30, HIERRO_DRAIN, -0.10).req("ar_regen").pct());
+        add(n("ar_descorrer", ARRANCAR, -2, 2, 1, 1, 30, DESCORRER_COOLDOWN, -0.5).req("ar_regen").pct());
+        add(n("ar_bala", ARRANCAR, 2, 3, 2, 1, 30, BALA_COST, -0.05).req("ar_cero_cost").pct());
+        add(n("ar_granrey", ARRANCAR, 1, 3, 1, 1, 40, BLOOD_PRICE, -2).req("ar_cero_cost").num());
+        add(n("ar_gonzui", ARRANCAR, 0, 3, 1, 3, 25, GONZUI, 1).req("ar_cero").key(sec(GONZUI_TICKS), pct(GONZUI_DAMAGE), pct(GONZUI_COST)));
     }
 
     // ------------------------------------------------------------------ table access

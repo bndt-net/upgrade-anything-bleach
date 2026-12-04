@@ -499,7 +499,7 @@ public class QuestScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) {
+        if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
         layout();
@@ -583,7 +583,7 @@ public class QuestScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         HandbookPages pages = pages();
-        if (pages != null && event.button() == 0) {
+        if (pages != null && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             layout();
             if (pages.drag((float) event.x() / k - ox, (float) event.y() / k - oy, (float) dx / k, (float) dy / k)) {
                 return true;

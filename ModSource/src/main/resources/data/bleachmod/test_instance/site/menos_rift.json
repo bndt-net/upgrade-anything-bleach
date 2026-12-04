@@ -1,0 +1,10 @@
+{
+  "type": "bleachmod:site",
+  "site": "menos_rift",
+  "environment": "bleachmod:sites",
+  "structure": "bleachmod:site_test/menos_rift",
+  "max_ticks": 12000,
+  "required": false,
+  "manual_only": true,
+  "sky_access": true
+}

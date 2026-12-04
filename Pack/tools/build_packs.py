@@ -31,6 +31,7 @@ import glob
 import hashlib
 import json
 import os
+import shutil
 import sys
 import zipfile
 
@@ -57,6 +58,8 @@ ARSENAL_JARS = ["upgradearsenal-1.5.0-bleach.jar", "upgradearsenal-1.5.0-preview
 SOURCES = os.path.join(ROOT, "ModSource", "src")
 OVERRIDES = os.path.join(ROOT, "Pack", "overrides")
 OUT = os.path.join(ROOT, "Pack", "out")
+# The finished pack files are also copied here, where the owner looks for them (git-ignored except its README).
+USABLE = os.path.join(ROOT, "UsableModpack")
 EXTRA_FOLDERS = ("mods/", "resourcepacks/")
 ENV_VALUES = ("required", "optional", "unsupported")
 
@@ -254,6 +257,18 @@ def modrinth(over, files):
     return path, len(files)
 
 
+def publish(paths):
+    """Copies the pack files just built to UsableModpack/ and removes older pack files there (its README stays)."""
+    os.makedirs(USABLE, exist_ok=True)
+    keep = {os.path.basename(p) for p in paths}
+    for name in os.listdir(USABLE):
+        if name.endswith((".zip", ".mrpack")) and name not in keep:
+            os.remove(os.path.join(USABLE, name))
+    for path in paths:
+        shutil.copy2(path, os.path.join(USABLE, os.path.basename(path)))
+    print(f"copied to:       {os.path.relpath(USABLE, ROOT)}{os.sep} ({', '.join(sorted(keep))})")
+
+
 def main():
     args = sys.argv[1:]
     check = "--check" in args
@@ -303,6 +318,7 @@ def main():
     built = [curseforge(over, extra_cf, cf_entries)]
     if files is not None:
         built.append(modrinth(over, files))
+    publish([path for path, _ in built])
     for path, count in built:
         print(f"{os.path.basename(path)}: {os.path.getsize(path) / 1048576:.1f} MB, {count} files by reference, "
               f"{sum(1 for k in over if k.startswith('mods/'))} bundled jars, "

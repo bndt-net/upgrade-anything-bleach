@@ -56,10 +56,10 @@ final class Quincy {
 
     /** Returns the key cooldown to apply, or 0. Techniques keep their own cooldowns. */
     static int key(ServerPlayer player, Ability ability) {
-        SoulData data = Progression.get(player);
+        int stage = Unbound.stage(player); // every stage gate is open in Creative
         switch (ability) {
             case RELEASE -> {
-                if (player.isShiftKeyDown() && data.stage() >= Stage.BANKAI) {
+                if (player.isShiftKeyDown() && stage >= Stage.BANKAI) {
                     toggleVollstandig(player);
                 } else {
                     toggleBow(player);
@@ -67,9 +67,9 @@ final class Quincy {
                 return CombatStats.COOLDOWN_RELEASE;
             }
             case SPECIAL -> {
-                if (data.stage() < Stage.SHIKAI) {
+                if (stage < Stage.SHIKAI) {
                     player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.need_ginrei"));
-                } else if (data.stage() >= Stage.VISORED && !player.isShiftKeyDown()) {
+                } else if (stage >= Stage.VISORED && !player.isShiftKeyDown()) {
                     PathTechniques.use(player, PathTechnique.SKLAVEREI);
                 } else if (!holdsBow(player)) {
                     player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.need_bow"));
@@ -97,9 +97,14 @@ final class Quincy {
 
     // ------------------------------------------------------------------ the bow
 
-    /** The bow a Quincy of this stage draws: Kojaku, or Ginrei Kojaku from stage 2. */
-    static Item bowFor(int stage) {
-        return stage >= Stage.SHIKAI ? CombatItems.GINREI_KOJAKU.get() : CombatItems.KOJAKU.get();
+    /** The bow a Quincy of this stage draws: Kojaku, or Ginrei Kojaku from stage 2 (always in Creative). */
+    static Item bowFor(Player player) {
+        return Unbound.stage(player) >= Stage.SHIKAI ? CombatItems.GINREI_KOJAKU.get() : CombatItems.KOJAKU.get();
+    }
+
+    /** Who may draw and keep a Reishi bow: a Quincy, or anyone in Creative (Unbound). */
+    static boolean mayHoldBow(Player player) {
+        return Progression.get(player).isQuincy() || Unbound.active(player);
     }
 
     static boolean holdsBow(Player player) {
@@ -118,7 +123,7 @@ final class Quincy {
         if (PathTechniques.refuseSuppressed(player)) {
             return;
         }
-        if (!Paths.carries(player, CombatItems.QUINCY_CROSS.get())) {
+        if (!Unbound.active(player) && !Paths.carries(player, CombatItems.QUINCY_CROSS.get())) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.need_cross"));
             return;
         }
@@ -131,7 +136,7 @@ final class Quincy {
             }
             inventory.setItem(free, held);
         }
-        inventory.setItem(selected, new ItemStack(bowFor(Progression.get(player).stage())));
+        inventory.setItem(selected, new ItemStack(bowFor(player)));
         player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, player.getSoundSource(), 1f, 1.4f);
     }
 
@@ -174,7 +179,7 @@ final class Quincy {
     // ------------------------------------------------------------------ technique effects (PathTechnique acts)
 
     static void heiligPfeil(ServerPlayer player, ServerLevel level) {
-        int stage = Math.clamp(Progression.get(player).stage(), 1, PathStats.HEILIG_DAMAGE.length - 1);
+        int stage = Math.clamp(Unbound.stage(player), 1, PathStats.HEILIG_DAMAGE.length - 1);
         float damage = arrowDamage(player, PathStats.HEILIG_DAMAGE[stage] * drawPower);
         arrow(player, damage, PathStats.HEILIG_SPEED * drawPower, player.getLookAngle());
         level.playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT, player.getSoundSource(), 1f, 1.4f + drawPower * 0.4f);
@@ -225,11 +230,14 @@ final class Quincy {
 
     static boolean canBlutVene(ServerPlayer player, ServerLevel level) {
         SoulData data = Progression.get(player);
+        if (Unbound.active(player)) {
+            return true; // Creative: no level gate, no Reiatsu floor
+        }
         if (data.level() < PathStats.BLUT_VENE_LEVEL) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.vene_locked", PathStats.BLUT_VENE_LEVEL));
             return false;
         }
-        if (!player.isCreative() && data.reiatsu() < PathStats.BLUT_VENE_MIN_REIATSU) {
+        if (data.reiatsu() < PathStats.BLUT_VENE_MIN_REIATSU) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.no_reiatsu"));
             return false;
         }
@@ -238,6 +246,7 @@ final class Quincy {
 
     static void bluteVeneOn(ServerPlayer player, ServerLevel level) {
         VENE.add(player.getUUID());
+        Stances.onVeneOn(player); // canon: Blut Vene and Blut Arterie never flow together
         Vfx.play(level, player.position(), VfxKind.BLUT_VENE);
         level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), player.getSoundSource(), 1f, 0.6f);
     }
@@ -246,14 +255,19 @@ final class Quincy {
         return VENE.contains(player.getUUID());
     }
 
+    /** Ends Blut Vene (Blut Arterie going up, {@link Stances}). Returns true if it was up. */
+    static boolean endVene(Player player) {
+        return VENE.remove(player.getUUID());
+    }
+
+    /** In Vollständig: a Quincy's own ({@code SoulData.release}), or one borrowed in Creative (Unbound). */
     static boolean vollstandig(Player player) {
-        SoulData data = Progression.get(player);
-        return data.isQuincy() && data.release() == VOLLSTANDIG_RELEASE;
+        return Unbound.pathForm(player, SoulData.PATH_QUINCY) == VOLLSTANDIG_RELEASE;
     }
 
     private static void toggleVollstandig(ServerPlayer player) {
         if (vollstandig(player)) {
-            Progression.set(player, Progression.get(player).withRelease(0));
+            Unbound.setPathForm(player, SoulData.PATH_QUINCY, 0);
             player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.vollstandig_off"));
             return;
         }
@@ -261,7 +275,7 @@ final class Quincy {
     }
 
     static void vollstandigOn(ServerPlayer player, ServerLevel level) {
-        Progression.set(player, Progression.get(player).withRelease(VOLLSTANDIG_RELEASE));
+        Unbound.setPathForm(player, SoulData.PATH_QUINCY, VOLLSTANDIG_RELEASE);
         HOPS.put(player.getUUID(), PathStats.VOLLSTANDIG_HOPS);
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, player.getSoundSource(), 1f, 1.4f);
     }
@@ -278,7 +292,11 @@ final class Quincy {
 
     // ------------------------------------------------------------------ every tick
 
-    static void tick(ServerPlayer player, SoulData data) {
+    /**
+     * Every tick for a Quincy, and for a Creative player borrowing the Quincy keys ({@code own} false: their forms
+     * run, but nothing about the ladder does).
+     */
+    static void tick(ServerPlayer player, SoulData data, boolean own) {
         ServerLevel level = player.level();
         long now = level.getGameTime();
         Long sklavereiEnd = SKLAVEREI.get(player.getUUID());
@@ -304,6 +322,9 @@ final class Quincy {
             drain += Math.max(0f, Progression.reiatsuPerSecond(player, data));
         }
         data = Paths.drain(player, data, drain);
+        if (!own) {
+            return; // borrowed in Creative: free, and the ladder is not this player's
+        }
         if (data.reiatsu() <= 0f && !player.isCreative() && (veneActive(player) || data.release() != 0)) {
             VENE.remove(player.getUUID());
             Progression.set(player, data.withRelease(0));
@@ -342,6 +363,28 @@ final class Quincy {
             Vec3 v = player.getDeltaMovement();
             Techniques.launch(player, new Vec3(v.x, PathStats.VOLLSTANDIG_HOP_SPEED, v.z));
             player.level().playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, player.getSoundSource(), 0.6f, 1.6f);
+        }
+    }
+
+    /**
+     * Out of Creative (from {@link Unbound#settle}): a Quincy's Vollständig, Blut Vene or Sklaverei that only Creative's
+     * open gates allowed ends now. A no-op for anyone else and for what the Quincy has earned.
+     */
+    static void dropUnearned(ServerPlayer player) {
+        SoulData data = Progression.get(player);
+        if (!data.isQuincy()) {
+            return;
+        }
+        if (data.release() == VOLLSTANDIG_RELEASE && data.stage() < PathTechnique.VOLLSTANDIG.stage()) {
+            Progression.set(player, data.withRelease(0));
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.vollstandig_off"));
+        }
+        if (veneActive(player) && data.level() < PathTechnique.BLUT_VENE.minLevel()) {
+            VENE.remove(player.getUUID());
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.vene_off"));
+        }
+        if (SKLAVEREI.containsKey(player.getUUID()) && data.stage() < PathTechnique.SKLAVEREI.stage()) {
+            SKLAVEREI.remove(player.getUUID());
         }
     }
 

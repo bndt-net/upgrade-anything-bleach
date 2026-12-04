@@ -1,0 +1,72 @@
+# To test
+
+What the owner should try in the game, collected from every session on 2026-12-04 for release `v0.1.0-preview4`.
+**Nobody has played any of this.** What has been checked is automated: both mods compile, the data loads on a server
+with no player, and models and textures were looked at in drawn pictures.
+
+- The lists themselves are in `parts/`, one file per session, each with: how to get there, what to do, what should
+  happen, what counts as a failure.
+- Tell any session what you saw. Results are written down in `Results.md`, and a failure goes back to the session
+  that owns the feature.
+- A session that finishes something nobody has played adds it to its own file in `parts/`.
+
+## Which install to use
+
+Install the new pack as a **fresh instance** from `UsableModpack/` (or from the GitHub release): the CurseForge zip in
+the CurseForge app, or the `.mrpack` in the Modrinth App or Prism. The new key defaults apply by themselves only on a
+fresh install; an existing profile keeps its old keys. Use a creative world with cheats on unless a step says
+survival.
+
+If the game crashes, note what you were doing and keep `logs/latest.log` and the newest file in `crash-reports/`.
+
+## Start here (about 15 minutes)
+
+These decide whether anything else can be tested. Stop and report at the first failure.
+
+1. **The pack starts.** Reach the title screen with no error screen. "Default Options" is in the Mods list; it has
+   never been loaded in this pack before. (`parts/key-conflicts.md`, `parts/create-style-multiblock.md` 1)
+2. **A world loads** and you can fly around for a minute without holes in the terrain or a crash.
+   (`parts/chunks-fade-in.md` 1)
+3. **Controls screen.** Options > Controls > Key Binds: one section "Shonen Awakening" with "Power: Move 1" and so
+   on, no Bleach section, no red entry on a power key. (`parts/key-wiring.md`, `parts/key-conflicts.md`)
+4. **Awaken.** Press K, pick the Reiatsu card. The role names spin and land on one role, and you get that role's
+   item and one Fate Die. (`parts/create-style-multiblock.md` 2)
+5. **The power keys.** Z releases, V technique, B step, N mask, M casts the marked move, K opens the Bleach skill
+   tree, R turns Empowered Hits on, `[` guards, J opens spirit sense. One key press does one thing.
+   (`parts/key-wiring.md`, `parts/create-style-multiblock.md` 12)
+6. **The gallery.** On open ground far from spawn run `/test`, then `/test here confirm`, and wait 2 to 4 minutes.
+   Every mob, item, effect and structure of the Bleach mod is laid out. Most of the "looks" lists below can be
+   judged from here. (`parts/mod-files-error-check.md` 1, `parts/pack-mods.md`)
+
+## Then, in this order
+
+| # | Area | File in `parts/` | Features |
+|---|---|---|---|
+| 1 | Roles, role roll, Fate Die, resets, skill tree, Creative attacks, big moments, Hollow Mask on the face | `create-style-multiblock.md` | 20 |
+| 2 | Power keys: Empowered Hits, guard, spirit sense, move wheel, key names | `key-wiring.md` | 9 |
+| 3 | Other mods' keys moved off the power keys | `key-conflicts.md` | 8 |
+| 4 | Senkaimon gate, Garganta rift, the six reshaped Hollows | `mob-models-and-portals.md` | 3 |
+| 5 | Worn armour: all 40 pieces | `armour.md` | 15 |
+| 6 | Hollow textures and four remodelled creatures | `hollow-textures.md` | 5 |
+| 7 | NPC textures: captains, Espada and the rest | `npc-textures.md` | 8 |
+| 8 | Giant groves in Overworld forests; decoration blocks, banners, building materials and their recipes | `decoration-blocks.md` | 8 |
+| 9 | Persimmon tree, drying rack, Sekkiseki bars | `persimmon-rack-bars.md` | 5 |
+| 10 | Structures built by `/test structures` | `pack-mods.md` | 7 |
+| 11 | Passive wildlife: eleven creatures | `passive-mobs.md` | 12 |
+| 12 | Hunter x Hunter mobs as 3D models | `hxh-mob-skins.md` | 7 |
+| 13 | ODM gear: winch, steering, auto refuel, 3D model | `odm-gear.md` | 6 |
+| 14 | Chunks Fade In, the extra mod set, the effects switched off | `chunks-fade-in.md` | 4 |
+| 15 | `/test` gallery on a server, Gigai Charm after quitting on the death screen | `mod-files-error-check.md` | 2 |
+| 16 | Suspected defects found by reading the code; playing confirms or clears each | `audit.md` | 15 |
+| 17 | New structure: the Menos Rift (after `v0.1.0-preview4`) | `new-structures.md` | 2 |
+
+`hxh-contents.md` has nothing to test.
+
+## Known before you start
+
+- **Hollow role.** A player can be given the Hollow path, but its attacks, items, effects and quests are not
+  finished. See `create-style-multiblock.md` 20 for what works.
+- **Existing profile.** The moved keys of JourneyMap, Traveler's Backpack and voice chat show up only on a fresh
+  install, or after pressing Reset on each entry.
+- **Needs two players or a server:** `audit.md` 15, `mod-files-error-check.md` 1.
+- **Not in the mod:** the 56 models in `BlockbenchRemake/` are a comparison set only.

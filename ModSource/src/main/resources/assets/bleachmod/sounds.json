@@ -1284,5 +1284,63 @@
         "name": "bleachmod:technique/bankai2"
       }
     ]
+  },
+  "technique.moment_rise": {
+    "subtitle": "subtitles.bleachmod.technique.moment_rise",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/moment_rise1"
+      },
+      {
+        "name": "bleachmod:technique/moment_rise2"
+      }
+    ]
+  },
+  "technique.moment_hit": {
+    "subtitle": "subtitles.bleachmod.technique.moment_hit",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/moment_hit1"
+      },
+      {
+        "name": "bleachmod:technique/moment_hit2"
+      }
+    ]
+  },
+  "technique.sonido": {
+    "subtitle": "subtitles.bleachmod.technique.sonido",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/sonido1"
+      },
+      {
+        "name": "bleachmod:technique/sonido2"
+      },
+      {
+        "name": "bleachmod:technique/sonido3"
+      }
+    ]
+  },
+  "technique.hierro": {
+    "subtitle": "subtitles.bleachmod.technique.hierro",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/hierro1"
+      },
+      {
+        "name": "bleachmod:technique/hierro2"
+      }
+    ]
+  },
+  "technique.devour": {
+    "subtitle": "subtitles.bleachmod.technique.devour",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/devour1"
+      },
+      {
+        "name": "bleachmod:technique/devour2"
+      }
+    ]
   }
 }

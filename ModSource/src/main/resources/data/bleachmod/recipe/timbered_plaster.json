@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "W": "bleachmod:seireitei_wall",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "WSW",
+    "SSS",
+    "WSW"
+  ],
+  "result": {
+    "id": "bleachmod:timbered_plaster",
+    "count": 4
+  }
+}

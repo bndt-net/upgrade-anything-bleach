@@ -65,7 +65,8 @@ final class PlacesBridge {
             Map.entry("quincy_ruins", QUINCY),
             Map.entry("xcution_hideout", HIDEOUTS),
             Map.entry("visored_warehouse", HIDEOUTS),
-            Map.entry("abandoned_clinic", HIDEOUTS));
+            Map.entry("abandoned_clinic", HIDEOUTS),
+            Map.entry("menos_rift", DENS));
 
     /** Words in a future structure's name that pick its group, checked in this order. */
     private static final List<Map.Entry<String, List<String>>> HINTS = List.of(

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "bleachmod:block/seireitei_wall",
+    "side": "bleachmod:block/seireitei_wall",
+    "top": "bleachmod:block/seireitei_wall"
+  }
+}

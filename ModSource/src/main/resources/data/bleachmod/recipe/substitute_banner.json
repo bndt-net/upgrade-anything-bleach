@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "minecraft:stick",
+    "W": "minecraft:black_wool",
+    "M": "minecraft:bone"
+  },
+  "pattern": [
+    "SSS",
+    "WMW",
+    " W "
+  ],
+  "result": {
+    "id": "bleachmod:substitute_banner",
+    "count": 2
+  }
+}

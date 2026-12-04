@@ -1,0 +1,739 @@
+From 136a10ce5bb352de7ab515078f6f82fd2e2d270f Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 10:39:33 -0800
+Subject: [PATCH 19/22] Creative tabs and tooltip label by series (JJK, HxH,
+ AOT, Arsenal), from series.json
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/Artifacts.java    |   5 +-
+ .../com/upgradearsenal/ClientSeriesLabel.java |  75 ++++++++
+ src/main/java/com/upgradearsenal/Domains.java |   4 +-
+ src/main/java/com/upgradearsenal/JjkArcs.java |   5 +-
+ .../java/com/upgradearsenal/ModItems.java     |  44 ++++-
+ .../com/upgradearsenal/QuestMinecraft.java    |   6 +-
+ src/main/java/com/upgradearsenal/Series.java  | 159 ++++++++++++++++
+ .../java/com/upgradearsenal/Shifters.java     |   5 +-
+ src/main/java/com/upgradearsenal/Wild4.java   |   3 +-
+ .../java/com/upgradearsenal/Wild6Aot.java     |   6 +-
+ .../java/com/upgradearsenal/Wild6Hxh.java     |   5 +-
+ .../java/com/upgradearsenal/Wild6Jjk.java     |   5 +-
+ .../assets/upgradearsenal/series.json         |  57 ++++++
+ tools/series_report.py                        | 176 ++++++++++++++++++
+ 14 files changed, 515 insertions(+), 40 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/ClientSeriesLabel.java
+ create mode 100644 src/main/java/com/upgradearsenal/Series.java
+ create mode 100644 src/main/resources/assets/upgradearsenal/series.json
+ create mode 100644 tools/series_report.py
+
+diff --git a/src/main/java/com/upgradearsenal/Artifacts.java b/src/main/java/com/upgradearsenal/Artifacts.java
+index 577d49e..5685c09 100644
+--- a/src/main/java/com/upgradearsenal/Artifacts.java
++++ b/src/main/java/com/upgradearsenal/Artifacts.java
+@@ -31,7 +31,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
+ /**
+  * Module "artifacts": five-slot relic sets with rolled stats, levels and set bonuses (2 and 4 pieces), won in Domains.
+  * Items are in their own register (like the Trial Seal) so the Upgrader never prices or hands them out; they are added
+- * to the mod's creative tab by event. COMMON class.
++ * to the creative tab of their series (Series: Arsenal) by event. COMMON class.
+  */
+ public final class Artifacts {
+     private Artifacts() {}
+@@ -116,8 +116,7 @@ public final class Artifacts {
+     }
+ 
+     private static void onTabs(BuildCreativeModeTabContentsEvent event) {
+-        if (!event.getTabKey().equals(ModItems.TAB.getKey())) return;
+-        for (var e : ITEMS.getEntries()) event.accept(e.get());
++        for (var e : ITEMS.getEntries()) ModItems.addToSeriesTab(event, e.get());
+     }
+ 
+     // ------------------------------------------------------------------ enhancing
+diff --git a/src/main/java/com/upgradearsenal/ClientSeriesLabel.java b/src/main/java/com/upgradearsenal/ClientSeriesLabel.java
+new file mode 100644
+index 0000000..cb891cc
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/ClientSeriesLabel.java
+@@ -0,0 +1,75 @@
++package com.upgradearsenal;
++
++import java.util.List;
++import java.util.Optional;
++import com.mojang.datafixers.util.Either;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.network.chat.Component;
++import net.minecraft.network.chat.FormattedText;
++import net.minecraft.network.chat.Style;
++import net.minecraft.world.inventory.tooltip.TooltipComponent;
++import net.minecraft.world.item.ItemStack;
++import net.neoforged.api.distmarker.Dist;
++import net.neoforged.bus.api.EventPriority;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.ModList;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
++import net.neoforged.neoforge.client.event.RenderTooltipEvent;
++import net.neoforged.neoforge.common.NeoForge;
++
++/**
++ * The mod-name line of this mod's item tooltips reads the item's series instead (owner request 2026-12-04): "Shonen
++ * Awakening: JJK" where it said "Upgrade Arsenal". In this pack the line is Jade's ("Show mod name in item tooltip"):
++ * it appends it at RenderTooltipEvent.GatherComponents with LOWEST priority, and in the creative search tab its mixin
++ * puts it among the tab names instead. Whoever added it, the line is found by its text, which equals this mod's display
++ * name in the mod list; its style is kept. When the series label is already in the tooltip (the creative search tab
++ * lists the item's tabs, which are named after the series), the mod-name line is dropped instead of doubled. Without
++ * such a line nothing changes.
++ * <p>
++ * The listener is added at load complete, after every mod has registered its own, so at LOWEST it still runs after
++ * Jade's. Self-registers; physical client only.
++ */
++@EventBusSubscriber(modid = UpgradeArsenal.MODID, value = Dist.CLIENT)
++public final class ClientSeriesLabel {
++    private ClientSeriesLabel() {}
++
++    private static String modName;
++
++    @SubscribeEvent
++    public static void onLoadComplete(FMLLoadCompleteEvent event) {
++        event.enqueueWork(() -> {
++            modName = ModList.get().getModContainerById(UpgradeArsenal.MODID).map(c -> c.getModInfo().getDisplayName()).orElse(null);
++            NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientSeriesLabel::onGather);
++        });
++    }
++
++    public static void onGather(RenderTooltipEvent.GatherComponents event) {
++        ItemStack stack = event.getItemStack();
++        if (modName == null || modName.isEmpty() || stack.isEmpty()
++                || !UpgradeArsenal.MODID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) return;
++        Series series = Series.of(stack.getItem());
++        if (series == null) return;
++        List<Either<FormattedText, TooltipComponent>> lines = event.getTooltipElements();
++        boolean labelled = false;
++        for (int i = 1; i < lines.size(); i++) {
++            if (series.label.equals(text(lines.get(i)))) labelled = true;
++        }
++        // Index 0 is the item's own name; search from the end, where the mod name is.
++        for (int i = lines.size() - 1; i > 0; i--) {
++            Optional<FormattedText> left = lines.get(i).left();
++            if (left.isEmpty() || !modName.equals(left.get().getString())) continue;
++            if (labelled) {
++                lines.remove(i);
++            } else {
++                Style style = left.get().visit((st, s) -> Optional.of(st), Style.EMPTY).orElse(Style.EMPTY);
++                lines.set(i, Either.left(Component.literal(series.label).withStyle(style)));
++            }
++            return;
++        }
++    }
++
++    private static String text(Either<FormattedText, TooltipComponent> line) {
++        return line.left().map(FormattedText::getString).orElse(null);
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/Domains.java b/src/main/java/com/upgradearsenal/Domains.java
+index c9098c4..d6ce4ce 100644
+--- a/src/main/java/com/upgradearsenal/Domains.java
++++ b/src/main/java/com/upgradearsenal/Domains.java
+@@ -77,9 +77,7 @@ public final class Domains {
+         ENTITIES.register(modBus);
+         TYPES.register(modBus);
+         PIECES.register(modBus);
+-        modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
+-            if (e.getTabKey().equals(ModItems.TAB.getKey())) e.accept(GATE_ITEM.get());
+-        });
++        modBus.addListener((BuildCreativeModeTabContentsEvent e) -> ModItems.addToSeriesTab(e, GATE_ITEM.get()));
+         NeoForge.EVENT_BUS.register(Domains.class);
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/JjkArcs.java b/src/main/java/com/upgradearsenal/JjkArcs.java
+index f702bc6..b1167db 100644
+--- a/src/main/java/com/upgradearsenal/JjkArcs.java
++++ b/src/main/java/com/upgradearsenal/JjkArcs.java
+@@ -81,10 +81,7 @@ public final class JjkArcs {
+     }
+ 
+     static void onTab(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) {
+-        if (!event.getTabKey().equals(ModItems.TAB.getKey())) return;
+-        for (var e : JjkArcItems.ITEMS.getEntries()) {
+-            event.accept(new net.minecraft.world.item.ItemStack(e.get()), net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+-        }
++        for (var e : JjkArcItems.ITEMS.getEntries()) ModItems.addToSeriesTab(event, e.get());
+     }
+ 
+     private static void arc(String id, String name, String desc, String key, int color, int minLevel, JjkArcStory.Story story) {
+diff --git a/src/main/java/com/upgradearsenal/ModItems.java b/src/main/java/com/upgradearsenal/ModItems.java
+index a5de4db..59d00f1 100644
+--- a/src/main/java/com/upgradearsenal/ModItems.java
++++ b/src/main/java/com/upgradearsenal/ModItems.java
+@@ -213,12 +213,40 @@ public final class ModItems {
+             p -> p.shovel(ARSENAL, 1.5f, -3.0f).rarity(Rarity.UNCOMMON).fireResistant(),
+             spec().tip("Digs a 3x3 area (sneak to dig one block)"));
+ 
+-    // ------------------------------------------------------------ Creative tab
+-
+-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
+-            () -> CreativeModeTab.builder()
+-                    .title(Component.literal("Upgrade Arsenal"))
+-                    .icon(() -> new ItemStack(MJOLNIR.get()))
+-                    .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!Sorcery.RETIRED.contains(e.getId().getPath())) out.accept(e.get()); }))
+-                    .build());
++    // ------------------------------------------------------------ Creative tabs
++
++    /**
++     * One tab per series (Series decides which), in Series order: JJK, HxH, AOT, Arsenal. Each lists the items of this
++     * register first, in register order, then what the modules add by event (addToSeriesTab). Retired items stay out.
++     */
++    public static final Map<Series, DeferredHolder<CreativeModeTab, CreativeModeTab>> SERIES_TABS = seriesTabs();
++
++    private static Map<Series, DeferredHolder<CreativeModeTab, CreativeModeTab>> seriesTabs() {
++        Map<Series, DeferredHolder<CreativeModeTab, CreativeModeTab>> out = new java.util.EnumMap<>(Series.class);
++        Series previous = null;
++        for (Series s : Series.values()) {
++            Series after = previous;
++            out.put(s, TABS.register(s.tab, () -> {
++                CreativeModeTab.Builder b = CreativeModeTab.builder()
++                        .title(Component.literal(s.label))
++                        .icon(() -> {
++                            ItemStack icon = s.icon();
++                            return icon.isEmpty() ? new ItemStack(MJOLNIR.get()) : icon;
++                        })
++                        .displayItems((params, o) -> ITEMS.getEntries().forEach(e -> {
++                            if (!Sorcery.RETIRED.contains(e.getId().getPath()) && Series.of(e.get()) == s) o.accept(e.get());
++                        }));
++                if (after != null) b.withTabsBefore(UpgradeArsenal.id(after.tab));
++                return b.build();
++            }));
++            previous = s;
++        }
++        return java.util.Collections.unmodifiableMap(out);
++    }
++
++    /** Adds an item of a module's own register to the tab of its series, when that tab is the one being built. */
++    static void addToSeriesTab(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event, net.minecraft.world.level.ItemLike item) {
++        Series s = Series.of(item.asItem());
++        if (s != null && event.getTabKey().identifier().equals(SERIES_TABS.get(s).getId())) event.accept(item);
++    }
+ }
+diff --git a/src/main/java/com/upgradearsenal/QuestMinecraft.java b/src/main/java/com/upgradearsenal/QuestMinecraft.java
+index 6a508ad..c8c8203 100644
+--- a/src/main/java/com/upgradearsenal/QuestMinecraft.java
++++ b/src/main/java/com/upgradearsenal/QuestMinecraft.java
+@@ -25,7 +25,6 @@ import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.MobCategory;
+ import net.minecraft.world.entity.ai.attributes.Attributes;
+-import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.Rarity;
+@@ -107,9 +106,8 @@ public final class QuestMinecraft {
+     }
+ 
+     static void onTab(BuildCreativeModeTabContentsEvent event) {
+-        if (!event.getTabKey().equals(ModItems.TAB.getKey())) return;
+-        event.accept(new ItemStack(SCYTHE.get()), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+-        event.accept(new ItemStack(HORN.get()), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
++        ModItems.addToSeriesTab(event, SCYTHE.get());
++        ModItems.addToSeriesTab(event, HORN.get());
+     }
+ 
+     // ================================================================== the path
+diff --git a/src/main/java/com/upgradearsenal/Series.java b/src/main/java/com/upgradearsenal/Series.java
+new file mode 100644
+index 0000000..374a1f7
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/Series.java
+@@ -0,0 +1,159 @@
++package com.upgradearsenal;
++
++import com.google.gson.JsonElement;
++import com.google.gson.JsonObject;
++import com.google.gson.JsonParser;
++import java.io.InputStream;
++import java.io.InputStreamReader;
++import java.nio.charset.StandardCharsets;
++import java.util.ArrayList;
++import java.util.IdentityHashMap;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Locale;
++import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.Identifier;
++import net.minecraft.world.item.BlockItem;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.neoforged.neoforge.registries.DeferredHolder;
++import net.neoforged.neoforge.registries.DeferredRegister;
++
++/**
++ * The series an item of this mod belongs to (owner request 2026-12-04): its creative tab (ModItems.SERIES_TABS) and the
++ * last line of its tooltip (ClientSeriesLabel). The rules are data, in assets/upgradearsenal/series.json, read here and
++ * by tools/series_report.py (which prints every item per series without the game). In order, the first that answers:
++ * <ol>
++ * <li>the module register that holds the item ("registers": ClassName.ITEMS), for modules of one series only;</li>
++ * <li>the Compendium: the item's chapter ("chapters"), else its group ("groups"), else the start of its group
++ * ("group_prefixes"), as GuideData.place has them;</li>
++ * <li>id patterns ("ids", first match wins, GuideData.matches syntax);</li>
++ * <li>else ARSENAL.</li>
++ * </ol>
++ * Block items follow their block. Items of other mods have no series (null). COMMON class.
++ */
++public enum Series {
++    JJK("Shonen Awakening: JJK", "jjk", "sukuna_finger"),
++    HXH("Shonen Awakening: HxH", "hxh", "hunter_license"),
++    AOT("Shonen Awakening: AOT", "aot", "odm_gear"),
++    ARSENAL("Shonen Awakening: Arsenal", "arsenal", "mjolnir");
++
++    /** Tab title and tooltip line. */
++    public final String label;
++    /** Path of the creative tab id (upgradearsenal:&lt;tab&gt;). */
++    public final String tab;
++    /** Item id of the tab icon. */
++    private final String icon;
++
++    Series(String label, String tab, String icon) {
++        this.label = label;
++        this.tab = tab;
++        this.icon = icon;
++    }
++
++    /** The tab icon, or EMPTY when its item is not registered (its module is not in this build). */
++    public ItemStack icon() {
++        return BuiltInRegistries.ITEM.getOptional(UpgradeArsenal.id(icon)).map(ItemStack::new).orElse(ItemStack.EMPTY);
++    }
++
++    // ------------------------------------------------------------------ deciding
++
++    private record IdRule(String match, Series series) {}
++
++    private record Rules(Map<Item, Series> registers, Map<String, Series> chapters, Map<String, Series> groups,
++                         Map<String, Series> groupPrefixes, List<IdRule> ids) {}
++
++    private static final String FILE = "/assets/upgradearsenal/series.json";
++    private static final Map<Item, Series> CACHE = new ConcurrentHashMap<>();
++    private static Rules rules;
++
++    /** The series of an item of this mod; null for items of other mods. Call once registries are frozen. */
++    public static Series of(Item item) {
++        if (item == null || !UpgradeArsenal.MODID.equals(BuiltInRegistries.ITEM.getKey(item).getNamespace())) return null;
++        return CACHE.computeIfAbsent(item, Series::decide);
++    }
++
++    private static Series decide(Item item) {
++        Rules r = rules();
++        Series s = r.registers().get(item);
++        if (s != null) return s;
++
++        GuideData.Place place = GuideData.place(item);
++        s = r.chapters().get(place.chapter());
++        if (s != null) return s;
++        s = r.groups().get(place.group());
++        if (s != null) return s;
++        for (Map.Entry<String, Series> e : r.groupPrefixes().entrySet()) {
++            if (place.group().startsWith(e.getKey())) return e.getValue();
++        }
++
++        Identifier id = item instanceof BlockItem b ? BuiltInRegistries.BLOCK.getKey(b.getBlock()) : BuiltInRegistries.ITEM.getKey(item);
++        for (IdRule rule : r.ids()) {
++            if (GuideData.matches(rule.match(), id.getPath())) return rule.series();
++        }
++        return ARSENAL;
++    }
++
++    private static synchronized Rules rules() {
++        if (rules == null) rules = load();
++        return rules;
++    }
++
++    private static Rules load() {
++        JsonObject json = new JsonObject();
++        try (InputStream in = Series.class.getResourceAsStream(FILE)) {
++            if (in != null) json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
++            else UpgradeArsenal.LOG.error("Series rules {} are missing; every item is in the Arsenal tab", FILE);
++        } catch (Exception e) {
++            UpgradeArsenal.LOG.error("Series rules {} could not be read; every item is in the Arsenal tab", FILE, e);
++        }
++        Map<Item, Series> registers = new IdentityHashMap<>();
++        series(json, "registers").forEach((cls, s) -> register(cls, s, registers));
++        List<IdRule> ids = new ArrayList<>();
++        for (JsonElement e : GuideData.arr(json, "ids")) {
++            JsonObject o = e.getAsJsonObject();
++            Series s = parse(GuideData.str(o, "series", ""));
++            if (s != null) ids.add(new IdRule(GuideData.str(o, "match", ""), s));
++        }
++        return new Rules(registers, series(json, "chapters"), series(json, "groups"), series(json, "group_prefixes"), List.copyOf(ids));
++    }
++
++    /** A "name": "SERIES" object of the rules file, in file order; bad series names are logged and skipped. */
++    private static Map<String, Series> series(JsonObject json, String key) {
++        Map<String, Series> out = new LinkedHashMap<>();
++        for (Map.Entry<String, JsonElement> e : GuideData.obj(json, key).entrySet()) {
++            Series s = e.getValue().isJsonPrimitive() ? parse(e.getValue().getAsString()) : null;
++            if (s != null) out.put(e.getKey(), s);
++        }
++        return out;
++    }
++
++    private static Series parse(String name) {
++        try {
++            return valueOf(name.toUpperCase(Locale.ROOT));
++        } catch (IllegalArgumentException e) {
++            UpgradeArsenal.LOG.warn("Series rules: '{}' is not a series", name);
++            return null;
++        }
++    }
++
++    /** Every item of com.upgradearsenal.&lt;cls&gt;.ITEMS goes to s. A module missing from this build is skipped. */
++    private static void register(String cls, Series s, Map<Item, Series> into) {
++        try {
++            Object field = Class.forName("com.upgradearsenal." + cls).getDeclaredField("ITEMS").get(null);
++            if (!(field instanceof DeferredRegister<?> reg)) {
++                UpgradeArsenal.LOG.warn("Series rules: {}.ITEMS is not a register", cls);
++                return;
++            }
++            for (DeferredHolder<?, ?> h : reg.getEntries()) {
++                if (h.isBound() && h.get() instanceof Item item) into.put(item, s);
++            }
++        } catch (ClassNotFoundException e) {
++            UpgradeArsenal.LOG.debug("Series rules: module {} is not in this build", cls);
++        } catch (ReflectiveOperationException e) {
++            UpgradeArsenal.LOG.warn("Series rules: {}.ITEMS could not be read", cls, e);
++        }
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/Shifters.java b/src/main/java/com/upgradearsenal/Shifters.java
+index 112b9b3..12c21f0 100644
+--- a/src/main/java/com/upgradearsenal/Shifters.java
++++ b/src/main/java/com/upgradearsenal/Shifters.java
+@@ -128,9 +128,8 @@ public final class Shifters {
+     }
+ 
+     private static void onTab(BuildCreativeModeTabContentsEvent event) {
+-        if (!event.getTabKey().identifier().getNamespace().equals(UpgradeArsenal.MODID)) return;
+-        for (var o : OFFERINGS.values()) event.accept(o.get());
+-        event.accept(ALTAR_ITEM.get());
++        for (var o : OFFERINGS.values()) ModItems.addToSeriesTab(event, o.get());
++        ModItems.addToSeriesTab(event, ALTAR_ITEM.get());
+     }
+ 
+     static CreatureDef def(EntityType<?> type) {
+diff --git a/src/main/java/com/upgradearsenal/Wild4.java b/src/main/java/com/upgradearsenal/Wild4.java
+index 1a2fcb4..86cfe18 100644
+--- a/src/main/java/com/upgradearsenal/Wild4.java
++++ b/src/main/java/com/upgradearsenal/Wild4.java
+@@ -76,8 +76,7 @@ public final class Wild4 {
+     }
+ 
+     static void onTab(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) {
+-        if (!event.getTabKey().equals(ModItems.TAB.getKey())) return;
+-        for (var e : ITEMS.getEntries()) event.accept(new net.minecraft.world.item.ItemStack(e.get()), net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
++        for (var e : ITEMS.getEntries()) ModItems.addToSeriesTab(event, e.get());
+     }
+ 
+     /** Self-test only: the test's fake player is not in the level, so the animals' own player scans also look at this one. */
+diff --git a/src/main/java/com/upgradearsenal/Wild6Aot.java b/src/main/java/com/upgradearsenal/Wild6Aot.java
+index 4898e7e..3d4a744 100644
+--- a/src/main/java/com/upgradearsenal/Wild6Aot.java
++++ b/src/main/java/com/upgradearsenal/Wild6Aot.java
+@@ -19,7 +19,6 @@ import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.food.FoodProperties;
+ import net.minecraft.world.item.Item;
+-import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.MobBucketItem;
+ import net.minecraft.world.item.SpawnEggItem;
+ import net.minecraft.world.item.component.CustomData;
+@@ -137,10 +136,7 @@ public final class Wild6Aot {
+     }
+ 
+     static void onTab(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) {
+-        if (!event.getTabKey().equals(ModItems.TAB.getKey())) return;
+-        for (var e : ITEMS.getEntries()) {
+-            event.accept(new ItemStack(e.get()), net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+-        }
++        for (var e : ITEMS.getEntries()) ModItems.addToSeriesTab(event, e.get());
+     }
+ 
+     static void onAttributes(EntityAttributeCreationEvent event) {
+diff --git a/src/main/java/com/upgradearsenal/Wild6Hxh.java b/src/main/java/com/upgradearsenal/Wild6Hxh.java
+index 0b1f55b..a8fbf3b 100644
+--- a/src/main/java/com/upgradearsenal/Wild6Hxh.java
++++ b/src/main/java/com/upgradearsenal/Wild6Hxh.java
+@@ -183,10 +183,7 @@ public final class Wild6Hxh {
+     }
+ 
+     static void onTab(BuildCreativeModeTabContentsEvent event) {
+-        if (!event.getTabKey().equals(ModItems.TAB.getKey())) return;
+-        for (var e : ITEMS.getEntries()) {
+-            event.accept(new ItemStack(e.get()), net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+-        }
++        for (var e : ITEMS.getEntries()) ModItems.addToSeriesTab(event, e.get());
+     }
+ 
+     static void onAttributes(EntityAttributeCreationEvent event) {
+diff --git a/src/main/java/com/upgradearsenal/Wild6Jjk.java b/src/main/java/com/upgradearsenal/Wild6Jjk.java
+index f90b75d..76ba8fa 100644
+--- a/src/main/java/com/upgradearsenal/Wild6Jjk.java
++++ b/src/main/java/com/upgradearsenal/Wild6Jjk.java
+@@ -154,10 +154,7 @@ public final class Wild6Jjk {
+     }
+ 
+     static void onTab(BuildCreativeModeTabContentsEvent event) {
+-        if (!event.getTabKey().equals(ModItems.TAB.getKey())) return;
+-        for (var e : ITEMS.getEntries()) {
+-            event.accept(new net.minecraft.world.item.ItemStack(e.get()), net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+-        }
++        for (var e : ITEMS.getEntries()) ModItems.addToSeriesTab(event, e.get());
+     }
+ 
+     static void onAttributes(EntityAttributeCreationEvent event) {
+diff --git a/src/main/resources/assets/upgradearsenal/series.json b/src/main/resources/assets/upgradearsenal/series.json
+new file mode 100644
+index 0000000..445aad6
+--- /dev/null
++++ b/src/main/resources/assets/upgradearsenal/series.json
+@@ -0,0 +1,57 @@
++{
++  "comment": [
++    "Which series an item of this mod belongs to: its creative tab and the last line of its tooltip. Read by Series.java and by tools/series_report.py.",
++    "Rules in order, the first that answers wins:",
++    "1. registers: the module register that holds the item (ClassName.ITEMS). Only modules whose every item is of one series are listed.",
++    "2. the Compendium (guide/sources.json): the item's chapter (chapters), else its exact group (groups), else the start of its group (group_prefixes).",
++    "3. ids: id patterns, first match wins ('|' separates names, each name holds at most one '*'). Pins to ARSENAL come first, so a broad pattern below them cannot catch them.",
++    "4. Nothing matched: ARSENAL.",
++    "Block items follow their block. Series values: JJK, HXH, AOT, ARSENAL."
++  ],
++  "registers": {
++    "JjkArcItems": "JJK",
++    "Wild6Jjk": "JJK",
++    "Menagerie": "JJK",
++    "Wild6Hxh": "HXH",
++    "Wild6Aot": "AOT",
++    "Shifters": "AOT",
++    "Artifacts": "ARSENAL",
++    "Domains": "ARSENAL",
++    "QuestMinecraft": "ARSENAL"
++  },
++  "chapters": {
++    "jujutsu": "JJK",
++    "hxh": "HXH",
++    "titans": "AOT"
++  },
++  "groups": {
++    "Survey Corps uniform": "AOT",
++    "Garrison uniform": "AOT",
++    "Raid suit": "AOT",
++    "Fallen town blocks": "AOT",
++    "Jujutsu High uniform": "JJK",
++    "Cursed place blocks": "JJK",
++    "Overtime suit": "JJK",
++    "Frozen Star robes": "JJK",
++    "Insect Armor": "JJK"
++  },
++  "group_prefixes": {
++    "Jujutsu": "JJK",
++    "Hunter x Hunter": "HXH",
++    "Attack on Titan": "AOT"
++  },
++  "ids": [
++    {"match": "titan_hammer|titan_sigil|wall_staff", "series": "ARSENAL", "why": "Upgrader prize and the Storm Titan altar boss: not Attack on Titan, despite the name"},
++    {"match": "cursed_steel_ingot|cursed_crystal|cursed_crystal_ore|cursed_kiln|curse_jade|curse_jade_ore|deepslate_curse_jade_ore", "series": "ARSENAL", "why": "ores, metals and machines stay with the other metals"},
++    {"match": "iceburst_stone|iceburst_ore|deepslate_iceburst_ore|ultrahard_steel_ingot|ultrahard_blend|ultrahard_oven", "series": "ARSENAL", "why": "ores, metals and machines stay with the other metals"},
++    {"match": "disaster_*|heavenly_*|king_*", "series": "JJK", "why": "lair bosses of Jujutsu Kaisen (the disaster curses, Toji's Heavenly Pact, Sukuna the King of Curses): trophies, armour and the mark"},
++    {"match": "inverted_spear_of_heaven|playful_cloud|prison_realm|brothers_scarf|festering_life_sword", "series": "JJK", "why": "boss rewards and cursed tools from Jujutsu Kaisen"},
++    {"match": "cursed_womb", "series": "JJK", "why": "the item that makes a jujutsu sorcerer"},
++    {"match": "hunters_awakening", "series": "HXH", "why": "the item that awakens Nen"},
++    {"match": "decor_flag_jujutsu|decor_flag_talisman|decor_talisman_glass*|decor_school_glass*", "series": "JJK", "why": "Jujutsu High and cursed-place decoration"},
++    {"match": "decor_flag_wings|decor_flag_garrison|decor_flag_police|decor_flag_training|decor_flag_marley|decor_picture_walls", "series": "AOT", "why": "military branch flags of Paradis and Marley, the Walls"},
++    {"match": "jjk_*|key_jjk_*|sukuna_*|curse_*|cursed_*|jujutsu_*|domain_expansion_*", "series": "JJK", "why": "default for new Jujutsu Kaisen items by name"},
++    {"match": "hxh_*|arc_hxh_*|nen_*|hunter_*|gi_*|greed_island_*|chimera_*", "series": "HXH", "why": "default for new Hunter x Hunter items by name"},
++    {"match": "aot_*|key_aot_*|titan_*|odm_*|scout_*|shifter_*|marley_*","series": "AOT", "why": "default for new Attack on Titan items by name"}
++  ]
++}
+diff --git a/tools/series_report.py b/tools/series_report.py
+new file mode 100644
+index 0000000..b6f130e
+--- /dev/null
++++ b/tools/series_report.py
+@@ -0,0 +1,176 @@
++#!/usr/bin/env python3
++"""Which series every item of this mod belongs to, as Series.java decides it, without starting the game.
++
++    python -I tools/series_report.py            counts per series, then every item id per series with the rule that placed it
++    python -I tools/series_report.py --short    counts and the cross-series word check only
++
++Reads the same sources as Series.java:
++  - the rules:      src/main/resources/assets/upgradearsenal/series.json
++  - the guide:      src/main/resources/assets/upgradearsenal/guide/sources.json (chapter and group of each item, as GuideData.place)
++  - item ids:       the item model folder src/main/resources/assets/upgradearsenal/items/ (names from lang/en_us.json)
++  - registers:      rule 1 asks which module register holds an item. The game knows; this script reads the module's Java
++                    file instead and takes every id literal that starts a call there (registerItem("boar_meat", ...),
++                    key("key_kyoto", ...), registerItem("artifact_" + ... as a prefix). Items a register names only at run
++                    time (Shifters' offerings) are not seen here and fall to the later rules, which place them the same way.
++Items that are in no creative tab are marked: Sorcery.RETIRED, and the registers no tab handler adds (NO_TAB below).
++The last section lists items whose id holds a word of another series than the one they are in, to check by eye.
++"""
++import json
++import re
++import sys
++from collections import defaultdict
++from pathlib import Path
++
++UA = Path(__file__).resolve().parents[1]
++RES = UA / "src/main/resources/assets/upgradearsenal"
++JAVA = UA / "src/main/java/com/upgradearsenal"
++ORDER = ["JJK", "HXH", "AOT", "ARSENAL"]
++LABEL = {"JJK": "Shonen Awakening: JJK", "HXH": "Shonen Awakening: HxH", "AOT": "Shonen Awakening: AOT", "ARSENAL": "Shonen Awakening: Arsenal"}
++# Registers whose items no creative tab handler adds (they were not in the old single tab either).
++NO_TAB = ["Wild3", "Menagerie", "Quests"]
++# Words that mark a series in an id, for the cross check only (not used to decide).
++WORDS = {
++    "JJK": ["curse", "jujutsu", "sukuna", "gojo", "toji", "jjk", "kyoto", "shibuya", "talisman", "lair", "finger", "disaster", "six_eyes", "domain"],
++    "HXH": ["nen", "hunter", "hxh", "greed", "gi_", "chimera", "hisoka", "killua", "gon_", "leorio", "kurapika", "stamp", "foxbear"],
++    "AOT": ["titan", "odm", "scout", "wall", "marley", "garrison", "shifter", "paradis", "serum", "aot", "levi", "erwin", "mikasa", "thunder_spear", "iceburst", "ultrahard"],
++}
++
++
++def load(path):
++    return json.loads(path.read_text(encoding="utf-8"))
++
++
++def matches(pattern, path):
++    """GuideData.matches / Series.matches: names split by '|', each with at most one '*'."""
++    for p in pattern.split("|"):
++        star = p.find("*")
++        if star < 0:
++            if p == path:
++                return True
++        elif len(path) >= len(p) - 1 and path.startswith(p[:star]) and path.endswith(p[star + 1:]):
++            return True
++    return False
++
++
++def place(sources, path):
++    """GuideData.place: the item's own entry, then the first patterns that fill chapter and group, then the fallback."""
++    own = sources.get("items", {}).get(path, {})
++    chapter, group = own.get("chapter", ""), own.get("group", "")
++    for p in sources.get("patterns", []):
++        if chapter and group:
++            break
++        if not matches(p.get("match", ""), path):
++            continue
++        chapter = chapter or p.get("chapter", "")
++        group = group or p.get("group", "")
++    fb = sources.get("fallback", {})
++    return chapter or fb.get("chapter", "tools"), group or fb.get("group", "Useful")
++
++
++CALL = r'\b(?:ITEMS\.register\w*|BLOCKS\.register\w*|%s)\(\s*"([a-z0-9_]+)"(\s*\+)?'
++METHOD = re.compile(r'static\s[^=;(){}]*?\b(\w+)\(\s*String\s+\w+[^)]*\)\s*\{')
++
++
++def register_ids(cls, ids):
++    """Ids a module's Java file registers: the first literal of ITEMS.register...( / BLOCKS.register...( calls and of
++    the file's own helpers that take an id and call ITEMS.register (key("key_kyoto", ...)); a literal followed by '+'
++    is a prefix ("artifact_" + set)."""
++    f = JAVA / (cls + ".java")
++    if not f.exists():
++        return set()
++    text = f.read_text(encoding="utf-8")
++    helpers = []
++    for m in METHOD.finditer(text):
++        end = text.find("\n    }", m.end())
++        if "ITEMS.register" in text[m.end():end]:
++            helpers.append(re.escape(m.group(1)))
++    call = re.compile(CALL % ("|".join(helpers) or "(?!)"))
++    out = set()
++    for m in call.finditer(text):
++        lit, plus = m.group(1), m.group(2)
++        if plus:
++            out |= {i for i in ids if i.startswith(lit)}
++        elif lit in ids:
++            out.add(lit)
++    return out
++
++
++def retired():
++    text = (JAVA / "Sorcery.java").read_text(encoding="utf-8")
++    m = re.search(r"RETIRED\s*=\s*java\.util\.Set\.of\(([^)]*)\)", text)
++    return set(re.findall(r'"([a-z0-9_]+)"', m.group(1))) if m else set()
++
++
++def main():
++    rules = load(RES / "series.json")
++    sources = load(RES / "guide/sources.json")
++    lang = load(RES / "lang/en_us.json")
++    ids = sorted(f.stem for f in (RES / "items").glob("*.json"))
++    name = {i: lang.get("item.upgradearsenal." + i) or lang.get("block.upgradearsenal." + i) for i in ids}
++    stray = [i for i in ids if name[i] is None]
++    ids = [i for i in ids if name[i] is not None]
++    idset = set(ids)
++
++    member = {}
++    for cls, series in rules["registers"].items():
++        for i in register_ids(cls, idset):
++            member.setdefault(i, (series, "register " + cls))
++    no_tab = set()
++    for cls in NO_TAB:
++        no_tab |= register_ids(cls, idset)
++    gone = retired()
++
++    decided = {}
++    for i in ids:
++        if i in member:
++            decided[i] = member[i]
++            continue
++        chapter, group = place(sources, i)
++        if chapter in rules["chapters"]:
++            decided[i] = (rules["chapters"][chapter], "guide chapter " + chapter)
++            continue
++        if group in rules["groups"]:
++            decided[i] = (rules["groups"][group], "guide group '" + group + "'")
++            continue
++        pre = next((s for p, s in rules["group_prefixes"].items() if group.startswith(p)), None)
++        if pre:
++            decided[i] = (pre, "guide group '" + group + "'")
++            continue
++        rule = next((r for r in rules["ids"] if matches(r["match"], i)), None)
++        if rule:
++            decided[i] = (rule["series"], "id rule " + rule["match"].split("|")[0] + (" ..." if "|" in rule["match"] else ""))
++            continue
++        decided[i] = ("ARSENAL", "default (guide: " + chapter + " / " + group + ")")
++
++    in_tab = [i for i in ids if i not in gone and i not in no_tab]
++    print("Items: %d with a name (%d model files without one: %s)" % (len(ids), len(stray), " ".join(stray) or "-"))
++    print("Not in any tab: retired %s; registers without a tab handler (%s): %s" % (
++        " ".join(sorted(gone & idset)), ", ".join(NO_TAB), " ".join(sorted(no_tab))))
++    print()
++    print("%-28s %5s %8s" % ("Series", "tab", "all"))
++    for s in ORDER:
++        print("%-28s %5d %8d" % (LABEL[s], sum(1 for i in in_tab if decided[i][0] == s), sum(1 for i in ids if decided[i][0] == s)))
++    print("%-28s %5d %8d" % ("total", len(in_tab), len(ids)))
++
++    if "--short" not in sys.argv:
++        for s in ORDER:
++            print()
++            print("== " + LABEL[s])
++            by_rule = defaultdict(list)
++            for i in ids:
++                if decided[i][0] == s:
++                    by_rule[decided[i][1]].append(i + ("" if i in in_tab else " (no tab)"))
++            for rule in sorted(by_rule):
++                print("  [%s] %d: %s" % (rule, len(by_rule[rule]), " ".join(by_rule[rule])))
++
++    print()
++    print("== Ids with a word of another series (check by eye)")
++    for i in ids:
++        s = decided[i][0]
++        hits = [o + ":" + w for o, ws in WORDS.items() if o != s for w in ws if w in i]
++        if hits:
++            print("  %-40s in %-7s %s   (%s)" % (i, s, " ".join(hits), decided[i][1]))
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.49.0.windows.1
+

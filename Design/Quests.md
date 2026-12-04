@@ -149,3 +149,24 @@ A multiblock's page in the Handbook Index shows the build as a small 3D scene th
 builds (Space pauses, Left and Right step, R restarts, drag turns, the wheel zooms). The steps and block lists come from
 `quest/MultiblockGuide`, which reads the shapes from the lanes that own them (Senkaimon, Summoning circle, Surrender
 altar, Great Forge), so a page cannot drift from the real build.
+
+## Chapter 15, The Hollow Road (designed 2026-12-04, not built)
+
+The Hollow path's own chapter (`Paths.md`, "Hollow (Arrancar)"). A side chapter, for that path only, gated the way Silver Tubes is for the Quincy. `STAGE` does not look at the path, so every quest here needs The Chain Breaks, whose objective is `PATH` 4. No new trigger type: the new targets are `ABILITY` `devour`, `rend`, `sonido`, `hierro_block` (one per blow taken on Hierro), `descorrer`, `resurreccion` and `gran_rey_cero`, all fired by the Combat lane; `cero` exists.
+
+| Chapter | Quest | Needs | Objective | Tier | Reward besides the tier |
+| --- | --- | --- | --- | --- | --- |
+| 15 The Hollow Road | The Chain Breaks | — | Be a Hollow (`PATH` 4) | Easy | 4 Onigiri, 2 Bandage |
+| 15 | First Meal | The Chain Breaks | Devour 5 times | Easy | 3 Soul Candy |
+| 15 | Tooth and Claw | The Chain Breaks | Use Rend 20 times | Easy | 3 Bandage |
+| 15 | What Menos Become | First Meal | Reach stage 2 (Adjuchas) | Fair, 300 XP | 4 Soul Candy, 2 Healing Salve |
+| 15 | Hollow Flash | What Menos Become | Fire 10 Cero | Modest | 4 Soul Candy |
+| 15 | The Mask Breaks | What Menos Become | Reach stage 3 (Arrancar) | Severe | 4 Healing Salve, 2 Golden Apple |
+| 15 | Sound, Not Flash | The Mask Breaks | Use Sonído 25 times | Easy | 3 Soul Candy |
+| 15 | Skin of Iron | The Mask Breaks | Take 30 blows on Hierro | Modest | 2 Moon Salve |
+| 15 | A Road of One's Own | The Mask Breaks | Open a Garganta with Descorrer | Fair | 2 Healing Salve, 4 Onigiri |
+| 15 | Return of the Blade (chapter end) | The Mask Breaks | Release your Resurrección once | Legend ×2 | 4 Golden Apple, 6 Diamond, 2 Moon Salve |
+| 15 | Gran Rey Cero | Return of the Blade | Fire 3 Gran Rey Cero | Hard | 8 Soul Candy |
+
+- The chapter pays about 2,600 Kan and 5,300 spirit XP. It hands out nothing that is earned (no Garganta Shard, Vasto Core, Mask Shard or Hollow Fragment), so the `book_rules` totals do not change.
+- The main line stays the Soul Reaper's. A Hollow cannot finish "Substitute", as a Quincy or Fullbringer cannot today.

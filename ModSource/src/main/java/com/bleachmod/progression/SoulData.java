@@ -46,6 +46,10 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
     public static final int PATH_SOUL_REAPER = 1;
     public static final int PATH_QUINCY = 2;
     public static final int PATH_FULLBRINGER = 3;
+    /** The Hollow (Arrancar) path, Design/Paths.md "Hollow (Arrancar)": Hollow, Adjuchas, Arrancar, Resurrección. */
+    public static final int PATH_HOLLOW = 4;
+    /** The highest PATH_ constant: loops over every path run {@code PATH_NONE..MAX_PATH} or {@code PATH_SOUL_REAPER..MAX_PATH}. */
+    public static final int MAX_PATH = PATH_HOLLOW;
     public static final int MAX_RANK = 6;
 
     public static final SoulData DEFAULT = new SoulData(Stage.HUMAN, 0, 0, 0f, 0, false, 0, PATH_NONE, 0);
@@ -93,7 +97,7 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
     }
 
     /**
-     * Awakened as a Soul Reaper, a Quincy or a Fullbringer. Only then does the awakened spirit show to Hollows by
+     * Awakened as a Soul Reaper, a Quincy, a Fullbringer or a Hollow. Only then does the awakened spirit show to Hollows by
      * itself; a Human and an undecided player are judged by latent Reiatsu ({@code SpiritPressure.noticeable}).
      */
     public boolean hasDiscipline() {
@@ -111,6 +115,11 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
 
     public boolean isFullbringer() {
         return stage >= Stage.SOUL_REAPER && path == PATH_FULLBRINGER;
+    }
+
+    /** Awakened on the Hollow (Arrancar) path. A Hollow player is not a Hollow mob: it is never in {@code ModKeys.HOLLOWS}. */
+    public boolean isHollow() {
+        return stage >= Stage.SOUL_REAPER && path == PATH_HOLLOW;
     }
 
     /** Sets the path (or none) and ends the undecided state: only {@link Progression#awaken} makes a player undecided. */

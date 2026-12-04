@@ -5,6 +5,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 import com.bleachmod.progression.Progression;
+import com.bleachmod.progression.SoulData;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,7 +48,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * only light ({@code slide} 2). {@code leaf} is the side the leaf slides to; the cells beside the pillars ({@code edge})
  * keep the stacked leaf ends in view once open. Only a fully open cell carries anyone across.
  *
- * <p>Soul Reapers pass, and anyone passes a gate with a Reishi Converter on its lintel; other players are pushed back
+ * <p>Soul Reapers and Hollows pass (a Hollow always into the Dangai), and anyone passes a gate with a Reishi Converter on
+ * its lintel; other players are pushed back
  * and mobs never pass. The cells turn back into Shoji Doors when the frame breaks.
  */
 public class SenkaimonPortalBlock extends Block implements Portal {
@@ -187,11 +189,16 @@ public class SenkaimonPortalBlock extends Block implements Portal {
     }
 
     /**
-     * Whether this cell would carry {@code player} across: it is fully open, and the player is a Soul Reaper or the gate
-     * has a Reishi Converter. The server decides the crossing; the client asks only to draw the light closing in.
+     * Whether this cell would carry {@code player} across: it is fully open, and the player is a Soul Reaper, a Hollow
+     * (who is never guided and always falls into the Dangai, {@link #getPortalDestination}) or the gate has a Reishi
+     * Converter. The server decides the crossing; the client asks only to draw the light closing in.
      */
     public static boolean carries(BlockState state, BlockGetter level, BlockPos pos, Player player) {
-        return isOpen(state) && (Progression.get(player).isSoulReaper() || hasConverter(level, pos, state));
+        if (!isOpen(state)) {
+            return false;
+        }
+        SoulData data = Progression.get(player);
+        return data.isSoulReaper() || data.isHollow() || hasConverter(level, pos, state);
     }
 
     /** True if this gate carries a Reishi Converter on its lintel, which lets anyone pass. */
@@ -226,8 +233,10 @@ public class SenkaimonPortalBlock extends Block implements Portal {
             }
         }
         // A Hell Butterfly anywhere in the inventory guides the traveller; without one they fall into the Dangai.
+        // A butterfly never guides a Hollow (Design/Paths.md, "Path rules"): a Hollow always falls.
         TeleportTransition destination;
-        if (entity instanceof ServerPlayer player && !player.getInventory().contains(stack -> stack.is(WorldBlocks.HELL_BUTTERFLY.get()))) {
+        if (entity instanceof ServerPlayer player && (Progression.get(player).isHollow()
+                || !player.getInventory().contains(stack -> stack.is(WorldBlocks.HELL_BUTTERFLY.get())))) {
             destination = Dangai.enter(currentLevel, player, portalEntryPos);
         } else {
             destination = Travel.senkaimon(currentLevel, entity);

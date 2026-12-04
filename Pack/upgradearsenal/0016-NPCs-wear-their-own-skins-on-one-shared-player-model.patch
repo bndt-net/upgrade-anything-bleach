@@ -1,0 +1,619 @@
+From cbaa180df0bcdce79e11bebf0369f8db054e5a8e Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 10:39:33 -0800
+Subject: [PATCH 16/22] NPCs wear their own skins on one shared player model;
+ Compendium previews stand upright and centred
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ClientAotArcs.java     | 18 +++--
+ .../com/upgradearsenal/ClientAotNpcs.java     | 20 +++---
+ .../upgradearsenal/ClientGuidePreview.java    | 66 ++++++++++++++-----
+ .../java/com/upgradearsenal/ClientHxhArc.java | 16 ++---
+ .../com/upgradearsenal/ClientJjkArcs.java     |  5 +-
+ .../com/upgradearsenal/ClientJjkNpcs.java     | 19 +++---
+ .../com/upgradearsenal/ClientKinRenderer.java | 51 +++++++-------
+ .../com/upgradearsenal/ClientNpcModel.java    | 51 ++++++++++++++
+ .../java/com/upgradearsenal/GuideBook.java    |  6 +-
+ .../java/com/upgradearsenal/GuideTest.java    |  7 ++
+ 10 files changed, 172 insertions(+), 87 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/ClientNpcModel.java
+
+diff --git a/src/main/java/com/upgradearsenal/ClientAotArcs.java b/src/main/java/com/upgradearsenal/ClientAotArcs.java
+index 36f495b..169e882 100644
+--- a/src/main/java/com/upgradearsenal/ClientAotArcs.java
++++ b/src/main/java/com/upgradearsenal/ClientAotArcs.java
+@@ -1,10 +1,8 @@
+ package com.upgradearsenal;
+ 
+-import net.minecraft.client.model.geom.ModelLayers;
+-import net.minecraft.client.model.player.PlayerModel;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
++import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+ import net.minecraft.resources.Identifier;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+@@ -28,29 +26,29 @@ public final class ClientAotArcs {
+         return UpgradeArsenal.id("textures/entity/aot_arc/" + role + ".png");
+     }
+ 
+-    /** The player's render state plus the role being drawn. */
+-    static final class State extends AvatarRenderState {
++    /** A humanoid's render state plus the role being drawn. */
++    static final class State extends HumanoidRenderState {
+         String role = "scout";
+     }
+ 
+-    static final class Renderer extends HumanoidMobRenderer<AotArcNpc, AvatarRenderState, PlayerModel> {
++    static final class Renderer extends HumanoidMobRenderer<AotArcNpc, HumanoidRenderState, ClientNpcModel> {
+         Renderer(EntityRendererProvider.Context context) {
+-            super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
++            super(context, ClientNpcModel.of(false), 0.5f);
+         }
+ 
+         @Override
+-        public AvatarRenderState createRenderState() {
++        public HumanoidRenderState createRenderState() {
+             return new State();
+         }
+ 
+         @Override
+-        public void extractRenderState(AotArcNpc e, AvatarRenderState state, float partialTicks) {
++        public void extractRenderState(AotArcNpc e, HumanoidRenderState state, float partialTicks) {
+             super.extractRenderState(e, state, partialTicks);
+             if (state instanceof State s) s.role = e.role();
+         }
+ 
+         @Override
+-        public Identifier getTextureLocation(AvatarRenderState state) {
++        public Identifier getTextureLocation(HumanoidRenderState state) {
+             return skin(state instanceof State s ? s.role : "scout");
+         }
+     }
+diff --git a/src/main/java/com/upgradearsenal/ClientAotNpcs.java b/src/main/java/com/upgradearsenal/ClientAotNpcs.java
+index 8668215..bf36bb4 100644
+--- a/src/main/java/com/upgradearsenal/ClientAotNpcs.java
++++ b/src/main/java/com/upgradearsenal/ClientAotNpcs.java
+@@ -1,16 +1,14 @@
+ package com.upgradearsenal;
+ 
+-import net.minecraft.client.model.geom.ModelLayers;
+-import net.minecraft.client.model.player.PlayerModel;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
++import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+ import net.minecraft.resources.Identifier;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+ 
+ /**
+- * Client entry of the Scout Regiment cast: the player model with one 64x64 skin per character
++ * Client entry of the Scout Regiment cast: the player body (ClientNpcModel) with one 64x64 skin per character
+  * (assets/upgradearsenal/textures/entity/scout_npc/<cast>.png; hair volume and cloak are on the outer layer).
+  */
+ public final class ClientAotNpcs {
+@@ -28,29 +26,29 @@ public final class ClientAotNpcs {
+         return UpgradeArsenal.id("textures/entity/scout_npc/" + cast + ".png");
+     }
+ 
+-    /** Render state: the player's, plus which member of the cast this is. */
+-    static final class State extends AvatarRenderState {
++    /** Render state: a humanoid's, plus which member of the cast this is. */
++    static final class State extends HumanoidRenderState {
+         String cast = "dario";
+     }
+ 
+-    static final class Renderer extends HumanoidMobRenderer<AotNpcEntity, AvatarRenderState, PlayerModel> {
++    static final class Renderer extends HumanoidMobRenderer<AotNpcEntity, HumanoidRenderState, ClientNpcModel> {
+         Renderer(EntityRendererProvider.Context context) {
+-            super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
++            super(context, ClientNpcModel.of(false), 0.5f);
+         }
+ 
+         @Override
+-        public AvatarRenderState createRenderState() {
++        public HumanoidRenderState createRenderState() {
+             return new State();
+         }
+ 
+         @Override
+-        public void extractRenderState(AotNpcEntity e, AvatarRenderState state, float partialTicks) {
++        public void extractRenderState(AotNpcEntity e, HumanoidRenderState state, float partialTicks) {
+             super.extractRenderState(e, state, partialTicks);
+             if (state instanceof State s) s.cast = e.castId();
+         }
+ 
+         @Override
+-        public Identifier getTextureLocation(AvatarRenderState state) {
++        public Identifier getTextureLocation(HumanoidRenderState state) {
+             return skin(state instanceof State s ? s.cast : "dario");
+         }
+     }
+diff --git a/src/main/java/com/upgradearsenal/ClientGuidePreview.java b/src/main/java/com/upgradearsenal/ClientGuidePreview.java
+index be24413..0189306 100644
+--- a/src/main/java/com/upgradearsenal/ClientGuidePreview.java
++++ b/src/main/java/com/upgradearsenal/ClientGuidePreview.java
+@@ -4,25 +4,29 @@ import com.google.gson.JsonArray;
+ import com.google.gson.JsonElement;
+ import com.google.gson.JsonObject;
+ import com.google.gson.JsonParser;
++import com.mojang.math.Transformation;
+ import java.io.IOException;
+ import java.io.Reader;
+ import java.util.HashMap;
+ import java.util.HashSet;
+ import java.util.Map;
+ import java.util.Set;
++import java.util.function.Consumer;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.renderer.entity.EntityRenderer;
+ import net.minecraft.client.renderer.entity.state.EntityRenderState;
+-import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
++import net.minecraft.client.renderer.entity.state.ItemDisplayEntityRenderState;
+ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.Mth;
++import net.minecraft.world.entity.Display;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.EntitySpawnReason;
+ import net.minecraft.world.entity.EntityType;
+-import net.minecraft.world.entity.item.ItemEntity;
++import net.minecraft.world.entity.EntityTypes;
++import net.minecraft.world.item.ItemDisplayContext;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.phys.AABB;
+ import org.joml.Quaternionf;
+@@ -37,18 +41,38 @@ public final class ClientGuidePreview {
+ 
+     private static final Map<EntityType<?>, Entity> MOBS = new HashMap<>();
+     private static final Set<EntityType<?>> BROKEN = new HashSet<>();
+-    private static ItemEntity item;
+     private static int nextId = -2_000_000;
+     private static final float TILT_ITEM = 0.30f, TILT_MOB = 0.12f;
++    /** A display that stands still: no transformation, no billboard, lit by the GUI. */
++    private static final Display.RenderState STILL = new Display.RenderState(Display.GenericInterpolator.constant(Transformation.IDENTITY),
++            Display.BillboardConstraints.FIXED, -1, Display.FloatInterpolator.constant(0f), Display.FloatInterpolator.constant(0f), -1);
+     /** lowest y, highest y, half the width to the sides, half the depth of a model, in blocks; null = take the hitbox. */
+     private static final Map<EntityType<?>, float[]> BOUNDS = new HashMap<>();
++    /**
++     * Book poses: what a fresh preview of a type is set to, for types whose look is only set at spawn or that start in a
++     * state other than standing (a beetle on its back, a cast member that is "dario" until spawned as someone).
++     */
++    private static final Map<EntityType<?>, Consumer<Entity>> POSES = new HashMap<>();
++    private static boolean posed;
+     /** Previews drawn this frame (the harness logs it). */
+     public static int drawn;
+ 
+     /** Drops everything that holds on to a level (on logout). */
+     public static void clear() {
+         MOBS.clear();
+-        item = null;
++    }
++
++    /** Sets how the book shows a type (any client module may add its own). */
++    public static void pose(EntityType<?> type, Consumer<Entity> how) {
++        if (type != null) POSES.put(type, how);
++    }
++
++    /** Ours, once the registries are filled; one another module set first stays. */
++    private static void poses() {
++        posed = true;
++        POSES.putIfAbsent(Wild6Hxh.BEETLE_TYPE.get(), e -> ((Wild6HxhBeetle) e).setPhase(Wild6HxhBeetle.RESTING_PHASE));
++        for (String id : AotNpcs.IDS) POSES.putIfAbsent(AotNpcs.type(id), e -> ((AotNpcEntity) e).setCast(id));
++        POSES.putIfAbsent(KinVillagers.KIN.get(), e -> ((KinEntity) e).setResident("ava"));
+     }
+ 
+     public static int broken() {
+@@ -97,28 +121,33 @@ public final class ClientGuidePreview {
+         return new Quaternionf().rotateZ(Mth.PI).mul(new Quaternionf().rotateX(tilt)).mul(new Quaternionf().rotateY(yaw));
+     }
+ 
+-    /** A turning item. x, y, w, h are canvas units; k is the canvas scale. Returns false when it could not be drawn. */
++    /**
++     * A turning item. x, y, w, h are canvas units; k is the canvas scale. Returns false when it could not be drawn.
++     * Drawn as an item display state made by hand, not a dropped item: item-physics mods (ItemPhysic Lite in the pack)
++     * take over how dropped items are drawn (flat, tumbling), and nothing touches displays. Same ground model as a
++     * dropped item, turned about the middle of its model so it stays centred.
++     */
+     public static boolean item(GuiGraphicsExtractor g, ItemStack stack, float x, float y, float w, float h, float k, float partial) {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.level == null || mc.player == null || stack.isEmpty()) return false;
+         try {
+-            if (item == null || item.level() != mc.level) {
+-                item = new ItemEntity(mc.level, 0, 0, 0, stack);
+-                item.setId(--nextId);
+-            }
+-            if (!ItemStack.matches(item.getItem(), stack)) item.setItem(stack.copyWithCount(1));
+-            item.setPos(mc.player.getX(), mc.player.getY(), mc.player.getZ());
+-            item.tickCount = mc.player.tickCount;
+-            if (!(state(item, partial) instanceof ItemEntityRenderState s)) return false;
++            ItemDisplayEntityRenderState s = new ItemDisplayEntityRenderState();
++            s.entityType = EntityTypes.ITEM_DISPLAY;
++            s.renderState = STILL;
++            mc.getItemModelResolver().updateForTopItem(s.item, stack, ItemDisplayContext.GROUND, mc.level, null, 0);
++            if (s.item.isEmpty()) return false;
+             AABB box = s.item.getModelBoundingBox();
++            // A model that reports no size (GeckoLib items give one point; a special renderer may give none) cannot be
++            // fitted or centred: the flat icon is drawn instead of a giant, cut-off model.
++            if (Math.max(box.getYsize(), Math.max(box.getXsize(), box.getZsize())) < 0.02) return false;
+             // Room for the item at every turn: its diagonal, and the top that the tilt brings into view.
+             double round = Math.sqrt(box.getXsize() * box.getXsize() + box.getZsize() * box.getZsize());
+             double size = Math.max(0.2, Math.max(box.getYsize() + round * Math.sin(TILT_ITEM), round));
+             float scale = (float) (Math.min(w, h) * 0.86 / size) * k;
+-            // The renderer lets items float up and down; here they only turn.
+-            float bob = Mth.sin(s.ageInTicks / 10f + s.bobOffset) * 0.1f + 0.1f;
+-            Vector3f at = new Vector3f(0f, (float) (box.getYsize() / 2.0) + 0.0625f + bob, 0f);
+-            g.entity(s, scale, at, turned(-TILT_ITEM, 0f), null, Mth.floor(x * k), Mth.floor(y * k), Mth.ceil((x + w) * k), Mth.ceil((y + h) * k));
++            Quaternionf turn = turned(-TILT_ITEM, (mc.player.tickCount + partial) / 20f);
++            // The display renderer turns the model half round before drawing it; its middle then lands on the box centre.
++            Vector3f mid = turn.transform(new Vector3f((float) -box.getCenter().x, (float) box.getCenter().y, (float) -box.getCenter().z)).negate();
++            g.entity(s, scale, mid, turn, null, Mth.floor(x * k), Mth.floor(y * k), Mth.ceil((x + w) * k), Mth.ceil((y + h) * k));
+             drawn++;
+             return true;
+         } catch (RuntimeException | LinkageError e) {
+@@ -137,6 +166,9 @@ public final class ClientGuidePreview {
+                 e = type.create(mc.level, EntitySpawnReason.MOB_SUMMONED);
+                 if (e == null) throw new IllegalStateException("not created");
+                 e.setId(--nextId); // never in the world, so the id only has to be nobody else's
++                if (!posed) poses();
++                Consumer<Entity> how = POSES.get(type);
++                if (how != null) how.accept(e);
+                 MOBS.put(type, e);
+             }
+             e.snapTo(mc.player.getX(), mc.player.getY(), mc.player.getZ(), 0f, 0f);
+diff --git a/src/main/java/com/upgradearsenal/ClientHxhArc.java b/src/main/java/com/upgradearsenal/ClientHxhArc.java
+index a3fca2d..ab710bd 100644
+--- a/src/main/java/com/upgradearsenal/ClientHxhArc.java
++++ b/src/main/java/com/upgradearsenal/ClientHxhArc.java
+@@ -2,11 +2,9 @@ package com.upgradearsenal;
+ 
+ import java.util.HashMap;
+ import java.util.Map;
+-import net.minecraft.client.model.geom.ModelLayers;
+-import net.minecraft.client.model.player.PlayerModel;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
++import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+ import net.minecraft.resources.Identifier;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+@@ -28,30 +26,30 @@ public final class ClientHxhArc {
+     }
+ 
+     /** Render state that remembers which character to draw. */
+-    static final class State extends AvatarRenderState {
++    static final class State extends HumanoidRenderState {
+         String kind = "gon";
+     }
+ 
+-    static final class Renderer<T extends HxhArcFolk> extends HumanoidMobRenderer<T, AvatarRenderState, PlayerModel> {
++    static final class Renderer<T extends HxhArcFolk> extends HumanoidMobRenderer<T, HumanoidRenderState, ClientNpcModel> {
+         private static final Map<String, Identifier> SKINS = new HashMap<>();
+ 
+         Renderer(EntityRendererProvider.Context context) {
+-            super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
++            super(context, ClientNpcModel.of(false), 0.5f);
+         }
+ 
+         @Override
+-        public AvatarRenderState createRenderState() {
++        public HumanoidRenderState createRenderState() {
+             return new State();
+         }
+ 
+         @Override
+-        public void extractRenderState(T entity, AvatarRenderState state, float partialTicks) {
++        public void extractRenderState(T entity, HumanoidRenderState state, float partialTicks) {
+             super.extractRenderState(entity, state, partialTicks);
+             if (state instanceof State s) s.kind = entity.kind();
+         }
+ 
+         @Override
+-        public Identifier getTextureLocation(AvatarRenderState state) {
++        public Identifier getTextureLocation(HumanoidRenderState state) {
+             String kind = state instanceof State s ? s.kind : "gon";
+             return SKINS.computeIfAbsent(kind, k -> UpgradeArsenal.id("textures/entity/hxharc/" + k + ".png"));
+         }
+diff --git a/src/main/java/com/upgradearsenal/ClientJjkArcs.java b/src/main/java/com/upgradearsenal/ClientJjkArcs.java
+index a26ad8a..acefb32 100644
+--- a/src/main/java/com/upgradearsenal/ClientJjkArcs.java
++++ b/src/main/java/com/upgradearsenal/ClientJjkArcs.java
+@@ -1,7 +1,8 @@
+ package com.upgradearsenal;
+ 
+ import net.minecraft.client.model.HumanoidModel;
+-import net.minecraft.client.model.geom.ModelLayers;
++import net.minecraft.client.model.geom.builders.CubeDeformation;
++import net.minecraft.client.model.player.PlayerModel;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+@@ -23,7 +24,7 @@ public final class ClientJjkArcs {
+ 
+     static final class Renderer extends HumanoidMobRenderer<JjkArcNpc, State, HumanoidModel<State>> {
+         Renderer(EntityRendererProvider.Context ctx) {
+-            super(ctx, new HumanoidModel<>(ctx.bakeLayer(ModelLayers.PLAYER)), 0.5f);
++            super(ctx, new HumanoidModel<>(ClientNpcModel.bake(PlayerModel.createMesh(CubeDeformation.NONE, false))), 0.5f);
+         }
+ 
+         @Override
+diff --git a/src/main/java/com/upgradearsenal/ClientJjkNpcs.java b/src/main/java/com/upgradearsenal/ClientJjkNpcs.java
+index 85a514a..bfb416a 100644
+--- a/src/main/java/com/upgradearsenal/ClientJjkNpcs.java
++++ b/src/main/java/com/upgradearsenal/ClientJjkNpcs.java
+@@ -4,13 +4,12 @@ import net.minecraft.client.model.geom.ModelPart;
+ import net.minecraft.client.model.geom.PartPose;
+ import net.minecraft.client.model.geom.builders.CubeDeformation;
+ import net.minecraft.client.model.geom.builders.CubeListBuilder;
+-import net.minecraft.client.model.geom.builders.LayerDefinition;
+ import net.minecraft.client.model.geom.builders.MeshDefinition;
+ import net.minecraft.client.model.geom.builders.PartDefinition;
+ import net.minecraft.client.model.player.PlayerModel;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
++import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+ import net.minecraft.resources.Identifier;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+@@ -68,12 +67,12 @@ public final class ClientJjkNpcs {
+         return mesh;
+     }
+ 
+-    static final class State extends AvatarRenderState {
++    static final class State extends HumanoidRenderState {
+         Identifier tex;
+         boolean crown = true;
+     }
+ 
+-    static final class Model extends PlayerModel {
++    static final class Model extends ClientNpcModel {
+         private final ModelPart crown;
+ 
+         Model(ModelPart root, boolean slim) {
+@@ -82,31 +81,31 @@ public final class ClientJjkNpcs {
+         }
+ 
+         @Override
+-        public void setupAnim(AvatarRenderState state) {
++        public void setupAnim(HumanoidRenderState state) {
+             super.setupAnim(state);
+             if (this.crown != null) this.crown.visible = !(state instanceof State s) || s.crown;
+         }
+     }
+ 
+-    static final class Renderer extends HumanoidMobRenderer<JjkNpc, AvatarRenderState, Model> {
++    static final class Renderer extends HumanoidMobRenderer<JjkNpc, HumanoidRenderState, Model> {
+         private final Identifier skin;
+         private final Identifier fighting;
+         private final boolean gojo;
+ 
+         Renderer(EntityRendererProvider.Context context, JjkNpcs.Def d) {
+-            super(context, new Model(LayerDefinition.create(mesh(d), 64, 64).bakeRoot(), d.slim()), 0.5f);
++            super(context, new Model(ClientNpcModel.bake(mesh(d)), d.slim()), 0.5f);
+             this.skin = UpgradeArsenal.id(JjkNpcs.SKIN_DIR + d.skin() + ".png");
+             this.gojo = d.id().equals(JjkNpcs.GOJO);
+             this.fighting = this.gojo ? UpgradeArsenal.id(JjkNpcs.SKIN_DIR + "gojo_unveiled.png") : this.skin;
+         }
+ 
+         @Override
+-        public AvatarRenderState createRenderState() {
++        public HumanoidRenderState createRenderState() {
+             return new State();
+         }
+ 
+         @Override
+-        public void extractRenderState(JjkNpc entity, AvatarRenderState state, float partialTicks) {
++        public void extractRenderState(JjkNpc entity, HumanoidRenderState state, float partialTicks) {
+             super.extractRenderState(entity, state, partialTicks);
+             if (state instanceof State s) {
+                 boolean unveiled = this.gojo && entity.isAggressive();
+@@ -116,7 +115,7 @@ public final class ClientJjkNpcs {
+         }
+ 
+         @Override
+-        public Identifier getTextureLocation(AvatarRenderState state) {
++        public Identifier getTextureLocation(HumanoidRenderState state) {
+             return state instanceof State s && s.tex != null ? s.tex : this.skin;
+         }
+     }
+diff --git a/src/main/java/com/upgradearsenal/ClientKinRenderer.java b/src/main/java/com/upgradearsenal/ClientKinRenderer.java
+index 768191b..d766843 100644
+--- a/src/main/java/com/upgradearsenal/ClientKinRenderer.java
++++ b/src/main/java/com/upgradearsenal/ClientKinRenderer.java
+@@ -4,47 +4,48 @@ import com.mojang.blaze3d.vertex.PoseStack;
+ import java.util.HashMap;
+ import java.util.Map;
+ import net.minecraft.ChatFormatting;
+-import net.minecraft.client.model.geom.ModelLayers;
+-import net.minecraft.client.model.player.PlayerModel;
+ import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
++import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+ import net.minecraft.client.renderer.state.level.CameraRenderState;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.MutableComponent;
+ import net.minecraft.resources.Identifier;
+ 
+ /**
+- * Draws a resident with the normal player body (slim arms for the women) and their own 64x64 skin. Close up, the line
++ * Draws a resident with the player body (ClientNpcModel, slim arms for the women) and their own 64x64 skin. Close up, the line
+  * under their name shows how the local player stands with them: ten hearts and the stage.
+  */
+-public class ClientKinRenderer extends HumanoidMobRenderer<KinEntity, AvatarRenderState, PlayerModel> {
+-    private final PlayerModel wide;
+-    private final PlayerModel slim;
+-    /** Render-state id (the entity id) to the resident drawn this frame. */
+-    private static final Map<Integer, String> WHO = new HashMap<>();
++public class ClientKinRenderer extends HumanoidMobRenderer<KinEntity, HumanoidRenderState, ClientNpcModel> {
++    private final ClientNpcModel wide;
++    private final ClientNpcModel slim;
+     private static final Map<String, Identifier> TEXTURES = new HashMap<>();
+ 
++    /** A humanoid's render state plus who this is (not an AvatarRenderState: see ClientNpcModel). */
++    static final class State extends HumanoidRenderState {
++        String who = "";
++        boolean female;
++    }
++
+     public ClientKinRenderer(EntityRendererProvider.Context c) {
+-        super(c, new PlayerModel(c.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
++        super(c, ClientNpcModel.of(false), 0.5f);
+         this.wide = this.model;
+-        this.slim = new PlayerModel(c.bakeLayer(ModelLayers.PLAYER_SLIM), true);
++        this.slim = ClientNpcModel.of(true);
+     }
+ 
+     @Override
+-    public AvatarRenderState createRenderState() {
+-        return new AvatarRenderState();
++    public HumanoidRenderState createRenderState() {
++        return new State();
+     }
+ 
+     @Override
+-    public void extractRenderState(KinEntity e, AvatarRenderState s, float partialTicks) {
++    public void extractRenderState(KinEntity e, HumanoidRenderState s, float partialTicks) {
+         super.extractRenderState(e, s, partialTicks);
+-        s.id = e.getId();
+-        String who = e.residentId();
+-        WHO.put(s.id, e.female() ? "f:" + who : "m:" + who);
+-        s.showHat = s.showJacket = s.showLeftPants = s.showRightPants = s.showLeftSleeve = s.showRightSleeve = true;
+-        s.showCape = false;
++        if (s instanceof State k) {
++            k.who = e.residentId();
++            k.female = e.female();
++        }
+         if (s.nameTag != null && s.distanceToCameraSq < 12 * 12) s.scoreText = heartsLine(e.getId());
+     }
+ 
+@@ -62,21 +63,19 @@ public class ClientKinRenderer extends HumanoidMobRenderer<KinEntity, AvatarRend
+     }
+ 
+     @Override
+-    public void submit(AvatarRenderState s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
+-        String who = WHO.getOrDefault(s.id, "m:");
+-        this.model = who.startsWith("f:") ? slim : wide;
++    public void submit(HumanoidRenderState s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
++        this.model = s instanceof State k && k.female ? slim : wide;
+         super.submit(s, pose, out, camera);
+     }
+ 
+     @Override
+-    protected void scale(AvatarRenderState s, PoseStack pose) {
++    protected void scale(HumanoidRenderState s, PoseStack pose) {
+         pose.scale(0.9375f, 0.9375f, 0.9375f);
+     }
+ 
+     @Override
+-    public Identifier getTextureLocation(AvatarRenderState s) {
+-        String who = WHO.getOrDefault(s.id, "m:");
+-        String id = who.substring(2);
++    public Identifier getTextureLocation(HumanoidRenderState s) {
++        String id = s instanceof State k ? k.who : "";
+         if (id.isEmpty()) id = "ava";
+         return TEXTURES.computeIfAbsent(id, k -> UpgradeArsenal.id("textures/entity/kin/" + k + ".png"));
+     }
+diff --git a/src/main/java/com/upgradearsenal/ClientNpcModel.java b/src/main/java/com/upgradearsenal/ClientNpcModel.java
+new file mode 100644
+index 0000000..7df1ba6
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/ClientNpcModel.java
+@@ -0,0 +1,51 @@
++package com.upgradearsenal;
++
++import com.mojang.blaze3d.vertex.PoseStack;
++import net.minecraft.client.model.HumanoidModel;
++import net.minecraft.client.model.geom.ModelPart;
++import net.minecraft.client.model.geom.builders.CubeDeformation;
++import net.minecraft.client.model.geom.builders.LayerDefinition;
++import net.minecraft.client.model.geom.builders.MeshDefinition;
++import net.minecraft.client.model.player.PlayerModel;
++import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.world.entity.HumanoidArm;
++
++/**
++ * The player's body (outer layer included) for our humanoid characters, drawn with a plain HumanoidRenderState. Two
++ * things it avoids on purpose: an AvatarRenderState (in 26.3 EntityRenderDispatcher sends every AvatarRenderState to
++ * the player renderer, which then draws the state's own skin, Steve by default, on the player's model, never ours) and
++ * the shared ModelLayers.PLAYER layer (model mods re-model and re-animate that one for players); it bakes its own.
++ */
++public class ClientNpcModel extends HumanoidModel<HumanoidRenderState> {
++    private final boolean slim;
++
++    public ClientNpcModel(ModelPart root, boolean slim) {
++        super(root, RenderTypes::entityTranslucent);
++        this.slim = slim;
++    }
++
++    /** The plain player body, wide or slim arms. */
++    static ClientNpcModel of(boolean slim) {
++        return new ClientNpcModel(bake(PlayerModel.createMesh(CubeDeformation.NONE, slim)), slim);
++    }
++
++    static ModelPart bake(MeshDefinition mesh) {
++        return LayerDefinition.create(mesh, 64, 64).bakeRoot();
++    }
++
++    @Override
++    public void translateToHand(HumanoidRenderState state, HumanoidArm arm, PoseStack pose) {
++        if (!this.slim) {
++            super.translateToHand(state, arm, pose);
++            return;
++        }
++        // as PlayerModel: a slim arm holds its item half a pixel further in
++        this.root().translateAndRotate(pose);
++        ModelPart part = getArm(arm);
++        float offset = 0.5f * (arm == HumanoidArm.RIGHT ? 1 : -1);
++        part.x += offset;
++        part.translateAndRotate(pose);
++        part.x -= offset;
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/GuideBook.java b/src/main/java/com/upgradearsenal/GuideBook.java
+index c94b7ff..b62a816 100644
+--- a/src/main/java/com/upgradearsenal/GuideBook.java
++++ b/src/main/java/com/upgradearsenal/GuideBook.java
+@@ -408,8 +408,10 @@ public final class GuideBook {
+         EntityType<?> type = type(id);
+         CreatureDef def = Creatures.def(id);
+         String name = GuideData.str(m, "name", def != null ? def.name : type.getDescription().getString());
+-        double hp = def != null ? def.health : base(type, Attributes.MAX_HEALTH);
+-        double dmg = def != null ? def.damage : base(type, Attributes.ATTACK_DAMAGE);
++        // The Scout cast share one set of base attributes; who they are (and their numbers) is set at spawn.
++        AotNpcs.Cast cast = def == null ? AotNpcs.cast(AotNpcs.castOf(type)) : null;
++        double hp = def != null ? def.health : cast != null ? cast.health() : base(type, Attributes.MAX_HEALTH);
++        double dmg = def != null ? def.damage : cast != null ? cast.damage() : base(type, Attributes.ATTACK_DAMAGE);
+         double arm = def != null ? def.armour : base(type, Attributes.ARMOR);
+         float w = def != null ? def.width : type.getWidth();
+         float h = def != null ? def.height : type.getHeight();
+diff --git a/src/main/java/com/upgradearsenal/GuideTest.java b/src/main/java/com/upgradearsenal/GuideTest.java
+index 29c96cd..7b84ff9 100644
+--- a/src/main/java/com/upgradearsenal/GuideTest.java
++++ b/src/main/java/com/upgradearsenal/GuideTest.java
+@@ -112,6 +112,13 @@ final class GuideTest {
+             }
+         }
+         check("every creature has an entry", noMob.isEmpty() && mobs >= 30, mobs + " creatures; without: " + noMob);
++        // The Scout cast share base attributes; the book must show each member's own numbers.
++        List<String> castWrong = new ArrayList<>();
++        for (String id : AotNpcs.IDS) {
++            GuideBook.Entry e = GuideBook.entry("mob:" + AotNpcs.typeId(id));
++            if (e != null && e.data() instanceof GuideBook.Mob m && m.health() != AotNpcs.cast(id).health()) castWrong.add(id + " " + m.health());
++        }
++        check("scout cast numbers", castWrong.isEmpty(), "wrong health: " + castWrong);
+ 
+         // Owner-only things must not be readable anywhere in the book.
+         List<String> spoilers = new ArrayList<>();
+-- 
+2.49.0.windows.1
+

@@ -90,6 +90,16 @@ SETUP = {
     "TERRAIN_DUST": dict(at=(0, 0.1, 0), color=0xB8AE9F, scale=1.5),
     "ICE_ERUPTION": dict(at=(0, 0.05, 0)), "ICE_SHATTER": dict(at=(0, 0.5, 0)), "FROST_SPREAD": dict(at=(0, 0.05, 0)),
     "SCORCH_EMBERS": dict(at=(0, 0.05, 0)), "PETAL_SETTLE": dict(at=(0, 0.05, 0)),
+    # empowered hits: at a target's chest, at a mid-level strike scale (the role is the game's direction length; the
+    # previewer picks the variant by name, so the direction here is a unit one)
+    "EMPOWERED_HIT": dict(at=(0, 1.1, 0), dir=(0, 0, 1), scale=0.7, color=0x9FE6FF,
+                          snaps=[0, 1, 2, 3, 4, 5, 6, 8]),
+    "EMPOWERED_HIT_MASKED": dict(at=(0, 1.1, 0), dir=(0, 0, 1), scale=0.7, color=0xFF2A2A, light=True,
+                                 snaps=[0, 1, 2, 3, 4, 5, 6, 8]),
+    "EMPOWERED_HIT_QUINCY": dict(at=(0, 1.1, 0), dir=(0, 0, 1), scale=0.7, color=0xBFE8FF,
+                                 snaps=[0, 1, 2, 3, 4, 5, 6, 8]),
+    "EMPOWERED_HIT_BRINGER": dict(at=(0, 1.1, 0), dir=(0, 0, 1), scale=0.7, color=0x4CFF7A,
+                                  snaps=[0, 1, 2, 3, 4, 5, 6, 8]),
 }
 # extra strips: same effect, another colour (black energy, other spirits)
 EXTRA = [("GETSUGA_TRAIL", "GETSUGA_TRAIL_black", dict(dir=(0, 0, 1.2), at=(0, 1.2, -6), color="BANKAI_BLACK", scale=1.3)),
@@ -455,7 +465,7 @@ class Sim:
         pt.phase = r_.random() * 2 * math.pi
         pt.attract = p.get("attract", 0) != 0
         pt.ak = p.get("attract", 0)
-        pt.oc = c
+        pt.oc = self.at(p.get("at", (0, 0, 0)), p.get("face"), True) if p.get("home") else c
         ob = p.get("orbit")
         pt.orbit = ob is not None and ob[0] != 0
         pt.orbit_spd = ob[0] if ob else 0

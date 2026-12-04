@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "bleachmod:block/seireitei_roof",
+    "side": "bleachmod:block/seireitei_roof",
+    "top": "bleachmod:block/seireitei_roof"
+  }
+}

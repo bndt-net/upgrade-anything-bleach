@@ -702,7 +702,8 @@ final class VfxMesh {
         camX = cam.x;
         camY = cam.y;
         camZ = cam.z;
-        partial = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        // during a big moment's hit-stop the clock stands still: draw the held frame, not a creeping one
+        partial = VfxMoment.frozen() ? 1f : event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     private static final SubmitNodeCollector.CustomGeometryRenderer GLOW_PASS = (pose, buffer) -> draw(buffer, true);

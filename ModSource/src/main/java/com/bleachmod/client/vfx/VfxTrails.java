@@ -99,9 +99,10 @@ final class VfxTrails {
             case BRINGER_BLAST -> attach(p, VfxKind.GETSUGA_TRAIL, VfxTune.FULLBRING_GREEN, 0.9f);
             case BRINGER_BLADE -> attach(p, VfxKind.GETSUGA_TRAIL, VfxTune.HOLLOW_BONE, 0.8f);
             case SOUL_PULL -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.FULLBRING_GREEN, 1f);
-            case BALA -> attach(p, VfxKind.CERO_TRAIL, VfxTune.HOLLOW_RED, 0.45f);
+            case BALA -> attach(p, VfxKind.BALA_TRAIL, -1, 1f);
             case LUZ_DE_LA_LUNA -> attach(p, VfxKind.GETSUGA_TRAIL, VfxTune.CERO_GREEN, 1.1f);
             case BONE_SPEAR -> attach(p, VfxKind.BONE_SPEAR_TRAIL, -1, 1f);
+            case GRAN_REY_CERO -> attach(p, VfxKind.GRAN_REY_CERO_TRAIL, -1, 1f);
             // kinds added later by the combat lane get a plain thin trail until mapped here
             default -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, -1, 1f);
         };

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bleachmod:block/asphalt_slab"
+    },
+    "type=double": {
+      "model": "bleachmod:block/asphalt"
+    },
+    "type=top": {
+      "model": "bleachmod:block/asphalt_slab_top"
+    }
+  }
+}

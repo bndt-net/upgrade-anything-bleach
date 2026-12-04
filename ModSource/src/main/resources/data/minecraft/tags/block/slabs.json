@@ -1,6 +1,25 @@
 {
   "values": [
     "bleachmod:blue_kawara_tile_slab",
-    "bleachmod:orange_kawara_tile_slab"
+    "bleachmod:orange_kawara_tile_slab",
+    "bleachmod:cut_hueco_sandstone_slab",
+    "bleachmod:asphalt_slab",
+    "bleachmod:seireitei_wall_slab",
+    "bleachmod:seireitei_brick_slab",
+    "bleachmod:seireitei_floor_slab",
+    "bleachmod:seireitei_roof_slab",
+    "bleachmod:sekkiseki_brick_slab",
+    "bleachmod:thatch_slab",
+    "bleachmod:earthen_plaster_slab",
+    "bleachmod:las_noches_stone_slab",
+    "bleachmod:las_noches_brick_slab",
+    "bleachmod:hueco_sandstone_slab",
+    "bleachmod:smooth_hueco_sandstone_slab",
+    "bleachmod:hueco_rock_slab",
+    "bleachmod:polished_hueco_rock_slab",
+    "bleachmod:hueco_rock_brick_slab",
+    "bleachmod:bone_brick_slab",
+    "bleachmod:quincy_stone_slab",
+    "bleachmod:quincy_brick_slab"
   ]
 }
