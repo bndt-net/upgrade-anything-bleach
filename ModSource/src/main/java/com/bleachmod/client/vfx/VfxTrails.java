@@ -7,6 +7,8 @@ import com.bleachmod.combat.ProjectileKind;
 import com.bleachmod.vfx.VfxKind;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
@@ -49,6 +51,9 @@ final class VfxTrails {
             Tracked t = TRACKED.get(i);
             BleachProjectile p = t.projectile;
             if (p.isRemoved() || p.level() != mc.level) {
+                if (p.isRemoved() && p.level() == mc.level) {
+                    landed(mc, p);
+                }
                 int last = TRACKED.size() - 1;
                 TRACKED.set(i, TRACKED.get(last));
                 TRACKED.remove(last);
@@ -103,6 +108,7 @@ final class VfxTrails {
             case LUZ_DE_LA_LUNA -> attach(p, VfxKind.GETSUGA_TRAIL, VfxTune.CERO_GREEN, 1.1f);
             case BONE_SPEAR -> attach(p, VfxKind.BONE_SPEAR_TRAIL, -1, 1f);
             case GRAN_REY_CERO -> attach(p, VfxKind.GRAN_REY_CERO_TRAIL, -1, 1f);
+            case SHAKKAHO -> attach(p, VfxKind.SHAKKAHO_TRAIL, -1, 1f);
             // kinds added later by the combat lane get a plain thin trail until mapped here
             default -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, -1, 1f);
         };
@@ -118,6 +124,36 @@ final class VfxTrails {
         }
         return e;
     }
+
+    /**
+     * Pass 6: the kinds whose server burst has no effect of its own (the Fullbring waves, the Quincy arrow) get one here,
+     * when the projectile goes while touching something: a block or a living thing within one tick of flight. A shot
+     * that simply runs out of range in the air shows nothing.
+     */
+    private static void landed(Minecraft mc, BleachProjectile p) {
+        ProjectileKind kind = p.kind();
+        VfxKind effect = switch (kind) {
+            case BRINGER_BLAST, BRINGER_BLADE -> VfxKind.FULLBRING_IMPACT;
+            case HEILIG_PFEIL -> VfxKind.REISHI_IMPACT;
+            default -> null;
+        };
+        if (effect == null || mc.level == null || p.distanceToSqr(mc.gameRenderer.mainCamera().position()) > VfxTune.CULL_DISTANCE * VfxTune.CULL_DISTANCE) {
+            return;
+        }
+        Vec3 v = p.getDeltaMovement();
+        AABB reach = p.getBoundingBox().expandTowards(v).inflate(LANDED_SLACK);
+        boolean touching = !mc.level.noCollision(p, reach)
+                || !mc.level.getEntities(p, reach, e -> e instanceof LivingEntity && e != p.getOwner()).isEmpty();
+        if (!touching) {
+            return;
+        }
+        int color = kind == ProjectileKind.HEILIG_PFEIL ? -1 : kind == ProjectileKind.BRINGER_BLADE ? VfxTune.HOLLOW_BONE : VfxTune.FULLBRING_GREEN;
+        VfxTimeline.play(effect, p.getX(), p.getY() + p.getBbHeight() * 0.5, p.getZ(), (float) v.x, (float) v.y, (float) v.z,
+                Math.max(0.6f, p.size()), color, null);
+    }
+
+    /** How far past the projectile's box (and one tick of flight) counts as touching when it goes. */
+    private static final double LANDED_SLACK = 0.35;
 
     static void clear() {
         TRACKED.clear();

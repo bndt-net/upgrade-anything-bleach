@@ -1,6 +1,6 @@
 {
   "bleachmod.configuration.reducedMotion": "Reduced motion",
-  "bleachmod.configuration.reducedMotion.tooltip": "Turns off camera shake, field-of-view kicks, screen flashes, scene dimming, white-outs and colour split from Bleach effects.",
+  "bleachmod.configuration.reducedMotion.tooltip": "Turns off camera shake, field-of-view kicks, screen flashes, scene dimming, white-outs, colour split, the release ripple and the inverted impact frame from Bleach effects.",
   "bleachmod.configuration.fancyGlow": "Glowing energy",
   "bleachmod.configuration.fancyGlow.tooltip": "Additive glow for Reiatsu, Cero, Getsuga, beams and trails. Turn off if a shader pack draws Bleach effects wrongly.",
   "bleachmod.configuration.bigMoments": "Big moments",
@@ -51,5 +51,6 @@
   "subtitles.bleachmod.technique.moment_hit": "Spiritual pressure bursts",
   "subtitles.bleachmod.technique.sonido": "Air cracks",
   "subtitles.bleachmod.technique.hierro": "Iron skin rings",
-  "subtitles.bleachmod.technique.devour": "Hollow devours"
+  "subtitles.bleachmod.technique.devour": "Hollow devours",
+  "item.bleachmod.shakkaho": "Shakkaho"
 }

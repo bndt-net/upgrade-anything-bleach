@@ -1,7 +1,7 @@
 From 6bbd457c8141debd0b077234cf26f4665d552267 Mon Sep 17 00:00:00 2001
 From: bndt-net <57233929+bndt-net@users.noreply.github.com>
 Date: Fri, 4 Dec 2026 02:32:06 -0800
-Subject: [PATCH 07/24] Awaken screen: back to the original framed cards, with
+Subject: [PATCH 07/26] Awaken screen: back to the original framed cards, with
  animated emblems
 
 The painted backdrops are gone. Each card is the original frame with a 48x48 emblem that loops at rest (16 frames, 8 fps) and plays a livelier strip when hovered, chosen or held. An outside path may ship <emblem>_awake.png beside its emblem for the same effect.

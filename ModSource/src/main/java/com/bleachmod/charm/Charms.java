@@ -232,10 +232,13 @@ public final class Charms {
         return removed;
     }
 
-    /** On a death that drops the inventory, the charms drop too (a Soul Chain Link saves one and breaks). */
+    /**
+     * On a death that drops the inventory, the charms drop too (a Soul Chain Link saves one and breaks). In the pack
+     * ({@code Progression.keepPowerOnDeath}) the charm slots are kept, like its own artifact loadout.
+     */
     private static void onDrops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)
-                || level.getGameRules().get(GameRules.KEEP_INVENTORY)) {
+                || level.getGameRules().get(GameRules.KEEP_INVENTORY) || com.bleachmod.progression.Progression.keepPowerOnDeath) {
             return;
         }
         CharmData data = player.getData(ModAttachments.CHARMS);

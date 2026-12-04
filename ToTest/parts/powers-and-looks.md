@@ -77,7 +77,13 @@ Useful commands (cheats on): `/bleach path <soul_reaper|quincy|fullbringer|hollo
   of this bigger.
 - The arrow in flight points where it flies, from every side, also when shot straight up or down. The same now
   holds for the Seele Schneider, Bala, the bone spear, Hikotsu Taiho, the Raikoben missile and the ice dragon.
-- Known before you start: the first bow is plain next to the second. The light on the world needs the pack's
+- The look, redrawn from references: Kojaku is one thick crescent about 2.2 blocks tall, a clean white inner
+  arc with blue flame tongues trailing off the outer edge and a white burst at the fist. The Ginrei Kojaku is a
+  tall eight-pointed web: two octagonal rings, eight spokes running on as spikes, the top and bottom ones longest
+  (2.4 blocks). As you draw, the limbs bend back, a thread of light runs to the nock and the arrow grows from a
+  spark to a full lance.
+- Known before you start: both bows are much bigger than before, so watch that neither covers the crosshair in
+  first person or clips into your body in third person. The light on the world needs the pack's
   dynamic lights mod; the screen brightening has never been compiled outside the game, so it is the likeliest
   thing here to be wrong. If the screen turns black or pink while drawing, say so and keep `logs/latest.log`.
 - Failure: the bow held backwards or through the hand, the arrow flying sideways or spinning, the light staying
@@ -120,3 +126,41 @@ Useful commands (cheats on): `/bleach path <soul_reaper|quincy|fullbringer|hollo
 - Failure: a quest of another role that can be completed or blocks the line, a chapter with no quests showing, a
   quest counting progress for the wrong role, an old save losing finished quests, no XP line in chat or on the bar
   after killing a pack boss.
+
+## 10. Effects pass 6: every move its own effect, harder impacts
+
+- Get there: any role in Creative; the `/test` gallery's effect row shows each one alone.
+- Should happen: no two moves share an effect any more. New ones to look at: the Counter Stance guard and its
+  flash, Zanjutsu Cut, Senka, Rushing Cut, the icicle volley, Sennen Hyoro's pillars, Shirafune, Gokei, the whip
+  sweep, Higa Zekko, the Jokaku Enjo ring of fire, Tenchi Kaijin's cut, the Extending Sweep, Suzumebachi's two
+  stings (a crest on the target, then a burst), the Shunko strike.
+- Shakkaho is its own red shot with a trail and an impact (it used to borrow another move's shot).
+- Impacts: Getsuga (both), the ice dragon and Ryusenka, Hikotsu Taiho, Raikoben, Kamishini no Yari, Cero and Gran
+  Rey Cero, and Fullbring hits end in a hard ring, shards and a mark that lingers. A Quincy arrow that hits
+  something shows a small star; one that runs out in the air shows nothing.
+- Two screen effects: a ripple across the picture on a Bankai, Resurreccion or Vollstandig release, and one
+  inverted frame when the black Getsuga or Gran Rey Cero lands. Both are off with reduced motion or screen effects
+  off, and are skipped when a shader pack is running.
+- Known before you start: the screen effects were never compiled outside the game. If the picture goes black or
+  pink at a release, say so and keep `logs/latest.log`. The Cero's spiral and rings still stay where they were
+  shed instead of riding the shot. Pictures: `Design/sheets/vfx_moves_pass6.png`, `vfx_swords_pass6.png`,
+  `vfx_impacts_pass6.png`.
+- Failure: a move with no effect at all, an impact in the wrong place or the wrong colour, the inverted frame
+  lasting longer than a blink, a frame drop on Licht Regen (every arrow now shows a hit).
+
+## 11. Screen fixes from the UI check
+
+- Skill tree (K with a role): the Cross-Art row has a silver-blue cross icon, not a pink and black square. The
+  stage name and the spirit XP text on the header do not touch, also for "COMPLETED FULLBRING" and "RESURRECCION".
+  At level 50 the level text does not run into "POINTS". In Creative with no role every discipline row shows.
+- Grand Compendium, creature pages: boss names are short with the rank underneath ("Genryusai Yamamoto" /
+  "Captain-Commander, 1st Division"; the Espada page is "Grimmjow" / "Sexta Espada"). No name ends in "...".
+  The role page is "One role per player".
+- Crosshair: look at a stronger being while a stance tag, "REINFORCED" or "PVP" shows. The pressure marker and its
+  word sit below those rows and below the sword's charge indicator. F1 and any open screen hide it.
+- HUD: a Soul Reaper before Shikai holding Sneak sees a chain icon on slot 4 (Sai), not the letters "Sa". Open
+  and close the inventory after half a second: the old Bleach bar does not flash. The Hollow-sense skull is drawn
+  over the hotbar and boss bars, not under them.
+- Inventory in a window 1280 wide at GUI scale 3: open the recipe book. The pack's Guide and Quests buttons at the
+  left edge disappear while its tabs would cover them and come back when it closes.
+- Failure: any of the old overlaps, a cut name, a button that is visible but cannot be clicked.

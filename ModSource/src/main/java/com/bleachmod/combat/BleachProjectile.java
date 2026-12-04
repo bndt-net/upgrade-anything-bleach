@@ -225,6 +225,10 @@ public class BleachProjectile extends ThrowableItemProjectile {
         if (entity instanceof OwnableEntity pet && pet.getOwner() == owner) {
             return false;
         }
+        // A player's shot and its splash pass friends of players (pets, summons, the pack's allies and residents).
+        if (owner instanceof Player && SpiritPressure.friendly.test((LivingEntity) entity)) {
+            return false;
+        }
         if (ModKeys.tierOf(owner) > 0 && ModKeys.tierOf(entity) > 0) {
             return false;
         }

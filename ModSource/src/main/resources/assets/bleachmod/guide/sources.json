@@ -223,6 +223,8 @@
     "Reward of the Handbook quest \"Proving Pit: First Gong\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"The Chain Breaks\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Tooth and Claw\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Cross Answers\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Memento Wakes\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Rukongai Merchant.|bleachmod:kan_coin|mob:bleachmod:rukongai_merchant",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
@@ -749,7 +751,7 @@
    "group": "Travel",
    "from": [
     "Reward of the Handbook quest \"Garganta\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Reward of the Handbook quest \"Ban-kai\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Final Release\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
     "Found in chests: Hollow Den, Las Noches, Las Noches Outpost, Menos Pit, Menos Rift, Dordoni's Tower, Cirucci's Tower and Gantenbainne's Tower.|minecraft:chest|chapter:structures",
     "Dropped by: Acidwire, Apacci (Adjuchas), Grimmjow (Adjuchas), Shawlong (Adjuchas), Sung-Sun (Adjuchas), Yylfordt (Adjuchas), Evolving Gillian, Fishbone D, Menos Forest Gillian, Gillian, Grand Fisher, Hexapodus, Hooleer, Runuganga, Shrieker, Baraggan (Vasto Lorde), Harribel (Vasto Lorde), Horned Hollow (Vasto Lorde), Ulquiorra (Vasto Lorde) and White (Vasto Lorde).|bleachmod:hollow_fragment|group:bestiary/Bleach: Hollows"
@@ -804,7 +806,9 @@
    "chapter": "bleach",
    "group": "Quincy",
    "from": [
-    "Use empty Ginto on a water source while you hold 10 or more Reiatsu.|minecraft:water_bucket|topic:bleach_quincy"
+    "Use empty Ginto on a water source while you hold 10 or more Reiatsu.|minecraft:water_bucket|topic:bleach_quincy",
+    "Reward of the Handbook quest \"Rain and Vein\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Sklaverei\".|bleachmod:soul_handbook|topic:bleach_handbook"
    ]
   },
   "ginto_gritz": {
@@ -900,6 +904,10 @@
     "Reward of the Handbook quest \"What Menos Become\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"The Mask Breaks\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"A Road of One's Own\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Ginrei Kojaku\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Vollständig\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Clad in Bone\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Completed Fullbring\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
     "Found in chests: Lost Expedition Camp.|bleachmod:hell_butterfly|topic:bleach_site_lost_expedition_camp"
    ]
@@ -1432,7 +1440,9 @@
     "Reward of the Handbook quest \"The Mask Holds\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"The Red Moon\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Skin of Iron\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Reward of the Handbook quest \"Return of the Blade\".|bleachmod:soul_handbook|topic:bleach_handbook"
+    "Reward of the Handbook quest \"Return of the Blade\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Sklaverei\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"La Muerte\".|bleachmod:soul_handbook|topic:bleach_handbook"
    ],
    "note": "Use: Regeneration III for 6 seconds"
   },
@@ -1505,6 +1515,8 @@
     "Reward of the Handbook quest \"The Rukongai Merchant\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"The Chain Breaks\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"A Road of One's Own\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Cross Answers\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Memento Wakes\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Rukongai Merchant.|bleachmod:kan_coin|mob:bleachmod:rukongai_merchant",
     "Found in chests: Lost Expedition Camp.|bleachmod:hell_butterfly|topic:bleach_site_lost_expedition_camp"
    ]
@@ -2298,7 +2310,7 @@
    "chapter": "armor",
    "group": "Shihakusho and haori",
    "from": [
-    "Reward of the Handbook quest \"Substitute\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Soul Answers\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Found in chests: Soul Reaper Academy Dojo, Menos Rift, Seireitei and Urahara Shop.|minecraft:chest|chapter:structures"
    ]
   },
@@ -2306,7 +2318,7 @@
    "chapter": "armor",
    "group": "Shihakusho and haori",
    "from": [
-    "Reward of the Handbook quest \"Substitute\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Soul Answers\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Found in chests: Soul Reaper Academy Dojo, Menos Rift, Seireitei and Urahara Shop.|minecraft:chest|chapter:structures"
    ]
   },
@@ -2314,7 +2326,7 @@
    "chapter": "armor",
    "group": "Shihakusho and haori",
    "from": [
-    "Reward of the Handbook quest \"Substitute\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Soul Answers\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Found in chests: Soul Reaper Academy Dojo, Menos Rift, Seireitei and Urahara Shop.|minecraft:chest|chapter:structures"
    ]
   },
@@ -2402,9 +2414,9 @@
    "chapter": "food",
    "group": "Bleach: tea and food",
    "from": [
-    "Reward of the Handbook quest \"Substitute\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Soul Answers\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Konso\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Reward of the Handbook quest \"Ask Its Name\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Second Shape\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Flash Step\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Menos Grande\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Cero\".|bleachmod:soul_handbook|topic:bleach_handbook",
@@ -2419,6 +2431,12 @@
     "Reward of the Handbook quest \"Hollow Flash\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Sound, Not Flash\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Gran Rey Cero\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Holy Arrows\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Ginrei Kojaku\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Rain and Vein\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Kick and Step\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Clad in Bone\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Soul Pull\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
     "Found in chests: Abandoned Clinic, Roadside Shrine, Seireitei, Soul Burial Ground, Urahara Shop and XCUTION Hideout.|minecraft:chest|chapter:structures"
@@ -2604,7 +2622,7 @@
    "group": "Zanpakuto",
    "from": [
     "Reward of the Handbook quest \"Hollow Hunter\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Reward of the Handbook quest \"Ask Its Name\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Second Shape\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"A Charm Against the Dark\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Handmade Charms\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
@@ -2658,7 +2676,7 @@
    "chapter": "bleach",
    "group": "Soul Reaper",
    "from": [
-    "Reward of the Handbook quest \"Substitute\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Soul Answers\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Found in chests: Abandoned Clinic.|bleachmod:substitute_badge|topic:bleach_site_abandoned_clinic"
    ],
    "note": "Senses the nearest Hollow within 64 blocks (inventory or charm slot). Use: Hollows within 48 blocks glow for 10 seconds"
@@ -2798,10 +2816,10 @@
    "chapter": "bleach",
    "group": "Zanpakuto",
    "from": [
-    "Reward of the Handbook quest \"Ask Its Name\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Second Shape\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"First Technique\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Adjuchas\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Reward of the Handbook quest \"Ban-kai\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Final Release\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Mastery of the Mask\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Packs and Pride\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"The Crown of Hueco Mundo\".|bleachmod:soul_handbook|topic:bleach_handbook",
@@ -3212,6 +3230,7 @@
   "rukongai_merchant_spawn_egg": "Spawn egg: the creature has its own page.",
   "runuganga_spawn_egg": "Spawn egg: the creature has its own page.",
   "ryusenka": "A technique's projectile, drawn in flight; never an item.",
+  "shakkaho": "A technique's projectile, drawn in flight; never an item.",
   "shrieker_spawn_egg": "Spawn egg: the creature has its own page.",
   "soul_reaper_spawn_egg": "Spawn egg: the creature has its own page.",
   "spirit_koi_spawn_egg": "Spawn egg: the creature has its own page.",
@@ -3243,6 +3262,7 @@
    "text": "A white deer with fast kicks and Cero from its antlers. Hueco Mundo.",
    "sub": "Menos: Adjuchas class",
    "where": "Hueco Mundo.",
+   "name": "Apacci",
    "items": [
     "bleachmod:adjuchas_fang",
     "bleachmod:garganta_shard",
@@ -3257,6 +3277,7 @@
    "text": "An armoured white panther. Pounces and bites fast. Hueco Mundo.",
    "sub": "Menos: Adjuchas class",
    "where": "Hueco Mundo.",
+   "name": "Grimmjow",
    "items": [
     "bleachmod:adjuchas_fang",
     "bleachmod:garganta_shard",
@@ -3271,6 +3292,7 @@
    "text": "A tall, thin Adjuchas with long-reaching claws. Hueco Mundo.",
    "sub": "Menos: Adjuchas class",
    "where": "Hueco Mundo.",
+   "name": "Shawlong",
    "items": [
     "bleachmod:adjuchas_fang",
     "bleachmod:garganta_shard",
@@ -3285,6 +3307,7 @@
    "text": "A long white serpent that constricts and poisons. Hueco Mundo.",
    "sub": "Menos: Adjuchas class",
    "where": "Hueco Mundo.",
+   "name": "Sung-Sun",
    "items": [
     "bleachmod:adjuchas_fang",
     "bleachmod:garganta_shard",
@@ -3299,6 +3322,7 @@
    "text": "An armoured bull whose charge knocks you flying. Hueco Mundo.",
    "sub": "Menos: Adjuchas class",
    "where": "Hueco Mundo.",
+   "name": "Yylfordt",
    "items": [
     "bleachmod:adjuchas_fang",
     "bleachmod:garganta_shard",
@@ -3323,55 +3347,73 @@
    "chapter": "bosses",
    "group": "Bleach: Gotei 13",
    "text": "Captain of the Sixth Division. Duel him in his barracks yard in the Seireitei.",
-   "where": "Seireitei."
+   "where": "Seireitei.",
+   "sub": "Captain, 6th Division",
+   "name": "Byakuya Kuchiki"
   },
   "captain_hitsugaya": {
    "chapter": "bosses",
    "group": "Bleach: Gotei 13",
    "text": "Captain of the Tenth Division, master of ice. Duel him in his barracks yard.",
-   "where": "Seireitei."
+   "where": "Seireitei.",
+   "sub": "Captain, 10th Division",
+   "name": "Toshiro Hitsugaya"
   },
   "captain_kenpachi": {
    "chapter": "bosses",
    "group": "Bleach: Gotei 13",
    "text": "Captain of the Eleventh Division. Fights for the joy of it. His barracks yard.",
-   "where": "Seireitei."
+   "where": "Seireitei.",
+   "sub": "Captain, 11th Division",
+   "name": "Kenpachi Zaraki"
   },
   "captain_soi_fon": {
    "chapter": "bosses",
    "group": "Bleach: Gotei 13",
    "text": "Captain of the Second Division. Duel her in her barracks yard in the Seireitei.",
-   "where": "Seireitei."
+   "where": "Seireitei.",
+   "sub": "Captain, 2nd Division",
+   "name": "Soi Fon"
   },
   "captain_yamamoto": {
    "chapter": "bosses",
    "group": "Bleach: Gotei 13",
    "text": "The Captain-Commander, master of flame. The final captain duel.",
-   "where": "Seireitei."
+   "where": "Seireitei.",
+   "sub": "Captain-Commander, 1st Division",
+   "name": "Genryusai Yamamoto"
   },
   "espada_grimmjow": {
    "chapter": "bosses",
    "group": "Bleach: Espada",
    "text": "The Sexta Espada. Fast blade and kicks; released as Pantera. His hall in Las Noches.",
-   "where": "Las Noches."
+   "where": "Las Noches.",
+   "sub": "Sexta Espada",
+   "name": "Grimmjow"
   },
   "espada_nnoitra": {
    "chapter": "bosses",
    "group": "Bleach: Espada",
    "text": "The Quinta Espada. A crescent axe on a chain and skin blades barely scratch. His hall in Las Noches.",
-   "where": "Las Noches."
+   "where": "Las Noches.",
+   "sub": "Quinta Espada",
+   "name": "Nnoitra Gilga"
   },
   "espada_starrk": {
    "chapter": "bosses",
    "group": "Bleach: Espada",
    "text": "The Primera Espada. Barely fights until he must. His hall in Las Noches.",
-   "where": "Las Noches."
+   "where": "Las Noches.",
+   "sub": "Primera Espada",
+   "name": "Coyote Starrk"
   },
   "espada_ulquiorra": {
    "chapter": "bosses",
    "group": "Bleach: Espada",
    "text": "The Cuarta Espada. Cold, precise, green Cero. His hall in Las Noches.",
-   "where": "Las Noches."
+   "where": "Las Noches.",
+   "sub": "Cuarta Espada",
+   "name": "Ulquiorra Cifer"
   },
   "evolving_gillian": {
    "chapter": "bestiary",
@@ -3517,19 +3559,25 @@
    "chapter": "bosses",
    "group": "Bleach: Espada",
    "text": "A fallen Espada, number 105, with winged blades. Her broken tower in Hueco Mundo.",
-   "where": "Cirucci's Tower."
+   "where": "Cirucci's Tower.",
+   "sub": "Privaron Espada 105",
+   "name": "Cirucci"
   },
   "privaron_dordoni": {
    "chapter": "bosses",
    "group": "Bleach: Espada",
    "text": "A fallen Espada, number 103. His broken tower in Hueco Mundo.",
-   "where": "Dordoni's Tower."
+   "where": "Dordoni's Tower.",
+   "sub": "Privaron Espada 103",
+   "name": "Dordoni"
   },
   "privaron_gantenbainne": {
    "chapter": "bosses",
    "group": "Bleach: Espada",
    "text": "A fallen Espada, number 107, with fast fists. His broken tower in Hueco Mundo.",
-   "where": "Gantenbainne's Tower."
+   "where": "Gantenbainne's Tower.",
+   "sub": "Privaron Espada 107",
+   "name": "Gantenbainne"
   },
   "rukongai_merchant": {
    "chapter": "people",
@@ -3582,6 +3630,7 @@
    "text": "A crowned skeleton king. Respira ages everything near him. Rare boss of Hueco Mundo.",
    "sub": "Menos: Vasto Lorde class",
    "where": "Hueco Mundo, rarely.",
+   "name": "Baraggan",
    "items": [
     "bleachmod:vasto_core",
     "bleachmod:garganta_shard",
@@ -3595,6 +3644,7 @@
    "text": "A Vasto Lorde with a broad blade arm and water slashes. Rare boss of Hueco Mundo.",
    "sub": "Menos: Vasto Lorde class",
    "where": "Hueco Mundo, rarely.",
+   "name": "Harribel",
    "items": [
     "bleachmod:vasto_core",
     "bleachmod:garganta_shard",
@@ -3608,6 +3658,7 @@
    "text": "The Horned Hollow. Cero between the horns and a dash you cannot see. The strongest Vasto Lorde.",
    "sub": "Menos: Vasto Lorde class",
    "where": "Hueco Mundo, rarely.",
+   "name": "Horned Hollow",
    "items": [
     "bleachmod:vasto_core",
     "bleachmod:hollow_mask",
@@ -3622,6 +3673,7 @@
    "text": "A winged, all-white Vasto Lorde. Green Cero, and he flies. Rare boss of Hueco Mundo.",
    "sub": "Menos: Vasto Lorde class",
    "where": "Hueco Mundo, rarely.",
+   "name": "Ulquiorra",
    "items": [
     "bleachmod:vasto_core",
     "bleachmod:garganta_shard",
@@ -3635,6 +3687,7 @@
    "text": "Black-armoured, white-masked, a hole in the chest. Red Cero and a blade rush. Rare boss of Hueco Mundo.",
    "sub": "Menos: Vasto Lorde class",
    "where": "Hueco Mundo, rarely.",
+   "name": "White",
    "items": [
     "bleachmod:vasto_core",
     "bleachmod:garganta_shard",

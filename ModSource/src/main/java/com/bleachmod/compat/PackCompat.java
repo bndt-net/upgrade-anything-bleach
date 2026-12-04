@@ -9,7 +9,12 @@ import com.bleachmod.core.SpiritPressure;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -180,7 +185,55 @@ public final class PackCompat {
     static final List<String> ARSENAL_OWNER_PREFIXES = List.of("upgradearsenal.owner.", "upgradearsenal.teche_owner.",
             "upgradearsenal.techd_owner:");
 
+    /**
+     * Upgrade Arsenal's mark for an enemy that is not a monster by class (hostile arc characters and the like; its
+     * {@code U.HOSTILE_TAG}): such a one is no friend unless it also carries one of the friend marks above, as in its
+     * own {@code U.enemies}.
+     */
+    static final String ARSENAL_HOSTILE_TAG = "upgradearsenal.hostile";
+    /** Upgrade Arsenal's runtime boss mark ({@code Mobs.BOSS_TAG}), put on its bosses when they spawn. */
+    static final String ARSENAL_BOSS_TAG = "upgradearsenal.boss";
+
+    /**
+     * Ratings for the Upgrade Arsenal monsters {@link #RATINGS} does not name, from their default max health: base
+     * health from (inclusive) -> rating. Fitted to the hand-set ratings (scout 30 -> 12, Chimera captain 90 -> 24,
+     * Rainbow Dragon 170 -> 30, Finger Bearer 280 -> 40, Hisoka 360 -> 48, Meruem 1000 -> 68). Hand-set ratings win.
+     */
+    static final double[] AUTO_HEALTH = {0, 20, 40, 80, 130, 200, 350, 600, 1000};
+    static final int[] AUTO_RATING = {6, 12, 18, 24, 30, 40, 48, 56, 64};
+
     private PackCompat() {
+    }
+
+    /** The {@link #AUTO_RATING} for a base max health. */
+    static int autoRating(double health) {
+        int rating = AUTO_RATING[0];
+        for (int i = 0; i < AUTO_HEALTH.length; i++) {
+            if (health >= AUTO_HEALTH[i]) {
+                rating = AUTO_RATING[i];
+            }
+        }
+        return rating;
+    }
+
+    /** Rates every Upgrade Arsenal monster type nobody has rated yet from its default max health. Returns how many. */
+    @SuppressWarnings("unchecked")
+    static int rateUnrated() {
+        int rated = 0;
+        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            if (!ARSENAL.equals(id.getNamespace()) || type.getCategory() != MobCategory.MONSTER
+                    || SpiritPressure.registeredRating(type) >= 0 || !DefaultAttributes.hasSupplier(type)) {
+                continue;
+            }
+            AttributeSupplier attributes = DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) type);
+            if (attributes == null || !attributes.hasAttribute(Attributes.MAX_HEALTH)) {
+                continue;
+            }
+            SpiritPressure.setRating(type, autoRating(attributes.getBaseValue(Attributes.MAX_HEALTH)));
+            rated++;
+        }
+        return rated;
     }
 
     /**
@@ -200,7 +253,7 @@ public final class PackCompat {
                 }
             }
         }
-        return !(entity instanceof Enemy)
+        return !(entity instanceof Enemy) && !tags.contains(ARSENAL_HOSTILE_TAG)
                 && ARSENAL.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace());
     }
 
@@ -222,8 +275,12 @@ public final class PackCompat {
                 BleachMod.LOGGER.info("Pack compat: pressure ratings for {} mobs of other mods", rated);
             }
             if (ModList.get().isLoaded(ARSENAL)) {
+                int auto = rateUnrated();
+                BleachMod.LOGGER.info("Pack compat: pressure ratings for {} more Upgrade Arsenal monsters from their health", auto);
                 var owned = SpiritPressure.friendly;
                 SpiritPressure.friendly = e -> owned.test(e) || arsenalFriend(e);
+                var marked = SpiritPressure.bossMark;
+                SpiritPressure.bossMark = e -> marked.test(e) || e.entityTags().contains(ARSENAL_BOSS_TAG);
                 // The only reference to the bridge: the JVM loads ArsenalBridge (and Upgrade Arsenal's classes) here, never before.
                 // An Upgrade Arsenal version that lacks something the bridge uses only loses the bridge, never the mod.
                 try {

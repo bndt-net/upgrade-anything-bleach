@@ -188,7 +188,16 @@ final class PathEvents {
         }
     }
 
-    /** Death: bows vanish from the drops; the Focus is kept for the respawn. */
+    /**
+     * In the pack only ({@code Progression.keepPowerOnDeath}): the player's own bound Zanpakuto and the Quincy Cross are
+     * kept on death too, as the pack's own powers are.
+     */
+    private static boolean keptInPack(ServerPlayer player, ItemStack stack) {
+        return Progression.keepPowerOnDeath && (stack.is(CombatItems.QUINCY_CROSS.get())
+                || stack.is(ModKeys.ZANPAKUTO) && Imprint.isOwner(stack, player));
+    }
+
+    /** Death: bows vanish from the drops; the Focus is kept for the respawn (in the pack also the bound sword and Cross). */
     static void onDrops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
@@ -197,7 +206,7 @@ final class PathEvents {
             ItemStack stack = it.next().getItem();
             if (isBow(stack)) {
                 it.remove();
-            } else if (isFocus(stack)) {
+            } else if (isFocus(stack) || keptInPack(player, stack)) {
                 List<ItemStack> kept = new ArrayList<>(player.getData(CombatAttachments.KEPT_FOCUS));
                 kept.add(stack.copy());
                 player.setData(CombatAttachments.KEPT_FOCUS, List.copyOf(kept));

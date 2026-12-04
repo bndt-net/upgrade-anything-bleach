@@ -155,7 +155,7 @@ CHARGES = [
       ]),
 
     # ================================================================================ Quincy Reishi (blue-white lines)
-    E("REISHI_CHARGE", END, "MEDIUM", "QUINCY_BLUE", charge=CH,
+    E("REISHI_CHARGE", END, "LARGE", "QUINCY_BLUE", charge=CH,
       doc="Quincy Reishi gathered: straight blue-white lines converge on the point from all round, a five-point cross "
           "swells there and turns, thin hard rings close; the release flashes the cross open",
       layers=[
@@ -173,7 +173,7 @@ CHARGES = [
       ]),
 
     # ================================================================================ Fullbring (green, black edge)
-    E("BRINGER_CHARGE", END, "MEDIUM", "FULLBRING_GREEN", charge=CH,
+    E("BRINGER_CHARGE", END, "LARGE", "FULLBRING_GREEN", charge=CH,
       doc="Bringer Light gathered: green motes and black streaks pull in, a green hexagon with a black edge swells on "
           "the fist; the release punches the hexagon out",
       layers=[
@@ -450,7 +450,7 @@ MOVES = [
             roll=(True, 0, 0.4), sec=True),
           shake(0, 0.9, 10, 8),
       ]),
-    E("CERO_DOBLE_OPEN", 18, "SMALL", "CERO_RED",
+    E("CERO_DOBLE_OPEN", 18, "MEDIUM", "CERO_RED",
       doc="Cero Doble opened (position = the mouth, direction = look): a red ring snaps open round a black void, a "
           "flat spiral is drawn into it and red motes are sucked in: the mouth is ready to swallow",
       layers=[

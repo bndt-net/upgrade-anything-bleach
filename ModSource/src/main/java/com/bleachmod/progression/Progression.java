@@ -298,6 +298,12 @@ public final class Progression {
      */
     public static BiConsumer<ServerPlayer, Boolean> onAwakened = (player, awake) -> {
     };
+    /**
+     * On death, keep the player's own power items (their bound Zanpakuto, the Quincy Cross) and their charm slots, as a
+     * pack whose own powers hold no item and keep their loadout does. Off standalone (they drop, as Design says); pack
+     * compat sets it (compat.arsenal.ArsenalBridge). Read by combat.PathEvents and charm.Charms. Server only.
+     */
+    public static volatile boolean keepPowerOnDeath;
 
     /** Tint of the awakening burst: the Reiatsu card's colour on the pack's Awaken screen. */
     private static final int AWAKEN_COLOR = 0x5FB8E8;
@@ -608,7 +614,7 @@ public final class Progression {
             // Sekkiseki: forms drop and nothing regenerates.
             if (data.release() != 0 || data.masked()) {
                 data = data.withRelease(0).withMasked(false);
-                player.sendOverlayMessage(Component.translatable("message.bleachmod.sealed"));
+                player.sendOverlayMessage(Component.translatable(SpiritPressure.sealMessage(player, "message.bleachmod.sealed")));
             }
             set(player, data.withReiatsu(Math.min(data.reiatsu(), max)));
             return;

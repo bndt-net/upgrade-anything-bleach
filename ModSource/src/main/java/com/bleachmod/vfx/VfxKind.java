@@ -280,7 +280,51 @@ public enum VfxKind {
     /** La Muerte: position = the spot; scale = radius / 2.5. A green dome, a column of light, hexagons over the ground. */
     LA_MUERTE,
     /** One cut of Getsuga Jujisho: position = ahead of the chest; direction = look, reversed for the second (they cross). */
-    JUJISHO_CUT;
+    JUJISHO_CUT,
+
+    // ---- pass 6: the last stand-ins, Kido Shakkaho's ball, the Quincy arrow strike (Design/VFX.md "Pass 6")
+    /** Counter Stance raised: position = feet. */
+    COUNTER_GUARD,
+    /** The counter landing: position = the defender's chest, direction = toward the attacker. */
+    COUNTER_FLASH,
+    /** Zanjutsu Cut: position = chest, direction = look. */
+    ZANJUTSU_CUT,
+    /** Senka: position = where the player stood, direction = the step to the foe's back (two pierce flashes at its end). */
+    SENKA_STRIKE,
+    /** Rushing Cut: position = start, direction = the dash. */
+    RUSHING_CUT,
+    /** Guncho Tsurara, one volley: position = feet, direction = flat look. */
+    TSURARA_VOLLEY,
+    /** Sennen Hyoro marked: position = the spot, scale = radius / 2.5. */
+    SENNEN_HYORO_MARK,
+    /** Sennen Hyoro closing: position = the spot, scale = radius / 2. */
+    SENNEN_HYORO_CLOSE,
+    /** Shirafune: position = eye, direction = to the end (length = reach). */
+    SHIRAFUNE_BLADE,
+    /** Gokei: position = the spot, scale = radius; closes three times, six ticks apart. */
+    GOKEI_SPHERE,
+    /** Whip Sweep: position = chest, direction = look, scale = reach / 3.5. */
+    WHIP_SWEEP,
+    /** Higa Zekko, one strike: position = 1 above the spot, scale 0.8. */
+    HIGA_ZEKKO,
+    /** Jokaku Enjo, one beat: position = the centre, scale = radius / 3. */
+    JOKAKU_ENJO,
+    /** Tenchi Kaijin's cut: position = chest, direction = to the end. */
+    TENCHI_KAIJIN_CUT,
+    /** Extending Sweep, one edge: position = eye, direction = to the edge's end. */
+    EXTENDING_SWEEP,
+    /** Nigeki Kessatsu, the first sting: position = the target. */
+    NIGEKI_FIRST,
+    /** Nigeki Kessatsu, the second sting: position = the target. */
+    NIGEKI_SECOND,
+    /** Shunko strike: position = feet, direction = flat look. */
+    SHUNKO_STRIKE,
+    /** Kido Shakkaho in flight (attached by the client to ProjectileKind.SHAKKAHO). */
+    SHAKKAHO_TRAIL,
+    /** Kido Shakkaho bursting: position = where it lands. */
+    SHAKKAHO_IMPACT,
+    /** A Heilig Pfeil striking (client-side, when an arrow ends against something): position = the hit, direction = flight. */
+    REISHI_IMPACT;
 
     /** {@link #ENCROACHMENT}: the direction's length that means "the trial failed" (anything from 1.5 up). */
     public static final float ENCROACHMENT_FAILED = 2f;

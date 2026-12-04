@@ -668,11 +668,33 @@ Not covered by the options: Fullbringer blows with an ordinary weapon, the Soul 
 
 ### 13.6 Not determined
 
-- Whether a Zanpakuto can be swung in an Upgrade Arsenal Titan form (300 to 600 health, +20 to +50 attack); if it can, P2 gets worse.
+- (Settled in 13.7.) Whether a Zanpakuto can be swung in an Upgrade Arsenal Titan form: Bleach powers are sealed there now.
 - Technique damage per second at endgame is an estimate from costs and regeneration; only Shrine and Limitless were read in detail, Nen not at all.
 - How long Upgrade Arsenal level 30 takes in hours, so the two ladders are compared by health killed, not time.
 - Whether the pack's shifter bosses all carry the boss tag (assumed).
 - New Game Plus (g up to 3.0, mob caps +50% per tier) is beyond the table; our mobs do not follow it.
+
+### 13.7 Where the two mods meet (audit of 2026-12-04)
+
+Rules added after a read-only audit of play across both mods. All of them are pack-only: without Upgrade Arsenal nothing here runs. The numbers live in `compat/PackCompat.java`, `compat/arsenal/PackHooks.java` and `compat/arsenal/PackKillXp.java`. Nothing in this section has been played.
+
+| Seam | Rule | Numbers |
+| --- | --- | --- |
+| Pack level gates | A Reiatsu player's level for arcs, Domain trials, level quests, the arena, veils, habitats, relic gates and Dabura is `Scaling.level` (section 15.2), read through Upgrade Arsenal's `Progress.level(ServerPlayer)` | level 50 at stage 4 = pack level 28 |
+| Pack rewards | Renown from pack quests, arcs, veils, towns and training becomes spirit XP (`AwakenPaths.renown`). Kill renown does not: kills are paid by `PackKillXp` | 3.0 XP per renown. The two ladders match at about spirit level 25; it overpays early (ratio 0.8 at level 5) and underpays late (4.6 at level 40) |
+| Pack kills | Unchanged (`Design/Progression.md`), and Titans now pay too: their death event is cancelled by Upgrade Arsenal, so they are paid from a listener that runs first, once per Titan | by base health: under 40 pays 10; 40, 120, 300 pay tiers 1 to 3; 800 pays half of tier 4 |
+| Pressure on pack mobs | Every Upgrade Arsenal monster with no hand-set rating is rated from its base health; hand-set ratings win. Anything carrying the pack's runtime boss mark is a boss: pressed, never slowed, scared or frozen | health 0 / 20 / 40 / 80 / 130 / 200 / 350 / 600 / 1000 rates 6 / 12 / 18 / 24 / 30 / 40 / 48 / 56 / 64 |
+| Pressure of pack players | A player with no Bleach role is rated from their pack level instead of latent Reiatsu only | pack level 1 / 5 / 10 / 15 / 20 / 25 / 28 rates 8 / 20 / 23 / 35 / 48 / 63 / 70 |
+| Cursed Sight | A Reiatsu player shows on the pack's sight scale; nothing while they hide their pressure or it is sealed | 120 × (0.55 + 0.45 × Reiatsu fill) × (1 + 0.06 × path worth): 120 / 228 / 322 at worth 0 / 15 / 28 |
+| Titan form | Bleach powers are sealed while the player is a Titan, as the pack's own are; pressure reads 0 and Reiatsu does not regenerate | |
+| Friends | Area techniques and player shots pass anyone's pets and summons and the pack's allies, recruits and residents, unless they carry the pack's hostile mark | |
+| Death | The bound Zanpakuto, the Quincy Cross and the charm slots are kept on death, as the pack's powers and artifact loadout are. Standalone they still drop | |
+| Recall Talisman | Refuses to bind or recall in a sealed world (arcs) and near any boss | 16 blocks (`CombatStats.RECALL_FIGHT_RANGE`) |
+| Structures | Pack techniques, craters and explosions spare the blocks Bleach protects from its own attacks (`Protect.guard`) | |
+
+A fix found on the way that also changes standalone play: unrated monsters were rated 0 instead of the designed 3, because `EntityType.getBaseClass()` is always `Entity` in 26.3. They rate 3 now (by spawn category).
+
+Left open: New Game Plus for a Reiatsu player (refused with a message; what it would reset is the owner's call); Soul Reaper guards attack only Hollows; Mahoraga adapts to every sword technique as "Swords".
 
 ## 14. Chest loot pacing
 

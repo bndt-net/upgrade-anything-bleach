@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * techniques fired through {@link Techniques#use}). Numbers in {@link CombatStats}. Server only.
  *
  * <p>Every visual here is a stand-in from the existing {@link VfxKind}s in the move's colour; the VFX pass replaces them.
- * Each stand-in call is marked "Stand-in:".
+ * Every call plays its own effect (VFX passes 5 and 6).
  */
 final class Arts {
     static final int KIDO_WHITE = 0xE8F4FF;
@@ -51,8 +51,8 @@ final class Arts {
     /** Counter Stance: the next melee blow within the window is turned aside and answered ({@link #onIncomingDamage}). */
     static void counterStance(ServerPlayer player, ServerLevel level) {
         COUNTER.put(player.getUUID(), level.getGameTime() + CombatStats.COUNTER_WINDOW_TICKS);
-        // Stand-in: HIERRO_ON in steel for the stance's guard.
-        Vfx.play(level, player.position(), VfxKind.HIERRO_ON, Vec3.ZERO, 0.7f, ZANJUTSU_STEEL);
+        // COUNTER_GUARD: a blade-glint and a ring at the feet for the stance's window.
+        Vfx.play(level, player.position(), VfxKind.COUNTER_GUARD, Vec3.ZERO, 1f, ZANJUTSU_STEEL);
         sound(level, player, SoundEvents.ANVIL_LAND, 0.4f, 1.9f);
     }
 
@@ -61,8 +61,8 @@ final class Arts {
         for (LivingEntity target : Techniques.inCone(player, CombatStats.ZANJUTSU_CUT_RANGE, CombatStats.ZANJUTSU_CUT_HALF_ANGLE)) {
             Techniques.hurt(player, target, CombatStats.ZANJUTSU_CUT_DAMAGE);
         }
-        // Stand-in: SLASH in steel.
-        Vfx.play(level, chest(player), VfxKind.SLASH, player.getLookAngle(), 1.1f, ZANJUTSU_STEEL);
+        // ZANJUTSU_CUT: one heavy steel crescent.
+        Vfx.play(level, chest(player), VfxKind.ZANJUTSU_CUT, player.getLookAngle(), 1.1f, ZANJUTSU_STEEL);
         sound(level, player, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.7f);
     }
 
@@ -86,8 +86,8 @@ final class Arts {
         float yaw = (float) Math.toDegrees(Math.atan2(-(target.getX() - to.x), target.getZ() - to.z));
         player.teleportTo(level, to.x, to.y, to.z, Set.<Relative>of(), yaw, player.getXRot(), false);
         player.resetFallDistance();
-        // Stand-in: SHUNPO in steel from where the player stood.
-        Vfx.play(level, start, VfxKind.SHUNPO, to.subtract(start), 1f, ZANJUTSU_STEEL);
+        // SENKA_STRIKE: an afterimage along the step, two pierce flashes at the foe's back.
+        Vfx.play(level, start, VfxKind.SENKA_STRIKE, to.subtract(start), 1f, ZANJUTSU_STEEL);
         if (Techniques.hurt(player, target, CombatStats.SENKA_DAMAGE)) {
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CombatStats.SENKA_SLOW_TICKS, 1), player);
         }
@@ -108,8 +108,8 @@ final class Arts {
 
     /** Hado 31 Shakkaho: a red ball of Reiatsu that bursts where it lands. */
     static void shakkaho(ServerPlayer player, ServerLevel level) {
-        // Stand-in: the Nake projectile (crimson ball and burst) until the VFX lane gives Shakkaho its own.
-        BleachProjectile ball = Projectiles.shoot(player, ProjectileKind.NAKE, CombatStats.SHAKKAHO_DAMAGE, CombatStats.SHAKKAHO_SPEED);
+        // Its own projectile: a red ball with a short trail that bursts (SHAKKAHO_TRAIL, SHAKKAHO_IMPACT).
+        BleachProjectile ball = Projectiles.shoot(player, ProjectileKind.SHAKKAHO, CombatStats.SHAKKAHO_DAMAGE, CombatStats.SHAKKAHO_SPEED);
         if (ball != null) {
             ball.setBlast(CombatStats.SHAKKAHO_BLAST);
         }
@@ -201,9 +201,9 @@ final class Arts {
         }
         player.teleportTo(player.getX() + offset.x, player.getY() + offset.y, player.getZ() + offset.z);
         player.resetFallDistance();
-        // Stand-in: SHUNPO in Zangetsu blue along the path, SLASH at the end.
-        Vfx.play(level, start, VfxKind.SHUNPO, offset, 1f, ZanpakutoSpirit.ZANGETSU.color());
-        Vfx.play(level, chest(player), VfxKind.SLASH, player.getLookAngle(), 1.2f, ZanpakutoSpirit.ZANGETSU.color());
+        // RUSHING_CUT along the path, ZANJUTSU_CUT at the end, in Zangetsu blue.
+        Vfx.play(level, start, VfxKind.RUSHING_CUT, offset, 1f, ZanpakutoSpirit.ZANGETSU.color());
+        Vfx.play(level, chest(player), VfxKind.ZANJUTSU_CUT, player.getLookAngle(), 1.2f, ZanpakutoSpirit.ZANGETSU.color());
         sound(level, player, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.3f);
     }
 
@@ -236,8 +236,8 @@ final class Arts {
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CombatStats.TSURARA_SLOW_TICKS, 1), player);
                 }
             }
-            // Stand-in: HAKUREN (a cone of frost) in Hyorinmaru blue, small.
-            Vfx.play(level, player.position(), VfxKind.HAKUREN, Techniques.flatLook(player), 0.6f, ZanpakutoSpirit.HYORINMARU.color());
+            // TSURARA_VOLLEY: a narrow fan of icicles, in Hyorinmaru blue.
+            Vfx.play(level, player.position(), VfxKind.TSURARA_VOLLEY, Techniques.flatLook(player), 1f, ZanpakutoSpirit.HYORINMARU.color());
             sound(level, player, SoundEvents.GLASS_BREAK, 0.6f, 1.6f);
         });
     }
@@ -245,16 +245,16 @@ final class Arts {
     /** Daiguren Hyorinmaru, Sennen Hyoro: pillars of ice rise round a spot and close on it. */
     static void sennenHyoro(ServerPlayer player, ServerLevel level) {
         Vec3 spot = Techniques.lookSpot(player, CombatStats.SENNEN_HYORO_RANGE);
-        // Stand-in: TSUKISHIRO (a circle on the ground, then a pillar) in Hyorinmaru blue marks the spot at the press.
-        Vfx.play(level, spot, VfxKind.TSUKISHIRO, Vec3.ZERO, (float) (CombatStats.SENNEN_HYORO_RADIUS / 2.5), ZanpakutoSpirit.HYORINMARU.color());
+        // SENNEN_HYORO_MARK: a frost ring and the first ice stubs mark the spot at the press, in Hyorinmaru blue.
+        Vfx.play(level, spot, VfxKind.SENNEN_HYORO_MARK, Vec3.ZERO, (float) (CombatStats.SENNEN_HYORO_RADIUS / 2.5), ZanpakutoSpirit.HYORINMARU.color());
         Delayed.charge(player, CombatStats.SENNEN_HYORO_CHARGE_TICKS, VfxKind.ICE_CHARGE, 1.3f, ZanpakutoSpirit.HYORINMARU.color(), () -> {
             for (LivingEntity target : Techniques.around(player, spot, CombatStats.SENNEN_HYORO_RADIUS)) {
                 if (Techniques.hurt(player, target, CombatStats.SENNEN_HYORO_DAMAGE)) {
                     Techniques.freeze(player, target, CombatStats.SENNEN_HYORO_FREEZE_TICKS);
                 }
             }
-            // Stand-in: ICE_ERUPTION in Hyorinmaru blue for the closing prison.
-            Vfx.play(level, spot, VfxKind.ICE_ERUPTION, Vec3.ZERO, (float) (CombatStats.SENNEN_HYORO_RADIUS / 2), ZanpakutoSpirit.HYORINMARU.color());
+            // SENNEN_HYORO_CLOSE: the pillars shoot up and slam shut, in Hyorinmaru blue.
+            Vfx.play(level, spot, VfxKind.SENNEN_HYORO_CLOSE, Vec3.ZERO, (float) (CombatStats.SENNEN_HYORO_RADIUS / 2), ZanpakutoSpirit.HYORINMARU.color());
             sound(level, spot, SoundEvents.GLASS_BREAK, 1.2f, 0.5f);
         });
     }
@@ -268,8 +268,8 @@ final class Arts {
                 target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CombatStats.TSURARA_SLOW_TICKS, 2), player);
             }
         }
-        // Stand-in: SHINSO_EXTEND in Sode no Shirayuki white for the ice blade.
-        Vfx.play(level, from, VfxKind.SHINSO_EXTEND, to.subtract(from), 0.8f, ZanpakutoSpirit.SODE_NO_SHIRAYUKI.color());
+        // SHIRAFUNE_BLADE: the white ice blade extending, in Sode no Shirayuki white.
+        Vfx.play(level, from, VfxKind.SHIRAFUNE_BLADE, to.subtract(from), 1f, ZanpakutoSpirit.SODE_NO_SHIRAYUKI.color());
         sound(level, player, SoundEvents.PLAYER_HURT_FREEZE, 1f, 1.2f);
     }
 
@@ -284,8 +284,8 @@ final class Arts {
                 hurtPetals(player, target, CombatStats.GOKEI_DAMAGE);
             }
             if (i == 0) {
-                // Stand-in: PETAL_STORM, small, in Senbonzakura pink.
-                Vfx.play(level, spot, VfxKind.PETAL_STORM, Vec3.ZERO, (float) CombatStats.GOKEI_RADIUS, ZanpakutoSpirit.SENBONZAKURA.color());
+                // GOKEI_SPHERE: a sphere of petals closing in three times, in Senbonzakura pink.
+                Vfx.play(level, spot, VfxKind.GOKEI_SPHERE, Vec3.ZERO, (float) CombatStats.GOKEI_RADIUS, ZanpakutoSpirit.SENBONZAKURA.color());
             }
         });
     }
@@ -300,8 +300,8 @@ final class Arts {
                 Techniques.push(target, target.getDeltaMovement().add(push.scale(CombatStats.WHIP_SWEEP_KNOCKBACK)).add(0, 0.25, 0));
             }
         }
-        // Stand-in: REND (a wide claw sweep) in Zabimaru red, scaled to the reach.
-        Vfx.play(level, chest(player), VfxKind.REND, look, (float) (CombatStats.WHIP_SWEEP_RANGE / 3.5), ZanpakutoSpirit.ZABIMARU.color());
+        // WHIP_SWEEP: the segmented blade swung in a wide arc, in Zabimaru red, scaled to the reach.
+        Vfx.play(level, chest(player), VfxKind.WHIP_SWEEP, look, (float) (CombatStats.WHIP_SWEEP_RANGE / 3.5), ZanpakutoSpirit.ZABIMARU.color());
         sound(level, player, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f);
     }
 
@@ -315,8 +315,8 @@ final class Arts {
             for (LivingEntity target : Techniques.around(player, spot, CombatStats.HIGA_ZEKKO_RADIUS)) {
                 Techniques.hurt(player, target, CombatStats.HIGA_ZEKKO_DAMAGE);
             }
-            // Stand-in: HIKOTSU_IMPACT in Zabimaru red, one per strike.
-            Vfx.play(level, spot.add(0, 1, 0), VfxKind.HIKOTSU_IMPACT, Vec3.ZERO, 0.8f, ZanpakutoSpirit.ZABIMARU.color());
+            // HIGA_ZEKKO: bone segments raining on the spot like fangs, in Zabimaru red, one per strike.
+            Vfx.play(level, spot.add(0, 1, 0), VfxKind.HIGA_ZEKKO, Vec3.ZERO, 0.8f, ZanpakutoSpirit.ZABIMARU.color());
             sound(level, spot, SoundEvents.IRON_GOLEM_ATTACK, 1f, 0.8f + 0.15f * i);
         });
     }
@@ -334,8 +334,8 @@ final class Arts {
                 }
             }
             if (i % 2 == 0) {
-                // Stand-in: ZANKA_HEAT in Ryujin Jakka orange, a burst every second while the ring stands.
-                Vfx.play(level, centre, VfxKind.ZANKA_HEAT, Vec3.ZERO, (float) (CombatStats.JOKAKU_ENJO_RADIUS / 3), ZanpakutoSpirit.RYUJIN_JAKKA.color());
+                // JOKAKU_ENJO: the wall of flame standing in a ring, renewed every second, in Ryujin Jakka orange.
+                Vfx.play(level, centre, VfxKind.JOKAKU_ENJO, Vec3.ZERO, (float) (CombatStats.JOKAKU_ENJO_RADIUS / 3), ZanpakutoSpirit.RYUJIN_JAKKA.color());
                 sound(level, centre, SoundEvents.FIRE_AMBIENT, 1.2f, 0.7f);
             }
         });
@@ -351,8 +351,8 @@ final class Arts {
                     target.igniteForSeconds(CombatStats.KYOKUJITSUJIN_BURN_SECONDS);
                 }
             }
-            // Stand-in: KAMISHINI_EXTEND (a long line) in Zanka orange for the cut, FLAME_IMPACT at its end.
-            Vfx.play(level, from, VfxKind.KAMISHINI_EXTEND, to.subtract(from), 1.2f, ZanpakutoSpirit.RYUJIN_JAKKA.color());
+            // TENCHI_KAIJIN_CUT along the line in Zanka orange, FLAME_IMPACT at its end.
+            Vfx.play(level, from, VfxKind.TENCHI_KAIJIN_CUT, to.subtract(from), 1.2f, ZanpakutoSpirit.RYUJIN_JAKKA.color());
             Vfx.play(level, to, VfxKind.FLAME_IMPACT, player.getLookAngle(), 1.4f, ZanpakutoSpirit.RYUJIN_JAKKA.color());
             sound(level, player, SoundEvents.WARDEN_SONIC_BOOM, 1f, 0.5f);
         });
@@ -365,9 +365,9 @@ final class Arts {
         }
         Vec3 from = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        // Stand-in: two SHINSO_EXTEND lines at the ends of the arc, in Shinso silver.
-        Vfx.play(level, from, VfxKind.SHINSO_EXTEND, look.yRot(0.5f).scale(CombatStats.EXTENDING_SWEEP_RANGE), 0.6f, ZanpakutoSpirit.SHINSO.color());
-        Vfx.play(level, from, VfxKind.SHINSO_EXTEND, look.yRot(-0.5f).scale(CombatStats.EXTENDING_SWEEP_RANGE), 0.6f, ZanpakutoSpirit.SHINSO.color());
+        // EXTENDING_SWEEP at both ends of the arc, in Shinso silver.
+        Vfx.play(level, from, VfxKind.EXTENDING_SWEEP, look.yRot(0.5f).scale(CombatStats.EXTENDING_SWEEP_RANGE), 1f, ZanpakutoSpirit.SHINSO.color());
+        Vfx.play(level, from, VfxKind.EXTENDING_SWEEP, look.yRot(-0.5f).scale(CombatStats.EXTENDING_SWEEP_RANGE), 1f, ZanpakutoSpirit.SHINSO.color());
         sound(level, player, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.5f);
     }
 
@@ -382,8 +382,8 @@ final class Arts {
             return;
         }
         boolean first = Techniques.hurt(player, target, CombatStats.NIGEKI_FIRST_DAMAGE);
-        // Stand-in: HOMONKA_MARK in Suzumebachi gold on the first sting.
-        Vfx.play(level, new Vec3(target.getX(), target.getY(0.6), target.getZ()), VfxKind.HOMONKA_MARK, Vec3.ZERO, 1f, ZanpakutoSpirit.SUZUMEBACHI.color());
+        // NIGEKI_FIRST: the Homonka crest flashes onto the target, in Suzumebachi gold.
+        Vfx.play(level, new Vec3(target.getX(), target.getY(0.6), target.getZ()), VfxKind.NIGEKI_FIRST, Vec3.ZERO, 1f, ZanpakutoSpirit.SUZUMEBACHI.color());
         sound(level, player, SoundEvents.PLAYER_ATTACK_CRIT, 1f, 1.8f);
         if (!first) {
             return;
@@ -394,8 +394,8 @@ final class Arts {
                 return;
             }
             Techniques.hurt(player, target, CombatStats.NIGEKI_SECOND_DAMAGE);
-            // Stand-in: HOMONKA_TRIGGER in Suzumebachi gold on the second.
-            Vfx.play(level, new Vec3(target.getX(), target.getY(0.6), target.getZ()), VfxKind.HOMONKA_TRIGGER, Vec3.ZERO, 1f,
+            // NIGEKI_SECOND: the crest flashes again and bursts, in Suzumebachi gold.
+            Vfx.play(level, new Vec3(target.getX(), target.getY(0.6), target.getZ()), VfxKind.NIGEKI_SECOND, Vec3.ZERO, 1f,
                     ZanpakutoSpirit.SUZUMEBACHI.color());
             sound(level, player, SoundEvents.PLAYER_ATTACK_CRIT, 1f, 1.2f);
         });
@@ -411,8 +411,8 @@ final class Arts {
                 Techniques.push(target, dir.scale(CombatStats.SHUNKO_STRIKE_KNOCKBACK).add(0, 0.4, 0));
             }
         }
-        // Stand-in: SHUNKO_BURST (the Wraps' burst) in Suzumebachi gold.
-        Vfx.play(level, player.position(), VfxKind.SHUNKO_BURST, Techniques.flatLook(player), 1.2f, ZanpakutoSpirit.SUZUMEBACHI.color());
+        // SHUNKO_STRIKE: force bursting from the back and shoulders, in Suzumebachi gold.
+        Vfx.play(level, player.position(), VfxKind.SHUNKO_STRIKE, Techniques.flatLook(player), 1.2f, ZanpakutoSpirit.SUZUMEBACHI.color());
         sound(level, player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.4f);
     }
 
@@ -449,9 +449,9 @@ final class Arts {
         if (back.lengthSqr() > 1.0E-4) {
             Techniques.push(attacker, back.normalize().scale(CombatStats.COUNTER_KNOCKBACK).add(0, 0.3, 0));
         }
-        // Stand-in: SLASH in steel at the attacker, HIERRO_BLOCK where the blow was turned.
-        Vfx.play(level, chest(player), VfxKind.HIERRO_BLOCK, attacker.position().subtract(player.position()), 1f, ZANJUTSU_STEEL);
-        Vfx.play(level, new Vec3(attacker.getX(), attacker.getY(0.6), attacker.getZ()), VfxKind.SLASH, back, 1f, ZANJUTSU_STEEL);
+        // COUNTER_FLASH where the blow was turned, ZANJUTSU_CUT in steel at the attacker.
+        Vfx.play(level, chest(player), VfxKind.COUNTER_FLASH, attacker.position().subtract(player.position()), 1f, ZANJUTSU_STEEL);
+        Vfx.play(level, new Vec3(attacker.getX(), attacker.getY(0.6), attacker.getZ()), VfxKind.ZANJUTSU_CUT, back, 1f, ZANJUTSU_STEEL);
         sound(level, player, SoundEvents.ANVIL_LAND, 0.5f, 1.6f);
         sound(level, player, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.8f);
     }

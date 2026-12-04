@@ -48,6 +48,12 @@ final class VfxBigMoment {
     static final int SLOTS = 4;
     static final int PILLAR = 1, SPHERE = 2, CRESCENT = 3, PORTAL = 4;
     static final int DIM = 1, WHITE_OUT = 2, SPLIT = 4, RINGS = 8;
+    /** Pass 6: a chromatic pressure ripple running out from the middle of the screen (releases). */
+    static final int RIPPLE = 16;
+    /** Pass 6: one or two frames of inverted colour (the black Getsuga and Gran Rey Cero impacts). */
+    static final int INVERT = 32;
+    /** Shape 0: no body, only the flags. */
+    static final int NO_SHAPE = 0;
 
     private static final BindGroupLayout LAYOUT = BindGroupLayout.builder()
             .withUniform("InSampler", UniformType.COMBINED_IMAGE_SAMPLER)
@@ -88,14 +94,19 @@ final class VfxBigMoment {
         float s = e.scale;
         switch (e.kind) {
             case RELEASE_BANKAI -> add(e, 0, PILLAR, VfxTune.BANKAI_BLACK, dark || c == VfxTune.BANKAI_CRIMSON ? VfxTune.DARK_EDGE : c,
-                    2.4f, 1.3f * s, 48f, DIM | SPLIT | RINGS);
+                    2.4f, 1.3f * s, 48f, DIM | SPLIT | RINGS | RIPPLE);
             case RESURRECCION -> add(e, 0, PILLAR, VfxGraph.mix(c, 0, 0.75f), VfxGraph.mix(c, 0xFFFFFF, 0.25f), 2.8f, 2.2f * s, 60f,
-                    DIM | SPLIT | RINGS);
+                    DIM | SPLIT | RINGS | RIPPLE);
             case CERO_IMPACT -> {
                 if (dark) {     // Cero Oscuras only: ordinary Ceros stay particles
                     add(e, 0, SPHERE, VfxTune.CERO_BLACK, VfxTune.DARK_EDGE, 1.5f, 3.5f * s, 0f, DIM | SPLIT | RINGS);
                 }
             }
+            // pass 6: the pressure ripple of a Bankai, Resurreccion or Vollstandig, and the inverted frame of the two darkest impacts
+            case REL_TENSA_ZANGETSU, REL_KAGEYOSHI, REL_DAIGUREN, REL_HAKKA, REL_HIHIO_ZABIMARU, REL_ZANKA, REL_KAMISHINI,
+                 REL_BENIHIME_ARATAME, REL_JAKUHO_RAIKOBEN, REL_RESURRECCION, REL_VOLLSTANDIG, RESURRECCION_FORM ->
+                    add(e, 1, NO_SHAPE, c, c, VfxTune.RIPPLE_SECONDS, 1f, 0f, RIPPLE);
+            case GETSUGA_BLACK_IMPACT, GRAN_REY_CERO_IMPACT -> add(e, 0, NO_SHAPE, 0, 0, VfxTune.INVERT_SECONDS, 1f, 0f, INVERT);
             case HAKKA_NO_TOGAME -> add(e, 1, SPHERE, VfxTune.ICE_WHITE, VfxTune.ICE_CYAN, 2.2f, 6.5f * s, 0f, WHITE_OUT | RINGS);
             case KYOKUJITSUJIN -> add(e, 1, CRESCENT, VfxTune.FIRE_ORANGE, VfxTune.FIRE_WHITE, 1.4f, 6.0f * s, 0f, DIM | RINGS);
             case RAIKOBEN_EXPLOSION -> add(e, 0, SPHERE, VfxTune.FIRE_WHITE, VfxTune.SUZU_GOLD, 2.2f, 8.0f * s, 0f, WHITE_OUT | SPLIT | RINGS);

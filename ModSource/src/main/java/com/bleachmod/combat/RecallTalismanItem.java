@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Recall Talisman (Design/Expansion.md section 9.3). Sneak + use binds it to where you stand (any dimension). Use: hold
  * still for 4 s and it returns you there, then burns away. Not in the Dangai, nor within 16 blocks of an Espada or a
- * captain who is fighting.
+ * captain who is fighting. Neither bound nor used in a sealed world (Upgrade Arsenal arcs) or within 16 blocks of a boss.
  */
 public class RecallTalismanItem extends ArtifactItem {
     private static final Identifier DANGAI = BleachMod.id("dangai");
@@ -50,6 +50,9 @@ public class RecallTalismanItem extends ArtifactItem {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isShiftKeyDown()) {
             if (player instanceof ServerPlayer serverPlayer) {
+                if (refusedHere(serverPlayer, "message.bleachmod.recall.bind_boss")) {
+                    return InteractionResult.FAIL;
+                }
                 stack.set(CombatComponents.RECALL_POINT.get(), GlobalPos.of(level.dimension(), player.blockPosition().immutable()));
                 serverPlayer.sendOverlayMessage(Component.translatable("message.bleachmod.recall.bound"));
                 level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, player.getSoundSource(), 1f, 0.8f);
@@ -128,10 +131,32 @@ public class RecallTalismanItem extends ArtifactItem {
         return false;
     }
 
-    /** Dangai, or an Espada or captain in a fight nearby: says why and returns true. */
+    /**
+     * Binding or recalling is refused in a sealed world (an Upgrade Arsenal arc, {@code Travel.sealed}) and within
+     * {@link CombatStats#RECALL_FIGHT_RANGE} of a living boss ({@code SpiritPressure.isBoss}): says why ({@code bossKey}
+     * for the boss) and returns true.
+     */
+    private static boolean refusedHere(ServerPlayer player, String bossKey) {
+        if (com.bleachmod.world.Travel.sealed(player.level())) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.recall.sealed"));
+            return true;
+        }
+        double range = CombatStats.RECALL_FIGHT_RANGE;
+        boolean boss = !player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range),
+                e -> e.isAlive() && e.distanceTo(player) <= range && com.bleachmod.core.SpiritPressure.isBoss(e)).isEmpty();
+        if (boss) {
+            player.sendOverlayMessage(Component.translatable(bossKey).withStyle(ChatFormatting.RED));
+        }
+        return boss;
+    }
+
+    /** Dangai, a sealed world, a boss nearby, or an Espada or captain in a fight nearby: says why and returns true. */
     private static boolean refused(ServerPlayer player) {
         if (DANGAI.equals(player.level().dimension().identifier())) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.recall.dangai"));
+            return true;
+        }
+        if (refusedHere(player, "message.bleachmod.recall.fight")) {
             return true;
         }
         double range = CombatStats.RECALL_FIGHT_RANGE;

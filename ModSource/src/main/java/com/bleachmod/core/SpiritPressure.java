@@ -6,7 +6,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.charm.Charms;
@@ -31,6 +33,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -81,6 +84,27 @@ public final class SpiritPressure {
      * quest NPCs and residents). Hollows are never spared. Server side.
      */
     public static volatile Predicate<LivingEntity> friendly = SpiritPressure::owned;
+
+    /**
+     * Marks a boss that is not one by type (no {@code c:bosses} tag, not in the Design tables): pack compat adds the
+     * pack's runtime boss mark (compat.PackCompat: Upgrade Arsenal's {@code upgradearsenal.boss} entity tag). Default:
+     * nothing. Server side (entity tags are not synced).
+     */
+    public static volatile Predicate<LivingEntity> bossMark = entity -> false;
+
+    /**
+     * Something besides Sekkiseki that seals a player's spirit power: the lang key of the reason, or null when nothing
+     * does. Pack compat sets it (compat.arsenal: Upgrade Arsenal's Titan form). Default: nothing. Server side;
+     * {@link #suppressed} folds it in and syncs the result.
+     */
+    public static volatile Function<Player, String> sealedBy = player -> null;
+
+    /**
+     * The pressure rating of a player with no Bleach role, on the scale Bleach players are rated at (-1 or less: none,
+     * latent Reiatsu only). Pack compat sets it from the pack's own progress (compat.arsenal.PackHooks). Default: none.
+     * Server side; on the client the player reads as latent Reiatsu only.
+     */
+    public static volatile ToIntFunction<Player> outsideRating = player -> -1;
 
     private static boolean owned(LivingEntity entity) {
         return entity instanceof OwnableEntity ownable && ownable.getOwnerReference() != null;
@@ -236,7 +260,10 @@ public final class SpiritPressure {
                 return 0;
             }
             SoulData data = Progression.get(player);
-            return data.isAwakened() ? playerRating(data) : latent(player);
+            if (data.isAwakened()) {
+                return playerRating(data);
+            }
+            return player.level().isClientSide() ? latent(player) : Math.max(latent(player), outsideRating.applyAsInt(player));
         }
         return mobRating(entity.getType());
     }
@@ -269,13 +296,17 @@ public final class SpiritPressure {
         if (type.builtInRegistryHolder().is(Tags.EntityTypes.BOSSES)) {
             return RATING_VANILLA_BOSS;
         }
-        return Enemy.class.isAssignableFrom(type.getBaseClass()) ? RATING_VANILLA_HOSTILE : 0;
+        // EntityType.getBaseClass() is always Entity in 26.3, so the hostile test goes by spawn category.
+        return type.getCategory() == MobCategory.MONSTER ? RATING_VANILLA_HOSTILE : 0;
     }
 
-    /** Bosses (the {@code c:bosses} tag, captains, Espada, the Horned Hollow) only press; they are never slowed, weakened or scared. */
+    /**
+     * Bosses (the {@code c:bosses} tag, captains, Espada, the Horned Hollow, and whatever {@link #bossMark} marks) only
+     * press; they are never slowed, weakened or scared.
+     */
     public static boolean isBoss(LivingEntity entity) {
         EntityType<?> type = entity.getType();
-        if (type.builtInRegistryHolder().is(Tags.EntityTypes.BOSSES)) {
+        if (type.builtInRegistryHolder().is(Tags.EntityTypes.BOSSES) || bossMark.test(entity)) {
             return true;
         }
         Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
@@ -344,13 +375,30 @@ public final class SpiritPressure {
         if (cached != null && now - cached.time() < SUPPRESSION_CACHE_TICKS && now >= cached.time()) {
             return cached.value();
         }
-        boolean value = nearSekkiseki(level, player.blockPosition());
+        boolean value = nearSekkiseki(level, player.blockPosition()) || sealedBy.apply(player) != null;
         SUPPRESSION.put(player.getUUID(), new Cached(now, value));
         PressureState state = player.getData(ModAttachments.PRESSURE);
         if (state.suppressed() != value) {
             player.setData(ModAttachments.PRESSURE, state.withSuppressed(value));
         }
         return value;
+    }
+
+    /**
+     * What a suppressed player is told: {@code sekkisekiKey} when Sekkiseki seals them, else the reason {@link #sealedBy}
+     * gives (the Titan form in the pack). Server side.
+     */
+    public static String sealMessage(Player player, String sekkisekiKey) {
+        if (player.level().isClientSide() || nearSekkiseki(player.level(), player.blockPosition())) {
+            return sekkisekiKey;
+        }
+        String other = sealedBy.apply(player);
+        return other != null ? other : sekkisekiKey;
+    }
+
+    /** True while this player hides their pressure: sneaking, spectating, or a Goods item that masks it. */
+    public static boolean hidesPressure(Player player) {
+        return player.isShiftKeyDown() || player.isSpectator() || GoodsHooks.hidesPressure(player);
     }
 
     /**
@@ -570,7 +618,7 @@ public final class SpiritPressure {
 
     /** The rating a being presses others with: players count as 0 while sneaking (they still feel others). */
     private static int pressingRating(LivingEntity entity) {
-        if (entity instanceof Player player && (player.isShiftKeyDown() || player.isSpectator() || GoodsHooks.hidesPressure(player))) {
+        if (entity instanceof Player player && hidesPressure(player)) {
             return 0;
         }
         return rating(entity);

@@ -126,7 +126,7 @@ final class PathTechniques {
             return true;
         }
         if (SpiritPressure.suppressed(player)) {
-            player.sendOverlayMessage(Component.translatable("message.bleachmod.sekkiseki_suppressed"));
+            player.sendOverlayMessage(Component.translatable(SpiritPressure.sealMessage(player, "message.bleachmod.sekkiseki_suppressed")));
             Vfx.play(player.level(), player.position(), VfxKind.SEKKISEKI_FIZZLE);
             return true;
         }

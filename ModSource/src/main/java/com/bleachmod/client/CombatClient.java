@@ -69,8 +69,9 @@ public final class CombatClient {
             senseYaw = payload.yaw();
             senseAt = System.currentTimeMillis();
         }));
+        // above every layer, so the hotbar, the pack's HUD cluster and the boss bars never paint over the skull at the edge
         modBus.addListener((RegisterGuiLayersEvent event) ->
-                event.registerAbove(VanillaGuiLayers.CROSSHAIR, BleachMod.id("hollow_sense"), CombatClient::renderSense));
+                event.registerAboveAll(BleachMod.id("hollow_sense"), CombatClient::renderSense));
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {

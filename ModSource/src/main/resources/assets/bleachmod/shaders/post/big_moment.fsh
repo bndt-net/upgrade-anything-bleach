@@ -12,6 +12,8 @@
 //     screen edges on impact.
 // Shape 0 draws no body: rings, border dimming and colour split only.
 // Dimming, white-out and colour split are off under reduced motion (Params.w).
+// Pass 6 adds flag 16 (a chromatic pressure ripple for releases) and flag 32 (an inverted frame for the darkest impacts),
+// both off under reduced motion too.
 
 uniform sampler2D InSampler;     // copy of the scene colour
 uniform sampler2D DepthSampler;  // the scene depth
@@ -103,11 +105,30 @@ void main() {
             split = max(split, (1.0 - smoothstep(0.0, 0.55, age)) * smoothstep(0.0, 0.04, age));
         }
     }
+    // pass 6, flag 16: a chromatic pressure ripple, one ring running out from the middle of the screen (releases).
+    // The ring bends the picture a hair along the radius and splits red outward, blue inward, in a hard-edged band.
+    vec2 rip = vec2(0.0);
+    for (int i = 0; i < 4; i++) {
+        if (i >= count) {
+            break;
+        }
+        int flags = int(Shape[i].w + 0.5);
+        if ((flags & 16) != 0 && !reduced) {
+            float phase = PosAge[i].w / max(0.1, Rim[i].w);
+            if (phase < 1.0) {
+                vec2 c = texCoord - 0.5;
+                float d = length(c) * 2.0;
+                float ring = phase * 1.6;
+                float band = 1.0 - smoothstep(0.035, 0.06, abs(d - ring));
+                rip += normalize(c + vec2(1e-5)) * band * (1.0 - phase) * 0.014;
+            }
+        }
+    }
     vec3 scene;
-    if (split > 0.0) {
+    if (split > 0.0 || dot(rip, rip) > 0.0) {
         vec2 c = texCoord - 0.5;
-        vec2 off = c * dot(c, c) * 0.09 * split;
-        scene = vec3(texture(InSampler, texCoord + off).r, texture(InSampler, texCoord).g, texture(InSampler, texCoord - off).b);
+        vec2 off = c * dot(c, c) * 0.09 * split + rip;
+        scene = vec3(texture(InSampler, texCoord + off).r, texture(InSampler, texCoord + rip * 0.5).g, texture(InSampler, texCoord - off).b);
     } else {
         scene = texture(InSampler, texCoord).rgb;
     }
@@ -237,5 +258,16 @@ void main() {
     }
     color += add;
     color = mix(color, vec3(1.0), white);
+    // pass 6, flag 32: one or two frames of inverted colour on the darkest impacts (never white: the inverse of the scene)
+    for (int i = 0; i < 4; i++) {
+        if (i >= count) {
+            break;
+        }
+        int flags = int(Shape[i].w + 0.5);
+        if ((flags & 32) != 0 && !reduced) {
+            float inv = 1.0 - step(0.06, PosAge[i].w);
+            color = mix(color, vec3(1.0) - clamp(color, 0.0, 1.0), inv * 0.85);
+        }
+    }
     fragColor = vec4(color, 1.0);
 }

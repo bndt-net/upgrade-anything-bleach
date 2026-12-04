@@ -1,0 +1,528 @@
+From 364132008b8ae4322f54a31bb1ca4dc1b93f7a27 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 13:05:19 -0800
+Subject: [PATCH 26/26] Outside paths count: level gates read
+ Progress.level(ServerPlayer), renown rewards and Cursed Sight reach the
+ path's hooks, Protect.guard for other mods' places
+
+Progress.level(ServerPlayer) is Scaling.level for a holder of an outside path, so arcs, Domains, level quests,
+the arena, veils, habitats, relic gates and Dabura open to them. AwakenPaths.renown hands reward renown (not
+kill renown) to the path's handler; AwakenPaths.sightOutput gives Cursed Sight their number; Protect.guard
+lets another mod keep techniques, craters and explosions off its own blocks.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ArsenalCommands.java   |  2 +-
+ .../java/com/upgradearsenal/AwakenPaths.java  | 89 +++++++++++++++++++
+ .../com/upgradearsenal/DomainRewards.java     | 10 ++-
+ src/main/java/com/upgradearsenal/Domains.java |  8 +-
+ .../java/com/upgradearsenal/DungeonVeil.java  |  6 +-
+ .../java/com/upgradearsenal/HunterArena.java  |  2 +-
+ .../java/com/upgradearsenal/HxhResidents.java |  2 +-
+ src/main/java/com/upgradearsenal/JjkNpcs.java |  2 +-
+ .../com/upgradearsenal/MenagerieSpawns.java   |  2 +-
+ .../java/com/upgradearsenal/PortalAtlas.java  |  2 +-
+ src/main/java/com/upgradearsenal/Portals.java |  6 +-
+ .../java/com/upgradearsenal/Progress.java     | 22 ++++-
+ src/main/java/com/upgradearsenal/Protect.java | 28 +++++-
+ .../java/com/upgradearsenal/QuestJujutsu.java |  2 +-
+ .../java/com/upgradearsenal/QuestPath.java    |  2 +-
+ src/main/java/com/upgradearsenal/Relics.java  |  2 +-
+ .../java/com/upgradearsenal/Shifters.java     |  2 +-
+ src/main/java/com/upgradearsenal/Sight.java   |  1 +
+ .../com/upgradearsenal/TechDDaburaBoss.java   |  2 +-
+ src/main/java/com/upgradearsenal/TownRun.java |  2 +-
+ .../java/com/upgradearsenal/Wild6Jjk.java     |  2 +-
+ 21 files changed, 168 insertions(+), 28 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ArsenalCommands.java b/src/main/java/com/upgradearsenal/ArsenalCommands.java
+index 8703626..6bb24c0 100644
+--- a/src/main/java/com/upgradearsenal/ArsenalCommands.java
++++ b/src/main/java/com/upgradearsenal/ArsenalCommands.java
+@@ -157,7 +157,7 @@ public final class ArsenalCommands {
+     private static int renown(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+         ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
+         int amount = IntegerArgumentType.getInteger(ctx, "amount");
+-        if (PlayerData.get(p).path.isEmpty()) {
++        if (!AwakenPaths.earnsRenown(p)) {
+             ctx.getSource().sendFailure(Component.literal("That player has not chosen a path yet."));
+             return 0;
+         }
+diff --git a/src/main/java/com/upgradearsenal/AwakenPaths.java b/src/main/java/com/upgradearsenal/AwakenPaths.java
+index f3e171d..ce9d035 100644
+--- a/src/main/java/com/upgradearsenal/AwakenPaths.java
++++ b/src/main/java/com/upgradearsenal/AwakenPaths.java
+@@ -267,6 +267,95 @@ public final class AwakenPaths {
+         return s.length() <= max ? s : s.substring(0, max);
+     }
+ 
++    private static final Map<String, java.util.function.BiConsumer<ServerPlayer, Integer>> RENOWN = new LinkedHashMap<>();
++
++    /**
++     * Server only: renown our content pays to this outside path's holder (one who holds none of ours). Our own paths
++     * turn renown into levels; an outside path's holder has none to fill, so without a handler that renown is dropped,
++     * as before. With one, every renown reward reaches the handler as (player, amount) instead: quest, arc, veil, town
++     * and training rewards. Kills do not: the other mod sees the same death and pays for it by its own rules
++     * ({@code Progress.onKill}). The amount is ours, before any New
++     * Game Plus bonus: level n of ours takes 30 * n * n renown in all (level 10 = 3000, level 30 = 27000). The other
++     * mod converts it to its own progress. Only JDK and Minecraft types, so it can be registered by reflection.
++     */
++    public static synchronized void renown(String id, java.util.function.BiConsumer<ServerPlayer, Integer> handler) {
++        if (id == null || id.isEmpty() || handler == null) return;
++        RENOWN.put(id, handler);
++    }
++
++    /**
++     * Whether renown paid to this player goes anywhere: they hold one of our paths, or an outside path with a
++     * {@link #renown} handler. Rewards that keep their renown for later when it would be lost ask this.
++     */
++    static boolean earnsRenown(ServerPlayer p) {
++        if (!PlayerData.get(p).path.isEmpty()) return true;
++        synchronized (AwakenPaths.class) {
++            if (RENOWN.isEmpty()) return false;
++        }
++        String o = outside(p);
++        synchronized (AwakenPaths.class) {
++            return !o.isEmpty() && RENOWN.containsKey(o);
++        }
++    }
++
++    /** Hands renown to the handler of the player's outside path, if they hold one and it registered one. */
++    static void renownTo(ServerPlayer p, int amount) {
++        java.util.function.BiConsumer<ServerPlayer, Integer> h;
++        synchronized (AwakenPaths.class) {
++            if (RENOWN.isEmpty() || amount <= 0) return;
++        }
++        String o = outside(p);
++        if (o.isEmpty()) return;
++        synchronized (AwakenPaths.class) {
++            h = RENOWN.get(o);
++        }
++        if (h == null) return;
++        try {
++            h.accept(p, amount);
++        } catch (RuntimeException e) {
++            UpgradeArsenal.LOG.error("Awakening: renown for path {} failed", o, e);
++        }
++    }
++
++    private static final Map<String, java.util.function.ToDoubleFunction<ServerPlayer>> SIGHT = new LinkedHashMap<>();
++
++    /**
++     * Server only: how strongly this outside path's holder (one who holds none of ours) shows to a Cursed Sight viewer,
++     * as {@code Sight.output}. Without one they show nothing, as before. Called for each such player in range of a
++     * viewer about once a second, so keep it cheap. The number is on Sight's scale (see {@code Sight.baseOutput}):
++     *   one of our Cursed Energy players reads maxEnergy * (0.55 + 0.45 * fill) * (1 + 0.06 * level), where maxEnergy
++     *   is usually 60..180 (about 120; a rare bottomless reserve 320..400) and fill is the share of it left (0..1);
++     *   times 1.6 just after casting, 1.3 in Stillness. So a typical level-N player at full energy reads about
++     *   120 * (1 + 0.06 * N): level 0 = 120, level 10 = 192, level 20 = 264, level 30 = 336, and about 540 mid-cast.
++     *   Ordinary monsters read 12..90, elites up to 300, bosses 420. The aura stops growing at 420; under 1 draws none.
++     * Only JDK and Minecraft types, so it can be registered by reflection.
++     */
++    public static synchronized void sightOutput(String id, java.util.function.ToDoubleFunction<ServerPlayer> output) {
++        if (id == null || id.isEmpty() || output == null) return;
++        SIGHT.put(id, output);
++    }
++
++    /** Sight output of an outside path's holder from its hook, or 0 without one. */
++    static double sightOf(ServerPlayer p) {
++        java.util.function.ToDoubleFunction<ServerPlayer> f;
++        synchronized (AwakenPaths.class) {
++            if (SIGHT.isEmpty()) return 0;
++        }
++        String o = outside(p);
++        if (o.isEmpty()) return 0;
++        synchronized (AwakenPaths.class) {
++            f = SIGHT.get(o);
++        }
++        if (f == null) return 0;
++        try {
++            double v = f.applyAsDouble(p);
++            return v > 0 && Double.isFinite(v) ? v : 0;
++        } catch (RuntimeException e) {
++            UpgradeArsenal.LOG.error("Awakening: sight output of path {} failed", o, e);
++            return 0;
++        }
++    }
++
+     /** True while an awakening reveal is spinning for this player (a second roll must wait). */
+     public static boolean spinning(ServerPlayer p) {
+         return Arts.SPINNING.contains(p.getUUID());
+diff --git a/src/main/java/com/upgradearsenal/DomainRewards.java b/src/main/java/com/upgradearsenal/DomainRewards.java
+index 3cb03cc..2e6fe18 100644
+--- a/src/main/java/com/upgradearsenal/DomainRewards.java
++++ b/src/main/java/com/upgradearsenal/DomainRewards.java
+@@ -35,7 +35,15 @@ public final class DomainRewards {
+ 
+     /** Highest difficulty this player may start. */
+     public static int maxFor(PlayerData d) {
+-        int lvl = Progress.level(d);
++        return maxFor(d, Progress.level(d));
++    }
++
++    /** As {@link #maxFor(PlayerData)}, with an outside path's level counted ({@link Progress#level(ServerPlayer)}). */
++    public static int maxFor(net.minecraft.server.level.ServerPlayer p) {
++        return maxFor(PlayerData.get(p), Progress.level(p));
++    }
++
++    private static int maxFor(PlayerData d, int lvl) {
+         int best = 1;
+         for (int i = 1; i <= MAX; i++) if (lvl >= LEVEL[i] && d.ngTier >= NG[i]) best = i;
+         return best;
+diff --git a/src/main/java/com/upgradearsenal/Domains.java b/src/main/java/com/upgradearsenal/Domains.java
+index d6ce4ce..f11a329 100644
+--- a/src/main/java/com/upgradearsenal/Domains.java
++++ b/src/main/java/com/upgradearsenal/Domains.java
+@@ -126,14 +126,14 @@ public final class Domains {
+             return;
+         }
+         PlayerData d = PlayerData.get(p);
+-        if (d.path.isEmpty()) {
++        if (AwakenPaths.current(p).isEmpty()) { // an outside path counts as awakened here
+             U.overlay(p, AwakenPaths.unawakened(p, "The gate does not answer you. Press K to awaken first."), ChatFormatting.GRAY);
+             return;
+         }
+         ArtifactLoadout lo = ArtifactLoadout.get(p);
+         long left = lo.cooldowns.getOrDefault(a.kind().id, 0L) - l.getGameTime();
+-        PacketDistributor.sendToPlayer(p, new ArtifactNet.Open(gate.asLong(), a.kind().id, DomainRewards.maxFor(d),
+-                (int) Math.max(0, (left + 19) / 20), vows(p), Progress.level(d), d.ngTier));
++        PacketDistributor.sendToPlayer(p, new ArtifactNet.Open(gate.asLong(), a.kind().id, DomainRewards.maxFor(p),
++                (int) Math.max(0, (left + 19) / 20), vows(p), Progress.level(p), d.ngTier));
+     }
+ 
+     static int vows(ServerPlayer p) {
+@@ -167,7 +167,7 @@ public final class Domains {
+         }
+         if (DomainRun.of(p) != null) return;
+         PlayerData d = PlayerData.get(p);
+-        if (d.path.isEmpty() || difficulty < 1 || difficulty > DomainRewards.maxFor(d)) {
++        if (AwakenPaths.current(p).isEmpty() || difficulty < 1 || difficulty > DomainRewards.maxFor(p)) {
+             U.overlay(p, "That difficulty is sealed to you.", ChatFormatting.RED);
+             return;
+         }
+diff --git a/src/main/java/com/upgradearsenal/DungeonVeil.java b/src/main/java/com/upgradearsenal/DungeonVeil.java
+index 4a6fbfc..d683ad0 100644
+--- a/src/main/java/com/upgradearsenal/DungeonVeil.java
++++ b/src/main/java/com/upgradearsenal/DungeonVeil.java
+@@ -385,7 +385,7 @@ public final class DungeonVeil {
+             return;
+         }
+         float f = p.getAttackStrengthScale(0.5f);
+-        double dmg = p.getAttributeValue(Attributes.ATTACK_DAMAGE) * (0.2 + 0.8 * f * f) * (1 + 0.04 * Progress.level(PlayerData.get(p)));
++        double dmg = p.getAttributeValue(Attributes.ATTACK_DAMAGE) * (0.2 + 0.8 * f * f) * (1 + 0.04 * Progress.level(p));
+         p.resetAttackStrengthTicker();
+         hit(l, data, s, p, dmg, at, now);
+     }
+@@ -412,7 +412,7 @@ public final class DungeonVeil {
+             if (s.cut != null && now <= s.cutUntil && nearCut(s, next)) continue;
+             ServerPlayer o = (ServerPlayer) shot.getOwner();
+             double dmg = 0;
+-            if (shot instanceof AbstractArrow) dmg = Math.max(2, 2 * shot.getDeltaMovement().length()) * (1 + 0.04 * Progress.level(PlayerData.get(o)));
++            if (shot instanceof AbstractArrow) dmg = Math.max(2, 2 * shot.getDeltaMovement().length()) * (1 + 0.04 * Progress.level(o));
+             Vec3 at = s.centre().add(next.subtract(s.centre()).normalize().scale(r));
+             hit(l, data, s, o, dmg, at, now);
+             shot.discard();
+@@ -428,7 +428,7 @@ public final class DungeonVeil {
+     static boolean hit(ServerLevel l, DungeonSites data, DungeonSite s, ServerPlayer p, double damage, Vec3 at, long now) {
+         if (!s.veiled() || !s.inside(p.position())) return false;
+         double need = s.wall(now);
+-        boolean strong = Progress.level(PlayerData.get(p)) >= s.kind.wallLevel;
++        boolean strong = Progress.level(p) >= s.kind.wallLevel;
+         // Whoever has the level for this grade needs five blows at most.
+         if (strong && damage > 0) damage = Math.max(damage, need / 5);
+         s.hits.add(new double[] {now, damage});
+diff --git a/src/main/java/com/upgradearsenal/HunterArena.java b/src/main/java/com/upgradearsenal/HunterArena.java
+index df809da..fd18dd0 100644
+--- a/src/main/java/com/upgradearsenal/HunterArena.java
++++ b/src/main/java/com/upgradearsenal/HunterArena.java
+@@ -95,7 +95,7 @@ public final class HunterArena {
+         PlayerData d = PlayerData.get(p);
+         if (d.path.equals("nen")) return true;
+         if (HunterGear.license() != null) return HunterGear.hasLicense(p);
+-        return Progress.level(d) >= 15;
++        return Progress.level(p) >= 15;
+     }
+ 
+     // ------------------------------------------------------------------ the block
+diff --git a/src/main/java/com/upgradearsenal/HxhResidents.java b/src/main/java/com/upgradearsenal/HxhResidents.java
+index 6863f39..8566c32 100644
+--- a/src/main/java/com/upgradearsenal/HxhResidents.java
++++ b/src/main/java/com/upgradearsenal/HxhResidents.java
+@@ -170,7 +170,7 @@ public final class HxhResidents {
+     }
+ 
+     static boolean strong(ServerPlayer p) {
+-        return HxhQuest.awakened(p) || p.hasEffect(MobEffects.STRENGTH) || Progress.level(PlayerData.get(p)) >= 10 || p.isCreative();
++        return HxhQuest.awakened(p) || p.hasEffect(MobEffects.STRENGTH) || Progress.level(p) >= 10 || p.isCreative();
+     }
+ 
+     /** Opens the gate for a while if the player is strong enough. Returns true when it opened. */
+diff --git a/src/main/java/com/upgradearsenal/JjkNpcs.java b/src/main/java/com/upgradearsenal/JjkNpcs.java
+index ab804ca..26fb4bc 100644
+--- a/src/main/java/com/upgradearsenal/JjkNpcs.java
++++ b/src/main/java/com/upgradearsenal/JjkNpcs.java
+@@ -279,7 +279,7 @@ public final class JjkNpcs {
+     /** How strong a player is to these characters: 1 for a fresh sorcerer, about 4 at level 30, more on NG+. */
+     static float power(ServerPlayer p) {
+         PlayerData d = PlayerData.get(p);
+-        return 1f + 0.1f * Progress.level(d) + 0.5f * d.ngTier;
++        return 1f + 0.1f * Progress.level(p) + 0.5f * d.ngTier;
+     }
+ 
+     /** A credited player beat this character: renown every time, the themed item only the first time. */
+diff --git a/src/main/java/com/upgradearsenal/MenagerieSpawns.java b/src/main/java/com/upgradearsenal/MenagerieSpawns.java
+index 9d8e672..806e79c 100644
+--- a/src/main/java/com/upgradearsenal/MenagerieSpawns.java
++++ b/src/main/java/com/upgradearsenal/MenagerieSpawns.java
+@@ -113,7 +113,7 @@ final class MenagerieSpawns {
+     }
+ 
+     static boolean unlocked(ServerPlayer p, Habitat h) {
+-        if (h.level > 0 && Progress.level(PlayerData.get(p)) < h.level) return false;
++        if (h.level > 0 && Progress.level(p) < h.level) return false;
+         if (h.step.isEmpty()) return true;
+         QuestPath.Step s = Quests.step(h.step);
+         if (s == null) return true; // the path is not there: nothing to wait for
+diff --git a/src/main/java/com/upgradearsenal/PortalAtlas.java b/src/main/java/com/upgradearsenal/PortalAtlas.java
+index 319cf9c..13b4994 100644
+--- a/src/main/java/com/upgradearsenal/PortalAtlas.java
++++ b/src/main/java/com/upgradearsenal/PortalAtlas.java
+@@ -82,7 +82,7 @@ public class PortalAtlas extends Item {
+         // Newest first, and never more than the payload allows.
+         java.util.Collections.reverse(instances);
+         if (instances.size() > 4000) instances = new ArrayList<>(instances.subList(0, 4000));
+-        return new View(arcs, instances, Progress.level(PlayerData.get(p)));
++        return new View(arcs, instances, Progress.level(p));
+     }
+ 
+     private static String clean(String s) {
+diff --git a/src/main/java/com/upgradearsenal/Portals.java b/src/main/java/com/upgradearsenal/Portals.java
+index c0d4459..20faada 100644
+--- a/src/main/java/com/upgradearsenal/Portals.java
++++ b/src/main/java/com/upgradearsenal/Portals.java
+@@ -233,8 +233,8 @@ public final class Portals {
+             if (p != null) U.overlay(p, "Arc portals cannot be opened inside an arc.", ChatFormatting.RED);
+             return null;
+         }
+-        if (p != null && !(p instanceof FakePlayer) && Progress.level(PlayerData.get(p)) < arc.minLevel()) {
+-            U.overlay(p, arc.name() + " needs level " + arc.minLevel() + " (you are level " + Progress.level(PlayerData.get(p)) + ").", ChatFormatting.RED);
++        if (p != null && !(p instanceof FakePlayer) && Progress.level(p) < arc.minLevel()) {
++            U.overlay(p, arc.name() + " needs level " + arc.minLevel() + " (you are level " + Progress.level(p) + ").", ChatFormatting.RED);
+             return null;
+         }
+         PortalFrames.Shape shape = PortalFrames.find(level, framePos);
+@@ -301,7 +301,7 @@ public final class Portals {
+             U.overlay(p, "This arc (" + inst.arcId + ") is not part of this version of the mod.", ChatFormatting.RED);
+             return null;
+         }
+-        int lvl = Progress.level(PlayerData.get(p));
++        int lvl = Progress.level(p);
+         if (!(p instanceof FakePlayer) && lvl < arc.minLevel()) {
+             U.overlay(p, arc.name() + " needs level " + arc.minLevel() + " (you are level " + lvl + ").", ChatFormatting.RED);
+             return null;
+diff --git a/src/main/java/com/upgradearsenal/Progress.java b/src/main/java/com/upgradearsenal/Progress.java
+index 9bafdc3..5001aa5 100644
+--- a/src/main/java/com/upgradearsenal/Progress.java
++++ b/src/main/java/com/upgradearsenal/Progress.java
+@@ -24,6 +24,17 @@ public final class Progress {
+         return levelFor(d.renown);
+     }
+ 
++    /**
++     * The level content gates read (arcs, Domains, quests, arenas, veils): our own level, or for a player whose path is
++     * an outside one ({@link AwakenPaths}) what that mod's progress is worth in our levels ({@link Scaling#level}).
++     * For a player on one of our paths, or on none, exactly {@link #level(PlayerData)}.
++     */
++    public static int level(ServerPlayer p) {
++        PlayerData d = PlayerData.get(p);
++        if (d.path.isEmpty() && !AwakenPaths.outside(p).isEmpty()) return (int) Scaling.level(p);
++        return level(d);
++    }
++
+     public static int levelFor(int renown) {
+         return Math.min(MAX_LEVEL, (int) Math.floor(Math.sqrt(Math.max(0, renown) / (double) RENOWN_STEP)));
+     }
+@@ -69,7 +80,10 @@ public final class Progress {
+ 
+     public static void addRenown(ServerPlayer p, int amount) {
+         PlayerData d = PlayerData.get(p);
+-        if (d.path.isEmpty()) return;
++        if (d.path.isEmpty()) {
++            AwakenPaths.renownTo(p, amount); // an outside path's own handler, if it registered one
++            return;
++        }
+         amount = Ascension.renown(p, amount); // 2.5.0: +10% per NG+ tier
+         int before = level(d);
+         d.renown += amount;
+@@ -93,9 +107,11 @@ public final class Progress {
+         // Vanilla monsters stop paying at all once a sorcerer outgrows them (Grade 2 and up).
+         boolean ours = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType())
+                 .getNamespace().equals(UpgradeArsenal.MODID);
+-        if (!ours && level(PlayerData.get(p)) >= 10 && p.getRandom().nextInt(3) != 0) gain = 0;
+-        if (gain > 0) addRenown(p, gain);
++        if (!ours && level(p) >= 10 && p.getRandom().nextInt(3) != 0) gain = 0;
+         PlayerData d = PlayerData.get(p);
++        // An outside path pays for kills itself (its own listener sees the same death), so only rewards reach its
++        // renown handler; handing it kill renown too would pay every kill twice.
++        if (gain > 0 && !d.path.isEmpty()) addRenown(p, gain);
+         if (d.hasSkill("predator")) p.heal(4f);
+     }
+ }
+diff --git a/src/main/java/com/upgradearsenal/Protect.java b/src/main/java/com/upgradearsenal/Protect.java
+index 73881de..0e16a92 100644
+--- a/src/main/java/com/upgradearsenal/Protect.java
++++ b/src/main/java/com/upgradearsenal/Protect.java
+@@ -228,12 +228,38 @@ public final class Protect {
+         structures = null;
+     }
+ 
++    /** Other mods' protected places ({@link #guard}); copy-on-write, so the per-block read takes no lock. */
++    private static final List<java.util.function.BiPredicate<ServerLevel, BlockPos>> GUARDS =
++            new java.util.concurrent.CopyOnWriteArrayList<>();
++
++    /**
++     * Another mod's protected places count for {@link #canChange} (techniques, boss moves, Terrain craters, explosions,
++     * block-breaking mobs): {@code protectedAt} answers true where that mod's block must stay. Asked once per block
++     * changed, on the server thread, so keep it cheap (a box or chunk lookup, no world scan). Players' own breaking and
++     * placing are not affected (that stays the other mod's business). Register during setup; never removed.
++     */
++    public static void guard(java.util.function.BiPredicate<ServerLevel, BlockPos> protectedAt) {
++        if (protectedAt != null) GUARDS.add(protectedAt);
++    }
++
++    private static boolean guarded(ServerLevel l, BlockPos pos) {
++        for (java.util.function.BiPredicate<ServerLevel, BlockPos> g : GUARDS) {
++            try {
++                if (g.test(l, pos)) return true;
++            } catch (RuntimeException e) {
++                UpgradeArsenal.LOG.error("Protect: an outside guard failed", e);
++            }
++        }
++        return false;
++    }
++
+     /**
+      * May a technique, explosion or boss move remove or replace this block? False inside an active boss fight, and for
+      * the ground and key blocks of a cursed site or lair.
+      */
+     public static boolean canChange(Level level, BlockPos pos) {
+         if (level == null || pos == null || level.isClientSide()) return true;
++        if (!GUARDS.isEmpty() && level instanceof ServerLevel sl && guarded(sl, pos)) return false;
+         List<Handle> list = REGIONS.get(level.dimension());
+         if (list == null || list.isEmpty()) return true;
+         for (int i = 0; i < list.size(); i++) {
+@@ -466,7 +492,7 @@ public final class Protect {
+     /** Every explosion (TNT, creepers, techniques, boss blasts): the blocks of an active region stay. */
+     @SubscribeEvent(priority = EventPriority.LOWEST)
+     public static void onDetonate(ExplosionEvent.Detonate event) {
+-        if (!(event.getLevel() instanceof ServerLevel l) || !any(l)) return;
++        if (!(event.getLevel() instanceof ServerLevel l) || (!any(l) && GUARDS.isEmpty())) return;
+         event.getAffectedBlocks().removeIf(p -> !canChange(l, p));
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/QuestJujutsu.java b/src/main/java/com/upgradearsenal/QuestJujutsu.java
+index a046735..68d5d34 100644
+--- a/src/main/java/com/upgradearsenal/QuestJujutsu.java
++++ b/src/main/java/com/upgradearsenal/QuestJujutsu.java
+@@ -49,7 +49,7 @@ final class QuestJujutsu {
+     }
+ 
+     private static boolean awakened(ServerPlayer p) {
+-        return !PlayerData.get(p).path.isEmpty();
++        return !AwakenPaths.current(p).isEmpty(); // an outside path counts as awakened
+     }
+ 
+     private static boolean skill(ServerPlayer p, String node) {
+diff --git a/src/main/java/com/upgradearsenal/QuestPath.java b/src/main/java/com/upgradearsenal/QuestPath.java
+index ed142ac..1cee634 100644
+--- a/src/main/java/com/upgradearsenal/QuestPath.java
++++ b/src/main/java/com/upgradearsenal/QuestPath.java
+@@ -402,7 +402,7 @@ public final class QuestPath {
+ 
+         /** Level of the skill progression, 0 to 12. */
+         public static Goal level(int n) {
+-            return new Goal("quest.upgradearsenal.goal.level", n, (p, d) -> Progress.level(PlayerData.get(p)), n);
++            return new Goal("quest.upgradearsenal.goal.level", n, (p, d) -> Progress.level(p), n);
+         }
+ 
+         /** Has n of this item anywhere in the inventory or worn. */
+diff --git a/src/main/java/com/upgradearsenal/Relics.java b/src/main/java/com/upgradearsenal/Relics.java
+index b42df11..b89c52a 100644
+--- a/src/main/java/com/upgradearsenal/Relics.java
++++ b/src/main/java/com/upgradearsenal/Relics.java
+@@ -348,7 +348,7 @@ public final class Relics {
+     static boolean open(Gate g, ServerPlayer p) {
+         if (g == null) return true;
+         if (p == null) return false;
+-        return Quests.step(g.step) != null ? Quests.claimed(p, g.step) : Progress.level(PlayerData.get(p)) >= g.level;
++        return Quests.step(g.step) != null ? Quests.claimed(p, g.step) : Progress.level(p) >= g.level;
+     }
+ 
+     /** The oven asks before it works: the last player who opened it must be here and have claimed the step. */
+diff --git a/src/main/java/com/upgradearsenal/Shifters.java b/src/main/java/com/upgradearsenal/Shifters.java
+index 12c21f0..3a6770b 100644
+--- a/src/main/java/com/upgradearsenal/Shifters.java
++++ b/src/main/java/com/upgradearsenal/Shifters.java
+@@ -238,7 +238,7 @@ public final class Shifters {
+     }
+ 
+     static boolean seasoned(ServerPlayer p) {
+-        return marks(p) >= ROAM_MARKS || Progress.level(PlayerData.get(p)) >= 5;
++        return marks(p) >= ROAM_MARKS || Progress.level(p) >= 5;
+     }
+ 
+     // ================================================================== roamers
+diff --git a/src/main/java/com/upgradearsenal/Sight.java b/src/main/java/com/upgradearsenal/Sight.java
+index 289d07e..3bf080c 100644
+--- a/src/main/java/com/upgradearsenal/Sight.java
++++ b/src/main/java/com/upgradearsenal/Sight.java
+@@ -64,6 +64,7 @@ public final class Sight {
+     public static double baseOutput(Entity e) {
+         if (e instanceof ServerPlayer sp) {
+             PlayerData d = PlayerData.get(sp);
++            if (d.path.isEmpty()) return AwakenPaths.sightOf(sp); // an outside path's own number, 0 without a hook
+             if (!d.path.equals("energy")) return 0;
+             double max = Arts.maxEnergy(d);
+             double fill = max <= 0 ? 0 : d.energy / (max * 10.0);
+diff --git a/src/main/java/com/upgradearsenal/TechDDaburaBoss.java b/src/main/java/com/upgradearsenal/TechDDaburaBoss.java
+index 876d60d..5ee6d6c 100644
+--- a/src/main/java/com/upgradearsenal/TechDDaburaBoss.java
++++ b/src/main/java/com/upgradearsenal/TechDDaburaBoss.java
+@@ -105,7 +105,7 @@ public final class TechDDaburaBoss {
+     static void trySpawn(ServerLevel l, ServerPlayer p) {
+         if (l.dimension() != Level.OVERWORLD || !Foes.valid(p) || !l.isDarkOutside()) return;
+         if (l.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;
+-        if (Progress.level(PlayerData.get(p)) < 18) return;
++        if (Progress.level(p) < 18) return;
+         if (l.getRandom().nextInt(400) != 0) return;
+         for (UUID id : STATES.keySet()) {
+             if (l.getEntity(id) instanceof Mob m && m.isAlive()) return;
+diff --git a/src/main/java/com/upgradearsenal/TownRun.java b/src/main/java/com/upgradearsenal/TownRun.java
+index b03ae7c..4cb44fe 100644
+--- a/src/main/java/com/upgradearsenal/TownRun.java
++++ b/src/main/java/com/upgradearsenal/TownRun.java
+@@ -476,7 +476,7 @@ final class TownRun {
+         give(p, "ultrahard_steel_ingot", (int) Math.round(pay[5] * f));
+         int renown = 0;
+         // Before awakening renown does nothing, so it is kept for the next clear.
+-        if (t.kind.bonus > 0 && !t.paid.contains(p.getUUID()) && !PlayerData.get(p).path.isEmpty()) {
++        if (t.kind.bonus > 0 && !t.paid.contains(p.getUUID()) && AwakenPaths.earnsRenown(p)) {
+             t.paid.add(p.getUUID());
+             renown = t.kind.bonus;
+             Progress.addRenown(p, renown);
+diff --git a/src/main/java/com/upgradearsenal/Wild6Jjk.java b/src/main/java/com/upgradearsenal/Wild6Jjk.java
+index 76ba8fa..c5baaab 100644
+--- a/src/main/java/com/upgradearsenal/Wild6Jjk.java
++++ b/src/main/java/com/upgradearsenal/Wild6Jjk.java
+@@ -351,7 +351,7 @@ public final class Wild6Jjk {
+         if (!(p.level() instanceof ServerLevel l)) return;
+         if (trainedToday(p)) return;
+         Fx.sound(l, p.position(), SoundEvents.PLAYER_LEVELUP, 0.6f, 1.4f);
+-        if (PlayerData.get(p).path.isEmpty()) {
++        if (!AwakenPaths.earnsRenown(p)) {
+             U.tell(p, "The doll sleeps on. Your stillness is good, but without a path it earns no renown.", ChatFormatting.GRAY);
+             return;
+         }
+-- 
+2.49.0.windows.1
+

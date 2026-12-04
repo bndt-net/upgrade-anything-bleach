@@ -518,6 +518,12 @@ def raikoben_missile():
     return s
 
 
+def shakkaho():
+    """Kido Hado 31 Shakkaho: a red ball of Reiatsu, orange-white heart, hard dark rim (VFX pass 6)."""
+    return orb([C("ffffff"), C("fff4d8"), C("ffc078"), C("ff7a3a"), C("ff3a1e"), C("d0180e"), C("8a0c06")],
+               C("4a0604"), C("ff3a1e", 90))
+
+
 ALL = {
     "getsuga_tensho": getsuga_tensho,
     "getsuga_tensho_black": getsuga_tensho_black,
@@ -532,6 +538,7 @@ ALL = {
     "nake": nake,
     "hikotsu_taiho": hikotsu_taiho,
     "raikoben_missile": raikoben_missile,
+    "shakkaho": shakkaho,
 }
 
 

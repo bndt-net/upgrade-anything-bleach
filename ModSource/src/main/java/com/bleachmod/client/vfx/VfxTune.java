@@ -123,6 +123,13 @@ public final class VfxTune {
     public static final int BAKUDO_GOLD = 0xFFE27A;
     /** Gran Rey Cero's mottling: near-black blue swirls in the crimson body. */
     public static final int GRAN_REY_SWIRL = 0x10162E;
+    /** Pass 6 screen passes (big_moment.fsh flags 16 and 32): how long a release's pressure ripple and an impact's slot last. */
+    public static final float RIPPLE_SECONDS = 0.9f;
+    public static final float INVERT_SECONDS = 0.15f;
+    // Kido Shakkaho (pass 6): the red ball's palette.
+    public static final int SHAKKAHO_RED = 0xFF3A1E;
+    /** Zanjutsu steel (pass 6): the sealed blade's grey, matching the combat lane's ZANJUTSU_STEEL tint. */
+    public static final int STEEL_GREY = 0xB8C2CC;
     /** ENCROACHMENT: the trial's progress (0 to 1) from which the links circle at the middle and at the last step. */
     public static final float ENCROACH_MID = 0.34f, ENCROACH_LATE = 0.67f;
 

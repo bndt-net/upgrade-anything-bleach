@@ -26,7 +26,7 @@
   "message.bleachmod.paths.role.share": "%s%% of awakenings",
   "message.bleachmod.paths.role.soul_reaper": "An Asauchi bound to your soul is in your pack. Fight with it and it grows into your Zanpakuto.",
   "message.bleachmod.paths.role.fullbringer": "Your Fullbring Focus is in your pack. Carry it to draw out the soul of things.",
-  "message.bleachmod.paths.role.quincy": "A Quincy Cross is in your pack. Use it, or press Z, to draw your Reishi bow.",
+  "message.bleachmod.paths.role.quincy": "A Quincy Cross is in your pack. Use it, or press your release key, to draw your Reishi bow.",
   "message.bleachmod.paths.role.reroll_hint": "Not happy? The Fate Die rerolls your role once: same odds, never the same role. Your spirit level stays.",
   "message.bleachmod.paths.role.rerolled": "Your old role is gone, with its bound tools and skill points (refunded). Your spirit level stays; the new role starts at its first stage.",
   "message.bleachmod.paths.role.hollow": "Your Bound Mask is in your pack. Carry it: you hunt with claws, and every Hollow you devour makes you stronger.",

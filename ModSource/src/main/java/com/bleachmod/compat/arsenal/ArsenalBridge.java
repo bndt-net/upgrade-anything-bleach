@@ -15,7 +15,10 @@ import com.upgradearsenal.Quests;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
@@ -74,6 +77,12 @@ public final class ArsenalBridge {
      * it. Kept here, not in PathBridge, so checking it never loads PathBridge on an Upgrade Arsenal without AwakenPaths.
      */
     static volatile boolean pathRegistered;
+    /**
+     * Upgrade Arsenal's Titans ({@code TitanMobs.isTitan}) once the "titan kills" stage has linked it; nothing before.
+     * Their death event is cancelled by Upgrade Arsenal (its own three-second evaporation), so they are paid from
+     * {@link #onTitanDeath} and skipped by the normal-priority listeners.
+     */
+    static volatile java.util.function.Predicate<Entity> titan = e -> false;
 
     private ArsenalBridge() {
     }
@@ -127,6 +136,33 @@ public final class ArsenalBridge {
             need("com.upgradearsenal.SquadPlaces", "addSource", String.class, java.util.function.Function.class);
             PlacesBridge.init();
         });
+        // Pack audit 2026-12-04: the newer hooks, each skipped quietly when this Upgrade Arsenal lacks it.
+        List<String> linked = new java.util.ArrayList<>();
+        List<String> missing = new java.util.ArrayList<>();
+        if (awakenPaths) {
+            stage("renown and sight", null, () -> PackHooks.awakenHooks(linked, missing));
+        }
+        stage("structure guard", null, () -> PackHooks.guard(linked, missing));
+        stage("outside rating", "Upgrade Arsenal has no Scaling.level: players of its paths read by latent Reiatsu", () -> {
+            need("com.upgradearsenal.Scaling", "level", ServerPlayer.class);
+            PackHooks.outsideRating();
+            linked.add("Scaling.level");
+        });
+        stage("titan form", "Upgrade Arsenal has no TitanShift: Bleach powers are not sealed in Titan form", () -> {
+            need("com.upgradearsenal.TitanShift", "isTransformed", Player.class);
+            PackHooks.titanSeal();
+            linked.add("TitanShift.isTransformed");
+        });
+        stage("titan kills", "Upgrade Arsenal has no TitanMobs: no Titan kills to count", () -> {
+            need("com.upgradearsenal.TitanMobs", "isTitan", Entity.class);
+            titan = e -> com.upgradearsenal.TitanMobs.isTitan(e);
+            // Before Upgrade Arsenal's own normal-priority listener cancels the death (TitanMobs.onDeath).
+            NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ArsenalBridge::onTitanDeath);
+            linked.add("TitanMobs.isTitan");
+        });
+        // Upgrade Arsenal's powers hold no item and its artifact loadout is kept: in the pack ours are kept too.
+        Progression.keepPowerOnDeath = true;
+        BleachMod.LOGGER.info("Upgrade Arsenal bridge: pack hooks linked {}, missing {}", linked, missing);
         com.bleachmod.quest.Quests.addListener(ArsenalBridge::poke);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ArsenalBridge::onLogin);
         NeoForge.EVENT_BUS.addListener(ArsenalBridge::onDeath);
@@ -258,11 +294,35 @@ public final class ArsenalBridge {
     }
 
     private static void onDeath(LivingDeathEvent event) {
-        Entity killer = event.getSource().getEntity();
-        if (!(killer instanceof ServerPlayer player) || event.getEntity().level().isClientSide()) {
+        if (event.getSource().getEntity() instanceof ServerPlayer player && !titan.test(event.getEntity())) {
+            countKill(player, event.getEntity());
+        }
+    }
+
+    /**
+     * A Titan's death, at HIGH priority: Upgrade Arsenal cancels every Titan death event at normal priority and runs its
+     * own evaporation (TitanMobs.onDeath: tag {@code TitanMobs.DYING_TAG}, health 1, all later damage cancelled), paying
+     * renown once per Titan. The first event of a Titan without that tag is its one real death; a repeat while it
+     * evaporates carries the tag, and /kill or the void (bypasses invulnerability) are not kills Upgrade Arsenal pays.
+     */
+    private static void onTitanDeath(LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        if (dead.level().isClientSide() || !(dead instanceof Mob) || !titan.test(dead)
+                || dead.entityTags().contains(com.upgradearsenal.TitanMobs.DYING_TAG)
+                || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || !(event.getSource().getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType());
+        countKill(player, dead);
+        PackKillXp.award(player, dead);
+    }
+
+    /** The crossover counters for one kill of an Upgrade Arsenal mob by an awakened player. */
+    private static void countKill(ServerPlayer player, LivingEntity dead) {
+        if (dead.level().isClientSide()) {
+            return;
+        }
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType());
         if (id == null || !"upgradearsenal".equals(id.getNamespace())) {
             return;
         }

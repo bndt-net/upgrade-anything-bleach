@@ -661,6 +661,33 @@ def seals():
             s.line(round(pts[i][0]), round(pts[i][1]), round(pts[(i + 1) % 5][0]), round(pts[(i + 1) % 5][1]), light(BLUE))
 
     @seal
+    def cross(s):
+        """Cross-Art: a Quincy cross, silver-blue, arms flaring outward (pattee) to a point, blue stone at the
+        centre. Lit from the top left in three flat steps; the outline comes from finish()."""
+        hi, mid, lo = C("eef4fc"), C("b8cce6"), C("6f8cb4")
+
+        def half_width(d):
+            return 0 if d == 6 else 2 if d >= 4 else 1
+
+        for y in range(1, 14):
+            for x in range(1, 14):
+                dx, dy = x - 7, y - 7
+                vert = abs(dy) <= 6 and abs(dx) <= half_width(abs(dy))
+                horiz = abs(dx) <= 6 and abs(dy) <= half_width(abs(dx))
+                if not (vert or horiz):
+                    continue
+                side = dx if vert and not horiz else dy if horiz and not vert else dx + dy
+                s.put(x, y, hi if side < 0 else mid if side == 0 else lo)
+        # the stone at the centre and a glint
+        for x, y in ((7, 6), (6, 7), (8, 7), (7, 8)):
+            s.put(x, y, BLUE_D)
+        s.put(7, 7, BLUE)
+        s.put(6, 6, WHITE)
+        # bright tips
+        for x, y in ((7, 1), (1, 7), (13, 7), (7, 13)):
+            s.put(x, y, hi)
+
+    @seal
     def fullbring(s):
         s.line(7, 1, 7, 4, GOLD)
         s.fill(poly_set([(7.5, 4), (12, 8), (7.5, 14), (3, 8)]), GREEN_D)

@@ -53,7 +53,7 @@ ITEM_SET = set(ITEMS)
 SERIES = "bleach"
 CHAPTERS = [
     (SERIES, "Bleach", "bleachmod:zangetsu|bleachmod:asauchi", 0x5FB8E8,
-     "Spiritual pressure, the Zanpakuto, the three paths and the worlds beyond."),
+     "Spiritual pressure, the Zanpakuto, the four roles and the worlds beyond."),
 ]
 # Upgrade Arsenal's chapters that hold Bleach pages (ids of its guide/topics.json).
 START, METALS, TOOLS, ARMOR, BESTIARY, BOSSES, PEOPLE, PLACES_CH, FOOD, BUILDING = (
@@ -533,9 +533,9 @@ topic("bleach_paths", "The four roles", "zanpakuto_sealed", [
     "@link topic:bleach_fullbringer|Fullbringer",
     "@link topic:bleach_hollow|Hollow",
     "@items bleachmod:asauchi bleachmod:quincy_cross bleachmod:fullbring_focus bleachmod:bound_mask",
-    "@link topic:bleach_one_path|One power per player",
+    "@link topic:bleach_one_path|One role per player",
 ])
-topic("bleach_one_path", "One power per player", "asauchi", [
+topic("bleach_one_path", "One role per player", "asauchi", [
     "In this pack a player holds one kind of power: Cursed Energy, Heaven's Pact, Nen or Spiritual Pressure. All four Bleach roles are Spiritual Pressure.",
     "- The Awaken screen (the skill tree key) shows the Reiatsu card next to the other three. Choosing it commits you and rolls your role.",
     "- Holding Cursed Energy, a pact or Nen, you cannot bind a path here. Use the item a second time within 10 seconds to give that power up for good (its skill points are refunded).",
@@ -779,6 +779,46 @@ MOB_HOMES = [
 ]
 NOT_CREATURES = {"seat"}  # an invisible entity you sit on, with no page of its own
 
+# The arsenal's creature page fits the title (drawn at 4/3) to about 113 font pixels and draws the "sub" line under it
+# in gold at 2/3 scale, uncut (ClientGuideScreen.mobPage). A long name is cut there with "...", so each creature gets a
+# short "name" and its rank goes in "sub": a trailing "(rank)" in the lang name moves to the sub line, a captain's title
+# moves there with the division, and a name still too long gets a short form below. Widths use the default font's
+# advances (glyph width + 1 pixel); a name or sub line wider than its limit fails the run.
+TITLE_MAX_PX = 113
+SUB_MAX_PX = 113 * (4 / 3) / (2 / 3)
+FONT_ADVANCE = {" ": 4, "!": 2, '"': 4, "'": 2, "(": 4, ")": 4, "*": 4, ",": 2, ".": 2, ":": 2, ";": 2, "<": 5, ">": 5,
+                "@": 7, "I": 4, "[": 4, "]": 4, "`": 3, "f": 5, "i": 2, "k": 5, "l": 3, "t": 4, "{": 4, "|": 2, "}": 4,
+                "~": 7}
+CAPTAIN_DIVISION = {"captain_yamamoto": 1, "captain_soi_fon": 2, "captain_byakuya": 6, "captain_hitsugaya": 10,
+                    "captain_kenpachi": 11}
+SHORT_NAME = {"espada_grimmjow": "Grimmjow"}  # "Grimmjow Jaegerjaquez" is 120 pixels
+
+
+def font_px(s):
+    return sum(FONT_ADVANCE.get(c, 6) for c in s)
+
+
+def ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def short_title(e, m):
+    """Splits the rank out of a creature's lang name into m["sub"]; returns the name to show as the page title."""
+    full = ent(e)
+    title, rank = full, ""
+    paren = re.fullmatch(r"(.+?)\s*\(([^()]+)\)", full)
+    if paren:
+        title, rank = paren.group(1), paren.group(2)
+    cap = re.match(r"(Captain-Commander|Captain)\s+(.+)", title)
+    if cap:
+        title = cap.group(2)
+        div = CAPTAIN_DIVISION.get(e)
+        rank = f"{cap.group(1)}, {ordinal(div)} Division" if div else f"{cap.group(1)}, Gotei 13"
+    title = SHORT_NAME.get(e, title)
+    if rank and rank.lower() not in m.get("sub", "").lower():
+        m["sub"] = rank + (", " + m["sub"] if m.get("sub") else "")
+    return title
+
 mobs = {}
 for e in sorted(k[len(f"entity.{NS}."):] for k in LANG if k.startswith(f"entity.{NS}.") and k.count(".") == 2):
     if e in ITEM_SET or "projectile" in e or e in NOT_CREATURES:
@@ -816,10 +856,20 @@ for e in sorted(k[len(f"entity.{NS}."):] for k in LANG if k.startswith(f"entity.
             m["where"] = "The dunes of Hueco Mundo."
         elif e == "kototsu":
             m["where"] = "The Dangai."
+    title = short_title(e, m)
+    if title != ent(e):
+        m["name"] = title
     drops = DROPS.get(e, [])
     if drops:
         m["items"] = drops
     mobs[e] = m
+
+too_wide = [f"{e}: title \"{m.get('name', ent(e))}\" is {font_px(m.get('name', ent(e)))} px (max {TITLE_MAX_PX})"
+            for e, m in mobs.items() if font_px(m.get("name", ent(e))) > TITLE_MAX_PX]
+too_wide += [f"{e}: sub \"{m['sub']}\" is {font_px(m['sub'])} px (max {SUB_MAX_PX:.0f})"
+             for e, m in mobs.items() if font_px(m.get("sub", "")) > SUB_MAX_PX]
+if too_wide:
+    die("creature names too wide for the compendium page (add a SHORT_NAME):\n  " + "\n  ".join(too_wide))
 
 # --- 4. Worlds
 for d, icon in (("soul_society", "rukon_planks"), ("hueco_mundo", "hueco_sand"), ("dangai", "hell_butterfly"), ("royal_palace", "reishukaku")):

@@ -452,10 +452,14 @@ public class SkillTreeScreen extends Screen {
         // centre: stage, spirit xp and the level bar
         float bw = 128f, bx = Math.max(182f, vw / 2f - bw / 2f + 14f);
         String stage = tr(Progression.stageKey(soul)).toUpperCase(Locale.ROOT);
-        SkillDraw.text(g, font, SkillDraw.fit(font, stage, bw * 0.55f, 1f), bx, 10.5f, argb(1f, SkillDraw.GOLD), 1f, true);
         boolean maxed = soul.level() >= Progression.MAX_LEVEL;
         int need = Math.max(1, Progression.xpToNext(soul.level()));
         String xp = maxed ? tr("skill.bleachmod.screen.xp_max") : tr("skill.bleachmod.screen.xp", soul.xp(), need);
+        // the stage name gets the room the xp text leaves; a long name shrinks (down to the small text size) before it
+        // is cut, and keeps its baseline so it still lines up with the xp text
+        float stageRoom = bw - font.width(xp) * S - 5f;
+        float ss = Mth.clamp(stageRoom / Math.max(1, font.width(stage)), S, 1f);
+        SkillDraw.text(g, font, SkillDraw.fit(font, stage, stageRoom, ss), bx, 18.5f - 8f * ss, argb(1f, SkillDraw.GOLD), ss, true);
         SkillDraw.textR(g, font, xp, bx + bw, 12.5f, argb(1f, SkillDraw.TEXT_DIM), S, false);
         float frac = maxed ? 1f : Mth.clamp(soul.xp() / (float) need, 0f, 1f);
         SkillDraw.rect(g, bx - 1f, 21f, bw + 2f, 5f, 0xE0060610);
@@ -464,9 +468,6 @@ public class SkillTreeScreen extends Screen {
         SkillDraw.rect(g, bx, 22f, bw * frac, 1f, argb(1f, SkillDraw.GOLD));
         SkillDraw.glow(g, bx + bw * frac, 23.5f, 5f, 0xFFF0B0, 0.8f);
         SkillDraw.rect(g, bx + bw * frac - 0.5f, 21f, 1.5f, 5f, 0xFFFFF4D0);
-        String lv = "LV " + soul.level() + "/" + Progression.MAX_LEVEL + (maxed ? " MAX" : "");
-        SkillDraw.text(g, font, lv, bx + bw + 6f, 21.2f, argb(1f, SkillDraw.GOLD), S, false);
-
         // right: points spent and the free points in a star badge
         float px = vw - 30f;
         int free = Skills.pointsFree(p);
@@ -475,6 +476,16 @@ public class SkillTreeScreen extends Screen {
         // reach it (narrow windows), so it never sits on the xp text or the bar
         float labelsLeft = px - 15f - Math.max(font.width(tr("skill.bleachmod.screen.points_top")),
                 font.width(tr("skill.bleachmod.screen.points_bottom"))) * S;
+
+        // the level text sits right of the bar and stops short of the SKILL / POINTS labels: at the cap the " MAX" goes
+        // first (the full bar and the xp text already say it), then the text is cut
+        float lvRoom = labelsLeft - 4f - (bx + bw + 6f);
+        String lv = "LV " + soul.level() + "/" + Progression.MAX_LEVEL + (maxed ? " MAX" : "");
+        if (font.width(lv) * S > lvRoom) {
+            lv = "LV " + soul.level() + "/" + Progression.MAX_LEVEL;
+        }
+        lv = SkillDraw.fit(font, lv, Math.max(4f, lvRoom), S);
+        SkillDraw.text(g, font, lv, bx + bw + 6f, 21.2f, argb(1f, SkillDraw.GOLD), S, false);
         float lvEnd = Math.max(bx + bw, bx + bw + 6f + font.width(lv) * S);
         float tw = font.width(spent) * S + 8f;
         float tx = labelsLeft - 6f - tw;
@@ -1008,12 +1019,19 @@ public class SkillTreeScreen extends Screen {
             }
         }
         // rows share the room above the button; thin single-line rows rather than dropping one (the path's own is last)
-        float rowH = Mth.clamp((rbY - 4f - ty) / Math.max(4, rows.size()), 8.5f, 17f);
+        // when one column of thin rows still does not fit (a Creative player with no role sees every branch), the rows
+        // go in two columns instead of dropping the last ones
+        float room = rbY - 4f - ty;
+        int cols = room / Math.max(4, rows.size()) < 8.5f ? 2 : 1;
+        int perCol = (rows.size() + cols - 1) / cols;
+        float rowH = Mth.clamp(room / Math.max(4, perCol), 8.5f, 17f);
+        float colW = (w - 12f - (cols - 1) * 2f) / cols;
         for (int i = 0; i < rows.size(); i++) {
-            if (ty + (i + 1) * rowH > rbY - 3f) {
-                break;
+            int c = i / perCol, r = i % perCol;
+            if (ty + (r + 1) * rowH > rbY - 3f) {
+                continue;
             }
-            branchRow(g, p, rows.get(i), x + 6f, ty + i * rowH, w - 12f, rowH - 1.5f);
+            branchRow(g, p, rows.get(i), x + 6f + c * (colW + 2f), ty + r * rowH, colW, rowH - 1.5f);
         }
         respec(g, p, t);
     }

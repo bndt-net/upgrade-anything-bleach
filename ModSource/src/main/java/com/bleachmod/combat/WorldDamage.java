@@ -858,6 +858,20 @@ public final class WorldDamage {
         return boxes;
     }
 
+    /**
+     * True if this block is one no attack of this mod may change: inside a piece of this mod's generated structures,
+     * grown by {@link CombatStats#CRATER_STRUCTURE_MARGIN} (the same test craters use). For pack bridges that let
+     * another mod's attacks honour it too. Server thread.
+     */
+    public static boolean protectedStructureAt(ServerLevel level, BlockPos pos) {
+        for (BoundingBox box : structurePieces(level, new BoundingBox(pos))) {
+            if (box.isInside(pos)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ================================================================== carrying out, spread over ticks
 
     /** Changes still waiting in the queue (for tests and the cap). */

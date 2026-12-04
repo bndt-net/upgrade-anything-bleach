@@ -31,9 +31,16 @@ final class PackKillXp {
     /** Share of a Vasto Lorde's XP (1500) for a pack boss, which can be fought again and again. */
     static final float BOSS_SHARE = 0.5f;
 
+    /** Normal-priority listener; Titans are paid by {@code ArsenalBridge.onTitanDeath} (their death is cancelled). */
     static void onDeath(LivingDeathEvent event) {
-        LivingEntity dead = event.getEntity();
-        if (dead.level().isClientSide() || !(event.getSource().getEntity() instanceof ServerPlayer player) || !(dead instanceof Enemy)) {
+        if (!ArsenalBridge.titan.test(event.getEntity()) && event.getSource().getEntity() instanceof ServerPlayer player) {
+            award(player, event.getEntity());
+        }
+    }
+
+    /** Pays one kill of a pack enemy. Server only. */
+    static void award(ServerPlayer player, LivingEntity dead) {
+        if (dead.level().isClientSide() || !(dead instanceof Enemy)) {
             return;
         }
         Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType());

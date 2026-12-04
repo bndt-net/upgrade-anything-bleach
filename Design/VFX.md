@@ -422,7 +422,7 @@ Files: definitions `ModSource/tools/vfx/vfx_hits.py` (merged by `vfx_defs.py`); 
 | `LA_MUERTE` | the spot / none / radius / 2.5 | a green column driven into the ground, hexagons, a brief pixel pulse on screen (r 6) |
 | `JUJISHO_CUT` | 2 ahead of the chest / look (reversed for the second) / 0.9 | a crimson-black cross cut, one stroke per call |
 
-Still stand-ins (a combat call borrowing another kind): Shakkaho (uses the Nake projectile; needs its own `ProjectileKind`), Counter Stance, Zanjutsu Cut, Senka, Rushing Cut, Guncho Tsurara, Shirafune, Gokei, Whip Sweep, Higa Zekko, Jokaku Enjo, Tenchi Kaijin's cut, Extending Sweep, Nigeki, Shunko Strike, Sennen Hyoro's mark and eruption.
+Still stand-ins after pass 5: the moves listed under pass 6, which gave each its own kind (none remain).
 
 ### The Cero in flight (after the anime)
 
@@ -431,3 +431,45 @@ Still stand-ins (a combat call borrowing another kind): Shakkaho (uses the Nake 
 ### Budgets and files
 
 `CERO_CHARGE`, `ICE_CHARGE`, `FIRE_CHARGE`, `RAIKOBEN_CHARGE` and `HIKOTSU_TAIHO_CHARGE` are Large: at Medium their gather spent the 80 before the release beat, which then never showed. The `hitmark` sprite family has four new frames: 4 Kido sigil, 5 reticle, 6 rod of light, 7 five-point star in a ring. Definitions: `ModSource/tools/vfx/vfx_pass5.py`. Preview sheets (`python ModSource/tools/vfx/preview_pass5.py [charges|moves|trails]`): `Design/sheets/vfx_charges.png`, `vfx_moves_pass5.png`, `vfx_cero_trail.png`.
+
+## Pass 6: no stand-ins left, Shakkaho's own ball, harder impacts, two screen passes (2026-12-04)
+
+### Moves with their own effect (pass 6)
+
+| Kind | Position / direction / scale (as Combat plays it) | Look |
+| --- | --- | --- |
+| `COUNTER_GUARD` | feet / none / 1 | a steel blade-glint up the sword line, a thin ring settling round the feet for the window |
+| `COUNTER_FLASH` | defender's chest / toward the attacker / 1 | a hard glint where the blow is turned, a ring thrown at the attacker, sparks (plus `ZANJUTSU_CUT` at the attacker) |
+| `ZANJUTSU_CUT` | chest / look / 1.1 | one heavy steel crescent, white edge, a ring cut in the air, sparks along the swing |
+| `SENKA_STRIKE` | start / the step / 1 | an afterimage along the step, two crossed pierce flashes at the foe's back a tick apart |
+| `RUSHING_CUT` | start / the dash / 1 | a straight cut in the blade's colour along the dash, rings punched along it (plus `ZANJUTSU_CUT` at the end) |
+| `TSURARA_VOLLEY` | feet / flat look / 1 | a narrow fan of icicles and a hard frost arc, three volleys |
+| `SENNEN_HYORO_MARK` | the spot / none / radius / 2.5 | a frost ring drawn on the ground, ice stubs round it, mist pulled in |
+| `SENNEN_HYORO_CLOSE` | the spot / none / radius / 2 | eight ice pillars shoot up and slam shut under a dome, white flash, shards, frost |
+| `SHIRAFUNE_BLADE` | eye / to the end / 1 | a white ice blade extending along the reach, cyan rim, frost flaking, ice at the tip |
+| `GOKEI_SPHERE` | the spot / none / radius | a sphere of petals closing on the spot three times, a pink flash at each close |
+| `WHIP_SWEEP` | chest / look / reach / 3.5 | the segmented blade in a wide flat red arc, bone segments along it, dust off the end |
+| `HIGA_ZEKKO` | 1 above the spot / none / 0.8 | bone segments raining in like fangs, a red ground ring and splinters at each bite |
+| `JOKAKU_ENJO` | centre / none / radius / 3 | a standing wall of flame in a ring, renewed every second |
+| `TENCHI_KAIJIN_CUT` | chest / to the end / 1.2 | one white-hot cut with a char rim along the whole line, shimmer and ash (plus `FLAME_IMPACT` at the end) |
+| `EXTENDING_SWEEP` | eye / to an edge's end / 1 (played at both edges) | a hair of white shot out, a silver sweep turning through the arc |
+| `NIGEKI_FIRST` | the target / none / 1 | a white needle, the Homonka crest flashing onto the target and staying |
+| `NIGEKI_SECOND` | the target / none / 1 | the crest flashes white a second time, turns black and bursts in a gold ring |
+| `SHUNKO_STRIKE` | feet / flat look / 1.2 | force bursting off the back and shoulders, hard ground ring, wind streaks, lightning |
+| `SHAKKAHO_TRAIL` | (rides `ProjectileKind.SHAKKAHO`) | red ball, orange-white heart, dark rim, a short hard tail of fire |
+| `SHAKKAHO_IMPACT` | where it lands | white frame, red fireball dome with a dark rim, hard ring, embers, glowing scorch |
+| `REISHI_IMPACT` | where an arrow hit / its flight | blue-white star, thin ring, Reishi shards (every Heilig Pfeil, so every arrow of Licht Regen) |
+
+Shakkaho has its own projectile now: `ProjectileKind.SHAKKAHO` (same numbers as the Nake shot it borrowed; display item `bleachmod:shakkaho`, texture drawn by `tools/textures/projectiles.py`). `VfxTrails` also plays `FULLBRING_IMPACT` (Bringer blast and blade) and `REISHI_IMPACT` (Heilig Pfeil) when such a projectile goes while touching a block or a living thing; a shot that runs out of range in the air shows nothing.
+
+### Punch for the big impacts
+
+`vfx_pass6.augment` adds to `GETSUGA_IMPACT`, `GETSUGA_BLACK_IMPACT`, `ICE_IMPACT` (dragon, Ryusenka), `HIKOTSU_IMPACT`, `RAIKOBEN_EXPLOSION`, `KAMISHINI_EXTEND` (at the far end), `KYOKUJITSUJIN`, `FULLBRING_IMPACT`, `CERO_IMPACT` and `GRAN_REY_CERO_IMPACT`: a hard thin shock ring facing along the hit and a flat one after it (white leading edge, the move's dark trailing edge), eight shards in the move's material (ice blades, bone segments, black slivers, green hex chips), and where there was none a lingering mark (red embers over the black Getsuga's scar).
+
+### Two screen passes (in `shaders/post/big_moment.fsh`, through `VfxBigMoment`)
+
+- **Flag 16, pressure ripple:** one hard-edged ring running out from the middle of the screen over 0.9 s that bends the picture a hair along the radius and splits red outward, blue inward. On every Bankai release (`REL_*` of a Bankai), `RELEASE_BANKAI`, `RESURRECCION`, `REL_RESURRECCION`, `RESURRECCION_FORM` and `REL_VOLLSTANDIG`.
+- **Flag 32, inverted frame:** the scene's colours inverted (85 %) for the first 0.06 s of `GETSUGA_BLACK_IMPACT` and `GRAN_REY_CERO_IMPACT`. Never white.
+- Both are off under reduced motion and when screen effects are off (the pass's `Params.w`), and the whole pass is skipped under Iris or Oculus. Not compiled offline; written as small as possible.
+
+Preview sheets (`python ModSource/tools/vfx/preview_pass6.py [moves|swords|impacts]`): `Design/sheets/vfx_moves_pass6.png`, `vfx_swords_pass6.png`, `vfx_impacts_pass6.png`. Budgets: `REISHI_CHARGE` and `BRINGER_CHARGE` are now Large and `CERO_DOBLE_OPEN` Medium (they reached their old caps).

@@ -5,7 +5,7 @@
    "title": "Bleach",
    "icon": "bleachmod:zangetsu|bleachmod:asauchi",
    "color": 6273256,
-   "text": "Spiritual pressure, the Zanpakuto, the three paths and the worlds beyond."
+   "text": "Spiritual pressure, the Zanpakuto, the four roles and the worlds beyond."
   }
  ],
  "topics": [
@@ -70,7 +70,7 @@
     "@link topic:bleach_fullbringer|Fullbringer",
     "@link topic:bleach_hollow|Hollow",
     "@items bleachmod:asauchi bleachmod:quincy_cross bleachmod:fullbring_focus bleachmod:bound_mask",
-    "@link topic:bleach_one_path|One power per player"
+    "@link topic:bleach_one_path|One role per player"
    ]
   },
   {
@@ -78,7 +78,7 @@
    "chapter": "bleach",
    "group": "The power",
    "icon": "bleachmod:asauchi",
-   "title": "One power per player",
+   "title": "One role per player",
    "text": [
     "In this pack a player holds one kind of power: Cursed Energy, Heaven's Pact, Nen or Spiritual Pressure. All four Bleach roles are Spiritual Pressure.",
     "- The Awaken screen (the skill tree key) shows the Reiatsu card next to the other three. Choosing it commits you and rolls your role.",
@@ -172,7 +172,7 @@
     "- Lore: the history books you find in chests.",
     "- Index: every item, block and being, with how to get it. A being's page fills in once you have met it.",
     "- Structures: where each one stands, and every multiblock layer by layer.",
-    "The Handbook's quests also show in the quest path of this pack, as the Soul Reaper tab.",
+    "The Handbook's quests also show in the quest path of this pack, as the Reiatsu tab.",
     "@items bleachmod:soul_handbook"
    ]
   },
@@ -511,7 +511,7 @@
     "- Vasto Lorde: rare bosses of Hueco Mundo. A Vasto Core and a Garganta Shard, always. The Horned Hollow alone drops the Hollow Mask.",
     "- Gotei 13 captains: duel them in the Seireitei. A first win pays, and the duels raise your rank.",
     "- Espada: in Las Noches, and the Privaron Espada in their towers. Deal a large share of the damage that defeats one to win its sigil.",
-    "The story is the Handbook's quest path, from your first Hollow onward. It shows in this pack's quest path as the Soul Reaper tab.",
+    "The story is the Handbook's quest path, from your first Hollow onward. It shows in this pack's quest path as the Reiatsu tab.",
     "@link chapter:bosses|Bosses",
     "@link mob:bleachmod:vasto_horned|The Horned Hollow",
     "@link topic:bleach_handbook|The Soul Reaper's Handbook"

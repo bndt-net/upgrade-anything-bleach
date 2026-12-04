@@ -358,6 +358,8 @@
   "message.bleachmod.recall.done": "The talisman burns away and you are back",
   "message.bleachmod.recall.dangai": "The Dangai will not let you go that way",
   "message.bleachmod.recall.fight": "A battle of this strength holds you here",
+  "message.bleachmod.recall.sealed": "This place is sealed: the talisman will not work here",
+  "message.bleachmod.recall.bind_boss": "A presence this strong drowns the place out: the talisman cannot remember it",
   "message.bleachmod.hammer.need_sword": "Hold your own Asauchi or Zanpakuto in the other hand",
   "message.bleachmod.hammer.wait": "The forge needs to cool: %s more minutes",
   "message.bleachmod.hammer.imprint": "The hammer rings: +%s Imprint",

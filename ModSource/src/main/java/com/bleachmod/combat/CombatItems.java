@@ -438,6 +438,8 @@ public final class CombatItems {
     public static final DeferredItem<Item> BALA = REGISTER.registerSimpleItem("bala");
     public static final DeferredItem<Item> LUZ_DE_LA_LUNA = REGISTER.registerSimpleItem("luz_de_la_luna");
     public static final DeferredItem<Item> GRAN_REY_CERO = REGISTER.registerSimpleItem("gran_rey_cero");
+    /** Kido Hado 31 Shakkaho's ball (display item of ProjectileKind.SHAKKAHO). */
+    public static final DeferredItem<Item> SHAKKAHO = REGISTER.registerSimpleItem("shakkaho");
 
     static {
         ModTab.setIcon(ZANGETSU);

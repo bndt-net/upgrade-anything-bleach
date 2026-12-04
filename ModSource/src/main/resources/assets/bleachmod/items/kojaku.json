@@ -1,6 +1,51 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "bleachmod:item/kojaku"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "bleachmod:item/kojaku"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:using_item",
+      "on_false": {
+        "type": "bleachmod:glowing_model",
+        "model": "bleachmod:item/kojaku_held"
+      },
+      "on_true": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:use_duration",
+        "scale": 0.05,
+        "entries": [
+          {
+            "threshold": 0.65,
+            "model": {
+              "type": "bleachmod:glowing_model",
+              "model": "bleachmod:item/kojaku_pulling_1"
+            }
+          },
+          {
+            "threshold": 0.9,
+            "model": {
+              "type": "bleachmod:glowing_model",
+              "model": "bleachmod:item/kojaku_pulling_2"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "bleachmod:glowing_model",
+          "model": "bleachmod:item/kojaku_pulling_0"
+        }
+      }
+    }
   }
 }

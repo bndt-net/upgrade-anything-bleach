@@ -74,7 +74,7 @@ K skill tree, J sight, R Empowered Hits, `[` guard.
 
 - Get there: a Creative player who never awakened, holding a Zanpakuto.
 - Do: press Z, V, B, N, M, R, `[`, J.
-- Should happen: Bleach answers each key (release, special, Shunpo, mask, and the three toggles), free of cost. No
+- Should happen: Bleach answers each key (release, special, Shunpo, the fourth move, and the three toggles), free of cost. No
   "Awaken first" message from the other powers on top of it.
 - Do: in survival with no power press R.
 - Should happen: "Awaken first (K): your fists carry no power yet."
@@ -89,6 +89,6 @@ K skill tree, J sight, R Empowered Hits, `[` guard.
 
 ## Bleach without the pack (only if you run it alone)
 
-- Should happen: nine unbound keys under "Shonen Awakening: Bleach" (release, special, Shunpo, mask, Empowered Hits,
+- Should happen: nine unbound keys under "Shonen Awakening: Bleach" (release, special, Shunpo, the fourth move, Empowered Hits,
   guard, Reikaku, skill tree, charms) and one chat line at login saying they are not set. After binding them, the
   three toggles work and their tags show under the crosshair.

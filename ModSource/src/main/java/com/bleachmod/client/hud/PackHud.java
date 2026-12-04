@@ -110,15 +110,79 @@ public final class PackHud {
         if (!linked) {
             return false;
         }
-        if (Util.getMillis() - polledAt < POLL_GRACE_MS) {
+        Minecraft mc = Minecraft.getInstance();
+        Screen screen = mc.gui.screen();
+        long now = Util.getMillis();
+        if (now - lastAsked > RESUME_GAP_MS) {
+            hiddenAt = now; // not asked for a while (the HUD layer was skipped, F1): the cluster was not drawing either
+        }
+        lastAsked = now;
+        if (screen != null && !(screen instanceof ChatScreen) || mc.gui.hud.isHidden()) {
+            // the cluster is hidden and stops asking: keep the last answer, and restart the grace once it shows again
+            hiddenAt = now;
+            return showing;
+        }
+        if (now - polledAt < POLL_GRACE_MS) {
             showing = true;
-        } else {
-            Screen screen = Minecraft.getInstance().gui.screen();
-            if (screen == null || screen instanceof ChatScreen) {
-                showing = false;
-            }
+        } else if (now - hiddenAt >= POLL_GRACE_MS) {
+            // only after a full grace with the cluster on screen and not asking: right after a screen closes (or F1),
+            // this layer can draw before the cluster's first poll, and must not flash the old bar in between
+            showing = false;
         }
         return showing;
+    }
+
+    private static long hiddenAt = -100_000L;
+    private static long lastAsked = -100_000L;
+    /** A gap this long between two calls of {@link #showing} means the HUD was not being drawn. */
+    private static final long RESUME_GAP_MS = 150L;
+
+    // ------------------------------------------------------------------ the pack's own crosshair tags
+
+    private static boolean tagsProbed;
+    private static java.lang.reflect.Method[] packTagTests;
+
+    /**
+     * How many of Upgrade Arsenal's own tag rows show under the crosshair (its empowered strikes, "REINFORCED",
+     * "PVP"; {@code ClientPunch}), read by name so nothing of it loads when it is absent. Our own stance tags, which it
+     * draws among them, are counted by {@link StanceTags#rows}. With the pack present but its tests not found, one row
+     * is kept free (the PvP tag is the one that stays).
+     */
+    static int packTagRows() {
+        if (!tagsProbed) {
+            tagsProbed = true;
+            if (net.neoforged.fml.ModList.get().isLoaded("upgradearsenal")) {
+                try {
+                    Class<?> punch = Class.forName("com.upgradearsenal.ClientPunch");
+                    java.lang.reflect.Method[] tests = {punch.getDeclaredMethod("punching"),
+                            punch.getDeclaredMethod("reinforced"), punch.getDeclaredMethod("pvp")};
+                    for (java.lang.reflect.Method m : tests) {
+                        m.setAccessible(true);
+                    }
+                    packTagTests = tests;
+                } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                    packTagTests = new java.lang.reflect.Method[0];
+                }
+            }
+        }
+        if (packTagTests == null) {
+            return 0; // standalone
+        }
+        if (packTagTests.length == 0) {
+            return 1;
+        }
+        int rows = 0;
+        try {
+            for (java.lang.reflect.Method m : packTagTests) {
+                if (Boolean.TRUE.equals(m.invoke(null))) {
+                    rows++;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            packTagTests = new java.lang.reflect.Method[0];
+            return 1;
+        }
+        return rows;
     }
 
     // ------------------------------------------------------------------ the feed (called by Upgrade Arsenal every frame)

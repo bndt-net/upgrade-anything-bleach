@@ -1,12 +1,12 @@
 # Upgrade Arsenal: bleach-addons
 
-Twenty-four patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `f3d08c3`,
+Twenty-six patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `3641320`,
 2026-12-04). Some are additive hooks that Bleach: Soul Reaper uses (with nothing registered, Upgrade Arsenal behaves as
 before); the rest change the pack's own look, quests, structures and creatures. The patches carry their textures and
 models, so they are large (about 21 MB together; `bleach-addons.bundle` is 11 MB).
 
 The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 111 MB, built 2026-12-04
-11:13 from a clean checkout of the tip, sha1 `601d35ccd9ac4f916ccf83da42b075ef5ebbb95b`). `Pack/tools/build_packs.py` puts it in both pack files.
+13:06 from a clean checkout of the tip, sha1 `21f638f62deb36fb4a9ee663f9d6a9912d59a541`). `Pack/tools/build_packs.py` puts it in both pack files.
 
 | Patch | What it does |
 |---|---|
@@ -34,10 +34,12 @@ The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (
 | `0022` | Structures further apart: 128 / 80 blocks instead of 96 / 64; vanilla surface structures count; deep places of other mods do not; cavern surface buildings keep clear of other places (`StructureApart`, `StructureApartTest`, `CavernStructure`) |
 | `0023` | Three new structures: Yasohachi Bridge (Jujutsu Kaisen, a Grade 2 cursed site: `DungeonBuildBridge`, a row in `DungeonKind`), Kite's Survey Camp (Hunter x Hunter, peaceful: `HxhDesigns4`, a row in `HxhSite`) and the Cadet Corps Training Ground (Attack on Titan, a template built by `tools/cadet_ground.py`); all three in the keep-apart list, on the squad map and in the rate check |
 | `0024` | **AwakenPaths.reveal** with names and icons: an outside path's roll plays the pack's card reel (`Net.Reveal`, `ClientUiRevealScreen`); the six-argument `reveal` delegates to it. Test screen `ui screen reveal_outside [0-3] [plain]` |
+| `0025` | Inventory: the Guide and Quests buttons hide while the recipe book's tabs would cover them (GUI widths 379 to 464) |
+| `0026` | **Outside paths count**: `Progress.level(ServerPlayer)` is `Scaling.level` for a holder of an outside path and is what arcs, Domains, level quests, the arena, veils, habitats, relic gates and Dabura read; `AwakenPaths.renown` hands reward renown (not kill renown) to the path; `AwakenPaths.sightOutput` gives Cursed Sight their number; `Protect.guard` keeps techniques, craters and explosions off another mod's blocks. New Game Plus still refuses an outside path |
 
 Patches 0016 to 0022 were committed on 2026-12-04 between 10:40 and 11:10 from the working tree of several sessions.
-Patches 0023 and 0024 were committed at 12:25 and are after `v0.1.0-preview4`; the self-test below has not been run
-on them.
+Patches 0023 to 0026 were committed later that day and are after `v0.1.0-preview4`; the self-test below has not been
+run on them.
 
 ## Self-test (2026-12-04, tip `38e28f9`, clean checkout)
 
@@ -218,6 +220,13 @@ AwakenPaths.hud("reiatsu", bar, color, label, slot, slotState);  // energy bar, 
 // one per name (a missing one shows the name on a plate; the six-argument form without icons shows plates only). The
 // names also flicker in the title, as before. after runs when it has landed. Save the result before calling.
 AwakenPaths.reveal(player, names, icons, result, subtitle, rgb, after);
+// Server (0026), for a holder of an outside path, who has no renown of ours to fill:
+AwakenPaths.renown("reiatsu", (player, amount) -> myXp(player, amount)); // reward renown (quests, arcs, veils, towns,
+                                                 // training), before any New Game Plus bonus; kills are NOT handed over
+AwakenPaths.sightOutput("reiatsu", player -> n); // what Cursed Sight shows: a level-N sorcerer at full energy reads
+                                                 // about 120 * (1 + 0.06 * N); monsters 12..90, bosses 420; under 1 nothing
+Progress.level(player);                          // the level content gates read: Scaling.level for an outside path
+Protect.guard((level, pos) -> mine(level, pos)); // true where techniques, craters and explosions must leave a block
 // Server (0009): mark steps of a registered quest path as done and already paid, paying nothing
 Quests.settle(player, stepIds);
 

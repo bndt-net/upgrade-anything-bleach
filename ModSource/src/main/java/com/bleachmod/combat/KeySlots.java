@@ -146,7 +146,7 @@ public final class KeySlots {
             case BYAKURAI -> "minecraft:lightning_rod";
             case SHAKKAHO -> "minecraft:fire_charge";
             case SOKATSUI -> "minecraft:soul_lantern";
-            case SAI -> "minecraft:chain";
+            case SAI -> "minecraft:iron_chain";
             case HAINAWA -> "minecraft:lead";
             case RIKUJOKORO -> "minecraft:end_rod";
             // Quincy

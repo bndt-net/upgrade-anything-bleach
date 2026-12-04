@@ -77,7 +77,9 @@ public enum ProjectileKind {
      * trail. The Cero rules (Sekkiseki, crater, impact) apply; crater {@link PathStats#GRAN_REY_CERO_CRATER}.
      */
     GRAN_REY_CERO(() -> CombatItems.GRAN_REY_CERO.get(), 0, false, 0.6, PathStats.GRAN_REY_CERO_BLAST, PathStats.GRAN_REY_CERO_LIFETIME,
-            new DustParticleOptions(0x8A0A14, 2.5f), null, 0);
+            new DustParticleOptions(0x8A0A14, 2.5f), null, 0),
+    /** Hado 31 Shakkaho: a red ball of Reiatsu that bursts where it lands. Burst radius is set per shot ({@link BleachProjectile#setBlast}). */
+    SHAKKAHO(() -> CombatItems.SHAKKAHO.get(), 0, false, 0.3, 2, 40, new DustParticleOptions(0xFF3A1E, 1.4f), 1f, true, null);
 
     private static final int CERO_RED = 0xFF2A2A;
     /** Gran Rey Cero: crimson (VFX palette CERO_RED darkened; the black band is the VFX lane's). */
@@ -178,7 +180,7 @@ public enum ProjectileKind {
         return switch (this) {
             case GETSUGA, GETSUGA_BLACK, CERO, CERO_GREEN, CERO_BLACK, ACID_SPIT, LEECH_BOMB, ICE_DRAGON, RYUSENKA, FLAME_WAVE, NAKE,
                     HIKOTSU_TAIHO, RAIKOBEN_MISSILE, HEILIG_PFEIL, SEELE_SCHNEIDER, GINTO, BRINGER_BLAST, BRINGER_BLADE, SOUL_PULL, BALA,
-                    LUZ_DE_LA_LUNA, BONE_SPEAR, GRAN_REY_CERO -> true;
+                    LUZ_DE_LA_LUNA, BONE_SPEAR, GRAN_REY_CERO, SHAKKAHO -> true;
         };
     }
 
@@ -193,6 +195,7 @@ public enum ProjectileKind {
             case ICE_DRAGON, RYUSENKA -> VfxKind.ICE_IMPACT;
             case FLAME_WAVE -> VfxKind.FLAME_IMPACT;
             case NAKE -> VfxKind.NAKE_IMPACT;
+            case SHAKKAHO -> VfxKind.SHAKKAHO_IMPACT;
             case HIKOTSU_TAIHO -> VfxKind.HIKOTSU_IMPACT;
             case RAIKOBEN_MISSILE -> VfxKind.RAIKOBEN_EXPLOSION;
             default -> null;

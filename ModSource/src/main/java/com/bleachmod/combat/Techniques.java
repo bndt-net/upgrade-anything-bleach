@@ -400,11 +400,15 @@ final class Techniques {
 
     // ================================================================== shared rules
 
-    /** Something a player's technique may hurt: alive, attackable, not the wielder, an ally or the wielder's pet. */
+    /**
+     * Something a player's technique may hurt: alive, attackable, not the wielder, an ally, the wielder's pet, or a
+     * friend of players ({@link SpiritPressure#friendly}: anyone's pets and summons, and the pack's allies and residents).
+     */
     static boolean isFoe(ServerPlayer player, Entity entity) {
         return entity instanceof LivingEntity living && entity != player && living.isAlive() && entity.isAttackable()
                 && !entity.isSpectator() && !player.isAlliedTo(entity)
-                && !(entity instanceof OwnableEntity pet && pet.getOwner() == player);
+                && !(entity instanceof OwnableEntity pet && pet.getOwner() == player)
+                && !SpiritPressure.friendly.test(living);
     }
 
     /** Technique damage, credited to the player. Ignores the target's hurt cooldown so multi-hit techniques land. */

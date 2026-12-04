@@ -1039,3 +1039,9 @@ from vfx_pass5 import CHARGES, MOVES  # noqa: E402
 
 _merge(CHARGES)
 _merge(MOVES)
+
+# Pass 6 (vfx_pass6.py): the last stand-ins, Shakkaho, the Quincy arrow strike; then the punch added to old impacts.
+from vfx_pass6 import MOVES6, augment  # noqa: E402
+
+_merge(MOVES6)
+augment(EFFECTS)

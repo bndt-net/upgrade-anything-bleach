@@ -34,5 +34,6 @@
   "quest.bleachmod.arsenal.only.1": "Soul Reapers only",
   "quest.bleachmod.arsenal.only.2": "Quincy only",
   "quest.bleachmod.arsenal.only.3": "Fullbringers only",
-  "quest.bleachmod.arsenal.only.4": "Hollows only"
+  "quest.bleachmod.arsenal.only.4": "Hollows only",
+  "message.bleachmod.titan_form_sealed": "Your Reiatsu cannot reach through a Titan's body"
 }

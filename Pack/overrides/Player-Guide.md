@@ -44,8 +44,8 @@ Minecraft 26.3 with NeoForge. You awaken **one** anime power (Cursed Energy, Hea
 | **]** | Open your Traveler's Backpack |
 | **F9** | Voice chat menu (mute and the other switches are buttons in it) |
 
-- **Spiritual Pressure uses the same keys.** **Z** releases your sword (Shikai, then Bankai), **V** is your technique (sneak for the second one), **B** is the flash step (Shunpo), **N** is the Hollow mask, **M** also casts your technique, and **K** opens the Bleach skill tree. Your Reiatsu, form and level show in the same bar as the other powers.
-- Bleach: Soul Reaper also has keys of its own under Options > Controls > Key Binds > "Bleach: Soul Reaper". They ship unbound, and you do not need them in this pack.
+- **Spiritual Pressure uses the same keys.** **Z** is your release (the sword's Shikai and Bankai, the Quincy bow, the Fullbring form, the Arrancar's blade), **V** is your technique, **B** is the flash step of your role (Shunpo, Hirenkyaku, Bringer Light, Lunge or Sonído), **N** is the fourth move (Kido, Blut Vene, El Directo, Acid Spit or Hierro), **M** casts the selected move, and **K** opens the Bleach skill tree. Hold **Sneak** with a key for its second move; Sneak and **Z** is the big form (Hollow mask, Vollständig, Resurrección). **R**, **[** and **J** are Empowered Hits, Guard and spirit sense. Your Reiatsu, form and level show in the same bar as the other powers.
+- Bleach: Soul Reaper adds no keys of its own in this pack.
 - **The power keys are kept clear.** No other mod's action sits on a key in the top part of the table. To make that so, these ship without a key, and you can give them one in Key Binds:
   - JourneyMap: waypoint list (use the Waypoints button in the full map), minimap type, entity names.
   - Traveler's Backpack: cycle tool.
@@ -254,15 +254,18 @@ Spiritual Pressure is the fourth power. **It is exclusive like the others:**
 - If you hold Cursed Energy, Heaven's Pact or Nen, the Bleach items warn you first. Using one again within 10 seconds gives up your old power.
 - The Cursed Womb or Hunter's Awakening ends Spiritual Pressure. You keep your spirit level, but your sword goes back to a blank Asauchi.
 
-Picking the card only commits you. **Nothing is handed to you**; you earn your start. There are three paths:
+Picking the Reiatsu card on the Awaken screen **rolls your role**: the reel lands on one of four and you are handed its first item. A **Fate Die** rolls again (never the same role twice in a row); your spirit level stays, the old role's items, stage and skills go.
 
-- **Soul Reaper:**
-  - Find an **Asauchi** and use it; it binds to you. Fill its Imprint by fighting to get your own Zanpakuto.
+- **Soul Reaper** (an Asauchi, bound to you):
+  - Fill its Imprint by fighting to get your own Zanpakuto.
   - **Shikai:** spirit level 10 plus 60 seconds of Jinzen (sword meditation).
   - **Bankai:** level 30 plus a Vasto Lorde kill, or a Tenshintai at level 33.
   - **Visored:** level 40 plus the Horned Hollow kill.
-- **Quincy:** find a **Quincy Cross** and use it.
-- **Fullbringer:** use a **memento** once it holds enough Hollow Fragments.
+- **Quincy** (a Quincy Cross): a bow of Reishi that needs no arrows. Ginrei Kojaku at level 10, Vollständig at 30, Letzt Stil at 40.
+- **Fullbringer** (a Fullbring Focus): speed and tricks. Clad Fullbring at level 10, Completed Fullbring at 30.
+- **Hollow** (a Bound Mask): claws and Cero; it grows by devouring other Hollows. Adjuchas at level 10, Arrancar at 30, Resurrección at 40.
+
+A player with no power who finds and uses an Asauchi, a Quincy Cross or a Memento takes that role without a roll. Each role's page in the Grand Compendium lists its moves by key.
 
 **Where an Asauchi comes from.** It is never crafted. You get one in one of three ways:
 - **Shrines and old ruins.** It is guaranteed in the Academy Dojo, the Urahara Shop training chest and the Royal Palace. It is likely in torii shrines (80%), the Visored warehouse and Seireitei barracks, and possible in roadside shrines, burial grounds, clinics, Hollow dens and Rukongai villages. The quest "Something in the Dark" also gives one.
@@ -282,7 +285,7 @@ You get **one sword per player**. The Ritual of Surrender gives you back a blank
   - It is a night desert with the Menos Forest below. You find Las Noches and its vault, the Proving Pit, three Privaron towers and lost expedition camps.
   - A Hollow tide sweeps through regularly.
 
-**Keys:** the pack's power keys drive the Bleach powers (see the key table in section 1). The Bleach skill tree also has a button in your inventory.
+**Keys:** the pack's power keys drive the Bleach powers (see the key table in section 1). **K** opens the Bleach skill tree once you have a role.
 
 **Charms:** the three charm slots are in your inventory. The small toggle by your player preview swaps the armour column for the charm slots.
 

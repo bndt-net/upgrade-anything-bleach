@@ -10,10 +10,12 @@ import com.bleachmod.core.pressure.PressureGapPayload;
 
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -56,6 +58,8 @@ public final class PressureHud {
     /** Crosshair marker: top edge this far under the screen centre; the crushed line this far under that. */
     public static final int CROSSHAIR_GAP = 9;
     public static final int LINE_GAP = 3;
+    /** Height of the vanilla attack indicator under the crosshair (its sprites are 16 x 4, drawn at the same gap). */
+    public static final int ATTACK_INDICATOR_HEIGHT = 4;
     public static final float TEXT_SCALE = 0.75f;
     /** Over-head marker: this far above the top of the hitbox; fades out from FADE_START to the indicator range. */
     public static final double OVERHEAD_LIFT = 0.75;
@@ -152,7 +156,9 @@ public final class PressureHud {
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.level == null) {
+        // hidden with the rest of the HUD (F1), and never over an open screen (the chat leaves the HUD showing)
+        if (player == null || mc.level == null || mc.gui.hud.isHidden()
+                || mc.gui.screen() != null && !(mc.gui.screen() instanceof ChatScreen)) {
             return;
         }
         float partial = delta.getGameTimeDeltaPartialTick(false);
@@ -168,7 +174,7 @@ public final class PressureHud {
         }
 
         Font font = mc.font;
-        int y = h / 2 + CROSSHAIR_GAP;
+        int y = markerTop(mc, player, h);
         Entity focus = focus(mc);
         if (focus != null) {
             int tier = PressureMarks.tier(focus.getId());
@@ -189,6 +195,23 @@ public final class PressureHud {
             float breath = felt >= SpiritPressure.MAX_BAND ? 0.75f + 0.25f * (float) Math.sin(Util.getMillis() / 1000.0 * 6.0) : 1f;
             ReiatsuHud.text(g, font, line, w / 2f - tw / 2f, y, HudStyle.argb(breath, color), TEXT_SCALE);
         }
+    }
+
+    /**
+     * Where the crosshair marker starts: under the vanilla attack indicator (when it is drawn at the crosshair), and
+     * under the rows of tags that start at the same place, this mod's stance tags ({@link StanceTags}) and, in the
+     * pack, Upgrade Arsenal's own ("CE EMPOWERED HITS", "REINFORCED", "PVP"; {@link PackHud#packTagRows}).
+     */
+    private static int markerTop(Minecraft mc, LocalPlayer player, int h) {
+        int below = 0;
+        if (mc.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR) {
+            below = ATTACK_INDICATOR_HEIGHT + LINE_GAP;
+        }
+        int rows = StanceTags.rows(player) + PackHud.packTagRows();
+        if (rows > 0) {
+            below = Math.max(below, Math.round(rows * StanceTags.LINE) + LINE_GAP);
+        }
+        return h / 2 + CROSSHAIR_GAP + below;
     }
 
     /** The crosshair's being if it outranks you, else the strongest marked being that targets you, else null. */

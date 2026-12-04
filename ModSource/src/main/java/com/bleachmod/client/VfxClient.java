@@ -217,6 +217,33 @@ public final class VfxClient {
                 Vec3 at = feet.add(flat.scale(kind == VfxKind.DIRTY_BOOTS ? 0 : 7));
                 VfxTimeline.play(kind, at.x, at.y, at.z, 0f, 0f, 0f, 1.4f, -1, null);
             }
+            // pass 6
+            case COUNTER_GUARD, TSURARA_VOLLEY, SHUNKO_STRIKE -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, (float) flat.x, 0f,
+                    (float) flat.z, kind == VfxKind.SHUNKO_STRIKE ? 1.2f : 1f, -1, null);
+            case ZANJUTSU_CUT, WHIP_SWEEP -> VfxTimeline.play(kind, feet.x, feet.y + 1.1, feet.z, (float) look.x, (float) look.y,
+                    (float) look.z, kind == VfxKind.WHIP_SWEEP ? 2f : 1.1f, -1, null);
+            case SENKA_STRIKE, RUSHING_CUT -> {
+                Vec3 to = flat.scale(6);
+                VfxTimeline.play(kind, feet.x, feet.y, feet.z, (float) to.x, (float) to.y, (float) to.z, 1f, -1, null);
+            }
+            case SHIRAFUNE_BLADE, EXTENDING_SWEEP, TENCHI_KAIJIN_CUT -> {
+                Vec3 v = look.scale(kind == VfxKind.SHIRAFUNE_BLADE ? 14 : kind == VfxKind.EXTENDING_SWEEP ? 10 : 16);
+                VfxTimeline.play(kind, eye.x, eye.y, eye.z, (float) v.x, (float) v.y, (float) v.z, 1f, -1, null);
+            }
+            case SENNEN_HYORO_MARK, SENNEN_HYORO_CLOSE, GOKEI_SPHERE, JOKAKU_ENJO -> {
+                Vec3 at = kind == VfxKind.JOKAKU_ENJO ? feet : feet.add(flat.scale(7));
+                float s = switch (kind) {
+                    case SENNEN_HYORO_MARK -> 1.4f;
+                    case SENNEN_HYORO_CLOSE -> 1.75f;
+                    case GOKEI_SPHERE -> 3f;
+                    default -> 2f;
+                };
+                VfxTimeline.play(kind, at.x, at.y, at.z, 0f, 0f, 0f, s, -1, null);
+            }
+            case HIGA_ZEKKO -> {
+                Vec3 at = feet.add(flat.scale(7)).add(0, 1, 0);
+                VfxTimeline.play(kind, at.x, at.y, at.z, 0f, 0f, 0f, 0.8f, -1, null);
+            }
             case ZWINGER_PULSE -> {
                 Vec3 at = feet.add(flat.scale(7)).add(0, 4, 0);
                 VfxTimeline.play(kind, at.x, at.y, at.z, 0f, -1f, 0f, 1.4f, -1, null);

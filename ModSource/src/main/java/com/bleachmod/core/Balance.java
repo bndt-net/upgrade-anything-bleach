@@ -354,9 +354,14 @@ public final class Balance {
         if (!data.isAwakened()) {
             return 0;
         }
+        return pathStrength(data.level(), data.stage());
+    }
+
+    /** {@link #pathStrength(Player)} for an awakened player of this spirit level and highest stage. */
+    public static double pathStrength(int level, int stage) {
         double perLevel = SPEC.isLoaded() ? SCALING_PER_LEVEL.getAsDouble() : 0.4;
-        double stage = STAGE_STRENGTH[Math.clamp(data.stage(), 0, STAGE_STRENGTH.length - 1)];
-        return Math.clamp(perLevel * data.level() + stage, 0.0, MAX_PATH_STRENGTH);
+        double stageStrength = STAGE_STRENGTH[Math.clamp(stage, 0, STAGE_STRENGTH.length - 1)];
+        return Math.clamp(perLevel * level + stageStrength, 0.0, MAX_PATH_STRENGTH);
     }
 
     /** 0 .. 10 from what the player wears and has grown: extra max health, armour, toughness. */

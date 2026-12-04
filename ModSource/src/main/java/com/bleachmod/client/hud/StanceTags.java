@@ -29,7 +29,8 @@ import net.minecraft.util.Util;
  */
 public final class StanceTags {
     private static final float SCALE = 0.75f;
-    private static final float LINE = 8f;
+    /** Row height of a tag, here and in Upgrade Arsenal's tags ({@link PressureHud} starts below the rows). */
+    static final float LINE = 8f;
     /** Below the crosshair, as Upgrade Arsenal places its tags. */
     private static final float DROP = 9f;
     /** The pack counts as drawing the tags for this long after it last asked. */
@@ -85,6 +86,11 @@ public final class StanceTags {
 
     private static String name(String stance, String discipline) {
         return I18n.get("stance.bleachmod." + stance + "." + discipline).toUpperCase(Locale.ROOT);
+    }
+
+    /** How many tag rows show under the crosshair right now (drawn here or by the pack), for {@link PressureHud}. */
+    static int rows(LocalPlayer player) {
+        return tags(player).size();
     }
 
     /** For Upgrade Arsenal's crosshair tags: each entry is the text, a tab and the colour as six hex digits. */

@@ -45,7 +45,7 @@ C_MATERIAL_PARENTS = {"ores", "ingots", "gems", "raw_materials", "storage_blocks
 NOT_IN_TABS = {
     "getsuga_tensho", "getsuga_tensho_black", "cero", "cero_green", "cero_black", "acid_spit", "leech_bomb", "ice_dragon",
     "ryusenka", "flame_wave", "nake", "hikotsu_taiho", "raikoben_missile", "heilig_pfeil", "bringer_blast",
-    "bringer_blade", "bala", "luz_de_la_luna", "kojaku", "ginrei_kojaku",
+    "bringer_blade", "bala", "luz_de_la_luna", "kojaku", "ginrei_kojaku", "shakkaho",
 }
 
 
