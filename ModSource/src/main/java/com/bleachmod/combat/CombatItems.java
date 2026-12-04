@@ -118,6 +118,11 @@ public final class CombatItems {
                     ArmorType.LEGGINGS, CombatStats.HIERRO_LEGS, ArmorType.BOOTS, CombatStats.HIERRO_FEET, ArmorType.BODY, 0),
             CombatStats.HIERRO_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_NETHERITE, CombatStats.HIERRO_TOUGHNESS, 0f, HIERRO_REPAIR,
             asset("hierro"));
+    /** Urahara's outfit: hat, haori over a green samue, trousers, geta (Urahara Shop loot). Equipment asset {@code bleachmod:urahara}. */
+    public static final ArmorMaterial URAHARA_MATERIAL = new ArmorMaterial(CombatStats.URAHARA_DURABILITY,
+            Map.of(ArmorType.HELMET, CombatStats.URAHARA_HEAD, ArmorType.CHESTPLATE, CombatStats.URAHARA_CHEST,
+                    ArmorType.LEGGINGS, CombatStats.URAHARA_LEGS, ArmorType.BOOTS, CombatStats.URAHARA_FEET, ArmorType.BODY, 0),
+            CombatStats.URAHARA_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER, 0f, 0f, ItemTags.WOOL, asset("urahara"));
 
     // ------------------------------------------------------------------ swords
 
@@ -141,11 +146,11 @@ public final class CombatItems {
     /** Worn on the head it draws its own item model on the face (no equipment asset). */
     public static final DeferredItem<Item> HOLLOW_MASK = tab(REGISTER.registerSimpleItem("hollow_mask",
             p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant().equippable(EquipmentSlot.HEAD)));
-    public static final DeferredItem<Item> SHIHAKUSHO_KOSODE = tab(REGISTER.registerSimpleItem("shihakusho_kosode",
+    public static final DeferredItem<Item> SHIHAKUSHO_KOSODE = tab(REGISTER.<Item>registerItem("shihakusho_kosode", GeoArmorItem::new,
             p -> p.humanoidArmor(SHIHAKUSHO_MATERIAL, ArmorType.CHESTPLATE)));
-    public static final DeferredItem<Item> SHIHAKUSHO_HAKAMA = tab(REGISTER.registerSimpleItem("shihakusho_hakama",
+    public static final DeferredItem<Item> SHIHAKUSHO_HAKAMA = tab(REGISTER.<Item>registerItem("shihakusho_hakama", GeoArmorItem::new,
             p -> p.humanoidArmor(SHIHAKUSHO_MATERIAL, ArmorType.LEGGINGS)));
-    public static final DeferredItem<Item> SHIHAKUSHO_WARAJI = tab(REGISTER.registerSimpleItem("shihakusho_waraji",
+    public static final DeferredItem<Item> SHIHAKUSHO_WARAJI = tab(REGISTER.<Item>registerItem("shihakusho_waraji", GeoArmorItem::new,
             p -> p.humanoidArmor(SHIHAKUSHO_MATERIAL, ArmorType.BOOTS)));
 
     // ------------------------------------------------------------------ consumables
@@ -201,11 +206,11 @@ public final class CombatItems {
     public static final DeferredItem<GintoItem> GINTO_GRITZ = ginto("ginto_gritz", GintoSpell.GRITZ);
     public static final DeferredItem<GintoItem> GINTO_WOLKE = ginto("ginto_wolke", GintoSpell.WOLKE);
     public static final DeferredItem<GintoItem> GINTO_SPRENGER = ginto("ginto_sprenger", GintoSpell.SPRENGER);
-    public static final DeferredItem<Item> QUINCY_MANTLE = tab(REGISTER.registerSimpleItem("quincy_mantle",
+    public static final DeferredItem<Item> QUINCY_MANTLE = tab(REGISTER.<Item>registerItem("quincy_mantle", GeoArmorItem::new,
             p -> p.humanoidArmor(QUINCY_UNIFORM_MATERIAL, ArmorType.HELMET)));
-    public static final DeferredItem<Item> QUINCY_TUNIC = tab(REGISTER.registerSimpleItem("quincy_tunic",
+    public static final DeferredItem<Item> QUINCY_TUNIC = tab(REGISTER.<Item>registerItem("quincy_tunic", GeoArmorItem::new,
             p -> p.humanoidArmor(QUINCY_UNIFORM_MATERIAL, ArmorType.CHESTPLATE)));
-    public static final DeferredItem<Item> QUINCY_TROUSERS = tab(REGISTER.registerSimpleItem("quincy_trousers",
+    public static final DeferredItem<Item> QUINCY_TROUSERS = tab(REGISTER.<Item>registerItem("quincy_trousers", GeoArmorItem::new,
             p -> p.humanoidArmor(QUINCY_UNIFORM_MATERIAL, ArmorType.LEGGINGS)));
 
     // ------------------------------------------------------------------ Fullbringer
@@ -217,7 +222,7 @@ public final class CombatItems {
 
     // ------------------------------------------------------------------ faction gear (Design/Factions.md, Dimensions.md); never craftable
 
-    public static final DeferredItem<Item> CAPTAINS_HAORI = tab(REGISTER.registerSimpleItem("captains_haori",
+    public static final DeferredItem<Item> CAPTAINS_HAORI = tab(REGISTER.<Item>registerItem("captains_haori", GeoArmorItem::new,
             p -> p.humanoidArmor(HAORI_MATERIAL, ArmorType.CHESTPLATE).rarity(Rarity.EPIC)));
     /**
      * An armband: +2 armour in the off hand or the chest slot (draws nothing on the body), or from a charm slot; +20 max
@@ -276,17 +281,28 @@ public final class CombatItems {
     public static final DeferredItem<Item> HIERRO_CUIRASS = armor("hierro_cuirass", HIERRO_MATERIAL, ArmorType.CHESTPLATE, Rarity.RARE);
     public static final DeferredItem<Item> HIERRO_GREAVES = armor("hierro_greaves", HIERRO_MATERIAL, ArmorType.LEGGINGS, Rarity.RARE);
     public static final DeferredItem<Item> HIERRO_SABATONS = armor("hierro_sabatons", HIERRO_MATERIAL, ArmorType.BOOTS, Rarity.RARE);
-    public static final DeferredItem<RoyalFeastItem> ROYAL_FEAST = tab(REGISTER.registerItem("royal_feast", RoyalFeastItem::new,
+    /**
+     * Urahara's outfit (loot only, never crafted). All four worn: Hollows notice the wearer from three quarters of the
+     * usual distance ({@link CombatHooks#noticeRangeMultiplier}). His cane is the sealed Benihime, which already exists.
+     */
+    public static final DeferredItem<ArtifactItem> URAHARA_HAT = outfit("urahara_hat", ArmorType.HELMET);
+    public static final DeferredItem<ArtifactItem> URAHARA_HAORI = outfit("urahara_haori", ArmorType.CHESTPLATE);
+    public static final DeferredItem<ArtifactItem> URAHARA_SAMUE = outfit("urahara_samue", ArmorType.LEGGINGS);
+    public static final DeferredItem<ArtifactItem> URAHARA_GETA = outfit("urahara_geta", ArmorType.BOOTS);
+    /** Use: a gust that shoves what stands in front of the holder back a step ({@link FoldingFanItem}). */
+    public static final DeferredItem<FoldingFanItem> URAHARA_FAN = tab(REGISTER.registerItem("urahara_fan", FoldingFanItem::new,
+            p -> p.durability(CombatStats.FAN_USES).useCooldown(CombatStats.FAN_COOLDOWN_SECONDS).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<RoyalFeastItem> ROYAL_FEAST =tab(REGISTER.registerItem("royal_feast", RoyalFeastItem::new,
             p -> p.rarity(Rarity.EPIC).food(new FoodProperties(PathStats.ROYAL_FEAST_NUTRITION, PathStats.ROYAL_FEAST_SATURATION, true))));
-    public static final DeferredItem<Item> ROYAL_GUARD_ROBE = tab(REGISTER.registerSimpleItem("royal_guard_robe",
+    public static final DeferredItem<Item> ROYAL_GUARD_ROBE = tab(REGISTER.<Item>registerItem("royal_guard_robe", GeoArmorItem::new,
             p -> p.humanoidArmor(ROYAL_GUARD_MATERIAL, ArmorType.CHESTPLATE).rarity(Rarity.EPIC).fireResistant()));
-    public static final DeferredItem<Item> ROYAL_GUARD_HAKAMA = tab(REGISTER.registerSimpleItem("royal_guard_hakama",
+    public static final DeferredItem<Item> ROYAL_GUARD_HAKAMA = tab(REGISTER.<Item>registerItem("royal_guard_hakama", GeoArmorItem::new,
             p -> p.humanoidArmor(ROYAL_GUARD_MATERIAL, ArmorType.LEGGINGS).rarity(Rarity.EPIC).fireResistant()));
-    public static final DeferredItem<Item> ROYAL_GUARD_ZORI = tab(REGISTER.registerSimpleItem("royal_guard_zori",
+    public static final DeferredItem<Item> ROYAL_GUARD_ZORI = tab(REGISTER.<Item>registerItem("royal_guard_zori", GeoArmorItem::new,
             p -> p.humanoidArmor(ROYAL_GUARD_MATERIAL, ArmorType.BOOTS).rarity(Rarity.EPIC).fireResistant()));
-    public static final DeferredItem<Item> ARRANCAR_JACKET = tab(REGISTER.registerSimpleItem("arrancar_jacket",
+    public static final DeferredItem<Item> ARRANCAR_JACKET = tab(REGISTER.<Item>registerItem("arrancar_jacket", GeoArmorItem::new,
             p -> p.humanoidArmor(ARRANCAR_MATERIAL, ArmorType.CHESTPLATE).rarity(Rarity.RARE)));
-    public static final DeferredItem<Item> ARRANCAR_HAKAMA = tab(REGISTER.registerSimpleItem("arrancar_hakama",
+    public static final DeferredItem<Item> ARRANCAR_HAKAMA = tab(REGISTER.<Item>registerItem("arrancar_hakama", GeoArmorItem::new,
             p -> p.humanoidArmor(ARRANCAR_MATERIAL, ArmorType.LEGGINGS).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> HOLLOW_MASK_SHARD = tab(REGISTER.registerSimpleItem("hollow_mask_shard",
             p -> p.rarity(Rarity.RARE)));
@@ -322,7 +338,7 @@ public final class CombatItems {
     // ------------------------------------------------------------------ craftable artifacts (section 9.3)
 
     /** The Heavenly Cloak: hover and glide while jump is held in the air ({@link Artifacts#tentoken}). */
-    public static final DeferredItem<ArtifactItem> TENTOKEN = tab(REGISTER.registerItem("tentoken", ArtifactItem::new,
+    public static final DeferredItem<ArtifactItem> TENTOKEN = tab(REGISTER.<ArtifactItem>registerItem("tentoken", GeoArtifactArmorItem::new,
             p -> p.humanoidArmor(TENTOKEN_MATERIAL, ArmorType.CHESTPLATE).rarity(Rarity.EPIC)));
     /** Held: 8 damage / 2.6 speed, fists not a sword. Special key: wind burst ({@link Artifacts#shunkoBurst}). Not a Zanpakuto. */
     public static final DeferredItem<ArtifactItem> SHUNKO_WRAPS = tab(REGISTER.registerItem("shunko_wraps", ArtifactItem::new,
@@ -458,7 +474,12 @@ public final class CombatItems {
     }
 
     private static DeferredItem<Item> armor(String id, ArmorMaterial material, ArmorType type, Rarity rarity) {
-        return tab(REGISTER.registerSimpleItem(id, p -> p.humanoidArmor(material, type).rarity(rarity)));
+        return tab(REGISTER.<Item>registerItem(id, GeoArmorItem::new, p -> p.humanoidArmor(material, type).rarity(rarity)));
+    }
+
+    /** A piece of Urahara's outfit: armour that also shows the outfit's tooltip line ({@link ArtifactItem}). */
+    private static DeferredItem<ArtifactItem> outfit(String id, ArmorType type) {
+        return tab(REGISTER.<ArtifactItem>registerItem(id, GeoArtifactArmorItem::new, p -> p.humanoidArmor(URAHARA_MATERIAL, type).rarity(Rarity.RARE)));
     }
 
     private static ResourceKey<EquipmentAsset> asset(String id) {

@@ -311,8 +311,10 @@ final class Summoning {
             }
         }
         if (hostile) {
-            Vfx.play(level, where, VfxKind.GARGANTA_OPEN);
-            level.playSound(null, at, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 0.6f, 0.5f);
+            Vfx.play(level, where, VfxKind.GARGANTA_OPEN, Vec3.ZERO, 1f, Vfx.DEFAULT_COLOR,
+                    p -> com.bleachmod.core.SpiritPressure.perceives.test(p, entity));
+            // Through the spirit's own playSound, so only players who perceive it hear the rip.
+            entity.playSound(SoundEvents.WARDEN_SONIC_BOOM, 0.6f, 0.5f);
         } else {
             level.sendParticles(ParticleTypes.END_ROD, where.x, where.y + 1, where.z, 20, 0.3, 0.6, 0.3, 0.02);
             level.playSound(null, at, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1f, 1.2f);

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": "bleachmod:rukon_ayu",
+  "result": {
+    "id": "bleachmod:salted_ayu"
+  }
+}

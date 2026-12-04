@@ -40,10 +40,10 @@ How to build them: in code (a structure piece that places blocks), the way Upgra
 | Id | Dimension | Rarity | What it looks like | Guards | Guaranteed loot | Chance loot |
 | --- | --- | --- | --- | --- | --- | --- |
 | `proving_pit` | Hueco Mundo | uncommon (spacing 36 chunks) | A sunken bone-white bowl: a flat arena floor (radius 8) 8 blocks down, four spectator tiers up to the sand, the **Pit Gong** on a dais. Ring it with a Kan offering to start a tier (I to V) of five waves; the fifth wave is a named champion. A barrier holds you in until the run ends | the waves (`entity/PitStats.java`) | no chest: Kan (35 / 80 / 170 / 360 / 800 by tier), tier V always a `pure_reishi_core` | a relic roll (10 / 15 / 20 / 30 / 40%; the first clear of a tier each real day pays double Kan and always rolls one) |
-| `privaron_tower_dordoni` | Hueco Mundo | rare (spacing 44 chunks, the three share one set) | A broken white tower outside Las Noches with a boss room; Dordoni (number 103) lives in it | Dordoni (900 health) | Kan 12-28, Menos Shard 2-5, a history book | Adjuchas Fang (60%), Adjuchas Horn (30%), Garganta Shard (40%), Vasto Core (10%), forge materials (35%); drops `privaron_number_103` |
+| `privaron_tower_dordoni` | Hueco Mundo | rare (spacing 57 chunks, the three share one set) | A broken white tower outside Las Noches with a boss room; Dordoni (number 103) lives in it | Dordoni (900 health) | Kan 12-28, Menos Shard 2-5, a history book | Adjuchas Fang (60%), Adjuchas Horn (30%), Garganta Shard (40%), Vasto Core (10%), forge materials (35%); drops `privaron_number_103` |
 | `privaron_tower_cirucci` | Hueco Mundo | rare | As above; Cirucci (number 105) flies and uses winged blades | Cirucci (800 health) | as `chests/privaron_tower` | drops `privaron_number_105` |
 | `privaron_tower_gantenbainne` | Hueco Mundo | rare | As above; Gantenbainne (number 107) fights with fast fists | Gantenbainne (1000 health) | as `chests/privaron_tower` | drops `privaron_number_107` |
-| `lost_expedition_camp` | Hueco Mundo | uncommon (spacing 30 chunks) | 3 to 5 torn white tents half-buried round a dead campfire, supply crates, a planted banner, a lectern and the expedition chest | a surviving Soul Reaper (50% of camps) who trades | food, Squad 4 medicine, bandages, Spirit Paper, Kan 3-10 | Water Jug, Hell Butterfly (5%), a field kit (8%); journals once the Structure lane adds the pool (`ModSource/tools/books/expedition_journal_*.md`) |
+| `lost_expedition_camp` | Hueco Mundo | uncommon (spacing 39 chunks) | 3 to 5 torn white tents half-buried round a dead campfire, supply crates, a planted banner, a lectern and the expedition chest | a surviving Soul Reaper (50% of camps) who trades | food, Squad 4 medicine, bandages, Spirit Paper, Kan 3-10 | Water Jug, Hell Butterfly (5%), a field kit (8%); journals once the Structure lane adds the pool (`ModSource/tools/books/expedition_journal_*.md`) |
 
 The three Privaron numbers craft the `exile_key`, which opens the Las Noches vault (`Factions.md`).
 
@@ -108,3 +108,42 @@ This replaces the Asauchi numbers in the tables above and in `Balance.md` sectio
 | `rukongai_village` | 20% |
 
 A worn-out sword awakens at Bond / 4 percent, at most 90% (first Bond / 10, at most 60%; `CombatStats.BOND_CHANCE_*`).
+
+## Spacing (owner ruling 2026-12-03: about 40% fewer structures, more spread out)
+
+Spacing went up by about 1.29 (1/1.29 squared is about 0.6 of the structures per area). Separation is now at least 40% of the new spacing, always below it. Salts are unchanged. Each set may have one `exclusion_zone`; the rarer of two sets that could land side by side excludes the commoner, and overworld sets keep off vanilla villages. A zone rejects a candidate chunk near any *potential* start of the other set (placement only, no biome check), so each zone removes a few more candidates: about 7% for the village zones, about 8% for the 2-chunk shrine zones, about 5% for outpost against camp.
+
+| Set | Before (spacing / separation) | After | Exclusion zone (chunks) |
+| --- | --- | --- | --- |
+| `roadside_shrine` | 14 / 5 | 18 / 7 | `minecraft:villages` 3 |
+| `rukongai_village` | 18 / 6 | 23 / 9 | `bleachmod:seireitei_origin` 10 (kept) |
+| `hollow_den` | 24 / 8 | 31 / 12 | `minecraft:villages` 3 |
+| `lost_expedition_camp` | 30 / 9 | 39 / 16 | `bleachmod:las_noches_origin` 9 (kept) |
+| `soul_burial_ground` | 30 / 9 | 39 / 16 | `bleachmod:roadside_shrine` 2 |
+| `abandoned_clinic` | 34 / 11 | 44 / 18 | `minecraft:villages` 4 |
+| `academy_dojo` | 32 / 10 | 41 / 16 | `bleachmod:rukongai_village` 3 |
+| `torii_shrine` | 32 / 10 | 41 / 16 | `bleachmod:roadside_shrine` 2 |
+| `las_noches_outpost` | 32 / 10 | 41 / 16 | `bleachmod:lost_expedition_camp` 4 |
+| `menos_pit` | 32 / 10 | 41 / 16 | none (underground) |
+| `proving_pit` | 36 / 12 | 46 / 18 | `bleachmod:las_noches_outpost` 4 |
+| `urahara_shop` | 40 / 14 | 52 / 21 | `minecraft:villages` 4 |
+| `privaron_tower` | 44 / 16 | 57 / 23 | `bleachmod:proving_pit` 5 |
+| `senkaimon_shrine` | 48 / 16 | 62 / 25 | `bleachmod:rukongai_village` 3 |
+| `xcution_hideout` | 52 / 16 | 67 / 27 | `minecraft:villages` 4 |
+| `visored_warehouse` | 56 / 18 | 72 / 29 | `bleachmod:urahara_shop` 6 |
+| `quincy_ruins` | 60 / 20 | 77 / 31 | `bleachmod:torii_shrine` 5 |
+| `shiba_house` | 64 / 12 | 83 / 33 | none |
+
+Left alone, because the story needs them exactly where they are: `seireitei_origin` and `las_noches_origin` (spacing 4096, separation 4095: always in chunk 0,0 of their region), `seireitei` (80 / 30) and `las_noches` (96 / 40), each keeping 16 chunks off its origin, and `royal_palace` (one per 1024-block grid cell, on the World lane's grid).
+
+The Las Noches outpost and the Proving Pit used their one zone to keep 9 chunks off the origin fortress; that rule now lives in code (`Site.originGap()`, checked in `SiteStructure`, 9 chunks; the Privaron towers keep 20), so their zones can keep them apart from each other. `shiba_house` "within 600 blocks of Seireitei" is not enforced by its set.
+
+## How a structure should look (2026-12 rebuild)
+
+- Recognisable silhouette first: a Japanese building is its roof. Use `Detail.hipRoof` (tiled hip roof, wide eaves on rafter ends, kicked corners, raised ridge ends) or `OverworldLayouts.gableMini` for small roofs.
+- Depth: posts stand one block proud of the infill (`Detail.frameWalls`), beams show their ends, eaves overhang 1-2, plinths and sills. At least three materials, the mod's own building set first (pine, kawara, shoji, engawa, stone and paper lanterns, tatami).
+- Grounded: `Detail.terrace` levels the plot, fills under it in stone (a terrace wall on slopes) and faces higher ground with a retaining wall. Never leave a bare dirt cliff.
+- Lit and furnished: every covered floor has light (lanterns, or invisible light blocks for painted skies); shelves, tables, cushions, stock.
+- Weathered where the story wants ruin (`Detail.weather`, `Detail.vines`), planted (`Detail.garden`, `Detail.blackPine`, `Detail.roundTree`).
+- Frequent sites vary by seed (`b.random` at the top of the layout): the roadside shrine has three kinds, the torii shrine two or three gates and a copper or kawara roof, the burial ground two gates.
+- Check every change in the offline preview: `python tools/preview/structures/render_structures.py <id>` (see its README), on flat and `--terrain slope`, and with two or three seeds.

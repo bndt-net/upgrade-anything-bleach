@@ -1,0 +1,1031 @@
+{
+ "sp1": {
+  "char": "\ue001",
+  "advance": 1.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp2": {
+  "char": "\ue002",
+  "advance": 2.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp3": {
+  "char": "\ue003",
+  "advance": 3.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp4": {
+  "char": "\ue004",
+  "advance": 4.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp5": {
+  "char": "\ue005",
+  "advance": 5.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp6": {
+  "char": "\ue006",
+  "advance": 6.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp7": {
+  "char": "\ue007",
+  "advance": 7.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp8": {
+  "char": "\ue008",
+  "advance": 8.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp9": {
+  "char": "\ue009",
+  "advance": 9.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp10": {
+  "char": "\ue00a",
+  "advance": 10.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp11": {
+  "char": "\ue00b",
+  "advance": 11.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp12": {
+  "char": "\ue00c",
+  "advance": 12.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp13": {
+  "char": "\ue00d",
+  "advance": 13.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp14": {
+  "char": "\ue00e",
+  "advance": 14.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp15": {
+  "char": "\ue00f",
+  "advance": 15.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp16": {
+  "char": "\ue010",
+  "advance": 16.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp17": {
+  "char": "\ue011",
+  "advance": 17.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp18": {
+  "char": "\ue012",
+  "advance": 18.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp19": {
+  "char": "\ue013",
+  "advance": 19.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp20": {
+  "char": "\ue014",
+  "advance": 20.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp21": {
+  "char": "\ue015",
+  "advance": 21.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp22": {
+  "char": "\ue016",
+  "advance": 22.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp23": {
+  "char": "\ue017",
+  "advance": 23.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp24": {
+  "char": "\ue018",
+  "advance": 24.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp25": {
+  "char": "\ue019",
+  "advance": 25.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp26": {
+  "char": "\ue01a",
+  "advance": 26.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp27": {
+  "char": "\ue01b",
+  "advance": 27.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp28": {
+  "char": "\ue01c",
+  "advance": 28.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp29": {
+  "char": "\ue01d",
+  "advance": 29.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp30": {
+  "char": "\ue01e",
+  "advance": 30.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp31": {
+  "char": "\ue01f",
+  "advance": 31.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp32": {
+  "char": "\ue020",
+  "advance": 32.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "sp64": {
+  "char": "\ue040",
+  "advance": 64.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "neg1": {
+  "char": "\ue0f1",
+  "advance": -1.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "neg2": {
+  "char": "\ue0f2",
+  "advance": -2.0,
+  "sheet": "space",
+  "painted": false,
+  "height": 0
+ },
+ "rhombus": {
+  "char": "\ue100",
+  "advance": 6.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "rhombus_open": {
+  "char": "\ue101",
+  "advance": 6.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "dot": {
+  "char": "\ue102",
+  "advance": 3.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "bullet": {
+  "char": "\ue103",
+  "advance": 4.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "star5": {
+  "char": "\ue104",
+  "advance": 8.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "cross": {
+  "char": "\ue105",
+  "advance": 6.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "moon": {
+  "char": "\ue106",
+  "advance": 6.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "hat": {
+  "char": "\ue107",
+  "advance": 9.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "butterfly": {
+  "char": "\ue108",
+  "advance": 8.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "skull": {
+  "char": "\ue109",
+  "advance": 8.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "mask": {
+  "char": "\ue10a",
+  "advance": 8.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "crown": {
+  "char": "\ue310",
+  "advance": 16.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "sun": {
+  "char": "\ue10c",
+  "advance": 8.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "flame": {
+  "char": "\ue309",
+  "advance": 15.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "lantern": {
+  "char": "\ue30e",
+  "advance": 15.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "candle": {
+  "char": "\ue10f",
+  "advance": 6.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "blot1": {
+  "char": "\ue110",
+  "advance": 7.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "blot2": {
+  "char": "\ue111",
+  "advance": 8.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "blot3": {
+  "char": "\ue112",
+  "advance": 6.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "quill": {
+  "char": "\ue113",
+  "advance": 8.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "hook": {
+  "char": "\ue114",
+  "advance": 7.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "chevron": {
+  "char": "\ue115",
+  "advance": 4.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "vbar": {
+  "char": "\ue116",
+  "advance": 3.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "tri": {
+  "char": "\ue117",
+  "advance": 5.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "qbar": {
+  "char": "\ue118",
+  "advance": 2.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "xmark": {
+  "char": "\ue119",
+  "advance": 6.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "leaf": {
+  "char": "\ue11a",
+  "advance": 8.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "corner_tl": {
+  "char": "\ue11b",
+  "advance": 7.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "corner_tr": {
+  "char": "\ue11c",
+  "advance": 7.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "corner_bl": {
+  "char": "\ue11d",
+  "advance": 7.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "corner_br": {
+  "char": "\ue11e",
+  "advance": 7.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "wave": {
+  "char": "\ue11f",
+  "advance": 6.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "seal": {
+  "char": "\ue120",
+  "advance": 6.0,
+  "sheet": "marks",
+  "painted": false,
+  "height": 8
+ },
+ "rule_archive": {
+  "char": "\ue200",
+  "advance": 90.0,
+  "sheet": "rules",
+  "painted": true,
+  "height": 8
+ },
+ "rule_academy": {
+  "char": "\ue201",
+  "advance": 91.0,
+  "sheet": "rules",
+  "painted": true,
+  "height": 8
+ },
+ "rule_urahara": {
+  "char": "\ue202",
+  "advance": 81.0,
+  "sheet": "rules",
+  "painted": true,
+  "height": 8
+ },
+ "rule_journal1": {
+  "char": "\ue203",
+  "advance": 77.0,
+  "sheet": "rules",
+  "painted": true,
+  "height": 8
+ },
+ "rule_journal2": {
+  "char": "\ue204",
+  "advance": 77.0,
+  "sheet": "rules",
+  "painted": true,
+  "height": 8
+ },
+ "rule_journal3": {
+  "char": "\ue205",
+  "advance": 71.0,
+  "sheet": "rules",
+  "painted": true,
+  "height": 8
+ },
+ "rule_quincy": {
+  "char": "\ue206",
+  "advance": 91.0,
+  "sheet": "rules",
+  "painted": true,
+  "height": 8
+ },
+ "rule_hueco": {
+  "char": "\ue207",
+  "advance": 85.0,
+  "sheet": "rules",
+  "painted": true,
+  "height": 8
+ },
+ "rule_fullbring": {
+  "char": "\ue208",
+  "advance": 81.0,
+  "sheet": "rules",
+  "painted": true,
+  "height": 8
+ },
+ "rule_royal": {
+  "char": "\ue209",
+  "advance": 97.0,
+  "sheet": "rules",
+  "painted": true,
+  "height": 8
+ },
+ "gotei": {
+  "char": "\ue300",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "hollow_mask": {
+  "char": "\ue301",
+  "advance": 16.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "skull_badge": {
+  "char": "\ue302",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "quincy_cross": {
+  "char": "\ue303",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "hell_butterfly": {
+  "char": "\ue304",
+  "advance": 16.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "crescent_moon": {
+  "char": "\ue305",
+  "advance": 16.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "striped_hat": {
+  "char": "\ue306",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "crossed_swords": {
+  "char": "\ue307",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "asauchi": {
+  "char": "\ue308",
+  "advance": 13.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "kido_seal": {
+  "char": "\ue30a",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "scales": {
+  "char": "\ue30b",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "gillian": {
+  "char": "\ue30c",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "half_mask": {
+  "char": "\ue30d",
+  "advance": 14.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "memento": {
+  "char": "\ue30f",
+  "advance": 15.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "squad_zero": {
+  "char": "\ue311",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "cannon": {
+  "char": "\ue312",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "thirteen": {
+  "char": "\ue313",
+  "advance": 17.0,
+  "sheet": "emblems",
+  "painted": true,
+  "height": 16
+ },
+ "cap_open_A": {
+  "char": "\ue400",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_A": {
+  "char": "\ue401",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_B": {
+  "char": "\ue402",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_B": {
+  "char": "\ue403",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_C": {
+  "char": "\ue404",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_C": {
+  "char": "\ue405",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_D": {
+  "char": "\ue406",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_D": {
+  "char": "\ue407",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_E": {
+  "char": "\ue408",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_E": {
+  "char": "\ue409",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_F": {
+  "char": "\ue40a",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_F": {
+  "char": "\ue40b",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_G": {
+  "char": "\ue40c",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_G": {
+  "char": "\ue40d",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_H": {
+  "char": "\ue40e",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_H": {
+  "char": "\ue40f",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_I": {
+  "char": "\ue410",
+  "advance": 7.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_I": {
+  "char": "\ue411",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_J": {
+  "char": "\ue412",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_J": {
+  "char": "\ue413",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_K": {
+  "char": "\ue414",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_K": {
+  "char": "\ue415",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_L": {
+  "char": "\ue416",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_L": {
+  "char": "\ue417",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_M": {
+  "char": "\ue418",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_M": {
+  "char": "\ue419",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_N": {
+  "char": "\ue41a",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_N": {
+  "char": "\ue41b",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_O": {
+  "char": "\ue41c",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_O": {
+  "char": "\ue41d",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_P": {
+  "char": "\ue41e",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_P": {
+  "char": "\ue41f",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_Q": {
+  "char": "\ue420",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_Q": {
+  "char": "\ue421",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_R": {
+  "char": "\ue422",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_R": {
+  "char": "\ue423",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_S": {
+  "char": "\ue424",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_S": {
+  "char": "\ue425",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_T": {
+  "char": "\ue426",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_T": {
+  "char": "\ue427",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_U": {
+  "char": "\ue428",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_U": {
+  "char": "\ue429",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_V": {
+  "char": "\ue42a",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_V": {
+  "char": "\ue42b",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_W": {
+  "char": "\ue42c",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_W": {
+  "char": "\ue42d",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_X": {
+  "char": "\ue42e",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_X": {
+  "char": "\ue42f",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_Y": {
+  "char": "\ue430",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_Y": {
+  "char": "\ue431",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_open_Z": {
+  "char": "\ue432",
+  "advance": 11.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ },
+ "cap_box_Z": {
+  "char": "\ue433",
+  "advance": 15.0,
+  "sheet": "caps",
+  "painted": false,
+  "height": 16
+ }
+}

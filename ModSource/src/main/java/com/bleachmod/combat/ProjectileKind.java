@@ -28,7 +28,7 @@ public enum ProjectileKind {
     GETSUGA(() -> CombatItems.GETSUGA_TENSHO.get(), 0, true, 0.9, 0, 40, ParticleTypes.END_ROD, null, 0),
     /** Bankai Getsuga Tensho: black with a red edge, wider and longer lived. */
     GETSUGA_BLACK(() -> CombatItems.GETSUGA_TENSHO_BLACK.get(), 0, true, 1.4, 0, 50, new DustParticleOptions(0x9A0F12, 1.5f), null, 0),
-    /** Red Cero (Hollows, and the player while masked). Bursts on impact. */
+    /** Red Cero (Hollows, and the player while masked). Bursts on impact; every Cero carves a crater ({@link WorldDamage}). */
     CERO(() -> CombatItems.CERO.get(), 0, false, 0.4, 2.5, 60, new DustParticleOptions(0xFF2A2A, 2f), null, 0),
     /** Green Cero. */
     CERO_GREEN(() -> CombatItems.CERO_GREEN.get(), 0, false, 0.4, 2.5, 60, new DustParticleOptions(0x3CFF6A, 2f), null, 0),

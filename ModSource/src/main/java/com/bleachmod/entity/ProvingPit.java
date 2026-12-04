@@ -257,7 +257,9 @@ public final class ProvingPit {
             h.setCustomName(name);
             h.setCustomNameVisible(true);
             run.champion = h.getUUID();
-            run.bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("pit.bleachmod.champion_bar", name, h.getType().getDescription()),
+            // Tagged with the champion's entity hover so the client draws it in the pit champion's style.
+            run.bar = new ServerBossEvent(UUID.randomUUID(), com.bleachmod.entity.bossbar.BossBarRules.tagged(
+                    Component.translatable("pit.bleachmod.champion_bar", name, h.getType().getDescription()), h),
                     BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
             for (UUID id : run.players) {
                 ServerPlayer p = server.getPlayerList().getPlayer(id);

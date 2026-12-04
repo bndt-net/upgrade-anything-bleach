@@ -2,8 +2,12 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 1149537105,
-    "separation": 18,
-    "spacing": 56
+    "separation": 29,
+    "spacing": 72,
+    "exclusion_zone": {
+      "other_set": "bleachmod:urahara_shop",
+      "chunk_count": 6
+    }
   },
   "structures": [
     {

@@ -6,11 +6,69 @@
     "fruit=1": {
       "model": "bleachmod:block/persimmon_leaves_stage1"
     },
-    "fruit=2": {
-      "model": "bleachmod:block/persimmon_leaves_stage2"
-    },
-    "fruit=3": {
-      "model": "bleachmod:block/persimmon_leaves_stage3"
-    }
+    "fruit=2": [
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage2"
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage2",
+        "y": 90
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage2",
+        "y": 180
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage2",
+        "y": 270
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage2_b"
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage2_b",
+        "y": 90
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage2_b",
+        "y": 180
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage2_b",
+        "y": 270
+      }
+    ],
+    "fruit=3": [
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage3"
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage3",
+        "y": 90
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage3",
+        "y": 180
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage3",
+        "y": 270
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage3_b"
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage3_b",
+        "y": 90
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage3_b",
+        "y": 180
+      },
+      {
+        "model": "bleachmod:block/persimmon_leaves_stage3_b",
+        "y": 270
+      }
+    ]
   }
 }

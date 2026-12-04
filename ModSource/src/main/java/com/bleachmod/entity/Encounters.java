@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.bleachmod.BleachMod;
+import com.bleachmod.core.Balance;
 import com.bleachmod.core.SpiritPressure;
 import com.bleachmod.entity.EncounterStats.Gap;
 import com.bleachmod.progression.Progression;
@@ -94,6 +95,12 @@ public final class Encounters {
         return hollow.kind().isHollow() && !hollow.isShowcase() && !hollow.isSummoned() && !hollow.isPit() && hollow.isAlive() && !hollow.isRemoved();
     }
 
+    /** True if this player is being shown this Hollow's encounter bar (field bars stay out of the way). */
+    public static boolean showsBarTo(LivingEntity hollow, ServerPlayer player) {
+        Encounter e = ACTIVE.get(hollow.getUUID());
+        return e != null && e.bar != null && e.bar.getPlayers().contains(player);
+    }
+
     /** True if this Hollow is in an encounter right now. */
     public static boolean inEncounter(LivingEntity hollow) {
         return ACTIVE.containsKey(hollow.getUUID());
@@ -134,7 +141,8 @@ public final class Encounters {
 
         card(player, hollow, g);
         if (g != Gap.BENEATH_YOU) {
-            Vfx.play(level, player.position(), VfxKind.PRESSURE_CRUSH, Vec3.ZERO, EncounterStats.BURST_SCALE, hollow.bossColor());
+            Vfx.play(level, player.position(), VfxKind.PRESSURE_CRUSH, Vec3.ZERO, EncounterStats.BURST_SCALE, hollow.bossColor(),
+                    p -> SpiritSense.perceives(p, hollow));
             if (fresh) hollow.roar(level, false);
         }
         syncBar(e, level.getServer());
@@ -187,8 +195,9 @@ public final class Encounters {
     /** Health and damage bonuses for the band; heals to full at the start, keeps the health share on a rescale. */
     private static void scale(HollowEntity hollow, Gap g, boolean healFull) {
         float share = hollow.getHealth() / Math.max(1f, hollow.getMaxHealth());
-        modifier(hollow, Attributes.MAX_HEALTH, HEALTH_ID, g.health);
-        modifier(hollow, Attributes.ATTACK_DAMAGE, DAMAGE_ID, g.damage);
+        // The larger of the encounter bonus and the strength buff the mob already carries, never their sum.
+        modifier(hollow, Attributes.MAX_HEALTH, HEALTH_ID, Balance.encounterBonus(hollow, true, g.health));
+        modifier(hollow, Attributes.ATTACK_DAMAGE, DAMAGE_ID, Balance.encounterBonus(hollow, false, g.damage));
         hollow.setHealth(healFull ? hollow.getMaxHealth() : share * hollow.getMaxHealth());
     }
 
@@ -241,7 +250,8 @@ public final class Encounters {
                     && SpiritSense.senses(e.hollow, p);
             if (near) present++;
             if (e.bar != null && p != null) {
-                if (near) e.bar.addPlayer(p);
+                // Present players see the bar while they are in the fight itself (range and line of interest).
+                if (near && com.bleachmod.entity.bossbar.BossBarRules.wants(e.bar, e.hollow, p)) e.bar.addPlayer(p);
                 else e.bar.removePlayer(p);
             }
         }

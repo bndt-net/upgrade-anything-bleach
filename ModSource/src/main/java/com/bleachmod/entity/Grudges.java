@@ -133,8 +133,8 @@ public final class Grudges {
         hollow.snapTo(pos.x, pos.y, pos.z);
         hollow.setYRot(level.getRandom().nextFloat() * 360f);
         hollow.setGrudgeMaker(maker.getUUID());
-        Vfx.play(level, pos.add(0, 1, 0), VfxKind.GARGANTA_OPEN, Vec3.ZERO, RIFT_SCALE, Vfx.DEFAULT_COLOR);
-        level.playSound(null, hollow.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.HOSTILE, 1.0f, 0.6f);
+        Vfx.play(level, pos.add(0, 1, 0), VfxKind.GARGANTA_OPEN, Vec3.ZERO, RIFT_SCALE, Vfx.DEFAULT_COLOR, p -> SpiritSense.perceives(p, hollow));
+        SpiritSense.sound(hollow, pos.x, pos.y, pos.z, SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.HOSTILE, 1.0f, 0.6f);
         level.addFreshEntity(hollow);
         if (maker.level() == level) hollow.setTarget(maker);
         maker.sendSystemMessage(Component.translatable("message.bleachmod.grudge.rise").withStyle(ChatFormatting.DARK_RED));

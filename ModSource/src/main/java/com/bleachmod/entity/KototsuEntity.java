@@ -67,9 +67,9 @@ public class KototsuEntity extends Entity implements BleachAnimatable {
                         e -> e.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(e));
                 for (LivingEntity e : touched) e.hurtServer(level, damageSources().generic(), NpcKind.KOTOTSU_DAMAGE);
             }
-            if (this.tickCount % 40 == 0) {
-                level.playSound(null, blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 3f, 0.5f);
-            }
+            // A rushing, train-like rumble that grows as it nears (range 64 blocks), and now and then a roar.
+            if (this.tickCount % CreatureSounds.KOTOTSU_RUMBLE_TICKS == 0) CreatureSounds.play(this, CreatureSounds.Cue.KOTOTSU_RUMBLE_CUE);
+            if (this.tickCount % CreatureSounds.KOTOTSU_ROAR_TICKS == 20) CreatureSounds.play(this, CreatureSounds.Cue.KOTOTSU_ROAR_CUE);
         }
     }
 

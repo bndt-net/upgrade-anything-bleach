@@ -1,0 +1,772 @@
+{
+ "_about": "Client-side mods and resource packs added on top of the base pack. One entry per file, pinned to a Modrinth version (hashes and URL from api.modrinth.com /v2/version/<id>) and, where found, a CurseForge projectID/fileID for the same file (looked up 2026-12-04 by name/version/size via api.cfwidget.com; CurseForge renames '+' to '-'). Read by Pack/tools/build_packs.py. client/server are the .mrpack env values: these are client mods, so the Modrinth-hosted server does not load them.",
+ "files": [
+  {
+   "project": "sodium",
+   "title": "Sodium",
+   "kind": "mod",
+   "version": "mc26.3-0.9.3-neoforge",
+   "path": "mods/sodium-neoforge-0.9.3+mc26.3.jar",
+   "file": "sodium-neoforge-0.9.3+mc26.3.jar",
+   "size": 1212391,
+   "sha1": "b51a0c28a0b9b39b943cfaf5d54c6462ea5bd37a",
+   "sha512": "2b3914e632c921ff3c99285de7c7c54e50bda8d86d195205a5de2e7732849df598f7233378a5cc61c2ef9ba39d3c004bf1c547fe85a51bbf496a104fb16ce03f",
+   "url": "https://cdn.modrinth.com/data/AANobbMI/versions/2R9btaY6/sodium-neoforge-0.9.3%2Bmc26.3.jar",
+   "modrinth": {
+    "project_id": "AANobbMI",
+    "version_id": "2R9btaY6",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-21",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": []
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "LicenseRef-Polyform-Shield-1.0.0",
+   "license_url": "https://github.com/CaffeineMC/sodium/blob/dev/LICENSE.md",
+   "redistribution": "Polyform Shield 1.0.0: not an open licence; referenced only, never bundle",
+   "in_handoff": true,
+   "required_by": [],
+   "curseforge": {
+    "projectID": 394468,
+    "fileID": 9737188,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/sodium/files/9737188",
+    "file_name": "sodium-neoforge-0.9.3-mc26.3.jar",
+    "matched_by": "version, loader and size match"
+   },
+   "notes": ""
+  },
+  {
+   "project": "subtle-effects",
+   "title": "Subtle Effects",
+   "kind": "mod",
+   "version": "1.15.3",
+   "path": "mods/SubtleEffects-neoforge-26.3-1.15.3.jar",
+   "file": "SubtleEffects-neoforge-26.3-1.15.3.jar",
+   "size": 3533718,
+   "sha1": "4458c4c8c7f0ca81b60844b1913cadb6be0297ed",
+   "sha512": "2f9d15ab8f615821c422743a877563fcb5851610313d3774d6cba464ef611647dfbb8cbfa406291d34113622e891a56ce21f20965269143a82d793695d90e713",
+   "url": "https://cdn.modrinth.com/data/4q8UOK1d/versions/jrMOBGI0/SubtleEffects-neoforge-26.3-1.15.3.jar",
+   "modrinth": {
+    "project_id": "4q8UOK1d",
+    "version_id": "jrMOBGI0",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-17",
+    "client_side": "required",
+    "server_side": "optional",
+    "required_dependencies": [
+     "hYykXjDp"
+    ]
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "LicenseRef-All-Rights-Reserved",
+   "license_url": null,
+   "redistribution": "All Rights Reserved: never bundle",
+   "in_handoff": true,
+   "required_by": [],
+   "curseforge": {
+    "projectID": 1023913,
+    "fileID": 9672025,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/subtle-effects/files/9672025",
+    "file_name": "SubtleEffects-neoforge-26.3-1.15.3.jar",
+    "matched_by": "file name and size match"
+   },
+   "notes": "Modrinth marks the server side optional; installed on a server it forces every client to have it, so it stays client-only here"
+  },
+  {
+   "project": "fzzy-config",
+   "title": "Fzzy Config",
+   "kind": "mod",
+   "version": "0.7.7+fix3+26.3+neoforge",
+   "path": "mods/fzzy_config-0.7.7+fix3+26.3+neoforge.jar",
+   "file": "fzzy_config-0.7.7+fix3+26.3+neoforge.jar",
+   "size": 2349016,
+   "sha1": "a064921ed0505f2c8707664e6f8e0b07eeefa641",
+   "sha512": "fabf96cf0e1a1ad40929c9e27da001fc02d556df6d08191a2b0b54e2b32940e1d19094ac03b675ab0d093e765c37ac9608621f5998bcc30892795495f9f1a22e",
+   "url": "https://cdn.modrinth.com/data/hYykXjDp/versions/FS7j9uST/fzzy_config-0.7.7%2Bfix3%2B26.3%2Bneoforge.jar",
+   "modrinth": {
+    "project_id": "hYykXjDp",
+    "version_id": "FS7j9uST",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-10-03",
+    "client_side": "required",
+    "server_side": "required",
+    "required_dependencies": [
+     "1vrSzlao"
+    ]
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "LicenseRef-TDL-M",
+   "license_url": "https://github.com/fzzyhmstrs/Timefall-Development-Licence-Modified",
+   "redistribution": "TDL-M (custom licence): treat as not redistributable; referenced only",
+   "in_handoff": true,
+   "required_by": [
+    "subtle-effects"
+   ],
+   "curseforge": {
+    "projectID": 1005914,
+    "fileID": 9050005,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/fzzy-config/files/9050005",
+    "file_name": "fzzy_config-0.7.7+fix3+26.3+neoforge.jar",
+    "matched_by": "file name and size match"
+   },
+   "notes": "Modrinth marks it server-required, but only because mods that use it on the server need it there; no server mod in this pack uses it"
+  },
+  {
+   "project": "kotlin-lang-forge",
+   "title": "KotlinLangForge",
+   "kind": "mod",
+   "version": "2.20.1-k2.4.21-3.1+neoforge",
+   "path": "mods/KotlinLangForge-2.20.1-k2.4.21-3.1+neoforge.jar",
+   "file": "KotlinLangForge-2.20.1-k2.4.21-3.1+neoforge.jar",
+   "size": 8244223,
+   "sha1": "48ceed430411a62ca9f767079d9d37994bcf6957",
+   "sha512": "eba87c5af42da104e85dcef8a940924820bb12a0cff6b5d8f7cb046afa14a3aa2572d9122740403ff9fc5aef9fcdf0f1125580bf51b58db025c440bd18dc04aa",
+   "url": "https://cdn.modrinth.com/data/1vrSzlao/versions/JKJgsTXD/KotlinLangForge-2.20.1-k2.4.21-3.1%2Bneoforge.jar",
+   "modrinth": {
+    "project_id": "1vrSzlao",
+    "version_id": "JKJgsTXD",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "1.21.9",
+     "1.21.10",
+     "1.21.11",
+     "26.1",
+     "26.1.1",
+     "26.1.2",
+     "26.2",
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-22",
+    "client_side": "optional",
+    "server_side": "optional",
+    "required_dependencies": []
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "GPL-3.0-only",
+   "license_url": null,
+   "redistribution": "GPL-3.0: redistribution allowed with source offer; referenced only",
+   "in_handoff": false,
+   "required_by": [
+    "fzzy-config"
+   ],
+   "curseforge": {
+    "projectID": 1244682,
+    "fileID": 9761228,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/kotlinlangforge/files/9761228",
+    "file_name": "KotlinLangForge-2.20.1-k2.4.21-3.1-neoforge.jar",
+    "matched_by": "version and size match"
+   },
+   "notes": "Missed by the handoff (Fzzy Config requires it). Chose the Kotlin 2.4.21 build rather than the day-old Kotlin 2.5.0 build (2.20.1-k2.5.0, 2026-12-02)"
+  },
+  {
+   "project": "particular-reforged",
+   "title": "Particular ✨ Reforged",
+   "kind": "mod",
+   "version": "1.6.1",
+   "path": "mods/particular-26.3-NeoForge-1.6.1.jar",
+   "file": "particular-26.3-NeoForge-1.6.1.jar",
+   "size": 365896,
+   "sha1": "4bc957e19374d79a90300ff9b29d0233ce0370b4",
+   "sha512": "abbed0fbbb9b1630322cade5dd9a7c89a3e8ebbd52b9dcc0ceac15f396356bb66147abf16f7ce84ce212d9fa85148460bfe6966ada3302e72d3191865c348a15",
+   "url": "https://cdn.modrinth.com/data/pYFUU6cq/versions/qCurpUcV/particular-26.3-NeoForge-1.6.1.jar",
+   "modrinth": {
+    "project_id": "pYFUU6cq",
+    "version_id": "qCurpUcV",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-13",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": [
+     "OfKzpbRU"
+    ]
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "LGPL-3.0-only",
+   "license_url": null,
+   "redistribution": "LGPL-3.0: redistribution allowed; referenced only",
+   "in_handoff": true,
+   "required_by": [],
+   "curseforge": {
+    "projectID": 1219053,
+    "fileID": 9595399,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/particular-reforged/files/9595399",
+    "file_name": "particular-26.3-NeoForge-1.6.1.jar",
+    "matched_by": "file name and size match"
+   },
+   "notes": "1.6.2 came out 2026-12-03; 1.6.1 kept as listed"
+  },
+  {
+   "project": "baguettelib",
+   "title": "BaguetteLib",
+   "kind": "mod",
+   "version": "2.0.8",
+   "path": "mods/baguettelib-26.3-NeoForge-2.0.8.jar",
+   "file": "baguettelib-26.3-NeoForge-2.0.8.jar",
+   "size": 111797,
+   "sha1": "65fd5cf154655b2b649dd01b510ecbad85ac3689",
+   "sha512": "39ec37341c770c0dbe1543367532b18654e11e41279790db71642d50ba7fde681ef5daa52d3842e7bb902546b0a8cdaf0ecd86103e7e61be586482265dde092b",
+   "url": "https://cdn.modrinth.com/data/OfKzpbRU/versions/QLhX7IND/baguettelib-26.3-NeoForge-2.0.8.jar",
+   "modrinth": {
+    "project_id": "OfKzpbRU",
+    "version_id": "QLhX7IND",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-10-11",
+    "client_side": "unsupported",
+    "server_side": "required",
+    "required_dependencies": []
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "MIT",
+   "license_url": null,
+   "redistribution": "MIT: redistribution allowed; referenced only",
+   "in_handoff": true,
+   "required_by": [
+    "particular-reforged"
+   ],
+   "curseforge": {
+    "projectID": 1264423,
+    "fileID": 9134480,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/baguettelib/files/9134480",
+    "file_name": "baguettelib-26.3-NeoForge-2.0.8.jar",
+    "matched_by": "file name and size match"
+   },
+   "notes": "Modrinth marks it client-unsupported / server-required (a mislabel: Particular, a client mod, requires it); only Particular needs it, so client-only here"
+  },
+  {
+   "project": "visuality-forge",
+   "title": "Visuality: Reforged",
+   "kind": "mod",
+   "version": "3.0.0",
+   "path": "mods/visuality-3.0.0.jar",
+   "file": "visuality-3.0.0.jar",
+   "size": 134572,
+   "sha1": "4d8116d5cfb5adaf9545ef7d84def0dec82ec59e",
+   "sha512": "60d36ff1d0f9c9ddcf93582e81077c1839e8b5aafb8c6af8a483425db93f0d0e45b93b4756545f84b65372e6faf5087f4a44e76cdc8bb5d88f9d2297036ff90e",
+   "url": "https://cdn.modrinth.com/data/z13R7Et1/versions/LedDF3on/visuality-3.0.0.jar",
+   "modrinth": {
+    "project_id": "z13R7Et1",
+    "version_id": "LedDF3on",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-18",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": []
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "MIT",
+   "license_url": null,
+   "redistribution": "MIT: redistribution allowed; referenced only",
+   "in_handoff": true,
+   "required_by": [],
+   "curseforge": {
+    "projectID": 704256,
+    "fileID": 9678608,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/visuality-reforged/files/9678608",
+    "file_name": "visuality-3.0.0.jar",
+    "matched_by": "file name, game version 26.3 and size match"
+   },
+   "notes": "CurseForge name: Visuality: Reforged"
+  },
+  {
+   "project": "inventory-interactions",
+   "title": "Inventory Interactions",
+   "kind": "mod",
+   "version": "2.3.0+26.3+neoforge",
+   "path": "mods/InventoryInteractions-2.3.0+26.3+neoforge.jar",
+   "file": "InventoryInteractions-2.3.0+26.3+neoforge.jar",
+   "size": 444892,
+   "sha1": "ba7212814a6c7f39819fb39be63852c81b369d98",
+   "sha512": "926a59e347124b4b8f563c99853af9b07af6bffb418f5e05de8b3498232905ad3c02c76ea170780420de80bd9a94b37d240b032d9683d2c63351dca71f4db9d8",
+   "url": "https://cdn.modrinth.com/data/FCzmUKBr/versions/56NFFFax/InventoryInteractions-2.3.0%2B26.3%2Bneoforge.jar",
+   "modrinth": {
+    "project_id": "FCzmUKBr",
+    "version_id": "56NFFFax",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-20",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": [
+     "XYnKrsxH",
+     "ffLDUGbm"
+    ]
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "CC-BY-ND-4.0",
+   "license_url": null,
+   "redistribution": "CC-BY-ND-4.0: unmodified redistribution allowed with credit; referenced only",
+   "in_handoff": true,
+   "required_by": [],
+   "curseforge": {
+    "projectID": 1426644,
+    "fileID": 9720408,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/inventory-interactions/files/9720408",
+    "file_name": "InventoryInteractions-2.3.0-26.3-neoforge.jar",
+    "matched_by": "version and size match"
+   },
+   "notes": "YACL is an optional dependency (already included for Spatial GUI)"
+  },
+  {
+   "project": "inventory-particles",
+   "title": "Inventory Particles",
+   "kind": "mod",
+   "version": "4.0.0+26.3+neoforge",
+   "path": "mods/InventoryParticles-4.0.0+26.3+neoforge.jar",
+   "file": "InventoryParticles-4.0.0+26.3+neoforge.jar",
+   "size": 2050845,
+   "sha1": "1d9ec12a0d48f92d2c9ccbc27bf11a43fdf8d8bb",
+   "sha512": "5485274af0e02389ce9b91d5977725858507f91e8b276c1f64e6beb47193d3f70a91160d6cd829d017ee48ff80cc81b359181b566b187ee0fe4cf144872042c5",
+   "url": "https://cdn.modrinth.com/data/XYnKrsxH/versions/zy5fBXXX/InventoryParticles-4.0.0%2B26.3%2Bneoforge.jar",
+   "modrinth": {
+    "project_id": "XYnKrsxH",
+    "version_id": "zy5fBXXX",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-20",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": [
+     "ffLDUGbm"
+    ]
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "CC-BY-ND-4.0",
+   "license_url": null,
+   "redistribution": "CC-BY-ND-4.0: unmodified redistribution allowed with credit; referenced only",
+   "in_handoff": true,
+   "required_by": [
+    "inventory-interactions"
+   ],
+   "curseforge": {
+    "projectID": 1339689,
+    "fileID": 9719804,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/inventory-particles/files/9719804",
+    "file_name": "InventoryParticles-4.0.0-26.3-neoforge.jar",
+    "matched_by": "version and size match"
+   },
+   "notes": ""
+  },
+  {
+   "project": "mossylib",
+   "title": "MossyLib",
+   "kind": "mod",
+   "version": "2.0.0+26.3+neoforge",
+   "path": "mods/MossyLib-2.0.0+26.3+neoforge.jar",
+   "file": "MossyLib-2.0.0+26.3+neoforge.jar",
+   "size": 228866,
+   "sha1": "1e86f8d8ed8de222e69973da9b64aee42f1e78b9",
+   "sha512": "7b1ef74445deb5b72de107fa8764a939fcd2249910f9cc45b2e53aa4a72596d6608d2e91f4d9b9337e9f3b1b4f87202a18dd32a52643f1172e2ceabd55ebf088",
+   "url": "https://cdn.modrinth.com/data/ffLDUGbm/versions/miVDRQO7/MossyLib-2.0.0%2B26.3%2Bneoforge.jar",
+   "modrinth": {
+    "project_id": "ffLDUGbm",
+    "version_id": "miVDRQO7",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-20",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": []
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "CC-BY-ND-4.0",
+   "license_url": null,
+   "redistribution": "CC-BY-ND-4.0: unmodified redistribution allowed with credit; referenced only",
+   "in_handoff": true,
+   "required_by": [
+    "inventory-interactions",
+    "inventory-particles"
+   ],
+   "curseforge": {
+    "projectID": 1399257,
+    "fileID": 9718498,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/mossylib/files/9718498",
+    "file_name": "MossyLib-2.0.0-26.3-neoforge.jar",
+    "matched_by": "version and size match"
+   },
+   "notes": ""
+  },
+  {
+   "project": "spatial-gui",
+   "title": "Spatial GUI",
+   "kind": "mod",
+   "version": "1.13.1-neoforge+26.3",
+   "path": "mods/spatial-gui-1.13.1+26.3-neoforge.jar",
+   "file": "spatial-gui-1.13.1+26.3-neoforge.jar",
+   "size": 819553,
+   "sha1": "2119a616f54cd6b33ae75f1609fabea2dc2c5bd7",
+   "sha512": "e92da6e159b66d2145adb5203d193c7e2fcab59f84d7778aa75d2ab8d101cf4d88c16d4163fcf8f39321c99fc76a0832129a5c31cddc1e7a7b8a62eb2630aafe",
+   "url": "https://cdn.modrinth.com/data/zLBn2IE4/versions/70DNAtQB/spatial-gui-1.13.1%2B26.3-neoforge.jar",
+   "modrinth": {
+    "project_id": "zLBn2IE4",
+    "version_id": "70DNAtQB",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-12-02",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": [
+     "1eAoo2KR"
+    ]
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "MIT",
+   "license_url": null,
+   "redistribution": "MIT: redistribution allowed; referenced only",
+   "in_handoff": true,
+   "required_by": [],
+   "curseforge": {
+    "projectID": 1676741,
+    "fileID": 9960642,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/spatial-gui/files/9960642",
+    "file_name": "spatial-gui-1.13.1-26.3-neoforge.jar",
+    "matched_by": "version and size match"
+   },
+   "notes": "1.13.2 came out 2026-12-03; 1.13.1 kept as listed"
+  },
+  {
+   "project": "yacl",
+   "title": "YetAnotherConfigLib (YACL)",
+   "kind": "mod",
+   "version": "3.9.7+26.3-neoforge",
+   "path": "mods/yet_another_config_lib_v3-3.9.7+26.3-neoforge.jar",
+   "file": "yet_another_config_lib_v3-3.9.7+26.3-neoforge.jar",
+   "size": 1117503,
+   "sha1": "2b69bd5bd28b08e17efb7f39ccbf53bbffab4f69",
+   "sha512": "4f94b08706825c0e5f8413a68783355d60bd3da7b6526c817caad997147db6eae42f187c7f14a0242941a7ceec9d69396978e154342f6c9d55862258b0afbfa8",
+   "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/GL24RgOP/yet_another_config_lib_v3-3.9.7%2B26.3-neoforge.jar",
+   "modrinth": {
+    "project_id": "1eAoo2KR",
+    "version_id": "GL24RgOP",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-09-20",
+    "client_side": "optional",
+    "server_side": "optional",
+    "required_dependencies": []
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "LGPL-3.0-or-later",
+   "license_url": null,
+   "redistribution": "LGPL-3.0-or-later: redistribution allowed; referenced only",
+   "in_handoff": true,
+   "required_by": [
+    "spatial-gui"
+   ],
+   "curseforge": {
+    "projectID": 667299,
+    "fileID": 8935497,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/yacl/files/8935497",
+    "file_name": "yet_another_config_lib_v3-3.9.7+26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   },
+   "notes": ""
+  },
+  {
+   "project": "entity-model-features",
+   "title": "[EMF] Entity Model Features",
+   "kind": "mod",
+   "version": "3.3.15-neoforge-26.3",
+   "path": "mods/entity_model_features-3.3.15-26.3-neoforge.jar",
+   "file": "entity_model_features-3.3.15-26.3-neoforge.jar",
+   "size": 677915,
+   "sha1": "baaee7bc77431910e022ff83a88a4dd4ebb10ed2",
+   "sha512": "5a7c7fc0455dee356df2afaafa20da812ffd7bf0bf65e09d0ac12c3bbb450f1f09cd698102d46f18e16aa55f59b969edc968ecedb4a0652b9e35826199d1bb7a",
+   "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/Rn2UWEky/entity_model_features-3.3.15-26.3-neoforge.jar",
+   "modrinth": {
+    "project_id": "4I1XuqiY",
+    "version_id": "Rn2UWEky",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-29",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": [
+     "BVzZfTc1"
+    ]
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "LGPL-3.0-only",
+   "license_url": null,
+   "redistribution": "LGPL-3.0: redistribution allowed; referenced only",
+   "in_handoff": true,
+   "required_by": [],
+   "curseforge": {
+    "projectID": 844662,
+    "fileID": 9921735,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/entity-model-features/files/9921735",
+    "file_name": "entity_model_features-3.3.15-26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   },
+   "notes": "Modrinth version number is 3.3.15-neoforge-26.3 (the handoff's 3.3.15)"
+  },
+  {
+   "project": "entitytexturefeatures",
+   "title": "[ETF] Entity Texture Features",
+   "kind": "mod",
+   "version": "7.2.8-neoforge-26.3",
+   "path": "mods/entity_texture_features-7.2.8-26.3-neoforge.jar",
+   "file": "entity_texture_features-7.2.8-26.3-neoforge.jar",
+   "size": 807242,
+   "sha1": "a390d55dc952a44efe53a9460a049b3d19f10214",
+   "sha512": "4bb3fd770f022d3c80c27060317aaff986e4a591b5b934e6d49101303a6ffe893c57e1dc10f022d57c33b923a115eb7d2d45ad157b21a80423d25101c5415c98",
+   "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/x2kg2LDK/entity_texture_features-7.2.8-26.3-neoforge.jar",
+   "modrinth": {
+    "project_id": "BVzZfTc1",
+    "version_id": "x2kg2LDK",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-29",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": []
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "LGPL-3.0-only",
+   "license_url": null,
+   "redistribution": "LGPL-3.0: redistribution allowed; referenced only",
+   "in_handoff": true,
+   "required_by": [
+    "entity-model-features"
+   ],
+   "curseforge": {
+    "projectID": 568563,
+    "fileID": 9883858,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/entity-texture-features-fabric/files/9883858",
+    "file_name": "entity_texture_features-7.2.8-26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   },
+   "notes": "Modrinth version number is 7.2.8-neoforge-26.3"
+  },
+  {
+   "project": "punchy-fpa",
+   "title": "Punchy!",
+   "kind": "mod",
+   "version": "3.2b",
+   "path": "mods/punchy-3.2b-neoforge-26.3.jar",
+   "file": "punchy-3.2b-neoforge-26.3.jar",
+   "size": 5097275,
+   "sha1": "54be0176a996c2427d91f8e2dc91dddf705bec72",
+   "sha512": "97a969f60faa05953badaf101e897b98e147101781948eb3ec43573c34cda5fae9d5480928098bc5b0b2f6ccb13d1fbd52a63e85b4f7173098620f520332edc2",
+   "url": "https://cdn.modrinth.com/data/8aoMKplv/versions/sS2u4aQy/punchy-3.2b-neoforge-26.3.jar",
+   "modrinth": {
+    "project_id": "8aoMKplv",
+    "version_id": "sS2u4aQy",
+    "loaders": [
+     "neoforge"
+    ],
+    "game_versions": [
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-12",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": []
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "LicenseRef-All-Rights-Reserved",
+   "license_url": null,
+   "redistribution": "All Rights Reserved; the author allows it in Modrinth/CurseForge modpacks by reference, jar redistribution not allowed: never bundle",
+   "in_handoff": true,
+   "required_by": [
+    "hyper-punchy"
+   ],
+   "curseforge": {
+    "projectID": 1374153,
+    "fileID": 9575810,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/punchy/files/9575810",
+    "file_name": "punchy-3.2b-neoforge-26.3.jar",
+    "matched_by": "file name and size match"
+   },
+   "notes": ""
+  },
+  {
+   "project": "fresh-animations",
+   "title": "Fresh Animations",
+   "kind": "resourcepack",
+   "version": "1.11.2",
+   "path": "resourcepacks/FreshAnimations_v1.11.2_26.1+.zip",
+   "file": "FreshAnimations_v1.11.2_26.1+.zip",
+   "size": 778725,
+   "sha1": "8176a3c13963aac2adc1f12214ceabfc45127ab2",
+   "sha512": "c0a529479b9e43465d8b5c5f939711fded92d92fd26053b75fcbe0560046e23655f2d429d108b286cbfceb0470960b5a519ac2311ab108899b7529b76a9e9e30",
+   "url": "https://cdn.modrinth.com/data/50dA9Sha/versions/xfE3qfr5/FreshAnimations_v1.11.2_26.1%2B.zip",
+   "modrinth": {
+    "project_id": "50dA9Sha",
+    "version_id": "xfE3qfr5",
+    "loaders": [
+     "minecraft"
+    ],
+    "game_versions": [
+     "26.1",
+     "26.1.1",
+     "26.1.2",
+     "26.2",
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-11-01",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": []
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "LicenseRef-See-Terms-of-Use-in-Description",
+   "license_url": null,
+   "redistribution": "Custom terms: may be included in a modpack, may not be redistributed: reference only, never bundle",
+   "in_handoff": true,
+   "required_by": [],
+   "curseforge": {
+    "projectID": 453763,
+    "fileID": 9394038,
+    "page": "https://www.curseforge.com/minecraft/texture-packs/fresh-animations/files/9394038",
+    "file_name": "FreshAnimations_v1.11.2_26.1.zip",
+    "matched_by": "version and size match"
+   },
+   "notes": "Needs EMF + ETF (in this list). Enabled by the player in Options > Resource Packs"
+  },
+  {
+   "project": "hyper-punchy",
+   "title": "Hyper Punchy",
+   "kind": "resourcepack",
+   "version": "2.8",
+   "path": "resourcepacks/HyperPunchy-v2.8.zip",
+   "file": "HyperPunchy-v2.8.zip",
+   "size": 1171220,
+   "sha1": "13086519e82092678ef150513ac55f3e72a19a68",
+   "sha512": "b7e20bd6a046b8db7b564315c33015825c990920b75640daddfe981fceeea0a2d8ee53c8ce96a3676bf50bf657a99b22da86f1b634c91ba51db31186619ee972",
+   "url": "https://cdn.modrinth.com/data/NVBMhec4/versions/kZtBCHN5/HyperPunchy-v2.8.zip",
+   "modrinth": {
+    "project_id": "NVBMhec4",
+    "version_id": "kZtBCHN5",
+    "loaders": [
+     "minecraft"
+    ],
+    "game_versions": [
+     "1.20.1",
+     "1.21.1",
+     "1.21.11",
+     "1.21.5",
+     "26.1",
+     "26.1.1",
+     "26.1.2",
+     "26.2",
+     "26.3"
+    ],
+    "version_type": "release",
+    "published": "2026-10-29",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "required_dependencies": [
+     "8aoMKplv"
+    ]
+   },
+   "client": "required",
+   "server": "unsupported",
+   "license": "LicenseRef-All-Rights-Reserved",
+   "license_url": null,
+   "redistribution": "All Rights Reserved, redistribution needs explicit permission: never bundle",
+   "in_handoff": true,
+   "required_by": [],
+   "curseforge": {
+    "projectID": null,
+    "fileID": null,
+    "page": null,
+    "file_name": null,
+    "matched_by": "not found"
+   },
+   "notes": "Not found on CurseForge (no project page; the only CurseForge hit is the Punchy! mod). Needs Punchy!. 2.8 dropped the Respackopts dependency. Enabled by the player in Options > Resource Packs"
+  }
+ ]
+}

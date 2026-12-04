@@ -13,17 +13,911 @@
               "minecraft:written_book_content": {
                 "title": "Founding of the Gotei 13",
                 "author": "Seireitei Archives",
+                "generation": 1,
                 "pages": [
-                  "In the earliest age, Soul Society had no standing army. Souls were guarded by whoever could hold a blade, and the Hollows took what the guards could not reach.",
-                  "Genryusai Shigekuni Yamamoto saw that a scattering of swordsmen could never keep the balance. He gathered them, taught them, and gave them one command.",
-                  "That command became the Gotei 13: thirteen Court Guard Companies, each led by a captain and a lieutenant, each with its own duty and its own way of fighting.",
-                  "Yamamoto also founded the Shin'o Academy, so that the strength of the Court Guard would not depend on the chance birth of a prodigy. A Reaper is now made, not found.",
-                  "The Academy teaches swordsmanship, hand to hand combat, Shunpo and Kido. Its graduates are assigned to a division, and from that day they belong to it.",
-                  "The captains answer to the Captain-Commander, and the Captain-Commander answers only to Central 46 and, above it, to the Royal Guard. This chain has held for a thousand years.",
-                  "Yamamoto wields a blade older than most of the divisions he leads. It is said that when it is drawn, the air itself learns to be careful.",
-                  "The Gotei 13 has been tested by traitors, wars and the ambitions of its own captains. It has bent every time, and broken none of them."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Founding of the",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Gotei 13",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A record of the",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The First Age",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "n the earliest age,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Soul Society had no",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "standing army. Souls",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "were guarded by",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "whoever could hold a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "blade, and the Hollows",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "took what the guards",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "could not reach.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Genryusai Shigekuni",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Yamamoto saw that a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "scattering of",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "swordsmen could",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "never keep the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "balance. He gathered",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "them, taught them, and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "gave them one",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "command.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Thirteen Companies",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "hat command",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "became the Gotei",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "13: thirteen Court",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Guard Companies, each",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "led by a captain and a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "lieutenant, each with",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "its own duty and its",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "own way of fighting.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Academy",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "amamoto also",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "founded the Shin'o",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Academy, so that the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "strength of the Court",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Guard would not",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "depend on the chance",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "birth of a prodigy.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A Reaper is now",
+                        "color": "#5A2424",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "made, not found.",
+                        "color": "#5A2424",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The Academy teaches",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "swordsmanship, hand",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "to hand combat,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Shunpo and Kido. Its",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "graduates are",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "assigned to a division,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and from that day",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "they belong to it.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Chain of",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Command",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "he captains",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "answer to the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Captain-Commander,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Captain-Commander",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "answers only to",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Central 46 and, above",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "it, to the Royal Guard.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "This chain has held",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "for a thousand years.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Yamamoto wields a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "blade older than most",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of the divisions he",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "leads.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "It is said that when it",
+                        "color": "#5A2424",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "is drawn, the air",
+                        "color": "#5A2424",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "itself learns to be",
+                        "color": "#5A2424",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "careful.",
+                        "color": "#5A2424",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The Gotei 13 has been",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "tested by traitors,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "wars and the ambitions",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of its own captains. It",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "has bent every time,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and broken none of",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "them.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.founding_of_the_gotei_13.title",
+                "fallback": "Founding of the Gotei 13",
+                "color": "#E86A5E",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.founding_of_the_gotei_13.kind",
+                  "fallback": "A record of the Seireitei Archives",
+                  "color": "#C9A9A0",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_founding_of_the_gotei_13"
             }
           }
         }

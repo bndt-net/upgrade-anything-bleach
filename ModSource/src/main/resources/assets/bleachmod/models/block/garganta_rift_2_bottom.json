@@ -1,0 +1,268 @@
+{
+  "textures": {
+    "particle": "bleachmod:block/garganta_splinter",
+    "tear": "bleachmod:block/garganta_tear_2",
+    "current": {
+      "sprite": "bleachmod:block/garganta_current",
+      "force_translucent": true
+    },
+    "splinter": "bleachmod:block/garganta_splinter"
+  },
+  "elements": [
+    {
+      "from": [
+        -16,
+        0,
+        7.5
+      ],
+      "to": [
+        32,
+        16,
+        8.5
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            10.667,
+            16,
+            16.0
+          ],
+          "texture": "#tear"
+        },
+        "north": {
+          "uv": [
+            16,
+            10.667,
+            0,
+            16.0
+          ],
+          "texture": "#tear"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        12,
+        7.25
+      ],
+      "to": [
+        15,
+        16,
+        8.75
+      ],
+      "light_emission": 12,
+      "faces": {
+        "south": {
+          "uv": [
+            3,
+            0,
+            15,
+            4
+          ],
+          "texture": "#current"
+        },
+        "north": {
+          "uv": [
+            15,
+            0,
+            3,
+            4
+          ],
+          "texture": "#current"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        8,
+        7.25
+      ],
+      "to": [
+        11,
+        12,
+        8.75
+      ],
+      "light_emission": 12,
+      "faces": {
+        "south": {
+          "uv": [
+            3,
+            4,
+            11,
+            8
+          ],
+          "texture": "#current"
+        },
+        "north": {
+          "uv": [
+            11,
+            4,
+            3,
+            8
+          ],
+          "texture": "#current"
+        }
+      }
+    },
+    {
+      "from": [
+        22.5,
+        10.0,
+        4.2
+      ],
+      "to": [
+        26.5,
+        13.0,
+        4.8
+      ],
+      "light_emission": 8,
+      "rotation": {
+        "origin": [
+          24.5,
+          11.5,
+          4.5
+        ],
+        "axis": "y",
+        "angle": 35
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            6
+          ],
+          "texture": "#splinter"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            6
+          ],
+          "texture": "#splinter"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            6
+          ],
+          "texture": "#splinter"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            6
+          ],
+          "texture": "#splinter"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            1
+          ],
+          "texture": "#splinter"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            1
+          ],
+          "texture": "#splinter"
+        }
+      }
+    },
+    {
+      "from": [
+        -6.5,
+        5.0,
+        11.2
+      ],
+      "to": [
+        -3.5,
+        10.0,
+        11.8
+      ],
+      "light_emission": 8,
+      "rotation": {
+        "origin": [
+          -5.0,
+          7.5,
+          11.5
+        ],
+        "axis": "y",
+        "angle": -20
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            6,
+            10
+          ],
+          "texture": "#splinter"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            6,
+            10
+          ],
+          "texture": "#splinter"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            10
+          ],
+          "texture": "#splinter"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            10
+          ],
+          "texture": "#splinter"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ],
+          "texture": "#splinter"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ],
+          "texture": "#splinter"
+        }
+      }
+    }
+  ]
+}

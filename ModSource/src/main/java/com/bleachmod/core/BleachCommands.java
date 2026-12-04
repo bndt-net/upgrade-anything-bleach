@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Operator-only test commands:
  * {@code /bleach info}, {@code /bleach level <n>}, {@code /bleach stage <0-4>}, {@code /bleach refill}, {@code /bleach reset},
  * {@code /bleach rank <0-6>}, {@code /bleach path <none|soul_reaper|quincy|fullbringer>}, {@code /bleach pressure},
- * {@code /bleach spirit <id>}, {@code /bleach charms clear [targets]}.
+ * {@code /bleach spirit <id>}, {@code /bleach charms clear [targets]}, {@code /bleach skills reset [player]}.
  */
 public final class BleachCommands {
     public static void register(RegisterCommandsEvent event) {
@@ -49,6 +49,10 @@ public final class BleachCommands {
                         .executes(ctx -> clearCharms(ctx, List.of(ctx.getSource().getPlayerOrException())))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(ctx -> clearCharms(ctx, EntityArgument.getPlayers(ctx, "targets"))))))
+                .then(Commands.literal("skills").then(Commands.literal("reset")
+                        .executes(ctx -> resetSkills(ctx, List.of(ctx.getSource().getPlayerOrException())))
+                        .then(Commands.argument("player", EntityArgument.players())
+                                .executes(ctx -> resetSkills(ctx, EntityArgument.getPlayers(ctx, "player"))))))
                 .then(Commands.literal("spirit").then(Commands.argument("id", StringArgumentType.word())
                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(SoulAffinity.spiritIds(), builder))
                         .executes(BleachCommands::spirit))));
@@ -119,6 +123,15 @@ public final class BleachCommands {
             ctx.getSource().sendSuccess(() -> Component.translatable("commands.bleachmod.charms_cleared", removed, target.getDisplayName()), true);
         }
         return total;
+    }
+
+    /** Wipes the targets' skill trees for free (every point refunded). */
+    private static int resetSkills(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> targets) {
+        for (ServerPlayer target : targets) {
+            com.bleachmod.skill.Skills.reset(target);
+            ctx.getSource().sendSuccess(() -> Component.translatable("commands.bleachmod.skills_reset", target.getDisplayName()), true);
+        }
+        return targets.size();
     }
 
     private static int spirit(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

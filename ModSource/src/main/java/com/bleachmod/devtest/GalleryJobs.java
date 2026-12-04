@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -42,6 +43,12 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class GalleryJobs {
     /** Milliseconds of gallery work per server tick, across all players. */
     private static final long BUDGET_NANOS = 20_000_000L;
+    /**
+     * Gallery work waits while the server is further behind its tick schedule than this (two ticks). One step can take far
+     * longer than the budget (it may generate a chunk), and a server that is late every tick for a minute is shut down by
+     * the dedicated server's watchdog, which reads the same clock ({@link MinecraftServer#getNextTickTime()}).
+     */
+    private static final long MAX_BEHIND_NANOS = 100_000_000L;
     private static final int PROGRESS_EVERY = 10;
     static final int VFX_INTERVAL = 60;
     static final int ANIM_INTERVAL = 80;
@@ -67,6 +74,8 @@ public final class GalleryJobs {
     private static final Map<UUID, Loop> ANIM_LOOPS = new HashMap<>();
     /** While a structure is being placed: tag entities it spawns (guards) with this run. */
     static @Nullable Long captureRun;
+    /** Set by a step that is waiting for something (a game test, chunks loading): its job is left alone until next tick. */
+    static boolean pause;
     private static @Nullable Job current;
     private static @Nullable MinecraftServer server;
 
@@ -105,6 +114,11 @@ public final class GalleryJobs {
         MinecraftServer srv = event.getServer();
         server = srv;
         long tick = srv.getTickCount();
+        if (Util.getNanos() - srv.getNextTickTime() > MAX_BEHIND_NANOS) {
+            // A late server only makes up one tick length per tick, so the queue waits for as long as that takes.
+            loops(srv, tick);
+            return;
+        }
         long started = System.nanoTime();
         Iterator<Job> it = JOBS.values().iterator();
         while (it.hasNext()) {
@@ -121,6 +135,10 @@ public final class GalleryJobs {
                     ServerLevel where = task.dimension() == null ? level : srv.getLevel(task.dimension());
                     if (where == null || task.step().run(where)) {
                         job.tasks.poll();
+                    }
+                    if (pause) {
+                        pause = false;
+                        break;
                     }
                 }
             } catch (RuntimeException e) {

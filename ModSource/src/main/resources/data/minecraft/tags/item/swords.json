@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#bleachmod:zanpakuto"
+    "#bleachmod:zanpakuto",
+    "bleachmod:bokken"
   ]
 }

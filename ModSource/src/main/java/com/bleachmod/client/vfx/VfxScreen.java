@@ -58,6 +58,9 @@ public final class VfxScreen {
 
     /** A short pressure pulse (server-called PRESSURE_CRUSH) if the local camera is within {@code radius}. */
     static void pressurePulseNear(double x, double y, double z, float radius, int level, int ticks) {
+        // Only a player on the Spiritual Pressure path feels pressure; others still see the particles.
+        var p = Minecraft.getInstance().player;
+        if (p == null || !com.bleachmod.core.SpiritPressure.feelsPressure(p)) return;
         Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
         if (cam.distanceToSqr(x, y, z) < radius * radius) {
             if (pulseUntil <= clock) {

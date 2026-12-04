@@ -30,6 +30,12 @@
     "bleachmod:shoji_screen",
     "bleachmod:fusuma_door",
     "bleachmod:engawa_planks",
-    "bleachmod:tea_table"
+    "bleachmod:tea_table",
+    "bleachmod:paper_lantern",
+    "bleachmod:division_banner",
+    "bleachmod:zanpakuto_stand",
+    "bleachmod:persimmon_log",
+    "bleachmod:stripped_persimmon_log",
+    "bleachmod:persimmon_planks"
   ]
 }

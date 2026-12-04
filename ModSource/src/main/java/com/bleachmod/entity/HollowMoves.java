@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,7 +38,7 @@ final class HollowMoves {
                     e.addEffect(new MobEffectInstance(MobEffects.WITHER, HollowKind.AURA_WITHER_TICKS, 0), mob);
                 }
             }
-            level.sendParticles(ParticleTypes.ASH, mob.getX(), mob.getY() + 1, mob.getZ(), 30,
+            SpiritSense.particles(mob, ParticleTypes.ASH, mob.getX(), mob.getY() + 1, mob.getZ(), 30,
                     HollowKind.AURA_RADIUS * 0.5, 1.0, HollowKind.AURA_RADIUS * 0.5, 0.01);
         }
         if (k.has(HollowKind.Special.SUMMON_GILLIANS) && mob.getTarget() != null && mob.summonCooldown <= 0) {
@@ -59,18 +60,19 @@ final class HollowMoves {
         gillian.setTarget(mob.getTarget());
         level.addFreshEntity(gillian);
         mob.playAnim(HollowEntity.ANIM_SPECIAL, 20);
-        level.sendParticles(ParticleTypes.SQUID_INK, gillian.getX(), gillian.getY() + 2, gillian.getZ(), 60, 1.5, 3, 1.5, 0.05);
-        level.playSound(null, gillian.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 2.0f, 0.6f);
+        SpiritSense.particles(mob, ParticleTypes.SQUID_INK, gillian.getX(), gillian.getY() + 2, gillian.getZ(), 60, 1.5, 3, 1.5, 0.05);
+        CreatureSounds.playVoiced(mob, gillian.getX(), gillian.getY(), gillian.getZ(), CreatureSounds.Cue.SUMMON_GILLIAN);
     }
 
     // ------------------------------------------------------------------ melee riders
 
     static void onMeleeHit(HollowEntity mob, LivingEntity target, ServerLevel level) {
         HollowKind k = mob.kind();
+        CreatureSounds.playVoiced(mob, CreatureSounds.melee(k));
         if (k.has(HollowKind.Special.HEAVY_CLAW)) {
             Vec3 away = horizontal(mob.position(), target.position());
             fling(target, away.scale(HollowKind.HEAVY_CLAW_KNOCKBACK).add(0, 0.25, 0));
-            level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 1, target.getZ(), 1, 0, 0, 0, 0);
+            SpiritSense.particles(mob, ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 1, target.getZ(), 1, 0, 0, 0, 0);
         }
         if (k.has(HollowKind.Special.CONSTRICT)) {
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HollowKind.CONSTRICT_SLOW_TICKS, 1), mob);
@@ -105,14 +107,15 @@ final class HollowMoves {
         if (cero) {
             // One orb per second of charge (the effect lasts about 1 s).
             if ((total - mob.charging) % 20 == 0) {
-                Vfx.play(level, at, VfxKind.CERO_CHARGE, mob.getLookAngle(), ceroScale(mob), ceroColor(shot));
+                Vfx.play(level, at, VfxKind.CERO_CHARGE, mob.getLookAngle(), ceroScale(mob), ceroColor(shot),
+                        p -> SpiritSense.perceives(p, mob));
             }
         } else {
             float size = Math.clamp(mob.getBbWidth() * 0.6f, 0.6f, 3.0f);
-            level.sendParticles(shotParticle(shot, size), at.x, at.y, at.z, 3, size * 0.3, size * 0.3, size * 0.3, 0.0);
+            SpiritSense.particles(mob, shotParticle(shot, size), at.x, at.y, at.z, 3, size * 0.3, size * 0.3, size * 0.3, 0.0);
         }
         if (mob.charging == total - 1) {
-            level.playSound(null, mob.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 1.5f, 1.4f);
+            CreatureSounds.play(mob, mob.getX(), mob.getY(), mob.getZ(), CreatureSounds.Cue.CERO_CHARGE_CUE, Math.max(1.5f, CreatureSounds.hollow(mob.kind()).volume()), 1f);
         }
     }
 
@@ -132,8 +135,8 @@ final class HollowMoves {
         double len = HollowKind.SHOT_MAX * 0.6;
         for (double d = 0; d < len; d += 0.5) {
             Vec3 p = from.add(dir.scale(d));
-            level.sendParticles(ParticleTypes.SPLASH, p.x, p.y, p.z, 4, 0.4, 0.3, 0.4, 0.1);
-            if (((int) (d * 2)) % 4 == 0) level.sendParticles(ParticleTypes.BUBBLE, p.x, p.y, p.z, 2, 0.3, 0.3, 0.3, 0.05);
+            SpiritSense.particles(mob, ParticleTypes.SPLASH, p.x, p.y, p.z, 4, 0.4, 0.3, 0.4, 0.1);
+            if (((int) (d * 2)) % 4 == 0) SpiritSense.particles(mob, ParticleTypes.BUBBLE, p.x, p.y, p.z, 2, 0.3, 0.3, 0.3, 0.05);
         }
         AABB lane = new AABB(from, from.add(dir.scale(len))).inflate(1.0);
         for (LivingEntity e : victims(mob, lane)) {
@@ -142,8 +145,7 @@ final class HollowMoves {
             if (along < 0 || along > len || rel.subtract(dir.scale(along)).length() > 1.5) continue;
             e.hurtServer(level, mob.damageSources().mobAttack(mob), mob.kind().shotDamage);
         }
-        level.playSound(null, mob.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 0.7f);
-        level.playSound(null, mob.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 1.2f, 1.0f);
+        CreatureSounds.play(mob, CreatureSounds.Cue.WATER_SLASH);
         mob.playAnim(HollowEntity.ANIM_SPECIAL, 12);
     }
 
@@ -159,7 +161,7 @@ final class HollowMoves {
                     .add(0, pounce ? HollowKind.POUNCE_LIFT : HollowKind.LEAP_LIFT, 0));
             mob.leaping = 20;
             mob.playAnim(HollowEntity.ANIM_SPECIAL, 14);
-            level.playSound(null, mob.blockPosition(), SoundEvents.BREEZE_JUMP, SoundSource.HOSTILE, 1.0f, 0.8f);
+            CreatureSounds.playVoiced(mob, pounce ? CreatureSounds.Cue.POUNCE : CreatureSounds.Cue.LEAP);
             return true;
         }
         if (k.has(HollowKind.Special.PULL) && sees && dist >= 4 && dist <= HollowKind.PULL_RANGE) {
@@ -187,8 +189,7 @@ final class HollowMoves {
             boolean rush = k.has(HollowKind.Special.BLADE_RUSH);
             mob.dashing = rush ? HollowKind.RUSH_TICKS : HollowKind.CHARGE_TICKS;
             mob.playAnim(HollowEntity.ANIM_SPECIAL, mob.dashing);
-            level.playSound(null, mob.blockPosition(), rush ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.RAVAGER_ROAR,
-                    SoundSource.HOSTILE, 1.5f, rush ? 0.6f : 1.0f);
+            CreatureSounds.playVoiced(mob, rush ? CreatureSounds.Cue.BLADE_RUSH : CreatureSounds.Cue.CHARGE);
             return true;
         }
         if (k.has(HollowKind.Special.TELEPORT_DASH) && dist >= HollowKind.TELEPORT_MIN && dist <= HollowKind.TELEPORT_MAX) {
@@ -201,9 +202,9 @@ final class HollowMoves {
                     e.addEffect(new MobEffectInstance(MobEffects.WITHER, HollowKind.AURA_WITHER_TICKS * 2, 1), mob);
                 }
             }
-            level.sendParticles(ParticleTypes.ASH, mob.getX(), mob.getY() + 1, mob.getZ(), 80,
+            SpiritSense.particles(mob, ParticleTypes.ASH, mob.getX(), mob.getY() + 1, mob.getZ(), 80,
                     HollowKind.AURA_RADIUS * 0.6, 1.0, HollowKind.AURA_RADIUS * 0.6, 0.02);
-            level.playSound(null, mob.blockPosition(), SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 1.5f, 0.5f);
+            CreatureSounds.playVoiced(mob, CreatureSounds.Cue.RESPIRA);
             mob.playAnim(HollowEntity.ANIM_SPECIAL, 30);
             return true;
         }
@@ -228,7 +229,7 @@ final class HollowMoves {
         mob.setDeltaMovement(mob.dashX * speed, mob.getDeltaMovement().y, mob.dashZ * speed);
         mob.setYRot((float) (Math.atan2(mob.dashZ, mob.dashX) * 180.0 / Math.PI) - 90f);
         mob.yBodyRot = mob.getYRot();
-        level.sendParticles(rush ? ParticleTypes.SWEEP_ATTACK : ParticleTypes.CLOUD, mob.getX(), mob.getY() + 0.3, mob.getZ(),
+        SpiritSense.particles(mob, rush ? ParticleTypes.SWEEP_ATTACK : ParticleTypes.CLOUD, mob.getX(), mob.getY() + 0.3, mob.getZ(),
                 rush ? 1 : 3, 0.3, 0.1, 0.3, 0.0);
         float damage = (float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE)
                 * (rush ? HollowKind.RUSH_DAMAGE : HollowKind.CHARGE_DAMAGE);
@@ -254,13 +255,13 @@ final class HollowMoves {
         Vec3 line = to.subtract(from);
         for (double d = 0; d < line.length(); d += 0.4) {
             Vec3 p = from.add(line.normalize().scale(d));
-            level.sendParticles(trail, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+            SpiritSense.particles(mob, trail, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
         }
         target.hurtServer(level, mob.damageSources().mobAttack(mob), (float) mob.kind().attack * damageShare);
         fling(target, horizontal(target.position(), mob.position()).scale(HollowKind.PULL_STRENGTH).add(0, 0.35, 0));
         if (effect != null) target.addEffect(effect, mob);
         mob.playAnim(HollowEntity.ANIM_SPECIAL, 14);
-        level.playSound(null, mob.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.5f, 0.5f);
+        CreatureSounds.playVoiced(mob, effect != null ? CreatureSounds.Cue.SAND_GRAB : CreatureSounds.Cue.PULL);
     }
 
     private static void stomp(HollowEntity mob, ServerLevel level) {
@@ -272,9 +273,9 @@ final class HollowMoves {
                 fling(e, horizontal(mob.position(), e.position()).scale(0.8).add(0, 0.6, 0));
             }
         }
-        level.sendParticles(ParticleTypes.EXPLOSION, mob.getX(), mob.getY() + 0.2, mob.getZ(), 6, radius * 0.4, 0.1, radius * 0.4, 0.0);
-        level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY() + 0.2, mob.getZ(), 40, radius * 0.5, 0.1, radius * 0.5, 0.05);
-        level.playSound(null, mob.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5f, 0.6f);
+        SpiritSense.particles(mob, ParticleTypes.EXPLOSION, mob.getX(), mob.getY() + 0.2, mob.getZ(), 6, radius * 0.4, 0.1, radius * 0.4, 0.0);
+        SpiritSense.particles(mob, ParticleTypes.CLOUD, mob.getX(), mob.getY() + 0.2, mob.getZ(), 40, radius * 0.5, 0.1, radius * 0.5, 0.05);
+        CreatureSounds.playVoiced(mob, CreatureSounds.Cue.STOMP);
         mob.playAnim(HollowEntity.ANIM_SPECIAL, 16);
     }
 
@@ -287,7 +288,7 @@ final class HollowMoves {
             double d = mob.getRandom().nextDouble() * range;
             Vec3 p = from.add(dir.scale(d));
             double spread = d * 0.4;
-            level.sendParticles(ParticleTypes.SQUID_INK, p.x, p.y, p.z, 2, spread * 0.5, spread * 0.5, spread * 0.5, 0.02);
+            SpiritSense.particles(mob, ParticleTypes.SQUID_INK, p.x, p.y, p.z, 2, spread * 0.5, spread * 0.5, spread * 0.5, 0.02);
         }
         float damage = (float) mob.kind().attack * HollowKind.BREATH_DAMAGE;
         for (LivingEntity e : victims(mob, mob.getBoundingBox().inflate(range))) {
@@ -298,7 +299,7 @@ final class HollowMoves {
             }
         }
         mob.playAnim(HollowEntity.ANIM_SPECIAL, 20);
-        level.playSound(null, mob.blockPosition(), SoundEvents.GHAST_SCREAM, SoundSource.HOSTILE, 2.0f, 0.4f);
+        CreatureSounds.playVoiced(mob, CreatureSounds.Cue.BREATH);
     }
 
     private static boolean teleportBehind(HollowEntity mob, LivingEntity target, ServerLevel level) {
@@ -309,12 +310,12 @@ final class HollowMoves {
         AABB box = mob.getBoundingBox().move(dest.subtract(mob.position()));
         if (!level.noCollision(mob, box)) return false;
         Vec3 start = mob.position();
-        level.sendParticles(ParticleTypes.REVERSE_PORTAL, start.x, start.y + 1, start.z, 30, 0.3, 0.8, 0.3, 0.05);
+        SpiritSense.particles(mob, ParticleTypes.REVERSE_PORTAL, start.x, start.y + 1, start.z, 30, 0.3, 0.8, 0.3, 0.05);
         mob.teleportTo(dest.x, dest.y, dest.z);
         mob.getNavigation().stop();
         mob.getLookControl().setLookAt(target);
-        level.sendParticles(ParticleTypes.REVERSE_PORTAL, dest.x, dest.y + 1, dest.z, 30, 0.3, 0.8, 0.3, 0.05);
-        level.playSound(null, mob.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0f, 0.6f);
+        SpiritSense.particles(mob, ParticleTypes.REVERSE_PORTAL, dest.x, dest.y + 1, dest.z, 30, 0.3, 0.8, 0.3, 0.05);
+        CreatureSounds.play(mob, CreatureSounds.Cue.SONIDO);
         mob.playAnim(HollowEntity.ANIM_SPECIAL, 10);
         mob.doHurtTarget(level, target);
         mob.meleeCooldown = mob.kind().meleeCooldown;
@@ -323,10 +324,14 @@ final class HollowMoves {
 
     // ------------------------------------------------------------------ helpers
 
-    /** Living things in the box this Hollow may hurt: not itself, not fellow Hollows, not creative players. */
+    /**
+     * Living things in the box this Hollow may hurt: not itself, not fellow Hollows, not creative players, not players
+     * who cannot sense it (they stand in its auras, stomps and breath untouched).
+     */
     static List<LivingEntity> victims(HollowEntity mob, AABB box) {
         return mob.level().getEntitiesOfClass(LivingEntity.class, box,
-                e -> e != mob && e.isAlive() && !mob.spares(e) && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(e));
+                e -> e != mob && e.isAlive() && !mob.spares(e) && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(e)
+                        && !(e instanceof Player p && !SpiritSense.senses(mob, p)));
     }
 
     /** Where shots leave the body: in front of the face. */

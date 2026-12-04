@@ -267,5 +267,17 @@
   "pit.bleachmod.champion.8": "Old Ribcage",
   "pit.bleachmod.champion.9": "The Whistling Jaw",
   "pit.bleachmod.champion.10": "Bonewake",
-  "pit.bleachmod.champion.11": "Quiet Harrow"
+  "pit.bleachmod.champion.11": "Quiet Harrow",
+  "entity.bleachmod.hell_butterfly": "Hell Butterfly",
+  "item.bleachmod.hell_butterfly_spawn_egg": "Hell Butterfly Spawn Egg",
+  "entity.bleachmod.spirit_koi": "Spirit Koi",
+  "item.bleachmod.spirit_koi_spawn_egg": "Spirit Koi Spawn Egg",
+  "entity.bleachmod.rukon_ayu": "Rukongai Sweetfish",
+  "item.bleachmod.rukon_ayu_spawn_egg": "Rukongai Sweetfish Spawn Egg",
+  "item.bleachmod.spirit_koi": "Raw Spirit Koi",
+  "item.bleachmod.grilled_spirit_koi": "Grilled Spirit Koi",
+  "item.bleachmod.rukon_ayu": "Raw Sweetfish",
+  "item.bleachmod.salted_ayu": "Salted Sweetfish",
+  "item.bleachmod.spirit_koi_bucket": "Bucket of Spirit Koi",
+  "item.bleachmod.rukon_ayu_bucket": "Bucket of Sweetfish"
 }

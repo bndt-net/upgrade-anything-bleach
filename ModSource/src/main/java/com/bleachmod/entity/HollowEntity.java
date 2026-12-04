@@ -218,6 +218,7 @@ public class HollowEntity extends Monster implements BleachAnimatable {
         this.animTicks = 0;
         this.entityData.set(ANIM, ANIM_NONE);
         this.entityData.set(SHOWCASE, animation == null ? "" : animation);
+        if (isAddedToLevel()) SpiritSense.refreshSight(level()); // an exhibit is shown to everyone, aware or not
     }
 
     @Override
@@ -295,7 +296,39 @@ public class HollowEntity extends Monster implements BleachAnimatable {
     @Override
     public boolean canAttack(LivingEntity target) {
         if (spares(target)) return false;
+        if (target instanceof Player p && !SpiritSense.senses(this, p)) return false;
         return super.canAttack(target);
+    }
+
+    // ------------------------------------------------------------------ spirit sense: unseen, unheard, untouchable
+
+    /** Never sent to a player who cannot perceive it: nothing to draw, pick, outline or show in a HUD there. */
+    @Override
+    public boolean broadcastToPlayer(ServerPlayer player) {
+        return SpiritSense.shownTo(player, this, this.showcaseMode);
+    }
+
+    /** Ambient, hurt, death, step and roar sounds reach only players who perceive it. */
+    @Override
+    public void playSound(SoundEvent sound, float volume, float pitch) {
+        if (!SpiritSense.sound(this, sound, volume, pitch)) super.playSound(sound, volume, pitch);
+    }
+
+    /** It and a player who cannot sense it walk through each other. */
+    @Override
+    public void push(Entity other) {
+        if (!SpiritSense.passesThrough(this, other)) super.push(other);
+    }
+
+    @Override
+    protected void doPush(Entity other) {
+        if (!SpiritSense.passesThrough(this, other)) super.doPush(other);
+    }
+
+    /** An unseen Hollow nearby does not keep an unaware player from sleeping. */
+    @Override
+    public boolean isPreventingPlayerRest(ServerLevel level, Player player) {
+        return SpiritSense.senses(this, player);
     }
 
     @Override
@@ -343,9 +376,10 @@ public class HollowEntity extends Monster implements BleachAnimatable {
         this.dashing = 0;
         getNavigation().stop();
         playAnim(Anim.A_ROAR, ROAR_TICKS);
-        playSound(kind().isBoss() ? SoundEvents.WARDEN_ROAR : SoundEvents.RAVAGER_ROAR, getSoundVolume() + 1.0f, getVoicePitch());
+        CreatureSounds.playVoiced(this, CreatureSounds.roar(kind()));
         if (kind().isBoss()) {
-            Vfx.play(level, position().add(0, getBbHeight() * 0.5, 0), VfxKind.BOSS_ROAR, Vec3.ZERO, getBbHeight() / 3f, bossColor());
+            Vfx.play(level, position().add(0, getBbHeight() * 0.5, 0), VfxKind.BOSS_ROAR, Vec3.ZERO, getBbHeight() / 3f, bossColor(),
+                    p -> SpiritSense.shownTo(p, this, this.showcaseMode));
         }
         // Gillian class and above: the roar slows the players who hear it (Takuan halves it, Goods lane).
         if (kind().tier >= 2 && !this.showcaseMode) {
@@ -396,8 +430,8 @@ public class HollowEntity extends Monster implements BleachAnimatable {
     public boolean killedEntity(ServerLevel level, LivingEntity entity, DamageSource source) {
         if (entity instanceof HollowEntity && kind().has(HollowKind.Special.FEED)) {
             heal(getMaxHealth() * HollowKind.FEED_HEAL);
-            level.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight() * 0.8, getZ(), 8, 1.0, 1.0, 1.0, 0.1);
-            playSound(SoundEvents.GENERIC_EAT.value(), 2.0f, 0.5f);
+            SpiritSense.particles(this, ParticleTypes.HEART, getX(), getY() + getBbHeight() * 0.8, getZ(), 8, 1.0, 1.0, 1.0, 0.1);
+            CreatureSounds.playVoiced(this, CreatureSounds.Cue.FEED);
         }
         return super.killedEntity(level, entity, source);
     }
@@ -410,7 +444,8 @@ public class HollowEntity extends Monster implements BleachAnimatable {
         ItemStack weapon = source.getWeaponItem();
         if (weapon != null && weapon.is(ModKeys.ZANPAKUTO)) {
             this.purified = true;
-            Vfx.play(level, position(), VfxKind.HOLLOW_PURIFY, Vec3.ZERO, getBbHeight() / 2f, Vfx.DEFAULT_COLOR);
+            Vfx.play(level, position(), VfxKind.HOLLOW_PURIFY, Vec3.ZERO, getBbHeight() / 2f, Vfx.DEFAULT_COLOR,
+                    p -> SpiritSense.shownTo(p, this, this.showcaseMode));
         }
         ServerPlayer player = source.getEntity() instanceof ServerPlayer p ? p
                 : getLastHurtByPlayer() instanceof ServerPlayer p ? p : null;
@@ -457,11 +492,11 @@ public class HollowEntity extends Monster implements BleachAnimatable {
         this.deathTime++;
         if (level() instanceof ServerLevel level && !isRemoved()) {
             if (this.deathTime % 4 == 0 && !this.purified) {
-                level.sendParticles(ParticleTypes.SOUL, getX(), getY() + getBbHeight() * 0.5, getZ(),
+                SpiritSense.particles(this, ParticleTypes.SOUL, getX(), getY() + getBbHeight() * 0.5, getZ(),
                         2 + (int) getBbWidth(), getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0.02);
             }
             if (this.deathTime >= kind().deathTicks()) {
-                if (!this.purified) level.sendParticles(ParticleTypes.POOF, getX(), getY() + getBbHeight() * 0.4, getZ(),
+                if (!this.purified) SpiritSense.particles(this, ParticleTypes.POOF, getX(), getY() + getBbHeight() * 0.4, getZ(),
                         20 + (int) (getBbWidth() * 8), getBbWidth() * 0.5, getBbHeight() * 0.3, getBbWidth() * 0.5, 0.05);
                 remove(RemovalReason.KILLED);
             }
@@ -507,30 +542,43 @@ public class HollowEntity extends Monster implements BleachAnimatable {
         return !kind().isBoss() && !this.showcaseMode && super.removeWhenFarAway(distSqr);
     }
 
-    // ------------------------------------------------------------------ sounds (vanilla, retuned by size)
+    // ------------------------------------------------------------------ sounds: the voice table in CreatureSounds
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return kind().isBoss() ? SoundEvents.WITHER_AMBIENT : SoundEvents.ZOMBIE_AMBIENT;
+        return CreatureSounds.hollow(kind()).ambientSound();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return CreatureSounds.hollow(kind()).interval();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.GHAST_HURT;
+        return CreatureSounds.hollow(kind()).hurtSound();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.GHAST_DEATH;
+        return CreatureSounds.hollow(kind()).deathSound();
+    }
+
+    /** The block's own step, plus a heavy thud for a Menos (through playSound, so the spirit-sense gate applies). */
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState blockState) {
+        super.playStepSound(pos, blockState);
+        CreatureSounds.Voice voice = CreatureSounds.hollow(kind());
+        if (voice.step() != null) playSound(voice.step().get(), voice.volume() * CreatureSounds.STEP_SHARE, voice.pitch(this));
     }
 
     @Override
     public float getVoicePitch() {
-        return (float) Math.clamp(1.3 - kind().height * 0.07, 0.4, 1.2) + (this.random.nextFloat() - 0.5f) * 0.1f;
+        return CreatureSounds.hollow(kind()).pitch(this);
     }
 
     @Override
     protected float getSoundVolume() {
-        return kind().tier >= 2 ? 2.0f : 1.0f;
+        return CreatureSounds.hollow(kind()).volume();
     }
 }

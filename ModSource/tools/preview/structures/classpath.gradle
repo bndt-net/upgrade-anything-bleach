@@ -1,0 +1,11 @@
+// Init script for render_structures.py: writes the project's runtime classpath to -DcpOut=<file>.
+// Used as: gradlew --init-script tools/preview/structures/classpath.gradle bleachPrintCp -DcpOut=<file>
+// It adds a task from outside the build, so build.gradle stays untouched.
+allprojects {
+    afterEvaluate { p ->
+        p.tasks.register('bleachPrintCp') {
+            def cp = p.sourceSets.main.runtimeClasspath
+            doLast { new File(System.getProperty('cpOut')).text = cp.asPath }
+        }
+    }
+}

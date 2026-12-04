@@ -1,0 +1,10 @@
+{
+  "type": "bleachmod:site",
+  "site": "soul_burial_ground",
+  "environment": "bleachmod:sites",
+  "structure": "bleachmod:site_test/soul_burial_ground",
+  "max_ticks": 12000,
+  "required": false,
+  "manual_only": true,
+  "sky_access": true
+}

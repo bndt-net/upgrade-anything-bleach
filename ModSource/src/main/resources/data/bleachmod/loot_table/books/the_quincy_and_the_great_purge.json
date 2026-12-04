@@ -13,17 +13,824 @@
               "minecraft:written_book_content": {
                 "title": "The Quincy and the Great Purge",
                 "author": "Unknown hand, Quincy Ruins",
+                "generation": 0,
                 "pages": [
-                  "We were the Quincy. We killed Hollows without a sword, without a name, and without asking permission from anyone in Seireitei.",
-                  "Our arrows were made of the same reishi that a Hollow was made from. Where a Reaper cleanses, we destroyed. That was the crime, they said.",
-                  "They said our way unbalanced the worlds. A destroyed soul is not reborn, they said, and so the ledger of the dead slipped out of true.",
-                  "It may even have been true. But the Court did not teach us. The Court did not warn us. The Court decided, and the Court sent its blades.",
-                  "Two hundred years ago the Gotei came for us in force. They did not stop at the warriors. They did not spare the villages, nor the children who had not yet drawn a bow.",
-                  "The Quincy line did not end clean. A few of us survived by hiding among humans. We kept our crosses and told no one what they were.",
-                  "If you find a cross here, know that you are holding a grave marker. A bow of light costs nothing to draw, and Blut Vene will make you a wall, but it will not let you shoot.",
-                  "Do not ask us to forgive them. Ask only that the next time someone says \"for the balance,\" you look to see who is dying for it."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Quincy and",
+                        "bold": true,
+                        "color": "#1D4F9A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "the Great Purge",
+                        "bold": true,
+                        "color": "#1D4F9A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Left behind in the",
+                        "color": "#4E5866",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Quincy ruins",
+                        "color": "#4E5866",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Unknown hand,",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Quincy Ruins",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "What We Were",
+                        "bold": true,
+                        "color": "#1D4F9A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "e were the Quincy.",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "We killed Hollows",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "without a sword,",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "without a name, and",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "without asking",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "permission from",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "anyone in Seireitei.",
+                        "color": "#18233A"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Our arrows were made",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of the same reishi",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "that a Hollow was made",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "from. Where a Reaper",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cleanses, we",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "destroyed. That was",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the crime, they said.",
+                        "color": "#18233A"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Charge",
+                        "bold": true,
+                        "color": "#1D4F9A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "hey said our way",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "unbalanced the",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "worlds. A destroyed",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "soul is not reborn,",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "they said, and so the",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "ledger of the dead",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "slipped out of true.",
+                        "color": "#18233A"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "It may even have been",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "true. But the Court did",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "not teach us. The",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Court did not warn us.",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The Court decided,",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and the Court sent its",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "blades.",
+                        "color": "#18233A"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Purge",
+                        "bold": true,
+                        "color": "#1D4F9A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "wo hundred years",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "ago the Gotei came",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "for us in force. They",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "did not stop at the",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "warriors. They did not",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "spare the villages,",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "nor the children who",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "had not yet drawn a",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "bow.",
+                        "color": "#18233A"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The Quincy line did not",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "end clean. A few of us",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "survived by hiding",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "among humans. We kept",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "our crosses and told",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "no one what they",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "were.",
+                        "color": "#18233A"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "If you find a cross",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "here, know that you",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "are holding a grave",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "marker.",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A bow of light costs",
+                        "color": "#4E5866",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "nothing to draw,",
+                        "color": "#4E5866",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "and Blut Vene will",
+                        "color": "#4E5866",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "make you a wall, but",
+                        "color": "#4E5866",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "it will not let you",
+                        "color": "#4E5866",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "shoot.",
+                        "color": "#4E5866",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Do not ask us to",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "forgive them. Ask only",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "that the next time",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "someone says ",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "“for",
+                        "color": "#3E5A80",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the balance,”",
+                        "color": "#3E5A80",
+                        "italic": true
+                      },
+                      {
+                        "text": " you look",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "to see who is dying",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "for it.",
+                        "color": "#18233A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#1D4F9A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.the_quincy_and_the_great_purge.title",
+                "fallback": "The Quincy and the Great Purge",
+                "color": "#9CCBFF",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.the_quincy_and_the_great_purge.kind",
+                  "fallback": "Left behind in the Quincy ruins",
+                  "color": "#C2CCD8",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_the_quincy_and_the_great_purge"
             }
           }
         }

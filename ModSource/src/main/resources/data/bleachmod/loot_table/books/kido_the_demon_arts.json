@@ -13,16 +13,748 @@
               "minecraft:written_book_content": {
                 "title": "Kido, the Demon Arts",
                 "author": "Seireitei Archives",
+                "generation": 1,
                 "pages": [
-                  "Kido is the art of spell and incantation. A Reaper gathers reishi from the air, shapes it with the mind, and gives it a name aloud.",
-                  "There are three kinds. Hado are the spells of attack. Bakudo are the spells of binding. Kaido are the spells of healing, and they belong to the Fourth Division.",
-                  "Each spell has a number from one to ninety-nine. A low number is quick and weak. A high number is slow and terrible, and not all who attempt it survive the attempt.",
-                  "Reciting the full incantation raises the power. Skipping it is faster, and the spell is hollow. A Reaper must choose between speed and strength in every fight.",
-                  "The Kido Corps is a body of specialists in this art. They keep the Senkaimon, build the great barriers, and seal what must be sealed.",
-                  "Remember that Kido draws on the same well as the sword. Spend too much and your blade has nothing left to give.",
-                  "A cautious student begins with the binding arts. A bound enemy is easier to cleanse than a dead one, and a bound enemy can still be questioned."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Kido, the Demon",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Arts",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A record of the",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Spoken Art",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "ido is the art of",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "spell and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "incantation. A Reaper",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "gathers reishi from",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the air, shapes it with",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the mind, and gives it a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "name aloud.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "There are three",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "kinds. ",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "Hado",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": " are the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "spells of attack.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Bakudo",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": " are the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "spells of binding.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Kaido",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": " are the spells",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of healing, and they",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "belong to the Fourth",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Division.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Each spell has a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "number from one to",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "ninety-nine. A low",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "number is quick and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "weak. A high number is",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "slow and terrible, and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "not all who attempt it",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "survive the attempt.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Incantation",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "eciting the full",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "incantation raises",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the power. Skipping it",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "is faster, and the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "spell is hollow. A",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Reaper must choose",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "between speed and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "strength in every",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "fight.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Kido Corps",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "he Kido Corps is a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "body of specialists",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "in this art. They keep",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the Senkaimon, build",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the great barriers,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and seal what must be",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "sealed.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Remember that Kido",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "draws on the same",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "well as the sword.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Spend too much",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "and your blade has",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "nothing left to give.",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "A cautious student",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "begins with the binding",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "arts. A bound enemy is",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "easier to cleanse",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "than a dead one, and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a bound enemy can",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "still be questioned.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.kido_the_demon_arts.title",
+                "fallback": "Kido, the Demon Arts",
+                "color": "#E86A5E",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.kido_the_demon_arts.kind",
+                  "fallback": "A record of the Seireitei Archives",
+                  "color": "#C9A9A0",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_kido_the_demon_arts"
             }
           }
         }

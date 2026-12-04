@@ -53,8 +53,5 @@ def build():
     m.octagon(base, POMMEL, HILT0 - 0.35, 0.72, bronze_dk, "kashira_cap")
 
     # ---- display
-    hk.anchored(m, "thirdperson_righthand", (0, -90, 10), 0.6, GRIP)
-    hk.anchored(m, "thirdperson_lefthand", (0, -90, 10), 0.6, GRIP)
-    hk.anchored(m, "firstperson_righthand", (0, -90, -20), 0.45, GRIP)
-    hk.anchored(m, "firstperson_lefthand", (0, -90, -20), 0.45, GRIP)
+    hk.sword_display(m, GRIP, tp_rot=(0, 90, -10), fp_rot=(0, 90, 20), span=(POMMEL, BLADE0 + BLADE_LEN))
     return m

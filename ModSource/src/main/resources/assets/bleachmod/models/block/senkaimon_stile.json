@@ -1,0 +1,97 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "bleachmod:block/senkaimon_light",
+    "light": "bleachmod:block/senkaimon_light",
+    "glow": {
+      "sprite": "bleachmod:block/senkaimon_glow",
+      "force_translucent": true
+    },
+    "panel": "bleachmod:block/shoji_door",
+    "edge": "bleachmod:block/shoji_door_edge"
+  },
+  "elements": [
+    {
+      "from": [
+        -1,
+        0,
+        6
+      ],
+      "to": [
+        2,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            0,
+            16,
+            16
+          ],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [
+            13,
+            0,
+            16,
+            16
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            6,
+            0,
+            8,
+            16
+          ],
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "from": [
+        -1,
+        0,
+        8
+      ],
+      "to": [
+        1,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            0,
+            16,
+            16
+          ],
+          "texture": "#edge"
+        },
+        "south": {
+          "uv": [
+            14,
+            0,
+            16,
+            16
+          ],
+          "texture": "#edge"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            10,
+            16
+          ],
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

@@ -6,8 +6,6 @@ import com.bleachmod.combat.ProjectileKind;
 import com.bleachmod.combat.Projectiles;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,8 +28,11 @@ public final class HollowProjectiles {
         BleachProjectile projectile = Projectiles.shootAt(shooter, kind, damage, speed, target);
         if (projectile == null) return;
         projectile.setPos(from.x, from.y, from.z);
-        level.playSound(null, shooter.blockPosition(), cero ? SoundEvents.WARDEN_SONIC_BOOM : SoundEvents.LLAMA_SPIT,
-                SoundSource.HOSTILE, cero ? 1.5f : 1.0f, cero ? 1.3f : 0.7f);
+        CreatureSounds.Cue cue = cero ? CreatureSounds.Cue.CERO_FIRE_CUE
+                : kind == ProjectileKind.LEECH_BOMB ? CreatureSounds.Cue.LEECH_BOMB : CreatureSounds.Cue.ACID_SPIT;
+        // A Cero carries as far as the shooter's voice (a Gillian's is heard from far away).
+        CreatureSounds.play(shooter, shooter.getX(), shooter.getY(), shooter.getZ(), cue,
+                cero ? Math.max(1.25f, CreatureSounds.hollow(shooter.kind()).volume()) : 1f, 1f);
     }
 
     private static ProjectileKind kindOf(HollowKind.Shot shot) {

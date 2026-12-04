@@ -72,10 +72,11 @@ def build():
     m.octagon(base, HILT0 - 0.35, HILT0 + 0.5, 1.04, bronze, "kashira")
     m.octagon(base, POMMEL, HILT0 - 0.3, 0.66, bronze, "kashira_cap", sides=4)
 
-    # ---- chain from the pommel, drooping toward the spine side (down when held), crescent at the end
-    pts = [(CX - 0.1, POMMEL + 0.2, CZ), (CX - 1.8, POMMEL - 2.7, CZ + 0.3),
-           (CX - 4.6, POMMEL - 3.4, CZ + 0.6), (CX - 7.4, POMMEL - 2.8, CZ + 0.8),
-           (CX - 9.4, POMMEL - 1.2, CZ + 0.9)]
+    # ---- chain from the pommel, drooping toward the edge side (down when held: the blade is held edge down,
+    #      see the display below), crescent at the end
+    pts = [(CX + 0.1, POMMEL + 0.2, CZ), (CX + 1.8, POMMEL - 2.7, CZ + 0.3),
+           (CX + 4.6, POMMEL - 3.4, CZ + 0.6), (CX + 7.4, POMMEL - 2.8, CZ + 0.8),
+           (CX + 9.4, POMMEL - 1.2, CZ + 0.9)]
     last, _ = sp.chain(m, pts, 2.6, 1.15, 0.3, steel, name="chain")
     # crescent: hangs from the last link, horns pointing away from the chain
     # the convex back faces the chain; horns and the sharp concave edge point onward
@@ -90,8 +91,6 @@ def build():
     m.box((c[0] - 0.55, c[1] - 0.15, c[2] - 0.4), (c[0] + 0.45, c[1] + 0.75, c[2] + 0.4), steel, None, "socket")
 
     # ---- display
-    hk.anchored(m, "thirdperson_righthand", (0, -90, 10), 0.6, GRIP)
-    hk.anchored(m, "thirdperson_lefthand", (0, -90, 10), 0.6, GRIP)
-    hk.anchored(m, "firstperson_righthand", (0, -75, -18), 0.45, GRIP, nudge=(0, 1.5, 0))
-    hk.anchored(m, "firstperson_lefthand", (0, -75, -18), 0.45, GRIP, nudge=(0, 1.5, 0))
+    hk.sword_display(m, GRIP, tp_rot=(0, 90, -10), fp_rot=(0, 105, 18), span=(POMMEL, BLADE0 + BLADE_LEN),
+                     fp_nudge=(0, 1.5, 0))
     return m

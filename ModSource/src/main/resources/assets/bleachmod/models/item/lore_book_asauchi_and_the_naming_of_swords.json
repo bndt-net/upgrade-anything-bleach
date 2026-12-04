@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bleachmod:item/lore/asauchi_and_the_naming_of_swords"
+  }
+}

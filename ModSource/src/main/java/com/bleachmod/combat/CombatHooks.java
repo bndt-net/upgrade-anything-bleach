@@ -46,9 +46,13 @@ public final class CombatHooks {
         return Charms.has(player, CombatItems.KENPACHI_BELLS.get());
     }
 
-    /** Multiplier on the distance from which Hollows notice this player: 1.5 with Kenpachi's Bells, else 1. */
+    /**
+     * Multiplier on the distance from which Hollows notice this player: 1.5 with Kenpachi's Bells, times 0.75 in all
+     * four pieces of Urahara's outfit, else 1.
+     */
     public static float noticeRangeMultiplier(Player player) {
-        return alwaysNoticed(player) ? CombatStats.BELLS_NOTICE_MULTIPLIER : 1f;
+        float multiplier = alwaysNoticed(player) ? CombatStats.BELLS_NOTICE_MULTIPLIER : 1f;
+        return ArmorSets.wearsUrahara(player) ? multiplier * CombatStats.URAHARA_NOTICE_MULTIPLIER : multiplier;
     }
 
     /** Technique ready times (game time) of a player, read-only; null when none. Used by the cooldown HUD sync. */

@@ -1,0 +1,20 @@
+{
+  "message.bleachmod.paths.chosen": "Your path is Reiatsu. Upgrade Arsenal's paths are closed to you now. Nothing is handed to you: earn your power.",
+  "message.bleachmod.paths.chosen.soul_reaper": "Soul Reaper: find an Asauchi in shrines and old ruins, fight with an ordinary sword until it wears out and may awaken as one, or earn one later at the Great Forge. Use the Asauchi to bind it.",
+  "message.bleachmod.paths.chosen.quincy": "Quincy: find a Quincy Cross and use it.",
+  "message.bleachmod.paths.chosen.fullbringer": "Fullbringer: use a memento with enough Hollow Fragments.",
+  "message.bleachmod.paths.refused": "Your path is %s. Reiatsu cannot share your soul with it.",
+  "message.bleachmod.paths.confirm": "Use it again within %s seconds to give that path up for good (its skill points are refunded).",
+  "message.bleachmod.paths.switched": "You gave up %s. Reiatsu takes its place.",
+  "message.bleachmod.paths.legacy": "Your path is %s. Reiatsu cannot share your soul with it, and this version of Upgrade Arsenal cannot switch paths.",
+  "message.bleachmod.paths.name.energy": "Cursed Energy",
+  "message.bleachmod.paths.name.pact": "Heaven's Pact",
+  "message.bleachmod.paths.name.nen": "Nen",
+  "message.bleachmod.paths.name.other": "another power",
+  "awaken.path.reiatsu.name": "Reiatsu",
+  "awaken.path.reiatsu.tagline": "The power of your own soul, drawn out and given a blade.",
+  "awaken.path.reiatsu.line1": "Three ways to awaken: Soul Reaper, Quincy or Fullbringer.",
+  "awaken.path.reiatsu.line2": "Your Zanpakuto grows with you, then speaks its name.",
+  "awaken.path.reiatsu.line3": "Spiritual pressure sharpens with every Hollow you cut down.",
+  "awaken.path.reiatsu.begin": "Nothing is handed to you: earn an Asauchi, a Quincy Cross or a Fullbring memento."
+}

@@ -361,6 +361,12 @@ class Model:
                 glow[v:v + h, u:u + w] = fc.glowa
         self.texture = Image.fromarray(img, "RGBA")
         self.glow = Image.fromarray(glow, "RGBA") if glow[:, :, 3].any() else None
+        # The mobs listed in hd_paint.HD_MOBS get a finer picture on the same UV layout (the model file is
+        # unchanged: GeckoLib scales UVs by the size written in it). For every other model this does nothing.
+        import hd_paint
+        k = hd_paint.factor(self)
+        if k > 1:
+            self.texture, self.glow = hd_paint.paint_hd(self, k)
 
     # --------------------------------------------------------------- JSON
     def geo_json(self):

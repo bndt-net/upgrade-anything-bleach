@@ -11,10 +11,10 @@ import com.mojang.serialization.DataResult;
  */
 enum Site {
     //               id                      how it is placed     reach  below  above  steep
-    URAHARA_SHOP("urahara_shop", Placement.SURFACE, 12, 21, 16, 5),
+    URAHARA_SHOP("urahara_shop", Placement.SURFACE, 16, 24, 17, 5),
     HOLLOW_DEN("hollow_den", Placement.DEN, 26, 8, 24, 0),
-    ACADEMY_DOJO("academy_dojo", Placement.SURFACE, 13, 14, 18, 5),
-    SENKAIMON_SHRINE("senkaimon_shrine", Placement.SURFACE, 11, 14, 10, 6),
+    ACADEMY_DOJO("academy_dojo", Placement.SURFACE, 16, 14, 20, 5),
+    SENKAIMON_SHRINE("senkaimon_shrine", Placement.SURFACE, 13, 14, 14, 6),
     LAS_NOCHES_OUTPOST("las_noches_outpost", Placement.SURFACE, 18, 12, 14, 8),
     MENOS_PIT("menos_pit", Placement.CAVERN, 20, 14, 22, 0),
     // the Overworld places where a Human finds a first Asauchi or another path (Design/Structures.md, "More Overworld")
@@ -28,14 +28,14 @@ enum Site {
     // Soul Society landmarks (Design/Structures.md, Factions.md "Seireitei", Dimensions.md "The Royal Palace")
     RUKONGAI_VILLAGE("rukongai_village", Placement.SURFACE, 27, 10, 14, 6),
     SEIREITEI("seireitei", Placement.LEVELLED, 82, 26, 60, 0),
-    SHIBA_HOUSE("shiba_house", Placement.SURFACE, 19, 12, 34, 8),
+    SHIBA_HOUSE("shiba_house", Placement.SURFACE, 21, 12, 34, 8),
     ROYAL_PALACE("royal_palace", Placement.PALACE, 56, 16, 50, 0),
     // Hueco Mundo: the fortress of the Espada (Design/Factions.md, "Las Noches")
-    LAS_NOCHES("las_noches", Placement.LEVELLED, 100, 26, 60, 0),
+    LAS_NOCHES("las_noches", Placement.LEVELLED, 100, 26, 74, 0),
     // Hueco Mundo, Design/Expansion.md 21.2: the Proving Pit, the three Privaron towers, the lost expedition camps
     PROVING_PIT("proving_pit", Placement.SURFACE, 21, 13, 14, 8),
-    PRIVARON_TOWER_DORDONI("privaron_tower_dordoni", Placement.SURFACE, 15, 6, 40, 10),
-    PRIVARON_TOWER_CIRUCCI("privaron_tower_cirucci", Placement.SURFACE, 15, 6, 48, 10),
+    PRIVARON_TOWER_DORDONI("privaron_tower_dordoni", Placement.SURFACE, 25, 6, 40, 10),
+    PRIVARON_TOWER_CIRUCCI("privaron_tower_cirucci", Placement.SURFACE, 15, 6, 54, 10),
     PRIVARON_TOWER_GANTENBAINNE("privaron_tower_gantenbainne", Placement.SURFACE, 16, 6, 36, 10),
     LOST_EXPEDITION_CAMP("lost_expedition_camp", Placement.SURFACE, 14, 5, 8, 6);
 
@@ -76,11 +76,27 @@ enum Site {
 
     /**
      * Least distance in chunks (square) from a Privaron tower to the origin Las Noches. The origin set (spacing 4096,
-     * separation 4095) always starts the fortress in chunk (0, 0) of its 4096-chunk region; the structure set's exclusion
-     * zone stops at 16 chunks (the codec's limit), so the full gap is checked in {@link SiteStructure}.
+     * separation 4095) always starts the fortress in chunk (0, 0) of its 4096-chunk region; an exclusion zone stops at
+     * 16 chunks (the codec's limit) and the set's one zone now keeps it off the Proving Pits, so the gap is checked in
+     * {@link SiteStructure}.
      */
     static final int PRIVARON_FORTRESS_GAP = 20;
     static final int ORIGIN_REGION = 4096;
+    /**
+     * Least distance in chunks (square) from the Las Noches outpost and the Proving Pit to the origin Las Noches. Their
+     * structure sets spend their one exclusion zone on keeping apart from each other (Design/Structures.md, "Spacing"),
+     * so the old 9-chunk origin zone is checked here instead.
+     */
+    static final int HUECO_FORTRESS_GAP = 9;
+
+    /** Chunks this site keeps from the origin Las Noches (0 when it has no such rule). */
+    int originGap() {
+        return switch (this) {
+            case PRIVARON_TOWER_DORDONI, PRIVARON_TOWER_CIRUCCI, PRIVARON_TOWER_GANTENBAINNE -> PRIVARON_FORTRESS_GAP;
+            case LAS_NOCHES_OUTPOST, PROVING_PIT -> HUECO_FORTRESS_GAP;
+            default -> 0;
+        };
+    }
 
     /** The districts of the site, one piece each; a small site is one square part of its reach. */
     List<Part> parts() {

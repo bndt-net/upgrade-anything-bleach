@@ -1,0 +1,10 @@
+{
+  "type": "bleachmod:site",
+  "site": "rukongai_village",
+  "environment": "bleachmod:sites",
+  "structure": "bleachmod:site_test/rukongai_village",
+  "max_ticks": 12000,
+  "required": false,
+  "manual_only": true,
+  "sky_access": true
+}

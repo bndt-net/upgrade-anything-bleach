@@ -106,7 +106,7 @@ public final class Dangai {
                 BlockPos.containing(direct.position()), 0));
         int lane = (crossing.members.size() - 1) % 3 - 1;
         Vec3 start = new Vec3(crossing.startX + 0.5, WorldRules.DANGAI_FLOOR_Y, 0.5 + lane * 2);
-        return new TeleportTransition(dangai, start, Vec3.ZERO, -90f, 0f, TeleportTransition.PLAY_PORTAL_SOUND.then(e -> {
+        return new TeleportTransition(dangai, start, Vec3.ZERO, -90f, 0f, Travel.SENKAIMON_ARRIVAL.then(e -> {
             e.setPortalCooldown(WorldRules.ARRIVAL_COOLDOWN_TICKS);
             if (e instanceof ServerPlayer p) {
                 p.sendOverlayMessage(Component.translatable("message.bleachmod.dangai_enter"));
@@ -147,7 +147,7 @@ public final class Dangai {
         double days = ticks / 20.0 * WorldRules.DANGAI_TIME_FACTOR / 86400.0;
         String shown = String.format(java.util.Locale.ROOT, "%.1f", days);
         player.teleport(new TeleportTransition(target, Vec3.atBottomCenterOf(arrival), Vec3.ZERO, player.getYRot(), player.getXRot(),
-                TeleportTransition.PLAY_PORTAL_SOUND.then(e -> {
+                Travel.SENKAIMON_ARRIVAL.then(e -> {
                     e.setPortalCooldown(WorldRules.ARRIVAL_COOLDOWN_TICKS);
                     if (e instanceof ServerPlayer p && ticks > 0) {
                         p.sendSystemMessage(Component.translatable("message.bleachmod.dangai_time_outside", shown));

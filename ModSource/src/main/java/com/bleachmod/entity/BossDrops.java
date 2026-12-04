@@ -92,7 +92,7 @@ public final class BossDrops {
                     ArmorType.BODY, 0),
             EncounterStats.CROWN_ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_TURTLE, 0f, 0f, HOLLOW_MASKS,
             ResourceKey.create(EquipmentAssets.ROOT_ID, BleachMod.id("crown_of_hueco_mundo")));
-    public static final DeferredItem<RelicItem> CROWN_OF_HUECO_MUNDO = ModTab.add(ITEMS.registerItem("crown_of_hueco_mundo", RelicItem::new,
+    public static final DeferredItem<RelicItem> CROWN_OF_HUECO_MUNDO = ModTab.add(ITEMS.<RelicItem>registerItem("crown_of_hueco_mundo", GeoRelicItem::new,
             p -> p.humanoidArmor(CROWN_MATERIAL, ArmorType.HELMET).rarity(Rarity.EPIC).fireResistant()));
 
     // ------------------------------------------------------------------ blocks made from relics

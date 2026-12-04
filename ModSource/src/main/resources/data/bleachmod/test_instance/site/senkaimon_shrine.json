@@ -1,0 +1,10 @@
+{
+  "type": "bleachmod:site",
+  "site": "senkaimon_shrine",
+  "environment": "bleachmod:sites",
+  "structure": "bleachmod:site_test/senkaimon_shrine",
+  "max_ticks": 12000,
+  "required": false,
+  "manual_only": true,
+  "sky_access": true
+}

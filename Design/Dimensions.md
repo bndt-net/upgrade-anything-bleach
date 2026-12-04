@@ -8,6 +8,9 @@ The spec for the World lane.
 - Terrain: gentle green hills and plains (Rukongai), built from `soul_grass`, `soul_dirt` and vanilla stone below.
 - Seireitei, Rukongai and the other Soul Society buildings are generated structures (`Structures.md`). Blocks for building more exist: `seireitei_wall`, `seireitei_roof`, `seireitei_floor`, `sekkiseki`, `rukon_planks`, and the building set below.
 - Biomes: `rukongai_plains` (sparse black pines) and `rukongai_hills` (black pine groves), both with vanilla plains trees, grass and ores.
+- Water: the terrain almost never dips below sea level 62 (a lake 2 deep about once per 19,000 to 33,000 chunks, from an offline model of the noise, 2 seeds), so standing water comes from ponds: `bleachmod:soul_pond`, a vanilla lake feature with `soul_dirt` banks, 2 to 3 deep, flush with the ground, in the "lakes" step of both biomes. Rarity 1 in 7 chunks in the plains and 1 in 4 in the hills (`POND_RARITY_*` in `ModSource/tools/world_data.py`), aiming at one pond per 6 to 10 chunks; the real rate has not been measured in game.
+- Wildlife: Hell Butterflies, Spirit Koi and Rukongai Sweetfish (`HollowRoster.md`, "Passive creatures"). The fish live in the ponds.
+- A lit Senkaimon is indexed as a point of interest (`bleachmod:open_senkaimon`, `world/WorldPoi.java`); other lanes find one with `WorldHooks.openSenkaimonNear(level, pos, radius)`. A gate lit before this was added, in a chunk section that already held another point of interest, is not found until it is closed and lit again.
 
 ### Soul Society building set and black pine
 
@@ -23,8 +26,8 @@ The World lane's building blocks (`world/BuildingBlocks.java`, `Expansion.md` 19
 
 - Endless white desert under a permanent night sky with a fixed crescent moon. No weather, no day cycle.
 - Terrain: rolling dunes of `hueco_sand` over `hueco_sandstone`, outcrops of `hueco_rock`, scattered dead quartz trees (`quartz_tree_log`, `quartz_tree_branch`).
-- Biomes: `hueco_dunes` (open sand: geodes, moon lilies, rare rock outcrops), `hueco_rocklands` (rock outcrops; Adjuchas spawn here at full weight and elsewhere only one try in six) and `menos_forest` (the caverns below).
-- Every class of Hollow spawns here; Vasto Lordes are rare.
+- Biomes: `hueco_dunes` (open sand: geodes, moon lilies, rare rock outcrops), `hueco_rocklands` (rock outcrops; the Adjuchas' hunting ground) and `menos_forest` (the caverns below, home of the Gillians).
+- Hollows of tiers 1 to 3 spawn here from the spawn director, not from the biome lists; Vasto Lordes come only as rare far-out encounters. Rates, caps and tier bands: `HollowRoster.md`, "Spawning in Hueco Mundo".
 
 ### Reishi-dense air
 
@@ -37,7 +40,7 @@ A cavern layer under the desert. Features (`worldgen/placed_feature/`):
 - **Giant quartz trunks** (`menos_trunk`, custom feature `MenosTrunkFeature`): radius 1 to 2 columns of `quartz_tree_log` rising from the cavern floor to the sand ceiling (never more than 160 blocks), with a crown of `quartz_tree_branch` 2 to 6 blocks high. About one trunk try in three per chunk between Y -40 and 8. Each trunk block has a 5% chance of being a glowing **`menos_ember`** knot (light 12, mined with a pickaxe).
 - **Quartz trees** (`menos_forest_trees`): 24 tries per chunk between Y -52 and 24, standing on the cavern ground.
 - **Hierro ore** (`hierro_ore`, in `hueco_rock`): veins of up to 5 blocks, 3 tries per chunk, Y -56 to 16, only in the forest. Drops `raw_hierro` (fortune applies); blasting gives `hierro_plate`.
-- **Spawns**: Gillian (weight 40), Menos Forest Gillian (30), Evolving Gillian (10): the only biome where Gillians spawn in number.
+- **Spawns**: the only place Gillians spawn: Gillian (weight 40), Menos Forest Gillian (30), Evolving Gillian (10, from danger band 2), one at a time and never within 40 blocks of another big Hollow. Plus Adjuchas. See `HollowRoster.md`, "Spawning in Hueco Mundo".
 
 ### Hueco Mundo resources
 
@@ -53,7 +56,7 @@ A cavern layer under the desert. Features (`worldgen/placed_feature/`):
 
 Hueco Mundo's time is fixed, so a tide runs on game time (`world/HollowTide.java`): **every 72000 ticks** (three day-lengths), the last **5 minutes** (6000 ticks) are a tide. The moon's colour and the fog go red (a fade of 5 s), and a horn sounds.
 
-- Every 10 seconds each player in Hueco Mundo has a 50% chance of an extra pack appearing 24 to 40 blocks away: one **Adjuchas leader** with 2 to 4 followers, each follower a Gillian with 15% chance, otherwise an ordinary Hollow. No new pack while 18 Hollows are within 64 blocks.
+- Ambient groups pause during a tide; the tide's packs take their place (they never stack). Every 10 seconds each player in Hueco Mundo has a 50% chance of a pack appearing 24 to 44 blocks away, behind them: one **Adjuchas leader** with 2 to 3 followers, each follower a Gillian with 15% chance, otherwise an ordinary Hollow. Inside the calm radius around the arrival point the leader is an ordinary Hollow and there are no Gillians. No new pack while 16 Hollows are within 64 blocks (numbers in `entity/SpawnStats.java`).
 - Kills during a tide drop double Kan.
 - A player who is in Hueco Mundo within 2 seconds of the tide starting and stays above ground (feet at most 3 blocks below the surface) for the whole tide gets the quest tick `survived_tide`.
 

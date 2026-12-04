@@ -275,10 +275,10 @@ FEATURES = [
         "Index: build guides for the four multiblocks, 23 structures, beings, items, search",
         "A /test gallery that lays out every mob, item, block and structure",
     ]),
-    ("In the Upgrade Anything pack", [
-        "Made for Upgrade Anything 2.5.0 (Upgrade Arsenal 1.5.0); also runs on 2.4.1 and on its own",
+    ("In the Shonen Awakening pack", [
+        "Made for Shonen Awakening 2.5.0 (Upgrade Arsenal 1.5.0); also runs on Upgrade Anything 2.4.1 and on its own",
         "The handbook quests also show in the pack's own quest book, plus crossover steps",
-        "Asauchi in the pack's chests (8% common, 20% rare); pack bosses have spiritual pressure",
+        "Asauchi are found in Bleach places only, never in the pack's personal chests; pack bosses have spiritual pressure",
         "The Upgrader cannot hand out or reroll earned Bleach items",
         "Every key is unbound by default: set them under Key Binds, Bleach: Soul Reaper",
     ]),

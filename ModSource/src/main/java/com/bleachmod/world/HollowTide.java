@@ -1,19 +1,18 @@
 package com.bleachmod.world;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 import com.bleachmod.core.ModKeys;
+import com.bleachmod.entity.HollowSpawns;
+import com.bleachmod.entity.SpawnStats;
+import com.bleachmod.entity.SpiritSense;
 import com.bleachmod.quest.QuestEvent;
 import com.bleachmod.quest.Quests;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -24,19 +23,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * The Hollow tide (Design/Expansion.md 21.2): every third Hueco Mundo night-cycle, for five minutes, Hollow packs led by
- * an Adjuchas pour in around every player in Hueco Mundo. Hueco Mundo's time is fixed, so the cycle is counted in game
+ * an Adjuchas pour in around every player in Hueco Mundo (packs: {@link HollowSpawns#tidePack}, numbers in {@link SpawnStats}). Hueco Mundo's time is fixed, so the cycle is counted in game
  * time ({@link WorldRules#TIDE_PERIOD_TICKS}); the tide is the last {@link WorldRules#TIDE_LENGTH_TICKS} of each
  * period. Because the client also knows the game time, it works out the tide (the red fog) itself: nothing is synced.
  * Hollows are chosen by the {@code bleachmod:hollow_tier_N} tags, never by class.
@@ -77,6 +72,8 @@ public final class HollowTide {
             end(level);
         }
         running = now;
+        // Ambient Hollows (paused while a tide runs: the tide packs below take their place, so the two never stack).
+        HollowSpawns.tickHueco(level, now);
         if (!now) {
             return;
         }
@@ -86,10 +83,11 @@ public final class HollowTide {
                 return player == null || player.level() != level || !eligible(level, player);
             });
         }
-        if (time % WorldRules.TIDE_PACK_INTERVAL_TICKS == 0 && level.getDifficulty() != Difficulty.PEACEFUL) {
+        if (time % SpawnStats.TIDE_PACK_INTERVAL == 0 && level.getDifficulty() != Difficulty.PEACEFUL
+                && level.getGameRules().get(GameRules.SPAWN_MOBS)) {
             for (ServerPlayer player : List.copyOf(level.players())) {
-                if (!player.isSpectator() && player.isAlive()) {
-                    trySpawnPack(level, player);
+                if (SpiritSense.hunts(player)) {
+                    HollowSpawns.tidePack(level, player);
                 }
             }
         }
@@ -98,11 +96,15 @@ public final class HollowTide {
     static void onServerStopped(ServerStoppedEvent event) {
         running = false;
         SURVIVORS.clear();
+        HollowSpawns.reset();
     }
 
     private static void start(ServerLevel level, boolean fresh) {
         SURVIVORS.clear();
         for (ServerPlayer player : level.players()) {
+            if (!SpiritSense.hunts(player)) {
+                continue; // a player Hollows cannot notice feels no tide: no title, no horn, no packs, no quest
+            }
             announce(player, "title.bleachmod.tide", "title.bleachmod.tide.subtitle");
             if (fresh && eligible(level, player)) {
                 SURVIVORS.add(player.getUUID());
@@ -115,7 +117,7 @@ public final class HollowTide {
             if (SURVIVORS.contains(player.getUUID()) && eligible(level, player)) {
                 Quests.trigger(player, QuestEvent.ABILITY, WorldRules.TIDE_QUEST_TARGET, 1);
                 player.sendSystemMessage(Component.translatable("message.bleachmod.tide_survived").withStyle(ChatFormatting.GOLD));
-            } else {
+            } else if (SpiritSense.hunts(player)) {
                 player.sendSystemMessage(Component.translatable("message.bleachmod.tide_end").withStyle(ChatFormatting.GRAY));
             }
         }
@@ -131,72 +133,13 @@ public final class HollowTide {
                 64f, 1f, player.getRandom().nextLong()));
     }
 
-    /** Alive, not a spectator, and above ground (feet near the surface at their X/Z). */
+    /** Alive, hunted by Hollows (spirit sense), not a spectator, and above ground (feet near the surface at their X/Z). */
     private static boolean eligible(ServerLevel level, ServerPlayer player) {
-        if (!player.isAlive() || player.isSpectator()) {
+        if (!player.isAlive() || player.isSpectator() || !SpiritSense.hunts(player)) {
             return false;
         }
         int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ());
         return player.getBlockY() >= surface - WorldRules.TIDE_SURFACE_TOLERANCE;
-    }
-
-    /** One pack near the player: an Adjuchas (class 3) leading 2..4 class 1 (sometimes class 2) Hollows. */
-    private static void trySpawnPack(ServerLevel level, ServerPlayer player) {
-        RandomSource random = level.getRandom();
-        if (random.nextFloat() >= WorldRules.TIDE_PACK_CHANCE) {
-            return;
-        }
-        int crowd = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(WorldRules.TIDE_CROWD_RANGE),
-                mob -> ModKeys.tierOf(mob) > 0).size();
-        if (crowd >= WorldRules.TIDE_CROWD_CAP) {
-            return;
-        }
-        double angle = random.nextDouble() * Math.PI * 2;
-        int distance = Mth.nextInt(random, WorldRules.TIDE_PACK_MIN_DISTANCE, WorldRules.TIDE_PACK_MAX_DISTANCE);
-        int x = player.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
-        int z = player.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
-        BlockPos centre = new BlockPos(x, player.getBlockY(), z);
-        if (!level.isLoaded(centre)) {
-            return;
-        }
-        EntityType<?> leader = pick(3, random);
-        if (leader == null || !spawnNear(level, leader, centre, random)) {
-            return;
-        }
-        int followers = Mth.nextInt(random, WorldRules.TIDE_PACK_MIN_FOLLOWERS, WorldRules.TIDE_PACK_MAX_FOLLOWERS);
-        for (int i = 0; i < followers; i++) {
-            EntityType<?> type = pick(random.nextFloat() < WorldRules.TIDE_GILLIAN_CHANCE ? 2 : 1, random);
-            if (type != null) {
-                spawnNear(level, type, centre, random);
-            }
-        }
-    }
-
-    /** A random entity type of the Hollow class tag, or null if the tag is empty. */
-    private static EntityType<?> pick(int tier, RandomSource random) {
-        List<EntityType<?>> types = new ArrayList<>();
-        for (Holder<EntityType<?>> holder : BuiltInRegistries.ENTITY_TYPE.getTagOrEmpty(ModKeys.hollowTier(tier))) {
-            types.add(holder.value());
-        }
-        return types.isEmpty() ? null : types.get(random.nextInt(types.size()));
-    }
-
-    /** Tries a few surface spots within 4 blocks of {@code centre}; true if the mob was spawned. */
-    private static boolean spawnNear(ServerLevel level, EntityType<?> type, BlockPos centre, RandomSource random) {
-        for (int attempt = 0; attempt < 6; attempt++) {
-            int x = centre.getX() + random.nextInt(9) - 4;
-            int z = centre.getZ() + random.nextInt(9) - 4;
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos pos = new BlockPos(x, y, z);
-            if (!level.isLoaded(pos) || !SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.EVENT, pos, random)
-                    || !level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5))) {
-                continue;
-            }
-            if (type.spawn(level, pos, EntitySpawnReason.EVENT) != null) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private HollowTide() {

@@ -10,6 +10,8 @@ import com.bleachmod.net.Ability;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
 import com.bleachmod.progression.Stage;
+import com.bleachmod.skill.SkillStat;
+import com.bleachmod.skill.Skills;
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
@@ -143,9 +145,9 @@ final class Quincy {
         }
     }
 
-    /** Arrow damage after the Quincy Uniform set bonus and Sklaverei. */
+    /** Arrow damage after the Quincy Uniform set bonus, Sklaverei and the skill tree (Blut Arterie). */
     private static float arrowDamage(ServerPlayer player, float base) {
-        float damage = base;
+        float damage = base * Skills.bonus(player, SkillStat.ARROW_DAMAGE);
         if (wearsUniform(player)) {
             damage *= PathStats.UNIFORM_ARROW_BONUS;
         }
@@ -190,7 +192,8 @@ final class Quincy {
     }
 
     static void lichtRegen(ServerPlayer player, ServerLevel level) {
-        int count = vollstandig(player) ? PathStats.LICHT_REGEN_ARROWS_VOLLSTANDIG : PathStats.LICHT_REGEN_ARROWS;
+        int count = (vollstandig(player) ? PathStats.LICHT_REGEN_ARROWS_VOLLSTANDIG : PathStats.LICHT_REGEN_ARROWS)
+                + Math.round(Skills.bonus(player, SkillStat.LICHT_REGEN_ARROWS));
         float damage = arrowDamage(player, PathStats.LICHT_REGEN_DAMAGE);
         RandomSource random = player.getRandom();
         Vec3 look = player.getLookAngle();
@@ -212,11 +215,12 @@ final class Quincy {
     }
 
     static boolean canHirenkyaku(ServerPlayer player, ServerLevel level) {
-        return PathTechniques.canDash(player, platformDirection(player), PathStats.HIRENKYAKU_DISTANCE);
+        return PathTechniques.canDash(player, platformDirection(player), PathStats.HIRENKYAKU_DISTANCE + Skills.bonus(player, SkillStat.FLASH_RANGE));
     }
 
     static void hirenkyaku(ServerPlayer player, ServerLevel level) {
-        PathTechniques.dash(player, platformDirection(player), PathStats.HIRENKYAKU_DISTANCE, VfxKind.HIRENKYAKU, REISHI_COLOR);
+        PathTechniques.dash(player, platformDirection(player), PathStats.HIRENKYAKU_DISTANCE + Skills.bonus(player, SkillStat.FLASH_RANGE),
+                VfxKind.HIRENKYAKU, REISHI_COLOR);
     }
 
     static boolean canBlutVene(ServerPlayer player, ServerLevel level) {
@@ -293,7 +297,7 @@ final class Quincy {
         if (player.tickCount % SECOND != 0) {
             return;
         }
-        float drain = (veneActive(player) ? PathStats.BLUT_VENE_DRAIN : 0f)
+        float drain = (veneActive(player) ? PathStats.BLUT_VENE_DRAIN * Skills.bonus(player, SkillStat.BLUT_VENE_DRAIN) : 0f)
                 + (vollstandig(player) ? Paths.extraDrain(player, data, PathStats.VOLLSTANDIG_DRAIN, false) : 0f);
         if (EXHAUSTED.containsKey(player.getUUID())) {
             // After Sklaverei: take back whatever regeneration Progression gives this second.

@@ -1,7 +1,7 @@
 From 595b3ca62f3b988c74de98a3462bfde48bb0e403 Mon Sep 17 00:00:00 2001
 From: bndt-net <57233929+bndt-net@users.noreply.github.com>
 Date: Thu, 3 Dec 2026 22:28:01 -0800
-Subject: [PATCH] Grand Compendium: GuideAddons, pages of other mods'
+Subject: [PATCH 1/5] Grand Compendium: GuideAddons, pages of other mods'
  namespaces
 
 GuideAddons.register(namespace, sources, topics) takes another mod's guide data in

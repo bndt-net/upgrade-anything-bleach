@@ -7,6 +7,8 @@ import java.util.UUID;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.quest.QuestEvent;
 import com.bleachmod.quest.Quests;
+import com.bleachmod.skill.SkillStat;
+import com.bleachmod.skill.Skills;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -86,7 +88,7 @@ final class Artifacts {
 
     /** Special key with the wraps in the main hand: a wind burst in a 4-block cone. Returns the cooldown, 0 if nothing happened. */
     static int shunkoBurst(ServerPlayer player) {
-        if (!Progression.spend(player, CombatStats.SHUNKO_BURST_COST)) {
+        if (!Progression.spend(player, CombatStats.SHUNKO_BURST_COST * Skills.bonus(player, SkillStat.SHUNKO_COST))) {
             return 0;
         }
         ServerLevel level = player.level();
@@ -95,6 +97,7 @@ final class Artifacts {
         Vec3 push = flat.lengthSqr() < 1.0E-6 ? Vec3.ZERO : flat.normalize();
         Vec3 eye = player.getEyePosition();
         double range = CombatStats.SHUNKO_BURST_RANGE;
+        float damage = CombatStats.SHUNKO_BURST_DAMAGE * Skills.bonus(player, SkillStat.SHUNKO_DAMAGE); // Shunko node
         AABB box = player.getBoundingBox().inflate(range);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> Techniques.isFoe(player, e))) {
             Vec3 to = target.getBoundingBox().getCenter().subtract(eye);
@@ -102,7 +105,7 @@ final class Artifacts {
             if (distance > range + target.getBbWidth() / 2 || distance < 1.0E-6 || to.normalize().dot(look) < CombatStats.SHUNKO_BURST_CONE_COS) {
                 continue;
             }
-            if (Techniques.hurt(player, target, CombatStats.SHUNKO_BURST_DAMAGE) && target.isAlive()) {
+            if (Techniques.hurt(player, target, damage) && target.isAlive()) {
                 Techniques.push(target, target.getDeltaMovement().add(push.scale(CombatStats.SHUNKO_BURST_KNOCKBACK)).add(0, 0.3, 0));
             }
         }

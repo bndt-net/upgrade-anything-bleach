@@ -1,62 +1,41 @@
 {
  "chapters": [
   {
-   "id": "bleach_start",
-   "title": "Bleach: Soul Reaper",
-   "icon": "bleachmod:soul_handbook",
+   "id": "bleach",
+   "title": "Bleach",
+   "icon": "bleachmod:zangetsu|bleachmod:asauchi",
    "color": 6273256,
-   "text": "Start here: awakening, the three paths and your keys."
-  },
-  {
-   "id": "bleach_paths",
-   "title": "Zanpakuto and paths",
-   "icon": "bleachmod:zangetsu",
-   "color": 8366335,
-   "text": "The nine swords, the Quincy, the Fullbringer and the mask."
-  },
-  {
-   "id": "bleach_hollows",
-   "title": "Hollows and souls",
-   "icon": "bleachmod:hollow_mask",
-   "color": 15263968,
-   "text": "Every Hollow, the Plus souls and who else walks there."
-  },
-  {
-   "id": "bleach_worlds",
-   "title": "Worlds and places",
-   "icon": "bleachmod:senkaimon_lintel",
-   "color": 10473594,
-   "text": "Soul Society, Hueco Mundo, the Dangai, gates and structures."
-  },
-  {
-   "id": "bleach_items",
-   "title": "Soul Reaper goods",
-   "icon": "bleachmod:asauchi_billet",
-   "color": 14263135,
-   "text": "Every other bleachmod item, and how to get it."
+   "text": "Spiritual pressure, the Zanpakuto, the three paths and the worlds beyond."
   }
  ],
  "topics": [
   {
    "id": "bleach_welcome",
-   "chapter": "bleach_start",
-   "group": "Start here",
+   "chapter": "bleach",
+   "group": "Overview",
    "icon": "bleachmod:soul_handbook",
-   "title": "What this mod is",
+   "title": "Bleach in this pack",
    "text": [
     "Bleach: Soul Reaper is an unofficial fan mod. You start as a human who can see the restless dead, and grow into a Soul Reaper, a Quincy or a Fullbringer.",
     "Hollows hunt the living world at night. Soul Society and Hueco Mundo wait beyond the gates.",
-    "- These chapters are the short version. The Soul Reaper's Handbook is the full reference: quests, lore, every structure and multiblock, and an index of every item.",
-    "- Every key of this mod starts unbound. Set them before anything else (see Keys).",
+    "- This chapter holds what is Bleach's own: spiritual pressure, the paths, the Zanpakuto, its charms, gear and gates.",
+    "- Like every series, the rest is in the book's reference chapters under groups named \"Bleach: ...\": Hollows in the Bestiary, Espada and captains in Bosses, the worlds and places in World and places, and its tools, food, ores and blocks in theirs. Souls are in People and allies under \"Bleach\", and each armor set has a group of its own in Armor.",
+    "- The Soul Reaper's Handbook is the full reference: quests, lore, every structure and multiblock, and an index of every item.",
+    "- Every key of this mod starts unbound. Set them before anything else (see Bleach keys).",
     "@link topic:bleach_awakening|Awakening",
-    "@link topic:bleach_keys|Keys",
+    "@link topic:bleach_keys|Bleach keys",
+    "@link group:bestiary/Bleach: Hollows|Hollows",
+    "@link group:bosses/Bleach: Espada|The Espada",
+    "@link group:bosses/Bleach: Gotei 13|The Gotei 13 captains",
+    "@link group:people/Bleach|Souls and people",
+    "@link group:structures/Bleach: worlds|The worlds beyond",
     "@items bleachmod:soul_handbook"
    ]
   },
   {
    "id": "bleach_awakening",
-   "chapter": "bleach_start",
-   "group": "Start here",
+   "chapter": "bleach",
+   "group": "The power",
    "icon": "bleachmod:reishi_crystal",
    "title": "Awakening",
    "text": [
@@ -71,8 +50,8 @@
   },
   {
    "id": "bleach_paths",
-   "chapter": "bleach_start",
-   "group": "Start here",
+   "chapter": "bleach",
+   "group": "The power",
    "icon": "bleachmod:zanpakuto_sealed",
    "title": "The three paths",
    "text": [
@@ -84,13 +63,29 @@
     "@link topic:bleach_soul_reaper|Soul Reaper",
     "@link topic:bleach_quincy|Quincy",
     "@link topic:bleach_fullbringer|Fullbringer",
-    "@items bleachmod:asauchi bleachmod:quincy_cross bleachmod:memento"
+    "@items bleachmod:asauchi bleachmod:quincy_cross bleachmod:memento",
+    "@link topic:bleach_one_path|One power per player"
+   ]
+  },
+  {
+   "id": "bleach_one_path",
+   "chapter": "bleach",
+   "group": "The power",
+   "icon": "bleachmod:asauchi",
+   "title": "One power per player",
+   "text": [
+    "In this pack a player holds one kind of power: Cursed Energy, Heaven's Pact, Nen or Spiritual Pressure. All three Bleach paths are Spiritual Pressure.",
+    "- The Awaken screen (the Upgrade Arsenal path key) shows Spiritual Pressure next to the other three. Choosing it commits you; your Asauchi, Quincy Cross or Memento is still earned.",
+    "- Holding Cursed Energy, a pact or Nen, you cannot bind a path here. Use the item a second time within 10 seconds to give that power up for good (its skill points are refunded).",
+    "- A Cursed Womb or a Hunter's Awakening, used twice, takes Spiritual Pressure away: you become a Human again and every sword bound to you is left a blank Asauchi. Your spirit level waits for your return, but a bound blade never awakens you again.",
+    "- Creative mode ignores the rule, and players who already held two powers keep both.",
+    "@link topic:bleach_asauchi|Getting an Asauchi"
    ]
   },
   {
    "id": "bleach_asauchi",
-   "chapter": "bleach_start",
-   "group": "Start here",
+   "chapter": "bleach",
+   "group": "The power",
    "icon": "bleachmod:asauchi",
    "title": "Getting an Asauchi",
    "text": [
@@ -106,8 +101,8 @@
   },
   {
    "id": "bleach_reiatsu",
-   "chapter": "bleach_start",
-   "group": "Start here",
+   "chapter": "bleach",
+   "group": "The power",
    "icon": "bleachmod:condensed_reishi",
    "title": "Reiatsu and spiritual pressure",
    "text": [
@@ -120,23 +115,43 @@
   },
   {
    "id": "bleach_keys",
-   "chapter": "bleach_start",
+   "chapter": "start",
    "group": "Keys",
    "icon": "bleachmod:zangetsu",
-   "title": "Keys",
+   "title": "Bleach keys",
    "text": [
     "Every key of this mod starts unbound, so it never clashes with another mod. Set them in Options > Controls > Key Binds > \"Bleach: Soul Reaper\".",
-    "- Release (cycle form): sealed, Shikai, Bankai. A Quincy draws the bow; a Fullbringer takes form.",
-    "- Special technique (Sneak + key: second technique).",
-    "- Shunpo / Hirenkyaku / Bringer Light: the flash step of your path.",
-    "- Hollow Mask / Blut Vene.",
-    "- Charm slots: the mod's own charm slots."
+    "@key bleachmod.release|Release (cycle form): sealed, Shikai, Bankai. A Quincy draws the bow; a Fullbringer takes form.",
+    "@key bleachmod.special|Special technique (Sneak + key: second technique).",
+    "@key bleachmod.shunpo|Shunpo / Hirenkyaku / Bringer Light: the flash step of your path.",
+    "@key bleachmod.hollow_mask|Hollow Mask / Blut Vene.",
+    "@key bleachmod.charms|Charm slots: the mod's own, not another mod's.",
+    "@key bleachmod.skill_tree|Open Skill Tree: spend the points your spirit level earns.",
+    "@link topic:bleach_skill_tree|The Bleach skill tree"
+   ]
+  },
+  {
+   "id": "bleach_skill_tree",
+   "chapter": "bleach",
+   "group": "The power",
+   "icon": "bleachmod:spirit_thread",
+   "title": "The Bleach skill tree",
+   "text": [
+    "Bleach has a skill tree of its own: spend the points your spirit level earns on lasting bonuses. Open it with its key, or the Skills button in your inventory, which glows while points are free.",
+    "- Points: 1 when you awaken, one for each spirit level, and 2 for each stage of your path above the first.",
+    "- A Fullbringer's path has no fourth stage: at the third stage and spirit level 40, those points come anyway.",
+    "- Zankensoki: the arts Hoho, Zanjutsu, Hakuda and Kido, and the Cross-Art nodes. Open to every path.",
+    "- Hollowfication (Soul Reapers), Quincy and Fullbring: a tab each, open only on that path.",
+    "- A node may have several ranks, and may need another node or a spirit level first.",
+    "- Reset Tree gives every point back for 5 experience levels (free in Creative).",
+    "@key bleachmod.skill_tree|Open Skill Tree",
+    "@link topic:bleach_keys|Bleach keys"
    ]
   },
   {
    "id": "bleach_handbook",
-   "chapter": "bleach_start",
-   "group": "The Handbook",
+   "chapter": "start",
+   "group": "First steps",
    "icon": "bleachmod:soul_handbook",
    "title": "The Soul Reaper's Handbook",
    "text": [
@@ -151,7 +166,7 @@
   },
   {
    "id": "bleach_soul_reaper",
-   "chapter": "bleach_paths",
+   "chapter": "bleach",
    "group": "Soul Reaper",
    "icon": "bleachmod:zanpakuto_sealed",
    "title": "The Soul Reaper path",
@@ -169,8 +184,8 @@
   },
   {
    "id": "bleach_imprint",
-   "chapter": "bleach_paths",
-   "group": "Soul Reaper",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:asauchi",
    "title": "Imprint",
    "text": [
@@ -187,8 +202,8 @@
   },
   {
    "id": "bleach_affinity",
-   "chapter": "bleach_paths",
-   "group": "Soul Reaper",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:name_slip",
    "title": "Which sword you get",
    "text": [
@@ -209,7 +224,7 @@
   },
   {
    "id": "bleach_release",
-   "chapter": "bleach_paths",
+   "chapter": "bleach",
    "group": "Soul Reaper",
    "icon": "bleachmod:zangetsu",
    "title": "Release: Shikai and Bankai",
@@ -222,7 +237,7 @@
   },
   {
    "id": "bleach_mask",
-   "chapter": "bleach_paths",
+   "chapter": "bleach",
    "group": "Soul Reaper",
    "icon": "bleachmod:hollow_mask",
    "title": "The Hollow Mask",
@@ -236,7 +251,7 @@
   },
   {
    "id": "bleach_surrender",
-   "chapter": "bleach_paths",
+   "chapter": "bleach",
    "group": "Soul Reaper",
    "icon": "bleachmod:spirit_lantern",
    "title": "Ritual of Surrender",
@@ -247,8 +262,8 @@
   },
   {
    "id": "bleach_sword_zangetsu",
-   "chapter": "bleach_paths",
-   "group": "The nine swords",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:zangetsu",
    "title": "Zangetsu",
    "text": [
@@ -261,8 +276,8 @@
   },
   {
    "id": "bleach_sword_hyorinmaru",
-   "chapter": "bleach_paths",
-   "group": "The nine swords",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:hyorinmaru",
    "title": "Hyorinmaru",
    "text": [
@@ -275,8 +290,8 @@
   },
   {
    "id": "bleach_sword_sode_no_shirayuki",
-   "chapter": "bleach_paths",
-   "group": "The nine swords",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:sode_no_shirayuki",
    "title": "Sode no Shirayuki",
    "text": [
@@ -289,8 +304,8 @@
   },
   {
    "id": "bleach_sword_senbonzakura",
-   "chapter": "bleach_paths",
-   "group": "The nine swords",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:senbonzakura",
    "title": "Senbonzakura",
    "text": [
@@ -303,8 +318,8 @@
   },
   {
    "id": "bleach_sword_zabimaru",
-   "chapter": "bleach_paths",
-   "group": "The nine swords",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:zabimaru",
    "title": "Zabimaru",
    "text": [
@@ -317,8 +332,8 @@
   },
   {
    "id": "bleach_sword_ryujin_jakka",
-   "chapter": "bleach_paths",
-   "group": "The nine swords",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:ryujin_jakka",
    "title": "Ryujin Jakka",
    "text": [
@@ -331,8 +346,8 @@
   },
   {
    "id": "bleach_sword_shinso",
-   "chapter": "bleach_paths",
-   "group": "The nine swords",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:shinso",
    "title": "Shinso",
    "text": [
@@ -345,8 +360,8 @@
   },
   {
    "id": "bleach_sword_benihime",
-   "chapter": "bleach_paths",
-   "group": "The nine swords",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:benihime",
    "title": "Benihime",
    "text": [
@@ -359,8 +374,8 @@
   },
   {
    "id": "bleach_sword_suzumebachi",
-   "chapter": "bleach_paths",
-   "group": "The nine swords",
+   "chapter": "bleach",
+   "group": "Zanpakuto",
    "icon": "bleachmod:suzumebachi",
    "title": "Suzumebachi",
    "text": [
@@ -373,7 +388,7 @@
   },
   {
    "id": "bleach_quincy",
-   "chapter": "bleach_paths",
+   "chapter": "bleach",
    "group": "Quincy",
    "icon": "bleachmod:quincy_cross",
    "title": "The Quincy path",
@@ -390,7 +405,7 @@
   },
   {
    "id": "bleach_fullbringer",
-   "chapter": "bleach_paths",
+   "chapter": "bleach",
    "group": "Fullbringer",
    "icon": "bleachmod:memento",
    "title": "The Fullbringer path",
@@ -405,8 +420,8 @@
   },
   {
    "id": "bleach_hollow_classes",
-   "chapter": "bleach_hollows",
-   "group": "About Hollows",
+   "chapter": "bestiary",
+   "group": "Bleach: Hollows",
    "icon": "bleachmod:hollow_fragment",
    "title": "Hollows and their classes",
    "text": [
@@ -421,8 +436,8 @@
   },
   {
    "id": "bleach_first_encounters",
-   "chapter": "bleach_hollows",
-   "group": "About Hollows",
+   "chapter": "bestiary",
+   "group": "Bleach: Hollows",
    "icon": "bleachmod:fishbone_d_mask",
    "title": "First encounters",
    "text": [
@@ -437,8 +452,8 @@
   },
   {
    "id": "bleach_konso",
-   "chapter": "bleach_hollows",
-   "group": "About Hollows",
+   "chapter": "bleach",
+   "group": "Soul Reaper",
    "icon": "bleachmod:soul_candy",
    "title": "Plus souls and Konso",
    "text": [
@@ -448,9 +463,26 @@
    ]
   },
   {
+   "id": "bleach_foes",
+   "chapter": "bleach",
+   "group": "Overview",
+   "icon": "bleachmod:vasto_horned_mask",
+   "title": "Bosses and the story",
+   "text": [
+    "The strongest of the spirit world are in the Bosses chapter, under \"Bleach\":",
+    "- Vasto Lorde: rare bosses of Hueco Mundo. A Vasto Core and a Garganta Shard, always. The Horned Hollow alone drops the Hollow Mask.",
+    "- Gotei 13 captains: duel them in the Seireitei. A first win pays, and the duels raise your rank.",
+    "- Espada: in Las Noches, and the Privaron Espada in their towers. Deal a large share of the damage that defeats one to win its sigil.",
+    "The story is the Handbook's quest path, from your first Hollow to the mask. It shows in this pack's quest path as the Soul Reaper tab.",
+    "@link chapter:bosses|Bosses",
+    "@link mob:bleachmod:vasto_horned|The Horned Hollow",
+    "@link topic:bleach_handbook|The Soul Reaper's Handbook"
+   ]
+  },
+  {
    "id": "bleach_world_soul_society",
-   "chapter": "bleach_worlds",
-   "group": "Worlds",
+   "chapter": "structures",
+   "group": "Bleach: worlds",
    "icon": "bleachmod:rukon_planks",
    "title": "Soul Society",
    "text": [
@@ -461,8 +493,8 @@
   },
   {
    "id": "bleach_world_hueco_mundo",
-   "chapter": "bleach_worlds",
-   "group": "Worlds",
+   "chapter": "structures",
+   "group": "Bleach: worlds",
    "icon": "bleachmod:hueco_sand",
    "title": "Hueco Mundo",
    "text": [
@@ -473,8 +505,8 @@
   },
   {
    "id": "bleach_world_dangai",
-   "chapter": "bleach_worlds",
-   "group": "Worlds",
+   "chapter": "structures",
+   "group": "Bleach: worlds",
    "icon": "bleachmod:hell_butterfly",
    "title": "The Dangai",
    "text": [
@@ -485,20 +517,27 @@
   },
   {
    "id": "bleach_world_royal_palace",
-   "chapter": "bleach_worlds",
-   "group": "Worlds",
+   "chapter": "structures",
+   "group": "Bleach: worlds",
    "icon": "bleachmod:reishukaku",
    "title": "The Royal Palace",
    "text": [
     "Squad Zero's floating discs, high above Soul Society. The Reforging Pool, the White Bone Hell spring and the sealed palace door are here.",
     "# How to get there",
-    "No gate leads up. Find the Shiba House, stand on the Kakaku Cannon holding a Reishukaku and use it (level 20, 50 Reiatsu). Falling off brings you safely down above the cannon."
+    "No gate leads up. Find the Shiba House, stand on the Kakaku Cannon holding a Reishukaku and use it (level 20, 50 Reiatsu). Falling off brings you safely down above the cannon.",
+    "# How rare",
+    "One, above the Shiba House country. Reached only by the Kakaku Cannon.",
+    "# Who guards it",
+    "Squad Zero keep their stations.",
+    "# What lies there",
+    "The Reforging Pool, an Asauchi rack, the White Bone Hell spring, Tempering Stones and Kan.",
+    "@items bleachmod:royal_feast bleachmod:kan_coin bleachmod:asauchi bleachmod:tempering_stone bleachmod:royal_guard_robe bleachmod:royal_guard_hakama bleachmod:royal_guard_zori"
    ]
   },
   {
    "id": "bleach_build_senkaimon",
-   "chapter": "bleach_worlds",
-   "group": "Built by hand",
+   "chapter": "bleach",
+   "group": "Travel",
    "icon": "bleachmod:senkaimon_lintel",
    "title": "Senkaimon",
    "text": [
@@ -513,8 +552,8 @@
   },
   {
    "id": "bleach_build_summoning_circle",
-   "chapter": "bleach_worlds",
-   "group": "Built by hand",
+   "chapter": "bosses",
+   "group": "Bleach: Hollow summoning",
    "icon": "bleachmod:summoning_brazier",
    "title": "Summoning Circle",
    "text": [
@@ -529,8 +568,8 @@
   },
   {
    "id": "bleach_build_surrender_ring",
-   "chapter": "bleach_worlds",
-   "group": "Built by hand",
+   "chapter": "bleach",
+   "group": "Soul Reaper",
    "icon": "bleachmod:spirit_lantern",
    "title": "Ring of Surrender",
    "text": [
@@ -544,8 +583,8 @@
   },
   {
    "id": "bleach_build_great_forge",
-   "chapter": "bleach_worlds",
-   "group": "Built by hand",
+   "chapter": "metals",
+   "group": "Bleach: the Great Forge",
    "icon": "bleachmod:forge_heart",
    "title": "Great Forge",
    "text": [
@@ -563,8 +602,8 @@
   },
   {
    "id": "bleach_site_roadside_shrine",
-   "chapter": "bleach_worlds",
-   "group": "The living world",
+   "chapter": "structures",
+   "group": "Bleach: the living world",
    "icon": "bleachmod:reishi_crystal",
    "title": "Roadside Shrine",
    "text": [
@@ -580,8 +619,8 @@
   },
   {
    "id": "bleach_site_hollow_den",
-   "chapter": "bleach_worlds",
-   "group": "The living world",
+   "chapter": "structures",
+   "group": "Bleach: the living world",
    "icon": "bleachmod:hollow_fragment",
    "title": "Hollow Den",
    "text": [
@@ -597,8 +636,8 @@
   },
   {
    "id": "bleach_site_urahara_shop",
-   "chapter": "bleach_worlds",
-   "group": "The living world",
+   "chapter": "structures",
+   "group": "Bleach: the living world",
    "icon": "bleachmod:converter_core",
    "title": "Urahara Shop",
    "text": [
@@ -614,8 +653,8 @@
   },
   {
    "id": "bleach_site_torii_shrine",
-   "chapter": "bleach_worlds",
-   "group": "The living world",
+   "chapter": "structures",
+   "group": "Bleach: the living world",
    "icon": "bleachmod:spirit_lantern",
    "title": "Torii Shrine",
    "text": [
@@ -631,8 +670,8 @@
   },
   {
    "id": "bleach_site_soul_burial_ground",
-   "chapter": "bleach_worlds",
-   "group": "The living world",
+   "chapter": "structures",
+   "group": "Bleach: the living world",
    "icon": "bleachmod:soul_candy",
    "title": "Soul Burial Ground",
    "text": [
@@ -648,8 +687,8 @@
   },
   {
    "id": "bleach_site_abandoned_clinic",
-   "chapter": "bleach_worlds",
-   "group": "The living world",
+   "chapter": "structures",
+   "group": "Bleach: the living world",
    "icon": "bleachmod:substitute_badge",
    "title": "Abandoned Clinic",
    "text": [
@@ -665,8 +704,8 @@
   },
   {
    "id": "bleach_site_visored_warehouse",
-   "chapter": "bleach_worlds",
-   "group": "The living world",
+   "chapter": "structures",
+   "group": "Bleach: the living world",
    "icon": "bleachmod:tempering_stone",
    "title": "Visored Warehouse",
    "text": [
@@ -682,8 +721,8 @@
   },
   {
    "id": "bleach_site_quincy_ruins",
-   "chapter": "bleach_worlds",
-   "group": "The living world",
+   "chapter": "structures",
+   "group": "Bleach: the living world",
    "icon": "bleachmod:quincy_cross",
    "title": "Quincy Ruins",
    "text": [
@@ -699,8 +738,8 @@
   },
   {
    "id": "bleach_site_xcution_hideout",
-   "chapter": "bleach_worlds",
-   "group": "The living world",
+   "chapter": "structures",
+   "group": "Bleach: the living world",
    "icon": "bleachmod:memento",
    "title": "XCUTION Hideout",
    "text": [
@@ -716,8 +755,8 @@
   },
   {
    "id": "bleach_site_rukongai_village",
-   "chapter": "bleach_worlds",
-   "group": "Soul Society",
+   "chapter": "structures",
+   "group": "Bleach: Soul Society",
    "icon": "bleachmod:spirit_paper",
    "title": "Rukongai Village",
    "text": [
@@ -733,8 +772,8 @@
   },
   {
    "id": "bleach_site_academy_dojo",
-   "chapter": "bleach_worlds",
-   "group": "Soul Society",
+   "chapter": "structures",
+   "group": "Bleach: Soul Society",
    "icon": "bleachmod:asauchi",
    "title": "Soul Reaper Academy Dojo",
    "text": [
@@ -750,8 +789,8 @@
   },
   {
    "id": "bleach_site_senkaimon_shrine",
-   "chapter": "bleach_worlds",
-   "group": "Soul Society",
+   "chapter": "structures",
+   "group": "Bleach: Soul Society",
    "icon": "bleachmod:hell_butterfly",
    "title": "Senkaimon Shrine",
    "text": [
@@ -767,8 +806,8 @@
   },
   {
    "id": "bleach_site_seireitei",
-   "chapter": "bleach_worlds",
-   "group": "Soul Society",
+   "chapter": "structures",
+   "group": "Bleach: Soul Society",
    "icon": "bleachmod:senkaimon_lintel",
    "title": "Seireitei",
    "text": [
@@ -784,8 +823,8 @@
   },
   {
    "id": "bleach_site_shiba_house",
-   "chapter": "bleach_worlds",
-   "group": "Soul Society",
+   "chapter": "structures",
+   "group": "Bleach: Soul Society",
    "icon": "bleachmod:reishukaku",
    "title": "Shiba House",
    "text": [
@@ -800,26 +839,9 @@
    ]
   },
   {
-   "id": "bleach_site_royal_palace",
-   "chapter": "bleach_worlds",
-   "group": "Soul Society",
-   "icon": "bleachmod:reforging_pool",
-   "title": "Royal Palace",
-   "text": [
-    "Six floating discs of Squad Zero, high in the Soul Society sky.",
-    "# How rare",
-    "One, above the Shiba House country. Reached only by the Kakaku Cannon.",
-    "# Who guards it",
-    "Squad Zero keep their stations.",
-    "# What lies there",
-    "The Reforging Pool, an Asauchi rack, the White Bone Hell spring, Tempering Stones and Kan.",
-    "@items bleachmod:royal_feast bleachmod:kan_coin bleachmod:asauchi bleachmod:tempering_stone bleachmod:royal_guard_robe bleachmod:royal_guard_hakama bleachmod:royal_guard_zori"
-   ]
-  },
-  {
    "id": "bleach_site_las_noches_outpost",
-   "chapter": "bleach_worlds",
-   "group": "Hueco Mundo",
+   "chapter": "structures",
+   "group": "Bleach: Hueco Mundo",
    "icon": "bleachmod:garganta_shard",
    "title": "Las Noches Outpost",
    "text": [
@@ -835,8 +857,8 @@
   },
   {
    "id": "bleach_site_menos_pit",
-   "chapter": "bleach_worlds",
-   "group": "Hueco Mundo",
+   "chapter": "structures",
+   "group": "Bleach: Hueco Mundo",
    "icon": "bleachmod:menos_shard",
    "title": "Menos Pit",
    "text": [
@@ -852,8 +874,8 @@
   },
   {
    "id": "bleach_site_lost_expedition_camp",
-   "chapter": "bleach_worlds",
-   "group": "Hueco Mundo",
+   "chapter": "structures",
+   "group": "Bleach: Hueco Mundo",
    "icon": "bleachmod:hell_butterfly",
    "title": "Lost Expedition Camp",
    "text": [
@@ -869,8 +891,8 @@
   },
   {
    "id": "bleach_site_proving_pit",
-   "chapter": "bleach_worlds",
-   "group": "Hueco Mundo",
+   "chapter": "structures",
+   "group": "Bleach: Hueco Mundo",
    "icon": "bleachmod:pure_reishi_core",
    "title": "The Proving Pit",
    "text": [
@@ -885,8 +907,8 @@
   },
   {
    "id": "bleach_site_privaron_tower_dordoni",
-   "chapter": "bleach_worlds",
-   "group": "Hueco Mundo",
+   "chapter": "structures",
+   "group": "Bleach: Hueco Mundo",
    "icon": "bleachmod:privaron_number_103",
    "title": "Dordoni's Tower",
    "text": [
@@ -902,8 +924,8 @@
   },
   {
    "id": "bleach_site_privaron_tower_cirucci",
-   "chapter": "bleach_worlds",
-   "group": "Hueco Mundo",
+   "chapter": "structures",
+   "group": "Bleach: Hueco Mundo",
    "icon": "bleachmod:privaron_number_105",
    "title": "Cirucci's Tower",
    "text": [
@@ -919,8 +941,8 @@
   },
   {
    "id": "bleach_site_privaron_tower_gantenbainne",
-   "chapter": "bleach_worlds",
-   "group": "Hueco Mundo",
+   "chapter": "structures",
+   "group": "Bleach: Hueco Mundo",
    "icon": "bleachmod:privaron_number_107",
    "title": "Gantenbainne's Tower",
    "text": [
@@ -936,8 +958,8 @@
   },
   {
    "id": "bleach_site_las_noches",
-   "chapter": "bleach_worlds",
-   "group": "Hueco Mundo",
+   "chapter": "structures",
+   "group": "Bleach: Hueco Mundo",
    "icon": "bleachmod:exile_key",
    "title": "Las Noches",
    "text": [
@@ -951,5 +973,16 @@
     "@items bleachmod:menos_shard bleachmod:adjuchas_fang bleachmod:garganta_shard bleachmod:tempering_stone bleachmod:adjuchas_mask bleachmod:adjuchas_mantle bleachmod:adjuchas_leggings bleachmod:adjuchas_claws bleachmod:hollow_fragment bleachmod:kan_coin bleachmod:kan_string bleachmod:spirit_steel_ingot bleachmod:vasto_core bleachmod:tenshintai bleachmod:arrancar_jacket bleachmod:arrancar_hakama bleachmod:hogyoku bleachmod:pure_reishi_core"
    ]
   }
- ]
+ ],
+ "synonyms": {
+  "shinigami": [
+   "soul reaper"
+  ],
+  "reiatsu": [
+   "spiritual pressure"
+  ],
+  "kisuke": [
+   "urahara"
+  ]
+ }
 }

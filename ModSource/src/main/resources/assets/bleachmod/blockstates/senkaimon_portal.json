@@ -1,10 +1,132 @@
 {
-  "variants": {
-    "axis=x": {
-      "model": "bleachmod:block/senkaimon_portal_ns"
+  "multipart": [
+    {
+      "when": {
+        "axis": "x",
+        "slide": "0"
+      },
+      "apply": {
+        "model": "bleachmod:block/shoji_door"
+      }
     },
-    "axis=z": {
-      "model": "bleachmod:block/senkaimon_portal_ew"
+    {
+      "when": {
+        "axis": "x",
+        "slide": "1",
+        "leaf": "neg|both"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_slide"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "slide": "1",
+        "leaf": "pos"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_slide",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "slide": "2"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_light"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "slide": "2",
+        "edge": "true",
+        "leaf": "neg"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_stile"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "slide": "2",
+        "edge": "true",
+        "leaf": "pos"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_stile",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "slide": "0"
+      },
+      "apply": {
+        "model": "bleachmod:block/shoji_door",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "slide": "1",
+        "leaf": "neg|both"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_slide",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "slide": "1",
+        "leaf": "pos"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_slide",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "slide": "2"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_light",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "slide": "2",
+        "edge": "true",
+        "leaf": "neg"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_stile",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "slide": "2",
+        "edge": "true",
+        "leaf": "pos"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_stile",
+        "y": 270
+      }
     }
-  }
+  ]
 }

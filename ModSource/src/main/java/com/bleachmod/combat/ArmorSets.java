@@ -7,6 +7,8 @@ import java.util.UUID;
 import com.bleachmod.BleachMod;
 import com.bleachmod.core.ModKeys;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -21,7 +23,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 
@@ -69,6 +73,12 @@ final class ArmorSets {
     static boolean wearsHierro(Player player) {
         return wears(player, CombatItems.HIERRO_HELM.get(), CombatItems.HIERRO_CUIRASS.get(), CombatItems.HIERRO_GREAVES.get(),
                 CombatItems.HIERRO_SABATONS.get());
+    }
+
+    /** Urahara's outfit: hat, haori, samue trousers and geta. */
+    static boolean wearsUrahara(Player player) {
+        return wears(player, CombatItems.URAHARA_HAT.get(), CombatItems.URAHARA_HAORI.get(), CombatItems.URAHARA_SAMUE.get(),
+                CombatItems.URAHARA_GETA.get());
     }
 
     /** Onmitsukido: Shunpo costs 25% less. */
@@ -147,6 +157,54 @@ final class ArmorSets {
                 && wearsAdjuchas(player)) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
+    }
+
+    // ------------------------------------------------------------------ tooltip (client)
+
+    /**
+     * The "Full set: ..." line on every piece of a set with a bonus, its numbers formatted from {@link CombatStats}.
+     * Upgrade Arsenal's Grand Compendium reads tooltip lines starting "Full set" for its set bonus page.
+     */
+    static void onTooltip(ItemTooltipEvent event) {
+        ItemStack s = event.getItemStack();
+        Component line = null;
+        if (s.is(CombatItems.ACADEMY_KOSODE.get()) || s.is(CombatItems.ACADEMY_HAKAMA.get())) {
+            line = bonus("academy", percent(CombatStats.ACADEMY_XP_MULTIPLIER), CombatStats.ACADEMY_XP_MAX_LEVEL);
+        } else if (anyOf(s, CombatItems.BONE_HELM.get(), CombatItems.BONE_CUIRASS.get(), CombatItems.BONE_GREAVES.get(), CombatItems.BONE_SABATONS.get())) {
+            line = bonus("bone", percent(CombatStats.BONE_HOLLOW_DAMAGE_TAKEN));
+        } else if (anyOf(s, CombatItems.ONMITSU_HOOD.get(), CombatItems.ONMITSU_GARB.get(), CombatItems.ONMITSU_LEGGINGS.get(), CombatItems.ONMITSU_TABI.get())) {
+            line = bonus("onmitsu", percent(CombatStats.ONMITSU_SHUNPO_COST), percent(CombatStats.ONMITSU_FALL_DAMAGE));
+        } else if (anyOf(s, CombatItems.KIDO_HOOD.get(), CombatItems.KIDO_ROBE.get(), CombatItems.KIDO_SASH.get())) {
+            line = bonus("kido", percent(CombatStats.KIDO_REGEN_MULTIPLIER));
+        } else if (anyOf(s, CombatItems.ADJUCHAS_MASK.get(), CombatItems.ADJUCHAS_MANTLE.get(), CombatItems.ADJUCHAS_LEGGINGS.get(), CombatItems.ADJUCHAS_CLAWS.get())) {
+            double a = CombatStats.ADJUCHAS_ATTACK;
+            line = bonus("adjuchas", a == Math.rint(a) ? String.valueOf((long) a) : String.valueOf(a));
+        } else if (anyOf(s, CombatItems.HIERRO_HELM.get(), CombatItems.HIERRO_CUIRASS.get(), CombatItems.HIERRO_GREAVES.get(), CombatItems.HIERRO_SABATONS.get())) {
+            line = bonus("hierro", percent(CombatStats.HIERRO_MELEE_DAMAGE_TAKEN));
+        } else if (anyOf(s, CombatItems.URAHARA_HAT.get(), CombatItems.URAHARA_HAORI.get(), CombatItems.URAHARA_SAMUE.get(), CombatItems.URAHARA_GETA.get())) {
+            line = bonus("urahara", percent(CombatStats.URAHARA_NOTICE_MULTIPLIER));
+        }
+        if (line != null) {
+            event.getToolTip().add(line);
+        }
+    }
+
+    private static boolean anyOf(ItemStack s, Item... items) {
+        for (Item i : items) {
+            if (s.is(i)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A multiplier as the percent it adds or takes away: 1.2 and 0.8 are both 20. */
+    private static long percent(float multiplier) {
+        return Math.round(Math.abs(multiplier - 1f) * 100f);
+    }
+
+    private static Component bonus(String set, Object... args) {
+        return Component.translatable("tooltip.bleachmod.set_bonus." + set, args).withStyle(ChatFormatting.GOLD);
     }
 
     private ArmorSets() {

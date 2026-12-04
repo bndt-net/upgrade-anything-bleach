@@ -1,7 +1,10 @@
 package com.bleachmod.vfx;
 
+import java.util.function.Predicate;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -40,6 +43,16 @@ public final class Vfx {
      * @param color     0xRRGGBB tint, or {@link #DEFAULT_COLOR}
      */
     public static void play(ServerLevel level, Vec3 position, VfxKind kind, Vec3 direction, float scale, int color) {
+        play(level, position, kind, direction, scale, color, null);
+    }
+
+    /**
+     * As {@link #play(ServerLevel, Vec3, VfxKind, Vec3, float, int)}, but only players tracking the chunk who pass
+     * {@code audience} are sent it (null = all). For an effect made by a Hollow or Plus soul pass
+     * {@code p -> SpiritPressure.perceives.test(p, mob)} so a player who cannot sense the spirit sees nothing.
+     */
+    public static void play(ServerLevel level, Vec3 position, VfxKind kind, Vec3 direction, float scale, int color,
+                            Predicate<ServerPlayer> audience) {
         if (level == null || position == null || kind == null) {
             return;
         }
@@ -47,8 +60,18 @@ public final class Vfx {
         float s = Float.isFinite(scale) ? Math.clamp(scale, MIN_SCALE, MAX_SCALE) : 1f;
         VfxPayload payload = new VfxPayload(kind.ordinal(), position.x, position.y, position.z,
                 (float) d.x, (float) d.y, (float) d.z, s, color);
-        // Everyone whose client has this chunk loaded; the client then culls by distance to its camera.
-        PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(BlockPos.containing(position)), payload);
+        ChunkPos chunk = ChunkPos.containing(BlockPos.containing(position));
+        if (audience == null) {
+            // Everyone whose client has this chunk loaded; the client then culls by distance to its camera.
+            PacketDistributor.sendToPlayersTrackingChunk(level, chunk, payload);
+            return;
+        }
+        // Same recipients as PacketDistributor.sendToPlayersTrackingChunk, filtered.
+        for (ServerPlayer player : level.getChunkSource().chunkMap.getPlayers(chunk, false)) {
+            if (audience.test(player)) {
+                PacketDistributor.sendToPlayer(player, payload);
+            }
+        }
     }
 
     public static void play(ServerLevel level, Vec3 position, VfxKind kind) {

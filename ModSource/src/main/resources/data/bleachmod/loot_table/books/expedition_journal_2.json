@@ -13,16 +13,875 @@
               "minecraft:written_book_content": {
                 "title": "Expedition Journal II",
                 "author": "Scout Kaname Orihara",
+                "generation": 0,
                 "pages": [
-                  "Day 8. We went down. The Menos Forest is a cavern the size of a district, white trunks holding up a ceiling of sand. Light comes from knots of ember glowing in the bark.",
-                  "Day 9. Gillians. Giants in cloaks of mask and bone, walking the trunks in herds, slow as weather. We hid among the roots for a whole day and they never once looked down.",
-                  "Day 11. We lost Dai and Mitsu. A Gillian stepped where we had not looked. Dai drew his sword. It did no good. I will not write more. I will remember it anyway.",
-                  "Day 13. Haru cut a mark into every trunk as we pass. She says the way out matters more than the way in. I think she knows we will need it.",
-                  "Day 15. The sky above the sand turned red. The moon bled. A horn sounded from nowhere, and then every Hollow in the forest began to move at once. It was a tide, and we were in it.",
-                  "Day 16. Three of us live. We held a hollow trunk until the red faded. Hollows struck our swords until the edges wept. When the moon paled, they simply left.",
-                  "Day 18. From a high ridge we saw a sunken arena of white stone, with a gong at its heart. Fights were going on. Hollows against Hollows, and something watching. Haru says it is a pit for proving. I say it is a trap."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Expedition",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Journal II",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Journal of the lost",
+                        "color": "#6A4E32",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "expedition",
+                        "color": "#6A4E32",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Scout Kaname",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Orihara",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Volume II of III",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Written below the",
+                        "color": "#6A4E32",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "sand",
+                        "color": "#6A4E32",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 8",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "We went down. The",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Menos Forest is a",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cavern the size of a",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "district, white trunks",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "holding up a ceiling of",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "sand. Light comes",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "from knots of ember",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "glowing in the bark.",
+                        "color": "#45301D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 9",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Gillians. Giants in",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cloaks of mask and",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "bone, walking the",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "trunks in herds, slow",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "as weather. We hid",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "among the roots for a",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "whole day and they",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "never once looked",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "down.",
+                        "color": "#45301D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 11",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "We lost Dai and Mitsu.",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A Gillian stepped",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "where we had not",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "looked. Dai drew his",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "sword. It did no good.",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "I will not write more. I",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "will remember it",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "anyway.",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#45301D",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 13",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Haru cut a mark into",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "every trunk as we",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "pass. She says the",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "way out matters more",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "than the way in. I think",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "she knows we will need",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "it.",
+                        "color": "#45301D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 15",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The sky above the",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "sand turned red. The",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "moon bled. A horn",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "sounded from",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "nowhere, and then",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "every Hollow in the",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "forest began to move",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "at once. It was a tide,",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and we were in it.",
+                        "color": "#45301D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 16",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Three of us live. We",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "held a hollow trunk",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "until the red faded.",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Hollows struck our",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "swords until the",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "edges wept. When the",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "moon paled, they",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "simply left.",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#45301D",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 18",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "From a high ridge we",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "saw a sunken arena",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of white stone, with a",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "gong at its heart.",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Fights were going on.",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Hollows against",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Hollows, and something",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "watching. Haru says it",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "is a pit for proving. I",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "say it is a trap.",
+                        "color": "#45301D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.expedition_journal_2.title",
+                "fallback": "Expedition Journal II",
+                "color": "#D2A46C",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.expedition_journal_2.kind",
+                  "fallback": "Journal of the lost expedition",
+                  "color": "#B39C80",
+                  "italic": true
+                },
+                {
+                  "translate": "lore.bleachmod.volume",
+                  "fallback": "Volume %s of %s",
+                  "with": [
+                    "II",
+                    "III"
+                  ],
+                  "color": "#D2A46C",
+                  "italic": false
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_expedition_journal_2"
             }
           }
         }

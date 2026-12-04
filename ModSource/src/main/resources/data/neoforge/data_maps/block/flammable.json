@@ -55,6 +55,18 @@
     "bleachmod:zabuton": {
       "burn_odds": 60,
       "ignite_odds": 30
+    },
+    "bleachmod:persimmon_log": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "bleachmod:stripped_persimmon_log": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "bleachmod:persimmon_planks": {
+      "burn_odds": 20,
+      "ignite_odds": 5
     }
   }
 }

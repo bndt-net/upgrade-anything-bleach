@@ -13,16 +13,705 @@
               "minecraft:written_book_content": {
                 "title": "Expedition Journal I",
                 "author": "Scout Kaname Orihara",
+                "generation": 0,
                 "pages": [
-                  "Day 1. Eleven of us, one Garganta torn by Squad Twelve's hands. The rift tasted of cold iron. We stepped through in single file, and the Seireitei light went out behind us.",
-                  "The sand is white as bone and the sky is black. No sun. A thin moon hangs where it hung when we arrived. Sergeant Haru says it has not moved. I have stopped looking.",
-                  "Day 2, or what we call day. We keep time by the candle stubs. Reiatsu thickens the air here. Breathing is like drinking, and the youngest two grin like drunks.",
-                  "We found the first quartz tree today. A trunk like a snapped white bone, branches like fingers. Nothing grows on it. Haru struck it and it rang, long and low, and something far off rang back.",
-                  "Day 4. Water is the trouble. The skins are half empty. Hollows watch us from the dunes and do not come close, as if counting.",
-                  "Day 5. The endless night wears on the nerves. Nobody sleeps deep. We take turns to keep a lantern lit, and the light draws things. We keep it lit anyway.",
-                  "Day 6. Haru found a sinkhole in the sand, wide as a courtyard. Down inside, a forest of white trunks, and a sound like wind with no wind. She wants to look. I want to go home."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Expedition",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Journal I",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Journal of the lost",
+                        "color": "#6A4E32",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "expedition",
+                        "color": "#6A4E32",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Scout Kaname",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Orihara",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Volume I of III",
+                        "bold": true,
+                        "color": "#7A3410"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "If found, return to",
+                        "color": "#6A4E32",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "the Twelfth Division",
+                        "color": "#6A4E32",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 1",
+                        "bold": true,
+                        "color": "#7A3410",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Eleven of us, one",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Garganta torn by",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Squad Twelve's hands.",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The rift tasted of",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cold iron. We stepped",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "through in single file,",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and the Seireitei light",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "went out behind us.",
+                        "color": "#3A2716"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The sand is white as",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "bone and the sky is",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "black. No sun. A thin",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "moon hangs where it",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "hung when we arrived.",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Sergeant Haru says it",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "has not moved. I have",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "stopped looking.",
+                        "color": "#3A2716"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 2",
+                        "bold": true,
+                        "color": "#7A3410",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Or what we call day.",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "We keep time by the",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "candle stubs. Reiatsu",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "thickens the air here.",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Breathing is like",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "drinking, and the",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "youngest two grin like",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "drunks.",
+                        "color": "#3A2716"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 3",
+                        "bold": true,
+                        "color": "#7A3410",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "We found the first",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "quartz tree today. A",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "trunk like a snapped",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "white bone, branches",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "like fingers. Nothing",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "grows on it. Haru",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "struck it and it rang,",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "long and low, and",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "something far off",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "rang back.",
+                        "color": "#3A2716"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 4",
+                        "bold": true,
+                        "color": "#7A3410",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Water is the trouble.",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The skins are half",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "empty. Hollows watch",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "us from the dunes",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and do not come",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "close, as if counting.",
+                        "color": "#3A2716"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 5",
+                        "bold": true,
+                        "color": "#7A3410",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The endless night",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "wears on the nerves.",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Nobody sleeps deep.",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "We take turns to keep",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a lantern lit, and the",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "light draws things. We",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "keep it lit anyway.",
+                        "color": "#3A2716"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 6",
+                        "bold": true,
+                        "color": "#7A3410",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Haru found a sinkhole",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "in the sand, wide as a",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "courtyard. Down",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "inside, a forest of",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "white trunks, and a",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "sound like wind with no",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "wind. She wants to",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "look. I want to go",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "home.",
+                        "color": "#3A2716"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#6A4424",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.expedition_journal_1.title",
+                "fallback": "Expedition Journal I",
+                "color": "#DDB27A",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.expedition_journal_1.kind",
+                  "fallback": "Journal of the lost expedition",
+                  "color": "#BFA88A",
+                  "italic": true
+                },
+                {
+                  "translate": "lore.bleachmod.volume",
+                  "fallback": "Volume %s of %s",
+                  "with": [
+                    "I",
+                    "III"
+                  ],
+                  "color": "#DDB27A",
+                  "italic": false
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_expedition_journal_1"
             }
           }
         }

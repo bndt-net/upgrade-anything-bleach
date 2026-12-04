@@ -13,17 +13,821 @@
               "minecraft:written_book_content": {
                 "title": "The Thirteen Divisions",
                 "author": "Seireitei Archives",
+                "generation": 1,
                 "pages": [
-                  "Each division of the Gotei 13 has a number, a captain, a lieutenant and a character of its own. The number is not a ranking. It is an address.",
-                  "The First Division is the seat of the Captain-Commander and houses the administration of the Court. Its captain bears the whole Gotei's name.",
-                  "The Second Division holds the Onmitsukido, the secret force that handles arrests, assassinations and the watch. Its captain also commands the Executive Militia.",
-                  "The Fourth Division is the healing corps. Its captain does not fight for glory. It holds that a dead Reaper cannot guard anything, and has proven it often.",
-                  "The Sixth Division keeps the discipline of the noble houses. The Tenth is the Division of the youngest captain, and the Eleventh lives only to fight.",
-                  "The Eleventh Division values no rank but strength. Its members rarely use Kido, they dislike Shunpo, and they disdain the strategies of the other ten.",
-                  "The Twelfth Division is the Bureau of Research. Its captain is the one person in Seireitei who may be a danger to the others. Treat his laboratory with the respect you would give a lit fuse.",
-                  "A Reaper who wishes to rise should first learn what each division asks of its members. It is a long road, and the first step is knowing which door to knock on."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Thirteen",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Divisions",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A record of the",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "An Address, Not a",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Rank",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "ach division of the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Gotei 13 has a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "number, a captain, a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "lieutenant and a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "character of its own.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The number is not a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "ranking. It is an",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "address.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The ",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "First Division",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": " is",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the seat of the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Captain-Commander",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and houses the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "administration of the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Court. Its captain",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "bears the whole",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Gotei's name.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The ",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "Second Division",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "holds the Onmitsukido,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the secret force that",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "handles arrests,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "assassinations and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the watch. Its captain",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "also commands the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Executive Militia.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The ",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "Fourth Division",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "is the healing corps.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Its captain does not",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "fight for glory. It",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "holds that a dead",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Reaper cannot guard",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "anything, and has",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "proven it often.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The ",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "Sixth Division",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "keeps the discipline of",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the noble houses. The",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Tenth",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": " is the Division",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of the youngest",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "captain, and the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Eleventh",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": " lives only",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "to fight.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The Eleventh Division",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "values no rank but",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "strength. Its members",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "rarely use Kido, they",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "dislike Shunpo, and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "they disdain the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "strategies of the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "other ten.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The ",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "Twelfth Division",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "is the Bureau of",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Research. Its captain",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "is the one person in",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Seireitei who may be a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "danger to the others.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Treat his",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "laboratory with the",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "respect you would",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "give a lit fuse.",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Choosing a Door",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Reaper who wishes",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "to rise should",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "first learn what each",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "division asks of its",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "members. It is a long",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "road, and the first",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "step is knowing which",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "door to knock on.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.the_thirteen_divisions.title",
+                "fallback": "The Thirteen Divisions",
+                "color": "#E86A5E",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.the_thirteen_divisions.kind",
+                  "fallback": "A record of the Seireitei Archives",
+                  "color": "#C9A9A0",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_the_thirteen_divisions"
             }
           }
         }

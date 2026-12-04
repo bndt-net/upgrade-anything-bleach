@@ -58,6 +58,12 @@
     "bleachmod:forge_heart",
     "bleachmod:forge_brick",
     "bleachmod:spirit_steel_block",
-    "bleachmod:bellows"
+    "bleachmod:bellows",
+    "bleachmod:iron_kettle",
+    "bleachmod:healing_spring",
+    "bleachmod:paper_lantern",
+    "bleachmod:reishi_lamp",
+    "bleachmod:spirit_lantern",
+    "bleachmod:zanpakuto_stand"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "bleachmod.configuration.scaling": "Enemies grow with the player",
+  "bleachmod.configuration.scaling.tooltip": "Hollows and Arrancar take health, damage and armour from the strength of the nearest player when they appear; Vasto Lordes, captains, Jidanbo, Espada and Privaron are scaled for each player apart. With Upgrade Arsenal its own scaling does this and spiritual pressure counts as strength there. Off: table values for everyone.",
+  "bleachmod.configuration.scalingStrengthPerLevel": "Strength per spirit level",
+  "bleachmod.configuration.scalingStrengthPerLevel.tooltip": "Strength one spirit level is worth. Shikai adds 5, Bankai 7, the mask 8, and armour and extra health up to 10. Each point is +5% health, +3% damage and 0.1 armour on enemies.",
+  "bleachmod.configuration.scalingHealthCap": "Scaling health cap",
+  "bleachmod.configuration.scalingHealthCap.tooltip": "Highest health bonus from scaling (1.5 = +150%); the damage bonus stops at 0.6 of it. Not used with Upgrade Arsenal, which has its own caps."
+}

@@ -1,6 +1,7 @@
 package com.bleachmod.client.hud;
 
 import com.bleachmod.BleachMod;
+import com.bleachmod.combat.Unbound;
 import com.bleachmod.net.Ability;
 import com.bleachmod.net.AbilityKeyPayload;
 import com.bleachmod.progression.Progression;
@@ -99,9 +100,10 @@ public final class AbilityKeys {
     private static boolean canSend() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        // Every ability needs an awakened player (any path: Quincy and Fullbringers use the same keys); the server checks the rest.
+        // Every ability needs an awakened player (any path: Quincy and Fullbringers use the same keys), or Creative, where
+        // any Zanpakuto answers to anyone (combat.Unbound); the server checks the rest.
         return player != null && mc.getConnection() != null && mc.gui.screen() == null
-                && !player.isSpectator() && Progression.get(player).isAwakened();
+                && !player.isSpectator() && (Progression.get(player).isAwakened() || Unbound.active(player));
     }
 
     private AbilityKeys() {

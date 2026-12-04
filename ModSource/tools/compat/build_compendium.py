@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""Writes assets/bleachmod/guide/{sources,topics}.json: bleachmod's chapters in Upgrade Arsenal's Grand Compendium.
+"""Writes assets/bleachmod/guide/{sources,topics}.json: bleachmod's pages in Upgrade Arsenal's Grand Compendium.
+
+One chapter of its own ("bleach"), built to the same template as the pack's other series chapters (Jujutsu Kaisen, Hunter
+x Hunter, Attack on Titan): Overview, The power, the paths and the sword (its techniques and forms), Charms, Gear, Travel.
+Everything else follows the book's one rule and goes to the arsenal's reference chapters by id, in groups named
+"Bleach: ...": creatures to bestiary, bosses to bosses, places and worlds to structures, ores and the forge to metals,
+tools and weapons to tools, food and medicine to food, blocks to building, keys and the handbook to start. Two chapters
+follow the arsenal's own naming there instead: armour goes to armor in one group per set named after the set ("Hierro
+armor", as "Bronze armor"), and souls and people go to people in one group named after the series ("Bleach", as
+"Jujutsu Kaisen"). Where each page goes is data below: PLACES (items; an item no pattern names fails the run unless it
+is a block), TOPIC_HOMES (written pages), HOLLOW_HOMES and MOB_HOMES (creatures, every one named), GROUPS (group order
+per chapter). Checked against the arsenal's guide data when its working copy is here.
 
 Run from anywhere:  python ModSource/tools/compat/build_compendium.py
 Re-run after adding items, mobs, structures, recipes or loot (and after tools/handbook/build_handbook_index.py).
@@ -30,26 +41,39 @@ NS = "bleachmod"
 
 LANG = json.loads((RES / "assets/bleachmod/lang/en_us.json").read_text(encoding="utf-8"))
 INDEX = json.loads((RES / "assets/bleachmod/handbook/index.json").read_text(encoding="utf-8"))
-ITEMS = sorted(p.stem for p in (RES / "assets/bleachmod/items").glob("*.json"))
+# lore_book_*.json are cover models for written books (set with the minecraft:item_model component), not registered items.
+ITEMS = sorted(p.stem for p in (RES / "assets/bleachmod/items").glob("*.json") if not p.stem.startswith("lore_book_"))
 ITEM_SET = set(ITEMS)
 
-# Chapters, in the order they follow Upgrade Arsenal's own.
-START, PATHS, HOLLOWS, WORLDS, GOODS = "bleach_start", "bleach_paths", "bleach_hollows", "bleach_worlds", "bleach_items"
+# Homes. Bleach has ONE chapter of its own, built like the pack's other series chapters: Overview, The power, then its
+# paths and sword, charms, gear and travel. Everything else lives in Upgrade Arsenal's reference chapters, in groups of its
+# own that come after the arsenal's there (GuideAddons). Those group names start with the series ("Bleach: Hollows"), as
+# the arsenal's do ("Jujutsu: cursed spirits"); armour groups are named after the set, and the people group after the
+# series alone ("Bleach"), as the arsenal's are in those two chapters.
+SERIES = "bleach"
 CHAPTERS = [
-    (START, "Bleach: Soul Reaper", "bleachmod:soul_handbook", 0x5FB8E8, "Start here: awakening, the three paths and your keys."),
-    (PATHS, "Zanpakuto and paths", "bleachmod:zangetsu", 0x7FA8FF, "The nine swords, the Quincy, the Fullbringer and the mask."),
-    (HOLLOWS, "Hollows and souls", "bleachmod:hollow_mask", 0xE8E8E0, "Every Hollow, the Plus souls and who else walks there."),
-    (WORLDS, "Worlds and places", "bleachmod:senkaimon_lintel", 0x9FD07A, "Soul Society, Hueco Mundo, the Dangai, gates and structures."),
-    (GOODS, "Soul Reaper goods", "bleachmod:asauchi_billet", 0xD9A35F, "Every other bleachmod item, and how to get it."),
+    (SERIES, "Bleach", "bleachmod:zangetsu|bleachmod:asauchi", 0x5FB8E8,
+     "Spiritual pressure, the Zanpakuto, the three paths and the worlds beyond."),
 ]
+# Upgrade Arsenal's chapters that hold Bleach pages (ids of its guide/topics.json).
+START, METALS, TOOLS, ARMOR, BESTIARY, BOSSES, PEOPLE, PLACES_CH, FOOD, BUILDING = (
+    "start", "metals", "tools", "armor", "bestiary", "bosses", "people", "structures", "food", "building")
+ARSENAL_HOMES = [START, METALS, TOOLS, ARMOR, BESTIARY, BOSSES, PEOPLE, PLACES_CH, FOOD, BUILDING]
+# Groups shared with the arsenal on purpose: Bleach pages go after the arsenal's in them.
+SHARED = {(START, "First steps"), (START, "Keys"), (START, "This book")}
 GROUPS = {
-    START: ["Start here", "Keys", "The Handbook"],
-    PATHS: ["Soul Reaper", "The nine swords", "Zanpakuto", "Quincy", "Fullbringer"],
-    HOLLOWS: ["About Hollows", "Hollows", "Gillian class", "Adjuchas class", "Vasto Lorde class", "Souls",
-              "Soul Society", "Arrancar and Espada", "Traders and others", "Trophies and relics", "Baits"],
-    WORLDS: ["Worlds", "Gates and travel", "Built by hand", "The living world", "Soul Society", "Hueco Mundo"],
-    GOODS: ["Forging", "Tools and weapons", "Armour", "Charms", "Tea and food", "Medicine and gear", "Ores and materials",
-            "Kan", "Special blocks", "Building blocks"],
+    SERIES: ["Overview", "The power", "Soul Reaper", "Zanpakuto", "Quincy", "Fullbringer", "Charms", "Gear", "Travel"],
+    METALS: ["Bleach: reishi ores and materials", "Bleach: the Great Forge"],
+    TOOLS: ["Bleach: tools", "Bleach: weapons"],
+    FOOD: ["Bleach: Rukongai supplies", "Bleach: tea and food", "Bleach: fish"],
+    ARMOR: ["Shihakusho and haori", "Academy uniform", "Onmitsukido garb", "Kido robes", "Royal Guard robes",
+            "Quincy robes", "Hollow bone armor", "Adjuchas hide", "Hierro armor", "Arrancar uniform", "Urahara's outfit"],
+    BESTIARY: ["Bleach: Hollows", "Bleach: Gillian", "Bleach: Adjuchas", "Bleach: other spirits",
+               "Bleach: Hollow masks", "Bleach: Hollow remains"],
+    BOSSES: ["Bleach: Vasto Lorde", "Bleach: Espada", "Bleach: Gotei 13", "Bleach: Hollow summoning", "Bleach: trophies"],
+    PEOPLE: ["Bleach"],
+    PLACES_CH: ["Bleach: worlds", "Bleach: the living world", "Bleach: Soul Society", "Bleach: Hueco Mundo"],
+    BUILDING: ["Bleach: Soul Society blocks and furniture", "Bleach: Hueco Mundo blocks"],
 }
 
 
@@ -224,44 +248,80 @@ SWORDS = [  # spirit, sealed, shikai, bankai, shikai techniques, bankai techniqu
 ]
 # (pattern, chapter, group), first match wins. A pattern is a regex on the item path.
 PLACES = [
-    (r"soul_handbook", START, "The Handbook"),
-    (r"asauchi|name_slip|hollow_mask|tenshintai|tempering_stone|spirit_thread|meditation_mat|soul_forge_hammer|training_dummy|substitute_badge", PATHS, "Zanpakuto"),
-    (r"quincy_.*|kojaku|ginrei_kojaku|seele_schneider|ginto.*|spirit_arrow_quiver", PATHS, "Quincy"),
-    (r"memento|fullbring_focus", PATHS, "Fullbringer"),
-    (r".*_bait", HOLLOWS, "Baits"),
-    (r"(?!adjuchas_mask$).*_mask|hollow_mask_shard|espada_sigil_\d|privaron_number_\d+|exile_key|crown_of_hueco_mundo|hooleer_watcher|vasto_(?!core$).*|"
-     r"acidwire_gland|adjuchas_horn|adjuchas_pelt|gillian_mask_plate|grand_fisher_lure|hooleer_eye|runuganga_heart|shrieker_leech", HOLLOWS, "Trophies and relics"),
+    (r"soul_handbook", START, "This book"),
+    # The series chapter: what is Bleach's own.
+    (r"asauchi|name_slip|tenshintai|tempering_stone|spirit_thread|meditation_mat", SERIES, "Zanpakuto"),
+    (r"hollow_mask|substitute_badge|training_dummy", SERIES, "Soul Reaper"),
+    (r"quincy_(mantle|trousers|tunic)", ARMOR, "Quincy robes"),
+    (r"quincy_.*|kojaku|ginrei_kojaku|seele_schneider|ginto.*|spirit_arrow_quiver", SERIES, "Quincy"),
+    (r"memento|fullbring_focus", SERIES, "Fullbringer"),
     (r"hell_butterfly|garganta_shard|senkaimon_.*|shoji_door|spirit_lantern|reishi_converter|converter_core|reishukaku|kakaku_cannon|"
-     r"recall_talisman|reiraku_compass|spirit_paper", WORLDS, "Gates and travel"),
-    (r"asauchi_billet|temper_.*|tsuba.*|menuki.*|hilt_wrap.*|forge_.*|soul_forge|bellows|quench_trough|condensed_reishi|.*_blank|fang_whetstone", GOODS, "Forging"),
-    (r"kan_.*", GOODS, "Kan"),
-    (r"bone_(knife|spear|pickaxe|axe|shovel)|bokken|spirit_steel_(pickaxe|axe|shovel|hoe)|sekkiseki_(dagger|buckler|cuffs)|kikanshinki|caja_negacion|tentoken|shunko_wraps", GOODS, "Tools and weapons"),
-    (r"shihakusho_.*|academy_.*|bone_(helm|cuirass|greaves|sabatons)|onmitsu_.*|kido_(hood|robe|sash)|adjuchas_(mask|mantle|leggings|claws)|"
-     r"hierro_(helm|cuirass|greaves|sabatons)|royal_guard_.*|arrancar_.*|captains_haori|menos_cloak", GOODS, "Armour"),
+     r"recall_talisman|reiraku_compass|spirit_paper", SERIES, "Travel"),
     (r"soul_chain_link|gigai_charm|bone_charm|reishi_ward|.*_charm|lieutenants_badge|kenpachi_.*|limiter_seal|fang_necklace|chappy_keychain|omamori|"
-     r"reiatsu_weights|sekkiseki_pendant|hogyoku", GOODS, "Charms"),
-    (r"antidote|bandage|healing_salve|moon_salve|kaido_field_kit|squad_four_satchel|sewing_kit|denreishinki|soul_glove|water_jug|sake_gourd|"
-     r"mod_soul_pill|reishi_dust|hide_bedroll|healing_herb|dried_healing_herb", GOODS, "Medicine and gear"),
+     r"reiatsu_weights|sekkiseki_pendant|hogyoku", SERIES, "Charms"),
+    (r"kikanshinki|caja_negacion|tentoken|sekkiseki_cuffs|shunko_wraps|kaido_field_kit|squad_four_satchel|denreishinki|soul_glove|"
+     r"mod_soul_pill|reishi_dust|kan_.*|urahara_fan", SERIES, "Gear"),
+    # Armor, with the armor: one group per set, as the arsenal lists its own. The Captain's Haori is worn over the
+    # shihakusho and is no set of its own.
+    (r"shihakusho_.*|captains_haori", ARMOR, "Shihakusho and haori"),
+    (r"academy_.*", ARMOR, "Academy uniform"),
+    (r"onmitsu_.*", ARMOR, "Onmitsukido garb"),
+    (r"kido_(hood|robe|sash)", ARMOR, "Kido robes"),
+    (r"royal_guard_.*", ARMOR, "Royal Guard robes"),
+    (r"bone_(helm|cuirass|greaves|sabatons)", ARMOR, "Hollow bone armor"),
+    (r"adjuchas_(mask|mantle|leggings|claws)|menos_cloak", ARMOR, "Adjuchas hide"),
+    (r"hierro_(helm|cuirass|greaves|sabatons)", ARMOR, "Hierro armor"),
+    (r"arrancar_.*", ARMOR, "Arrancar uniform"),
+    (r"urahara_(hat|haori|samue|geta)", ARMOR, "Urahara's outfit"),
+    # Bosses: what calls them and what they leave.
+    (r".*_bait|summoning_brazier", BOSSES, "Bleach: Hollow summoning"),
+    (r"espada_sigil_\d|privaron_number_\d+|crown_of_hueco_mundo|exile_key|vasto_(?!core$).*", BOSSES, "Bleach: trophies"),
+    # The bestiary: Hollow mask trophies, then what Hollows leave (remains and relics), next to the curses' remains.
+    (r".*_mask|hollow_mask_shard|gillian_mask_plate", BESTIARY, "Bleach: Hollow masks"),
+    (r"hollow_fragment|menos_shard|adjuchas_fang|vasto_core|menos_hide_bundle|menos_ember|pure_reishi_core|hooleer_watcher|"
+     r"acidwire_gland|adjuchas_horn|adjuchas_pelt|grand_fisher_lure|hooleer_eye|runuganga_heart|shrieker_leech", BESTIARY, "Bleach: Hollow remains"),
+    # Metals: ores, metals and the forge, next to the arsenal's machines.
+    (r"asauchi_billet|temper_.*|tsuba.*|menuki.*|hilt_wrap.*|forge_.*|soul_forge|soul_forge_hammer|bellows|quench_trough|condensed_reishi|"
+     r".*_blank|fang_whetstone", METALS, "Bleach: the Great Forge"),
+    (r".*_ore|raw_.*|.*_ingot|soul_silver_block|reishi_crystal(_block)?|negacion_crystal(_block)?|sekkiseki_shard|hierro_plate|quartz_sap|"
+     r"moon_lily|reishi_geode.*|spirit_steel_block", METALS, "Bleach: reishi ores and materials"),
+    # Tools and weapons; supplies and food in the food chapter.
+    (r"bone_(pickaxe|axe|shovel)|spirit_steel_(pickaxe|axe|shovel|hoe)|sewing_kit|hide_bedroll", TOOLS, "Bleach: tools"),
+    (r"bone_(knife|spear)|bokken|sekkiseki_(dagger|buckler)", TOOLS, "Bleach: weapons"),
+    (r"antidote|bandage|healing_salve|moon_salve|water_jug|sake_gourd|healing_herb|dried_healing_herb", FOOD, "Bleach: Rukongai supplies"),
     (r"cup_of_.*|(?!tea_table$).*tea.*|teapot|tea_cup|unfired_.*|iron_kettle|drying_rack|rice|cooked_rice|soybeans|azuki_beans|daikon|dried_.*|persimmon|"
-     r"amanatto|anko|bento.*|daifuku|dango|miso_soup|mochi|ohagi|onigiri|taiyaki|takuan|tofu|royal_feast|candy_jar|soul_candy", GOODS, "Tea and food"),
-    (r".*_ore|raw_.*|.*_ingot|soul_silver_block|reishi_crystal(_block)?|negacion_crystal(_block)?|hollow_fragment|menos_shard|adjuchas_fang|"
-     r"vasto_core|menos_hide_bundle|sekkiseki_shard|hierro_plate|pure_reishi_core|quartz_sap|moon_lily|menos_ember|reishi_geode.*|spirit_steel_block", GOODS, "Ores and materials"),
-    (r"summoning_brazier|reforging_pool|healing_spring|pit_gong|vault_.*|sekkiseki(_bars|_bricks)?|zanpakuto_stand|division_banner|"
-     r"negacion_lamp|reishi_lamp|kon_plush", GOODS, "Special blocks"),
-    (r".*", GOODS, "Building blocks"),
+     r"amanatto|anko|bento.*|daifuku|dango|miso_soup|mochi|ohagi|onigiri|taiyaki|takuan|tofu|royal_feast|candy_jar|soul_candy", FOOD, "Bleach: tea and food"),
+    (r"(grilled_)?spirit_koi|spirit_koi_bucket|rukon_ayu(_bucket)?|salted_ayu", FOOD, "Bleach: fish"),
+    # The parts that stand in a structure go with the place; building blocks and furniture to building.
+    (r"reforging_pool|healing_spring", PLACES_CH, "Bleach: Soul Society"),
+    (r"pit_gong|vault_.*", PLACES_CH, "Bleach: Hueco Mundo"),
+    (r"hueco_.*|las_noches_stone|quartz_tree_.*", BUILDING, "Bleach: Hueco Mundo blocks"),
+    # No catch-all: the rest of the blocks go to building (place), and any other item fails the run.
 ]
 for s in SWORDS:
-    PLACES.insert(0, ("|".join(s[1:4]), PATHS, "The nine swords"))
+    PLACES.insert(0, ("|".join(s[1:4]), SERIES, "Zanpakuto"))
+BLOCKSTATES = RES / "assets/bleachmod/blockstates"
+UNPLACED = []
 
 SITE_NAME = {s: lang(f"structure.{NS}.{s}") for s in SITE_IDS}
 SITE_ICON = {s[0]: s[1] for s in SITES}
+# A structure whose page is its world's page (the Royal Palace is both): one page, one name.
+SITE_TOPIC = {"royal_palace": "bleach_world_royal_palace"}
+SITE_NAME["royal_palace"] = lang(f"guide.{NS}.dim_page.royal_palace.name")
+
+
+def site_topic(s):
+    return SITE_TOPIC.get(s, f"bleach_site_{s}")
 
 
 def place(item):
     for pattern, chapter, group in PLACES:
         if re.fullmatch(pattern, item):
             return chapter, group
-    return GOODS, "Building blocks"
+    if (BLOCKSTATES / f"{item}.json").is_file():
+        return BUILDING, "Bleach: Soul Society blocks and furniture"
+    UNPLACED.append(item)
+    return None
 
 
 def note(item):
@@ -302,18 +362,22 @@ def sources_for(item):
     sites = IN_CHEST.get(iid, [])
     if 0 < len(sites) <= 3:
         for s in sites:
-            out.append(f"Found in chests: {SITE_NAME[s]}.|{SITE_ICON[s]}|topic:bleach_site_{s}")
+            out.append(f"Found in chests: {SITE_NAME[s]}.|{SITE_ICON[s]}|topic:{site_topic(s)}")
     elif sites:
-        out.append(f"Found in chests: {listing([SITE_NAME[s] for s in sites])}.|minecraft:chest|chapter:{WORLDS}")
+        out.append(f"Found in chests: {listing([SITE_NAME[s] for s in sites])}.|minecraft:chest|chapter:{PLACES_CH}")
     if item in PART_OF:
         s = PART_OF[item]
-        out.append(f"Part of {SITE_NAME[s]}; nothing crafts it.|{SITE_ICON[s]}|topic:bleach_site_{s}")
+        out.append(f"Part of {SITE_NAME[s]}; nothing crafts it.|{SITE_ICON[s]}|topic:{site_topic(s)}")
     by = [e for e in DROPPED_BY.get(iid, []) if f"entity.{NS}.{e}" in LANG]
     if 0 < len(by) <= 3:
         for e in by:
-            out.append(f"Dropped by {ent(e)}.|{NS}:hollow_fragment|mob:{NS}:{e}")
+            if e in ITEM_SET:
+                # Wildlife named after its own item (the fish): it has no creature page, the item's page is its page.
+                out.append(f"Dropped by {ent(e)}: catch it in a bucket or kill it.|{NS}:{e}")
+            else:
+                out.append(f"Dropped by {ent(e)}.|{NS}:hollow_fragment|mob:{NS}:{e}")
     elif by:
-        out.append(f"Dropped by: {listing([ent(e) for e in by])}.|{NS}:hollow_fragment|chapter:{HOLLOWS}")
+        out.append(f"Dropped by: {listing([ent(e) for e in by])}.|{NS}:hollow_fragment|group:{BESTIARY}/Bleach: Hollows")
     for b in HARVEST.get(iid, []):
         if f"{NS}:{b}" in ITEM_SET or b in ITEM_SET:
             out.append(f"Harvested from {name(b)}.|{NS}:{b}|item:{NS}:{b}")
@@ -323,7 +387,7 @@ def sources_for(item):
     if item in NATURAL:
         out.append(f"Generates in the world: mine or gather it.|{iid}")
     elif item in BUILT and not made and not out:
-        out.append(f"Built into the mod's structures: break it there.|minecraft:chest|chapter:{WORLDS}")
+        out.append(f"Built into the mod's structures: break it there.|minecraft:chest|chapter:{PLACES_CH}")
     if not out and not made:
         out.append(lang(f"guide.{NS}.ui.obtain.other") + "|minecraft:barrier")
     return out
@@ -370,11 +434,33 @@ for d in re.findall(r"return GoodsItems\.(\w+)\.get\(\);", java("goods/DryingRac
 topics = []
 
 
-def topic(tid, chapter, group, title, icon, text):
+# Where each written page lives: (topic id pattern, chapter, group), first match wins. Every topic must match one.
+TOPIC_HOMES = [
+    (r"bleach_(welcome|foes)", SERIES, "Overview"),
+    (r"bleach_(awakening|reiatsu|paths|one_path|asauchi|skill_tree)", SERIES, "The power"),
+    (r"bleach_(soul_reaper|release|mask|surrender|build_surrender_ring|konso)", SERIES, "Soul Reaper"),
+    (r"bleach_(imprint|affinity|sword_.*)", SERIES, "Zanpakuto"),
+    (r"bleach_quincy", SERIES, "Quincy"),
+    (r"bleach_fullbringer", SERIES, "Fullbringer"),
+    (r"bleach_build_senkaimon", SERIES, "Travel"),
+    (r"bleach_world_.*", PLACES_CH, "Bleach: worlds"),
+    (r"bleach_keys", START, "Keys"),
+    (r"bleach_handbook", START, "First steps"),
+    (r"bleach_(hollow_classes|first_encounters)", BESTIARY, "Bleach: Hollows"),
+    (r"bleach_build_summoning_circle", BOSSES, "Bleach: Hollow summoning"),
+    (r"bleach_build_great_forge", METALS, "Bleach: the Great Forge"),
+    # bleach_site_<id>: the structures chapter, by the dimension it stands in (DIM_GROUP).
+]
+
+
+def topic(tid, title, icon, text, group=None):
     for line in text:
         if "—" in line or "–" in line:
             die(f"dash in topic {tid}: {line}")
-    topics.append({"id": tid, "chapter": chapter, "group": group, "icon": ns(icon), "title": title, "text": text})
+    home = (PLACES_CH, group) if group else next(((c, g) for p, c, g in TOPIC_HOMES if re.fullmatch(p, tid)), None)
+    if home is None:
+        die(f"topic {tid} has no home in TOPIC_HOMES")
+    topics.append({"id": tid, "chapter": home[0], "group": home[1], "icon": ns(icon), "title": title, "text": text})
 
 
 def items_line(ids):
@@ -389,16 +475,23 @@ level = re.search(r"LEVEL_REQUIRED\s*=\s*\{([^}]*)\}", java("progression/Stage.j
 level = [x.strip() for x in level]
 
 # --- 1. Start here
-topic("bleach_welcome", START, "Start here", "What this mod is", "soul_handbook", [
+topic("bleach_welcome", "Bleach in this pack", "soul_handbook", [
     "Bleach: Soul Reaper is an unofficial fan mod. You start as a human who can see the restless dead, and grow into a Soul Reaper, a Quincy or a Fullbringer.",
     "Hollows hunt the living world at night. Soul Society and Hueco Mundo wait beyond the gates.",
-    "- These chapters are the short version. The Soul Reaper's Handbook is the full reference: quests, lore, every structure and multiblock, and an index of every item.",
-    "- Every key of this mod starts unbound. Set them before anything else (see Keys).",
+    "- This chapter holds what is Bleach's own: spiritual pressure, the paths, the Zanpakuto, its charms, gear and gates.",
+    "- Like every series, the rest is in the book's reference chapters under groups named \"Bleach: ...\": Hollows in the Bestiary, Espada and captains in Bosses, the worlds and places in World and places, and its tools, food, ores and blocks in theirs. Souls are in People and allies under \"Bleach\", and each armor set has a group of its own in Armor.",
+    "- The Soul Reaper's Handbook is the full reference: quests, lore, every structure and multiblock, and an index of every item.",
+    "- Every key of this mod starts unbound. Set them before anything else (see Bleach keys).",
     "@link topic:bleach_awakening|Awakening",
-    "@link topic:bleach_keys|Keys",
+    "@link topic:bleach_keys|Bleach keys",
+    "@link group:bestiary/Bleach: Hollows|Hollows",
+    "@link group:bosses/Bleach: Espada|The Espada",
+    "@link group:bosses/Bleach: Gotei 13|The Gotei 13 captains",
+    "@link group:people/Bleach|Souls and people",
+    "@link group:structures/Bleach: worlds|The worlds beyond",
     "@items bleachmod:soul_handbook",
 ])
-topic("bleach_awakening", START, "Start here", "Awakening", "reishi_crystal", [
+topic("bleach_awakening", "Awakening", "reishi_crystal", [
     "Everyone carries a little latent Reiatsu, spiritual power. It grows as you live near the spirit world:",
     f"- One point for each minute spent within {const('core/SpiritPressure.java', 'SENSE_PLUS_RANGE')} blocks of a Plus soul or inside a bleachmod structure.",
     f"- One point for every {const('core/SpiritPressure.java', 'LATENT_KILLS')} hostile mobs you kill.",
@@ -407,7 +500,7 @@ topic("bleach_awakening", START, "Start here", "Awakening", "reishi_crystal", [
     f"At {const('core/SpiritPressure.java', 'NOTICEABLE_RATING')} you see spirit beings clearly, and Hollows can see you. From then on, choose a path.",
     "@link topic:bleach_paths|The three paths",
 ])
-topic("bleach_paths", START, "Start here", "The three paths", "zanpakuto_sealed", [
+topic("bleach_paths", "The three paths", "zanpakuto_sealed", [
     "A player walks one path. The first item you bind decides it, and another path's item will not answer you after that.",
     "- Soul Reaper: bind an Asauchi. Grow it into your own Zanpakuto, then Shikai, Bankai and the Hollow mask. Fights best up close.",
     "- Quincy: bind a Quincy Cross (Quincy Ruins). A bow of Reishi that needs no arrows. Fights best at range.",
@@ -417,8 +510,17 @@ topic("bleach_paths", START, "Start here", "The three paths", "zanpakuto_sealed"
     "@link topic:bleach_quincy|Quincy",
     "@link topic:bleach_fullbringer|Fullbringer",
     "@items bleachmod:asauchi bleachmod:quincy_cross bleachmod:memento",
+    "@link topic:bleach_one_path|One power per player",
 ])
-topic("bleach_asauchi", START, "Start here", "Getting an Asauchi", "asauchi", [
+topic("bleach_one_path", "One power per player", "asauchi", [
+    "In this pack a player holds one kind of power: Cursed Energy, Heaven's Pact, Nen or Spiritual Pressure. All three Bleach paths are Spiritual Pressure.",
+    "- The Awaken screen (the Upgrade Arsenal path key) shows Spiritual Pressure next to the other three. Choosing it commits you; your Asauchi, Quincy Cross or Memento is still earned.",
+    "- Holding Cursed Energy, a pact or Nen, you cannot bind a path here. Use the item a second time within 10 seconds to give that power up for good (its skill points are refunded).",
+    "- A Cursed Womb or a Hunter's Awakening, used twice, takes Spiritual Pressure away: you become a Human again and every sword bound to you is left a blank Asauchi. Your spirit level waits for your return, but a bound blade never awakens you again.",
+    "- Creative mode ignores the rule, and players who already held two powers keep both.",
+    "@link topic:bleach_asauchi|Getting an Asauchi",
+])
+topic("bleach_asauchi", "Getting an Asauchi", "asauchi", [
     "The Asauchi is the nameless sword every Soul Reaper starts with. It is never crafted. There are three ways to get one:",
     "- Loot and quests: shrines, the Academy Dojo, the Urahara Shop training room, the Royal Palace, and the first Handbook quest, \"Something in the Dark\".",
     f"- A worn-out sword: an ordinary sword keeps count of its kills. When it breaks in the hands of an awakened player with no sword of their own, it may return as an Asauchi (up to a {const(IMP, 'BOND_CHANCE_MAX_PERCENT')}% chance for a well-used blade).",
@@ -428,22 +530,51 @@ topic("bleach_asauchi", START, "Start here", "Getting an Asauchi", "asauchi", [
     "@link topic:bleach_build_surrender_ring|Ritual of Surrender",
     "@items bleachmod:asauchi bleachmod:asauchi_billet",
 ])
-topic("bleach_reiatsu", START, "Start here", "Reiatsu and spiritual pressure", "condensed_reishi", [
+topic("bleach_reiatsu", "Reiatsu and spiritual pressure", "condensed_reishi", [
     "Reiatsu is the blue bar: releases, techniques, Shunpo and the mask spend it, and it refills over time. Spirit levels raise it; spirit XP comes from Hollows, quests and Jinzen.",
     "Every spirit being has a pressure rating. When something is far stronger than you, its pressure slows and weakens you, and much weaker mobs will not start a fight with you or even flee.",
     "- Sneak to rein your own pressure in, so you can walk through a village without everything running.",
     "- Bosses are never pressed; they only press.",
     f"- Sekkiseki seals spirit power within {const('core/SpiritPressure.java', 'SEKKISEKI_RANGE')} blocks: no release, techniques or Shunpo there.",
 ])
-topic("bleach_keys", START, "Keys", "Keys", "zangetsu", [
+# Every key the client code makes (AbilityKeys.key("name") / key("name")), in the order of KEY_TEXT; a key in the code
+# without a line here fails the run. Rows use the book's "@key bleachmod.<name>" so they show the key actually bound.
+KEY_NAMES = set()
+for f in (JAVA / "client").rglob("*.java"):
+    t = f.read_text(encoding="utf-8")
+    KEY_NAMES.update(re.findall(r'KeyMapping\s+\w+\s*=\s*(?:AbilityKeys\.)?key\("(\w+)"\)', t))
+    if "new KeyMapping(" in t and f.name != "AbilityKeys.java":
+        die(f"{f.name} makes a KeyMapping of its own; read its name here so the Bleach keys page lists it")
+KEY_TEXT = {
+    "release": "sealed, Shikai, Bankai. A Quincy draws the bow; a Fullbringer takes form.",
+    "special": "",
+    "shunpo": "the flash step of your path.",
+    "hollow_mask": "",
+    "charms": "the mod's own, not another mod's.",
+    "skill_tree": "spend the points your spirit level earns.",
+}
+if KEY_NAMES - set(KEY_TEXT):
+    die(f"key bindings with no line on the Bleach keys page: {sorted(KEY_NAMES - set(KEY_TEXT))}")
+if not KEY_NAMES:
+    die("no key bindings found in client/")
+topic("bleach_keys", "Bleach keys", "zangetsu", [
     f"Every key of this mod starts unbound, so it never clashes with another mod. Set them in Options > Controls > Key Binds > \"{keys_cat}\".",
-    f"- {lang(f'key.{NS}.release')}: sealed, Shikai, Bankai. A Quincy draws the bow; a Fullbringer takes form.",
-    f"- {lang(f'key.{NS}.special')}.",
-    f"- {lang(f'key.{NS}.shunpo')}: the flash step of your path.",
-    f"- {lang(f'key.{NS}.hollow_mask')}.",
-    f"- {lang(f'key.{NS}.charms')}: the mod's own charm slots.",
+] + [f"@key {NS}.{k}|{lang(f'key.{NS}.{k}')}" + (f": {t}" if t else ".") for k, t in KEY_TEXT.items() if k in KEY_NAMES] + [
+    "@link topic:bleach_skill_tree|The Bleach skill tree",
 ])
-topic("bleach_handbook", START, "The Handbook", "The Soul Reaper's Handbook", "soul_handbook", [
+ST = "skill/SkillTree.java"
+topic("bleach_skill_tree", "The Bleach skill tree", "spirit_thread", [
+    "Bleach has a skill tree of its own: spend the points your spirit level earns on lasting bonuses. Open it with its key, or the Skills button in your inventory, which glows while points are free.",
+    f"- Points: {const(ST, 'AWAKEN_POINTS')} when you awaken, one for each spirit level, and {const(ST, 'STAGE_POINTS')} for each stage of your path above the first.",
+    f"- A Fullbringer's path has no fourth stage: at the third stage and spirit level {const(ST, 'FULLBRING_LAST_POINTS_LEVEL')}, those points come anyway.",
+    f"- {lang(f'skill.{NS}.tab.arts')}: the arts {lang(f'skill.{NS}.branch.hoho')}, {lang(f'skill.{NS}.branch.zanjutsu')}, {lang(f'skill.{NS}.branch.hakuda')} and {lang(f'skill.{NS}.branch.kido')}, and the {lang(f'skill.{NS}.branch.cross')} nodes. Open to every path.",
+    f"- {lang(f'skill.{NS}.branch.hollow')} (Soul Reapers), {lang(f'skill.{NS}.branch.quincy')} and {lang(f'skill.{NS}.branch.fullbring')}: a tab each, open only on that path.",
+    "- A node may have several ranks, and may need another node or a spirit level first.",
+    f"- Reset Tree gives every point back for {const(ST, 'RESPEC_LEVELS')} experience levels (free in Creative).",
+    f"@key {NS}.skill_tree|{lang(f'key.{NS}.skill_tree')}",
+    "@link topic:bleach_keys|Bleach keys",
+])
+topic("bleach_handbook", "The Soul Reaper's Handbook", "soul_handbook", [
     "Every player gets the Soul Reaper's Handbook on first join; craft another from a book and a bone.",
     "- Quests: the path from your first Hollow to the mask, with rewards.",
     "- Lore: the history books you find in chests.",
@@ -454,7 +585,7 @@ topic("bleach_handbook", START, "The Handbook", "The Soul Reaper's Handbook", "s
 ])
 
 # --- 2. Paths
-topic("bleach_soul_reaper", PATHS, "Soul Reaper", "The Soul Reaper path", "zanpakuto_sealed", [
+topic("bleach_soul_reaper", "The Soul Reaper path", "zanpakuto_sealed", [
     "- Soul Reaper: use an Asauchi for the first time. It binds to you.",
     f"- Your own Zanpakuto: grow the Asauchi's Imprint to {const(IMP, 'IMPRINT_MAX')}.",
     f"- Shikai: spirit level {level[2]} and {const(IMP, 'JINZEN_SECONDS_FOR_FLAG')} seconds of Jinzen with the sealed Zanpakuto.",
@@ -465,7 +596,7 @@ topic("bleach_soul_reaper", PATHS, "Soul Reaper", "The Soul Reaper path", "zanpa
     "@link topic:bleach_release|Release",
     "@link topic:bleach_mask|The Hollow Mask",
 ])
-topic("bleach_imprint", PATHS, "Soul Reaper", "Imprint", "asauchi", [
+topic("bleach_imprint", "Imprint", "asauchi", [
     f"An Asauchi grows toward your soul. At {const(IMP, 'IMPRINT_MAX')} Imprint it becomes your sealed Zanpakuto. Only the owner's deeds count.",
     f"- Hit a hostile mob: +{const(IMP, 'IMPRINT_HIT')} (at most {const(IMP, 'IMPRINT_HITS_PER_TARGET')} hits per target). Kill one: +{const(IMP, 'IMPRINT_KILL')}.",
     f"- Kill a Hollow, Gillian, Adjuchas or Vasto Lorde: +{hollow_kill[1].strip()}, +{hollow_kill[2].strip()}, +{hollow_kill[3].strip()} or +{hollow_kill[4].strip()}.",
@@ -487,41 +618,41 @@ affinity = [
     ("benihime", "Imprint from items"),
     ("suzumebachi", "hits right after a Shunpo"),
 ]
-topic("bleach_affinity", PATHS, "Soul Reaper", "Which sword you get", "name_slip", [
+topic("bleach_affinity", "Which sword you get", "name_slip", [
     "While the Imprint grows, the Asauchi keeps a tally for each of nine spirits. The one with the highest tally becomes your sword.",
 ] + [f"- {lang(f'spirit.{NS}.{s}')}: {what}." for s, what in affinity] + [
     "From half way, the tooltip hints at the leading spirit, never its name.",
     "A Name Slip used with your Asauchi in the other hand fixes the outcome to the name on the slip.",
     "@items bleachmod:name_slip",
 ])
-topic("bleach_release", PATHS, "Soul Reaper", "Release: Shikai and Bankai", "zangetsu", [
+topic("bleach_release", "Release: Shikai and Bankai", "zangetsu", [
     "The release key turns the sword in your hand from sealed to Shikai to Bankai and back. Each form drains Reiatsu while it lasts; Bankai stops your Reiatsu from refilling.",
     "The special key fires your sword's technique; sneak and press it for a second technique where the sword has one.",
     "When your Reiatsu runs out, every form drops.",
     "@link topic:bleach_keys|Keys",
 ])
-topic("bleach_mask", PATHS, "Soul Reaper", "The Hollow Mask", "hollow_mask", [
+topic("bleach_mask", "The Hollow Mask", "hollow_mask", [
     "Defeat the Horned Hollow at spirit level " + level[4] + " to become Visored. It drops the Hollow Mask, its only source.",
     "With the mask in your inventory, the mask key puts it on: stronger blows, and the special key fires Cero. It drains Reiatsu and breaks away when you run dry.",
     f"Mask mastery: every {const(IMP, 'MASK_MASTERY_KILLS_PER_SECOND')} Hollows you kill wearing the mask in Hueco Mundo, and only there, the mask holds one second longer (up to {const(IMP, 'MASK_MASTERY_MAX_SECONDS')} seconds).",
     "@link mob:bleachmod:vasto_horned|The Horned Hollow",
     "@items bleachmod:hollow_mask bleachmod:mask_fragment_charm",
 ])
-topic("bleach_surrender", PATHS, "Soul Reaper", "Ritual of Surrender", "spirit_lantern", [
+topic("bleach_surrender", "Ritual of Surrender", "spirit_lantern", [
     lang(f"guide.{NS}.build.surrender_ring.what").split("\n")[0],
     "@link topic:bleach_build_surrender_ring|The ring, layer by layer",
 ])
 for spirit, sealed, shikai, bankai, tech1, tech2 in SWORDS:
     t1 = ", ".join(lang(f"technique.{NS}.{t}") for t in tech1)
     t2 = ", ".join(lang(f"technique.{NS}.{t}") for t in tech2)
-    topic(f"bleach_sword_{spirit}", PATHS, "The nine swords", lang(f"spirit.{NS}.{spirit}"), shikai, [
+    topic(f"bleach_sword_{spirit}", lang(f"spirit.{NS}.{spirit}"), shikai, [
         f"\"{lang(f'message.{NS}.release_call.{spirit}.shikai')}\"",
         f"- Shikai: {name(shikai)}. Techniques: {t1}.",
         f"- Bankai: {name(bankai)}. Techniques: {t2}.",
         f"- {lang(f'tooltip.{NS}.spirit_hint.{spirit}')}",
         f"@items bleachmod:{sealed} bleachmod:{shikai} bleachmod:{bankai}",
     ])
-topic("bleach_quincy", PATHS, "Quincy", "The Quincy path", "quincy_cross", [
+topic("bleach_quincy", "The Quincy path", "quincy_cross", [
     "Use a Quincy Cross to become a Quincy. Press the release key to draw Kojaku, a bow of Reishi: each shot costs Reiatsu instead of arrows.",
     f"- {lang(f'stage.{NS}.quincy.2')} (level {level[2]}): the wide bow and Licht Regen, a volley of arrows.",
     f"- {lang(f'stage.{NS}.quincy.3')} (level {level[3]}): wings of light, piercing arrows.",
@@ -531,7 +662,7 @@ topic("bleach_quincy", PATHS, "Quincy", "The Quincy path", "quincy_cross", [
     "A Quincy destroys Hollows instead of purifying them: more spirit XP, but no Konso, and killing too many tips the balance of souls.",
     "@items bleachmod:quincy_cross bleachmod:seele_schneider bleachmod:ginto bleachmod:ginto_heizen bleachmod:ginto_gritz bleachmod:ginto_wolke bleachmod:ginto_sprenger",
 ])
-topic("bleach_fullbringer", PATHS, "Fullbringer", "The Fullbringer path", "memento", [
+topic("bleach_fullbringer", "The Fullbringer path", "memento", [
     "Use a Memento with 8 Hollow Fragments in your inventory. It becomes your Fullbring Focus, kept on death.",
     "- From the start: Bringer Light (flash step, chains in the air) and Bringer Blast (special key). Short falls do not hurt and you mine faster.",
     f"- {lang(f'stage.{NS}.fullbringer.2')} (level {level[2]}): absorb 50 Hollow Fragments into the Focus. The release key puts on a clad form.",
@@ -541,7 +672,7 @@ topic("bleach_fullbringer", PATHS, "Fullbringer", "The Fullbringer path", "memen
 ])
 
 # --- 3. Hollows
-topic("bleach_hollow_classes", HOLLOWS, "About Hollows", "Hollows and their classes", "hollow_fragment", [
+topic("bleach_hollow_classes", "Hollows and their classes", "hollow_fragment", [
     "A Hollow is a lost soul with a white mask and a hole where its heart was. Five kinds in each of four classes:",
     f"- {lang(f'guide.{NS}.ui.class.1')}: the living world at night and the dunes of Hueco Mundo. They drop Hollow Fragments.",
     f"- {lang(f'guide.{NS}.ui.class.2')}: towering Menos of Hueco Mundo; they fire Cero. Menos Shards, often a Garganta Shard.",
@@ -550,7 +681,7 @@ topic("bleach_hollow_classes", HOLLOWS, "About Hollows", "Hollows and their clas
     "Hollows drop Kan too. Every kind has a mask trophy; some have a relic.",
     "@items bleachmod:hollow_fragment bleachmod:menos_shard bleachmod:adjuchas_fang bleachmod:vasto_core bleachmod:garganta_shard",
 ])
-topic("bleach_first_encounters", HOLLOWS, "About Hollows", "First encounters", "fishbone_d_mask", [
+topic("bleach_first_encounters", "First encounters", "fishbone_d_mask", [
     "The first time a kind of Hollow you have never killed comes for you, it is an Encounter: a name card, a roar and a boss bar.",
     "How hard it fights depends on the pressure gap between you at the start:",
     f"- Beneath you (you are {abs(const('entity/EncounterStats.java', 'GAP_BENEATH_MAX'))} or more above it): only the name card.",
@@ -559,21 +690,49 @@ topic("bleach_first_encounters", HOLLOWS, "About Hollows", "First encounters", "
     "- Overwhelming: twice the health and enraged. Run.",
     f"The first kill of a kind pays {const('entity/EncounterStats.java', 'FIRST_KILL_XP_MULTIPLIER')} times the spirit XP and Kan, its mask trophy for sure, and its relic if it has one.",
 ])
-topic("bleach_konso", HOLLOWS, "About Hollows", "Plus souls and Konso", "soul_candy", [
+topic("bleach_konso", "Plus souls and Konso", "soul_candy", [
     lang(f"guide.{NS}.being.plus"),
     "Use your sword's hilt on a Plus to send it on. It grows your Asauchi and gives spirit XP, but nothing in Soul Society: the soul has already crossed over.",
     "@link mob:bleachmod:plus|The Plus",
 ])
+topic("bleach_foes", "Bosses and the story", "vasto_horned_mask", [
+    "The strongest of the spirit world are in the Bosses chapter, under \"Bleach\":",
+    "- Vasto Lorde: rare bosses of Hueco Mundo. A Vasto Core and a Garganta Shard, always. The Horned Hollow alone drops the Hollow Mask.",
+    "- Gotei 13 captains: duel them in the Seireitei. A first win pays, and the duels raise your rank.",
+    "- Espada: in Las Noches, and the Privaron Espada in their towers. Deal a large share of the damage that defeats one to win its sigil.",
+    "The story is the Handbook's quest path, from your first Hollow to the mask. It shows in this pack's quest path as the Soul Reaper tab.",
+    "@link chapter:bosses|Bosses",
+    "@link mob:bleachmod:vasto_horned|The Horned Hollow",
+    "@link topic:bleach_handbook|The Soul Reaper's Handbook",
+])
+
+# Where each creature lives: Hollows in the Bestiary, bosses with the bosses, the souls and people of the spirit world
+# with the pack's other characters in People and allies.
+HOLLOW_HOMES = {1: (BESTIARY, "Bleach: Hollows"), 2: (BESTIARY, "Bleach: Gillian"), 3: (BESTIARY, "Bleach: Adjuchas"),
+                4: (BOSSES, "Bleach: Vasto Lorde")}
+# Creatures outside the Hollow classes, every one named: a new creature with no home fails the run.
+MOB_HOMES = [
+    # Jidanbo, the West Gate's giant gatekeeper, has a boss bar and fights all but Soul Reapers: a boss of the Seireitei.
+    (r"captain_.*|jidanbo", BOSSES, "Bleach: Gotei 13"),
+    (r"espada_.*|privaron_.*", BOSSES, "Bleach: Espada"),
+    # Hostile spirits of no Hollow class: the Arrancar guards of Las Noches, and Kototsu, the Dangai's unkillable Cleaner.
+    (r"arrancar|kototsu", BESTIARY, "Bleach: other spirits"),
+    # Souls, traders and allies. The unseated Soul Reapers guard the Seireitei on your side: people, not bosses.
+    (r"plus|mod_soul|soul_reaper|urahara|rukongai_merchant|expedition_survivor|exile_.*|bawabawa", PEOPLE, "Bleach"),
+]
+NOT_CREATURES = {"seat"}  # an invisible entity you sit on, with no page of its own
 
 mobs = {}
 for e in sorted(k[len(f"entity.{NS}."):] for k in LANG if k.startswith(f"entity.{NS}.") and k.count(".") == 2):
-    if e in ITEM_SET or "projectile" in e:
+    if e in ITEM_SET or "projectile" in e or e in NOT_CREATURES:
         continue  # projectiles and placeables (spirit projectile, leech, training dummy) are not creatures to read about
     text = LANG.get(f"guide.{NS}.being.{e}", "")
-    m = {"chapter": HOLLOWS, "text": text}
     k = KINDS.get(e)
+    home = HOLLOW_HOMES[k["tier"]] if k and k["tier"] > 0 else next(((c, g) for p, c, g in MOB_HOMES if re.fullmatch(p, e)), None)
+    if home is None:
+        die(f"creature {e} has no home in MOB_HOMES")
+    m = {"chapter": home[0], "group": home[1], "text": text}
     if k and k["tier"] > 0:
-        m["group"] = ["Hollows", "Gillian class", "Adjuchas class", "Vasto Lorde class"][k["tier"] - 1]
         m["sub"] = lang(f"guide.{NS}.ui.class.{k['tier']}")
         where = []
         if k["ow"]:
@@ -584,7 +743,7 @@ for e in sorted(k[len(f"entity.{NS}."):] for k in LANG if k.startswith(f"entity.
             where.append("called at night by a Summoning Circle")
         m["where"] = ". ".join(where) + "."
     elif e == "plus":
-        m.update(group="Souls", sub=lang(f"guide.{NS}.ui.class.plus"), where="The living world, near shrines and graveyards.")
+        m.update(sub=lang(f"guide.{NS}.ui.class.plus"), where="The living world, near shrines and graveyards.")
     else:
         sites = {"soul_reaper": "seireitei", "jidanbo": "seireitei", "arrancar": "las_noches", "urahara": "urahara_shop",
                  "rukongai_merchant": "rukongai_village", "expedition_survivor": "lost_expedition_camp"}
@@ -594,9 +753,6 @@ for e in sorted(k[len(f"entity.{NS}."):] for k in LANG if k.startswith(f"entity.
             sites[e] = "las_noches"
         if e.startswith("privaron_"):
             sites[e] = "privaron_tower_" + e.split("_", 1)[1]
-        group = ("Soul Society" if e.startswith("captain_") or e in ("soul_reaper", "jidanbo")
-                 else "Arrancar and Espada" if e.startswith(("espada_", "privaron_", "arrancar")) else "Traders and others")
-        m["group"] = group
         if e in sites:
             m["where"] = f"{SITE_NAME[sites[e]]}."
         elif e.startswith("exile_") or e == "bawabawa":
@@ -610,7 +766,7 @@ for e in sorted(k[len(f"entity.{NS}."):] for k in LANG if k.startswith(f"entity.
 
 # --- 4. Worlds
 for d, icon in (("soul_society", "rukon_planks"), ("hueco_mundo", "hueco_sand"), ("dangai", "hell_butterfly"), ("royal_palace", "reishukaku")):
-    topic(f"bleach_world_{d}", WORLDS, "Worlds", lang(f"guide.{NS}.dim_page.{d}.name"), icon, [
+    topic(f"bleach_world_{d}", lang(f"guide.{NS}.dim_page.{d}.name"), icon, [
         lang(f"guide.{NS}.dim_page.{d}.about"),
         "# " + lang(f"guide.{NS}.ui.travel"),
         lang(f"guide.{NS}.dim_page.{d}.travel"),
@@ -659,18 +815,25 @@ builds = {
 }
 for b, (icon, layers) in builds.items():
     what = lang(f"guide.{NS}.build.{b}.what").split("\n")[0]
-    topic(f"bleach_build_{b}", WORLDS, "Built by hand", lang(f"guide.{NS}.build.{b}.name"), icon, [what] + layers)
+    topic(f"bleach_build_{b}", lang(f"guide.{NS}.build.{b}.name"), icon, [what] + layers)
 
-DIM_GROUP = {"OVERWORLD": "The living world", "SOUL_SOCIETY": "Soul Society", "HUECO_MUNDO": "Hueco Mundo"}
+DIM_GROUP = {"OVERWORLD": "Bleach: the living world", "SOUL_SOCIETY": "Bleach: Soul Society", "HUECO_MUNDO": "Bleach: Hueco Mundo"}
 for sid, icon, dim in SITES:
     k = f"guide.{NS}.found.{sid}."
     loot = [i for i in SITE_LOOT.get(sid, [])][:18]
-    topic(f"bleach_site_{sid}", WORLDS, DIM_GROUP[dim], SITE_NAME[sid], icon, [
-        lang(k + "about"),
+    found = [
         "# " + lang(f"guide.{NS}.ui.rarity"), lang(k + "rarity"),
         "# " + lang(f"guide.{NS}.ui.guards"), lang(k + "guards"),
         "# " + lang(f"guide.{NS}.ui.loot"), lang(k + "loot"),
-    ] + items_line(loot))
+    ] + items_line(loot)
+    if sid in SITE_TOPIC:
+        # The structure is the whole of its world: its finding, guards and loot go on the world's page.
+        page = next((t for t in topics if t["id"] == SITE_TOPIC[sid]), None)
+        if page is None:
+            die(f"structure {sid} is folded into {SITE_TOPIC[sid]}, which is not written")
+        page["text"] += found
+        continue
+    topic(f"bleach_site_{sid}", SITE_NAME[sid], icon, [lang(k + "about")] + found, group=DIM_GROUP[dim])
 
 # ------------------------------------------------------------------ items
 
@@ -683,18 +846,22 @@ for i in ITEMS:
     if i.endswith("_spawn_egg"):
         hidden[i] = "Spawn egg: the creature has its own page."
         continue
-    chapter, group = place(i)
-    entry = {"chapter": chapter, "group": group, "from": sources_for(i)}
+    home = place(i)
+    if home is None:
+        continue
+    entry = {"chapter": home[0], "group": home[1], "from": sources_for(i)}
     n = note(i)
     if n:
         entry["note"] = n
     items[i] = entry
+if UNPLACED:
+    die(f"items that are no block and match no row of PLACES (add a row, by what each is): {', '.join(UNPLACED)}")
 
 sources = {
     "comment": "Generated by ModSource/tools/compat/build_compendium.py; do not edit. Upgrade Arsenal guide schema, bleachmod namespace.",
     "name": lang(f"itemGroup.{NS}"),
     "items": items,
-    "fallback": {"chapter": GOODS, "group": "Building blocks"},
+    "fallback": {"chapter": SERIES, "group": "Gear"},
     "groups": GROUPS,
     "hidden": hidden,
     "mobs": mobs,
@@ -702,6 +869,8 @@ sources = {
 topics_json = {
     "chapters": [{"id": c, "title": t, "icon": icon, "color": col, "text": txt} for c, t, icon, col, txt in CHAPTERS],
     "topics": topics,
+    # Other names a search word may stand for (GuideBook.synonyms reads an addon's next to the arsenal's).
+    "synonyms": {"shinigami": ["soul reaper"], "reiatsu": ["spiritual pressure"], "kisuke": ["urahara"]},
 }
 
 # ------------------------------------------------------------------ checks and output
@@ -724,10 +893,64 @@ for i, e in items.items():
             links.append(p[2])
 for e, m in mobs.items():
     refs += m.get("items", [])
-known = {f"topic:{t['id']}" for t in topics} | {f"chapter:{c[0]}" for c in CHAPTERS} | {f"mob:{NS}:{e}" for e in mobs}
+known = ({f"topic:{t['id']}" for t in topics} | {f"chapter:{c[0]}" for c in CHAPTERS} | {f"chapter:{c}" for c in ARSENAL_HOMES}
+         | {f"mob:{NS}:{e}" for e in mobs})
+
+# Every page has a home: the series chapter or an arsenal chapter, and a group listed for it (or shared on purpose).
+pages = ([(f"topic {t['id']}", t["chapter"], t["group"]) for t in topics] + [(f"item {i}", e["chapter"], e["group"]) for i, e in items.items()]
+         + [(f"mob {e}", m["chapter"], m["group"]) for e, m in mobs.items()])
+used = set()
+for what, chapter, group in pages:
+    if chapter != SERIES and chapter not in ARSENAL_HOMES:
+        problems.append(f"{what}: chapter {chapter} is neither Bleach's nor a listed arsenal home")
+    elif group not in GROUPS.get(chapter, []) and (chapter, group) not in SHARED:
+        problems.append(f"{what}: group '{group}' is not listed for chapter {chapter}")
+    used.add((chapter, group))
+for chapter, groups in GROUPS.items():
+    for g in groups:
+        if (chapter, g) not in used:
+            problems.append(f"group '{g}' of chapter {chapter} holds no page")
+if set(GROUPS) - {SERIES} - set(ARSENAL_HOMES):
+    problems.append(f"groups for unknown chapters: {sorted(set(GROUPS) - {SERIES} - set(ARSENAL_HOMES))}")
+
+# The arsenal's own guide data, from the working copy next to this project when it is there: every home chapter must
+# exist in it, our chapter id must not be one of its, and a group of ours in its chapter must not take one of its names.
+ARSENAL_GUIDE = MOD.parent / "UpgradeArsenal/src/main/resources/assets/upgradearsenal/guide"
+arsenal_note = ""
+if (ARSENAL_GUIDE / "topics.json").is_file() and (ARSENAL_GUIDE / "sources.json").is_file():
+    a_topics = json.loads((ARSENAL_GUIDE / "topics.json").read_text(encoding="utf-8"))
+    a_sources = json.loads((ARSENAL_GUIDE / "sources.json").read_text(encoding="utf-8"))
+    a_chapters = [c["id"] for c in a_topics.get("chapters", [])]
+    for c in ARSENAL_HOMES:
+        if c not in a_chapters:
+            problems.append(f"home chapter '{c}' is not a chapter of Upgrade Arsenal's guide ({', '.join(a_chapters)})")
+    for c, *_ in CHAPTERS:
+        if c in a_chapters:
+            problems.append(f"chapter id '{c}' is already one of Upgrade Arsenal's")
+    a_groups = {c: set(g) for c, g in a_sources.get("groups", {}).items()}
+    for t in a_topics.get("topics", []):
+        a_groups.setdefault(t.get("chapter", "start"), set()).add(t.get("group", "Guide"))
+    for it in list(a_sources.get("items", {}).values()) + list(a_sources.get("patterns", [])) + list(a_sources.get("mobs", {}).values()):
+        if it.get("chapter") and it.get("group"):
+            a_groups.setdefault(it["chapter"], set()).add(it["group"])
+    for chapter, groups in GROUPS.items():
+        for g in groups:
+            if g in a_groups.get(chapter, set()):
+                problems.append(f"group '{g}' of chapter {chapter} is already one of Upgrade Arsenal's (put it in SHARED if meant)")
+    for chapter, g in SHARED:
+        if g not in a_groups.get(chapter, set()):
+            problems.append(f"shared group '{g}' is not a group of Upgrade Arsenal's chapter {chapter}")
+    arsenal_note = f"; homes checked against {ARSENAL_GUIDE}"
+else:
+    arsenal_note = f"; NOTE: no Upgrade Arsenal working copy at {ARSENAL_GUIDE}, home chapter ids not checked"
+
 for l in links:
     if l.startswith("item:"):
         refs.append(l[5:])
+    elif l.startswith("group:"):
+        c, _, g = l[6:].partition("/")
+        if (c, g) not in used:
+            problems.append("link to a group that holds no Bleach page: " + l)
     elif l not in known:
         problems.append("link to nothing: " + l)
 for r in refs:
@@ -744,4 +967,6 @@ if problems:
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "sources.json").write_text(json.dumps(sources, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 (OUT / "topics.json").write_text(json.dumps(topics_json, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-print(f"wrote {len(CHAPTERS)} chapters, {len(topics)} topics, {len(items)} items ({len(hidden)} hidden) and {len(mobs)} creatures to {OUT}")
+homes = sorted({c for _, c, _ in pages} - {SERIES})
+print(f"wrote {len(CHAPTERS)} chapter of its own, pages in {len(homes)} arsenal chapters ({', '.join(homes)}), {len(topics)} topics, "
+      f"{len(items)} items ({len(hidden)} hidden) and {len(mobs)} creatures to {OUT}{arsenal_note}")

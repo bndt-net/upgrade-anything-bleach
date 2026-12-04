@@ -1,0 +1,96 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\ue001": 1.0,
+        "\ue002": 2.0,
+        "\ue003": 3.0,
+        "\ue004": 4.0,
+        "\ue005": 5.0,
+        "\ue006": 6.0,
+        "\ue007": 7.0,
+        "\ue008": 8.0,
+        "\ue009": 9.0,
+        "\ue00a": 10.0,
+        "\ue00b": 11.0,
+        "\ue00c": 12.0,
+        "\ue00d": 13.0,
+        "\ue00e": 14.0,
+        "\ue00f": 15.0,
+        "\ue010": 16.0,
+        "\ue011": 17.0,
+        "\ue012": 18.0,
+        "\ue013": 19.0,
+        "\ue014": 20.0,
+        "\ue015": 21.0,
+        "\ue016": 22.0,
+        "\ue017": 23.0,
+        "\ue018": 24.0,
+        "\ue019": 25.0,
+        "\ue01a": 26.0,
+        "\ue01b": 27.0,
+        "\ue01c": 28.0,
+        "\ue01d": 29.0,
+        "\ue01e": 30.0,
+        "\ue01f": 31.0,
+        "\ue020": 32.0,
+        "\ue040": 64.0,
+        "\ue0f1": -1.0,
+        "\ue0f2": -2.0
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "bleachmod:font/lore_marks.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue100\ue101\ue102\ue103\ue104\ue105\ue106\ue107\ue108\ue109\ue10a\ue10b\ue10c\ue10d\ue10e\ue10f",
+        "\ue110\ue111\ue112\ue113\ue114\ue115\ue116\ue117\ue118\ue119\ue11a\ue11b\ue11c\ue11d\ue11e\ue11f",
+        "\ue120\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bleachmod:font/lore_rules.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue200",
+        "\ue201",
+        "\ue202",
+        "\ue203",
+        "\ue204",
+        "\ue205",
+        "\ue206",
+        "\ue207",
+        "\ue208",
+        "\ue209"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bleachmod:font/lore_emblems.png",
+      "height": 16,
+      "ascent": 7,
+      "chars": [
+        "\ue300\ue301\ue302\ue303\ue304\ue305\ue306\ue307",
+        "\ue308\ue309\ue30a\ue30b\ue30c\ue30d\ue30e\ue30f",
+        "\ue310\ue311\ue312\ue313\u0000\u0000\u0000\u0000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bleachmod:font/lore_caps.png",
+      "height": 16,
+      "ascent": 7,
+      "chars": [
+        "\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407\ue408\ue409\ue40a\ue40b\ue40c",
+        "\ue40d\ue40e\ue40f\ue410\ue411\ue412\ue413\ue414\ue415\ue416\ue417\ue418\ue419",
+        "\ue41a\ue41b\ue41c\ue41d\ue41e\ue41f\ue420\ue421\ue422\ue423\ue424\ue425\ue426",
+        "\ue427\ue428\ue429\ue42a\ue42b\ue42c\ue42d\ue42e\ue42f\ue430\ue431\ue432\ue433"
+      ]
+    }
+  ]
+}

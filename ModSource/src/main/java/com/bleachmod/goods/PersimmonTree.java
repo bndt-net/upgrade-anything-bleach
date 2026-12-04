@@ -9,8 +9,9 @@ import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
- * The persimmon sapling's tree: a small oak-log tree with {@code persimmon_leaves}, defined in
- * {@code data/bleachmod/worldgen/feature/persimmon_tree.json} (26.3 names configured features {@code worldgen/feature}).
+ * The persimmon sapling's tree: a short {@code persimmon_log} trunk that forks into two or three spreading limbs, a round
+ * head of {@code persimmon_leaves} on each. Defined in {@code data/bleachmod/worldgen/feature/persimmon_tree.json}
+ * (26.3 names configured features {@code worldgen/feature}), written by {@code tools/persimmon_data.py}.
  */
 public final class PersimmonTree {
     public static final ResourceKey<Feature> FEATURE = ResourceKey.create(Registries.FEATURE, BleachMod.id("persimmon_tree"));

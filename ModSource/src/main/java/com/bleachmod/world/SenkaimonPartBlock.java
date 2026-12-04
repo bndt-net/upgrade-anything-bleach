@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A Senkaimon Pillar or Threshold. Removing it closes any open gate it belongs to. */
+/** What a Senkaimon Pillar and a Senkaimon Threshold share: removing one closes any open gate it belongs to. */
 public class SenkaimonPartBlock extends Block {
     public SenkaimonPartBlock(BlockBehaviour.Properties properties) {
         super(properties);

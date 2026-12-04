@@ -574,3 +574,171 @@ Sources: Upgrade Arsenal 1.5.0 source (`UpgradeArsenal/` working copy, `GuideDat
 | Finding | Source | Mark |
 |---|---|---|
 | In 26.3 heightmaps, suffocation and fluid blocking follow the block tag `minecraft:blocks_motion` (`blocks_motion_no_leaves` plus leaves). Every new solid block must be added to `data/minecraft/tags/block/blocks_motion_no_leaves.json`, or structures stop generating on it and arrivals sink through it. | Owner's crash-audit session, dedicated-server test of the 2.5.0 pack set | S (reported by another session after a live test; not re-derived here from the 26.3 sources) |
+
+## Grand Compendium mob previews drew Hollows as ghosts (2026-12-03)
+
+| Finding | Source | Mark |
+|---|---|---|
+| Upgrade Arsenal's creature preview (`ClientGuidePreview.mob`) makes the entity with `EntityType.create(mc.level, MOB_SUMMONED)`, never adds it to the level and never ticks it; each frame it snaps it to the player, copies `player.tickCount` into `tickCount`, builds a render state and draws it with `GuiGraphicsExtractor.entity(...)`. One cached instance per type, each with its own negative id. | `UpgradeArsenal/.../ClientGuidePreview.java` lines 131-171 | V |
+| Bleachmod's spirit-sense shimmer (`EntityClient.faint`) applied to any entity in `#bleachmod:hollows` / `#bleachmod:plus_souls` whenever the local player is not noticeable, so the book previews of all 28 tagged Hollows/Arrancar/Espada and the Plus were drawn with `entityTranslucent` at alpha 38 and no glow layer (faded, see-through, inner faces showing). Captains and other NPCs are not in those tags, so they looked right. Fixed by requiring `Entity.isAddedToLevel()` (NeoForge; set by `ClientLevel.addEntity` via `onAddedToLevel`). | `client/EntityClient.java` `faint`; `minecraft-sources-26.3/.../Entity.java` 4349, `ClientLevel.java` 555 | V (by reading; not seen in game) |
+| None of the 99 PNGs under `textures/entity/` has a pixel with alpha strictly between 0 and 255, so no texture selects translucency by accident; the Plus is translucent only through its render type. | Python alpha audit, 2026-12-03 | V |
+
+## Cero craters: protection and config format (2026-12-03)
+
+| Finding | Source | Mark |
+|---|---|---|
+| NeoForge 26.3 `ModConfigSpec` writes each value's comment lines as `#line`, then ` Default: x` and ` Range: min ~ max` (as `# Default: 1.0`, `# Range: 0.1 ~ 10.0`) for ranged values only; booleans get no default line. A comment that differs from the spec is rewritten on load, so the pack copy of `bleachmod-balance.toml` carries exactly the spec's comments and no header. | `neoforge-sources-26.3/.../ModConfigSpec.java` 372-377, 742-758, 264-272; generated `upgrader-common.toml` in the test instance | V |
+| 26.3 mob griefing: `GameRules.MOB_GRIEFING` in `net.minecraft.world.level.gamerules`; NeoForge `EventHooks.canEntityGrief(ServerLevel, Entity)` reads it and fires `EntityMobGriefingEvent` (Upgrade Arsenal's `Protect.onGrief` listens). | `EventHooks.java` 768; `WeavingMobEffect.java` 27 | V |
+| Upgrade Arsenal 1.5.0 exposes `public static Protect.canChange(Level, BlockPos)`, `Config.blockDamage()` and `Terrain.enabled()` (= blockDamage and not paused by its self-test; `Terrain.suspended` itself is package-private). 1.4.1 has `Config.blockDamage()` and `Terrain.enabled()` but no `Protect` and no `Destruction`. | `javap` on `ModSource/libs/upgradearsenal-1.4.1.jar` and `-1.5.0-bleach.jar`; `UpgradeArsenal/.../Terrain.java` 57-65 | V |
+
+## One ability path: Upgrade Arsenal awakening and spiritual pressure (2026-12-03)
+
+| Finding | Source | Mark |
+|---|---|---|
+| Upgrade Arsenal stores its path in `PlayerData.path` (`""`, `energy`, `pact`, `nen`; attachment with `copyOnDeath`, codec at 14 of 16 fields). Every write outside tests and `/arsenal` goes through `Sorcery.awakenEnergy/awakenPact` (Awaken screen CHOOSE, retired scrolls, Cursed Womb) or `Nen.awaken(p, wipe)` (CHOOSE, Hunter's Awakening, Wing in `HxhQuest` and `HxhArcArena`). The switch flows confirm with a second use within 200 ticks. | `UpgradeArsenal/.../Net.java` CHOOSE, `Sorcery.java`, `Nen.java` 340-460, `HxhArcArena.java` 240, `HxhQuest.java` 220 | V |
+| `Net.Sync` is at the 14-field `StreamCodec.composite` limit and frozen; `Net.Ext.extra` carries free `key=value` lines the client reads with `ClientUiState.extValue`, so the outside path travels there (`outside_path=reiatsu`) with no wire change. | `Net.java` 56-95, `ClientUiState.java` 27-35 | V |
+| `PlayerData.path` and `PlayerData.get(Player)` are public in both stock jars (1.4.1, 1.5.0-preview), so a one-way gate works without the patch. | `javap` on `ModSource/libs/upgradearsenal-1.4.1.jar` and `-1.5.0-preview.jar` | V |
+| `AsauchiItem.use` binds the sword before it calls `becomeSoulReaper`, so a refused first awakening leaves a bound Asauchi whose next use never reaches `choosePath`. The confirm therefore also listens to `RightClickItem` on an Asauchi bound to an un-awakened player within the confirm window. | `combat/AsauchiItem.java` 38-53 | V (by reading; not seen in game) |
+
+## Creative tabs and standard tags (Systems Engineer, 2026-12-03)
+
+Read in `References/ModdingDocs/minecraft-sources-26.3` (`world/item/CreativeModeTab.java`, `CreativeModeTabs.java`, `tags/TagLoader.java`, `data/tags/VanillaItemTagsProvider.java`, `data/minecraft/tags/`) and `neoforge-sources-26.3` (`event/BuildCreativeModeTabContentsEvent.java`, `common/Tags.java`, `data/c/tags/`). Code: `core/ModTab.java`, `core/CreativeShelves.java`, `tools/gen_tags.py`.
+
+- **Tab ordering** is `CreativeModeTab.Builder.withTabsAfter(Identifier...)` (also a `ResourceKey` overload); `ResourceKey.identifier()` replaces `location()`. **V**
+- **Adding to a tab twice throws.** Vanilla `ItemDisplayBuilder.accept` and NeoForge `BuildCreativeModeTabContentsEvent.accept` both reject a stack already in the tab, so the item list is de-duplicated first. **V**
+- **Tag order survives loading.** `TagLoader.tryBuildTag` collects into a `LinkedHashSet` in file order (nested tags expanded in place), so a grouping tag can carry the in-tab order. **V** / not seen in game.
+- **Slot tags imply trims.** In 26.3 `#minecraft:trimmable_armor` = `#head_armor`, `#chest_armor`, `#leg_armor`, `#foot_armor`, and `#enchantable/*_armor` include the slot tags. The mod's armour goes straight into `enchantable/{head,chest,leg,foot}_armor`, `enchantable/durability` and `enchantable/equippable` instead, so it takes Protection, Unbreaking and the rest without becoming trimmable under the 3D armour layer. **V**
+- **`blocks_motion_no_leaves` is mostly parent tags** (`#planks`, `#logs`, `#slabs`, `#stairs`, `#doors`, `#trapdoors`, `#fences`, `#fence_gates`, `#ores`, `#dirt`, `#sand`, `#lanterns`, `#beds`, `#wool`, `#banners`...). A block in one of those is covered; flowers, crops, carpets, skulls, candles and portals are not in it. **V**
+- **Common tag names** were checked against the files NeoForge ships in `data/c/tags`; mod material sub-tags (`c:ores/<x>`, `c:ingots/<x>`, `c:crops/<x>`) follow the parents' convention. **V**
+
+## Natural spawning in a fixed-night dimension (26.3) (Creature Engineer, spawning)
+
+- `NaturalSpawner` runs the MONSTER category every tick for every spawnable chunk within 128 blocks of a player; local cap 70 MONSTER per player (`MobCategory.MONSTER`), global cap 70 x chunks / 289; each try picks a random Y from the bottom of the world to the surface and spawns up to 3 groups of 1..4. Source: `minecraft-sources-26.3/net/minecraft/world/level/NaturalSpawner.java`, `LocalMobCapCalculator.java`, `MobCategory.java`. **V**
+- Hueco Mundo has `sky_light_level` 4, so `skyDarken` = 11 and open-sky raw brightness is 4: `Monster.checkSpawnRules` (walk target from `getLightLevelDependentMagicValue` <= 0.5, i.e. brightness <= 12) always passes, and our Hueco placement rule skipped the light check anyway. Result: Hollows filled the full 70-per-player MONSTER cap around every player at all times. Source: `Level.java` line 728, `LevelReader.java` 114-123, `PathfinderMob.checkSpawnRules`. **V**
+- Mobs with `removeWhenFarAway` false but not persistence-required still count toward the cap (`NaturalSpawner.createState` skips only `isPersistenceRequired()` / `requiresCustomPersistence()`), so never-despawning bosses eat cap and pile up. Vanilla despawn: instant past 128 blocks, 1 in 800 per tick past 32 blocks once `noActionTime` > 600. Source: `Mob.checkDespawn`. **V**
+- Decision: Hueco Mundo Hollows come from our own per-player director (`entity/HollowSpawns`, `SpawnStats`), not the vanilla spawner. **M**
+
+## Skill tree conventions from Upgrade Arsenal (26.3) (Systems Engineer, skill tree)
+
+Read in `UpgradeArsenal/src/main/java/com/upgradearsenal/` (`SkillTree.java`, `TreeCommon.java`, `TitanMasteryTree.java`, `ClientUiTreeScreen.java`, `ClientQuestsButton.java`, `ClientGuideButton.java`) and `neoforge-sources-26.3` (`event/entity/living/LivingDamageEvent.java`, `attachment/AttachmentType.java`). Code: `skill/`, `client/skill/`, spec `Design/SkillTree.md`.
+
+- **UA points are a pure function of progress** (points = level + 1 + bonus - spent; nothing stored but the ranks), so a tree can be added to old saves with no migration. We copy that: points come from spirit level, stage and path in `SoulData`. **V**
+- **UA respec prices:** a crafted Reversal Talisman (double-click confirm) or, in the Titan tree, 5 experience levels, free in Creative. We use the 5-level price (no UA item needed) with a two-click confirm. **V**
+- **UA screen look:** grid 56 x 54 per cell, zoom 0.45-1.6, drag to pan past 3 px, wheel zooms about the cursor, lines stop at node rims (owned bright, open pulsing, locked 0x2A2E44), cost pips, level badge, padlock for a missing prerequisite, red cross for a rival alteration, violet diamond on alteration nodes, left-edge inventory buttons 38 x 44 at x 5 (Guide at h/2-22, Quests at h/2+26). Our Skills button sits under them at h/2+74. **V**
+- **`LivingDamageEvent.Post` has no `getNewDamage()` in 26.3**; the dealt amount is `getInflictedDamage()` (also `getHealthDamage()`, `getBlockedDamage()`). `getNewDamage()` is only on `LivingDamageEvent.Pre`. **V**
+
+## Pressure indicator hooks in 26.3 (Systems Engineer, spiritual pressure, 2026-12-03)
+
+| Finding | Source | Mark |
+|---|---|---|
+| `RenderLevelStageEvent.AfterLevel` gives `getModelViewMatrix()` and `getLevelRenderState().cameraRenderState` (public `projectionMatrix`, `pos`); `projection * modelView` applied to a camera-relative position gives clip space, so a GUI layer can place a marker over a mob with no renderer change (same matrices as `client/vfx/VfxBigMoment`). | `neoforge-sources-26.3/.../RenderLevelStageEvent.java`, `minecraft-sources-26.3/.../state/level/CameraRenderState.java` | V (by reading; not seen in game) |
+| `RenderLivingEvent` fires only from `LivingEntityRenderer`; GeckoLib entity renderers are not `LivingEntityRenderer`s, so it would miss our Hollows. `RenderNameTagEvent` only fires when a name tag is drawn. Neither suits an always-on over-head marker. | `RenderLivingEvent.java`, `RenderNameTagEvent.java` | S |
+| `Minecraft.crosshairPickEntity` is a public field set every tick from the hit result. | `minecraft-sources-26.3/.../client/Minecraft.java` 355, 3087 | V |
+| `@EventBusSubscriber(modid)` classes get mod-bus events such as `RegisterPayloadHandlersEvent` with a static `@SubscribeEvent` method, so a lane can register its own payload without editing `BleachMod.java` (as `compat/PackCompat` does for `FMLCommonSetupEvent`). | `compat/PackCompat.java`; `core/pressure/PressureIndicator.java` | V (compiles) |
+| Before this change the pressure scan only skipped Creative / Spectator for mob pressure, so any un-awakened player (including Cursed Energy, Pact and Nen players, rating 0 to 10) took Slowness II and Weakness II next to a captain (45 to 65). | `core/SpiritPressure.onPlayerTick` before 2026-12-03 night | V |
+
+## Spirit sense: hiding Hollows from unaware players in 26.3 (Creature Engineer, spirit sense, 2026-12-03)
+
+| Finding | Source | Mark |
+|---|---|---|
+| `Entity.broadcastToPlayer(ServerPlayer)` is asked by `ChunkMap.TrackedEntity.updatePlayer` before an entity is sent to a player; returning false means that client never has the entity (no render, shadow, name, hitbox, pick, health HUD of any mod). It is re-asked only when the entity or player changes chunk section, so a change in sight needs `ServerChunkCache.move(player)` (public; calls `ChunkMap.move`, which re-runs `updatePlayer` for every tracked entity). | `minecraft-sources-26.3/.../server/level/ChunkMap.java` 1070, 1191-1220, 1403-1426; `ServerChunkCache.java` 525 | V (by reading; not seen in game) |
+| `Mob.setTarget` fires `LivingChangeTargetEvent` (cancel keeps the old target), so one listener covers every targeting path: goals, retaliation, pack calls, tides, encounters, summons. | `Mob.java` 259 | V |
+| `ServerExplosion.hurtEntities` applies explosion knockback (`pushFromExplosion`) whether or not the damage went through; only removing the entity in `ExplosionEvent.Detonate` stops the push. | `world/level/ServerExplosion.java` ~189-213 | V |
+| `ThrowableProjectile.tick` still calls `hitTargetOrDeflectSelf` after a cancelled `ProjectileImpactEvent` (only the position changes), so cancelling does not stop a throwable (our `BleachProjectile`) from hitting; arrows stop at the hitbox surface when cancelled. Only `AbstractHurtingProjectile` passes through cleanly. Throwables must filter in `canHitEntity`. | `projectile/ThrowableProjectile.java` 44-62, `arrow/AbstractArrow.java` 270-300, `hurtingprojectile/AbstractHurtingProjectile.java` 66-95 | V |
+| `Monster.isPreventingPlayerRest` returns true for every monster near a bed, so an invisible Hollow would keep an unaware player awake. | `monster/Monster.java` 132, `ServerPlayer.java` 1331 | V |
+| `ServerLevel.sendParticles(ServerPlayer, ...)` sends to one player; sounds can be sent per player with `ClientboundSoundPacket`, range `SoundEvent.getRange(volume)` as `playSeededSound` does. | `ServerLevel.java` 1083-1105, 1509 | V |
+| A fresh survival player has rating 0 (latent Reiatsu 0). Creative players were not exempt from `SpiritPressure.noticeable`, so before this change a Creative owner saw every live Hollow and Plus at 15% alpha and could not hit them. | `core/SpiritPressure.java` 270-272; old `client/EntityClient.faint`, old `SpiritSense.onAttack` | V |
+
+## Chest loot pacing (Combat Designer, loot balance, 2026-12-03)
+
+| Finding | Source | Mark |
+|---|---|---|
+| In 26.3 a loot pool and a loot entry take one `condition` and one `modifier` (a list is accepted for the modifier through `SequenceFunction`'s inline codec); a nested table entry's `value` is a holder set. An entry's weight counts only if its own condition holds (`expand`), so weights of zero-weight or failed entries do not dilute the pool. | `minecraft-sources-26.3/.../storage/loot/LootPool.java` 30-115, `entries/LootPoolEntryContainer.java` 34-35, `functions/LootItemFunctions.java` 15-23, `entries/NestedLootTable.java` 19 | V |
+| NeoForge 26.3 loads every JSON under `data/<ns>/loot_modifiers/` (`SimpleJsonResourceReloadListener` over the folder); there is no `global_loot_modifiers.json` list any more. | `neoforge-sources-26.3/.../common/loot/LootModifierManager.java` 24-46 | V |
+| Upgrade Arsenal's `PersonalLoot` claims every container with a loot table (ours too) and gives each player their own roll; the pack sets no `upgradearsenal-loot.properties`, so `refreshDays` 0 (never). Its dungeons and Titan towns refill after 5 days. So every chest chance is per player and the dungeon ones repeat. | `UpgradeArsenal/.../PersonalLoot.java` 96-109, `DungeonLoot.java` 40, `DungeonConfig.java` 29, `TownRun.java` 68, 582 | V (by reading) |
+| `seireitei_archive` (4-6 chests a Seireitei) rolled the whole `academy_dojo` table, guaranteed Asauchi included, in 50% of chests: 2.5 Asauchi and 1.25 Tempering Stones a site. | `loot_table/chests/seireitei_archive.json`, `structure/SoulSocietyLayouts.java` 597, 658 | V |
+
+## Model orientation (Modeler, orientation audit 2026-12-04)
+
+| Finding | Source | Mark |
+|---|---|---|
+| GeckoLib bakes geometry with X mirrored (cube origin and bone pivot x negated, rotation x and y negated, keyframe rotations too) and the entity renderer turns the model by `180 - yaw`. So a mob model's front is file -Z (north), file +X is the mob's LEFT, and feet sit at y = 0. | `geckolib-source-26.3/.../cache/model/GeometryCube.java` 52-54, `GeometryBone.java` 69-70, `ActorBoneAnimationKeyframe.java` 114-117, `renderer/GeoEntityRenderer.java` 352 | V |
+| A GeckoLib mob's head only follows the look direction if the renderer or an animation applies it (`DefaultAnimations.hardcodedHeadRotation`: rotX = -pitch, rotY = -netHeadYaw, from `ENTITY_PITCH` / `ENTITY_YAW`, which for living mobs are `LivingEntityRenderState.xRot` / `yRot`). Our `MobRenderer` does neither, so heads never turn. | `geckolib-source-26.3/.../constant/DefaultAnimations.java` 216-223, `DataTickets.java` 65-66, `GeoRenderer.java` 165 | V |
+| Vanilla item display: `ItemTransform.apply` negates translation x and rotation y, z for left-hand contexts; a missing left entry copies the right. Vanilla `handheld.json` and `bow.json` therefore write left entries pre-mirrored. Our 3D swords write left = (x, y - 180, -z) plus a grip-thickness translation fix, so the left hand shows the true mirror image. | `minecraft-sources-26.3/.../client/renderer/block/model/ItemTransform.java` apply, `ItemTransforms.java` 83-91, `assets/minecraft/models/item/handheld.json`, `bow.json` | V |
+| Katanas are held edge down when carried at the side and the edge leads in a cut; our 3D swords now hold the edge down in third person and away from the camera in first person, and pommel chains and the Zangetsu wrap hang from the edge side. | General katana handling (not checked against a source this session); `tools/preview/orientation/held_3d.png` | M |
+| Blockstate `"y": 90` turns a north-drawn model to face east. Our facing blocks take `getHorizontalDirection().getOpposite()` (front toward the placer); the Teapot uses `getClockWise()` so its side handle faces the placer. The bellows nozzle was drawn on the front, so it pointed at the player; the blockstate now adds 180 so the nozzle points away, toward the forge. | `minecraft-sources-26.3/assets/minecraft/blockstates/furnace.json`, `forge/BellowsBlock.java` 34, `goods/TeapotBlock.java` 79 | V |
+
+## Creature sounds (Creature Engineer, sound audit 2026-12-04)
+
+| Finding | Source | Mark |
+|---|---|---|
+| In 26.3 `SoundEvents` mixes plain `SoundEvent` fields (most mob sounds, e.g. `WARDEN_ROAR`, `GHAST_HURT`) and `Holder<SoundEvent>` / `Holder.Reference` fields (`GENERIC_EXPLODE`, `GENERIC_EAT`, `SOUL_ESCAPE`, `TRIDENT_THUNDER`, `TRIDENT_THROW`, `BREEZE_WIND_CHARGE_BURST`, `ARMOR_EQUIP_*`). `Entity.playSound` and `SpiritSense.sound` take a plain `SoundEvent`, so holders need `.value()`. | `minecraft-sources-26.3/net/minecraft/sounds/SoundEvents.java`, `world/entity/Entity.java` 1542 | V |
+| Sound range: a variable-range event reaches `16 x volume` blocks when volume > 1 (`SoundEvent.getRange`); audible loudness is capped at 1. So "heard from far away" = volume above 1, not a louder sound. | `sounds/SoundEvent.java` getRange | V |
+| The client clamps the final pitch (play pitch x sounds.json pitch) to 0.5..2.0. Nothing can be pitched below 0.5; deep voices need naturally deep source files. | `client/sounds/SoundEngine.java` 493-494, `client/resources/sounds/AbstractSoundInstance.java` 93-94 | V |
+| Mob ambient: each tick `random.nextInt(1000) < ambientSoundTime++`, reset to `-getAmbientSoundInterval()` (default 80) after a sound or a hurt. Mean gap is roughly interval + 40 ticks; the default makes a mob speak every 5-6 s. | `world/entity/Mob.java` 286-314 | V |
+| Footsteps go `Entity.playStepSound` -> NeoForge `IBlockExtension.playStepSound` -> `entity.playSound(...)`, so an entity's `playSound` override (the spirit-sense gate) also catches its steps. | `neoforge-sources-26.3/.../extensions/IBlockExtension.java` playStepSound, `Entity.java` 1513 | V |
+| A mod `sounds.json` entry may name vanilla files (`"minecraft:mob/ghast/moan1"`) with its own pitch, volume, weight and subtitle: new sound events without shipping any audio. All 44 creature events are built that way; the paths were checked against the 26.3 asset index (`~/.gradle/caches/neoformruntime/assets/indexes/34.json`, the one carrying `entity.parched.*`). | `tools/sounds/build_sounds.py` | V |
+| `ServerLevel.explode` sends one `ClientboundExplodePacket` (sound, particle, block particles) to every player within 64 blocks; the full overload accepts the particle, block-particle list and sound, so passing `SoundEvents.EMPTY`, an empty `WeightedList` and a near-invisible dust keeps the damage and knockback but silences the broadcast. | `server/level/ServerLevel.java` 1264-1305, `world/level/Level.java` 574-680 | V |
+
+## Scaling with the player (Combat Designer, pack scaling, 2026-12-04)
+
+| Finding | Source | Mark |
+|---|---|---|
+| Upgrade Arsenal 1.5.0 `Scaling` has no config keys (one static `enabled` for its self-test). Strength reads only `Progress.level`, gear (max health, armour, toughness) and `ngTier`; no skill, technique, artifact or path. The nearest counted player within 128 blocks decides; nothing uses an average or a party size. | `UpgradeArsenal/src/main/java/com/upgradearsenal/Scaling.java` | V |
+| None of its bosses has a scaling rule of its own: `HxhBoss`, `DisasterBoss`, `CreatureBoss`, `Bosses`, `TechDDaburaBoss` and the shifters only carry `Mobs.BOSS_TAG` (or are a `DisasterBoss`), which `Scaling.isBoss` reads for the per-person factor in `LivingIncomingDamageEvent` at priority LOW. | grep for party / player count in those files; `Scaling.adjust` | V |
+| A player without an Upgrade Arsenal path earns no renown (`Progress.addRenown` returns when `path` is empty), so a Soul Reaper was level 0 there and counted through gear only. | `Progress.java` | V |
+| `upgradearsenal.boss` on a mob of another mod is safe: `Bosses.tick` needs one of its own boss definitions, `Protect.fighting` only locks Upgrade Arsenal structures and altars, `Gore` skips the bisect effect, `Relics` / `TechB` / `TechD` / `TechEMahito` / `TechAShrine` spare or cap, `Progress.killRenown` pays x 3 (of 1 or 2 for a mob of another mod), `Ascension` rolls a Seal for its own level 30 players, `Sight` reports 420 energy. | the files named | V |
+| Our mobs deal much of their damage outside the attack attribute: `HollowMoves` uses `kind().attack` and `kind().shotDamage`, `NpcMoves` fixed constants (Cero, flame ring, discs), all with the `mobAttack` source, next to moves that do read the attribute. So a blow cannot be told apart by its source, and an attribute buff reaches only part of them. `Balance` therefore keeps the damage bonus off the attribute and multiplies every blow of the mob. | `entity/HollowMoves.java` 145, 235, 261, 270, 294; `entity/NpcMoves.java` 120 to 583 | V |
+| `EntityJoinLevelEvent.loadedFromDisk()` tells a fresh mob from a loaded one; NeoForge `Entity.getPersistentData()` is saved with the entity; `CompoundTag.getDoubleOr`, `getCompoundOrEmpty`, `putDouble` exist in 26.3. A mob changing dimension joins again as not loaded from disk, with its persistent data. | `neoforge-sources-26.3/.../IEntityExtension.java`, `minecraft-sources-26.3/net/minecraft/nbt/CompoundTag.java` 267, 347 | V |
+| Encounter bonuses (`ADD_MULTIPLIED_BASE`, transient) and a permanent `ADD_MULTIPLIED_BASE` buff on max health add on base; the flat config modifier is `ADD_MULTIPLIED_TOTAL` and multiplies the sum. | `entity/Encounters.java` 201 to 206, `core/Balance.java` | V |
+| The strength line (0.4 a level, +5 / +7 / +8 by stage) is fitted to damage a second and effective health of both mods' players from Design/Balance.md sections 4, 7 and 13.1; those are arithmetic, not play-tested. | Design/Balance.md section 15.2 | M |
+
+### Structure placement: exclusion zones and a headless preview (Structure lane, 2026-12-04)
+- **V** A structure set's placement has at most one `exclusion_zone` (`other_set`, `chunk_count` 1-16). `StructurePlacement.isStructureChunk` rejects a candidate when `hasStructureChunkInRange` finds a *potential* start of the other set within the range: it runs only the other set's placement maths, with no biome check, so a zone also removes candidates where the other structure would never actually generate. Source: `References/ModdingDocs/minecraft-sources-26.3` `net/minecraft/world/level/levelgen/structure/placement/StructurePlacement.java`, `RandomSpreadStructurePlacement.java`.
+- **V** `RandomSpreadStructurePlacement` validates `separation < spacing`; one candidate per spacing x spacing region, offset in [0, spacing - separation). A set with spacing 4096 and separation 4095 always starts in chunk (0, 0) of its region. Same source.
+- **V** Layouts can be run offline without a game: `FMLLoader.create(new StartupArgs(gameDir, true, Dist.DEDICATED_SERVER, true, ...))`, then `SharedConstants.tryDetectVersion()` and `Bootstrap.bootStrap()` through the loader's class loader (JVM flag `--add-opens java.base/java.lang.invoke=ALL-UNNAMED`, and `-Dfml.modFolders=bleachmod%%<classes>;bleachmod%%<resources>`). Block tags are not bound there, so layout helpers check blocks, not tags. Source: `References/ModdingDocs/neoforge-sources-26.3` `net/neoforged/fml/loading/FMLLoader.java`, `fml/startup/StartupArgs.java`; tried in `ModSource/tools/preview/structures/PreviewLauncher.java`.
+
+### Passive mobs for the pack's four series (Lore Keeper, 2026-12-04)
+
+Behind `Design/HollowRoster.md` "Passive creatures" and `Pack/docs/Wildlife.md`.
+
+| Finding | Source | Conf. |
+| --- | --- | --- |
+| Upgrade Arsenal's wildlife so far: fireflies, night moths, sky drake, cloud manta, Paradis boar, mountain ram, wall stag, crane, crow, river koi, scout horse. It has no Hunter x Hunter animals. | `UpgradeArsenal/src/main/java/com/upgradearsenal/Wild1.java` to `Wild4.java`, `WildCrowKoi.java`, lang file | V |
+| A wildlife module there is one COMMON class (entities, items, attributes, spawn placement), a GeckoLib entity, a `neoforge:add_spawns` biome modifier and a cap counted inside the spawn rule (crows 12 within 48 blocks, koi 8 within 32). Fish extend `AbstractFish` and use `MobBucketItem`. | `WildCrowKoi.java`, `WildKoi.java`, `data/upgradearsenal/neoforge/biome_modifier/` | V |
+| The entity id `cursed_corpse` is taken by a relic ally (`Relics.CORPSE`), so a passive Yaga-style doll needs another id. | `Relics.java` 120, `ClientRelics.java` 45 | V |
+| The Paradis boar spawns in `#minecraft:is_forest` and `#c:is_plains`, herds of 2 to 4, weight 4. | `wild3_paradis_boar.json` | V |
+| The Whale Island site has a pond with a jetty, 8 x 5 blocks and 3 deep. | `HxhDesigns.java` 495 to 496 | V |
+| Greed Island has numbered Specified Slot cards kept in a binder, dropped by monsters and found in chests. | `GreedIsland.java` 34, 128, 246 | V |
+| Soul Society's noise settings use water with sea level 62; its two biomes spawn only vanilla sheep, chickens and rabbits. Whether the terrain dips below 62 is not checked. | `data/bleachmod/worldgen/noise_settings/soul_society.json`, `biome/rukongai_*.json` | V |
+| Bleach: Hell Butterflies are black swallowtails with a coloured wing edge; Byakuya keeps prized koi. | memory of the series | M |
+| Jujutsu Kaisen: Yaga's cursed-corpse dolls punch a trainee whose cursed energy wavers. | memory of the series | M |
+| Hunter x Hunter: the Great Stamp's weak point is its forehead; Gon raises a foxbear cub (Kon) and lands the Master of the Swamp on Whale Island; the King White Stag Beetle is Greed Island card 53. | memory of the series | M |
+| Attack on Titan: Nicolo's seafood (the lobster scene). The Supply Ox is original. | memory of the series | M |
+
+## Test Instance Blocks for structures (26.3) (structure and devtest lanes, 2026-12-04)
+
+| Finding | Source | Mark |
+|---|---|---|
+| A Test Instance Block names a `test_instance` registry entry; that entry names a structure template, and the block's box is the template's size. Running it clears the box to air, places the template, walls it in barriers (removed on a pass), then calls the test's `run`. | `TestInstanceBlockEntity.placeStructure`, `GameTestInfo.placeStructure`, `GameTestRunner` | V |
+| `test_instance` and `test_environment` are data pack registries that are always loaded and synced to clients, so JSON tests work in a normal game. `RegisterGameTestsEvent` only fires when game tests are enabled (dev runs), so it cannot be used for this. | `RegistryDataLoader` 140, 189; `RegisterGameTestsEvent` javadoc | V |
+| Test types are a normal registry (`Registries.TEST_INSTANCE_TYPE`, a `MapCodec` per type). A mod type can build anything in `run`; ours builds a Site with `SitePiece.postProcess`, so the template only needs a size and can be empty. | `GameTestInstance.bootstrap`, `SiteTest.java` | V |
+| `manual_only` tests are skipped by the game test server but still run from `/test run <id>` and from the block. | `GameTestServer` 197, 216; `TestCommand.toGameTestInfo` | V |
+| A passing test discards every non-player entity in its box, so residents must be added after `succeed()`. Cancelling `EntityJoinLevelEvent` leaves the entity object usable for a later `addFreshEntity`. | `GameTestInfo.succeed`, `PersistentEntitySectionManager.addEntity` | V |
+| A loaded chunk does not keep `WORLD_SURFACE_WG` up to date (only the four final heightmaps are updated on `setBlockState`); code that reads it outside world generation must call `Heightmap.primeHeightmaps` first. | `LevelChunk` 289 to 292, `ChunkAccess.getHeight` | V |
+| The block sits one below and one north of the box's low corner; with `/test runthat` and `/test resetthat` a test is picked by looking at its box, so the block need not be reachable. When a batch ends the runner un-forces every forced chunk of the level. | `TestInstanceBlockEntity.getStructurePos`, `StructureUtils.lookedAtTestPos`, `GameTestRunner` 120 | V |
+| No vanilla `test_environment` file ships in the 26.3 server jar; a test must name one of its own (`bleachmod:sites`, an empty `all_of`). | listing of `minecraft_26.3_server.jar` | V |
+| NeoForge adds the edge `spawn_eggs -> first modded tab`; `withTabsAfter(x)` adds `this -> x`. A first modded tab that says `withTabsAfter(spawn_eggs)` is a cycle and mod loading fails. | `CreativeModeTabRegistry.sortTabs`, `addTabOrder` | V |
+
+## Styled written books and the lore font (26.3) (lore books, 2026-12-04)
+
+| Finding | Source | Mark |
+|---|---|---|
+| The book screen splits each page component at 114 px (`font.split(page, 114)`) and shows `min(128 / 9, lines)` = 14 lines, 9 px apart, black text without shadow unless a component sets a colour. A line wraps only when its width is greater than 114. | `BookViewScreen.visitText`, `StringSplitter.LineBreakFinder` | V |
+| A bitmap glyph's advance is `(int)(0.5 + rightmost used column * height / cellHeight) + 1`; bold adds 1 to every advance, spaces included; the default font's space is 4 px. Glyph widths can be derived from the reference `ascii.png`, `accented.png`, `nonlatin_european.png` without copying them. | `BitmapProvider.Definition.load`, `GlyphInfo.getAdvance(bold)`, `font/include/space.json` | V |
+| A glyph's top sits at `7 - ascent`, so ascent 7 on a 16 px glyph covers its own line and the next one: two-line drop capitals and title emblems are possible inside a written book. | `GlyphBitmap.getTop`, `BitmapProvider` (`getBearingTop` = ascent) | V |
+| Text colour multiplies the glyph texture (`texColor * vertexColor`): a white glyph takes its component's colour, a painted glyph keeps its own colours when the component colour is white. | `shaders/core/text.fsh` | V |
+| A `space` font provider accepts any float advance per codepoint (negative too), which gives pixel-exact centring and indents in a book. | `SpaceProvider.Definition.CODEC` | V |
+| `Style.font` is just a font id (`bleachmod:lore` -> `assets/bleachmod/font/lore.json`); the `minecraft:item_model` component names an `assets/<ns>/items/<path>.json` definition, so a vanilla written book can carry its own icon without a registered item. | `FontDescription.CODEC`, `ItemModelResolver`, `ClientItemInfoLoader` | V |
+| A `custom_name` is drawn italic by default (the stack wraps it in ITALIC); `"italic": false` on the name component overrides it. A custom name also wins over the written book's title. | `ItemStack.getStyledHoverName`, `ItemStack.getCustomName` | V |
+| With "Force Unicode Font" on, the default font skips `include/default` (filter `uniform: false`), so ASCII is drawn by unifont with other widths; page layouts made for the bitmap font may wrap differently. | `font/default.json` | V |

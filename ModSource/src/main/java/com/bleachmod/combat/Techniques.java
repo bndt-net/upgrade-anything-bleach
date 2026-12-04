@@ -13,6 +13,8 @@ import org.jspecify.annotations.Nullable;
 import com.bleachmod.core.SpiritPressure;
 import com.bleachmod.quest.QuestEvent;
 import com.bleachmod.quest.Quests;
+import com.bleachmod.skill.SkillStat;
+import com.bleachmod.skill.Skills;
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
@@ -80,14 +82,17 @@ final class Techniques {
         if (technique.check != null && !technique.check.ok(player, level)) {
             return false;
         }
-        if (!com.bleachmod.progression.Progression.spend(player, technique.cost())) {
+        if (!Unbound.pay(player, technique.cost() * Skills.bonus(player, SkillStat.TECHNIQUE_COST))) {
             return false;
         }
-        ready.put(technique, now + technique.cooldown());
+        ready.put(technique, now + Math.round(technique.cooldown() * Skills.bonus(player, SkillStat.TECHNIQUE_COOLDOWN)));
         technique.act.run(player, level);
         player.sendOverlayMessage(Component.translatable(technique.nameKey()));
-        Quests.trigger(player, QuestEvent.ABILITY, technique.id(), 1);
-        Quests.trigger(player, QuestEvent.ABILITY, form == ZanpakutoItem.BANKAI ? "bankai_special" : "shikai_special", 1);
+        // A technique only Creative allows (a form not yet earned, someone else's sword) counts for no quest.
+        if (Unbound.earned(player, player.getMainHandItem(), form)) {
+            Quests.trigger(player, QuestEvent.ABILITY, technique.id(), 1);
+            Quests.trigger(player, QuestEvent.ABILITY, form == ZanpakutoItem.BANKAI ? "bankai_special" : "shikai_special", 1);
+        }
         return true;
     }
 

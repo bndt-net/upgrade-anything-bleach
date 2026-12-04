@@ -56,5 +56,11 @@
   "bleachmod.configuration.spiritXp": "Spirit XP",
   "bleachmod.configuration.spiritXp.tooltip": "Multiplies spirit XP from every source.",
   "bleachmod.configuration.kan": "Kan",
-  "bleachmod.configuration.kan.tooltip": "Multiplies the Kan dropped by Hollows and paid out by the Proving Pit."
+  "bleachmod.configuration.kan.tooltip": "Multiplies the Kan dropped by Hollows and paid out by the Proving Pit.",
+  "bleachmod.configuration.ceroCraters": "Cero craters",
+  "bleachmod.configuration.ceroCraters.tooltip": "Ceros carve a crater where they land. A player's Cero only where that player may break blocks; a mob's only when mob griefing is allowed.",
+  "bleachmod.configuration.craterSize": "Cero crater size",
+  "bleachmod.configuration.craterSize.tooltip": "Multiplies the radius of Cero craters.",
+  "bleachmod.configuration.hollowSpawnRate": "Hueco Mundo Hollow spawn rate",
+  "bleachmod.configuration.hollowSpawnRate.tooltip": "How often ambient Hollow groups come in Hueco Mundo. Higher is more often; 0 turns them off (tides still run)."
 }

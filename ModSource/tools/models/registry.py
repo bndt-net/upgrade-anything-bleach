@@ -35,6 +35,8 @@ REQUIRED_V2 = ["misc.idle", "move.walk", "attack.strike", "attack.cast", "attack
 
 
 def required_anims(mid):
+    if mid in PASSIVES:
+        return list(PASSIVES[mid])
     if mid in NPC_BATCH2:
         return npc2_anims(mid)
     if mid in MOUNTS:
@@ -123,3 +125,16 @@ def npc2_anims(mid):
     if mid in NPC_FLIERS2:
         out.append("move.fly")
     return out
+
+
+# ---------------------------------------------------------------------------- passive creatures (Soul Society wildlife)
+# Design/HollowRoster.md "Passive creatures". Built by tools/models/mob_<id>.py on tools/models/passive_kit.py.
+# No bone is named `head` (the renderer would turn it toward the look direction).
+PASSIVES = {
+    "hell_butterfly": ["misc.idle", "move.fly", "misc.die"],
+    "spirit_koi": ["move.swim", "misc.idle", "misc.flop", "misc.die"],
+    "rukon_ayu": ["move.swim", "misc.idle", "misc.flop", "misc.die"],
+}
+HITBOX.update({"hell_butterfly": (0.3, 0.3), "spirit_koi": (0.7, 0.4), "rukon_ayu": (0.4, 0.25)})
+# Extra textures on the same model and UV layout: textures/entity/<id>_<suffix>.png
+TEX_VARIANTS = {"spirit_koi": ["gold", "kuchiki"]}

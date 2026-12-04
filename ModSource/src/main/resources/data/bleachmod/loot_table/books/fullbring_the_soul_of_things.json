@@ -13,17 +13,661 @@
               "minecraft:written_book_content": {
                 "title": "Fullbring: Soul of Things",
                 "author": "Unknown hand, Xcution",
+                "generation": 0,
                 "pages": [
-                  "Everything remembers. A coin remembers the hands that held it, and a blade remembers every blow it ever struck. Fullbring is the art of listening.",
-                  "A Fullbringer draws out the soul of an object and borrows its power. The object is called a Memento, and it is always something that mattered.",
-                  "The art has an odd source. It belongs to humans whose mothers were touched by a Hollow while carrying them. The Hollow left a mark on the child.",
-                  "That mark is a gift and a debt. It makes the Fullbringer stronger, and it makes the Fullbringer fragile in the places where the world is weakest.",
-                  "A Fullbringer does not need an Asauchi. A Fullbringer does not need to become a Reaper. A Fullbringer needs a Memento, a reason to hold on, and a few fragments of the thing that left the mark.",
-                  "The first stage is simple: a Fullbringer clothes the Memento in power. The second is to fully bring it forth, and the strength is considerably more.",
-                  "The art favors speed and subtlety over raw force. A Fullbringer wins by walking where a Reaper would stand and fight.",
-                  "Treasure the object. Treasure whoever gave it to you. They are the only part of the art that cannot be taught."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "FULLBRING: SOUL",
+                        "bold": true,
+                        "color": "#B4500A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "OF THINGS",
+                        "bold": true,
+                        "color": "#B4500A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Notes passed hand",
+                        "color": "#6A5E55",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "to hand at Xcution",
+                        "color": "#6A5E55",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Unknown hand,",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Xcution",
+                        "color": "#26211D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#B4500A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "LISTENING",
+                        "bold": true,
+                        "color": "#B4500A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Everything",
+                        "bold": true,
+                        "color": "#B4500A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "remembers. A coin",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "remembers the hands",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "that held it, and a",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "blade remembers",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "every blow it ever",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "struck. Fullbring is",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the art of listening.",
+                        "color": "#26211D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "A Fullbringer draws",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "out the soul of an",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "object and borrows",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "its power. The object",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "is called a ",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "Memento",
+                        "bold": true,
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": ",",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and it is always",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "something that",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "mattered.",
+                        "color": "#26211D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#B4500A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "THE MARK",
+                        "bold": true,
+                        "color": "#B4500A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The",
+                        "bold": true,
+                        "color": "#B4500A"
+                      },
+                      {
+                        "text": " art has an odd",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "source. It belongs to",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "humans whose mothers",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "were touched by a",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Hollow while carrying",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "them. The Hollow left a",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "mark on the child.",
+                        "color": "#26211D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "That mark is a gift and",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a debt. It makes the",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Fullbringer stronger,",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and it makes the",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Fullbringer fragile in",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the places where the",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "world is weakest.",
+                        "color": "#26211D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "A Fullbringer does not",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "need an Asauchi. A",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Fullbringer does not",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "need to become a",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Reaper. A Fullbringer",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "needs a Memento, a",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "reason to hold on,",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and a few fragments",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of the thing that left",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the mark.",
+                        "color": "#26211D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#B4500A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "TWO STAGES",
+                        "bold": true,
+                        "color": "#B4500A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The",
+                        "bold": true,
+                        "color": "#B4500A"
+                      },
+                      {
+                        "text": " first stage is",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "simple: a Fullbringer",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "clothes the Memento in",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "power. The second is",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "to fully bring it forth,",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and the strength is",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "considerably more.",
+                        "color": "#26211D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The art favors speed",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and subtlety over raw",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "force. A Fullbringer",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "wins by walking where",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a Reaper would stand",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and fight.",
+                        "color": "#26211D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Treasure the object.",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Treasure whoever",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "gave it to you.",
+                        "color": "#26211D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#B4500A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "They are the only",
+                        "color": "#6A5E55",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "part of the art that",
+                        "color": "#6A5E55",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "cannot be taught.",
+                        "color": "#6A5E55",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#B4500A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#B4500A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#B4500A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.fullbring_the_soul_of_things.title",
+                "fallback": "Fullbring: Soul of Things",
+                "color": "#FF9F45",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.fullbring_the_soul_of_things.kind",
+                  "fallback": "Notes passed hand to hand at Xcution",
+                  "color": "#D8C3B0",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_fullbring_the_soul_of_things"
             }
           }
         }

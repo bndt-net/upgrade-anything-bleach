@@ -10,6 +10,7 @@ import java.util.function.BiPredicate;
 import com.bleachmod.BleachMod;
 import com.bleachmod.charm.Charms;
 import com.bleachmod.combat.CombatHooks;
+import com.bleachmod.core.pressure.PressureIndicator;
 import com.bleachmod.goods.GoodsHooks;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
@@ -25,6 +26,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -57,6 +59,19 @@ public final class SpiritPressure {
      * opt-in check. Server side.
      */
     public static volatile BiPredicate<ServerPlayer, ServerPlayer> pvpAllowed = (attacker, victim) -> true;
+
+    /**
+     * Spirit contact (entity/SpiritSense.contact): whether what {@code actor} does may reach {@code victim}; false
+     * between a Hollow or Plus soul and a player who cannot sense it, either way round. Set by the Creature lane at
+     * setup, so lanes that must not import {@code entity/} can ask. Default: always.
+     */
+    public static volatile BiPredicate<Entity, Entity> contact = (actor, victim) -> true;
+
+    /**
+     * Spirit sight (entity/SpiritSense.perceives): whether this player perceives this entity (is sent it, sees and
+     * hears it). Set by the Creature lane at setup. Default: always.
+     */
+    public static volatile BiPredicate<Player, Entity> perceives = (player, entity) -> true;
 
     // ------------------------------------------------------------------ numbers (Design/Progression.md)
 
@@ -103,6 +118,18 @@ public final class SpiritPressure {
     public static final int PVP_MAX_BAND = 1;
     /** Bleach mobs that, like Hollows, take the effects but never lose their target and never flee. */
     private static final Set<String> STUBBORN_IDS = Set.of("arrancar");
+
+    // ------------------------------------------------------------------ outrank indicator (Design/Expansion.md section 24)
+
+    /**
+     * Gap tiers shown by the indicator: 1 Stronger (gap 1 to 14), 2 Far stronger (15 to 29), 3 Crushing (30 to 49),
+     * 4 Overwhelming (50 or more). Tiers 2 to 4 start exactly at the pressure bands ({@link #BAND_GAP}), so from
+     * "Far stronger" on the being also weighs on a Spiritual Pressure player in reach.
+     */
+    public static final int STRONGER_GAP = 1;
+    public static final int MAX_GAP_TIER = MAX_BAND + 1;
+    /** Beings within this many blocks are marked (HUD and over-head markers). */
+    public static final double INDICATOR_RANGE = 24.0;
 
     // ------------------------------------------------------------------ spirit sense (Design/Expansion.md section 2)
 
@@ -236,6 +263,43 @@ public final class SpiritPressure {
             }
         }
         return 0;
+    }
+
+    /** The indicator's gap tier (0 = not stronger, 1..4) of a being rated {@code theirs} over one rated {@code mine}. */
+    public static int gapTier(int theirs, int mine) {
+        return theirs - mine >= STRONGER_GAP ? 1 + band(theirs, mine) : 0;
+    }
+
+    /**
+     * True if this being can carry an outrank marker: a Hollow ({@code #bleachmod:hollows}), any other mob of this mod
+     * (Arrancar, Espada, captains, Soul Reapers, Urahara...), or a mob of another mod that was given a rating with
+     * {@link #setRating} (the pack's mobs, {@code compat/PackCompat}). Vanilla mobs with only the default 3 / 30 are not
+     * marked. Players are never marked.
+     */
+    public static boolean indicates(LivingEntity entity) {
+        if (entity instanceof Player) {
+            return false;
+        }
+        EntityType<?> type = entity.getType();
+        if (type.builtInRegistryHolder().is(ModKeys.HOLLOWS) || registeredRating(type) >= 0) {
+            return true;
+        }
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        return id != null && BleachMod.MODID.equals(id.getNamespace());
+    }
+
+    /**
+     * THE one test for "can spiritual pressure weigh on this player at all". True only for a player on the Spiritual
+     * Pressure path (awakened in this mod: Soul Reaper, Visored, Quincy or Fullbringer) who is not in Creative or
+     * Spectator. A player on Cursed Energy, Heaven's Pact or Nen, or with no power yet, gets no pressure Slowness or
+     * Weakness, no heartbeat, no crush message and no pressure screen effect, from players, mobs or anything else.
+     * Direct attacks (swords, Ceros, techniques) are not pressure and are not covered by this.
+     *
+     * <p>Works on both sides (SoulData is synced to every client): on the client ask it for the local player, for
+     * screen effects. Other lanes: call this before any pressure-driven effect on a player.
+     */
+    public static boolean feelsPressure(Player player) {
+        return !player.isCreative() && !player.isSpectator() && Progression.get(player).isAwakened();
     }
 
     /**
@@ -463,11 +527,10 @@ public final class SpiritPressure {
         return REACH;
     }
 
-    private static boolean feelsPressure(Player player) {
-        return !player.isCreative() && !player.isSpectator();
-    }
-
-    /** Once a second per player: who presses on this player, and which mobs this player presses on. */
+    /**
+     * Once a second per player: who presses on this player (only if {@link #feelsPressure}), which mobs this player
+     * presses on, and the outrank indicator list ({@link PressureIndicator}).
+     */
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % SCAN_INTERVAL != 0 || !player.isAlive()) {
             return;
@@ -475,31 +538,44 @@ public final class SpiritPressure {
         ServerLevel level = player.level();
         senseTick(player, level);
         int mine = rating(player);
-        boolean awakened = Progression.get(player).isAwakened();
         int myPressing = pressingRating(player);
         double myReach = reach(player);
+        // The one test: only a Spiritual Pressure player (not Creative / Spectator) feels anyone's pressure.
         boolean feels = feelsPressure(player);
+        // A Hollow's pressure never weighs on a player who cannot sense it (Design/Expansion.md section 2).
+        boolean unaware = !noticeable(player);
         boolean pvp = level.isPvpAllowed();
         int felt = 0;
+        int feltTier = 0;
         AABB box = player.getBoundingBox().inflate(REACH_RELEASED);
         for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != player && e.isAlive())) {
             double distSqr = player.distanceToSqr(other);
             if (other instanceof Player otherPlayer) {
                 // Each player's own scan handles what presses on them; here only "other presses on me".
-                // Players press each other at band 1 at most, and never a player who has not awakened.
-                if (!pvp || player.isAlliedTo(otherPlayer) || !feels || !awakened
+                // Players press each other at band 1 at most, and only a Spiritual Pressure player (feels).
+                if (!pvp || player.isAlliedTo(otherPlayer) || !feels
                         || !(otherPlayer instanceof ServerPlayer presser && pvpAllowed.test(presser, player))) {
                     continue;
                 }
                 double reach = reach(otherPlayer);
                 if (distSqr <= reach * reach) {
-                    felt = Math.max(felt, Math.min(PVP_MAX_BAND, band(pressingRating(otherPlayer), mine)));
+                    int theirs = pressingRating(otherPlayer);
+                    int b = Math.min(PVP_MAX_BAND, band(theirs, mine));
+                    if (b > 0) {
+                        felt = Math.max(felt, b);
+                        feltTier = Math.max(feltTier, Math.min(PVP_MAX_BAND + 1, gapTier(theirs, mine)));
+                    }
                 }
                 continue;
             }
             int theirs = rating(other);
-            if (feels && distSqr <= REACH * REACH) {
-                felt = Math.max(felt, band(theirs, mine));
+            if (feels && distSqr <= REACH * REACH
+                    && !(unaware && other.getType().builtInRegistryHolder().is(ModKeys.HOLLOWS))) {
+                int b = band(theirs, mine);
+                if (b > 0) {
+                    felt = Math.max(felt, b);
+                    feltTier = Math.max(feltTier, gapTier(theirs, mine));
+                }
             }
             if (distSqr <= myReach * myReach) {
                 int pressed = band(myPressing, theirs);
@@ -509,6 +585,10 @@ public final class SpiritPressure {
             }
         }
         felt = Math.max(0, felt - CombatHooks.pressureBandReduction(player)); // Sekkiseki Pendant
+        if (felt <= 0) {
+            feltTier = 0;
+        }
+        PressureIndicator.update(player, level, mine, feltTier);
         if (felt > 0) {
             applyEffects(player, felt);
             if (felt >= MAX_BAND) {
@@ -579,5 +659,6 @@ public final class SpiritPressure {
 
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         SUPPRESSION.remove(event.getEntity().getUUID());
+        PressureIndicator.forget(event.getEntity().getUUID());
     }
 }

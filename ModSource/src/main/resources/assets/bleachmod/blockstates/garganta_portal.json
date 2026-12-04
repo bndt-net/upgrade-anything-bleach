@@ -1,10 +1,193 @@
 {
-  "variants": {
-    "axis=x": {
-      "model": "bleachmod:block/garganta_portal_ns"
+  "multipart": [
+    {
+      "when": {
+        "axis": "x",
+        "part": "top",
+        "stage": "0"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_0_top"
+      }
     },
-    "axis=z": {
-      "model": "bleachmod:block/garganta_portal_ew"
+    {
+      "when": {
+        "axis": "z",
+        "part": "top",
+        "stage": "0"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_0_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "part": "middle",
+        "stage": "0"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_0_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "part": "middle",
+        "stage": "0"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_0_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "part": "bottom",
+        "stage": "0"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_0_bottom"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "part": "bottom",
+        "stage": "0"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_0_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "part": "top",
+        "stage": "1"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_1_top"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "part": "top",
+        "stage": "1"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_1_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "part": "middle",
+        "stage": "1"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_1_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "part": "middle",
+        "stage": "1"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_1_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "part": "bottom",
+        "stage": "1"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_1_bottom"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "part": "bottom",
+        "stage": "1"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_1_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "part": "top",
+        "stage": "2"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_2_top"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "part": "top",
+        "stage": "2"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_2_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "part": "middle",
+        "stage": "2"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_2_middle"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "part": "middle",
+        "stage": "2"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_2_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "part": "bottom",
+        "stage": "2"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_2_bottom"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "part": "bottom",
+        "stage": "2"
+      },
+      "apply": {
+        "model": "bleachmod:block/garganta_rift_2_bottom",
+        "y": 90
+      }
     }
-  }
+  ]
 }

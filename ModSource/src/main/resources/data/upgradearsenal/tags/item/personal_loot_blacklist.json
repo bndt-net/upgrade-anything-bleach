@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "bleachmod:asauchi",
+    "#bleachmod:zanpakuto",
+    "bleachmod:hollow_mask",
+    "#bleachmod:hollow_masks",
+    "bleachmod:hell_butterfly",
+    "bleachmod:garganta_shard",
+    "#bleachmod:relics"
+  ]
+}

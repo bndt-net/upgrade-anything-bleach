@@ -112,5 +112,8 @@
   "block.bleachmod.negacion_ore": "Negacion Ore",
   "item.bleachmod.negacion_crystal": "Negacion Crystal",
   "block.bleachmod.negacion_crystal_block": "Block of Negacion Crystal",
-  "block.bleachmod.negacion_lamp": "Negacion Lamp"
+  "block.bleachmod.negacion_lamp": "Negacion Lamp",
+  "block.bleachmod.persimmon_log": "Persimmon Log",
+  "block.bleachmod.stripped_persimmon_log": "Stripped Persimmon Log",
+  "block.bleachmod.persimmon_planks": "Persimmon Planks"
 }

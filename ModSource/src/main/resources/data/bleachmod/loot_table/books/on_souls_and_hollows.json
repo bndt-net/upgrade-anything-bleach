@@ -13,17 +13,858 @@
               "minecraft:written_book_content": {
                 "title": "On Souls and Hollows",
                 "author": "Seireitei Archives",
+                "generation": 1,
                 "pages": [
-                  "A soul is what remains when a body ends. It is made of spirit particles, which we call reishi, and it keeps the shape and the memory of the life that held it.",
-                  "A soul that has passed over is called a Plus. It wanders, it grieves, and it is bound to the place of its death by a chain at the chest.",
-                  "The chain is slow poison. Left alone, it eats away at the Plus. The loss of the heart it guards is what we call the Hollow transformation.",
-                  "Where the chain broke, a hole opens in the chest. A mask grows over the face, and what was a person is now an appetite with claws.",
-                  "Hollows hunt the living and the dead alike, since both are made of reishi. A Hollow feeds on souls, and each soul it eats makes it stronger.",
-                  "Only a spirit can see a Hollow plainly. A human with no spiritual awareness will feel a chill, a pressure, and think nothing of it. Do not be that human.",
-                  "The cure is simple and old. A Soul Reaper's blade cleanses the mask and sends the soul on to Soul Society. This is konso, the soul burial.",
-                  "Note for the field: a mask is a symptom, not a verdict. Strike where the mask is thickest, and do not turn your back on the hole in the chest."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "On Souls and",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Hollows",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A record of the",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Of the Soul",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "soul is what",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "remains when a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "body ends. It is made",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of spirit particles,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "which we call ",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "reishi",
+                        "color": "#241C16",
+                        "italic": true
+                      },
+                      {
+                        "text": ",",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and it keeps the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "shape and the memory",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of the life that held it.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "A soul that has",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "passed over is called",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a ",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "Plus",
+                        "bold": true,
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": ". It wanders, it",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "grieves, and it is",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "bound to the place of",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "its death by a chain at",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the chest.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Chain",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "he chain is slow",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "poison. Left alone,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "it eats away at the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Plus. The loss of the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "heart it guards is",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "what we call the Hollow",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "transformation.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Where the chain",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "broke, a hole opens in",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the chest. A mask",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "grows over the face,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and what was a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "person is now an",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "appetite with claws.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Hunger",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "ollows hunt the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "living and the dead",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "alike, since both are",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "made of reishi. A",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Hollow feeds on souls,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and each soul it eats",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "makes it stronger.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Only a spirit can see",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a Hollow plainly. A",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "human with no spiritual",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "awareness will feel a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "chill, a pressure, and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "think nothing of it. Do",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "not be that human.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Konso",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "he cure is simple",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "and old. A Soul",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Reaper's blade",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cleanses the mask and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "sends the soul on to",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Soul Society. This is",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "konso",
+                        "color": "#241C16",
+                        "italic": true
+                      },
+                      {
+                        "text": ", the soul burial.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "For the field: a",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "mask is a symptom,",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "not a verdict.",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Strike where the",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "mask is thickest,",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "and do not turn",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "your back on the",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "hole in the chest.",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.on_souls_and_hollows.title",
+                "fallback": "On Souls and Hollows",
+                "color": "#E86A5E",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.on_souls_and_hollows.kind",
+                  "fallback": "A record of the Seireitei Archives",
+                  "color": "#C9A9A0",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_on_souls_and_hollows"
             }
           }
         }

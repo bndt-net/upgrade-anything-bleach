@@ -11,7 +11,6 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 import com.bleachmod.core.ModKeys;
-import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
 import net.minecraft.ChatFormatting;
@@ -177,9 +176,9 @@ public class HollowBaitBlock extends Block {
         }
         EntityType<?> type = types.get(random.nextInt(types.size()));
         BlockPos at = findSpot(level, bait, random);
-        Vfx.play(level, Vec3.atBottomCenterOf(at), VfxKind.GARGANTA_OPEN);
-        level.playSound(null, at, SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 0.6f, 0.6f);
-        type.spawn(level, at, EntitySpawnReason.EVENT);
+        // The rip and its growl go only to players who can perceive the Hollow that steps out.
+        SpiritCue.play(level, Vec3.atBottomCenterOf(at), type.spawn(level, at, EntitySpawnReason.EVENT), VfxKind.GARGANTA_OPEN,
+                SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 0.6f, 0.6f);
     }
 
     /** A free standing spot 6 to 12 blocks from the bait, at about its height; the bait itself if none is found. */

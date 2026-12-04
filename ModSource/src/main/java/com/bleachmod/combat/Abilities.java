@@ -10,6 +10,8 @@ import com.bleachmod.progression.SoulData;
 import com.bleachmod.progression.Stage;
 import com.bleachmod.quest.QuestEvent;
 import com.bleachmod.quest.Quests;
+import com.bleachmod.skill.SkillStat;
+import com.bleachmod.skill.Skills;
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
@@ -55,7 +57,10 @@ final class Abilities {
             return;
         }
         // One set of keys, routed by path: Quincy and Fullbringer have their own; everyone else gets the Soul Reaper's.
-        int cooldown = data.isQuincy() ? Quincy.key(player, ability) : data.isFullbringer() ? Fullbring.key(player, ability) : switch (ability) {
+        // In Creative a held Zanpakuto takes the keys on every path (Unbound).
+        boolean sword = Unbound.wields(player);
+        int cooldown = data.isQuincy() && !sword ? Quincy.key(player, ability)
+                : data.isFullbringer() && !sword ? Fullbring.key(player, ability) : switch (ability) {
             case RELEASE -> release(player);
             case SPECIAL -> special(player);
             case SHUNPO -> shunpo(player);
@@ -72,6 +77,7 @@ final class Abilities {
         AIR_SHUNPO.remove(player.getUUID());
         Techniques.forget(player);
         PathEvents.forget(player);
+        Unbound.forget(player);
     }
 
     /** Every tick: standing on the ground resets the air Shunpo count. */
@@ -94,20 +100,19 @@ final class Abilities {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.not_your_blade"));
             return 0;
         }
-        SoulData data = Progression.get(player);
-        // Stage alone is not enough: after a Ritual of Surrender the new sword must earn its unlocks again.
-        int max = Progression.canRelease(data, ZanpakutoItem.BANKAI) ? ZanpakutoItem.BANKAI
-                : Progression.canRelease(data, ZanpakutoItem.SHIKAI) ? ZanpakutoItem.SHIKAI : ZanpakutoItem.SEALED;
+        // Earned forms (stage and flags), or all three in Creative.
+        int max = Unbound.maxRelease(player);
         if (max == ZanpakutoItem.SEALED) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.blade_silent"));
             return 0;
         }
-        int next = data.release() >= max ? ZanpakutoItem.SEALED : data.release() + 1;
+        int release = Unbound.release(player);
+        int next = release >= max ? ZanpakutoItem.SEALED : release + 1;
         float cost = next == ZanpakutoItem.SHIKAI ? CombatStats.COST_SHIKAI : next == ZanpakutoItem.BANKAI ? CombatStats.COST_BANKAI : 0f;
-        if (cost > 0 && !Progression.spend(player, cost)) {
+        if (cost > 0 && !Unbound.pay(player, cost)) {
             return 0;
         }
-        Progression.set(player, Progression.get(player).withRelease(next));
+        Unbound.setRelease(player, next);
         CombatEvents.matchHeldSword(player);
         ZanpakutoSpirit spirit = ZanpakutoItem.spiritOf(player.getMainHandItem());
         if (spirit == null) {
@@ -133,18 +138,22 @@ final class Abilities {
         SoulData data = Progression.get(player);
         ServerLevel level = (ServerLevel) player.level();
         if (data.masked()) {
-            if (!Progression.spend(player, CombatStats.COST_CERO)) {
+            if (!Unbound.pay(player, CombatStats.COST_CERO * Skills.bonus(player, SkillStat.CERO_COST))) {
                 return 0;
             }
             Vfx.play(level, player.getEyePosition().add(player.getLookAngle()), VfxKind.CERO_CHARGE, player.getLookAngle(), 1f, MASK_CERO_COLOR);
-            Projectiles.shoot(player, ProjectileKind.CERO, CombatStats.PLAYER_CERO_DAMAGE, CombatStats.CERO_SPEED);
+            Projectiles.shoot(player, ProjectileKind.CERO, CombatStats.PLAYER_CERO_DAMAGE * Skills.bonus(player, SkillStat.CERO_DAMAGE),
+                    CombatStats.CERO_SPEED);
             level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.8f, 1.4f);
-            Quests.trigger(player, QuestEvent.ABILITY, "cero", 1);
+            if (Unbound.earnedMask(data)) {
+                Quests.trigger(player, QuestEvent.ABILITY, "cero", 1);
+            }
             return CombatStats.COOLDOWN_CERO;
         }
         ItemStack held = player.getMainHandItem();
         int form = ZanpakutoItem.formOf(held);
-        if (data.release() == ZanpakutoItem.SEALED || form != data.release()) {
+        int release = Unbound.release(player);
+        if (release == ZanpakutoItem.SEALED || form != release) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.need_shikai"));
             return 0;
         }
@@ -166,23 +175,26 @@ final class Abilities {
 
     private static int shunpo(ServerPlayer player) {
         SoulData data = Progression.get(player);
-        if (!data.isAwakened()) {
+        boolean earned = data.isAwakened();
+        if (!earned && !Unbound.active(player)) {
             return 0;
         }
-        double max = FormEffects.has(player, ZanpakutoSpirit.Trait.LONG_SHUNPO) ? CombatStats.SHUNPO_DISTANCE_BANKAI : CombatStats.SHUNPO_DISTANCE;
+        double max = (FormEffects.has(player, ZanpakutoSpirit.Trait.LONG_SHUNPO) ? CombatStats.SHUNPO_DISTANCE_BANKAI : CombatStats.SHUNPO_DISTANCE)
+                + Skills.bonus(player, SkillStat.FLASH_RANGE);
         Vec3 offset = clearPath(player, player.getLookAngle(), max);
         if (offset.length() < CombatStats.SHUNPO_MIN_DISTANCE) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.shunpo_blocked"));
             return 0;
         }
-        float cost = CombatStats.COST_SHUNPO * Progression.shunpoCostMultiplier(player) * ArmorSets.shunpoCostMultiplier(player);
+        float cost = CombatStats.COST_SHUNPO * Progression.shunpoCostMultiplier(player) * ArmorSets.shunpoCostMultiplier(player)
+                * Skills.bonus(player, SkillStat.FLASH_COST);
         boolean air = !player.onGround();
         int airTaken = AIR_SHUNPO.getOrDefault(player.getUUID(), 0);
         // Ulquiorra's wing bone: that many air Shunpo per airtime at the ground cost; after those, double as usual.
         if (air && airTaken >= com.bleachmod.entity.RelicEffects.extraAirShunpo(player)) {
             cost *= CombatStats.SHUNPO_AIR_COST_MULTIPLIER;
         }
-        if (!Progression.spend(player, cost)) {
+        if (!Unbound.pay(player, cost)) {
             return 0;
         }
         if (air) {
@@ -192,13 +204,17 @@ final class Abilities {
         Vec3 start = player.position();
         player.teleportTo(player.getX() + offset.x, player.getY() + offset.y, player.getZ() + offset.z);
         player.resetFallDistance();
+        Skills.onFlashStep(player);
         Vfx.play(level, start, VfxKind.SHUNPO, offset, 1f, SPIRIT_COLOR);
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 0.5f, 1.9f);
-        SoulAffinity.onShunpo(player);
-        Quests.trigger(player, QuestEvent.ABILITY, "shunpo", 1);
+        if (earned) { // a Creative-only Shunpo neither steers an Asauchi's spirit nor counts for quests
+            SoulAffinity.onShunpo(player);
+            Quests.trigger(player, QuestEvent.ABILITY, "shunpo", 1);
+        }
         // A menuki on the forged sword shortens the cooldown (Design/Expansion.md section 10).
         return Math.round(CombatStats.COOLDOWN_SHUNPO * com.bleachmod.forge.ForgeHooks.shunpoCooldownMultiplier(player)
-                * com.bleachmod.entity.EntityHooks.unboundShunpoCooldownMultiplier(player));
+                * com.bleachmod.entity.EntityHooks.unboundShunpoCooldownMultiplier(player)
+                * Skills.bonus(player, SkillStat.FLASH_COOLDOWN));
     }
 
     /**
@@ -228,7 +244,7 @@ final class Abilities {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.mask_off"));
             return CombatStats.COOLDOWN_MASK;
         }
-        if (data.stage() < Stage.VISORED) {
+        if (data.stage() < Stage.VISORED && !Unbound.active(player)) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.mask_locked"));
             return 0;
         }
@@ -236,7 +252,7 @@ final class Abilities {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.mask_missing"));
             return 0;
         }
-        if (!player.isCreative() && data.reiatsu() < CombatStats.MASK_MIN_REIATSU) {
+        if (!Unbound.active(player) && data.reiatsu() < CombatStats.MASK_MIN_REIATSU) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.no_reiatsu"));
             return 0;
         }
@@ -244,7 +260,9 @@ final class Abilities {
         ServerLevel level = (ServerLevel) player.level();
         level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.4f, 0.4f);
         player.sendOverlayMessage(Component.translatable("message.bleachmod.mask_on"));
-        Quests.trigger(player, QuestEvent.ABILITY, "mask", 1);
+        if (Unbound.earnedMask(data)) {
+            Quests.trigger(player, QuestEvent.ABILITY, "mask", 1);
+        }
         return CombatStats.COOLDOWN_MASK;
     }
 

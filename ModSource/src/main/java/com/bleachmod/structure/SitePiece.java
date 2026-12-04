@@ -68,14 +68,18 @@ public final class SitePiece extends StructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator, RandomSource random,
             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
-        Builder b = new Builder(level, chunkBB, boundingBox, centre, turn, seed);
+        layout(new Builder(level, chunkBB, boundingBox, centre, turn, seed), site, part);
+    }
+
+    /** Runs the layout of {@code part} of {@code site} into {@code b} (the game's chunks, or the offline preview). */
+    static void layout(Builder b, Site site, int part) {
         switch (site) {
             case URAHARA_SHOP -> Layouts.uraharaShop(b);
             case HOLLOW_DEN -> Layouts.hollowDen(b);
-            case ACADEMY_DOJO -> Layouts.academyDojo(b);
-            case SENKAIMON_SHRINE -> Layouts.senkaimonShrine(b);
-            case LAS_NOCHES_OUTPOST -> Layouts.lasNochesOutpost(b);
-            case MENOS_PIT -> Layouts.menosPit(b);
+            case ACADEMY_DOJO -> SoulSocietyLayouts.academyDojo(b);
+            case SENKAIMON_SHRINE -> SoulSocietyLayouts.senkaimonShrine(b);
+            case LAS_NOCHES_OUTPOST -> HuecoLayouts.lasNochesOutpost(b);
+            case MENOS_PIT -> HuecoLayouts.menosPit(b);
             case ROADSIDE_SHRINE -> OverworldLayouts.roadsideShrine(b);
             case TORII_SHRINE -> OverworldLayouts.toriiShrine(b);
             case SOUL_BURIAL_GROUND -> OverworldLayouts.soulBurialGround(b);

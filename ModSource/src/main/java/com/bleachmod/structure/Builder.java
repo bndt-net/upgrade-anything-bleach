@@ -56,8 +56,37 @@ final class Builder {
      * clamped to it, so a layout as wide as a whole city costs each chunk only its own slice. Empty when lx1 > lx2.
      */
     final int lx1, ly1, lz1, lx2, ly2, lz2;
+    /** The offline preview's world ({@link StructurePreview}); null in the game, where {@link #level} is used. */
+    final Recorder rec;
+
+    /**
+     * The world as the offline preview models it: no game, no level. Only {@link StructurePreview} makes one; layouts
+     * never see the difference.
+     */
+    interface Recorder {
+        BlockState get(BlockPos p);
+
+        void put(BlockPos p, BlockState s);
+
+        /** World y of the top solid block of the column (what the WORLD_SURFACE_WG heightmap gives, minus one). */
+        int surface(int x, int z);
+
+        /** Notes a chest (what = its table), a mob (what = its id) or a dummy at {@code p}. */
+        void mark(BlockPos p, String kind, String what);
+    }
 
     Builder(WorldGenLevel level, BoundingBox chunk, BoundingBox piece, BlockPos centre, Rotation turn, long seed) {
+        this(level, chunk, piece, centre, turn, seed, null);
+    }
+
+    /** A builder writing the whole piece into the offline preview's {@code rec} (one "chunk" as big as the piece). */
+    Builder(Recorder rec, BoundingBox piece, BlockPos centre, Rotation turn, long seed) {
+        this(null, piece, piece, centre, turn, seed, rec);
+    }
+
+    private Builder(WorldGenLevel level, BoundingBox chunk, BoundingBox piece, BlockPos centre, Rotation turn, long seed,
+            Recorder rec) {
+        this.rec = rec;
         this.level = level;
         this.chunk = chunk;
         this.piece = piece;
@@ -101,7 +130,7 @@ final class Builder {
      * {@link #random} is seeded from this site's seed and {@code salt}, so every chunk sees the same district.
      */
     Builder sub(int dx, int dy, int dz, Rotation rot, long salt) {
-        return new Builder(level, chunk, piece, world(dx, dy, dz), turn.getRotated(rot), seed ^ (salt * 0x9E3779B97F4A7C15L + 0x632BE59BD9B4E019L));
+        return new Builder(level, chunk, piece, world(dx, dy, dz), turn.getRotated(rot), seed ^ (salt * 0x9E3779B97F4A7C15L + 0x632BE59BD9B4E019L), rec);
     }
 
     /** Is any of the local box (x1..x2, z1..z2) inside the slice being written? */
@@ -148,6 +177,7 @@ final class Builder {
     /** Local y of the top solid (non-air) block of the column, from the generation heightmap. */
     int surface(int x, int z) {
         BlockPos p = world(x, 0, z);
+        if (rec != null) return rec.surface(p.getX(), p.getZ()) - centre.getY();
         return level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX(), p.getZ()) - 1 - centre.getY();
     }
 
@@ -171,6 +201,7 @@ final class Builder {
     // ---------------------------------------------------------------- single blocks
 
     BlockState get(int x, int y, int z) {
+        if (rec != null) return rec.get(world(x, y, z));
         return level.getBlockState(world(x, y, z));
     }
 
@@ -184,6 +215,10 @@ final class Builder {
     boolean set(int x, int y, int z, BlockState local) {
         BlockPos p = world(x, y, z);
         if (!chunk.isInside(p) || !piece.isInside(p)) return false;
+        if (rec != null) {
+            rec.put(p, local.rotate(turn));
+            return true;
+        }
         if (p.getY() <= level.getMinY() || p.getY() >= level.getMaxY()) return false;
         BlockState old = level.getBlockState(p);
         if (old.is(Blocks.BEDROCK) || old.is(BlockTags.FEATURES_CANNOT_REPLACE)) return false;
@@ -192,7 +227,12 @@ final class Builder {
         boolean done = level.setBlock(p, s, FLAGS);
         Block b = s.getBlock();
         if (done && (b instanceof CrossCollisionBlock || b instanceof WallBlock || b instanceof StairBlock)) {
-            level.getChunk(p).markPosForPostProcessing(p);
+            // Only worldgen chunks take post-processing marks; a loaded LevelChunk just logs a warning per block
+            // (game tests and the /test gallery build on loaded chunks and join these blocks themselves).
+            net.minecraft.world.level.chunk.ChunkAccess chunk = level.getChunk(p);
+            if (!(chunk instanceof net.minecraft.world.level.chunk.LevelChunk)) {
+                chunk.markPosForPostProcessing(p);
+            }
         }
         return done;
     }
@@ -350,6 +390,10 @@ final class Builder {
     void chest(int x, int y, int z, Direction facing, String table) {
         if (!inChunk(x, y, z)) return;
         if (!set(x, y, z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing))) return;
+        if (rec != null) {
+            rec.mark(world(x, y, z), "chest", table);
+            return;
+        }
         if (level.getBlockEntity(world(x, y, z)) instanceof RandomizableContainerBlockEntity c) {
             c.setLootTable(table(table), seed ^ hash(x, y, z));
         }
@@ -385,6 +429,7 @@ final class Builder {
 
     /** Is it night in the world right now (for residents that only show up after dark)? */
     boolean night() {
+        if (rec != null) return false;
         return level.getLevel().isDarkOutside();
     }
 
@@ -413,6 +458,10 @@ final class Builder {
     }
 
     private Entity spawn(BlockPos p, String id, float yaw) {
+        if (rec != null) {
+            rec.mark(p, "mob", id);
+            return null;
+        }
         Identifier key = Identifier.tryParse(id);
         // ENTITY_TYPE is a defaulted registry (a missing id gives the pig), so ask first.
         if (key == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(key)) return null;
@@ -431,6 +480,10 @@ final class Builder {
     /** A bare armour stand (a practice dummy) looking towards {@code facing} (local). */
     void dummy(int x, int y, int z, Direction facing) {
         if (!inChunk(x, y, z)) return;
+        if (rec != null) {
+            rec.mark(world(x, y, z), "mob", "minecraft:armor_stand");
+            return;
+        }
         ArmorStand stand = EntityTypes.ARMOR_STAND.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (stand == null) return;
         BlockPos p = world(x, y, z);

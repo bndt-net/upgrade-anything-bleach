@@ -10,6 +10,8 @@ import com.bleachmod.net.Ability;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
 import com.bleachmod.progression.Stage;
+import com.bleachmod.skill.SkillStat;
+import com.bleachmod.skill.Skills;
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
@@ -106,18 +108,20 @@ final class Fullbring {
     // ------------------------------------------------------------------ technique effects (PathTechnique acts)
 
     static boolean canBringerLight(ServerPlayer player, ServerLevel level) {
-        if (!player.onGround() && AIR_CHAIN.getOrDefault(player.getUUID(), 0) >= PathStats.BRINGER_LIGHT_AIR_CHAIN) {
+        if (!player.onGround() && AIR_CHAIN.getOrDefault(player.getUUID(), 0)
+                >= PathStats.BRINGER_LIGHT_AIR_CHAIN + Math.round(Skills.bonus(player, SkillStat.BRINGER_CHAIN))) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.chain_spent"));
             return false;
         }
-        return PathTechniques.canDash(player, player.getLookAngle(), PathStats.BRINGER_LIGHT_DISTANCE);
+        return PathTechniques.canDash(player, player.getLookAngle(), PathStats.BRINGER_LIGHT_DISTANCE + Skills.bonus(player, SkillStat.FLASH_RANGE));
     }
 
     static void bringerLight(ServerPlayer player, ServerLevel level) {
         if (!player.onGround()) {
             AIR_CHAIN.merge(player.getUUID(), 1, Integer::sum);
         }
-        PathTechniques.dash(player, player.getLookAngle(), PathStats.BRINGER_LIGHT_DISTANCE, VfxKind.BRINGER_LIGHT, GREEN);
+        PathTechniques.dash(player, player.getLookAngle(), PathStats.BRINGER_LIGHT_DISTANCE + Skills.bonus(player, SkillStat.FLASH_RANGE),
+                VfxKind.BRINGER_LIGHT, GREEN);
     }
 
     static void bringerBlast(ServerPlayer player, ServerLevel level) {
@@ -133,7 +137,7 @@ final class Fullbring {
     }
 
     private static void wave(ServerPlayer player, ServerLevel level, ProjectileKind kind, float damage, boolean pierce) {
-        BleachProjectile shot = Projectiles.shoot(player, kind, damage, PathStats.BRINGER_SPEED);
+        BleachProjectile shot = Projectiles.shoot(player, kind, damage * Skills.bonus(player, SkillStat.FULLBRING_DAMAGE), PathStats.BRINGER_SPEED);
         if (shot != null) {
             shot.setKnockback(PathStats.BRINGER_KNOCKBACK);
             shot.setPiercing(pierce);
@@ -155,7 +159,7 @@ final class Fullbring {
     /** The block Soul Pull would take, or null: in reach, not air or fluid, no block entity, and the player may break it. */
     private static BlockPos pullTarget(ServerPlayer player) {
         Vec3 from = player.getEyePosition();
-        Vec3 to = from.add(player.getLookAngle().scale(PathStats.SOUL_PULL_RANGE));
+        Vec3 to = from.add(player.getLookAngle().scale(PathStats.SOUL_PULL_RANGE + Skills.bonus(player, SkillStat.SOUL_PULL_RANGE)));
         BlockHitResult hit = player.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (hit.getType() != HitResult.Type.BLOCK) {
             return null;
@@ -203,7 +207,7 @@ final class Fullbring {
             level.removeBlock(pos, false);
         }
         Vec3 from = Vec3.atCenterOf(pos);
-        Projectiles.shootStack(player, shape, PathStats.SOUL_PULL_DAMAGE, PathStats.SOUL_PULL_SPEED, from,
+        Projectiles.shootStack(player, shape, PathStats.SOUL_PULL_DAMAGE * Skills.bonus(player, SkillStat.FULLBRING_DAMAGE), PathStats.SOUL_PULL_SPEED, from,
                 player.getEyePosition().subtract(from));
         level.playSound(null, pos, SoundEvents.GRAVEL_BREAK, player.getSoundSource(), 1f, 0.6f);
     }

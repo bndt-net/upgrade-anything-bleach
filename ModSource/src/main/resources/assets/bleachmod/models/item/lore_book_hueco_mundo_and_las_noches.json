@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bleachmod:item/lore/hueco_mundo_and_las_noches"
+  }
+}

@@ -17,7 +17,7 @@ from pixlib import ITEM_DIR, BLOCK_DIR, PREVIEW_DIR, contact_sheet  # noqa: E402
 # Privaron numbers, gigai_charm, squad_four_satchel).
 MODULES = ["weapons", "items", "projectiles", "eggs", "blocks", "armor",
            "faction_items", "faction_eggs", "armor_sets", "preview_new", "charms",
-           "forge_items", "combat_new", "boss_drops", "preview_batch3", "world_new", "batch5", "batch6", "goods"]
+           "forge_items", "combat_new", "boss_drops", "preview_batch3", "world_new", "batch5", "batch6", "goods", "wildlife"]
 
 
 def main(mods):

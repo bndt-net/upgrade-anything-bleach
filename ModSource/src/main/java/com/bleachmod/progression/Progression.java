@@ -1,10 +1,18 @@
 package com.bleachmod.progression;
 
+import java.util.function.Consumer;
+import java.util.function.Function;
+
 import com.bleachmod.BleachMod;
 import com.bleachmod.charm.Charms;
+import com.bleachmod.combat.CombatComponents;
+import com.bleachmod.combat.CombatItems;
 import com.bleachmod.combat.FactionGear;
 import com.bleachmod.core.ModAttachments;
+import com.bleachmod.core.ModKeys;
 import com.bleachmod.core.SpiritPressure;
+import com.bleachmod.skill.SkillStat;
+import com.bleachmod.skill.Skills;
 import com.bleachmod.world.Dangai;
 import com.bleachmod.world.KakakuCannon;
 
@@ -17,6 +25,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -113,23 +122,29 @@ public final class Progression {
         if (!data.isAwakened()) {
             return 0f;
         }
-        return maxReiatsu(data) * FactionGear.reiatsuBonusMultiplier(player) + FactionGear.reiatsuBonusFlat(player);
+        return (maxReiatsu(data) * FactionGear.reiatsuBonusMultiplier(player) + FactionGear.reiatsuBonusFlat(player))
+                * Skills.bonus(player, SkillStat.REIATSU_MAX);
     }
 
     /**
      * Net Reiatsu change per second for this player: {@link #reiatsuPerSecond(SoulData)} with regeneration multiplied by
-     * the gear ({@link FactionGear#regenMultiplier}) and by 3 in a healing spring. Upkeep is not multiplied.
+     * the gear ({@link FactionGear#regenMultiplier}) and by 3 in a healing spring. Upkeep is not multiplied by those;
+     * the skill tree scales regeneration, release upkeep and mask upkeep ({@link Skills#bonus}).
      */
     public static float reiatsuPerSecond(Player player, SoulData data) {
+        float releaseUpkeep = (data.release() == 1 ? SHIKAI_UPKEEP : data.release() == 2 ? BANKAI_UPKEEP : 0f)
+                * Skills.bonus(player, SkillStat.RELEASE_UPKEEP);
+        float maskUpkeep = data.masked() ? MASK_UPKEEP * Skills.bonus(player, SkillStat.MASK_UPKEEP) : 0f;
         if (data.release() == 2 || data.masked()) {
-            return reiatsuPerSecond(data);
+            return -(releaseUpkeep + maskUpkeep);
         }
         float multiplier = FactionGear.regenMultiplier(player)
                 * (KakakuCannon.inHealingSpring(player) ? HEALING_SPRING_REGEN_MULTIPLIER : 1f)
                 * com.bleachmod.world.WorldHooks.reiatsuRegenMultiplier(player) // Reishi-dense air in Hueco Mundo
-                * com.bleachmod.entity.EntityHooks.unboundRegenMultiplier(player); // mod soul out
+                * com.bleachmod.entity.EntityHooks.unboundRegenMultiplier(player) // mod soul out
+                * Skills.bonus(player, SkillStat.REIATSU_REGEN);
         float regen = reiatsuPerSecond(data.withRelease(0));
-        return regen * multiplier - (regen - reiatsuPerSecond(data));
+        return regen * multiplier - releaseUpkeep;
     }
 
     /**
@@ -222,6 +237,15 @@ public final class Progression {
     }
 
     /**
+     * Asked before a Human awakens on any path (never for Creative players): the refusal to show, or null to let them.
+     * Pack compat sets it (one ability path per player in the pack: compat.arsenal.PathBridge). Server only.
+     */
+    public static Function<ServerPlayer, Component> awakenGate = player -> null;
+    /** Told after a Human has awakened on a path (pack compat records the path). Server only. */
+    public static Consumer<ServerPlayer> onAwakened = player -> {
+    };
+
+    /**
      * Awakens a human on {@code path} (stage 1, full Reiatsu). Fails, with the "soul already has a shape" message,
      * if the player is on a different path; fails quietly if they are already awakened on this one.
      */
@@ -242,6 +266,13 @@ public final class Progression {
             return false;
         }
         boolean wasAwakened = data.isAwakened();
+        if (!wasAwakened && !player.isCreative()) {
+            Component refusal = awakenGate.apply(player);
+            if (refusal != null) {
+                player.sendSystemMessage(refusal);
+                return false;
+            }
+        }
         data = data.withPath(path).withStage(Math.max(data.stage(), Stage.SOUL_REAPER));
         if (path != SoulData.PATH_SOUL_REAPER) {
             data = data.withRank(0);
@@ -252,8 +283,38 @@ public final class Progression {
         set(player, data);
         if (!wasAwakened) {
             announceStage(player, Stage.SOUL_REAPER);
+            onAwakened.accept(player);
         }
         return true;
+    }
+
+    /**
+     * Makes the player an un-awakened Human again (leaving spiritual pressure for another ability path in the pack).
+     * Path none, stage Human, release 0, mask off, rank 0, Reiatsu 0. Spirit level and XP are kept, like
+     * {@code /bleach path none}: they give nothing while Human (no attribute bonus, no XP gain) and count again only
+     * if the player awakens again. Every sword bound to the player in their inventory (Asauchi or Zanpakuto) ends as
+     * the Ritual of Surrender leaves it: a blank Asauchi still bound to them, Imprint 0, Shikai and Bankai flags
+     * cleared ({@link #surrenderSword}). A bound blade never awakens its owner, so coming back takes a new unbound
+     * Asauchi (loot, a worn-out sword that awakens, the Great Forge) or the Quincy or Fullbring route. Server only.
+     */
+    public static void forsake(ServerPlayer player) {
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            boolean sword = stack.is(CombatItems.ASAUCHI.get()) || stack.is(ModKeys.ZANPAKUTO);
+            if (sword && player.getUUID().equals(stack.get(CombatComponents.OWNER.get()))) {
+                ItemStack blank = new ItemStack(CombatItems.ASAUCHI.get());
+                blank.set(CombatComponents.OWNER.get(), player.getUUID());
+                blank.set(CombatComponents.IMPRINT.get(), 0);
+                inventory.setItem(slot, blank);
+            }
+        }
+        surrenderSword(player);
+        SoulData data = get(player).withPath(SoulData.PATH_NONE).withStage(Stage.HUMAN).withRelease(0).withMasked(false)
+                .withRank(0).withReiatsu(0f);
+        set(player, data);
+        applyAttributes(player, data);
+        Skills.reset(player);
     }
 
     /** Highest stage the player's path allows (Fullbring stops at stage 3). */
@@ -428,7 +489,8 @@ public final class Progression {
             return;
         }
         float next = Math.clamp(data.reiatsu() + reiatsuPerSecond(player, data) * UPDATE_INTERVAL / 20f, 0f, max);
-        if (next <= 0f && (data.release() != 0 || data.masked())) {
+        // Creative keeps every form up: upkeep never collapses a release there (combat.Unbound).
+        if (next <= 0f && !player.isCreative() && (data.release() != 0 || data.masked())) {
             // Out of energy: every active form collapses.
             data = data.withRelease(0).withMasked(false);
             player.sendOverlayMessage(Component.translatable("message.bleachmod.exhausted"));

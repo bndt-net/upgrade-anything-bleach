@@ -17,7 +17,6 @@ import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
 import com.bleachmod.quest.QuestEvent;
 import com.bleachmod.quest.Quests;
-import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
 import net.minecraft.ChatFormatting;
@@ -373,8 +372,8 @@ public final class GoodsEvents {
             }
         } else {
             // Another mod's being tagged as a Plus soul: no rise to play, so it goes at once.
-            level.playSound(null, target.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
-            Vfx.play(level, target.position(), VfxKind.KONSO, Vec3.ZERO, 1f, Vfx.DEFAULT_COLOR);
+            SpiritCue.play(level, target.position(), target, VfxKind.KONSO, SoundEvents.SOUL_ESCAPE.value(), SoundSource.NEUTRAL,
+                    1.0f, 1.0f);
             Progression.awardXp(serverPlayer, GoodsStats.SOUL_GLOVE_KONSO_XP);
             Quests.trigger(serverPlayer, QuestEvent.KONSO, "", 1);
             serverPlayer.sendOverlayMessage(Component.translatable("message.bleachmod.konso"));

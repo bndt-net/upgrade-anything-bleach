@@ -103,7 +103,7 @@ public class PlusSoul extends PathfinderMob implements BleachAnimatable {
             getNavigation().stop();
             lookAt(player, 30f, 30f);
             setXRot(40f);
-            level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight(), getZ(), 4, 0.3, 0.2, 0.3, 0.0);
+            SpiritSense.particles(this, net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight(), getZ(), 4, 0.3, 0.2, 0.3, 0.0);
             serverPlayer.sendOverlayMessage(Component.translatable("message.bleachmod.konso.crossed"));
             return InteractionResult.SUCCESS;
         }
@@ -124,9 +124,9 @@ public class PlusSoul extends PathfinderMob implements BleachAnimatable {
         this.konsoTicks = 0;
         getNavigation().stop();
         setNoGravity(true);
-        level.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.0f, 1.2f);
-        level.playSound(null, blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
-        Vfx.play(level, position(), VfxKind.KONSO, Vec3.ZERO, 1f, Vfx.DEFAULT_COLOR);
+        SpiritSense.sound(this, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.0f, 1.2f);
+        SpiritSense.sound(this, getX(), getY(), getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
+        Vfx.play(level, position(), VfxKind.KONSO, Vec3.ZERO, 1f, Vfx.DEFAULT_COLOR, p -> SpiritSense.perceives(p, this));
         if (imprint > 0) Imprint.add(player, imprint);
         if (xp > 0) Progression.awardXp(player, xp);
         Quests.trigger(player, QuestEvent.KONSO, "", 1);
@@ -142,7 +142,7 @@ public class PlusSoul extends PathfinderMob implements BleachAnimatable {
         if (level() instanceof ServerLevel level) {
             this.konsoTicks++;
             if (this.konsoTicks >= HollowKind.KONSO_TICKS) {
-                level.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.6f, 1.8f);
+                SpiritSense.sound(this, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.6f, 1.8f);
                 discard();
             }
         }
@@ -162,17 +162,32 @@ public class PlusSoul extends PathfinderMob implements BleachAnimatable {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return null;
+        return isPassingOn() ? null : CreatureSounds.PLUS_SOUL.ambientSound(); // a faint chain clink, a sigh
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return CreatureSounds.PLUS_SOUL.interval();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM;
+        return CreatureSounds.PLUS_SOUL.hurtSound();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SOUL_ESCAPE.value();
+        return CreatureSounds.PLUS_SOUL.deathSound();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return CreatureSounds.PLUS_SOUL.pitch(this);
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return CreatureSounds.PLUS_SOUL.volume();
     }
 
     // ------------------------------------------------------------------ animation
@@ -200,6 +215,30 @@ public class PlusSoul extends PathfinderMob implements BleachAnimatable {
         setNoAi(true);
         getNavigation().stop();
         this.entityData.set(SHOWCASE, animation == null ? "" : animation);
+        if (isAddedToLevel()) SpiritSense.refreshSight(level()); // an exhibit is shown to everyone, aware or not
+    }
+
+    // ------------------------------------------------------------------ spirit sense: ordinary people neither see nor touch it
+
+    /** Never sent to a player who cannot perceive spirits (Design/Expansion.md section 2). */
+    @Override
+    public boolean broadcastToPlayer(ServerPlayer player) {
+        return SpiritSense.shownTo(player, this, this.showcaseMode);
+    }
+
+    @Override
+    public void playSound(SoundEvent sound, float volume, float pitch) {
+        if (!SpiritSense.sound(this, sound, volume, pitch)) super.playSound(sound, volume, pitch);
+    }
+
+    @Override
+    public void push(net.minecraft.world.entity.Entity other) {
+        if (!SpiritSense.passesThrough(this, other)) super.push(other);
+    }
+
+    @Override
+    protected void doPush(net.minecraft.world.entity.Entity other) {
+        if (!SpiritSense.passesThrough(this, other)) super.doPush(other);
     }
 
     @Override

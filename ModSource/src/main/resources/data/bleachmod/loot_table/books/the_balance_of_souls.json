@@ -13,17 +13,806 @@
               "minecraft:written_book_content": {
                 "title": "The Balance of Souls",
                 "author": "Seireitei Archives",
+                "generation": 1,
                 "pages": [
-                  "The worlds of the living and the dead exist in a balance, and it has stood since before our records began. Every soul that leaves one world must arrive in the other.",
-                  "Souls leave the world of the living, pass through Soul Society, and in time are cleansed and born again. The wheel must keep turning, or the balance fails.",
-                  "Hollows are a stone in that wheel. A soul devoured is a soul that never reaches rebirth, and so the count of the worlds drifts out of true.",
-                  "Soul Reapers are therefore not merely guards. They are the keepers of a ledger. Each Hollow cleansed and each Plus guided on keeps the ledger honest.",
-                  "There is a second danger. A soul reduced to nothing cannot be reborn at all. Some powers, when used carelessly, destroy souls rather than cleanse them.",
-                  "A Hollow cleansed by a Soul Reaper is returned to the wheel. A Hollow slain by a blade that destroys is simply gone. The first mends the balance. The second does not.",
-                  "Mark this and you will understand why the Gotei 13 punishes the reckless. A single hasty strike can undo a hundred days of careful work.",
-                  "The balance is not a law of kindness. It is a law of numbers. Treat every soul as a number in the ledger, and you will find that you have become gentler for it."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Balance of",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Souls",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A record of the",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#5C4A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Two Worlds",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "he worlds of the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "living and the dead",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "exist in a balance, and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "it has stood since",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "before our records",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "began. Every soul",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "that leaves one world",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "must arrive in the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "other.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Souls leave the world",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of the living, pass",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "through Soul Society,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and in time are",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cleansed and born",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "again. The wheel must",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "keep turning, or the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "balance fails.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A Stone in the",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Wheel",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "ollows are a stone",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "in that wheel. A",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "soul devoured is a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "soul that never",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "reaches rebirth, and",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "so the count of the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "worlds drifts out of",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "true.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Soul Reapers are",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "therefore not merely",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "guards. They are the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "keepers of a ledger.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Each Hollow cleansed",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and each Plus guided",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "on keeps the ledger",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "honest.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Cleansing and Ruin",
+                        "bold": true,
+                        "color": "#8B1A1A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "here is a second",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "danger. A soul",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "reduced to nothing",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cannot be reborn at",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "all. Some powers, when",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "used carelessly,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "destroy souls rather",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "than cleanse them.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "A Hollow cleansed by",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a Soul Reaper is",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "returned to the wheel.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "A Hollow slain by a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "blade that destroys is",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "simply gone. The first",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "mends the balance.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The second does not.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Mark this and you will",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "understand why the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Gotei 13 punishes the",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "reckless. A single",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "hasty strike can undo",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a hundred days of",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "careful work.",
+                        "color": "#241C16"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The balance is not a",
+                        "color": "#5A2424",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "law of kindness. It is",
+                        "color": "#5A2424",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "a law of numbers.",
+                        "color": "#5A2424",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Treat every soul as a",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "number in the ledger,",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and you will find that",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "you have become",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "gentler for it.",
+                        "color": "#241C16"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8B1A1A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.the_balance_of_souls.title",
+                "fallback": "The Balance of Souls",
+                "color": "#E86A5E",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.the_balance_of_souls.kind",
+                  "fallback": "A record of the Seireitei Archives",
+                  "color": "#C9A9A0",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_the_balance_of_souls"
             }
           }
         }

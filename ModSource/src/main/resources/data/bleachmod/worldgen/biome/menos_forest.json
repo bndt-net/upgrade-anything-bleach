@@ -8,35 +8,7 @@
           "axolotls": [],
           "creature": [],
           "misc": [],
-          "monster": [
-            {
-              "type": "bleachmod:gillian",
-              "count": {
-                "type": "minecraft:uniform",
-                "min_inclusive": 1,
-                "max_inclusive": 1
-              },
-              "weight": 40
-            },
-            {
-              "type": "bleachmod:forest_gillian",
-              "count": {
-                "type": "minecraft:uniform",
-                "min_inclusive": 1,
-                "max_inclusive": 1
-              },
-              "weight": 30
-            },
-            {
-              "type": "bleachmod:evolving_gillian",
-              "count": {
-                "type": "minecraft:uniform",
-                "min_inclusive": 1,
-                "max_inclusive": 1
-              },
-              "weight": 10
-            }
-          ],
+          "monster": [],
           "underground_water_creature": [],
           "water_ambient": [],
           "water_creature": []

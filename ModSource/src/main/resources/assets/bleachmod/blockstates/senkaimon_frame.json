@@ -1,7 +1,25 @@
 {
-  "variants": {
-    "": {
-      "model": "bleachmod:block/senkaimon_frame"
+  "multipart": [
+    {
+      "apply": {
+        "model": "bleachmod:block/senkaimon_frame"
+      }
+    },
+    {
+      "when": {
+        "base": "true"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_frame_base"
+      }
+    },
+    {
+      "when": {
+        "cap": "true"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_frame_cap"
+      }
     }
-  }
+  ]
 }

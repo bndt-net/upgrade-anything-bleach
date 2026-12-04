@@ -13,15 +13,893 @@
               "minecraft:written_book_content": {
                 "title": "Expedition Journal III",
                 "author": "Scout Kaname Orihara",
+                "generation": 0,
                 "pages": [
-                  "Day 21. Haru and I left the forest. Las Noches rose on the horizon, white and enormous, a city cut from one tooth. We did not go near. Between us and it, the broken towers stood.",
-                  "Day 22. Three towers, each a ruin of its own kind. Men live in them. Not Hollows. Arrancar, once Espada, now cast out. The Privaron, a Hollow told me, before it fled. I wrote the word down.",
-                  "Day 23. One of them kicks like a storm. One has wings and blades on cords. One fights with fists faster than I can see. All three look at the walls of Las Noches with the same face.",
-                  "Day 24. A tower guard drank with me, believe it or not. He told me a rumour: beneath the throne there is a sealed vault. Its door opens for a key, and the key is made of their three numbers.",
-                  "Day 25. Haru is sick. The air heals and it harms. I wanted to bring her home. She laughed and said the camp was behind us, that we should leave this book there.",
-                  "Last entry. We built the camp where the sand is softest. Whoever finds this: the Garganta behind us still holds. Take water and a lantern. Do not follow the tide. Tell Squad Twelve the vault is real. Tell my sister I looked at the moon."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Expedition",
+                        "bold": true,
+                        "color": "#6E2E0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Journal III",
+                        "bold": true,
+                        "color": "#6E2E0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Journal of the lost",
+                        "color": "#6A4E32",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "expedition",
+                        "color": "#6A4E32",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Scout Kaname",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Orihara",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Volume III of III",
+                        "bold": true,
+                        "color": "#6E2E0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Left at the camp, as",
+                        "color": "#6A4E32",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "she asked",
+                        "color": "#6A4E32",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#5E3C20",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 21",
+                        "bold": true,
+                        "color": "#6E2E0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Haru and I left the",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "forest. Las Noches",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "rose on the horizon,",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "white and enormous, a",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "city cut from one",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "tooth. We did not go",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "near. Between us and",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "it, the broken towers",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "stood.",
+                        "color": "#4E3824"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#5E3C20",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 22",
+                        "bold": true,
+                        "color": "#6E2E0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Three towers, each a",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "ruin of its own kind.",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Men live in them. Not",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Hollows. Arrancar,",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "once Espada, now",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cast out. The",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Privaron, a Hollow told",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "me, before it fled. I",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "wrote the word down.",
+                        "color": "#4E3824"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#5E3C20",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 23",
+                        "bold": true,
+                        "color": "#6E2E0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "One of them kicks like",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "a storm. One has",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "wings and blades on",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cords. One fights with",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "fists faster than I",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "can see. All three",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "look at the walls of",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Las Noches with the",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "same face.",
+                        "color": "#4E3824"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#5E3C20",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 24",
+                        "bold": true,
+                        "color": "#6E2E0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "A tower guard drank",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "with me, believe it or",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "not. He told me a",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "rumour: beneath the",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "throne there is a",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "sealed vault. Its door",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "opens for a key, and",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the key is made of",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "their three numbers.",
+                        "color": "#4E3824"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#5E3C20",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Day 25",
+                        "bold": true,
+                        "color": "#6E2E0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Haru is sick. The air",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "heals and it harms. I",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "wanted to bring her",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "home. She laughed",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and said the camp was",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "behind us, that we",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "should leave this book",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "there.",
+                        "color": "#4E3824"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#5E3C20",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Last entry",
+                        "bold": true,
+                        "color": "#6E2E0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "We built the camp",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "where the sand is",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "softest. Whoever",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "finds this: the",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Garganta behind us",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "still holds. Take water",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and a lantern. Do not",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "follow the tide. Tell",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Squad Twelve the",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "vault is real. Tell my",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "sister ",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "I am coming",
+                        "color": "#4E3824",
+                        "strikethrough": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "home",
+                        "color": "#4E3824",
+                        "strikethrough": true
+                      },
+                      {
+                        "text": " I looked at the",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "moon.",
+                        "color": "#4E3824"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#5E3C20",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#5E3C20",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.expedition_journal_3.title",
+                "fallback": "Expedition Journal III",
+                "color": "#C4955E",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.expedition_journal_3.kind",
+                  "fallback": "Journal of the lost expedition",
+                  "color": "#A89276",
+                  "italic": true
+                },
+                {
+                  "translate": "lore.bleachmod.volume",
+                  "fallback": "Volume %s of %s",
+                  "with": [
+                    "III",
+                    "III"
+                  ],
+                  "color": "#C4955E",
+                  "italic": false
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_expedition_journal_3"
             }
           }
         }

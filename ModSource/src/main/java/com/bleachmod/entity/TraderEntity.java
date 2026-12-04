@@ -327,7 +327,7 @@ public abstract class TraderEntity extends PathfinderMob implements BleachAnimat
 
     @Override
     public SoundEvent getNotifyTradeSound() {
-        return SoundEvents.AMETHYST_BLOCK_CHIME;
+        return CreatureSoundEvents.TRADER_TRADE.get(); // coins clink: a small acknowledgement, not a villager "hrmm"
     }
 
     @Override
@@ -390,6 +390,26 @@ public abstract class TraderEntity extends PathfinderMob implements BleachAnimat
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return null;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return CreatureSounds.trader(this).hurtSound();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return CreatureSounds.trader(this).deathSound();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return CreatureSounds.trader(this).pitch(this);
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return CreatureSounds.trader(this).volume();
     }
 
     // ------------------------------------------------------------------ save

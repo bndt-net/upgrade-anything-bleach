@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cross",
   "textures": {
-    "cross": "bleachmod:block/persimmon_sapling"
+    "cross": "bleachmod:block/persimmon_sprout"
   }
 }

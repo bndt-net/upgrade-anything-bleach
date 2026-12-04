@@ -35,6 +35,9 @@ final class CombatEvents {
             data = data.withRelease(ZanpakutoItem.SEALED);
             Progression.set(player, data);
         }
+        // Creative lends every sword (Unbound): out of Creative, a form or mask the player has not earned drops here.
+        Unbound.settle(player);
+        data = Progression.get(player);
         if (data.masked() && !Abilities.carriesMask(player)) {
             data = data.withMasked(false);
             Progression.set(player, data);
@@ -65,9 +68,9 @@ final class CombatEvents {
     static void matchHeldSword(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         int form = ZanpakutoItem.formOf(held);
-        SoulData data = Progression.get(player);
-        // A sword in other hands never releases (Design/Paths.md: Zanpakuto do nothing for non-Soul Reapers).
-        int release = data.isSoulReaper() ? data.release() : ZanpakutoItem.SEALED;
+        // A sword in other hands never releases (Design/Paths.md: Zanpakuto do nothing for non-Soul Reapers), except a
+        // release borrowed in Creative (Unbound keeps it, and drops it out of Creative).
+        int release = Unbound.release(player);
         if (form < 0) {
             return;
         }
@@ -133,6 +136,10 @@ final class CombatEvents {
             // The server's balance factors for sword blows and techniques (core/Balance, 1.0 unless a pack sets them).
             boolean technique = Techniques.dealing || source.getDirectEntity() instanceof BleachProjectile;
             float factor = com.bleachmod.core.Balance.playerDamage(technique, event.getEntity() instanceof Player);
+            if (technique) {
+                // Skill tree (Hado doctrine). Sword blows are not touched here: SkillEffects adds the Zanjutsu nodes itself.
+                factor *= com.bleachmod.skill.Skills.bonus(player, com.bleachmod.skill.SkillStat.TECHNIQUE_DAMAGE);
+            }
             if (Progression.get(player).masked()) {
                 factor *= CombatStats.MASK_DAMAGE_MULTIPLIER;
             }

@@ -10,7 +10,12 @@ and writes the files. Checked against the 26.3 sources (see Research/ResearchLib
     the origin (CuboidRotation.EulerXYZRotation, matrix rotationZYX); no 22.5 degree steps
   * face uv is [u0, v0, u1, v1] in 0..16 units of the texture; vertex order from FaceInfo
   * display transform: rotation (Rx * Ry * Rz), translation in 1/16 block clamped to +-80,
-    scale clamped to +-4; the left hand mirrors the right one automatically
+    scale clamped to +-4; ItemTransform.apply negates rotation y, z and translation x for a left hand, so
+    a left-hand entry is written as (x, y - 180, -z) so the left hand is the mirror image (see anchored())
+
+Held orientation (orientation audit, 2026-12-03): blades are held EDGE DOWN in third person (the attack swing cuts
+with the edge, a katana's tip rises) and edge away from the camera in first person; things that hang (chains,
+ribbons) are built on the edge side (+X) so they hang down.
 
 Coordinates: model units (16 = one block). A sword is built standing on +Y (pommel low, tip high),
 blade width on X (cutting edge toward +X), thickness on Z.
@@ -160,8 +165,9 @@ class Mat:
     """
 
     def __init__(self, name, ramp_, tone=1.5, noise=0.18, streak=0.0, hl=1.0, rim=0.7,
-                 light=0.6, ao=1.0, pattern=None, alts=None):
+                 light=0.6, ao=1.0, pattern=None, alts=None, emit=0):
         self.name = name
+        self.emit = int(emit)          # element light_emission 0..15 (glowing parts stay lit in the dark)
         self.ramp = ramp_
         self.tone = tone
         self.noise = noise
@@ -175,7 +181,7 @@ class Mat:
 
     def variant(self, name, **kw):
         m = Mat(name, self.ramp, self.tone, self.noise, self.streak, self.hl, self.rim, self.light,
-                self.ao, self.pattern, self.alts)
+                self.ao, self.pattern, self.alts, self.emit)
         for k, v in kw.items():
             setattr(m, k, v)
         return m
@@ -485,6 +491,8 @@ class HeldModel:
                     faces[d] = {"uv": [r4(x0 * S), r4(y0 * S), r4((x0 + w) * S), r4((y0 + h) * S)],
                                 "texture": "#tex"}
             e["faces"] = faces
+            if getattr(el.mat, "emit", 0):
+                e["light_emission"] = int(max(0, min(15, el.mat.emit)))
             elements.append(e)
         return {
             "textures": {"tex": "bleachmod:item/held/" + self.id, "particle": "bleachmod:item/" + self.id},
@@ -571,13 +579,133 @@ def hand_point(ctx):
 
 
 def anchored(model, ctx, rotation, scale, grip, nudge=(0, 0, 0)):
-    """Display entry whose `grip` model point lands where vanilla's sword grip lands."""
+    """Display entry whose `grip` model point lands where vanilla's sword grip lands.
+
+    Pass the RIGHT-hand rotation (x, y, z) for both hands. A *_lefthand entry is written so the left hand shows the
+    mirror image of the right hand (edge toward the same side, guard at the same end, curve the same way, the flat
+    facing the camera in first person), using a proper rotation: the model is turned over its thickness (local Z,
+    symmetric for blades) instead of being reflected, since an item transform cannot reflect without turning the faces
+    inside out. ItemTransform.apply(leftHand = true) negates rotation y, z and translation x, so the applied left
+    rotation is Rx(x) Ry(180 - y) Rz(z) = M R Ry(180)-on-the-model when the entry holds (x, y - 180, -z), and the
+    applied translation is the mirror of the right one. A grip off the model's mid-thickness (z != 8) gets the
+    matching translation correction.
+    """
     base = "thirdperson_righthand" if ctx.startswith("thirdperson") else "firstperson_righthand"
     Fp = hand_point(base)
     R = transform_matrix(*rotation)
-    T = Fp - R @ (scale * (np.asarray(grip, float) / 16.0 - 0.5))
+    g = np.asarray(grip, float) / 16.0 - 0.5
+    T = Fp - R @ (scale * g)
     T = T * 16.0 + np.asarray(nudge, float)
+    if ctx.endswith("lefthand"):
+        T = T + 16.0 * (R @ (scale * np.array([0.0, 0.0, 2.0 * g[2]])))
+        rotation = (rotation[0], rotation[1] - 180.0, -rotation[2])
     model.set_display(ctx, rotation, T, scale)
+
+
+# ----------------------------------------------------------------------------- true scale
+# Overall length in metres (1 block = 1 m; the player is 1.8 m), pommel to tip, of every held weapon in
+# THIRD PERSON. One table, tuned against the wielder's proportions in the anime. sword_display() turns a
+# length into the display scale. The player model is 32 px = 2 blocks before the entity scale 0.9375; we read
+# those 2 blocks as 1.8 m, so in the same frame: length_m = (model span along Y in units) * scale / 16 * M_PER_BLOCK.
+LENGTHS = {
+    # Ichigo
+    "zanpakuto_sealed": 1.05,         # ordinary katana: blade ~0.72, grip ~0.27
+    "zangetsu": 1.78,                 # cleaver as tall as Ichigo, ~0.3 m wide
+    "tensa_zangetsu": 1.35,           # long black daito, manji guard, short chain
+    # Toshiro
+    "hyorinmaru_sealed": 1.2,         # long katana carried on his back
+    "hyorinmaru": 1.25,               # chain and crescent extra (measured on the sword only)
+    "daiguren_hyorinmaru": 1.3,       # the sword; the ice wings and claw are extra
+    # Rukia
+    "sode_no_shirayuki_sealed": 1.0,
+    "sode_no_shirayuki": 1.05,        # ribbon extra
+    "hakka_no_togame": 1.05,
+    # Byakuya
+    "senbonzakura_sealed": 1.0,
+    "senbonzakura": 1.0,              # hilt + stub + the petal cloud where the blade was
+    "senbonzakura_kageyoshi": 1.0,
+    # Renji
+    "zabimaru_sealed": 1.0,
+    "zabimaru": 1.4,                  # six-segment whip sword
+    "hihio_zabimaru": 1.9,            # the bone snake's head section, huge
+    # Yamamoto
+    "ryujin_jakka_sealed": 1.35,      # walking staff, chest height on him
+    "ryujin_jakka": 1.1,              # the flames are extra
+    "zanka_no_tachi": 1.0,
+    # Gin
+    "shinso_sealed": 0.6,             # wakizashi
+    "shinso": 0.6,
+    "kamishini_no_yari": 0.6,
+    # Urahara
+    "benihime_sealed": 0.95,          # cane with a crook handle
+    "benihime": 1.0,
+    "benihime_aratame": 1.0,
+    # Soi Fon
+    "suzumebachi_sealed": 0.55,       # short wakizashi
+    "suzumebachi": 0.38,              # gauntlet + stinger, fist to stinger point
+    "jakuho_raikoben": 2.1,           # the missile launcher over the whole arm
+    # other blades
+    "asauchi": 1.0,
+    "bokken": 1.0,
+    "seele_schneider": 0.95,          # Quincy hilt + reishi blade
+    "sekkiseki_dagger": 0.36,
+    "bone_knife": 0.32,
+}
+M_PER_BLOCK = 0.9        # a 1.8 m player is 2 model blocks tall (32 px)
+FP_SHRINK = 0.9          # first person: vanilla's 0.68 / 0.85
+FP_MIN, FP_MAX0, FP_MAX_K = 10.0, 14.0, 0.25   # on-screen span limits in scaled units (see fp_span)
+
+
+def extent_y(model):
+    lo, hi = np.inf, -np.inf
+    for el in model.els:
+        c = np.array([[x, y, z] for x in (el.lo[0], el.hi[0]) for y in (el.lo[1], el.hi[1])
+                      for z in (el.lo[2], el.hi[2])])
+        ys = el.to_model(c)[:, 1]
+        lo, hi = min(lo, ys.min()), max(hi, ys.max())
+    return lo, hi
+
+
+def true_scale(model, span=None, length=None):
+    y0, y1 = span if span else extent_y(model)
+    L = LENGTHS[model.id] if length is None else length
+    return 16.0 * L / M_PER_BLOCK / (y1 - y0), (y1 - y0)
+
+
+def fp_span(tp_span):
+    """First person on-screen span (scaled model units): big swords still look big, but never cover the screen;
+    small blades stay readable."""
+    return max(FP_MIN, min(FP_SHRINK * tp_span, FP_MAX0 + FP_MAX_K * tp_span))
+
+
+def sword_display(model, grip, tp_rot=(0, 90, -10), fp_rot=(0, 90, 20), span=None, length=None,
+                  tp_nudge=(0, 0, 0), fp_nudge=(0, 0, 0), fp_scale=None):
+    """Third person at true scale (LENGTHS), first person with its own scale (fp_span), both hands."""
+    s, units = true_scale(model, span, length)
+    fs = fp_scale if fp_scale is not None else fp_span(units * s) / units
+    model.true_length = units * s / 16.0 * M_PER_BLOCK
+    for side in ("right", "left"):
+        anchored(model, "thirdperson_%shand" % side, tp_rot, s, grip, nudge=tp_nudge)
+        anchored(model, "firstperson_%shand" % side, fp_rot, fs, grip, nudge=fp_nudge)
+    return s, fs
+
+
+# ----------------------------------------------------------------------------- worn on the arm
+# Gauntlets and arm cannons are modelled in the ARM frame instead of being anchored at a sword grip:
+# with display scale 1 and no rotation, one model unit is one pixel of the player's arm. Derived from the 26.3
+# third-person chain (ItemInHandLayer rotX(-90) rotY(180) translate(+-1, 2, -10)/16): item space (x, y, z) maps
+# to arm space (-x, -z, -y), so in the model
+#   +Y  = forward (out of the front of the fist),  +Z = up the arm toward the shoulder,  X = across the arm,
+# and with ARM_TRANSLATION the fist's centre (arm pixel (-1, 8.5, 0) from the shoulder pivot) is model (8, 8, 8);
+# the arm box occupies x 6..10, y 6..10, z 6.5..18.5. Symmetric in X, so the left hand needs no extra turn.
+ARM_FIST = (8.0, 8.0, 8.0)
+ARM_TRANSLATION = (0.0, -2.0, 1.5)
+
+
+def arm_display(model, fp_rot, fp_scale, fp_nudge=(0, 0, 0), fp_grip=ARM_FIST):
+    for side in ("right", "left"):
+        model.set_display("thirdperson_%shand" % side, (0, 0, 0), ARM_TRANSLATION, 1.0)
+        anchored(model, "firstperson_%shand" % side, fp_rot, fp_scale, fp_grip, nudge=fp_nudge)
 
 
 # ----------------------------------------------------------------------------- validation
@@ -620,6 +748,8 @@ def validate(item_id):
             a = np.asarray(tex)[y0:y1, x0:x1, 3]
             if a.size == 0 or a.min() < 255:
                 errs.append("face %s of element %d samples transparent texels" % (d, i))
+        if "light_emission" in e and not (isinstance(e["light_emission"], int) and 0 <= e["light_emission"] <= 15):
+            errs.append("element %d light_emission must be an int 0..15" % i)
         if "rotation" in e:
             r = e["rotation"]
             if not ({"x", "y", "z"} & set(r)) and not ({"axis", "angle"} <= set(r)):

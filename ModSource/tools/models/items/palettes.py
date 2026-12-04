@@ -88,3 +88,57 @@ def bands_along_y(period, duty, dark=0.9):
         v = (P[:, 1] / period) % 1.0
         return np.where(v < duty, dark, 0.0), None
     return f
+
+
+# ---- added for the remaining Zanpakuto (sprite hues from tools/textures/weapons.py)
+WHITE_BLADE = ramp("ffffff", "fbfdff", "f0f6fb", "e2ecf4", "cddbe8", "b4c6d6", "93a9be")
+SNOW = ramp("ffffff", "f6fbff", "e8f2fa", "d2e2f0", "b6cce0", "94b0cc")
+ICE_DEEP = ramp("e8fbff", "bfeefc", "92dcf4", "6cc4ea", "4aa6d8", "3484bc", "24649a", "18466e")
+PINK = ramp("fff0f8", "ffc8e4", "ff9ccc", "f478b4", "e0589a", "c03c7e", "962a60", "6a1a42")
+PINK_GLOW = ramp("ffffff", "fff0fa", "ffd4ec", "ffb0da", "ff8cc8", "f468b0", "d84c96")
+PETAL = ramp("fff4fa", "ffd8ea", "ffb8d8", "f496c0", "e078a8", "c05a8a")
+LILAC = ramp("f4eeff", "ddd0f6", "c4b2ea", "a894d6", "8c78c0", "6e5ca2", "524482")
+FLAME = ramp("ffffff", "fff8c8", "ffe680", "ffc840", "ff9c20", "f06a10", "c8400a", "8a2206", "4e1004")
+FLAME_RED = ramp("ffb060", "ff7a28", "f04c14", "c8300c", "961e08", "5e1004")
+EMBER = ramp("fff0a0", "ffc040", "ff8a1c", "e85a10", "b03a0a")
+CHAR = ramp("6a5a50", "4a3e38", "362c28", "262020", "1a1616", "100c0c", "080606")
+PURPLE_WRAP = ramp("c8a0ee", "a678d8", "8656be", "6a3ea0", "522e82", "3c2062", "281442")
+WOOD = ramp("e8c48c", "d4a86c", "bc8e54", "a07444", "865c36", "6a4628", "4e321c", "34200f")
+WOOD_PALE = ramp("fbeccc", "f2dcb0", "e6c896", "d4b07c", "bc9664", "a07c50", "84643e")
+CRIMSON = ramp("ff8a9a", "f05068", "d82a48", "b41c36", "8c1428", "640c1c", "400810")
+MAROON = ramp("c86478", "a84458", "8a3044", "6e2234", "541826", "3a0e18", "240810")
+GOLD_WRAP = ramp("fff6b0", "ffe270", "f8c838", "e0a820", "b88412", "8c620a", "5c3e04")
+NAVY = ramp("7a90d8", "5068bc", "36509e", "283c80", "1e2e64", "142048", "0c142e")
+SHINSO_BLUE = ramp("ffffff", "e6f0ff", "c4d8fa", "9cbcf0", "7096de", "4c74c4", "34569e", "223a72")
+REISHI = ramp("ffffff", "e0fbff", "aef0ff", "74dcff", "40baf8", "2290e6", "1466c0", "0c4490")
+SEKKI = ramp("ffffff", "eef0f2", "d8dce0", "bec4ca", "a2aab2", "868e98", "6a727c", "4e545c")
+LEATHER = ramp("c49068", "a8744e", "8c5c3c", "70462c", "56341f", "3c2414")
+
+
+def speckle(density=0.12, seed=3.7, scale=1.6, alt=1, dark=0.0):
+    """Random flecks (embers, frost, stars) drawn with alt ramp `alt`."""
+    def f(P, n, el, d):
+        h = hk.hash3(P * scale + seed)
+        sel = h < density
+        return np.where(sel, dark, 0.0), np.where(sel, alt, 0)
+    return f
+
+
+def glow_core(frac=0.5, axis=0):
+    """Bright core band across the element's width (alt ramp 1), dimmer rims."""
+    def f(P, n, el, d):
+        x = frac_across(P, el, axis)
+        core = np.abs(x - 0.5) < frac / 2
+        return np.where(core, -0.6, 0.4), core.astype(int)
+    return f
+
+
+def bands_along(axis, period, duty, dark=0.9, alt=None):
+    """Stripes across `axis` (0 x, 1 y, 2 z) in model coordinates; alt ramp index for the stripes if given."""
+    def f(P, n, el, d):
+        v = (P[:, axis] / period) % 1.0
+        sel = v < duty
+        if alt is None:
+            return np.where(sel, dark, 0.0), None
+        return np.where(sel, dark, 0.0), np.where(sel, alt, 0)
+    return f

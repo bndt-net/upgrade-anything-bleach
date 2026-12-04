@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "bleachmod:block/senkaimon_frame"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "bleachmod:block/senkaimon_frame"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "bleachmod:block/senkaimon_frame_base"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "bleachmod:block/senkaimon_frame_cap"
+      }
+    ]
   }
 }

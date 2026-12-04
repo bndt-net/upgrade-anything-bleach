@@ -31,8 +31,19 @@ final class LasNochesLayouts {
     static final int WALL = 100;
     static final int WALL_H = 18;
     /** The dome: horizontal radius and height of its outer face (Factions.md: about 40 across the radius, 28 high). */
-    static final int DOME_R = 40;
-    static final int DOME_H = 28;
+    static final int DOME_R = 46;
+    static final int DOME_H = 42;
+    /** Ribs on the dome: how many meridians, and the course height of the sandstone rings between them. */
+    static final int DOME_RIBS = 16;
+    static final int DOME_RING = 7;
+    /** The spire rising out of the dome's crown: radius of its drum and the top of its needle. */
+    static final int SPIRE_R = 6;
+    static final int SPIRE_TOP = 70;
+    /** The round corner towers of the curtain wall: radius and height. */
+    static final int CORNER_R = 8;
+    static final int CORNER_H = 38;
+    /** Pilasters on the outer face of the curtain wall: one every this many blocks. */
+    static final int PILASTER_STEP = 10;
     /** Hall centres at (+-HALL_AT, +-HALL_AT). */
     static final int HALL_AT = 66;
     /** Half width of an Espada hall, walls included (two thick): 43 blocks clear inside. Starrk's is one wider. */
@@ -42,19 +53,19 @@ final class LasNochesLayouts {
     static final int ESPADA_HOME = 20;
     /** Centre of the throne room, south of the dome. */
     static final int THRONE_Z = 70;
-    /** Half width of a corridor, walls included: 7 clear inside, 8 high. */
-    static final int CORRIDOR = 4;
-    static final int CORRIDOR_H = 8;
+    /** Half width of a corridor, walls included: 11 clear inside, 13 high: built for things far bigger than a man. */
+    static final int CORRIDOR = 6;
+    static final int CORRIDOR_H = 13;
 
     static final List<Site.Part> PARTS = List.of(
-            new Site.Part(-130, -26, -130, 130, 40, 130), // 0 grounds: levelling, curtain wall, gate, outer pillars
-            new Site.Part(-71, -2, -99, 71, 12, 49), // 1 corridors
-            new Site.Part(-42, -3, -42, 42, 30, 42), // 2 the dome
-            new Site.Part(-90, -4, -90, -42, 26, -42), // 3 Grimmjow (6), north-west
-            new Site.Part(42, -4, -90, 90, 26, -42), // 4 Nnoitra (5), north-east
-            new Site.Part(-90, -4, 42, -42, 60, 90), // 5 Ulquiorra (4), south-west tower
-            new Site.Part(41, -4, 41, 91, 30, 91), // 6 Starrk (1), south-east
-            new Site.Part(-20, -14, 44, 20, 40, 96)); // 7 throne room and the vault under it
+            new Site.Part(-130, -26, -130, 130, 48, 130), // 0 grounds: levelling, curtain wall, gate, outer pillars
+            new Site.Part(-74, -2, -99, 74, 18, 49), // 1 corridors
+            new Site.Part(-48, -3, -48, 48, 72, 48), // 2 the dome and its spire
+            new Site.Part(-92, -4, -92, -40, 26, -40), // 3 Grimmjow (6), north-west
+            new Site.Part(40, -4, -92, 92, 26, -40), // 4 Nnoitra (5), north-east
+            new Site.Part(-92, -4, 40, -40, 64, 92), // 5 Ulquiorra (4), south-west tower
+            new Site.Part(40, -4, 40, 92, 30, 92), // 6 Starrk (1), south-east
+            new Site.Part(-20, -14, 44, 20, 48, 96)); // 7 throne room and the vault under it
 
     static final List<String> ARRANCAR = List.of("bleachmod:arrancar");
 
@@ -106,30 +117,54 @@ final class LasNochesLayouts {
             for (int y = 1; y <= WALL_H; y++) if (b.chance(x, y, z, 0.07)) b.set(x, y, z, sandstone);
         });
 
-        // corner bastions
+        // pilasters down the outer face, each one block proud with a stair cap, and a corbelled cornice under the
+        // crenellations (the gate and the corner towers cover their own stretches)
+        BlockState trim = HuecoDetail.trim();
+        HuecoDetail.ring(-WALL, -WALL, WALL, WALL, 1, (x, z, out) -> {
+            int along = out.getAxis() == Direction.Axis.Z ? x : z;
+            if (Math.abs(along) > WALL - CORNER_R) return;
+            if (out == NORTH && Math.abs(x) <= 14) return;
+            b.set(x, WALL_H, z, HuecoDetail.stair(out.getOpposite(), true));
+            if (Math.floorMod(along, PILASTER_STEP) == 0) {
+                b.fill(x, 0, z, x, WALL_H - 1, z, trim);
+                b.set(x, 6, z, sandstone);
+            }
+        });
+
+        // round corner towers: banded drums rising well over the wall, a corbelled ring and merlons, slit windows
         for (int cx : new int[] {-WALL + 1, WALL - 1})
             for (int cz : new int[] {-WALL + 1, WALL - 1}) {
-                b.fill(cx - 5, 0, cz - 5, cx + 5, WALL_H + 6, cz + 5, white);
-                b.fill(cx - 5, 6, cz - 5, cx + 5, 6, cz + 5, sandstone);
-                b.fill(cx - 5, WALL_H + 6, cz - 5, cx + 5, WALL_H + 6, cz + 5, sandstone);
-                for (int k = -5; k <= 5; k += 2) {
-                    b.set(cx + k, WALL_H + 7, cz - 5, white);
-                    b.set(cx + k, WALL_H + 7, cz + 5, white);
-                    b.set(cx - 5, WALL_H + 7, cz + k, white);
-                    b.set(cx + 5, WALL_H + 7, cz + k, white);
-                }
+                HuecoDetail.drum(b, cx, cz, CORNER_R, 0, CORNER_H, white, sandstone, 7);
+                HuecoDetail.drum(b, cx, cz, CORNER_R - 2, CORNER_H, CORNER_H, sandstone, sandstone, 0);
+                HuecoDetail.annulus(b, cx, cz, CORNER_R + 0.01, CORNER_R + 1.0, (x, z) -> {
+                    Direction out = Math.abs(x - cx) >= Math.abs(z - cz) ? (x > cx ? EAST : WEST) : (z > cz ? SOUTH : NORTH);
+                    b.set(x, CORNER_H - 1, z, HuecoDetail.stair(out.getOpposite(), true));
+                    b.set(x, CORNER_H, z, white);
+                    if (Math.floorMod(x + z, 2) == 0) b.set(x, CORNER_H + 1, z, white);
+                });
+                for (int y = 10; y < CORNER_H - 4; y += 7)
+                    for (Direction d : new Direction[] {NORTH, SOUTH, EAST, WEST})
+                        b.fill(cx + d.getStepX() * CORNER_R, y, cz + d.getStepZ() * CORNER_R, cx + d.getStepX() * CORNER_R, y + 3,
+                                cz + d.getStepZ() * CORNER_R, HuecoDetail.slit());
+                b.set(cx, CORNER_H + 1, cz, s(Blocks.CHISELED_QUARTZ_BLOCK));
+                b.set(cx, CORNER_H + 2, cz, HuecoDetail.soulLantern(false));
             }
 
-        // the main gate in the north wall: two gate towers, a deep opening, a heavy lintel
+        // the main gate in the north wall: two tall gate towers with a setback crown, a deep opening, a heavy lintel
+        int gateTop = WALL_H + 14;
         for (int sx : new int[] {-1, 1}) {
-            b.fill(sx * 7, 0, -WALL - 4, sx * 13, WALL_H + 8, -in + 2, white);
-            b.fill(sx * 7, 6, -WALL - 4, sx * 13, 6, -in + 2, sandstone);
-            b.fill(sx * 7, WALL_H + 8, -WALL - 4, sx * 13, WALL_H + 8, -in + 2, sandstone);
-            for (int y = 2; y <= WALL_H + 4; y += 5) b.set(sx * 10, y, -WALL - 4, s(Blocks.SOUL_LANTERN));
+            b.fill(sx * 7, 0, -WALL - 4, sx * 13, gateTop - 5, -in + 2, white);
+            b.fill(sx * 8, gateTop - 4, -WALL - 3, sx * 12, gateTop, -in + 1, white);
+            for (int y = 6; y < gateTop - 5; y += 7) b.fill(sx * 7, y, -WALL - 4, sx * 13, y, -in + 2, sandstone);
+            HuecoDetail.cornice(b, Math.min(sx * 8, sx * 12), -WALL - 3, Math.max(sx * 8, sx * 12), -in + 1, gateTop - 5, false);
+            HuecoDetail.merlons(b, Math.min(sx * 8, sx * 12), -WALL - 3, Math.max(sx * 8, sx * 12), -in + 1, 0, gateTop + 1, white);
+            b.fill(sx * 10, 8, -WALL - 4, sx * 10, gateTop - 8, -WALL - 4, HuecoDetail.slit());
+            for (int y = 2; y <= 7; y += 5) b.set(sx * 10, y, -WALL - 5, s(Blocks.SOUL_LANTERN));
         }
         b.air(-6, 1, -WALL - 4, 6, 13, -in);
-        b.fill(-6, 14, -WALL - 4, 6, 15, -in + 2, white);
+        b.fill(-6, 14, -WALL - 4, 6, 17, -in + 2, white);
         b.fill(-6, 14, -WALL - 4, 6, 14, -WALL - 4, s(Blocks.CHISELED_QUARTZ_BLOCK));
+        b.fill(-6, 18, -WALL - 4, 6, 18, -in + 2, HuecoDetail.slab(false));
         b.columns(-6, -WALL - 4, 6, -in, (x, z) -> b.set(x, 0, z, pick(b, x, 0, z, 0.5, sand, 0, white, white)));
         for (int x = -6; x <= 6; x++) if (b.chance(x, 1, -WALL - 3, 0.35)) b.set(x, 1, -WALL - 3, sand);
 
@@ -243,7 +278,20 @@ final class LasNochesLayouts {
         for (Run r : RUNS) {
             b.fill(r.ax(), 0, r.az(), r.bx(), CORRIDOR_H + 1, r.bz(), white);
             b.fill(r.ax(), 4, r.az(), r.bx(), 4, r.bz(), sandstone);
+            b.fill(r.ax(), CORRIDOR_H - 2, r.az(), r.bx(), CORRIDOR_H - 2, r.bz(), sandstone);
             b.fill(r.ax(), CORRIDOR_H + 2, r.az(), r.bx(), CORRIDOR_H + 2, r.bz(), SiteBlocks.slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
+            // a raised clerestory ridge down the middle of the roof and a corbelled cornice along both sides
+            int p = r.alongX() ? 0 : 2;
+            int q = r.alongX() ? 2 : 0;
+            b.fill(r.ax() + p, CORRIDOR_H + 2, r.az() + q, r.bx() - p, CORRIDOR_H + 3, r.bz() - q, white);
+            b.fill(r.ax() + p, CORRIDOR_H + 4, r.az() + q, r.bx() - p, CORRIDOR_H + 4, r.bz() - q, SiteBlocks.slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
+            if (r.alongX()) {
+                b.fill(r.ax(), CORRIDOR_H + 1, r.az() - 1, r.bx(), CORRIDOR_H + 1, r.az() - 1, HuecoDetail.stair(SOUTH, true));
+                b.fill(r.ax(), CORRIDOR_H + 1, r.bz() + 1, r.bx(), CORRIDOR_H + 1, r.bz() + 1, HuecoDetail.stair(NORTH, true));
+            } else {
+                b.fill(r.ax() - 1, CORRIDOR_H + 1, r.az(), r.ax() - 1, CORRIDOR_H + 1, r.bz(), HuecoDetail.stair(EAST, true));
+                b.fill(r.bx() + 1, CORRIDOR_H + 1, r.az(), r.bx() + 1, CORRIDOR_H + 1, r.bz(), HuecoDetail.stair(WEST, true));
+            }
         }
         for (Run r : RUNS) {
             int p = r.alongX() ? 0 : 1;
@@ -256,12 +304,31 @@ final class LasNochesLayouts {
             int from = r.alongX() ? Math.min(r.x1(), r.x2()) : Math.min(r.z1(), r.z2());
             int to = r.alongX() ? Math.max(r.x1(), r.x2()) : Math.max(r.z1(), r.z2());
             for (int t = from + 3; t <= to - 3; t += 6) {
-                // engaged pillars on both walls, left out where another corridor joins
-                for (int side : new int[] {-3, 3}) {
+                // engaged pillars on both walls with chiseled bases and capitals, left out where another corridor joins
+                boolean arch = true;
+                for (int side : new int[] {-(CORRIDOR - 1), CORRIDOR - 1}) {
                     int x = r.alongX() ? t : r.x1() + side;
                     int z = r.alongX() ? r.z1() + side : t;
-                    if (joins(r, x, z)) continue;
-                    b.pillar(x, z, 1, CORRIDOR_H, pillar);
+                    if (joins(r, x, z)) {
+                        arch = false;
+                        continue;
+                    }
+                    b.set(x, 1, z, s(Blocks.CHISELED_QUARTZ_BLOCK));
+                    b.pillar(x, z, 2, CORRIDOR_H - 2, pillar);
+                    b.set(x, CORRIDOR_H - 1, z, s(Blocks.CHISELED_QUARTZ_BLOCK));
+                }
+                // a transverse rib across the vault from capital to capital, haunched with upside-down stairs
+                if (arch) {
+                    int w = CORRIDOR - 2;
+                    if (r.alongX()) {
+                        b.fill(t, CORRIDOR_H, r.z1() - w, t, CORRIDOR_H, r.z1() + w, HuecoDetail.trim());
+                        b.set(t, CORRIDOR_H - 1, r.z1() - w, HuecoDetail.stair(NORTH, true));
+                        b.set(t, CORRIDOR_H - 1, r.z1() + w, HuecoDetail.stair(SOUTH, true));
+                    } else {
+                        b.fill(r.x1() - w, CORRIDOR_H, t, r.x1() + w, CORRIDOR_H, t, HuecoDetail.trim());
+                        b.set(r.x1() - w, CORRIDOR_H - 1, t, HuecoDetail.stair(WEST, true));
+                        b.set(r.x1() + w, CORRIDOR_H - 1, t, HuecoDetail.stair(EAST, true));
+                    }
                 }
                 // a sea lantern set in the ceiling between each pair
                 int lx = r.alongX() ? t + 3 : r.x1();
@@ -322,16 +389,65 @@ final class LasNochesLayouts {
             if (Math.floorMod(x, 8) == 4 && Math.floorMod(z, 8) == 4 && h2 < (R - 4) * (R - 4)) b.set(x, 5, z, lamp);
         });
 
-        // doors on the four sides: corridors meet the dome here
-        b.air(-3, 1, -R - 2, 3, CORRIDOR_H, -R + 5);
-        b.air(-3, 1, R - 5, 3, CORRIDOR_H, R + 2);
-        b.air(R - 5, 1, -3, R + 2, CORRIDOR_H, 3);
-        b.air(-R - 2, 1, -3, -R + 5, CORRIDOR_H, 3);
+        // the outside: meridian ribs standing proud of the shell, sandstone rings between them, a plinth at the foot
+        BlockState trim = HuecoDetail.trim();
+        double ro = R + 1.0, ho = H + 1.0;
+        b.columns(-R - 1, -R - 1, R + 1, R + 1, (x, z) -> {
+            double h2 = x * x + z * z;
+            double dh = Math.sqrt(h2);
+            if (dh < 2 || dh > ro + 0.5) return;
+            boolean rib = HuecoDetail.nearAngle(HuecoDetail.angle(x, z), 360.0 / DOME_RIBS / 2, 360.0 / DOME_RIBS,
+                    Math.toDegrees(0.55 / dh));
+            for (int y = 1; y <= H + 1; y++) {
+                double eo = h2 / (R * R) + (double) (y * y) / (H * H);
+                double er = h2 / (ro * ro) + (y * y) / (ho * ho);
+                if (eo <= 1.0) {
+                    // the shell's outer skin: a sandstone ring every few courses
+                    double ei = h2 / ((R - 1) * (R - 1)) + (double) (y * y) / ((H - 1) * (H - 1));
+                    if (ei > 1.0 && y % DOME_RING == 0) b.set(x, y, z, sandstone);
+                } else if (er <= 1.0 && rib) {
+                    b.set(x, y, z, trim);
+                }
+            }
+        });
+        HuecoDetail.annulus(b, 0, 0, R + 0.01, R + 1.2, (x, z) -> {
+            Direction out = Math.abs(x) >= Math.abs(z) ? (x > 0 ? EAST : WEST) : (z > 0 ? SOUTH : NORTH);
+            b.set(x, 1, z, sandstone);
+            b.set(x, 2, z, HuecoDetail.stair(out.getOpposite(), false));
+        });
+
+        // the spire out of the crown: a banded drum, a corbelled gallery, a narrower lantern stage and a needle
+        int base = H - 2;
+        int gallery = base + 12;
+        HuecoDetail.drum(b, 0, 0, SPIRE_R, base, gallery, white, sandstone, 6);
+        HuecoDetail.annulus(b, 0, 0, SPIRE_R + 0.01, SPIRE_R + 1.2, (x, z) -> {
+            Direction out = Math.abs(x) >= Math.abs(z) ? (x > 0 ? EAST : WEST) : (z > 0 ? SOUTH : NORTH);
+            b.set(x, gallery, z, HuecoDetail.stair(out.getOpposite(), true));
+            b.set(x, gallery + 1, z, white);
+            if (Math.floorMod(x + z, 2) == 0) b.set(x, gallery + 2, z, white);
+        });
+        HuecoDetail.drum(b, 0, 0, SPIRE_R - 2.5, gallery + 1, SPIRE_TOP - 8, trim, white, 0);
+        for (Direction d : new Direction[] {NORTH, SOUTH, EAST, WEST}) {
+            b.fill(d.getStepX() * SPIRE_R, base + 3, d.getStepZ() * SPIRE_R, d.getStepX() * SPIRE_R, gallery - 3, d.getStepZ() * SPIRE_R,
+                    HuecoDetail.slit());
+            b.fill(d.getStepX() * (SPIRE_R - 3), gallery + 3, d.getStepZ() * (SPIRE_R - 3), d.getStepX() * (SPIRE_R - 3), SPIRE_TOP - 10,
+                    d.getStepZ() * (SPIRE_R - 3), HuecoDetail.slit());
+        }
+        HuecoDetail.drum(b, 0, 0, 1.6, SPIRE_TOP - 7, SPIRE_TOP - 3, white, white, 0);
+        b.pillar(0, 0, SPIRE_TOP - 2, SPIRE_TOP, s(Blocks.QUARTZ_PILLAR));
+        b.set(0, SPIRE_TOP - 4, 0, HuecoDetail.ember());
+
+        // doors on the four sides: corridors meet the dome here, as wide and tall as the corridors
+        int dw = CORRIDOR - 1;
+        b.air(-dw, 1, -R - 2, dw, CORRIDOR_H, -R + 5);
+        b.air(-dw, 1, R - 5, dw, CORRIDOR_H, R + 2);
+        b.air(R - 5, 1, -dw, R + 2, CORRIDOR_H, dw);
+        b.air(-R - 2, 1, -dw, -R + 5, CORRIDOR_H, dw);
         for (int k = -1; k <= 1; k += 2) {
-            b.pillar(4 * k, -R + 3, 1, CORRIDOR_H + 1, s(Blocks.QUARTZ_PILLAR));
-            b.pillar(4 * k, R - 3, 1, CORRIDOR_H + 1, s(Blocks.QUARTZ_PILLAR));
-            b.pillar(R - 3, 4 * k, 1, CORRIDOR_H + 1, s(Blocks.QUARTZ_PILLAR));
-            b.pillar(-R + 3, 4 * k, 1, CORRIDOR_H + 1, s(Blocks.QUARTZ_PILLAR));
+            b.pillar(CORRIDOR * k, -R + 3, 1, CORRIDOR_H + 1, s(Blocks.QUARTZ_PILLAR));
+            b.pillar(CORRIDOR * k, R - 3, 1, CORRIDOR_H + 1, s(Blocks.QUARTZ_PILLAR));
+            b.pillar(R - 3, CORRIDOR * k, 1, CORRIDOR_H + 1, s(Blocks.QUARTZ_PILLAR));
+            b.pillar(-R + 3, CORRIDOR * k, 1, CORRIDOR_H + 1, s(Blocks.QUARTZ_PILLAR));
         }
 
         // white paths: a cross from the doors and a ring
@@ -361,8 +477,8 @@ final class LasNochesLayouts {
         // a ring of white columns, a few broken
         for (int i = 0; i < 12; i++) {
             double a = (i + 0.5) * Math.PI * 2.0 / 12;
-            int x = (int) Math.round(Math.sin(a) * 30);
-            int z = (int) Math.round(Math.cos(a) * 30);
+            int x = (int) Math.round(Math.sin(a) * (DOME_R - 12));
+            int z = (int) Math.round(Math.cos(a) * (DOME_R - 12));
             int top = b.random.nextInt(4) == 0 ? 4 + b.random.nextInt(5) : 13;
             b.pillar(x, z, 1, 1, s(Blocks.CHISELED_QUARTZ_BLOCK));
             b.pillar(x, z, 2, top, s(Blocks.QUARTZ_PILLAR));
@@ -409,6 +525,17 @@ final class LasNochesLayouts {
             b.set(-half, top + (open ? 1 : 2), k, white);
             b.set(half, top + (open ? 1 : 2), k, white);
         }
+        // the outside: a plinth course and tall pilasters on the three faces away from the door, a sandstone string
+        HuecoDetail.ring(-half, -half, half, half, 1, (x, z, out) -> {
+            if (out == NORTH) return;
+            int along = out.getAxis() == Direction.Axis.Z ? x : z;
+            b.set(x, 1, z, HuecoDetail.stair(out.getOpposite(), false));
+            if (Math.floorMod(along, 6) == 3 && Math.abs(along) < half) {
+                b.fill(x, 1, z, x, top - 1, z, HuecoDetail.trim());
+                b.set(x, top - 1, z, HuecoDetail.stair(out.getOpposite(), true));
+            }
+        });
+        b.walls(-half, 6, -half, half, 6, half, SiteBlocks.huecoSandstone());
         // the door, facing the corridor
         b.air(-3, 1, -half - 1, 3, 7, -half + 1);
         for (int x : new int[] {-4, 4}) b.pillar(x, -half - 1, 0, 8, s(Blocks.QUARTZ_PILLAR));
@@ -590,6 +717,18 @@ final class LasNochesLayouts {
             b.set(-half + 2, 1, k, green);
             b.set(half - 2, 1, k, green);
         }
+        // four slender corner turrets rising past the parapet, each with a corbelled cap and a dark slit up its face
+        for (int sx : new int[] {-1, 1})
+            for (int sz : new int[] {-1, 1}) {
+                int cx = sx * (half + 1), cz = sz * (half + 1);
+                b.fill(cx - 2, 0, cz - 2, cx + 2, top + 6, cz + 2, white);
+                for (int y = 12; y <= top; y += 12) b.fill(cx - 2, y, cz - 2, cx + 2, y, cz + 2, SiteBlocks.huecoSandstone());
+                HuecoDetail.cornice(b, cx - 2, cz - 2, cx + 2, cz + 2, top + 6, false);
+                b.fill(cx - 2, top + 7, cz - 2, cx + 2, top + 7, cz + 2, white);
+                HuecoDetail.merlons(b, cx - 2, cz - 2, cx + 2, cz + 2, 0, top + 8, white);
+                b.fill(cx + sx * 2, 16, cz, cx + sx * 2, top + 2, cz, s(Blocks.TINTED_GLASS));
+                b.fill(cx, 16, cz + sz * 2, cx, top + 2, cz + sz * 2, s(Blocks.TINTED_GLASS));
+            }
         espada(b, half, "espada_ulquiorra");
     }
 
@@ -656,6 +795,15 @@ final class LasNochesLayouts {
                 b.set(p[0] + d.getStepX(), top - 5, p[1] + d.getStepZ(), SiteBlocks.lantern(Blocks.LANTERN, false));
             }
         }
+        // the grandest roof: a stepped attic over the hall, two setbacks under a corbelled cornice and a gold finial
+        BlockState white = SiteBlocks.lasNochesStone();
+        int a1 = half - 6, a2 = half - 11;
+        b.fill(-a1, top + 2, -a1, a1, top + 4, a1, white);
+        HuecoDetail.cornice(b, -a1, -a1, a1, a1, top + 4, true);
+        b.fill(-a2, top + 5, -a2, a2, top + 7, a2, white);
+        HuecoDetail.cornice(b, -a2, -a2, a2, a2, top + 7, true);
+        b.set(0, top + 8, 0, s(Blocks.CHISELED_QUARTZ_BLOCK));
+        b.set(0, top + 9, 0, s(Blocks.GOLD_BLOCK));
         espada(b, half, "espada_starrk");
     }
 
@@ -740,6 +888,15 @@ final class LasNochesLayouts {
         b.fill(-6, top + 1, 12, 6, top + 14, 22, white);
         b.air(-5, top + 1, 13, 5, top + 13, 21); // open to the hall below: a lantern well over the throne
         b.fill(-6, top + 6, 12, 6, top + 6, 22, SiteBlocks.huecoSandstone());
+        HuecoDetail.cornice(b, -6, 12, 6, 22, top + 14, false);
+        // a narrower belfry stage over the well, with tall slits and a crown
+        b.fill(-4, top + 15, 14, 4, top + 21, 20, white);
+        b.air(-3, top + 15, 15, 3, top + 20, 19);
+        for (int x : new int[] {-4, 4}) b.fill(x, top + 16, 17, x, top + 20, 17, HuecoDetail.slit());
+        for (int z : new int[] {14, 20}) b.fill(0, top + 16, z, 0, top + 20, z, HuecoDetail.slit());
+        HuecoDetail.cornice(b, -4, 14, 4, 20, top + 21, false);
+        HuecoDetail.merlons(b, -4, 14, 4, 20, 0, top + 22, white);
+        b.set(0, top + 20, 17, HuecoDetail.soulLantern(true));
         for (int k = -6; k <= 6; k += 2) {
             b.set(k, top + 15, 12, white);
             b.set(k, top + 15, 22, white);

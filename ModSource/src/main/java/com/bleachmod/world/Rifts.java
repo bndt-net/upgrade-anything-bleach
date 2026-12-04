@@ -8,6 +8,8 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 import com.bleachmod.BleachMod;
+import com.bleachmod.vfx.Vfx;
+import com.bleachmod.vfx.VfxKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -18,14 +20,15 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Open Garganta rifts of one level, saved with the level so a rift closes on time even if its chunk was unloaded:
- * expired rifts are removed as soon as their chunk is loaded again.
+ * expired rifts snap shut as soon as their chunk is loaded again. A rift is a crack that splits open by itself (the
+ * blocks step through their own stages); this class decides where and for how long.
  *
  * <p>Public API for other lanes: {@link #openRift(ServerLevel, BlockPos, int)}.
  */
@@ -84,16 +87,34 @@ public final class Rifts extends SavedData {
         if (bottom.isEmpty()) {
             return false;
         }
-        BlockState rift = WorldBlocks.GARGANTA_PORTAL.get().defaultBlockState()
-                .setValue(GargantaPortalBlock.AXIS, axis.isHorizontal() ? axis : Direction.Axis.X);
+        Direction.Axis plane = axis.isHorizontal() ? axis : Direction.Axis.X;
+        // A crack first; the blocks part their own teeth from there (GargantaPortalBlock.tick).
+        BlockState crack = WorldBlocks.GARGANTA_PORTAL.get().defaultBlockState()
+                .setValue(GargantaPortalBlock.AXIS, plane)
+                .setValue(GargantaPortalBlock.STAGE, 0)
+                .setValue(GargantaPortalBlock.CLOSING, false);
         for (int i = 0; i < WorldRules.RIFT_HEIGHT; i++) {
-            level.setBlock(bottom.get().above(i), rift, Block.UPDATE_ALL);
+            BlockPos pos = bottom.get().above(i);
+            level.setBlock(pos, crack.setValue(GargantaPortalBlock.PART, GargantaPortalBlock.Part.at(i)), Block.UPDATE_ALL);
+            level.scheduleTick(pos, WorldBlocks.GARGANTA_PORTAL.get(), WorldRules.RIFT_CRACK_TICKS);
         }
         Rifts rifts = get(level);
         rifts.rifts.add(new Rift(bottom.get(), level.getGameTime() + Math.max(1, durationTicks)));
         rifts.setDirty();
-        level.playSound(null, bottom.get().above(), SoundEvents.PORTAL_TRIGGER, SoundSource.BLOCKS, 0.6f, 0.6f);
+        // The air cracks like glass.
+        level.playSound(null, bottom.get().above(), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.9f, 0.5f);
+        Vfx.play(level, center(bottom.get()), VfxKind.GARGANTA_OPEN, normal(plane), 1f, Vfx.DEFAULT_COLOR);
         return true;
+    }
+
+    /** The middle of a rift whose lowest block is {@code bottom}. */
+    private static Vec3 center(BlockPos bottom) {
+        return new Vec3(bottom.getX() + 0.5, bottom.getY() + WorldRules.RIFT_HEIGHT * 0.5, bottom.getZ() + 0.5);
+    }
+
+    /** A direction out of the face of a rift whose plane runs along {@code plane}. */
+    private static Vec3 normal(Direction.Axis plane) {
+        return plane == Direction.Axis.X ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
     }
 
     private static Optional<BlockPos> findRoom(ServerLevel level, BlockPos near, @Nullable Entity by) {
@@ -122,25 +143,42 @@ public final class Rifts extends SavedData {
         return false;
     }
 
-    /** Closes expired rifts whose chunk is loaded. Called from the level tick. */
+    /**
+     * Called from the level tick every {@link WorldRules#RIFT_SWEEP_INTERVAL} ticks. Starts the jaws of expired rifts
+     * closing (the blocks then step shut and remove themselves, see {@link GargantaPortalBlock#tick}) and renews the
+     * drift of streaks around the rifts that are still open. Rifts in unloaded chunks wait until their chunk is back.
+     */
     static void sweep(ServerLevel level) {
         Rifts rifts = get(level);
         if (rifts.rifts.isEmpty()) {
             return;
         }
         long now = level.getGameTime();
+        boolean drift = now % WorldRules.RIFT_DRIFT_INTERVAL < WorldRules.RIFT_SWEEP_INTERVAL;
+        Block riftBlock = WorldBlocks.GARGANTA_PORTAL.get();
         Iterator<Rift> it = rifts.rifts.iterator();
         while (it.hasNext()) {
             Rift rift = it.next();
-            if (now < rift.expiresAt() || !level.isLoaded(rift.bottom())) {
+            if (!level.isLoaded(rift.bottom())) {
+                continue;
+            }
+            if (now < rift.expiresAt()) {
+                BlockState middle = level.getBlockState(rift.bottom().above());
+                if (drift && middle.is(riftBlock) && GargantaPortalBlock.swallows(middle)) {
+                    Vfx.play(level, center(rift.bottom()), VfxKind.GARGANTA_DRIFT, normal(middle.getValue(GargantaPortalBlock.AXIS)),
+                            1f, Vfx.DEFAULT_COLOR);
+                }
                 continue;
             }
             for (int i = 0; i < WorldRules.RIFT_HEIGHT; i++) {
                 BlockPos pos = rift.bottom().above(i);
-                if (level.getBlockState(pos).is(WorldBlocks.GARGANTA_PORTAL.get())) {
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                BlockState state = level.getBlockState(pos);
+                if (state.is(riftBlock) && !state.getValue(GargantaPortalBlock.CLOSING)) {
+                    level.setBlock(pos, state.setValue(GargantaPortalBlock.CLOSING, true), Block.UPDATE_CLIENTS);
+                    level.scheduleTick(pos, riftBlock, WorldRules.RIFT_PART_TICKS);
                 }
             }
+            level.playSound(null, rift.bottom().above(), SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.7f, 0.7f);
             it.remove();
             rifts.setDirty();
         }

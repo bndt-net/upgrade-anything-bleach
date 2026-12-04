@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": "bleachmod:spirit_koi",
+  "result": {
+    "id": "bleachmod:grilled_spirit_koi"
+  }
+}

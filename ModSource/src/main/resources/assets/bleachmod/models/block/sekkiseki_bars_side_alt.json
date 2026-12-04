@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/template_bars_side_alt",
-  "textures": {
-    "bars": "bleachmod:block/sekkiseki_bars",
-    "edge": "bleachmod:block/sekkiseki_bars",
-    "particle": "bleachmod:block/sekkiseki_bars"
-  }
-}

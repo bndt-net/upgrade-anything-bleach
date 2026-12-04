@@ -9,6 +9,8 @@ import com.bleachmod.core.SpiritPressure;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.quest.QuestEvent;
 import com.bleachmod.quest.Quests;
+import com.bleachmod.skill.SkillStat;
+import com.bleachmod.skill.Skills;
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
@@ -58,11 +60,20 @@ final class PathTechniques {
         if (Progression.get(player).isQuincy()) {
             cost *= com.bleachmod.world.WorldHooks.quincyCostMultiplier(player); // Reishi-dense air in Hueco Mundo
         }
+        // Skill tree. Flash steps and the bow's shots have their own nodes; entering a form (like a Soul Reaper's
+        // release) is not a technique and keeps its price and toggle delay.
+        boolean flash = technique == PathTechnique.HIRENKYAKU || technique == PathTechnique.BRINGER_LIGHT;
+        boolean form = technique == PathTechnique.VOLLSTANDIG || technique == PathTechnique.CLAD_FULLBRING
+                || technique == PathTechnique.COMPLETED_FULLBRING || technique == PathTechnique.BLUT_VENE;
+        if (!form) {
+            cost *= Skills.bonus(player, flash ? SkillStat.FLASH_COST : technique.arrow ? SkillStat.ARROW_COST : SkillStat.TECHNIQUE_COST);
+        }
         if (!Progression.spend(player, cost)) {
             return false;
         }
         if (technique.cooldown() > 0) {
-            ready.put(technique, now + technique.cooldown());
+            float cooldown = form ? 1f : Skills.bonus(player, flash ? SkillStat.FLASH_COOLDOWN : SkillStat.TECHNIQUE_COOLDOWN);
+            ready.put(technique, now + Math.round(technique.cooldown() * cooldown));
         }
         technique.act.run(player, level);
         if (!technique.arrow) {
@@ -105,6 +116,7 @@ final class PathTechniques {
         Vec3 start = player.position();
         player.teleportTo(player.getX() + offset.x, player.getY() + offset.y, player.getZ() + offset.z);
         player.resetFallDistance();
+        Skills.onFlashStep(player);
         Vfx.play(player.level(), start, effect, offset, 1f, color);
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 0.5f, 1.9f);
     }

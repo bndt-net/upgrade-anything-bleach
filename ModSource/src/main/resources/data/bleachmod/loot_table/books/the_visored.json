@@ -13,17 +13,734 @@
               "minecraft:written_book_content": {
                 "title": "The Visored",
                 "author": "Ryuken's library",
+                "generation": 0,
                 "pages": [
-                  "I am writing this for the one who will find it. A Visored is a Soul Reaper who has taken a Hollow's power into themselves. A Reaper with a mask.",
-                  "They did not choose it. It was done to them, by a man who thought he was improving the species, and the Court called it an abomination and exiled them.",
-                  "They live in a warehouse and they do not pay rent. They train every day because they know what happens to those who stop.",
-                  "A mask is not a toy. It is the other half of a soul, held on a leash. When it slips, the wearer becomes the thing they were trained to kill.",
-                  "A Visored can call the mask forth at will. In its shadow the body is faster, stronger and more terrible. It lasts as long as the will does, and not a moment longer.",
-                  "Few reach this state, and fewer keep it. It is said to require a level of spirit that most Reapers never see, and a Hollow killed in the old way: face to face, by the wearer's own hand.",
-                  "Ask no more of me. I am only a doctor, and I have said more than a doctor should.",
-                  "If you wear a mask, wear it knowing what it is. A mask is a conversation, and one voice is always louder."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Visored",
+                        "bold": true,
+                        "color": "#155A57"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Found in a doctor's",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "private library",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Ryuken's library",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A Reaper with a",
+                        "bold": true,
+                        "color": "#155A57"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Mask",
+                        "bold": true,
+                        "color": "#155A57"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "am writing this for",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "the one who will find",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "it. A Visored is a Soul",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Reaper who has taken",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a Hollow's power into",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "themselves.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "They did not choose it.",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "It was done to them,",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "by a man who thought",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "he was improving the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "species, and the Court",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "called it an",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "abomination and exiled",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "them.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "They live in a",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "warehouse and they",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "do not pay rent. They",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "train every day",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "because they know",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "what happens to those",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "who stop.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Mask",
+                        "bold": true,
+                        "color": "#155A57"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "mask is not a toy.",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "It is the other half",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of a soul, held on a",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "leash. When it slips,",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the wearer becomes",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the thing they were",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "trained to kill.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "A Visored can call the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "mask forth at will. In",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "its shadow the body is",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "faster, stronger and",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "more terrible. It lasts",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "as long as the will",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "does, and not a",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "moment longer.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Few reach this state,",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and fewer keep it. It is",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "said to require a level",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of spirit that most",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Reapers never see,",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and a Hollow killed in",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the old way: face to",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "face, by the wearer's",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "own hand.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Ask no more of me.",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "I am only a doctor,",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "and I have said",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "more than a doctor",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "should.",
+                        "color": "#5E4F35",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "If you wear a mask,",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "wear it knowing what it",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "is.",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A mask is a",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "conversation, and",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "one voice is always",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "louder.",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.the_visored.title",
+                "fallback": "The Visored",
+                "color": "#7FE0D2",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.the_visored.kind",
+                  "fallback": "Found in a doctor's private library",
+                  "color": "#D8CDB4",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_the_visored"
             }
           }
         }

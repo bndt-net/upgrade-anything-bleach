@@ -6,7 +6,7 @@ The spec for the Combat lane. Numbers here are the starting values; keep them as
 
 | Stage | How you get there | What you gain |
 | --- | --- | --- |
-| Human | start | Can see and fight Hollows with ordinary weapons |
+| Human | start | Cannot see, hear or touch Hollows (or Plus souls) until latent Reiatsu reaches 5 (spirit sense); from then on can see and fight them with ordinary weapons. See `Expansion.md` section 2 |
 | Soul Reaper | use an **Asauchi** for the first time (it binds to you) | Reiatsu bar, spirit levels, Shunpo |
 | (own Zanpakuto) | the Asauchi's **Imprint** reaches 1000 | The Asauchi becomes your sealed Zanpakuto |
 | Shikai | spirit level 10 + 60 seconds of **Jinzen** with the sealed Zanpakuto | Your sword's Shikai form and its special (see `Zanpakuto.md`) |
@@ -111,6 +111,10 @@ Regeneration stops while in Bankai or masked (the drain is the net rate). Runnin
 
 **Tenshintai**: use at spirit level 33 or higher to earn the Bankai flag without a Vasto Lorde kill. Costs all Reiatsu and applies Weakness and Slowness for 5 minutes.
 
+### Creative mode
+
+Owner request (2026-12-03): in Creative any of the nine Zanpakuto, in any form, from the creative tab or anywhere else, answers to anyone. Release cycles all three forms whatever the owner, stage, level, flags or path; special and Sneak + special fire that sword's techniques; Shunpo works; the held form's passives apply; abilities cost nothing; the mask key ignores the Visored stage. A player who is not a Soul Reaper (Human, Quincy, Fullbringer) gets the Soul Reaper keys while holding a Zanpakuto; a Quincy or Fullbringer keeps their own keys otherwise. The rule lives in one place, `combat/Unbound.java`. It never writes stage, level, flags, Imprint, ownership or XP, and quest triggers fire only for what the player has also earned. A non-Soul Reaper's release is kept in memory, not in `SoulData`. Out of Creative, an unearned release or mask drops to sealed on the next tick. A sword nobody owns says so in its tooltip when seen in Creative.
+
 ## Items the Combat lane registers
 
 `asauchi`, `zanpakuto_sealed`, `zangetsu`, `tensa_zangetsu`, `hollow_mask`, `shihakusho_kosode`, `shihakusho_hakama`, `shihakusho_waraji`, `reishi_crystal`, `spirit_thread`, `tempering_stone`, `tenshintai`, `hollow_fragment`, `menos_shard`, `adjuchas_fang`, `vasto_core`, and projectile display items `getsuga_tensho`, `getsuga_tensho_black`, `cero`, `cero_green`, `cero_black`, `acid_spit`, `leech_bomb` (not in the creative tab).
@@ -153,3 +157,13 @@ Within 4 blocks of a `sekkiseki` block a player is **suppressed**: no release (f
 ## Paths and ranks
 
 `SoulData.path` says what kind of spirit user a player is: Soul Reaper (bind an Asauchi), Quincy or Fullbringer (see `Paths.md`). A player has one path; `/bleach reset` clears it. `SoulData.rank` is the Gotei 13 rank (see `Factions.md`). Stages 1 to 4 mean the same step of power on every path; only their names and gear differ.
+
+## One ability path in the pack
+
+The pack's main mod, Upgrade Arsenal, gives each player one awakened power: Cursed Energy, Heaven's Pact or Nen. Spiritual pressure (Soul Reaper, Quincy and Fullbringer together) is a fourth power of the same kind, and a player holds only one of the four.
+
+- **With the patched Upgrade Arsenal** (`Pack/upgradearsenal/`, `AwakenPaths`): its Awaken screen offers "Spiritual Pressure" in a row under the three cards. Choosing it only commits the player and tells them how to begin; the Asauchi, Quincy Cross or Memento is still earned (rule 10). From then on Upgrade Arsenal refuses its own paths with a message naming Spiritual Pressure.
+- **Switching in**: a player holding Cursed Energy, a pact or Nen who binds an Asauchi, a Quincy Cross or a Memento is refused with a warning. Using the item again within 10 seconds wipes the Upgrade Arsenal path (skill points refunded, the same wipe as its switch items) and the awakening goes on. (A refused Asauchi is already bound to the player; using it again inside the window is the confirm.)
+- **Switching out**: Upgrade Arsenal's switch items (Cursed Womb, Hunter's Awakening, Wing at Heavens Arena), used twice, call `Progression.forsake`: path none, stage Human, release 0, mask off, rank 0, Reiatsu 0. Spirit level and XP are kept (as `/bleach path none` does) and give nothing while Human. Every sword bound to the player in their inventory becomes what the Ritual of Surrender leaves: a blank Asauchi bound to them, Imprint 0, Shikai and Bankai flags cleared. A bound blade never awakens its owner, so coming back takes a new unbound Asauchi or the Quincy or Fullbring route.
+- **With a stock Upgrade Arsenal** (1.4.1 or 1.5.0 without the patch): one direction only. A player with an Upgrade Arsenal path cannot awaken here; there is no switching and no card.
+- **Creative mode** is never asked. **Players who already hold both** (worlds from before this rule) keep both: nothing is wiped on login. **Without Upgrade Arsenal** there is no gate at all.

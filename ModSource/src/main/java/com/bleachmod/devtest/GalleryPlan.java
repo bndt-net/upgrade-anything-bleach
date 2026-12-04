@@ -6,19 +6,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.entity.BleachAnimatable;
+import com.bleachmod.structure.SiteTest;
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestInfo;
+import net.minecraft.gametest.framework.GameTestInstance;
+import net.minecraft.gametest.framework.GameTestRunner;
+import net.minecraft.gametest.framework.GameTestTicker;
+import net.minecraft.gametest.framework.RetryOptions;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
@@ -30,11 +40,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -68,6 +81,9 @@ final class GalleryPlan {
     private static final BlockState WALL = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
     private static final BlockState PILLAR = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
     private static final BlockState PAD = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+
+    /** The structure game test a gallery job started and is waiting for, if any. */
+    private static @Nullable GameTestInfo running;
 
     final ServerLevel level;
     final Frame frame;
@@ -472,7 +488,8 @@ final class GalleryPlan {
             float view = f.yawForward();
             int r = 5;
             for (Block block : this.blocks) {
-                s.set(f.at(this.aS + 5, r, 0), block.defaultBlockState());
+                // Directional blocks face the walkway, whichever way the gallery runs.
+                s.set(f.at(this.aS + 5, r, 0), with(block.defaultBlockState(), f.forward().getOpposite(), null));
                 s.sign(f.at(this.aS + 4, r, 0), view, GalleryPlan.label("sign.bleachmod.devtest.kind.block", BuiltInRegistries.BLOCK.getKey(block).getPath()));
                 r += 2;
             }
@@ -597,8 +614,16 @@ final class GalleryPlan {
         };
     }
 
-    /** One structure plot: its probed size and where its bounding box sits relative to the chunk it was generated from. */
-    private record Probe(Holder.Reference<Structure> holder, int size, int offX, int offZ, int minY, int maxY, boolean known) {
+    /**
+     * One structure plot: its probed size and where its bounding box sits relative to the chunk it was generated from.
+     * A structure that has a game test ({@code bleachmod:site/<path>}) is spawned by a Test Instance Block instead:
+     * {@code test} and the size of its box are set, and minY is the layer under that box.
+     */
+    private record Probe(Holder.Reference<Structure> holder, int size, int offX, int offZ, int minY, int maxY, boolean known,
+            Holder.@Nullable Reference<GameTestInstance> test, @Nullable Vec3i box) {
+        Probe(Holder.Reference<Structure> holder, int size, int offX, int offZ, int minY, int maxY, boolean known) {
+            this(holder, size, offX, offZ, minY, maxY, known, null, null);
+        }
     }
 
     final class StructuresLayout extends Layout {
@@ -618,7 +643,10 @@ final class GalleryPlan {
             List<Holder.Reference<Structure>> all = GalleryContent.structures(GalleryPlan.this.level);
             int y0 = GalleryPlan.this.frame.origin().getY();
             for (Holder.Reference<Structure> h : all) {
-                Probe p = this.probe ? probe(h) : null;
+                Probe p = testPlot(h, y0);
+                if (p == null && this.probe) {
+                    p = probe(h);
+                }
                 this.probes.add(p != null ? p : new Probe(h, UNKNOWN_SIZE, 0, 0, y0 - 24, y0 + 32, false));
             }
             // small ones first so they appear without waiting for the big ones; unknown sizes last
@@ -633,6 +661,19 @@ final class GalleryPlan {
             this.depth = 4 + deepest;
             this.rMax = Math.max(12, r);
             this.height = 6;
+        }
+
+        /** The plot of a structure that has a game test: its box sunk until the ground the test lays is the gallery floor. */
+        private @Nullable Probe testPlot(Holder.Reference<Structure> h, int y0) {
+            ServerLevel level = GalleryPlan.this.level;
+            ResourceKey<GameTestInstance> key = ResourceKey.create(Registries.TEST_INSTANCE, BleachMod.id("site/" + h.key().identifier().getPath()));
+            Holder.Reference<GameTestInstance> test = level.registryAccess().get(key).orElse(null);
+            Vec3i box = test == null ? null : TestInstanceBlockEntity.getStructureSize(level, key).orElse(null);
+            if (box == null) {
+                return null;
+            }
+            int depth = Math.max(0, SiteTest.groundDepth(test.value()));
+            return new Probe(h, Math.max(box.getX(), box.getZ()) + MARGIN, 0, 0, y0 - depth - 1, y0 - depth + box.getY() - 1, true, test, box);
         }
 
         private @Nullable Probe probe(Holder.Reference<Structure> h) {
@@ -670,6 +711,12 @@ final class GalleryPlan {
             Frame f = GalleryPlan.this.frame;
             ground(s, boxes().get(0), this.aS);
             s.sign(f.at(this.aS + 3, 3, 0), f.yawForward(), Component.literal("=========="), section(this.name), Component.literal("=========="));
+            if (this.probes.stream().anyMatch(p -> p.test() != null)) {
+                s.add(level -> {
+                    GalleryJobs.tellCurrent(Component.translatable("message.bleachmod.devtest.structure_tests"));
+                    return true;
+                });
+            }
             for (int i = 0; i < this.probes.size(); i++) {
                 Probe p = this.probes.get(i);
                 int r0 = this.starts.get(i);
@@ -677,6 +724,13 @@ final class GalleryPlan {
                     s.set(f.at(this.aS + 3, r0, y), PILLAR);
                 }
                 s.set(f.at(this.aS + 3, r0, 3), LIGHT);
+                if (p.test() != null) {
+                    BoundingBox flat = f.box(this.aS + 4, r0, this.aS + 3 + p.size(), r0 + p.size() - 1, 0, 0);
+                    BlockPos corner = new BlockPos(flat.minX() + (flat.getXSpan() - p.box().getX()) / 2, p.minY() + 1,
+                            flat.minZ() + (flat.getZSpan() - p.box().getZ()) / 2);
+                    s.add(new PlaceTest(p, corner, f, this.aS, f.at(this.aS + 3, r0 + 1, 0), f.yawForward(), section));
+                    continue;
+                }
                 s.add(new PlaceStructure(p, f.point(this.aS + 4 + (p.size() - 1) / 2.0, r0 + (p.size() - 1) / 2.0, 0),
                         f.at(this.aS + 3, r0 + 1, 0), f.yawForward(), section, s));
             }
@@ -784,6 +838,145 @@ final class GalleryPlan {
         }
     }
 
+    /**
+     * Spawns one structure through a vanilla Test Instance Block: loads the plot's chunks in the background, places the
+     * block and runs its game test (which builds the structure, see the structure lane's {@code SiteTest}), waits for it,
+     * then mends the ground the test's barrier walls stood in and labels the plot. One structure at a time; a waiting
+     * call sets {@link GalleryJobs#pause} so the job sleeps until the next tick.
+     *
+     * <p>The block sits at the bottom corner of its box (vanilla fixes that), which is under the floor when the box is
+     * sunk; a ladder shaft at the plot's corner leads down to it. {@code /test resetthat} and {@code /test runthat}
+     * work on the structure being looked at without going down.</p>
+     */
+    private static final class PlaceTest implements Steps.Step {
+        /** Ticks to wait for chunks, or for a test that never reports back, before going on anyway. */
+        private static final int PATIENCE = 1200;
+        private final Probe probe;
+        private final BoundingBox box;
+        private final BlockPos block;
+        private final Frame frame;
+        private final int aS;
+        private final BlockPos signPos;
+        private final float view;
+        private final GalleryData.Section section;
+        private List<ChunkPos> chunks = List.of();
+        private @Nullable GameTestInfo info;
+        private int phase;
+        private long since;
+
+        PlaceTest(Probe probe, BlockPos corner, Frame frame, int aS, BlockPos signPos, float view, GalleryData.Section section) {
+            this.probe = probe;
+            Vec3i size = probe.box();
+            this.box = new BoundingBox(corner.getX(), corner.getY(), corner.getZ(), corner.getX() + size.getX() - 1,
+                    corner.getY() + size.getY() - 1, corner.getZ() + size.getZ() - 1);
+            // TestInstanceBlockEntity.getStructurePos: the box starts one up and one south of the block
+            this.block = corner.offset(0, -1, -1);
+            this.frame = frame;
+            this.aS = aS;
+            this.signPos = signPos;
+            this.view = view;
+            this.section = section;
+        }
+
+        @Override
+        public boolean run(ServerLevel level) {
+            long tick = level.getServer().getTickCount();
+            if (this.phase == 0) {
+                BoundingBox all = new BoundingBox(this.box.minX() - 1, this.box.minY() - 1, this.box.minZ() - 1, this.box.maxX() + 1,
+                        this.box.maxY(), this.box.maxZ() + 1);
+                this.section.boxes().add(all);
+                GalleryData.get(level.getServer()).changed();
+                this.chunks = all.intersectingChunks().toList();
+                // forced chunks load off the server thread; the test would otherwise load them all inside one tick
+                this.chunks.forEach(c -> level.setChunkForced(c.x(), c.z(), true));
+                this.since = tick;
+                this.phase = 1;
+            }
+            if (this.phase == 1) {
+                if (tick - this.since < PATIENCE && !this.chunks.stream().allMatch(level::areEntitiesActuallyLoadedAndTicking)) {
+                    GalleryJobs.pause = true;
+                    return false;
+                }
+                GameTestTicker.SINGLETON.clear();
+                this.info = new GameTestInfo(this.probe.test(), Rotation.NONE, level, RetryOptions.noRetries());
+                this.info.setTestBlockPos(this.block);
+                running = this.info;
+                GameTestRunner.Builder.fromInfo(List.of(this.info), level.getServer()).build().start();
+                this.since = tick;
+                this.phase = 2;
+                GalleryJobs.pause = true;
+                return false;
+            }
+            boolean lost = !(level.getBlockEntity(this.block) instanceof TestInstanceBlockEntity);
+            if (!this.info.isDone() && !lost && tick - this.since < this.info.getTimeoutTicks() + PATIENCE) {
+                GalleryJobs.pause = true;
+                return false;
+            }
+            finish(level);
+            return true;
+        }
+
+        private void finish(ServerLevel level) {
+            boolean ok = this.info.hasSucceeded();
+            if (running == this.info) {
+                running = null;
+            }
+            if (!ok && level.getBlockEntity(this.block) instanceof TestInstanceBlockEntity test) {
+                test.removeBarriers();
+            }
+            this.chunks.forEach(c -> level.setChunkForced(c.x(), c.z(), false));
+            for (Entity e : level.getEntities((Entity) null, AABB.of(this.box).inflate(1), e -> !(e instanceof Player))) {
+                e.addTag(Steps.TAG);
+                e.addTag(Steps.runTag(this.section.run()));
+            }
+            // The test's barrier walls and floor stood one block outside the box and are air now: mend them up to the
+            // gallery floor, leaving the column over the block open as a ladder shaft.
+            Steps fix = new Steps().run(this.section.run());
+            int floorY = this.frame.origin().getY() - 1;
+            int low = this.box.minY() - 1;
+            BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
+            Function<BlockPos, BlockState> mend = pos -> {
+                if (pos.getX() == this.block.getX() && pos.getZ() == this.block.getZ()) {
+                    return pos.getY() == this.block.getY() ? null : ladder;
+                }
+                if (pos.getY() < floorY) {
+                    return Blocks.STONE.defaultBlockState();
+                }
+                int[] l = this.frame.local(pos);
+                return floor(l[0], l[1], this.aS);
+            };
+            if (low <= floorY) {
+                int x1 = this.box.minX() - 1;
+                int x2 = this.box.maxX() + 1;
+                int z1 = this.box.minZ() - 1;
+                int z2 = this.box.maxZ() + 1;
+                fix.fill(new BoundingBox(x1, low, z1, x2, low, z2), mend);
+                if (low < floorY) {
+                    fix.fill(new BoundingBox(x1, low + 1, z1, x2, floorY, z1), mend);
+                    fix.fill(new BoundingBox(x1, low + 1, z2, x2, floorY, z2), mend);
+                    fix.fill(new BoundingBox(x1, low + 1, z1, x1, floorY, z2), mend);
+                    fix.fill(new BoundingBox(x2, low + 1, z1, x2, floorY, z2), mend);
+                }
+            }
+            String path = this.probe.holder().key().identifier().getPath();
+            List<String> lines = Steps.wrap(path, 2);
+            Component size;
+            if (ok) {
+                size = Component.literal(this.box.getXSpan() + "x" + this.box.getYSpan() + "x" + this.box.getZSpan());
+            } else {
+                size = Component.translatable("sign.bleachmod.devtest.failed");
+                GalleryJobs.tellCurrent(Component.translatable("message.bleachmod.devtest.structure_failed", path));
+            }
+            fix.sign(this.signPos, this.view, Component.translatable("sign.bleachmod.devtest.kind.structure"),
+                    Component.literal(lines.get(0)), lines.size() > 1 ? Component.literal(lines.get(1)) : Component.empty(), size);
+            for (Steps.Task task : fix.tasks) {
+                while (!task.step().run(level)) {
+                    // a fill step works in batches
+                }
+            }
+        }
+    }
+
     static Component[] label(String kindKey, String path) {
         return Steps.label(Component.translatable(kindKey), path);
     }
@@ -794,7 +987,13 @@ final class GalleryPlan {
     static void clear(Steps s, List<BoundingBox> boxes) {
         List<BoundingBox> copies = boxes.stream().map(GalleryPlan::copy).toList();
         Steps.Step sweep = level -> {
+            GameTestInfo test = running;
+            running = null;
+            if (test != null && !test.isDone()) {
+                GameTestTicker.SINGLETON.clear(); // a structure test of a cancelled job must not keep building here
+            }
             for (BoundingBox b : copies) {
+                b.intersectingChunks().forEach(c -> level.setChunkForced(c.x(), c.z(), false));
                 for (Entity e : level.getEntities((Entity) null, AABB.of(b).inflate(2),
                         e -> e.entityTags().contains(Steps.TAG) || e instanceof ItemEntity)) {
                     e.discard();

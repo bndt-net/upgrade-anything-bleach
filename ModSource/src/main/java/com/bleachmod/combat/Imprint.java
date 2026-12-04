@@ -7,6 +7,8 @@ import java.util.UUID;
 
 import com.bleachmod.quest.QuestEvent;
 import com.bleachmod.quest.Quests;
+import com.bleachmod.skill.SkillStat;
+import com.bleachmod.skill.Skills;
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
@@ -68,8 +70,13 @@ public final class Imprint {
         return owner != null && owner.equals(player.getUUID());
     }
 
-    /** True if nobody owns the stack, or the player does. */
+    /** True if nobody owns the stack, or the player does, or the player is in Creative ({@link Unbound}). */
     static boolean mayUse(ItemStack stack, Player player) {
+        return Unbound.active(player) || mayUseOutsideCreative(stack, player);
+    }
+
+    /** {@link #mayUse} without the Creative exemption: nobody owns the stack, or the player does. */
+    static boolean mayUseOutsideCreative(ItemStack stack, Player player) {
         UUID owner = stack.get(CombatComponents.OWNER.get());
         return owner == null || owner.equals(player.getUUID());
     }
@@ -124,6 +131,11 @@ public final class Imprint {
         if (TrainingGear.weights(player)) {
             // Reiatsu Weights +30%: the fraction is rolled, so small gains still grow on average.
             float scaled = amount * CombatStats.WEIGHTS_IMPRINT_MULTIPLIER;
+            amount = (int) scaled + (player.getRandom().nextFloat() < scaled - (int) scaled ? 1 : 0);
+        }
+        float bond = Skills.bonus(player, SkillStat.IMPRINT_GAIN); // Zanpakuto Bond node, fraction rolled the same way
+        if (bond != 1f) {
+            float scaled = amount * bond;
             amount = (int) scaled + (player.getRandom().nextFloat() < scaled - (int) scaled ? 1 : 0);
         }
         int value = Math.min(CombatStats.IMPRINT_MAX, get(stack) + amount);

@@ -22,6 +22,8 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class HudClient {
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent event) -> AbilityKeys.register(event));
+        // Spiritual pressure: the outrank indicator, the "crushed" line and the pressure vignette (Systems lane).
+        com.bleachmod.client.hud.PressureHud.init(modBus);
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             // Screen-edge effects sit right after the vanilla camera overlays, under the crosshair and hotbar.
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, BleachMod.id("soul_fx"), SoulFx::render);

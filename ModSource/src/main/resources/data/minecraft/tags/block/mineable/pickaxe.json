@@ -57,6 +57,16 @@
     "bleachmod:soul_silver_block",
     "bleachmod:raw_soul_silver_block",
     "bleachmod:negacion_crystal_block",
-    "bleachmod:iron_kettle"
+    "bleachmod:iron_kettle",
+    "#bleachmod:mask_trophies",
+    "bleachmod:hollow_bait",
+    "bleachmod:gillian_bait",
+    "bleachmod:adjuchas_bait",
+    "bleachmod:keyed_hollow_bait",
+    "bleachmod:hooleer_watcher",
+    "bleachmod:reishi_lamp",
+    "bleachmod:bonsai",
+    "bleachmod:teapot",
+    "bleachmod:tea_cup"
   ]
 }

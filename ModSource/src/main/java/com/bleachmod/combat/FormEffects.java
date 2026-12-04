@@ -58,7 +58,7 @@ final class FormEffects {
     /** The released form the player holds and has active, or null (sealed, not held, or someone else's sword). */
     static ZanpakutoSpirit.@Nullable Form activeForm(Player player) {
         int form = ZanpakutoItem.formOf(player.getMainHandItem());
-        if (form <= ZanpakutoItem.SEALED || form != Progression.get(player).release() || !Imprint.mayUse(player.getMainHandItem(), player)) {
+        if (form <= ZanpakutoItem.SEALED || form != Unbound.release(player) || !Imprint.mayUse(player.getMainHandItem(), player)) {
             return null;
         }
         ZanpakutoSpirit spirit = ZanpakutoItem.spiritOf(player.getMainHandItem());

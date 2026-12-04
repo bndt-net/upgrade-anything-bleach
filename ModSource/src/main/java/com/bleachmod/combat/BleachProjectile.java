@@ -4,12 +4,18 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.bleachmod.core.ModKeys;
+import com.bleachmod.core.SpiritPressure;
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -19,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +38,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The one projectile entity of the mod: Getsuga Tensho, Cero, acid spit, leech bombs. Spawn it through {@link Projectiles}.
- * Never breaks blocks. Hollows' projectiles do not hurt other Hollows.
+ * Only Ceros break blocks: each carves a crater where it bursts ({@link WorldDamage}). Hollows' projectiles do not hurt
+ * other Hollows.
  */
 public class BleachProjectile extends ThrowableItemProjectile {
     /** Upward part of a knockback push, so targets leave the ground. */
@@ -45,6 +53,8 @@ public class BleachProjectile extends ThrowableItemProjectile {
     private boolean piercing;
     /** Horizontal push given to each living thing it damages (Bringer Blast); 0 = none. */
     private double knockback;
+    /** Crater radius for this shot; negative = the kind's own (Cero only, see {@link WorldDamage#ceroRadius}). */
+    private float crater = -1;
 
     public BleachProjectile(EntityType<? extends BleachProjectile> type, Level level) {
         super(type, level);
@@ -82,6 +92,11 @@ public class BleachProjectile extends ThrowableItemProjectile {
     /** Overrides the kind's burst radius for this shot (Nake in Bankai, Hikotsu Taiho). */
     public void setBlast(double radius) {
         this.blast = radius;
+    }
+
+    /** Overrides the crater this shot carves (Cero Metralleta's pock-marks); 0 = none. */
+    public void setCrater(float radius) {
+        this.crater = radius;
     }
 
     private double blastRadius() {
@@ -125,7 +140,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
             return;
         }
         if (!kind.clientTrail()) {
-            server.sendParticles(kind.trail, getX(), getY(), getZ(), 3, 0.15, 0.15, 0.15, 0.0);
+            particles(server, kind.trail, 3, 0.15, 0.0);
         }
         if (kind.sweep > 0) {
             for (Entity entity : server.getEntities(this, getBoundingBox().inflate(kind.sweep), this::canHitEntity)) {
@@ -156,7 +171,43 @@ public class BleachProjectile extends ThrowableItemProjectile {
         if (entity instanceof OwnableEntity pet && pet.getOwner() == owner) {
             return false;
         }
-        return !(ModKeys.tierOf(owner) > 0 && ModKeys.tierOf(entity) > 0);
+        if (ModKeys.tierOf(owner) > 0 && ModKeys.tierOf(entity) > 0) {
+            return false;
+        }
+        // A Hollow's shot passes through a player who cannot sense it, and such a player's shot through a Hollow.
+        return SpiritPressure.contact.test(owner, entity);
+    }
+
+    /** The shot of a Hollow (or Plus soul) is not even sent to a player who cannot perceive its owner. */
+    @Override
+    public boolean broadcastToPlayer(ServerPlayer player) {
+        return seenBy(player);
+    }
+
+    /** True if this player perceives the shot: no owner or a player owner always; else whoever perceives the owner. */
+    private boolean seenBy(ServerPlayer player) {
+        Entity owner = getOwner();
+        return owner == null || owner instanceof Player || SpiritPressure.perceives.test(player, owner);
+    }
+
+    /** Server particles of this shot, sent only to players who perceive it ({@link #seenBy}). */
+    private void particles(ServerLevel server, ParticleOptions particle, int count, double spread, double speed) {
+        for (ServerPlayer player : server.players()) {
+            if (seenBy(player)) {
+                server.sendParticles(player, particle, false, false, getX(), getY(), getZ(), count, spread, spread, spread, speed);
+            }
+        }
+    }
+
+    /** A sound of this shot at its position, sent only to players in range who perceive it ({@link #seenBy}). */
+    private void sound(ServerLevel server, Holder<SoundEvent> sound, float volume, float pitch) {
+        double range = sound.value().getRange(volume);
+        ClientboundSoundPacket packet = new ClientboundSoundPacket(sound, SoundSource.PLAYERS, getX(), getY(), getZ(), volume, pitch, server.getRandom().nextLong());
+        for (ServerPlayer player : server.players()) {
+            if (player.distanceToSqr(getX(), getY(), getZ()) < range * range && seenBy(player)) {
+                player.connection.send(packet);
+            }
+        }
     }
 
     @Override
@@ -184,8 +235,8 @@ public class BleachProjectile extends ThrowableItemProjectile {
      * Schneider still falls to the ground.
      */
     private void fizzle(ServerLevel server) {
-        server.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.01);
-        server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.4f, 1.6f);
+        particles(server, ParticleTypes.WHITE_ASH, 12, 0.2, 0.01);
+        sound(server, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.FIRE_EXTINGUISH), 0.4f, 1.6f);
         if (kind().dropsItem()) {
             ItemEntity blade = new ItemEntity(server, getX(), getY(), getZ(), getItem().copyWithCount(1), 0, 0, 0);
             blade.setDefaultPickUpDelay();
@@ -242,22 +293,29 @@ public class BleachProjectile extends ThrowableItemProjectile {
         double radius = blastRadius();
         VfxKind impact = kind.impactVfx();
         if (impact != null) {
-            Vfx.play(server, position(), impact, getDeltaMovement(), kind.vfxScale(Math.max(radius, 0)), kind.vfxColor());
+            Vfx.play(server, position(), impact, getDeltaMovement(), kind.vfxScale(Math.max(radius, 0)), kind.vfxColor(), this::seenBy);
         }
         if (radius > 0) {
             if (impact == null) {
-                server.sendParticles(kind.trail, getX(), getY(), getZ(), 40, radius / 2, radius / 2, radius / 2, 0.05);
+                particles(server, kind.trail, 40, radius / 2, 0.05);
             }
             if (kind.loud) {
-                server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), (int) Math.ceil(radius), radius / 3, radius / 3, radius / 3, 0.0);
-                server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, (float) Math.min(4, radius / 2), 1.1f);
+                particles(server, ParticleTypes.EXPLOSION, (int) Math.ceil(radius), radius / 3, 0.0);
+                sound(server, SoundEvents.GENERIC_EXPLODE, (float) Math.min(4, radius / 2), 1.1f);
             }
             for (Entity entity : server.getEntities(this, getBoundingBox().inflate(radius), this::canHitEntity)) {
                 struck.add(entity.getId());
                 hurt(server, entity, damage * kind.blastFraction);
             }
         } else if (impact == null) {
-            server.sendParticles(kind.trail, getX(), getY(), getZ(), 12, 0.3, 0.3, 0.3, 0.02);
+            particles(server, kind.trail, 12, 0.3, 0.02);
+        }
+        float craterRadius = crater >= 0 ? crater : WorldDamage.ceroRadius(kind, getOwner());
+        if (craterRadius > 0) {
+            // Centred half a block into what it struck, so a wall or the ground takes the bite.
+            Vec3 motion = getDeltaMovement();
+            Vec3 centre = motion.lengthSqr() > 1.0E-6 ? position().add(motion.normalize().scale(0.5)) : position();
+            WorldDamage.crater(server, getOwner(), centre, craterRadius);
         }
         if (kind.dropsItem()) {
             // The blade or spear is real: it falls where the shot ends, ready to be picked up.
@@ -282,6 +340,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
         output.putDouble("Blast", blast);
         output.putBoolean("Piercing", piercing);
         output.putDouble("Knockback", knockback);
+        output.putFloat("Crater", crater);
     }
 
     @Override
@@ -291,5 +350,6 @@ public class BleachProjectile extends ThrowableItemProjectile {
         blast = input.getDoubleOr("Blast", -1);
         piercing = input.getBooleanOr("Piercing", false);
         knockback = input.getDoubleOr("Knockback", 0);
+        crater = input.getFloatOr("Crater", -1f);
     }
 }

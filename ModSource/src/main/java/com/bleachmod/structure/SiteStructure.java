@@ -51,7 +51,7 @@ public final class SiteStructure extends Structure {
             z = c.chunkPos().getMinBlockZ();
             if (palaceCentre(x) != x || palaceCentre(z) != z) return Optional.empty();
         }
-        if (site.privaron() && nearOrigin(c.chunkPos().x(), c.chunkPos().z())) return Optional.empty();
+        if (site.originGap() > 0 && nearOrigin(c.chunkPos().x(), c.chunkPos().z(), site.originGap())) return Optional.empty();
         int minY = c.heightAccessor().getMinY();
         int maxY = c.heightAccessor().getMaxY();
         int ground = top(c, x, z, Heightmap.Types.WORLD_SURFACE_WG);
@@ -72,12 +72,12 @@ public final class SiteStructure extends Structure {
         }));
     }
 
-    /** Is this chunk within {@link Site#PRIVARON_FORTRESS_GAP} chunks of an origin Las Noches (chunk 0, 0 of its region)? */
-    private static boolean nearOrigin(int cx, int cz) {
+    /** Is this chunk within {@code gap} chunks of an origin Las Noches (chunk 0, 0 of its region)? */
+    private static boolean nearOrigin(int cx, int cz, int gap) {
         int half = Site.ORIGIN_REGION / 2;
         int dx = Math.floorMod(cx + half, Site.ORIGIN_REGION) - half;
         int dz = Math.floorMod(cz + half, Site.ORIGIN_REGION) - half;
-        return Math.max(Math.abs(dx), Math.abs(dz)) < Site.PRIVARON_FORTRESS_GAP;
+        return Math.max(Math.abs(dx), Math.abs(dz)) <= gap;
     }
 
     private static int palaceCentre(int coordinate) {

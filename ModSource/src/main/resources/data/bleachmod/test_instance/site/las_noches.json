@@ -1,0 +1,10 @@
+{
+  "type": "bleachmod:site",
+  "site": "las_noches",
+  "environment": "bleachmod:sites",
+  "structure": "bleachmod:site_test/las_noches",
+  "max_ticks": 12000,
+  "required": false,
+  "manual_only": true,
+  "sky_access": true
+}

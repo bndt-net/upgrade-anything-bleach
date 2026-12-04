@@ -1,19 +1,19 @@
 {
   "variants": {
     "facing=north": {
-      "model": "bleachmod:block/bellows"
-    },
-    "facing=east": {
-      "model": "bleachmod:block/bellows",
-      "y": 90
-    },
-    "facing=south": {
       "model": "bleachmod:block/bellows",
       "y": 180
     },
-    "facing=west": {
+    "facing=east": {
       "model": "bleachmod:block/bellows",
       "y": 270
+    },
+    "facing=south": {
+      "model": "bleachmod:block/bellows"
+    },
+    "facing=west": {
+      "model": "bleachmod:block/bellows",
+      "y": 90
     }
   }
 }

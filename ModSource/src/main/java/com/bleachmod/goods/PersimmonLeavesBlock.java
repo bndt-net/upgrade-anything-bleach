@@ -20,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Persimmon leaves (Design/Expansion.md section 11). Ordinary leaves (decay, shears, sapling drops) with a fruit stage
- * that advances on random ticks: 0 bare, 1 blossom, 2 green fruit, 3 ripe orange (one texture each). A right click on
+ * that advances on random ticks: 0 bare, 1 blossom, 2 green fruit, 3 ripe orange (the fruit are part of the model). A right click on
  * ripe leaves picks 1-2 {@code persimmon} and sends them back to bare.
  */
 public class PersimmonLeavesBlock extends LeavesBlock {

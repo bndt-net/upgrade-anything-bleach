@@ -13,17 +13,800 @@
               "minecraft:written_book_content": {
                 "title": "Hueco Mundo and Las Noches",
                 "author": "Unknown hand, Las Noches",
+                "generation": 0,
                 "pages": [
-                  "Hueco Mundo is the world of the hollowed. It has no sun, no clouds and no weather. Its sky is black and its sand is white, and above both hangs one pale moon.",
-                  "Nothing grows here but the dead quartz trees, white and brittle, and the only water is what the strong take from the weak.",
-                  "Beneath the desert lie caverns without end. In them the Gillian gather in their hundreds, and the weaker Hollows shelter, and prey on what falls through.",
-                  "The strongest here are not the biggest. They are the ones who can think, and they have learned that a throne is built on bones.",
-                  "Las Noches is the great fortress in the center of the dunes. Its walls are white, its halls are cold, and its ceiling, beneath the dome, is painted a false sky.",
-                  "It was built for one purpose: to be a seat of power for those who would rule the dead. It has five towers, a throne room, and halls for the strongest of its masters.",
-                  "The fortress does not welcome visitors. Its guards patrol the corridors, and its masters stay in their halls, and do not leave them for any reason but a challenge.",
-                  "If you must enter, enter prepared. Strangers who enter Las Noches without a way home do not leave."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Hueco Mundo and",
+                        "bold": true,
+                        "color": "#155A57"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Las Noches",
+                        "bold": true,
+                        "color": "#155A57"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Written in the halls",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "of Las Noches",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Unknown hand, Las",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Noches",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Desert",
+                        "bold": true,
+                        "color": "#155A57"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "ueco Mundo is the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "world of the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "hollowed. It has no",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "sun, no clouds and no",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "weather. Its sky is",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "black and its sand is",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "white, and above both",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "hangs one pale moon.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Nothing grows here",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "but the dead quartz",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "trees, white and",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "brittle, and the only",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "water is what the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "strong take from the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "weak.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Below the Sand",
+                        "bold": true,
+                        "color": "#155A57"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "eneath the desert",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "lie caverns without",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "end. In them the Gillian",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "gather in their",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "hundreds, and the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "weaker Hollows",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "shelter, and prey on",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "what falls through.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The strongest here",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "are not the biggest.",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "They are the ones",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "who can think, and",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "they have learned",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "that a throne is built",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "on bones.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Las Noches",
+                        "bold": true,
+                        "color": "#155A57"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "as Noches is the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "great fortress in",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the center of the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "dunes. Its walls are",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "white, its halls are",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cold, and its ceiling,",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "beneath the dome, is",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "painted a false sky.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "It was built for one",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "purpose: to be a seat",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "of power for those",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "who would rule the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "dead. It has five",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "towers, a throne room,",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and halls for the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "strongest of its",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "masters.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The fortress does",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "not welcome visitors.",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Its guards patrol the",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "corridors, and its",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "masters stay in their",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "halls, and do not",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "leave them for any",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "reason but a",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "challenge.",
+                        "color": "#172626"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "If you must enter,",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "enter prepared.",
+                        "color": "#172626"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Strangers who enter",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Las Noches without a",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "way home do not",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "leave.",
+                        "color": "#5E4F35",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#155A57",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.hueco_mundo_and_las_noches.title",
+                "fallback": "Hueco Mundo and Las Noches",
+                "color": "#7FE0D2",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.hueco_mundo_and_las_noches.kind",
+                  "fallback": "Written in the halls of Las Noches",
+                  "color": "#D8CDB4",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_hueco_mundo_and_las_noches"
             }
           }
         }

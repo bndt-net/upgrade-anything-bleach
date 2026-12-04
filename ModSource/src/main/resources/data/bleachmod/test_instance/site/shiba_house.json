@@ -1,0 +1,10 @@
+{
+  "type": "bleachmod:site",
+  "site": "shiba_house",
+  "environment": "bleachmod:sites",
+  "structure": "bleachmod:site_test/shiba_house",
+  "max_ticks": 12000,
+  "required": false,
+  "manual_only": true,
+  "sky_access": true
+}

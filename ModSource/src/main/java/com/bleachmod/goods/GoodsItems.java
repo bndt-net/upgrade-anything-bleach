@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.combat.CharmItem;
+import com.bleachmod.combat.GeoArmorItem;
 import com.bleachmod.core.ModTab;
 import com.mojang.serialization.Codec;
 
@@ -107,7 +108,7 @@ public final class GoodsItems {
             p -> p.stacksTo(1).rarity(Rarity.EPIC)));
     public static final DeferredItem<SoulGloveItem> SOUL_GLOVE = tab(ITEMS.registerItem("soul_glove", SoulGloveItem::new,
             p -> p.durability(GoodsStats.SOUL_GLOVE_DURABILITY).rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<Item> MENOS_CLOAK = tab(ITEMS.registerSimpleItem("menos_cloak",
+    public static final DeferredItem<Item> MENOS_CLOAK = tab(ITEMS.<Item>registerItem("menos_cloak", GeoArmorItem::new,
             p -> p.humanoidArmor(MENOS_CLOAK_MATERIAL, ArmorType.CHESTPLATE).rarity(Rarity.RARE)));
 
     // ------------------------------------------------------------------ decoration

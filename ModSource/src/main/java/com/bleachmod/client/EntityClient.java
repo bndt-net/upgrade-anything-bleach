@@ -9,20 +9,22 @@ import com.bleachmod.entity.Anim;
 import com.bleachmod.entity.BleachAnimatable;
 import com.bleachmod.entity.EntityInit;
 import com.bleachmod.entity.ExpansionInit;
-import com.bleachmod.core.ModKeys;
-import com.bleachmod.core.SpiritPressure;
-import com.bleachmod.entity.HollowEntity;
+import com.bleachmod.entity.HellButterflyEntity;
 import com.bleachmod.entity.HollowKind;
 import com.bleachmod.entity.NpcKind;
-import com.bleachmod.entity.SpiritSense;
+import com.bleachmod.entity.RukonAyuEntity;
+import com.bleachmod.entity.SpiritKoiEntity;
 import com.bleachmod.entity.UraharaEntity;
+import com.bleachmod.entity.Wildlife;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.cache.BakedModelCache;
 import com.geckolib.cache.GeckoLibResources;
 import com.geckolib.cache.animation.BakedAnimations;
+import com.geckolib.constant.DataTickets;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
@@ -34,8 +36,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
@@ -75,15 +76,18 @@ public final class EntityClient {
             Map.entry("bawabawa", "adjuchas_sung_sun"));
 
     private static final DataTicket<String> MODEL_KEY = DataTicket.create("bleachmod_model_key", String.class);
-    /** Spirit sense: the local player cannot notice this Hollow or Plus soul, so it is drawn as a faint shimmer. */
-    private static final DataTicket<Boolean> FAINT = DataTicket.create("bleachmod_faint", Boolean.class);
+    /** {@link BleachAnimatable#textureKey()}: a second skin on the same model (the Spirit Koi patterns). */
+    private static final DataTicket<String> TEXTURE_KEY = DataTicket.create("bleachmod_texture_key", String.class);
 
     private static final Map<String, String> RESOLVED = new ConcurrentHashMap<>();
+    /** Whether textures/entity/&lt;key&gt;.png exists, per key (cleared with {@link #RESOLVED} on a resource reload). */
+    private static final Map<String, Boolean> TEXTURES = new ConcurrentHashMap<>();
     private static volatile BakedModelCache seenModels;
 
     public static void init(IEventBus modBus) {
         modBus.addListener(EntityClient::registerRenderers);
         Anim.available = EntityClient::hasAnimation;
+        com.bleachmod.client.bossbar.BossBarClient.init(); // drawn boss bars
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -100,6 +104,10 @@ public final class EntityClient {
         event.registerEntityRenderer(ExpansionInit.EXILE_PINTO.get(), c -> new MobRenderer<>(c, "exile_pinto", false));
         event.registerEntityRenderer(ExpansionInit.EXPEDITION_SURVIVOR.get(), c -> new MobRenderer<>(c, "expedition_survivor", false));
         event.registerEntityRenderer(ExpansionInit.RUKONGAI_MERCHANT.get(), c -> new MobRenderer<>(c, "rukongai_merchant", false));
+        // Soul Society wildlife: Hell Butterfly, Spirit Koi (texture follows its pattern), Rukongai Sweetfish.
+        event.registerEntityRenderer(Wildlife.HELL_BUTTERFLY.get(), c -> new MobRenderer<>(c, HellButterflyEntity.ID, false));
+        event.registerEntityRenderer(Wildlife.SPIRIT_KOI.get(), c -> new MobRenderer<>(c, SpiritKoiEntity.ID, false));
+        event.registerEntityRenderer(Wildlife.RUKON_AYU.get(), c -> new MobRenderer<>(c, RukonAyuEntity.ID, false));
         // Thrown Shrieker leech (boss relic): drawn with its item sprite.
         event.registerEntityRenderer(com.bleachmod.entity.BossDrops.LEECH_ENTITY.get(),
                 c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 0.75f, true));
@@ -117,6 +125,7 @@ public final class EntityClient {
         if (models != seenModels) {
             // Resources were reloaded: decide again.
             RESOLVED.clear();
+            TEXTURES.clear();
             seenModels = models;
         }
         return RESOLVED.computeIfAbsent(key, k -> {
@@ -138,6 +147,12 @@ public final class EntityClient {
                 && Minecraft.getInstance().getResourceManager().getResource(BleachMod.id("textures/entity/" + key + ".png")).isPresent();
     }
 
+    private static boolean textureExists(String key) {
+        resolve(key); // clears the caches after a resource reload
+        return TEXTURES.computeIfAbsent(key,
+                k -> Minecraft.getInstance().getResourceManager().getResource(BleachMod.id("textures/entity/" + k + ".png")).isPresent());
+    }
+
     /** {@link Anim#available}: does the animation file drawn for this key contain this animation? */
     private static boolean hasAnimation(String key, String name) {
         BakedAnimations anims = GeckoLibResources.getBakedAnimations().cache().get(modelId(resolve(key)));
@@ -155,16 +170,13 @@ public final class EntityClient {
         return ExpansionInit.HEIGHTS.getOrDefault(base, 0f);
     }
 
-    /**
-     * Spirit sense (Design/Expansion.md section 2): a local player who is not noticeable sees Hollows and Plus souls at
-     * 15% alpha with no name tag; a grudge Hollow is always seen plainly by its maker.
+    /*
+     * Spirit sense (Design/Expansion.md section 2) is decided on the server: a Hollow or Plus soul is never sent to a
+     * player who cannot perceive it (SpiritSense.shownTo, the entities' broadcastToPlayer), so this client has nothing
+     * to draw, pick, outline, name or hear. Every mob this client does have is drawn solid. Preview copies that were
+     * never added to a level (Upgrade Arsenal's Grand Compendium, spawn egg previews) are therefore always drawn
+     * plainly too: there is no client-side fading left at all (the old 15% alpha "shimmer" is gone).
      */
-    static boolean faint(Entity e) {
-        Player p = Minecraft.getInstance().player;
-        if (p == null || p.isSpectator() || !(e.is(ModKeys.HOLLOWS) || e.is(ModKeys.PLUS_SOULS))) return false;
-        if (e instanceof HollowEntity h && h.isGrudgeOf(p)) return false;
-        return !SpiritPressure.noticeable(p);
-    }
 
     // ------------------------------------------------------------------ model
 
@@ -184,7 +196,7 @@ public final class EntityClient {
         @Override
         public void addAdditionalStateData(T animatable, Object relatedObject, GeoRenderState renderState) {
             renderState.addGeckolibData(MODEL_KEY, animatable.modelKey());
-            renderState.addGeckolibData(FAINT, faint(animatable));
+            renderState.addGeckolibData(TEXTURE_KEY, animatable.textureKey());
         }
 
         @Override
@@ -192,9 +204,17 @@ public final class EntityClient {
             return modelId(resolve(key(renderState)));
         }
 
+        /**
+         * The model key's texture, or the mob's own {@link BleachAnimatable#textureKey()} skin when its own model is
+         * drawn (not a stand-in) and that skin exists.
+         */
         @Override
         public Identifier getTextureResource(GeoRenderState renderState) {
-            return BleachMod.id("textures/entity/" + resolve(key(renderState)) + ".png");
+            String key = key(renderState);
+            String drawn = resolve(key);
+            String skin = renderState.getOrDefaultGeckolibData(TEXTURE_KEY, drawn);
+            if (skin != null && !skin.equals(drawn) && drawn.equals(key) && textureExists(skin)) drawn = skin;
+            return BleachMod.id("textures/entity/" + drawn + ".png");
         }
 
         @Override
@@ -211,6 +231,8 @@ public final class EntityClient {
      */
     static final class MobRenderer<T extends Entity & BleachAnimatable, R extends EntityRenderState & GeoRenderState>
             extends GeoEntityRenderer<T, R> {
+        /** How far the head bone may turn from the body, in degrees. */
+        private static final float HEAD_YAW_MAX = 75f, HEAD_PITCH_MAX = 50f;
         private final boolean translucent;
 
         MobRenderer(EntityRendererProvider.Context context, String id, boolean translucent) {
@@ -218,7 +240,7 @@ public final class EntityClient {
             this.translucent = translucent;
             HollowKind h = HollowKind.byId(id);
             NpcKind n = NpcKind.byId(id);
-            float width = h != null ? h.width : n != null ? n.width : 1f;
+            float width = h != null ? h.width : n != null ? n.width : Wildlife.WIDTHS.getOrDefault(id, 1f);
             this.shadowRadius = h != null && h.flies() ? width * 0.3f : Math.min(width * 0.5f, 3f);
             withRenderLayer(new OptionalGlow<>(this));
         }
@@ -228,23 +250,14 @@ public final class EntityClient {
             return 0f;
         }
 
+        /**
+         * Cutout (GeckoLib's default) for every mob; the Plus keeps the translucent type so its texture's own alpha
+         * decides (today fully opaque, so it draws solid). An invisible mob keeps GeckoLib's vanilla handling.
+         */
         @Override
         public RenderType getRenderType(R renderState, Identifier texture) {
-            boolean faint = renderState.getOrDefaultGeckolibData(FAINT, false);
-            if ((this.translucent || faint) && !renderState.isInvisible) return RenderTypes.entityTranslucent(texture);
+            if (this.translucent && !renderState.isInvisible) return RenderTypes.entityTranslucent(texture);
             return super.getRenderType(renderState, texture);
-        }
-
-        /** Faint (unnoticed) mobs keep their colour at 15% alpha. */
-        @Override
-        public int getRenderColor(T animatable, Void relatedObject, float partialTick) {
-            int color = super.getRenderColor(animatable, relatedObject, partialTick);
-            return faint(animatable) ? ARGB.color(Math.min(ARGB.alpha(color), SpiritSense.FAINT_ALPHA), color) : color;
-        }
-
-        @Override
-        public boolean shouldShowName(T animatable, double distToCameraSq) {
-            return !faint(animatable) && super.shouldShowName(animatable, distToCameraSq);
         }
 
         /** A stand-in model is scaled to the mob's own height; a mob's own model is drawn at its authored size. */
@@ -258,6 +271,20 @@ public final class EntityClient {
                 if (want > 0 && have > 0) f = want / have;
             }
             super.scaleModelForRender(renderPassInfo, widthScale * f, heightScale * f);
+        }
+
+        /**
+         * The "head" bone turns to where the mob looks, on top of whatever the playing animation does with it
+         * (same signs as GeckoLib's DefaultAnimations.hardcodedHeadRotation). A model with no "head" bone is unchanged.
+         */
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<R> renderPassInfo, BoneSnapshots snapshots) {
+            float pitch = Mth.clamp(renderPassInfo.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f), -HEAD_PITCH_MAX, HEAD_PITCH_MAX);
+            float yaw = Mth.clamp(renderPassInfo.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0f), -HEAD_YAW_MAX, HEAD_YAW_MAX);
+            snapshots.get("head").ifPresent(bone -> {
+                bone.setRotX(bone.getRotX() - pitch * Mth.DEG_TO_RAD);
+                bone.setRotY(bone.getRotY() - yaw * Mth.DEG_TO_RAD);
+            });
         }
 
         /** Arms, tails, wings and cloaks reach well outside the hit box; never cull a 10-block Gillian by its feet. */
@@ -278,7 +305,6 @@ public final class EntityClient {
 
         @Override
         protected RenderType getRenderType(R renderState) {
-            if (renderState.getOrDefaultGeckolibData(FAINT, false)) return null; // no fullbright glow on a shimmer
             Identifier glow = getTextureResource(renderState);
             boolean exists = this.present.computeIfAbsent(glow,
                     id -> Minecraft.getInstance().getResourceManager().getResource(id).isPresent());

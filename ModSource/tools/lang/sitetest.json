@@ -1,0 +1,9 @@
+{
+  "test_instance.type.bleachmod.site": "Bleach site",
+  "test_instance.description.bleachmod.site": "Site: %s",
+  "test.bleachmod.site.building": "Still building %s: %s of %s slices done",
+  "test.bleachmod.site.too_small": "The test box for %s is %s but the site needs %s. Run tools/structures/gen_site_tests.py, or restart the server.",
+  "test.bleachmod.site.out_of_world": "The test box for %s reaches outside the world's height. Place it lower or higher.",
+  "message.bleachmod.devtest.structure_tests": "Structures are spawned by Test Instance Blocks. Look at one and use /test resetthat to clear it or /test runthat to build it again; the block itself is at the bottom of the ladder shaft at its corner.",
+  "test.bleachmod.site.failed": "Building %s failed: %s"
+}

@@ -7,7 +7,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.core.ModKeys;
-import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
 import net.minecraft.core.BlockPos;
@@ -158,9 +157,10 @@ public class LureBaitBlock extends Block {
             popResource(level, bait, asItem(state));
             return;
         }
-        Vfx.play(level, Vec3.atBottomCenterOf(at), VfxKind.GARGANTA_OPEN);
-        level.playSound(null, at, SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 0.7f, 0.5f);
         Entity entity = type.spawn(level, at, EntitySpawnReason.EVENT);
+        // The rip and its growl go only to players who can perceive the Hollow that steps out.
+        SpiritCue.play(level, Vec3.atBottomCenterOf(at), entity, VfxKind.GARGANTA_OPEN, SoundEvents.WITHER_AMBIENT,
+                SoundSource.HOSTILE, 0.7f, 0.5f);
         if (entity instanceof Mob mob) {
             mob.setPersistenceRequired();
             Player near = level.getNearestPlayer(bait.getX() + 0.5, bait.getY(), bait.getZ() + 0.5, GoodsStats.BAIT_TARGET_RANGE, true);

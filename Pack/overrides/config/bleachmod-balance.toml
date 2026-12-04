@@ -1,25 +1,66 @@
-# Bleach: Soul Reaper balance for the Upgrade Anything pack (2.5.0, Upgrade Arsenal 1.5.0).
-# Each value multiplies the mod's own numbers; 1.0 is the standalone balance.
-# Why these values: Design/Balance.md section 13. A world can override this file from its serverconfig folder.
-
-# Health of every Hollow, from the ordinary ones to the Vasto Lordes.
+#Health of every Hollow, from the ordinary ones to the Vasto Lordes.
+#Takes effect on Hollows that appear after the change.
+# Default: 1.0
+# Range: 0.1 ~ 10.0
 hollowHealth = 1.0
-# Damage dealt by every Hollow: claws, Cero and their other moves.
+#Damage dealt by every Hollow: claws, Cero and their other moves.
+# Default: 1.0
+# Range: 0.1 ~ 10.0
 hollowDamage = 1.0
-# Health of the captains, Jidanbo, Arrancar, Espada and Privaron Espada.
-# 1.25: pack weapons, artifacts and techniques shorten these fights; more than 1.25 no longer fits inside one Bankai.
-npcHealth = 1.25
-# Damage dealt by the captains, Jidanbo, Arrancar, Espada and Privaron Espada.
-# 1.25: voidite armour takes a third less than the netherite these fights were tuned for.
-npcDamage = 1.25
-# Damage of a player's sword blows with an Asauchi or a Zanpakuto in any form.
+#Health of the captains, Jidanbo, Arrancar, Espada and Privaron Espada.
+#Takes effect on those that appear after the change.
+# Default: 1.0
+# Range: 0.1 ~ 10.0
+npcHealth = 1.0
+#Damage dealt by the captains, Jidanbo, Arrancar, Espada and Privaron Espada.
+# Default: 1.0
+# Range: 0.1 ~ 10.0
+npcDamage = 1.0
+#Damage of a player's sword blows with an Asauchi or a Zanpakuto in any form.
+# Default: 1.0
+# Range: 0.1 ~ 10.0
 zanpakutoDamage = 1.0
-# Damage of a player's techniques: sword techniques, Cero, Quincy arrows, Fullbring blasts.
+#Damage of a player's techniques: sword techniques, Cero, Quincy arrows, Fullbring blasts.
+# Default: 1.0
+# Range: 0.1 ~ 10.0
 techniqueDamage = 1.0
-# A further factor on zanpakutoDamage and techniqueDamage when the target is another player.
-# 1.0: Upgrade Arsenal 1.5.0 already multiplies every player-on-player hit by 0.35 and caps it at 40% of max health.
+#A further factor on zanpakutoDamage and techniqueDamage when the target is another player.
+# Default: 1.0
+# Range: 0.1 ~ 10.0
 pvpDamage = 1.0
-# Spirit XP from every source.
+#Spirit XP from every source (kills, quests, duels, Jinzen in the Dangai).
+# Default: 1.0
+# Range: 0.1 ~ 10.0
 spiritXp = 1.0
-# Kan dropped by Hollows and paid out by the Proving Pit.
+#Kan dropped by Hollows and paid out by the Proving Pit.
+# Default: 1.0
+# Range: 0.1 ~ 10.0
 kan = 1.0
+#Ceros carve a crater where they land: the player's masked Cero, the Hollows' and the Espada's.
+#A player's Cero only where that player may break blocks; a mob's only when the mob griefing game rule allows.
+ceroCraters = true
+#Radius of Cero craters.
+# Default: 1.0
+# Range: 0.1 ~ 10.0
+craterSize = 1.0
+#Hueco Mundo ambient Hollow spawn rate. Divides the wait between groups; caps are unchanged.
+#0 turns ambient Hollow spawns off (tides still run).
+# Default: 1.0
+# Range: 0.0 ~ 4.0
+hollowSpawnRate = 1.0
+#Enemies grow with the players near them. A Hollow or Arrancar takes health, damage and armour from the strength of the
+#nearest player when it appears; Vasto Lordes, captains, Jidanbo, Espada and Privaron are scaled for each player apart.
+#While on, Hollows start from 0.8 and the others from 0.7 of their table values, so a fight at the level it was made for stays about as it was.
+#With Upgrade Arsenal its own scaling does this, and spiritual pressure counts as strength for every mob of the pack.
+#Off: every enemy of this mod has its table values for everyone, and spiritual pressure counts for nothing in Upgrade Arsenal.
+scaling = true
+#Strength one spirit level is worth. Strength = this x level, +5 from Shikai, +7 from Bankai, +8 from the mask (at most 30),
+#plus 0 to 10 for extra health, armour and toughness. Each point is +5% health, +3% damage and 0.1 armour on enemies.
+# Default: 0.4
+# Range: 0.0 ~ 2.0
+scalingStrengthPerLevel = 0.4
+#Highest health bonus from scaling (1.5 = +150%); the damage bonus stops at 0.6 of it.
+#Not used with Upgrade Arsenal, which has its own caps.
+# Default: 1.5
+# Range: 0.0 ~ 10.0
+scalingHealthCap = 1.5

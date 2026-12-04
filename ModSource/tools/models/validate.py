@@ -37,8 +37,10 @@ def check(mid):
     d = g["description"]
     tw, th = d["texture_width"], d["texture_height"]
     im = Image.open(tp)
-    if im.size != (tw, th):
-        errs.append("texture %s != geo %dx%d" % (im.size, tw, th))
+    # a texture may be a whole number of times finer than the UV space (hd_paint.py); GeckoLib scales UVs by
+    # the size written in the model
+    if im.size[0] % tw or im.size[1] % th or im.size[0] // tw != im.size[1] // th:
+        errs.append("texture %s is not a whole multiple of geo %dx%d" % (im.size, tw, th))
     gl = os.path.join(TEX_DIR, mid + "_glowmask.png")
     if os.path.exists(gl) and Image.open(gl).size != im.size:
         errs.append("glowmask size differs from texture")

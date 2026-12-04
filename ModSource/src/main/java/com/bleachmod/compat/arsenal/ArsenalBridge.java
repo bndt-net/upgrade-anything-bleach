@@ -94,6 +94,44 @@ public final class ArsenalBridge {
         } catch (ClassNotFoundException | LinkageError e) {
             BleachMod.LOGGER.info("Upgrade Arsenal has no PvP opt-in (before 1.5.0): spiritual pressure follows the pvp game rule");
         }
+        // One ability path in the pack: a patched Upgrade Arsenal has AwakenPaths (switching both ways), a stock one only
+        // PlayerData.path. Both set the same gate in Progression, so only one of them ever runs.
+        try {
+            Class.forName("com.upgradearsenal.AwakenPaths", false, ArsenalBridge.class.getClassLoader());
+            PathBridge.init();
+        } catch (ClassNotFoundException | LinkageError e) {
+            try {
+                Class.forName("com.upgradearsenal.PlayerData", false, ArsenalBridge.class.getClassLoader());
+                LegacyPathGate.init();
+            } catch (ClassNotFoundException | LinkageError e2) {
+                BleachMod.LOGGER.info("Upgrade Arsenal has no PlayerData: no one-path rule");
+            }
+        }
+        // Cero craters obey the pack's block-damage switch and protected areas: Upgrade Arsenal 1.5.0 has Protect, 1.4.1 does not.
+        try {
+            Class.forName("com.upgradearsenal.Protect", false, ArsenalBridge.class.getClassLoader());
+            DestructionBridge.init();
+        } catch (ClassNotFoundException | LinkageError e) {
+            BleachMod.LOGGER.info("Upgrade Arsenal has no Protect (before 1.5.0): Cero craters follow bleachmod's own rules only");
+        }
+        // Enemy scaling: a patched Upgrade Arsenal lets spiritual pressure count as strength (Scaling.addStrength) and hands out
+        // its buff numbers (Scaling.buffAt); a stock one has Scaling without them, and bleachmod then scales its own mobs itself.
+        try {
+            Class<?> scaling = Class.forName("com.upgradearsenal.Scaling", false, ArsenalBridge.class.getClassLoader());
+            scaling.getMethod("addStrength", String.class, java.util.function.ToDoubleFunction.class);
+            ScalingBridge.init();
+        } catch (ReflectiveOperationException | LinkageError e) {
+            BleachMod.LOGGER.info("Upgrade Arsenal has no Scaling.addStrength (stock build): bleachmod scales its own mobs itself");
+        }
+        // Map places: a patched Upgrade Arsenal lets other mods' structures be team-map places (SquadPlaces.addSource); a stock
+        // one only knows its own, and bleachmod structures then simply do not show on its map.
+        try {
+            Class<?> places = Class.forName("com.upgradearsenal.SquadPlaces", false, ArsenalBridge.class.getClassLoader());
+            places.getMethod("addSource", String.class, java.util.function.Function.class);
+            PlacesBridge.init();
+        } catch (ReflectiveOperationException | LinkageError e) {
+            BleachMod.LOGGER.info("Upgrade Arsenal has no SquadPlaces.addSource (stock build): no bleachmod places on its map");
+        }
         com.bleachmod.quest.Quests.addListener(ArsenalBridge::poke);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ArsenalBridge::onLogin);
         NeoForge.EVENT_BUS.addListener(ArsenalBridge::onDeath);

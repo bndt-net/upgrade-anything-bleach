@@ -13,17 +13,871 @@
               "minecraft:written_book_content": {
                 "title": "Urahara Field Notes",
                 "author": "Kisuke Urahara",
+                "generation": 0,
                 "pages": [
-                  "Hello, hello. If you are reading this, you found my shop, or my spare shop, or someone has been rifling through my things. Either way, welcome.",
-                  "A common question: how does a living human visit the Soul Society? The Senkaimon does not like humans. It pushes them back at the door, quite rudely.",
-                  "The answer is a little gadget of mine, a spirit particle converter. Placed on the gate, it turns a living body into something the gate will accept. It is very clever, and I will not tell you how.",
-                  "Building the gate is a matter of patience. Pillars, a lintel, a threshold, paper doors and a pair of lanterns. And a butterfly, naturally, to open it.",
-                  "The butterfly is the part people forget. A traveler without a butterfly is not guided, and falls into the Dangai. I have done it. It was very interesting, and I do not recommend it.",
-                  "The Garganta is a rougher road. A shard from a Hollow, a tear in the sky, and you are in Hueco Mundo. Anyone can go, even humans. Whether they come back is another question.",
-                  "Do keep an eye on your sword. It is listening to you more than you think. How you fight is what it will become, and I say that as someone who has done it badly.",
-                  "That is all. I am sure I have forgotten something. Please do not touch anything with a label. Especially the labels."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Urahara Field",
+                        "bold": true,
+                        "color": "#2D6A2D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Notes",
+                        "bold": true,
+                        "color": "#2D6A2D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "From the notebooks",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "of Kisuke Urahara",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Kisuke Urahara",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Urahara Shop,",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Karakura Town",
+                        "color": "#6B5418",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Hello,",
+                        "bold": true,
+                        "color": "#2D6A2D"
+                      },
+                      {
+                        "text": " hello. If you",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "are reading this, you",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "found my shop, or my",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "spare shop, or",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "someone has been",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "rifling through my",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "things. Either way,",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "welcome.",
+                        "color": "#1F2A1D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#2D6A2D",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Humans and the",
+                        "bold": true,
+                        "color": "#2D6A2D",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Gate",
+                        "bold": true,
+                        "color": "#2D6A2D",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "A",
+                        "bold": true,
+                        "color": "#2D6A2D"
+                      },
+                      {
+                        "text": " common question:",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "how does a living",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "human visit the Soul",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Society? The",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Senkaimon does not",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "like humans. It pushes",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "them back at the door,",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "quite rudely.",
+                        "color": "#1F2A1D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The answer is a little",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "gadget of mine, a",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "spirit particle",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "converter. Placed on",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the gate, it turns a",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "living body into",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "something the gate will",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "accept.",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#2D6A2D",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "It is very clever,",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "and I will not tell",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "you how.",
+                        "color": "#6B5418",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#2D6A2D",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Building a",
+                        "bold": true,
+                        "color": "#2D6A2D",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Senkaimon",
+                        "bold": true,
+                        "color": "#2D6A2D",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Building",
+                        "bold": true,
+                        "color": "#2D6A2D"
+                      },
+                      {
+                        "text": " the gate is a",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "matter of patience.",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Pillars, a lintel, a",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "threshold, paper",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "doors and a pair of",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "lanterns. And a",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "butterfly, naturally, to",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "open it.",
+                        "color": "#1F2A1D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The butterfly is the",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "part people forget. A",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "traveler without a",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "butterfly is not",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "guided, and falls into",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the Dangai.",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#2D6A2D",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "I have done it. It",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "was very",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "interesting, and I",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "do not recommend",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "it.",
+                        "color": "#6B5418",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#2D6A2D",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Other Road",
+                        "bold": true,
+                        "color": "#2D6A2D",
+                        "underlined": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The",
+                        "bold": true,
+                        "color": "#2D6A2D"
+                      },
+                      {
+                        "text": " Garganta is a",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "rougher road. A",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "shard from a Hollow, a",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "tear in the sky, and",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "you are in Hueco",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Mundo. Anyone can go,",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "even humans. Whether",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "they come back is",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "another question.",
+                        "color": "#1F2A1D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Do keep an eye on",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "your sword. It is",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "listening to you more",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "than you think. How",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "you fight is what it will",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "become, and I say that",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "as someone who has",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "done it badly.",
+                        "color": "#1F2A1D"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "That is all. I am sure I",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "have forgotten",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "something. Please do",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "not touch anything",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "with a label.",
+                        "color": "#1F2A1D"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#2D6A2D",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Especially the",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "labels.",
+                        "color": "#6B5418",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#2D6A2D",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#2D6A2D",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#2D6A2D",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.urahara_field_notes.title",
+                "fallback": "Urahara Field Notes",
+                "color": "#8BE08B",
+                "italic": true
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.urahara_field_notes.kind",
+                  "fallback": "From the notebooks of Kisuke Urahara",
+                  "color": "#D9CFA6",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_urahara_field_notes"
             }
           }
         }

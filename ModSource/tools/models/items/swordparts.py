@@ -204,3 +204,210 @@ def crescent(m, fr, radius, a0, a1, segs, w_mid, w_tip, t_back, t_edge, back, ed
         else:
             m.box((-inner, -L / 2, -t_b / 2), (0, L / 2, t_b / 2), back, sf, name)
             m.box((0, -L / 2, -t_edge / 2), (w - inner, L / 2, t_edge / 2), edge, sf, name)
+
+
+# ----------------------------------------------------------------------------- generic katana
+class Layout:
+    """Positions along local Y of a katana built by katana(); all in model units."""
+    pass
+
+
+def katana_mats(wrap, same, fitting=None, blade=None, edge=None, ha_alt=None, cord=None, emit=0, fit_tone=2.2):
+    """Standard material set. wrap / same: cord and ray-skin ramps, fitting: guard / collar metal."""
+    import palettes as pl
+    from heldkit import Mat
+    blade = blade or pl.STEEL
+    edge = edge or pl.EDGE
+    fitting = fitting or pl.BRONZE
+    cord = cord or wrap
+    d = {
+        "spine": Mat("spine", blade, tone=3.3, streak=0.35, hl=1.3, rim=0.6, emit=emit),
+        "flat": Mat("flat", blade, tone=2.4, streak=0.3, hl=1.2, emit=emit),
+        "ha": Mat("ha", blade, tone=2.0, streak=0.25, hl=1.0, pattern=pl.hamon(), alts=[ha_alt or edge], emit=emit),
+        "edge": Mat("edge", edge, tone=1.2, noise=0.1, hl=1.0, emit=emit),
+        "fit": Mat("fit", fitting, tone=fit_tone, noise=0.22, hl=1.4, rim=0.9),
+        "fit_dk": Mat("fit_dk", fitting, tone=fit_tone + 1.3, noise=0.2, hl=1.0, rim=0.9),
+        "wrap": wrap, "same": same, "cord": cord,
+    }
+    return d
+
+
+def katana(m, mats, blade_len=26.0, width=2.6, width_tip=2.05, thick=0.76, thick_tip=0.58, curve=1.2,
+           kissaki=(0.12, 4, 1.8), segs=10, hilt_len=9.5, hilt_r=0.9, rings=6, guard=None, guard_t=0.7,
+           y_pommel=None, cx=8.0, cz=8.0, blade=True, strips=None, habaki=True, kashira=True, stub=None,
+           hilt_rings=True):
+    """A complete katana standing on +Y: kashira, wrapped hilt, fuchi, guard (callable
+    guard(m, base, y0, y1)), habaki and blade. Returns a Layout with POMMEL, HILT0, HILT1, GUARD0, GUARD1,
+    BLADE0, TIP, GRIP and base (the frame on the axis)."""
+    import palettes as pl
+    from heldkit import Mat
+    L = Layout()
+    total = 0.9 + hilt_len + guard_t + 0.05 + (blade_len if blade else 0)
+    L.POMMEL = y_pommel if y_pommel is not None else max(-15.9, 8.0 - total / 2)
+    L.HILT0 = L.POMMEL + 0.9
+    L.HILT1 = L.HILT0 + hilt_len
+    L.GUARD0, L.GUARD1 = L.HILT1, L.HILT1 + guard_t
+    L.BLADE0 = L.GUARD1 + 0.05
+    L.TIP = L.BLADE0 + blade_len
+    L.GRIP = (cx, L.HILT1 - 2.3, cz)
+    L.base = hk.Frame(t=(cx, 0, cz))
+    base = L.base
+    if blade:
+        st = strips or [(0.27, 1.0, mats["spine"]), (0.52, 0.82, mats["flat"]), (0.80, 0.5, mats["ha"]),
+                        (1.0, 0.2, mats["edge"])]
+        if stub:      # only the first `stub` units of the blade (the rest has scattered / gone)
+            f = stub / blade_len
+            L.tip_frame, L.pieces = blade_fn(m, hk.Frame(t=(cx, L.BLADE0, cz)), stub, width, thick, st,
+                                             segs=max(1, int(segs * f + 0.5)), curve=curve * f * f, kissaki=None,
+                                             width_tip=width + (width_tip - width) * f,
+                                             thick_tip=thick + (thick_tip - thick) * f)
+        else:
+            L.tip_frame, L.pieces = blade_fn(m, hk.Frame(t=(cx, L.BLADE0, cz)), blade_len, width, thick, st,
+                                             segs=segs, curve=curve, kissaki=kissaki, width_tip=width_tip,
+                                             thick_tip=thick_tip)
+        if habaki:
+            hw = width / 2
+            m.box((-hw - 0.2, L.BLADE0, -thick * 0.75), (hw + 0.25, L.BLADE0 + 1.25, thick * 0.75), mats["fit"], base,
+                  "habaki")
+    if guard:
+        guard(m, base, L.GUARD0, L.GUARD1)
+    ya, yb = L.HILT0 + 0.45, L.HILT1 - 0.55
+    pitch = (yb - ya) / max(1, rings)
+    core = Mat("core", mats["wrap"], tone=3.0, noise=0.14, hl=0.6,
+               pattern=pl.wrap_core(pitch, ya + pitch / 2, ya, yb, 0.8, cx, cz), alts=[mats["same"]])
+    cord = Mat("cord", mats["cord"], tone=2.0, noise=0.14, hl=1.0, pattern=pl.cord_twist(cx, cz))
+    m.octagon(base, L.HILT1 - 0.7, L.HILT1, hilt_r + 0.16, mats["fit"], "fuchi")
+    oct_hilt(m, base, ya, yb, hilt_r, core, cord, rings=rings if hilt_rings else 0, ring_len=0.46, raise_=0.13)
+    if kashira:
+        m.octagon(base, L.HILT0 - 0.35, L.HILT0 + 0.5, hilt_r + 0.16, mats["fit"], "kashira")
+        m.octagon(base, L.POMMEL, L.HILT0 - 0.3, hilt_r * 0.75, mats["fit_dk"], "kashira_cap", sides=4)
+    return L
+
+
+blade_fn = blade
+
+
+# ----------------------------------------------------------------------------- guards
+def guard_oval(rx=2.9, rz=2.15, steps=4, seppa=True):
+    def g(m, base, y0, y1, mat, mat_dk):
+        if seppa:
+            m.ellipse_disc(base, y1, y1 + 0.12, rx * 0.6, rz * 0.53, mat_dk, steps=2, name="seppa")
+            m.ellipse_disc(base, y0 - 0.12, y0, rx * 0.55, rz * 0.53, mat_dk, steps=2, name="seppa")
+        m.ellipse_disc(base, y0, y1, rx, rz, mat, steps=steps, name="tsuba")
+    return g
+
+
+def ring_xz(m, fr, y0, y1, r, w, mat, n=8, name="ring"):
+    """A flat ring in the local XZ plane: n plates on a circle of radius r, radial width w."""
+    side = 2 * (r + w / 2) * math.tan(math.pi / n) + 0.05
+    for i in range(n):
+        a = 360.0 * i / n
+        f = fr @ F(ry=a)
+        m.box((r - w / 2, y0, -side / 2), (r + w / 2, y1, side / 2), mat, f, name)
+
+
+def guard_ring(r=2.3, w=0.7, n=8, hub=1.3):
+    """Round open ring tsuba (Sode no Shirayuki): an outer ring joined to the hub by four short spokes."""
+    def g(m, base, y0, y1, mat, mat_dk):
+        ring_xz(m, base, y0, y1, r, w, mat, n, "tsuba_ring")
+        m.octagon(base, y0 - 0.05, y1 + 0.05, hub, mat_dk, "tsuba_hub")
+        for a in (45, 135, 225, 315):
+            f = base @ F(ry=a)
+            m.box((hub - 0.1, y0 + 0.05, -0.28), (r - w / 2 + 0.1, y1 - 0.05, 0.28), mat, f, "tsuba_spoke")
+    return g
+
+
+def guard_windows(h=2.5, bar=0.55, mat_win=None):
+    """Square tsuba with four windows (Senbonzakura): outer frame, a cross through the centre."""
+    def g(m, base, y0, y1, mat, mat_dk):
+        f = base @ F(ry=45)
+        for sx in (-1, 1):
+            m.box((sx * h - bar / 2, y0, -h - bar / 2), (sx * h + bar / 2, y1, h + bar / 2), mat, f, "tsuba")
+            m.box((-h + bar / 2, y0, sx * h - bar / 2), (h - bar / 2, y1, sx * h + bar / 2), mat, f, "tsuba")
+        m.box((-h, y0 + 0.04, -bar / 2), (h, y1 - 0.04, bar / 2), mat_dk, f, "tsuba_x")
+        m.box((-bar / 2, y0 + 0.04, -h), (bar / 2, y1 - 0.04, h), mat_dk, f, "tsuba_x")
+        m.octagon(base, y0 - 0.06, y1 + 0.06, 1.15, mat, "tsuba_hub")
+        if mat_win is not None:     # thin coloured panes in the windows (Kageyoshi)
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    c = (sx * h / 2, sz * h / 2)
+                    m.box((c[0] - h / 2 + bar / 2, (y0 + y1) / 2 - 0.08, c[1] - h / 2 + bar / 2),
+                          (c[0] + h / 2 - bar / 2, (y0 + y1) / 2 + 0.08, c[1] + h / 2 - bar / 2), mat_win, f, "pane")
+    return g
+
+
+def guard_quatrefoil(r=1.45, lobe=0.85, w=0.36):
+    """Four small open rings around the hub (Shinso's tsuba)."""
+    def g(m, base, y0, y1, mat, mat_dk):
+        m.octagon(base, y0 - 0.05, y1 + 0.05, 1.0, mat_dk, "tsuba_hub")
+        for a in (45, 135, 225, 315):
+            f = base @ F(ry=a) @ F((r, 0, 0))
+            ring_xz(m, f, y0, y1, lobe, w, mat, 6, "lobe")
+    return g
+
+
+def guard_bar(hx=2.4, hz=1.1, teeth=True):
+    """Rectangular bar tsuba, long across the blade (Zabimaru sealed)."""
+    def g(m, base, y0, y1, mat, mat_dk):
+        m.box((-hx, y0, -hz), (hx, y1, hz), mat, base, "tsuba")
+        m.box((-hx + 0.35, y0, -hz - 0.35), (hx - 0.35, y1, hz + 0.35), mat, base, "tsuba")
+        if teeth:
+            for sx in (-1, 1):
+                for z in (-0.6, 0.6):
+                    x0, x1 = sx * hx, sx * (hx + 0.5)
+                    m.box((min(x0, x1), y0 + 0.08, z - 0.3), (max(x0, x1), y1 - 0.08, z + 0.3), mat_dk, base, "tooth")
+    return g
+
+
+def blade_point(L, s):
+    """Model point on the (straightened) blade centre line, s units from the blade root."""
+    return np.array([8.0, L.BLADE0 + s, 8.0])
+
+
+def guard_none():
+    def g(m, base, y0, y1, mat, mat_dk):
+        m.octagon(base, y0, y1, 1.25, mat_dk, "collar")
+    return g
+
+
+def petals(m, pts, mats, size=(0.7, 0.55, 0.12), seed=1):
+    """Sakura petals: small thin plates at the given points, tumbled at random."""
+    rng = np.random.default_rng(seed)
+    for i, p in enumerate(pts):
+        w, h, t = size
+        k = 0.75 + 0.5 * rng.random()
+        fr = F(tuple(p), rx=rng.uniform(-80, 80), ry=rng.uniform(0, 180), rz=rng.uniform(-80, 80))
+        m.box((-w * k / 2, -h * k / 2, -t / 2), (w * k / 2, h * k / 2, t / 2), mats[i % len(mats)], fr, "petal")
+
+
+def ribbon(m, fr, segs, w0, w1, t, mat, bend=(6, -7, -6), wave=9.0, name="ribbon"):
+    """Flat cloth strip hanging down from fr along local -Y; segs = list of segment lengths."""
+    n = len(segs)
+    for i, L in enumerate(segs):
+        w = w0 + (w1 - w0) * i / max(1, n - 1)
+        m.box((-w / 2, -L - 0.05, -t / 2), (w / 2, 0.0, t / 2), mat, fr, name)
+        rz, rx, ry = bend
+        fr = fr @ F((0, -L, 0), rz=rz + 3 * (i % 2), rx=rx if i < n * 0.55 else wave, ry=ry)
+    return fr
+
+
+def tongue(m, fr, length, width, mats, curl=14.0, steps=3, thick=None, name="flame"):
+    """A flame tongue / spike rising on local +Y of fr: `steps` stacked boxes, each narrower and turned by
+    `curl` degrees about Z; mats[i] for step i (outer colour first)."""
+    thick = width * 0.6 if thick is None else thick
+    seg = length / steps
+    for i in range(steps):
+        f = 1 - i / steps
+        w = width * f
+        t = max(0.12, thick * f)
+        m.box((-w / 2, 0, -t / 2), (w / 2, seg + 0.05, t / 2), mats[min(i, len(mats) - 1)], fr, name)
+        fr = fr @ F((0, seg, 0), rz=curl)
+    return fr
+
+
+def crystal(m, fr, length, r, mat, name="crystal"):
+    """An ice crystal spike along local +Y: square prism turned 45 degrees with a stepped point."""
+    f = fr @ F(ry=45)
+    m.box((-r, 0, -r), (r, length * 0.6, r), mat, f, name)
+    m.box((-r * 0.6, length * 0.6 - 0.02, -r * 0.6), (r * 0.6, length * 0.85, r * 0.6), mat, f, name)
+    m.box((-r * 0.28, length * 0.85 - 0.02, -r * 0.28), (r * 0.28, length, r * 0.28), mat, f, name)

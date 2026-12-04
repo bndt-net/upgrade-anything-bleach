@@ -90,7 +90,7 @@ final class NpcMoves {
         if (k == NpcKind.CAPTAIN_KENPACHI) setEyepatch(npc, phase >= 2);
         npc.setNoGravity(k.flies(phase));
         if (k == NpcKind.CAPTAIN_BYAKUYA && phase >= 2) {
-            level.sendParticles(PETAL, npc.getX(), npc.getY() + 1, npc.getZ(), 200, 3, 1.5, 3, 0.2);
+            SpiritSense.particles(npc, PETAL, npc.getX(), npc.getY() + 1, npc.getZ(), 200, 3, 1.5, 3, 0.2);
         }
     }
 
@@ -110,6 +110,8 @@ final class NpcMoves {
 
     static void onMeleeHit(NpcEntity npc, LivingEntity target, ServerLevel level) {
         NpcKind k = npc.kind();
+        CreatureSounds.Cue blow = CreatureSounds.melee(k);
+        if (blow != null) CreatureSounds.play(npc, target.getX(), target.getY(), target.getZ(), blow);
         if (k == NpcKind.CAPTAIN_SOI_FON) {
             // Nigeki Kessatsu: the first sting marks, a second sting on the mark hits for triple.
             long now = level.getGameTime();
@@ -119,8 +121,8 @@ final class NpcMoves {
                 target.setInvulnerableTime(0);
                 float extra = (float) npc.getAttributeValue(Attributes.ATTACK_DAMAGE) * (NpcKind.STING_MULTIPLIER - 1f);
                 target.hurtServer(level, npc.damageSources().mobAttack(npc), extra);
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + 1, target.getZ(), 30, 0.3, 0.5, 0.3, 0.2);
-                level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.5f, 0.6f);
+                SpiritSense.particles(npc, ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + 1, target.getZ(), 30, 0.3, 0.5, 0.3, 0.2);
+                CreatureSounds.play(npc, target.getX(), target.getY(), target.getZ(), CreatureSounds.Cue.STING);
             } else {
                 npc.marks.put(target.getId(), now + NpcKind.STING_MARK_TICKS);
                 target.addEffect(new MobEffectInstance(MobEffects.GLOWING, NpcKind.STING_MARK_TICKS, 0), npc);
@@ -132,7 +134,7 @@ final class NpcMoves {
                 target.setInvulnerableTime(0);
                 target.hurtServer(level, npc.damageSources().mobAttack(npc), per);
             }
-            level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 1, target.getZ(), 6, 0.6, 0.6, 0.6, 0);
+            SpiritSense.particles(npc, ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 1, target.getZ(), 6, 0.6, 0.6, 0.6, 0);
         } else if (k == NpcKind.PRIVARON_DORDONI) {
             // Kick combos: follow-up kicks, the last one sends the target flying.
             int kicks = npc.phase() >= 2 ? NpcKind.KICKS_RELEASED : NpcKind.KICKS_SEALED;
@@ -143,7 +145,7 @@ final class NpcMoves {
             }
             Vec3 away = new Vec3(target.getX() - npc.getX(), 0, target.getZ() - npc.getZ());
             if (away.lengthSqr() > 1.0e-4) HollowMoves.fling(target, away.normalize().scale(NpcKind.KICK_KNOCKBACK).add(0, 0.3, 0));
-            level.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 1, target.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
+            SpiritSense.particles(npc, ParticleTypes.CLOUD, target.getX(), target.getY() + 1, target.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
         } else if (k == NpcKind.PRIVARON_GANTENBAINNE) {
             // Punch flurry.
             int punches = npc.phase() >= 2 ? NpcKind.PUNCHES_RELEASED : NpcKind.PUNCHES_SEALED;
@@ -152,8 +154,8 @@ final class NpcMoves {
                 target.setInvulnerableTime(0);
                 target.hurtServer(level, npc.damageSources().mobAttack(npc), per);
             }
-            level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + 1, target.getZ(), 10, 0.4, 0.4, 0.4, 0.2);
-            level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1.0f, 1.4f);
+            SpiritSense.particles(npc, ParticleTypes.CRIT, target.getX(), target.getY() + 1, target.getZ(), 10, 0.4, 0.4, 0.4, 0.2);
+            CreatureSounds.play(npc, target.getX(), target.getY(), target.getZ(), CreatureSounds.Cue.PUNCH);
         } else if (k == NpcKind.CAPTAIN_HITSUGAYA) {
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), npc);
         } else if (k == NpcKind.CAPTAIN_YAMAMOTO) {
@@ -177,12 +179,13 @@ final class NpcMoves {
                     // Senbonzakura Kageyoshi: a storm zone that follows the target.
                     npc.hazards.add(new Hazard(Hazard.Type.DAMAGE, target.position(), 2.5, 0.12, NpcKind.PETAL_STORM_DAMAGE, 120, PETAL));
                     npc.playAnim(Anim.A_SPECIAL, 20);
-                    level.playSound(null, npc.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.5f, 1.4f);
+                    CreatureSounds.play(npc, CreatureSounds.Cue.PETAL_STORM);
                     return true;
                 }
                 if (sees && dist <= NpcKind.PETAL_RANGE) {
                     cone(npc, target, level, NpcKind.PETAL_RANGE, NpcKind.PETAL_HALF_ANGLE,
                             (float) npc.getAttributeValue(Attributes.ATTACK_DAMAGE) * NpcKind.PETAL_DAMAGE, PETAL);
+                    CreatureSounds.play(npc, CreatureSounds.Cue.PETAL_CONE);
                     npc.playAnim(Anim.A_SPECIAL, 16);
                     return true;
                 }
@@ -191,7 +194,7 @@ final class NpcMoves {
                 // Freezes the ground under the target: a slowing zone.
                 npc.hazards.add(new Hazard(Hazard.Type.FROST, target.position(), 3.5, 0, 0, NpcKind.FROST_ZONE_TICKS, ParticleTypes.SNOWFLAKE));
                 npc.playAnim(Anim.A_SPECIAL, 16);
-                level.playSound(null, target.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.2f, 0.6f);
+                CreatureSounds.play(npc, target.getX(), target.getY(), target.getZ(), CreatureSounds.Cue.FROST);
                 return true;
             }
             case CAPTAIN_YAMAMOTO -> {
@@ -202,7 +205,7 @@ final class NpcMoves {
                         Projectiles.shoot(npc, ProjectileKind.FLAME_WAVE, NpcKind.FLAME_WAVE_DAMAGE, 1.4f, dir);
                     }
                     npc.playAnim(Anim.A_SPECIAL, 16);
-                    level.playSound(null, npc.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2f, 0.6f);
+                    CreatureSounds.play(npc, CreatureSounds.Cue.FLAME_WAVE);
                     return true;
                 }
             }
@@ -223,7 +226,7 @@ final class NpcMoves {
                                     NpcKind.DESGARRON_DAMAGE, BLUE_CLAW, level);
                         }
                         npc.playAnim(Anim.A_SPECIAL, 20);
-                        level.playSound(null, npc.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 2f, 0.5f);
+                        CreatureSounds.play(npc, CreatureSounds.Cue.DESGARRON);
                         return true;
                     }
                     if (npc.onGround() && dist >= 3 && dist <= 12) return pounce(npc, target, level);
@@ -235,6 +238,7 @@ final class NpcMoves {
                     lineStrike(npc, aim(npc, target), 10, 1.0, (float) npc.getAttributeValue(Attributes.ATTACK_DAMAGE),
                             ParticleTypes.SWEEP_ATTACK, level);
                     npc.playAnim(Anim.A_SPECIAL, 16);
+                    CreatureSounds.play(npc, CreatureSounds.Cue.CHAIN_AXE);
                     return true;
                 }
             }
@@ -245,7 +249,7 @@ final class NpcMoves {
                         npc.hazards.add(new Hazard(Hazard.Type.WOLF, at, 1.2, 0.35 + 0.05 * i, NpcKind.WOLF_DAMAGE, 120, WOLF_FLAME));
                     }
                     npc.playAnim(Anim.A_SPECIAL, 20);
-                    level.playSound(null, npc.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 1.5f, 0.5f);
+                    CreatureSounds.play(npc, CreatureSounds.Cue.CERO_WOLVES);
                     return true;
                 }
             }
@@ -259,7 +263,7 @@ final class NpcMoves {
                                 NpcKind.CYCLONE_SPEED, NpcKind.CYCLONE_DAMAGE, NpcKind.CYCLONE_TICKS, WIND));
                     }
                     npc.playAnim(Anim.A_SPECIAL, 16);
-                    level.playSound(null, npc.blockPosition(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.5f, 0.7f);
+                    CreatureSounds.play(npc, CreatureSounds.Cue.REMOLINO);
                     return true;
                 }
             }
@@ -272,7 +276,7 @@ final class NpcMoves {
                         lineStrike(npc, dir.yRot((float) Math.toRadians(a)), NpcKind.FEATHER_LENGTH, 0.5, NpcKind.FEATHER_DAMAGE, DISC_GLINT, level);
                     }
                     npc.playAnim(Anim.A_SPECIAL, 18);
-                    level.playSound(null, npc.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 2f, 0.6f);
+                    CreatureSounds.play(npc, CreatureSounds.Cue.FEATHERS);
                     return true;
                 }
             }
@@ -283,8 +287,8 @@ final class NpcMoves {
                     npc.setDeltaMovement(dir.scale(NpcKind.DASH_SPEED).add(0, 0.15, 0));
                     npc.leaping = 14;
                     npc.playAnim(Anim.A_SPECIAL, 10);
-                    Vfx.play(level, npc.position().add(0, 1, 0), VfxKind.SHUNPO, dir, 1f, color(k));
-                    level.playSound(null, npc.blockPosition(), SoundEvents.BREEZE_JUMP, SoundSource.HOSTILE, 1.0f, 1.3f);
+                    Vfx.play(level, npc.position().add(0, 1, 0), VfxKind.SHUNPO, dir, 1f, color(k), p -> SpiritSense.perceives(p, npc));
+                    CreatureSounds.play(npc, CreatureSounds.Cue.DASH);
                     return true;
                 }
             }
@@ -333,7 +337,7 @@ final class NpcMoves {
                         Projectiles.shoot(npc, ProjectileKind.LUZ_DE_LA_LUNA, NpcKind.JAVELIN_DAMAGE, NpcKind.JAVELIN_SPEED, dir);
                     }
                     npc.playAnim(Anim.A_CAST, 10);
-                    level.playSound(null, npc.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.HOSTILE, 0.6f, 1.8f);
+                    CreatureSounds.play(npc, CreatureSounds.Cue.JAVELIN);
                 }
             }
             case ESPADA_STARRK -> {
@@ -357,7 +361,7 @@ final class NpcMoves {
                 h.outTicks = NpcKind.DISC_OUT_TICKS;
                 npc.hazards.add(h);
                 npc.playAnim(Anim.A_CAST, 10);
-                level.playSound(null, npc.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.HOSTILE, 1.2f, 1.2f);
+                CreatureSounds.play(npc, CreatureSounds.Cue.DISC);
             }
             case PRIVARON_GANTENBAINNE -> {
                 if (phase < 2) return false;
@@ -383,8 +387,8 @@ final class NpcMoves {
         npc.burstShots = 0;
         npc.getNavigation().stop();
         npc.playAnim(Anim.A_CAST, ticks + 8);
-        Vfx.play(level, muzzle(npc), VfxKind.CERO_CHARGE, npc.getLookAngle(), HollowMoves.ceroScale(npc), ceroColor(npc));
-        level.playSound(null, npc.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 1.5f, 1.4f);
+        Vfx.play(level, muzzle(npc), VfxKind.CERO_CHARGE, npc.getLookAngle(), HollowMoves.ceroScale(npc), ceroColor(npc), p -> SpiritSense.perceives(p, npc));
+        CreatureSounds.play(npc, npc.getX(), npc.getY(), npc.getZ(), CreatureSounds.Cue.CERO_CHARGE_CUE, 1.5f, 1f);
     }
 
     private static int ceroColor(NpcEntity npc) {
@@ -397,16 +401,16 @@ final class NpcMoves {
         if (npc.kind() == NpcKind.PRIVARON_GANTENBAINNE) {
             // Dragon Fist: a burning beam of force along the punch.
             lineStrike(npc, aim(npc, target), NpcKind.DRAGON_FIST_LENGTH, NpcKind.DRAGON_FIST_WIDTH, NpcKind.DRAGON_FIST_DAMAGE, DRAGON_FIRE, level);
-            Vfx.play(level, muzzle(npc), VfxKind.CERO_IMPACT, aim(npc, target), 2f, color(npc.kind()));
+            Vfx.play(level, muzzle(npc), VfxKind.CERO_IMPACT, aim(npc, target), 2f, color(npc.kind()), p -> SpiritSense.perceives(p, npc));
             npc.playAnim(Anim.A_SPECIAL, 12);
-            level.playSound(null, npc.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5f, 1.2f);
+            CreatureSounds.play(npc, CreatureSounds.Cue.DRAGON_FIST);
             return;
         }
         if (npc.burstShots < 0) {
             npc.burstShots = 0;
             Vec3 at = target.position();
-            level.explode(npc, at.x, at.y + 0.5, at.z, NpcKind.LANZA_POWER, Level.ExplosionInteraction.NONE);
-            Vfx.play(level, at, VfxKind.CERO_IMPACT, Vec3.ZERO, 4f, HollowMoves.CERO_GREEN);
+            gatedExplode(npc, level, at.x, at.y + 0.5, at.z, NpcKind.LANZA_POWER);
+            Vfx.play(level, at, VfxKind.CERO_IMPACT, Vec3.ZERO, 4f, HollowMoves.CERO_GREEN, p -> SpiritSense.perceives(p, npc));
             return;
         }
         ProjectileKind kind = npc.kind() == NpcKind.ESPADA_ULQUIORRA
@@ -419,7 +423,12 @@ final class NpcMoves {
     static void burst(NpcEntity npc, LivingEntity target, ServerLevel level) {
         Vec3 dir = aim(npc, target).add(npc.getRandom().nextGaussian() * 0.05, npc.getRandom().nextGaussian() * 0.05,
                 npc.getRandom().nextGaussian() * 0.05);
-        Projectiles.shoot(npc, ProjectileKind.CERO, NpcKind.METRALLETA_DAMAGE, 2.4f, dir);
+        BleachProjectile shot = Projectiles.shoot(npc, ProjectileKind.CERO, NpcKind.METRALLETA_DAMAGE, 2.4f, dir);
+        if (shot != null) {
+            // Ten Ceros a burst: each leaves a pock-mark, not a full Cero crater.
+            shot.setCrater(com.bleachmod.combat.CombatStats.CERO_CRATER_METRALLETA);
+        }
+        if (npc.burstShots % 2 == 0) CreatureSounds.play(npc, CreatureSounds.Cue.METRALLETA); // every other shot
         npc.burstShots--;
     }
 
@@ -430,9 +439,33 @@ final class NpcMoves {
             p.setPos(m.x, m.y, m.z);
         }
         npc.playAnim(Anim.A_CAST, 10);
-        level.playSound(null, npc.blockPosition(), kind == ProjectileKind.CERO || kind == ProjectileKind.CERO_GREEN
-                || kind == ProjectileKind.CERO_BLACK ? SoundEvents.WARDEN_SONIC_BOOM : SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.2f, 1.3f);
+        CreatureSounds.play(npc, shotCue(kind));
     }
+
+    /** The release sound of a shot: Cero, Bala, or Hitsugaya's ice. */
+    private static CreatureSounds.Cue shotCue(ProjectileKind kind) {
+        if (kind == ProjectileKind.CERO || kind == ProjectileKind.CERO_GREEN || kind == ProjectileKind.CERO_BLACK) {
+            return CreatureSounds.Cue.CERO_FIRE_CUE;
+        }
+        if (kind == ProjectileKind.ICE_DRAGON || kind == ProjectileKind.RYUSENKA) return CreatureSounds.Cue.ICE_DRAGON;
+        return CreatureSounds.Cue.BALA;
+    }
+
+    /**
+     * {@code level.explode(npc, x, y, z, power, NONE)} with the same damage and knockback, but the vanilla blast sound
+     * and particles (sent to every player within 64 blocks) replaced by gated ones, so a player who cannot perceive
+     * an Arrancar or Espada neither hears nor sees its blast.
+     */
+    private static void gatedExplode(NpcEntity npc, ServerLevel level, double x, double y, double z, float power) {
+        level.explode(npc, net.minecraft.world.level.Explosion.getDefaultDamageSource(level, npc), null, x, y, z, power, false,
+                Level.ExplosionInteraction.NONE, SILENT_BLAST, SILENT_BLAST, net.minecraft.util.random.WeightedList.of(),
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EMPTY));
+        SpiritSense.particles(npc, power >= 2f ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, x, y, z, 1, 0, 0, 0, 0);
+        CreatureSounds.play(npc, x, y, z, CreatureSounds.Cue.BLAST);
+    }
+
+    /** The one particle the explosion packet must carry: a speck too small to see. */
+    private static final ParticleOptions SILENT_BLAST = new DustParticleOptions(0xFFFFFF, 0.01f);
 
     // ------------------------------------------------------------------ hazards
 
@@ -464,7 +497,7 @@ final class NpcMoves {
                 if (to.lengthSqr() > 1.0e-4) h.pos = h.pos.add(to.normalize().scale(Math.min(h.followSpeed, to.length())));
             }
             if (npc.tickCount % 2 == 0) {
-                level.sendParticles(h.particle, h.pos.x, h.pos.y + 0.6, h.pos.z, h.type == Hazard.Type.WOLF ? 4 : 10,
+                SpiritSense.particles(npc, h.particle, h.pos.x, h.pos.y + 0.6, h.pos.z, h.type == Hazard.Type.WOLF ? 4 : 10,
                         h.radius * 0.5, 0.5, h.radius * 0.5, 0.02);
             }
             AABB box = new AABB(h.pos, h.pos).inflate(h.radius, 1.5, h.radius).move(0, 0.75, 0);
@@ -482,7 +515,7 @@ final class NpcMoves {
                             out = out.lengthSqr() < 1.0e-4 ? Vec3.ZERO : out.normalize().scale(NpcKind.CYCLONE_THROW);
                             HollowMoves.fling(e, out.add(0, NpcKind.CYCLONE_LIFT, 0));
                         }
-                        level.sendParticles(ParticleTypes.GUST, h.pos.x, h.pos.y + 1, h.pos.z, 2, 0.3, 0.5, 0.3, 0);
+                        SpiritSense.particles(npc, ParticleTypes.GUST, h.pos.x, h.pos.y + 1, h.pos.z, 2, 0.3, 0.5, 0.3, 0);
                         it.remove();
                     }
                 }
@@ -491,7 +524,7 @@ final class NpcMoves {
                 }
                 case WOLF -> {
                     if (!inside.isEmpty()) {
-                        level.explode(npc, h.pos.x, h.pos.y + 0.5, h.pos.z, 1.5f, Level.ExplosionInteraction.NONE);
+                        gatedExplode(npc, level, h.pos.x, h.pos.y + 0.5, h.pos.z, 1.5f);
                         inside.forEach(e -> e.hurtServer(level, npc.damageSources().mobAttack(npc), h.damage));
                         it.remove();
                     }
@@ -506,7 +539,7 @@ final class NpcMoves {
         double r = NpcKind.RING_RADIUS + 1;
         for (int i = 0; i < 24; i++) {
             double a = Math.PI * 2 * i / 24;
-            level.sendParticles(ParticleTypes.FLAME, c.x + Math.cos(a) * r, c.y + 0.3, c.z + Math.sin(a) * r, 2, 0.1, 0.4, 0.1, 0.01);
+            SpiritSense.particles(npc, ParticleTypes.FLAME, c.x + Math.cos(a) * r, c.y + 0.3, c.z + Math.sin(a) * r, 2, 0.1, 0.4, 0.1, 0.01);
         }
         for (LivingEntity e : victims(npc, new AABB(c, c).inflate(r + 2, 3, r + 2))) {
             double d = Math.hypot(e.getX() - c.x, e.getZ() - c.z);
@@ -519,7 +552,7 @@ final class NpcMoves {
 
     /** Zanka no Tachi: touching him burns. */
     private static void zankaNoTachi(NpcEntity npc, ServerLevel level) {
-        level.sendParticles(ParticleTypes.FLAME, npc.getX(), npc.getY() + 1, npc.getZ(), 12, 0.5, 0.8, 0.5, 0.02);
+        SpiritSense.particles(npc, ParticleTypes.FLAME, npc.getX(), npc.getY() + 1, npc.getZ(), 12, 0.5, 0.8, 0.5, 0.02);
         for (LivingEntity e : victims(npc, npc.getBoundingBox().inflate(1.5))) {
             e.igniteForSeconds(5);
             e.hurtServer(level, npc.damageSources().mobAttack(npc), NpcKind.ZANKA_DAMAGE);
@@ -545,7 +578,7 @@ final class NpcMoves {
         Vec3 from = npc.getEyePosition().add(0, -0.4, 0);
         for (double d = 0.5; d < len; d += 0.6) {
             Vec3 p = from.add(dir.scale(d));
-            level.sendParticles(particle, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0);
+            SpiritSense.particles(npc, particle, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0);
         }
         AABB lane = new AABB(from, from.add(dir.scale(len))).inflate(width);
         for (LivingEntity e : victims(npc, lane)) {
@@ -564,7 +597,7 @@ final class NpcMoves {
             double d = npc.getRandom().nextDouble() * range;
             Vec3 p = from.add(dir.scale(d));
             double s = d * 0.35;
-            level.sendParticles(particle, p.x, p.y, p.z, 2, s * 0.5, s * 0.5, s * 0.5, 0.05);
+            SpiritSense.particles(npc, particle, p.x, p.y, p.z, 2, s * 0.5, s * 0.5, s * 0.5, 0.05);
         }
         double cos = Math.cos(Math.toRadians(halfAngle));
         for (LivingEntity e : victims(npc, npc.getBoundingBox().inflate(range))) {
@@ -581,8 +614,8 @@ final class NpcMoves {
                 if (away.lengthSqr() > 1.0e-4) HollowMoves.fling(e, away.normalize().scale(0.9).add(0, 0.5, 0));
             }
         }
-        level.sendParticles(ParticleTypes.EXPLOSION, npc.getX(), npc.getY() + 0.2, npc.getZ(), 4, radius * 0.4, 0.1, radius * 0.4, 0);
-        level.playSound(null, npc.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5f, 0.7f);
+        SpiritSense.particles(npc, ParticleTypes.EXPLOSION, npc.getX(), npc.getY() + 0.2, npc.getZ(), 4, radius * 0.4, 0.1, radius * 0.4, 0);
+        CreatureSounds.play(npc, CreatureSounds.Cue.JIDANBO_SLAM);
     }
 
     private static boolean pounce(NpcEntity npc, LivingEntity target, ServerLevel level) {
@@ -590,7 +623,7 @@ final class NpcMoves {
         npc.setDeltaMovement(dir.scale(1.3).add(0, 0.5, 0));
         npc.leaping = 20;
         npc.playAnim(Anim.A_SPECIAL, 14);
-        level.playSound(null, npc.blockPosition(), SoundEvents.BREEZE_JUMP, SoundSource.HOSTILE, 1.0f, 0.8f);
+        CreatureSounds.play(npc, CreatureSounds.Cue.POUNCE);
         return true;
     }
 
@@ -605,11 +638,12 @@ final class NpcMoves {
         AABB box = npc.getBoundingBox().move(dest.subtract(npc.position()));
         if (!level.noCollision(npc, box)) return false;
         Vec3 start = npc.position();
-        Vfx.play(level, start.add(0, 1, 0), VfxKind.SHUNPO, dest.subtract(start), 1f, color(npc.kind()));
+        Vfx.play(level, start.add(0, 1, 0), VfxKind.SHUNPO, dest.subtract(start), 1f, color(npc.kind()), p -> SpiritSense.perceives(p, npc));
         npc.teleportTo(dest.x, dest.y, dest.z);
         npc.getNavigation().stop();
         npc.getLookControl().setLookAt(target);
-        Vfx.play(level, dest.add(0, 1, 0), VfxKind.SHUNPO, dest.subtract(start), 1f, color(npc.kind()));
+        Vfx.play(level, dest.add(0, 1, 0), VfxKind.SHUNPO, dest.subtract(start), 1f, color(npc.kind()), p -> SpiritSense.perceives(p, npc));
+        CreatureSounds.play(npc, CreatureSounds.Cue.FLASH_STEP);
         if (strike) {
             npc.playAnim(Anim.A_STRIKE, 10);
             npc.doHurtTarget(level, target);
@@ -625,7 +659,8 @@ final class NpcMoves {
         Vec3 side = away.normalize().yRot((float) Math.toRadians(npc.getRandom().nextBoolean() ? 70 : -70)).scale(4);
         Vec3 dest = npc.position().add(side);
         if (!npc.isWithinHome(dest) || !level.noCollision(npc, npc.getBoundingBox().move(side))) return;
-        Vfx.play(level, npc.position().add(0, 1, 0), VfxKind.SHUNPO, side, 0.8f, color(npc.kind()));
+        Vfx.play(level, npc.position().add(0, 1, 0), VfxKind.SHUNPO, side, 0.8f, color(npc.kind()), p -> SpiritSense.perceives(p, npc));
+        CreatureSounds.play(npc, CreatureSounds.Cue.FLASH_STEP);
         npc.teleportTo(dest.x, dest.y, dest.z);
     }
 }

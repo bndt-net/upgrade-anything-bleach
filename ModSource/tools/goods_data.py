@@ -290,53 +290,15 @@ def crops():
 
 
 def persimmon_tree():
-    block_model("persimmon_sapling", {"parent": "minecraft:block/cross", "textures": {"cross": f"{NS}:block/persimmon_sapling"}})
-    blockstate("persimmon_sapling", {"variants": {f"stage={s}": {"model": f"{NS}:block/persimmon_sapling"} for s in (0, 1)}})
-    item_model("persimmon_sapling", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/persimmon_sapling"}})
-    item_def("persimmon_sapling", plain(f"{NS}:item/persimmon_sapling"))
-    for n in range(4):
-        block_model(f"persimmon_leaves_stage{n}", {"parent": "minecraft:block/cube_all",
-                                                   "textures": {"all": f"{NS}:block/persimmon_leaves_stage{n}"}})
-    blockstate("persimmon_leaves", {"variants": {f"fruit={n}": {"model": f"{NS}:block/persimmon_leaves_stage{n}"} for n in range(4)}})
-    item_def("persimmon_leaves", plain(f"{NS}:block/persimmon_leaves_stage3"))
-    # 26.3 keeps configured features under worldgen/feature (Registries.FEATURE); grown by PersimmonTree.GROWER.
-    write(os.path.join(DATA, "worldgen", "feature", "persimmon_tree.json"), {
-        "type": "minecraft:tree",
-        "below_trunk_provider": "minecraft:soil_beneath_tree",
-        "decorators": [],
-        "foliage_placer": {"type": "minecraft:blob_foliage_placer", "height": 3, "offset": 0, "radius": 2},
-        "foliage_provider": {"id": f"{NS}:persimmon_leaves",
-                             "properties": {"distance": "7", "fruit": "0", "persistent": "false", "waterlogged": "false"}},
-        "ignore_vines": True,
-        "minimum_size": {"type": "minecraft:two_layers_feature_size"},
-        "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 4, "height_rand_a": 1, "height_rand_b": 0},
-        "trunk_provider": {"id": "minecraft:oak_log", "properties": {"axis": "y"}},
-    })
+    """The tree's blocks, leaves, sapling and shape are written by tools/persimmon_data.py (one source for both scripts)."""
+    import persimmon_data
+    persimmon_data.persimmon_tree()
 
 
 def drying_rack():
-    w, r = "#wood", "#rope"
-    block_model("drying_rack", {
-        "parent": "minecraft:block/block", "ambientocclusion": False,
-        "textures": {"particle": f"{NS}:block/drying_rack_wood", "wood": f"{NS}:block/drying_rack_wood",
-                     "rope": f"{NS}:block/drying_rack_rope"},
-        "elements": [
-            # feet
-            box((0, 0, 4), (2, 1, 12), w, cull=["down"]),
-            box((14, 0, 4), (16, 1, 12), w, cull=["down"]),
-            # posts
-            box((0, 1, 7), (2, 16, 9), w),
-            box((14, 1, 7), (16, 16, 9), w),
-            # cross bars
-            box((2, 13, 7), (14, 15, 9), w),
-            box((2, 4, 7.5), (14, 5, 8.5), w),
-            # four hanging cords
-            box((3, 10, 7.75), (4, 13, 8.25), r, faces="nsew"),
-            box((6, 10, 7.75), (7, 13, 8.25), r, faces="nsew"),
-            box((9, 10, 7.75), (10, 13, 8.25), r, faces="nsew"),
-            box((12, 10, 7.75), (13, 13, 8.25), r, faces="nsew"),
-        ]})
-    blockstate("drying_rack", {"variants": facing_variants(lambda f: f"{NS}:block/drying_rack")})
+    """The bamboo rack's model and blockstate are written by tools/persimmon_data.py."""
+    import persimmon_data
+    persimmon_data.drying_rack()
 
 
 # ------------------------------------------------------------------ loot tables

@@ -13,17 +13,805 @@
               "minecraft:written_book_content": {
                 "title": "Shikai and Bankai",
                 "author": "Shin'o Academy",
+                "generation": 1,
                 "pages": [
-                  "A Zanpakuto has three forms. The first is the sealed form, the plain sword. The second is Shikai, the initial release. The third is Bankai, the final release.",
-                  "Shikai begins with a name. The spirit of the sword has one, and you must hear it. Speak it and the sword changes shape, and its power with it.",
-                  "No instructor can give you the name. You must learn it in stillness, by sitting with the sword and letting your mind sink into your own inner world.",
-                  "That practice is called Jinzen. A student should not expect a name before the sixtieth second of quiet, and should not expect one at all before reaching a certain strength.",
-                  "Bankai is harder. It requires a spirit that has fully accepted its master, and a master strong enough to bear it. Many Reapers never achieve it.",
-                  "There is also a shortcut: a device called Tenshintai, which can hasten the trial. It is not a gift. A Bankai won in haste lacks the lessons of the long road.",
-                  "Past the soul's own strength, Bankai asks for proof. A Reaper who has not stood against one of the great Hollows has not yet found the weight that the final form must carry.",
-                  "A released sword is not a stronger sword. It is a different sword. Learn what it is before you rely on it."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Shikai and Bankai",
+                        "bold": true,
+                        "color": "#263F7A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A primer of the",
+                        "color": "#4A4F63",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Shin'o Academy",
+                        "color": "#4A4F63",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Shin'o Academy",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Three Forms",
+                        "bold": true,
+                        "color": "#263F7A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Zanpakuto has",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "three forms. The",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "first is the sealed",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "form, the plain sword.",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The second is Shikai,",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the initial release. The",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "third is Bankai, the",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "final release.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Shikai",
+                        "bold": true,
+                        "color": "#263F7A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "hikai begins with a",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "name. The spirit of",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the sword has one,",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and you must hear it.",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Speak it and the",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "sword changes shape,",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and its power with it.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "No instructor can give",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "you the name. You",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "must learn it in",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "stillness, by sitting",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "with the sword and",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "letting your mind sink",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "into your own inner",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "world.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "That practice is called",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Jinzen",
+                        "color": "#1E2230",
+                        "italic": true
+                      },
+                      {
+                        "text": ". A student",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "should not expect a",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "name before the",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "sixtieth second of",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "quiet, and should not",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "expect one at all",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "before reaching a",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "certain strength.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Bankai",
+                        "bold": true,
+                        "color": "#263F7A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "ankai is harder. It",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "requires a spirit",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "that has fully",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "accepted its master,",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and a master strong",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "enough to bear it.",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Many Reapers never",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "achieve it.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "There is also a",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "shortcut: a device",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "called ",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "Tenshintai",
+                        "color": "#1E2230",
+                        "italic": true
+                      },
+                      {
+                        "text": ",",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "which can hasten the",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "trial. It is not a gift. A",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Bankai won in haste",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "lacks the lessons of",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the long road.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Past the soul's own",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "strength, Bankai asks",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "for proof. A Reaper",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "who has not stood",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "against one of the",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "great Hollows has not",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "yet found the weight",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "that the final form",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "must carry.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A released sword is",
+                        "color": "#3B3B6B",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "not a stronger",
+                        "color": "#3B3B6B",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "sword. It is a",
+                        "color": "#3B3B6B",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "different sword.",
+                        "color": "#3B3B6B",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Learn what it is",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "before you rely on it.",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.shikai_and_bankai.title",
+                "fallback": "Shikai and Bankai",
+                "color": "#93B4FF",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.shikai_and_bankai.kind",
+                  "fallback": "A primer of the Shin'o Academy",
+                  "color": "#A9B3C9",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_shikai_and_bankai"
             }
           }
         }

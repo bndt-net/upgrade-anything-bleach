@@ -139,6 +139,8 @@ def render(geo, tex, pose, yaw=0.0, pitch=0.0, size=(256, 256), scale=None, cent
     W, H = size
     tex_a = np.asarray(tex.convert("RGBA")).astype(np.float64)
     th, tw = tex_a.shape[:2]
+    desc = geo["minecraft:geometry"][0]["description"]      # a texture may be finer than the UV space says
+    su, sv = tw / desc["texture_width"], th / desc["texture_height"]
     faces = build_faces(geo, pose)
     V = rx(math.radians(pitch))[:3, :3] @ ry(math.radians(yaw))[:3, :3]
     img = np.zeros((H, W, 3))
@@ -178,8 +180,8 @@ def render(geo, tex, pose, yaw=0.0, pitch=0.0, size=(256, 256), scale=None, cent
         if not m.any():
             continue
         z = A[2] + a * e1[2] + b * e2[2]
-        u = np.clip(np.floor(uv[0] + np.clip(a, 0, 0.9999) * uvs[0]), 0, tw - 1).astype(int)
-        v = np.clip(np.floor(uv[1] + np.clip(b, 0, 0.9999) * uvs[1]), 0, th - 1).astype(int)
+        u = np.clip(np.floor((uv[0] + np.clip(a, 0, 0.9999) * uvs[0]) * su), 0, tw - 1).astype(int)
+        v = np.clip(np.floor((uv[1] + np.clip(b, 0, 0.9999) * uvs[1]) * sv), 0, th - 1).astype(int)
         texel = tex_a[v, u]
         m &= texel[:, :, 3] > 25
         m &= z < zbuf[ya:yb + 1, xa:xb + 1]

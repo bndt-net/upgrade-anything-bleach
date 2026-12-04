@@ -822,6 +822,38 @@ def worldgen():
     # chunk-generation spawning reads only the biome list, so it must be here too. Weight = CompanionStats.BAWABAWA_WEIGHT;
     # its placement rule (1 in BAWABAWA_RARITY, sand, open sky, none within 64 blocks) keeps it rare.
     biome_spawns("hueco_dunes", "creature", [("bawabawa", 2)])
+    soul_ponds()
+
+
+# Soul Society ponds. The terrain (surface y = 72 + 32 * amplitude * hills noise, sea level 62) almost never dips below
+# sea level, so the Rukongai has no natural water without these. A vanilla "minecraft:lake" of water: 2 to 3 blocks deep,
+# flush with the ground, soul_dirt walls under the waterline (the grass rim is kept), placed in the "lakes" step so
+# structures (later steps, and the beardifier's raised ground) overwrite it exactly as they do vanilla lakes.
+# A lake gives up on uneven ground, so the hills try more often. Aim: about one pond per 6-10 chunks.
+POND_RARITY_PLAINS = 7   # one try per this many chunks
+POND_RARITY_HILLS = 4
+LAKES_STEP = 1           # GenerationStep.Decoration.LAKES
+
+
+def soul_ponds():
+    feature("soul_pond", {
+        "type": "minecraft:lake",
+        "barrier": {"id": f"{NS}:soul_dirt"},
+        "can_place_feature": {"type": "minecraft:true"},
+        "can_replace_with_air_or_fluid": {"type": "minecraft:not", "predicate": {
+            "type": "minecraft:matching_block_tag", "tag": "minecraft:features_cannot_replace"}},
+        "can_replace_with_barrier": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:not", "predicate": {"type": "minecraft:matching_block_tag", "tag": "minecraft:lava_pool_stone_cannot_replace"}},
+            {"type": "minecraft:not", "predicate": {"type": "minecraft:matching_blocks", "blocks": f"{NS}:soul_grass"}}]},
+        "fluid": {"id": "minecraft:water", "properties": {"level": "0"}}})
+
+    def pond_placement(rarity):
+        return [{"type": "minecraft:rarity_filter", "chance": rarity}, {"type": "minecraft:in_square"},
+                {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]
+    placed("soul_pond", f"{NS}:soul_pond", pond_placement(POND_RARITY_PLAINS))
+    placed("soul_pond_hills", f"{NS}:soul_pond", pond_placement(POND_RARITY_HILLS))
+    add_biome_feature("rukongai_plains", LAKES_STEP, f"{NS}:soul_pond")
+    add_biome_feature("rukongai_hills", LAKES_STEP, f"{NS}:soul_pond_hills")
 
 
 def biome_path(name):
@@ -867,4 +899,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # "python world_data.py soul_ponds" regenerates only that part.
+    if len(sys.argv) > 1:
+        for part in sys.argv[1:]:
+            globals()[part]()
+    else:
+        main()

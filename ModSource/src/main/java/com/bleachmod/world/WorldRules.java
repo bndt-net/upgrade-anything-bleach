@@ -5,8 +5,19 @@ public final class WorldRules {
     /** Portal cooldown after arriving through a Senkaimon or Garganta: 4 seconds. */
     public static final int ARRIVAL_COOLDOWN_TICKS = 4 * 20;
 
-    /** Ticks a player stands in a Senkaimon before it carries them across (creative players go at once). */
-    public static final int SENKAIMON_TRANSITION_TICKS = 30;
+    /**
+     * Ticks a player stands in the light of a Senkaimon before it carries them across (creative players go at once).
+     * A doorway you walk through, not a portal you wait in: long enough that brushing past does nothing.
+     */
+    public static final int SENKAIMON_TRANSITION_TICKS = 16;
+    /** Ticks between half-block steps of a Senkaimon's Shoji Doors sliding apart. */
+    public static final int SENKAIMON_SLIDE_TICKS = 4;
+    /** Client: ticks the white-out takes to clear once the traveller has left the light. */
+    public static final int SENKAIMON_WHITEOUT_FADE_TICKS = 24;
+    /** Client: the strongest the white-out gets (1 = the whole screen is light). */
+    public static final float SENKAIMON_WHITEOUT_MAX = 0.94f;
+    /** Client: colour of the white-out, the warm white of the gate's light. */
+    public static final int SENKAIMON_WHITEOUT_COLOR = 0xFFFBEA;
     /** Ticks an entity stands in a Garganta before it carries them across. */
     public static final int GARGANTA_TRANSITION_TICKS = 15;
 
@@ -22,7 +33,9 @@ public final class WorldRules {
     /** Light level of a Spirit Lantern. */
     public static final int SPIRIT_LANTERN_LIGHT = 14;
     /** Light level of an open Senkaimon. */
-    public static final int SENKAIMON_PORTAL_LIGHT = 11;
+    public static final int SENKAIMON_PORTAL_LIGHT = 15;
+    /** Light level of a gate cell whose door has slid half way. */
+    public static final int SENKAIMON_HALF_LIGHT = 9;
 
     /** A Garganta opened with a shard stays open this long: 20 seconds. */
     public static final int SHARD_RIFT_TICKS = 20 * 20;
@@ -36,6 +49,20 @@ public final class WorldRules {
     public static final int RIFT_HEIGHT = 3;
     /** How often the server sweeps for expired rifts. */
     public static final int RIFT_SWEEP_INTERVAL = 10;
+    /** Ticks a new Garganta hangs in the air as a crack before its teeth start to part. */
+    public static final int RIFT_CRACK_TICKS = 6;
+    /** Ticks the teeth take to part once they have started (and, at the end, each step of them snapping shut). */
+    public static final int RIFT_PART_TICKS = 4;
+    /** Light level of a Garganta as a crack, with its teeth parting, and open. */
+    public static final int[] RIFT_LIGHT = {2, 4, 6};
+    /** How often an open Garganta renews its drift of streaks (one {@code GARGANTA_DRIFT} lasts this long). */
+    public static final int RIFT_DRIFT_INTERVAL = 40;
+    /** Client: ticks the jaws take to part again once the traveller is through. */
+    public static final int GARGANTA_MAW_OPEN_TICKS = 18;
+    /** Client: teeth on each side of the screen when a Garganta closes over the traveller. */
+    public static final int GARGANTA_MAW_TEETH = 6;
+    /** Client: colour of those jaws, the black of the Garganta. */
+    public static final int GARGANTA_MAW_COLOR = 0x050308;
 
     /** How far (horizontally) arrival looks for safe ground before building a platform. */
     public static final int SAFE_SEARCH_RADIUS = 16;

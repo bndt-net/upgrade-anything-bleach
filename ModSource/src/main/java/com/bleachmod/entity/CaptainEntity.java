@@ -64,7 +64,7 @@ public class CaptainEntity extends NpcEntity {
             this.bar.setProgress(1f);
             this.bar.addPlayer(player);
         }
-        playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 1f, 0.8f);
+        CreatureSounds.play(this, CreatureSounds.Cue.CHALLENGE); // the blade drawn, the captain's pressure rises
     }
 
     /** Ends the duel and puts the captain back to rest at the post. */

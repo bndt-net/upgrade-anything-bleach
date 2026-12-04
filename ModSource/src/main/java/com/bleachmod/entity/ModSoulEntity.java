@@ -248,12 +248,32 @@ public class ModSoulEntity extends PathfinderMob implements BleachAnimatable {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PLAYER_HURT;
+        return CreatureSounds.MOD_SOUL.hurtSound();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PLAYER_DEATH;
+        return CreatureSounds.MOD_SOUL.deathSound();
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return CreatureSounds.MOD_SOUL.ambientSound();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return CreatureSounds.MOD_SOUL.interval();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return CreatureSounds.MOD_SOUL.pitch(this);
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return CreatureSounds.MOD_SOUL.volume();
     }
 
     // ------------------------------------------------------------------ animation, showcase

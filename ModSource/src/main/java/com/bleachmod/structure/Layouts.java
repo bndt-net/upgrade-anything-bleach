@@ -6,6 +6,7 @@ import static net.minecraft.core.Direction.SOUTH;
 import static net.minecraft.core.Direction.WEST;
 
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,109 +26,169 @@ final class Layouts {
 
     // ================================================================ Urahara Shop (Overworld)
 
+    /** Floor, ceiling, half width and painted-horizon height of the training ground under the Urahara Shop. */
+    static final int SHOP_CAVE_FLOOR = -22;
+    static final int SHOP_CAVE_CEIL = -9;
+    static final int SHOP_CAVE_R = 16;
+
     /**
-     * A small old shop on a stone plinth: dark posts, spruce and paper walls, display windows either side of an open
-     * front, a counter, a dark tiled gable roof. A hatch behind the counter drops by ladder into a large bare training
-     * room lit from its ceiling like a false sky.
+     * A small old candy shop in a walled yard: a stone plinth, black pine posts standing proud of white plaster walls,
+     * glazed display windows either side of an open sliding front, a tiled awning with the shop's sign board above it,
+     * and a blue kawara hip roof with wide eaves. Inside, a packed-earth shop floor with shelves of stock, a counter,
+     * a small tatami nook and, behind the counter, the hatch. Under it a long ladder drops into the vast training ground,
+     * a rocky desert under a painted sky, with a hot spring in one corner.
      */
     static void uraharaShop(Builder b) {
-        BlockState planks = Blocks.SPRUCE_PLANKS.defaultBlockState();
-        BlockState post = Blocks.DARK_OAK_LOG.defaultBlockState();
-        BlockState beamX = log(Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(), Direction.Axis.X);
-        BlockState beamZ = log(Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(), Direction.Axis.Z);
-        BlockState paper = SiteBlocks.whiteWool();
         BlockState plinth = Blocks.STONE_BRICKS.defaultBlockState();
+        BlockState post = Detail.pineLog(Direction.Axis.Y);
+        BlockState plaster = Detail.plaster();
+        BlockState planks = Detail.pinePlanks();
+        BlockState doma = SiteBlocks.mc("packed_mud");
         BlockState stone = Blocks.STONE.defaultBlockState();
+        Block tileStairs = Detail.kawaraStairs();
 
-        // ground: clear the plot, fill under it, lay the plinth
-        b.clearAbove(-7, -7, 7, 7, 1);
-        b.foundation(-6, -6, 6, 5, -1, 10, Blocks.COBBLESTONE.defaultBlockState());
-        b.fill(-6, 0, -5, 6, 0, 5, plinth);
-        b.fill(-2, 0, -6, 2, 0, -6, SiteBlocks.slab(Blocks.STONE_BRICK_SLAB, true));
+        // ---- ground: a level plot (garden, yard, the shop) with retaining walls where the hill stands higher
+        Detail.terrace(b, -12, -15, 12, 11, 12, Blocks.COBBLESTONE.defaultBlockState(), plinth);
+        b.fill(-12, 0, -15, 12, 0, 11, Blocks.GRASS_BLOCK.defaultBlockState());
 
-        // training room, dug before the shop so the shop floor and shaft come out on top of it
-        int floor = -18;
-        int ceil = -9;
-        b.fill(-11, floor, -11, 11, ceil, 11, stone);
-        b.air(-10, floor + 1, -10, 10, ceil - 1, 10);
-        for (int x = -10; x <= 10; x++)
-            for (int z = -10; z <= 10; z++) {
-                double n = b.noise(x, floor, z);
-                b.set(x, floor, z, (n < 0.2 ? Blocks.COARSE_DIRT : n < 0.35 ? Blocks.GRAVEL : Blocks.SMOOTH_SANDSTONE).defaultBlockState());
-                if (Math.floorMod(x, 4) == 2 && Math.floorMod(z, 4) == 2) b.set(x, ceil, z, Blocks.GLOWSTONE.defaultBlockState());
-                if (Math.abs(x) == 10 || Math.abs(z) == 10) {
-                    // rough walls: andesite and tuff streaks in the stone
-                    for (int y = floor + 1; y < ceil; y++) {
-                        int wx = Math.abs(x) == 10 ? Integer.signum(x) * 11 : x;
-                        int wz = Math.abs(z) == 10 ? Integer.signum(z) * 11 : z;
-                        double m = b.noise(wx, y, wz);
-                        if (m < 0.25) b.set(wx, y, wz, Blocks.ANDESITE.defaultBlockState());
-                        else if (m < 0.35) b.set(wx, y, wz, Blocks.TUFF.defaultBlockState());
-                    }
+        // ---- the training ground, dug before the shop so the shop floor and shaft come out on top of it
+        int floor = SHOP_CAVE_FLOOR;
+        int ceil = SHOP_CAVE_CEIL;
+        int r = SHOP_CAVE_R;
+        Detail.trainingGround(b, r, floor, ceil, 6);
+        // rock spires and boulders, kept off the ladder's foot (3, 1) and the chest corner
+        int[][] spires = {{-9, -8, 11}, {9, -10, 8}, {-11, 4, 7}, {10, 9, 9}, {-3, -12, 5}};
+        for (int[] sp : spires) Detail.spire(b, sp[0], sp[1], floor, sp[2] - b.random.nextInt(3), 2.0 + b.random.nextDouble());
+        for (int i = 0; i < 5; i++) {
+            int bx = b.random.nextInt(25) - 12;
+            int bz = b.random.nextInt(25) - 12;
+            if (Math.abs(bx - 3) < 4 && Math.abs(bz - 1) < 4) continue;
+            b.blob(bx, floor + 1, bz, 1.6, 1.2, 1.4, stone, null, 0.3);
+        }
+        // the hot spring in the far corner: a rock-rimmed pool, steam from a campfire under a grate
+        for (int x = -14; x <= -8; x++)
+            for (int z = 9; z <= 14; z++) {
+                double e = Math.pow((x + 11) / 3.4, 2) + Math.pow((z - 11.5) / 2.8, 2);
+                if (e <= 1.0) {
+                    b.set(x, floor - 1, z, stone);
+                    b.set(x, floor, z, Blocks.WATER.defaultBlockState());
+                } else if (e <= 1.6) {
+                    b.set(x, floor + 1, z, (b.chance(x, floor, z, 0.5) ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState());
                 }
             }
-        // a few boulders on the training ground
-        for (int i = 0; i < 4; i++) {
-            int bx = b.random.nextInt(15) - 7;
-            int bz = b.random.nextInt(15) - 7;
-            if (Math.abs(bx - 3) < 3 && Math.abs(bz - 1) < 3) continue; // keep the ladder foot free
-            b.blob(bx, floor + 1, bz, 1.8, 1.4, 1.6, Blocks.STONE.defaultBlockState(), null, 0.3);
-        }
-        b.chest(0, floor + 1, 10, NORTH, "urahara_shop_training");
+        // the camp by the ladder's foot: a mat, a lantern on a crate, the chest
+        b.fill(-2, floor + 1, 12, 2, floor + 1, 14, SiteBlocks.mc("red_carpet"));
+        b.chest(0, floor + 1, 15, NORTH, "urahara_shop_training");
+        b.set(2, floor + 1, 15, Blocks.BARREL.defaultBlockState());
+        b.set(2, floor + 2, 15, Detail.paperLantern(false));
+        b.set(-2, floor + 1, 15, Blocks.BARREL.defaultBlockState());
 
-        // shaft from under the hatch down to the room, ladder on its back side
+        // ---- the shaft under the hatch, a ladder down the whole way on a stone column
         b.fill(2, ceil, 0, 4, -1, 2, stone);
-        b.pillar(3, 2, floor + 1, ceil, Blocks.STONE_BRICKS.defaultBlockState());
+        b.pillar(3, 2, floor + 1, ceil, plinth);
         for (int y = floor + 1; y <= -1; y++) b.set(3, y, 1, SiteBlocks.ladder(NORTH));
 
-        // floor and corner posts
-        b.fill(-4, 0, -3, 4, 0, 3, planks);
-        for (int x : new int[] {-5, 5})
-            for (int z : new int[] {-4, 4}) b.pillar(x, z, 1, 4, post);
-        b.pillar(-2, -4, 1, 4, post);
-        b.pillar(2, -4, 1, 4, post);
+        // ---- the yard in front: gravel, a flagstone walk, two stone lanterns, a hedge either side
+        for (int x = -10; x <= 10; x++)
+            for (int z = -15; z <= -7; z++) {
+                double n = b.noise(x, 0, z);
+                BlockState g = Math.abs(x) <= 1 ? (n < 0.2 ? Blocks.POLISHED_ANDESITE : Blocks.STONE_BRICKS).defaultBlockState()
+                        : (n < 0.12 ? Blocks.COARSE_DIRT : n < 0.2 ? doma.getBlock() : Blocks.GRAVEL).defaultBlockState();
+                b.set(x, 0, z, g);
+            }
+        for (int z = -14; z <= -7; z++)
+            for (int x : new int[] {-11, 11}) {
+                b.set(x, 1, z, Detail.pineLeaves());
+                if (b.chance(x, 2, z, 0.6)) b.set(x, 2, z, Detail.pineLeaves());
+            }
+        Detail.toro(b, -4, 1, -14);
+        Detail.toro(b, 4, 1, -14);
+        // a bench against the shop front, barrels of stock, a broom-rack of fence posts, a potted bonsai
+        b.set(-7, 1, -8, SiteBlocks.stair(Detail.pineStairs(), SOUTH, false));
+        b.set(-6, 1, -8, SiteBlocks.stair(Detail.pineStairs(), SOUTH, false));
+        b.fill(6, 1, -8, 7, 1, -8, Blocks.BARREL.defaultBlockState());
+        b.set(7, 2, -8, Blocks.BARREL.defaultBlockState());
+        b.set(8, 1, -9, Detail.bonsai());
 
-        // back and side walls: a spruce skirting row, paper panels, a beam on top
-        b.fill(-4, 1, 4, 4, 1, 4, planks);
-        b.fill(-4, 2, 4, 4, 3, 4, paper);
-        b.pillar(0, 4, 1, 4, post);
-        for (int x : new int[] {-5, 5}) {
-            b.fill(x, 1, -3, x, 1, 3, planks);
-            b.fill(x, 2, -3, x, 3, 3, paper);
-            b.pillar(x, 0, 1, 4, post);
-            b.fill(x, 4, -3, x, 4, 3, beamZ);
+        // ---- the shop: plinth, floor, the post-and-beam walls
+        b.foundation(-8, -6, 8, 6, -1, 12, plinth);
+        b.fill(-8, 0, -6, 8, 0, 6, plinth);
+        b.fill(-6, 0, -4, 6, 0, -1, doma);          // the earth-floored shop
+        b.fill(-6, 0, 0, 6, 0, 4, Detail.engawa()); // the boarded back
+        b.air(-7, 1, -5, 7, 6, 5);
+        Detail.frameWalls(b, -7, -5, 7, 5, 1, 6, post, plaster, planks, 100, true);
+        for (int x : new int[] {-3, 3}) {
+            b.pillar(x, -5, 1, 6, post);
+            b.pillar(x, 5, 1, 6, post);
         }
-        b.fill(-4, 4, 4, 4, 4, 4, beamX);
+        for (int x : new int[] {-7, 7}) b.pillar(x, 0, 1, 6, post);
+        b.air(-5, 1, -3, 5, 6, 3);
 
-        // the shop front: display windows (sliding glazed panels) either side of a wide open doorway
-        for (int[] seg : new int[][] {{-4, -3}, {3, 4}}) {
-            b.fill(seg[0], 1, -4, seg[1], 1, -4, planks);
-            b.fill(seg[0], 2, -4, seg[1], 3, -4, SiteBlocks.whitePane());
+        // the front: display windows, the sliding doors pushed open, a lintel over the doorway
+        BlockState glass = SiteBlocks.mc("glass_pane");
+        for (int[] seg : new int[][] {{-5, -3}, {3, 5}}) b.fill(seg[0], 2, -4, seg[1], 4, -4, glass);
+        b.fill(-2, 1, -4, 2, 4, -4, Builder.AIR);
+        b.fill(-2, 1, -4, -2, 4, -4, Detail.shoji());
+        b.fill(2, 1, -4, 2, 4, -4, Detail.shoji());
+        b.fill(-2, 5, -4, 2, 5, -4, Detail.strippedPine(Direction.Axis.X));
+        // side and back windows: paper lattice
+        for (int x : new int[] {-6, 6}) {
+            b.fill(x, 2, -2, x, 4, -1, Detail.shoji());
+            b.fill(x, 2, 1, x, 4, 2, Detail.shoji());
         }
-        b.fill(-1, 1, -4, 1, 3, -4, Builder.AIR);
-        b.set(-1, 3, -4, SiteBlocks.stair(Blocks.SPRUCE_STAIRS, EAST, true));
-        b.set(1, 3, -4, SiteBlocks.stair(Blocks.SPRUCE_STAIRS, WEST, true));
-        b.fill(-4, 4, -4, 4, 4, -4, beamX);
-        b.air(-4, 1, -3, 4, 8, 3); // clear the room under the roof
+        b.fill(-4, 2, 4, -2, 4, 4, Detail.shoji());
 
-        // tiled roof with a ridge cap; paper-and-plank gables
-        b.gableRoof(-5, -4, 5, 4, 4, 1, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES.defaultBlockState(), planks);
-        b.fill(-6, 10, 0, 6, 10, 0, SiteBlocks.slab(Blocks.DEEPSLATE_TILE_SLAB, false));
-        b.set(-2, 8, 0, SiteBlocks.lantern(Blocks.LANTERN, true));
-        b.set(2, 8, 0, SiteBlocks.lantern(Blocks.LANTERN, true));
-        b.set(-3, 3, -5, SiteBlocks.lantern(Blocks.LANTERN, true));
-        b.set(3, 3, -5, SiteBlocks.lantern(Blocks.LANTERN, true));
+        // the tiled awning over the front, brackets under it, lanterns hung from it
+        b.fill(-8, 4, -6, 8, 4, -6, SiteBlocks.stair(tileStairs, SOUTH, false));
+        for (int x : new int[] {-7, -3, 3, 7}) b.set(x, 3, -6, SiteBlocks.stair(Detail.pineStairs(), SOUTH, true));
+        b.set(-5, 3, -6, Detail.paperLantern(true));
+        b.set(5, 3, -6, Detail.paperLantern(true));
+        // the sign board over the awning: a pale board framed in pine with four dark characters
+        b.fill(-5, 5, -6, 5, 6, -6, Blocks.BIRCH_PLANKS.defaultBlockState());
+        b.pillar(-5, -6, 5, 6, planks);
+        b.pillar(5, -6, 5, 6, planks);
+        for (int x : new int[] {-3, -1, 1, 3}) b.pillar(x, -6, 5, 6, SiteBlocks.mc("black_terracotta"));
 
-        // the counter, the stock behind it, the shop chest and the hatch
-        b.fill(-4, 1, -1, 0, 1, -1, SiteBlocks.stair(Blocks.SPRUCE_STAIRS, SOUTH, true));
-        b.set(-3, 2, -1, SiteBlocks.lantern(Blocks.LANTERN, false));
-        b.set(-1, 2, -1, Blocks.FLOWER_POT.defaultBlockState());
-        b.fill(-4, 1, 3, -2, 1, 3, Blocks.BARREL.defaultBlockState());
-        b.fill(-4, 2, 3, -2, 2, 3, Blocks.BOOKSHELF.defaultBlockState());
-        b.set(-4, 1, 2, Blocks.BARREL.defaultBlockState());
+        // the hip roof of blue kawara, wide eaves on rafter ends
+        Detail.hipRoof(b, -7, -5, 7, 5, 7, 2, tileStairs, Detail.kawaraSlab(), Detail.kawara(), Detail.pineStairs());
+
+        // ---- inside: shelves of stock along the walls of the shop
+        for (int z = -3; z <= -1; z++) {
+            b.set(-5, 1, z, Blocks.BARREL.defaultBlockState());
+            b.set(-5, 2, z, Blocks.CHISELED_BOOKSHELF.defaultBlockState());
+            b.set(-5, 3, z, SiteBlocks.slab(Detail.pineSlab(), false));
+            b.set(5, 1, z, SiteBlocks.slab(Detail.pineSlab(), true));
+            b.set(5, 2, z, z == -2 ? Blocks.DECORATED_POT.defaultBlockState() : SiteBlocks.mc(z == -3 ? "pink_candle" : "lime_candle"));
+            b.set(5, 3, z, SiteBlocks.slab(Detail.pineSlab(), true));
+        }
+        b.set(5, 4, -2, Blocks.FLOWER_POT.defaultBlockState());
+        b.set(-5, 4, -2, Blocks.DECORATED_POT.defaultBlockState());
+        // the counter (upside-down stairs as a top), what stands on it
+        b.fill(-5, 1, 0, 0, 1, 0, SiteBlocks.stair(Detail.pineStairs(), SOUTH, true));
+        b.set(-4, 2, 0, Detail.paperLantern(false));
+        b.set(-1, 2, 0, Blocks.FLOWER_POT.defaultBlockState());
+        b.set(-2, 2, 0, SiteBlocks.mc("brown_candle"));
+        // the back room: the tatami nook with a low table and cushions, the shop chest, stock barrels
+        b.fill(-5, 1, 2, -3, 1, 3, Detail.tatami());
+        b.set(-4, 1, 3, Detail.teaTable());
+        b.set(-5, 1, 2, Detail.zabuton());
+        b.set(-3, 1, 2, Detail.zabuton());
         b.chest(0, 1, 3, NORTH, "urahara_shop");
-        b.set(3, 0, 1, SiteBlocks.floorHatch(Blocks.SPRUCE_TRAPDOOR, NORTH));
-        b.set(4, 1, 3, Blocks.BARREL.defaultBlockState());
+        b.set(-1, 1, 3, Blocks.BOOKSHELF.defaultBlockState());
+        b.set(5, 1, 3, Blocks.BARREL.defaultBlockState());
+        b.set(5, 2, 3, Blocks.BARREL.defaultBlockState());
+        b.set(5, 3, 3, Detail.paperLantern(false));
+        b.set(5, 1, 2, Blocks.BARREL.defaultBlockState());
+        b.set(3, 0, 1, SiteBlocks.floorHatch(Detail.pineTrapdoor(), NORTH));
+        // light: paper lanterns hung from the ceiling
+        for (int[] l : new int[][] {{-3, -2}, {3, -2}, {-2, 2}, {2, 2}}) b.set(l[0], 6, l[1], Detail.paperLantern(true));
+
+        // ---- the garden round the sides and back: a black pine, a cherry, shrubs, stepping stones
+        Detail.blackPine(b, -10, 8, 6, 3);
+        Detail.roundTree(b, 11, 9, 4, Blocks.CHERRY_LOG.defaultBlockState(), SiteBlocks.leaves(Blocks.CHERRY_LEAVES), 2.2);
+        Detail.garden(b, -12, -6, 12, 11, 0.22, 0, Blocks.SHORT_GRASS.defaultBlockState(), Blocks.FERN.defaultBlockState(),
+                Blocks.AZALEA.defaultBlockState(), Blocks.LILY_OF_THE_VALLEY.defaultBlockState());
+        Detail.steppingStones(b, 10, -6, 10, 6, Blocks.POLISHED_ANDESITE.defaultBlockState());
 
         // Kisuke Urahara behind the counter, facing the door (Design/Expansion.md, section 5)
         b.resident(-2, 1, 1, Site.URAHARA, NORTH, 2);

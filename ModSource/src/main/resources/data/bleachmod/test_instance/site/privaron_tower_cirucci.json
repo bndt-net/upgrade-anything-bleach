@@ -1,0 +1,10 @@
+{
+  "type": "bleachmod:site",
+  "site": "privaron_tower_cirucci",
+  "environment": "bleachmod:sites",
+  "structure": "bleachmod:site_test/privaron_tower_cirucci",
+  "max_ticks": 12000,
+  "required": false,
+  "manual_only": true,
+  "sky_access": true
+}

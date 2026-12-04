@@ -13,17 +13,755 @@
               "minecraft:written_book_content": {
                 "title": "Asauchi and the Naming of Swords",
                 "author": "Shin'o Academy",
+                "generation": 1,
                 "pages": [
-                  "Every student of the Academy is lent a blade with no name. It is plain, it is pale, and the instructors call it an Asauchi.",
-                  "An Asauchi has no spirit of its own, but it can hold one. It was forged by a master of the Royal Guard, Oetsu Nimaiya, who is said to have made the first Zanpakuto.",
-                  "The sword is a blank. What you press into it is yours, and it will take whatever you give. Fear makes a coward's sword. Mercy makes a gentle one.",
-                  "Carry it everywhere. Sleep beside it. Strike with it and let it watch you work, for the sword learns the way you fight and slowly becomes the sword you deserve.",
-                  "Instructors have noted a curious rule. A student who strikes only from a distance, or who flees every fight, ends with a thin and wary blade.",
-                  "A student who meets every enemy hand to hand ends with a hungry blade. The sword is a mirror, and mirrors are not flattering.",
-                  "When the sword has taken enough of you, it stops being a loan. It becomes your Zanpakuto, and one day, perhaps, it will speak.",
-                  "You cannot buy it, you cannot forge it, and you cannot take another's. An Asauchi is earned or it is nothing. Ask the dojo."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Asauchi and the",
+                        "bold": true,
+                        "color": "#263F7A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Naming of Swords",
+                        "bold": true,
+                        "color": "#263F7A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A primer of the",
+                        "color": "#4A4F63",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Shin'o Academy",
+                        "color": "#4A4F63",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Shin'o Academy",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Nameless",
+                        "bold": true,
+                        "color": "#263F7A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Blade",
+                        "bold": true,
+                        "color": "#263F7A"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "very student of the",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Academy is lent a",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "blade with no name. It",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "is plain, it is pale, and",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the instructors call it",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "an Asauchi.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "An Asauchi has no",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "spirit of its own, but it",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "can hold one. It was",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "forged by a master of",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the Royal Guard,",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Oetsu Nimaiya, who is",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "said to have made the",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "first Zanpakuto.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "What It Learns",
+                        "bold": true,
+                        "color": "#263F7A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "he sword is a blank.",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "What you press into",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "it is yours, and it will",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "take whatever you",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "give. Fear makes a",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "coward's sword. Mercy",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "makes a gentle one.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Carry it everywhere.",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Sleep beside it. Strike",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "with it and let it watch",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "you work, for the",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "sword learns the way",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "you fight and slowly",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "becomes the sword",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "you deserve.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Instructors have",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "noted a curious rule.",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "A student who strikes",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "only from a distance,",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "or who flees every",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "fight, ends with a thin",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and wary blade.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "A student who meets",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "every enemy hand to",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "hand ends with a",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "hungry blade.",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The sword is a",
+                        "color": "#3B3B6B",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "mirror, and mirrors",
+                        "color": "#3B3B6B",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "are not flattering.",
+                        "color": "#3B3B6B",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Naming",
+                        "bold": true,
+                        "color": "#263F7A"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "hen the sword has",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "taken enough of",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "you, it stops being a",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "loan. It becomes your",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Zanpakuto, and one",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "day, perhaps, it will",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "speak.",
+                        "color": "#1E2230"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "You cannot buy it, you",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "cannot forge it, and",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "you cannot take",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "another's. An Asauchi",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "is earned or it is",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "nothing.",
+                        "color": "#1E2230"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Ask the dojo.",
+                        "color": "#4A4F63",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#263F7A",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.asauchi_and_the_naming_of_swords.title",
+                "fallback": "Asauchi and the Naming of Swords",
+                "color": "#93B4FF",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.asauchi_and_the_naming_of_swords.kind",
+                  "fallback": "A primer of the Shin'o Academy",
+                  "color": "#A9B3C9",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_asauchi_and_the_naming_of_swords"
             }
           }
         }

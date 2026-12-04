@@ -313,12 +313,12 @@ def panel_first_person(m, tex, quads, W=960, H=540):
     return img, {"zone": cover_zone, "screen": cover_all, "clipped": cv.clipped}
 
 
-def panel_third_person(m, tex, quads, W=540, H=540, pp=170.0):
+def panel_third_person(m, tex, quads, W=540, H=540, pp=170.0, cx=0.42, note=True):
     """Side view from the player's right, orthographic. pp = pixels per block."""
     cv = Canvas(W, H, (196, 204, 214))
     # camera on -X looking +X: camera basis rows = right(+Z), up(+Y), back(-X)
     R = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], float)
-    cam = Camera(W, H, R, t=(0, 0, 0), scale=pp, center=(W * 0.42, H * 0.86))
+    cam = Camera(W, H, R, t=(0, 0, 0), scale=pp, center=(W * cx, H * 0.86))
     cv.draw(player_quads(), entity_matrix(0), cam, None, is_item=False)
     cv.draw(quads, third_person_matrix(m["display"]), cam, tex)
     # reference: a second player 1.1 blocks behind holding a vanilla diamond sword
@@ -329,7 +329,8 @@ def panel_third_person(m, tex, quads, W=540, H=540, pp=170.0):
     cv.draw(vq, off @ third_person_matrix(VANILLA_HANDHELD_DISPLAY), cam, vt, is_item=False)
     img = cv.image()
     d = ImageDraw.Draw(img)
-    d.text((8, H - 24), "left, faded: vanilla diamond sword for scale", fill=(60, 60, 60), font=font(15))
+    if note:
+        d.text((8, H - 24), "left, faded: vanilla diamond sword for scale", fill=(60, 60, 60), font=font(15))
     gy = int(H * 0.86)
     d.line([0, gy, W, gy], fill=(90, 96, 104), width=2)
     for k in range(4):         # one-block ticks
@@ -390,7 +391,7 @@ def label(img, text, sz=20):
     d.text((8, 4), text, fill=(240, 240, 240), font=f)
 
 
-def sheet(item_id, extra_head=False, close=(35.0, -20.0, -48.0)):
+def sheet(item_id, extra_head=False, close=(35.0, -20.0, -48.0), length=None):
     m, tex, quads = load_model(item_id)
     fp, stats = panel_first_person(m, tex, quads)
     tp = panel_third_person(m, tex, quads)
@@ -408,7 +409,9 @@ def sheet(item_id, extra_head=False, close=(35.0, -20.0, -48.0)):
     d = ImageDraw.Draw(out)
     n = len(m["elements"])
     texsz = tex.shape[0]
-    d.text((10, 8), "%s   %d elements   texture %dx%d" % (item_id, n, texsz, texsz),
+    d.text((10, 8), "%s   %d elements   texture %dx%d%s" % (item_id, n, texsz, texsz,
+                                                        ("   third person length %.2f m (player 1.8 m)" % length)
+                                                        if length else ""),
            fill=(255, 255, 255), font=font(22))
     out.paste(fp, (0, 40))
     out.paste(tp, (fp.width, 40))
@@ -438,3 +441,81 @@ def contact(paths, out_path):
     for i, im in enumerate(ims):
         sheet_.paste(im.resize((w, h), Image.LANCZOS), ((i % cols) * w, (i // cols) * h))
     sheet_.save(out_path)
+
+
+# ----------------------------------------------------------------------------- overview sheets
+SHEETS_DIR = os.path.join(hk.MODSRC, "..", "Design", "sheets")
+PER_PAGE = 10
+
+
+def overview_tile(item_id, W=1000, H=430):
+    """One item: third person beside the player (true scale, vanilla sword ghost) and a close-up."""
+    m, tex, quads = load_model(item_id)
+    tp = panel_third_person(m, tex, quads, W=520, H=H - 30, pp=125.0, cx=0.36, note=False)
+    try:
+        import importlib
+        yaw, pitch, roll = getattr(importlib.import_module("held_" + item_id), "CLOSE_VIEW", (35.0, -20.0, -48.0))
+    except ImportError:
+        yaw, pitch, roll = 35.0, -20.0, -48.0
+    cl = panel_close(m, tex, quads, W=W - 520, H=H - 30, yaw=yaw, pitch=pitch, roll=roll)
+    out = Image.new("RGB", (W, H), (24, 24, 28))
+    out.paste(tp, (0, 30))
+    out.paste(cl, (520, 30))
+    d = ImageDraw.Draw(out)
+    L = hk.LENGTHS.get(item_id)
+    d.text((8, 5), "%s%s   %d elements" % (item_id, ("   %.2f m" % L) if L else "", len(m["elements"])),
+           fill=(255, 255, 255), font=font(20))
+    return out
+
+
+def before_after(pairs, W=1000):
+    """Rows of (title, before_png, after_png): the old and new per-item preview sheets side by side."""
+    rows = []
+    for title, a, b in pairs:
+        if not (os.path.exists(a) and os.path.exists(b)):
+            continue
+        ia, ib = Image.open(a), Image.open(b)
+        w = W
+        h = int(ia.height * (w / ia.width))
+        row = Image.new("RGB", (2 * w, h + 34), (24, 24, 28))
+        row.paste(ia.resize((w, h), Image.LANCZOS), (0, 34))
+        row.paste(ib.resize((w, int(ib.height * (w / ib.width))), Image.LANCZOS), (w, 34))
+        d = ImageDraw.Draw(row)
+        d.text((8, 6), title + "  BEFORE", fill=(255, 200, 120), font=font(22))
+        d.text((w + 8, 6), title + "  AFTER", fill=(140, 255, 160), font=font(22))
+        rows.append(row)
+    return rows
+
+
+def overview(ids, cols=2):
+    """Design/sheets/held_swords.png (+ _2, _3 ...): page 1 opens with the before/after rows."""
+    os.makedirs(SHEETS_DIR, exist_ok=True)
+    before = os.path.join(hk.PREVIEW_DIR, "_before")
+    head = before_after([(i, os.path.join(before, i + ".png"), os.path.join(hk.PREVIEW_DIR, i + ".png"))
+                         for i in ("zangetsu", "hollow_mask")])
+    tiles = [overview_tile(i) for i in ids]
+    first = PER_PAGE - 4 if head else PER_PAGE          # tiles on page 1 (the before/after rows take room)
+    pages = [tiles[:first]] + [tiles[k:k + PER_PAGE] for k in range(first, len(tiles), PER_PAGE)]
+    pages = [p for p in pages if p]
+    out = []
+    for pi, tl in enumerate(pages):
+        rows = (len(tl) + cols - 1) // cols
+        tw, th = tl[0].size
+        extra = head if pi == 0 else []
+        sheet_ = Image.new("RGB", (tw * cols, th * rows + sum(r.height for r in extra)), (24, 24, 28))
+        y = 0
+        for r in extra:
+            sheet_.paste(r, (0, y))
+            y += r.height
+        for i, t in enumerate(tl):
+            sheet_.paste(t, ((i % cols) * tw, y + (i // cols) * th))
+        name = "held_swords.png" if pi == 0 else "held_swords_%d.png" % (pi + 1)
+        p = os.path.join(SHEETS_DIR, name)
+        sheet_.save(p)
+        out.append(p)
+    k = len(pages) + 1
+    while os.path.exists(os.path.join(SHEETS_DIR, "held_swords_%d.png" % k)):
+        os.remove(os.path.join(SHEETS_DIR, "held_swords_%d.png" % k))
+        k += 1
+    print("overview:", ", ".join(os.path.basename(p) for p in out))
+    return out

@@ -1,0 +1,10 @@
+{
+  "type": "bleachmod:site",
+  "site": "hollow_den",
+  "environment": "bleachmod:sites",
+  "structure": "bleachmod:site_test/hollow_den",
+  "max_ticks": 12000,
+  "required": false,
+  "manual_only": true,
+  "sky_access": true
+}

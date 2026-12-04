@@ -199,6 +199,7 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
             name = "";
         }
         this.entityData.set(SHOWCASE, name);
+        if (isAddedToLevel()) SpiritSense.refreshSight(level()); // an exhibit is shown to everyone, aware or not
     }
 
     @Override
@@ -280,8 +281,30 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
     boolean canHarm(LivingEntity e) {
         if (e == this || !e.isAlive()) return false;
         if (e instanceof Player p && (p.isCreative() || p.isSpectator())) return false;
+        if (e instanceof Player p && SpiritSense.isHollow(this) && !SpiritSense.senses(this, p)) return false; // spirit sense
         if (kind().hostile()) return !e.is(ModKeys.HOLLOWS);
         return e == getTarget() || e.is(ModKeys.HOLLOWS);
+    }
+
+    // Spirit sense (Arrancar and Espada are Hollows): unseen, unheard and untouchable for a player who cannot sense them.
+    @Override
+    public boolean broadcastToPlayer(ServerPlayer player) {
+        return SpiritSense.shownTo(player, this, this.showcaseMode);
+    }
+
+    @Override
+    public void playSound(SoundEvent sound, float volume, float pitch) {
+        if (!SpiritSense.sound(this, sound, volume, pitch)) super.playSound(sound, volume, pitch);
+    }
+
+    @Override
+    public void push(Entity other) {
+        if (!SpiritSense.passesThrough(this, other)) super.push(other);
+    }
+
+    @Override
+    protected void doPush(Entity other) {
+        if (!SpiritSense.passesThrough(this, other)) super.doPush(other);
     }
 
     @Override
@@ -313,7 +336,10 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
             getNavigation().moveTo(home.x, home.y, home.z, 1.0);
         }
         if (this.bar != null) this.bar.setProgress(Math.clamp(getHealth() / getMaxHealth(), 0f, 1f));
-        if (this.bar != null && barForAll() && !this.showcaseMode && this.tickCount % 20 == 0) SpiritSense.syncBar(this.bar, this, this.seen);
+        if (this.bar != null && this.tickCount % 20 == 0) {
+            if (barForAll() && !this.showcaseMode) SpiritSense.syncBar(this.bar, this, this.seen);
+            else com.bleachmod.entity.bossbar.BossBarRules.refreshName(this.bar, this); // captains: duelist only
+        }
     }
 
     /** How far from its post this NPC roams: the Espada hall, Jidanbo's leash, the duel ring. */
@@ -347,11 +373,13 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
         playAnim(Anim.A_RELEASE, NpcKind.RELEASE_TICKS);
         Vec3 mid = position().add(0, getBbHeight() * 0.5, 0);
         if (kind().role == NpcKind.Role.ESPADA) {
-            Vfx.play(level, mid, VfxKind.BOSS_ROAR, Vec3.ZERO, Math.max(1f, getBbHeight() / 2f), NpcMoves.color(kind()));
-            playSound(SoundEvents.WARDEN_ROAR, 3f, 0.9f);
+            Vfx.play(level, mid, VfxKind.BOSS_ROAR, Vec3.ZERO, Math.max(1f, getBbHeight() / 2f), NpcMoves.color(kind()),
+                    p -> SpiritSense.shownTo(p, this, this.showcaseMode));
+            CreatureSounds.play(this, CreatureSounds.release(kind(), phase));
         } else {
-            Vfx.play(level, mid, VfxKind.RELEASE_BANKAI, Vec3.ZERO, 1.5f, NpcMoves.color(kind()));
-            playSound(SoundEvents.TRIDENT_THUNDER.value(), 2f, 1.2f);
+            Vfx.play(level, mid, VfxKind.RELEASE_BANKAI, Vec3.ZERO, 1.5f, NpcMoves.color(kind()),
+                    p -> SpiritSense.shownTo(p, this, this.showcaseMode));
+            CreatureSounds.play(this, CreatureSounds.release(kind(), phase));
         }
         if (getCustomName() == null && this.bar != null) this.bar.setName(getDisplayName());
         NpcMoves.onPhase(this, level, phase);
@@ -398,7 +426,7 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
         this.seen.add(player);
-        if (this.bar != null && barForAll() && !this.showcaseMode && (!SpiritSense.isHollow(this) || SpiritSense.senses(this, player))) {
+        if (this.bar != null && barForAll() && !this.showcaseMode && com.bleachmod.entity.bossbar.BossBarRules.wants(this.bar, this, player)) {
             this.bar.addPlayer(player);
         }
     }
@@ -471,17 +499,30 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return kind().hostile() ? SoundEvents.WITHER_SKELETON_HURT : SoundEvents.PLAYER_HURT;
+        return CreatureSounds.npc(kind()).hurtSound();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return kind().hostile() ? SoundEvents.WITHER_SKELETON_DEATH : SoundEvents.PLAYER_DEATH;
+        return CreatureSounds.npc(kind()).deathSound();
+    }
+
+    /** Sandals on the block's own step sound; Jidanbo adds a heavy footfall. */
+    @Override
+    protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState blockState) {
+        super.playStepSound(pos, blockState);
+        CreatureSounds.Voice voice = CreatureSounds.npc(kind());
+        if (voice.step() != null) playSound(voice.step().get(), voice.volume() * CreatureSounds.STEP_SHARE, voice.pitch(this));
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return CreatureSounds.npc(kind()).volume();
     }
 
     @Override
     public float getVoicePitch() {
-        return (float) Math.clamp(1.25 - kind().height * 0.12, 0.5, 1.2);
+        return CreatureSounds.npc(kind()).pitch(this);
     }
 
     @Override

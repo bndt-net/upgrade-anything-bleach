@@ -43,6 +43,7 @@ public final class CombatInit {
         NeoForge.EVENT_BUS.addListener(OneSword::onPickup);
         NeoForge.EVENT_BUS.addListener(ArmorSets::onFall);
         NeoForge.EVENT_BUS.addListener(ArmorSets::onEffectApplicable);
+        NeoForge.EVENT_BUS.addListener(ArmorSets::onTooltip); // client only: the "Full set: ..." line
         // Section 9 charms: Omamori double drops, Kenpachi's Bells kill XP.
         NeoForge.EVENT_BUS.addListener(CharmEffects::onDrops);
         NeoForge.EVENT_BUS.addListener(CharmEffects::onDeath);
@@ -51,6 +52,7 @@ public final class CombatInit {
         NeoForge.EVENT_BUS.addListener(Bond::onDeath);
         NeoForge.EVENT_BUS.addListener(Bond::onBroken);
         NeoForge.EVENT_BUS.addListener(Bond::onTooltip); // fires on the client only
+        NeoForge.EVENT_BUS.addListener(Unbound::onTooltip); // client only: "answers to anyone in Creative"
         NeoForge.EVENT_BUS.addListener(TrainingGear::onDamagePre);
         NeoForge.EVENT_BUS.addListener(BoneCraft::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(BoneCraft::onDrops);
@@ -75,5 +77,6 @@ public final class CombatInit {
     private static void onServerStopped(ServerStoppedEvent event) {
         Delayed.clear();
         Binding.clear();
+        Unbound.clear();
     }
 }

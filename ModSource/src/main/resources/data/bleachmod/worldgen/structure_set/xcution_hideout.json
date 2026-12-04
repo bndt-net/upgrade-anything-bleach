@@ -2,8 +2,12 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 1149537107,
-    "separation": 16,
-    "spacing": 52
+    "separation": 27,
+    "spacing": 67,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 4
+    }
   },
   "structures": [
     {

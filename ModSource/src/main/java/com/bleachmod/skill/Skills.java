@@ -1,0 +1,289 @@
+package com.bleachmod.skill;
+
+import java.util.List;
+
+import com.bleachmod.core.ModKeys;
+import com.bleachmod.progression.Progression;
+import com.bleachmod.progression.SoulData;
+import com.bleachmod.progression.Stage;
+import com.bleachmod.skill.SkillTree.Effect;
+import com.bleachmod.skill.SkillTree.Node;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * The skill tree's public face: points, ranks, the one read-only hook other lanes call ({@link #bonus}), and the
+ * server's checks for buying and resetting. Everything that changes ranks runs on the server; the client reads the
+ * synced attachment through the same methods. COMMON class.
+ */
+public final class Skills {
+    /** Why a node cannot take another rank right now ({@code NONE}: it can). Checked in this order. */
+    public enum Lock { NONE, MAXED, NOT_AWAKENED, WRONG_PATH, RIVAL, REQUIRES, LEVEL, POINTS }
+
+    // ------------------------------------------------------------------ data
+
+    public static SkillData get(Player player) {
+        return player.getData(SkillInit.SKILLS);
+    }
+
+    static void set(Player player, SkillData data) {
+        if (!data.equals(get(player))) {
+            player.setData(SkillInit.SKILLS, data);
+        }
+    }
+
+    /** The player's rank in a node, clamped to the table's maximum (0 for unknown ids). */
+    public static int rank(Player player, String id) {
+        return rank(get(player), id);
+    }
+
+    static int rank(SkillData data, String id) {
+        Node node = SkillTree.get(id);
+        return node == null ? 0 : Math.min(node.maxRank(), data.rank(id));
+    }
+
+    // ------------------------------------------------------------------ points
+
+    /** Points earned: a pure function of the saved spirit level, stage and path (Design/SkillTree.md, "Points"). */
+    public static int pointsEarned(Player player) {
+        return pointsEarned(Progression.get(player));
+    }
+
+    public static int pointsEarned(SoulData data) {
+        if (!data.isAwakened()) {
+            return 0;
+        }
+        int stage = Math.clamp(data.stage(), Stage.SOUL_REAPER, Stage.VISORED);
+        int points = SkillTree.AWAKEN_POINTS + Math.max(0, data.level()) + SkillTree.STAGE_POINTS * (stage - Stage.SOUL_REAPER);
+        if (Progression.effectivePath(data) == SoulData.PATH_FULLBRINGER && stage >= Stage.BANKAI
+                && data.level() >= SkillTree.FULLBRING_LAST_POINTS_LEVEL) {
+            points += SkillTree.STAGE_POINTS; // Fullbring has no stage 4
+        }
+        return points;
+    }
+
+    public static int pointsSpent(Player player) {
+        return pointsSpent(get(player));
+    }
+
+    public static int pointsSpent(SkillData data) {
+        int spent = 0;
+        for (var e : data.ranks().entrySet()) {
+            Node node = SkillTree.get(e.getKey());
+            if (node != null) {
+                spent += Math.min(node.maxRank(), Math.max(0, e.getValue())) * node.cost();
+            }
+        }
+        return spent;
+    }
+
+    /** Free points; negative when ranks were bought in Creative beyond what survival has earned. */
+    public static int pointsFree(Player player) {
+        return pointsEarned(player) - pointsSpent(player);
+    }
+
+    // ------------------------------------------------------------------ effects
+
+    /** True while the node's effects apply: it has ranks and the player is awakened on its path, or in Creative. */
+    public static boolean active(Player player, Node node) {
+        if (rank(player, node.id()) <= 0) {
+            return false;
+        }
+        if (player.isCreative()) {
+            return true;
+        }
+        SoulData soul = Progression.get(player);
+        return soul.isAwakened() && node.branch().openTo(Progression.effectivePath(soul));
+    }
+
+    /**
+     * THE hook for other lanes: a multiplier for a MULT stat (1.0 with no ranks; costs, upkeep and cooldowns go below 1),
+     * or an amount to add for a FLAT stat (0 with no ranks). Safe and cheap on either side, every hit.
+     */
+    public static float bonus(Player player, SkillStat stat) {
+        List<Node> nodes = SkillTree.byStat(stat);
+        boolean gather = stat == SkillStat.REIATSU_REGEN && inReishiAir(player);
+        if (nodes.isEmpty() && !gather) {
+            return stat.mult ? 1f : 0f;
+        }
+        SkillData data = get(player);
+        if (data.isEmpty()) {
+            return stat.mult ? 1f : 0f;
+        }
+        double sum = sum(player, data, nodes, stat);
+        if (gather) {
+            sum += sum(player, data, SkillTree.byStat(SkillStat.REISHI_GATHER), SkillStat.REISHI_GATHER);
+        }
+        return stat.mult ? (float) Math.clamp(1.0 + sum, 0.1, 10.0) : (float) sum;
+    }
+
+    private static double sum(Player player, SkillData data, List<Node> nodes, SkillStat stat) {
+        if (nodes.isEmpty()) {
+            return 0;
+        }
+        boolean creative = player.isCreative();
+        SoulData soul = Progression.get(player);
+        int path = Progression.effectivePath(soul);
+        double sum = 0;
+        for (Node node : nodes) {
+            int r = rank(data, node.id());
+            if (r <= 0 || !(creative || soul.isAwakened() && node.branch().openTo(path))) {
+                continue;
+            }
+            for (Effect e : node.effects()) {
+                if (e.stat() == stat) {
+                    sum += e.perRank() * r;
+                }
+            }
+        }
+        return sum;
+    }
+
+    /** Reishi Gathering works where the air is dense with Reishi: Hueco Mundo and Soul Society. */
+    private static boolean inReishiAir(Player player) {
+        var dim = player.level().dimension();
+        return dim == ModKeys.HUECO_MUNDO || dim == ModKeys.SOUL_SOCIETY;
+    }
+
+    /** Shorthand: does the player have this keystone (or node) working? */
+    static boolean has(Player player, String id) {
+        Node node = SkillTree.get(id);
+        return node != null && active(player, node);
+    }
+
+    // ------------------------------------------------------------------ hooks for other systems
+
+    /** Wipes every rank and every modifier the tree gave, free (for systems that strip a player's Bleach powers). */
+    public static void reset(ServerPlayer player) {
+        set(player, SkillData.EMPTY);
+        SkillEffects.refresh(player);
+    }
+
+    /** Call right after a Shunpo, Hirenkyaku or Bringer Light moved the player (Utsusemi and Senka start here). */
+    public static void onFlashStep(ServerPlayer player) {
+        SkillEffects.flashStepped(player);
+    }
+
+    // ------------------------------------------------------------------ buying (server checks; the client mirrors them)
+
+    /** Why {@code node} cannot take another rank now, or {@link Lock#NONE}. Creative ignores everything but the cap. */
+    public static Lock lock(Player player, Node node) {
+        SkillData data = get(player);
+        int have = rank(data, node.id());
+        if (have >= node.maxRank()) {
+            return Lock.MAXED;
+        }
+        if (player.isCreative()) {
+            return Lock.NONE;
+        }
+        SoulData soul = Progression.get(player);
+        if (!soul.isAwakened()) {
+            return Lock.NOT_AWAKENED;
+        }
+        if (!node.branch().openTo(Progression.effectivePath(soul))) {
+            return Lock.WRONG_PATH;
+        }
+        if (have == 0 && rival(data, node) != null) {
+            return Lock.RIVAL;
+        }
+        for (String req : node.requires()) {
+            if (rank(data, req) <= 0) {
+                return Lock.REQUIRES;
+            }
+        }
+        if (soul.level() < node.minLevel()) {
+            return Lock.LEVEL;
+        }
+        if (pointsEarned(soul) - pointsSpent(data) < node.cost()) {
+            return Lock.POINTS;
+        }
+        return Lock.NONE;
+    }
+
+    /** The node of the same alteration group that already has ranks, or null. */
+    public static Node rival(SkillData data, Node node) {
+        for (Node other : SkillTree.alternatives(node)) {
+            if (rank(data, other.id()) > 0) {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    /** The first prerequisite without a rank, or null. */
+    public static Node missingRequirement(SkillData data, Node node) {
+        for (String req : node.requires()) {
+            if (rank(data, req) <= 0) {
+                return SkillTree.get(req);
+            }
+        }
+        return null;
+    }
+
+    /** The message for a lock, as the screen's tooltip and the server's refusal both say it. */
+    public static Component lockMessage(Player player, Node node, Lock lock) {
+        SkillData data = get(player);
+        return switch (lock) {
+            case NONE -> Component.translatable("skill.bleachmod.state.open");
+            case MAXED -> Component.translatable("skill.bleachmod.state.maxed");
+            case NOT_AWAKENED -> Component.translatable("skill.bleachmod.state.not_awakened");
+            case WRONG_PATH -> Component.translatable("skill.bleachmod.state.wrong_path",
+                    Component.translatable(Progression.pathKey(node.branch().path)));
+            case RIVAL -> {
+                Node rival = rival(data, node);
+                yield Component.translatable("skill.bleachmod.state.rival",
+                        rival == null ? Component.literal("?") : Component.translatable(rival.key()));
+            }
+            case REQUIRES -> {
+                Node req = missingRequirement(data, node);
+                yield Component.translatable("skill.bleachmod.state.requires",
+                        req == null ? Component.literal("?") : Component.translatable(req.key()));
+            }
+            case LEVEL -> Component.translatable("skill.bleachmod.state.level", node.minLevel(), Progression.get(player).level());
+            case POINTS -> Component.translatable("skill.bleachmod.state.points");
+        };
+    }
+
+    /** Server: buys one rank. Returns null on success or the reason it was refused. */
+    static Component buy(ServerPlayer player, String id) {
+        Node node = SkillTree.get(id);
+        if (node == null) {
+            return Component.translatable("skill.bleachmod.state.unknown");
+        }
+        Lock lock = lock(player, node);
+        if (lock != Lock.NONE) {
+            return lockMessage(player, node, lock);
+        }
+        SkillData data = get(player);
+        set(player, data.with(id, rank(data, id) + 1));
+        SkillEffects.refresh(player);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, player.getSoundSource(), 0.6f, 1.6f);
+        return null;
+    }
+
+    /** Server: the paid reset (5 experience levels, free in Creative). Returns null on success or the reason it was refused. */
+    static Component respec(ServerPlayer player) {
+        SkillData data = get(player);
+        if (data.isEmpty()) {
+            return Component.translatable("skill.bleachmod.respec.nothing");
+        }
+        if (!player.isCreative()) {
+            if (player.experienceLevel < SkillTree.RESPEC_LEVELS) {
+                return Component.translatable("skill.bleachmod.respec.cost", SkillTree.RESPEC_LEVELS);
+            }
+            player.giveExperienceLevels(-SkillTree.RESPEC_LEVELS);
+        }
+        int refunded = pointsSpent(data);
+        reset(player);
+        player.sendSystemMessage(Component.translatable("skill.bleachmod.respec.done", refunded).withStyle(ChatFormatting.LIGHT_PURPLE));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, player.getSoundSource(), 1f, 0.7f);
+        return null;
+    }
+
+    private Skills() {
+    }
+}

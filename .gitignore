@@ -10,6 +10,8 @@ Pack/out/
 logs/
 __pycache__/
 *.pyc
+# Generator caches (rebuilt on the next run)
+ModSource/tools/preview/structures/.cache/
 # Other sessions' scratch work
 GeckoBenchTrial/
 /PathStats.java

@@ -53,6 +53,7 @@ public class BleachMod {
         Vfx.init(modBus);
         GoodsInit.init(modBus);
         ForgeInit.init(modBus);
+        com.bleachmod.skill.SkillInit.init(modBus);
 
         // Cross-lane wiring: lanes expose hooks so they never import each other's classes.
         com.bleachmod.structure.StructureHooks.pitStarter = new com.bleachmod.structure.StructureHooks.PitStarter() {

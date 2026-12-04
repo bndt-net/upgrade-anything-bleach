@@ -351,6 +351,25 @@ Other paths (`PathStats`):
 | Licht Regen | 12 or 24 arrows at one target | check that each arrow lands (reset the hit cooldown as `Techniques.hurt` does), otherwise only the first counts | Not verified |
 | Blut Vene, Hirenkyaku, Bringer Light, Soul Pull, Ginto, Seele Schneider, uniform, haori, Royal Guard robes (20 armour, 10.5 toughness) | | keep | Robes sit level with netherite, under the pack's voidite |
 
+#### Cero craters
+
+Every Cero carves a crater where it bursts (`combat/WorldDamage.java`, constants in `CombatStats`, "World damage"). The radius is smaller than the damage blast, so a crater never reaches past the splash.
+
+| Constant | Value | Notes |
+| --- | --- | --- |
+| `CERO_CRATER_RED` | 2 | the player's masked Cero; red Hollows and Espada |
+| `CERO_CRATER_GREEN` | 3 | Ulquiorra |
+| `CERO_CRATER_BLACK` | 4 | Cero Oscuras, the Horned Hollow; the size for a Gran Rey Cero |
+| `CERO_CRATER_METRALLETA` | 1 | each of Starrk's ten shots |
+| `CERO_CRATER_PER_BODY_BLOCK`, `_BODY_FROM`, `_GIANT_MAX` | +0.4 a block of height above 2, up to 5 | a Gillian's Cero is 5 |
+| `CRATER_FLATTEN`, `CRATER_RAGGED` | 0.75, 0.2 | a slightly flat bowl with a ragged rim |
+| `CRATER_MAX_HARDNESS` | 20 | ancient debris (30), obsidian (50) and tougher survive |
+| `CRATER_DROP_MAX_RADIUS` | 2 | bigger craters drop no items |
+| `CRATER_MAX_BLOCKS`, `CRATER_BLOCKS_PER_TICK` | 1,500, 200 | centre first, rim last, spread over ticks |
+| `CRATER_MIN_RADIUS`, `CRATER_MAX_RADIUS` | 0.75, 12 | after the config factor |
+
+Never broken: block entities, unbreakable blocks, the `bleachmod:cero_proof` tag (Sekkiseki, gates and portals, forge and altar parts, structure keys, mask trophies), pieces of this mod's generated structures. A player's Cero breaks only where that player could (no Adventure or Spectator, spawn protection); a mob's only under mob griefing. None in Upgrade Arsenal's arcs; with Upgrade Arsenal 1.5.0 its `blockDamage` switch and protected regions apply too. Config: `ceroCraters` (on) and `craterSize` (1.0), section 13.4.
+
 ### Creature Engineer
 
 Hollows (`HollowKind`; health unchanged everywhere):
@@ -501,6 +520,8 @@ What the pack throws at that player **[1.5]**: every hostile mob is buffed once 
 
 ### 13.2 Where this mod sits
 
+**Superseded on 2026-12-04 by section 15** (owner: enemies scale with the player as the pack's do). The rest of 13.2 and findings P4 to P8 describe the state before that.
+
 Neither rule touches our mobs: every bleachmod mob carries the tag `upgradearsenal.scaled` from its constructor (`HollowEntity`, `NpcEntity`), which skips the generic buff, and none carries `upgradearsenal.boss`, so the per-player boss factor never applies. Finding 8 is closed that way. So our mobs are the same for everyone, while the pack's own mobs grow up to 2.5 times with the player.
 
 | Bleach stage | Player (this file, section 4) | Our enemies | Against the pack |
@@ -556,13 +577,18 @@ One mechanism: `core/Balance.java`, a synced server config in `config/bleachmod-
 | --- | --- | --- | --- |
 | `hollowHealth` | max health of every Hollow, classes 1 to 4 | 1.0 | P5 |
 | `hollowDamage` | all damage Hollows deal | 1.0 | Cero 34 already takes 4.0 through voidite; classes 1 to 3 are in line |
-| `npcHealth` | captains, Jidanbo, Arrancar, Espada, Privaron | **1.25** | P4. Starrk 3,750: 163 s for level 50, 170 s at level 45 against 175 s of Bankai. 1.5 does not fit |
-| `npcDamage` | all damage those deal | **1.25** | P3. 32.5 a blow, equal to Sukuna (Heian) at level 30 (33) |
+| `npcHealth` | captains, Jidanbo, Arrancar, Espada, Privaron | 1.0 (was 1.25 until section 15) | Was: P4. Starrk 3,750: 163 s for level 50, 170 s at level 45 against 175 s of Bankai. 1.5 does not fit |
+| `npcDamage` | all damage those deal | 1.0 (was 1.25 until section 15) | Was: P3. 32.5 a blow, equal to Sukuna (Heian) at level 30 (33) |
 | `zanpakutoDamage` | sword blows with an Asauchi or Zanpakuto | 1.0 | 36 to 54 a second sits between the pack's late (42) and endgame (82) melee |
 | `techniqueDamage` | sword techniques, Cero, arrows, Ginto, Fullbring blasts | 1.0 | through armour, below pack techniques at every stage |
 | `pvpDamage` | a further factor on the two above against players | 1.0 | Upgrade Arsenal 1.5.0 already applies × 0.35 and the cap. Without it (pack 2.4.1) use 0.35 |
 | `spiritXp` | all spirit XP | 1.0 | ladder length is in line with 1.5.0 |
 | `kan` | Kan from Hollows and the Proving Pit | 1.0 | Kan cannot leave through the Upgrader |
+| `ceroCraters` | switch (true / false): Ceros carve craters | true | Upgrade Arsenal techniques carve terrain too; its own `blockDamage` switch also turns ours off |
+| `craterSize` | radius of Cero craters (section 10, "Cero craters") | 1.0 | |
+| `scaling` | switch: enemies grow with the players near them (section 15) | true | owner request |
+| `scalingStrengthPerLevel` | strength one spirit level is worth (section 15.2) | 0.4 | level 50 at stage 4 = Upgrade Arsenal level 28 |
+| `scalingHealthCap` | highest health bonus without Upgrade Arsenal | 1.5 | the pack uses Upgrade Arsenal's caps |
 
 No stats constant was changed: nothing was found wrong for a vanilla world.
 
@@ -570,7 +596,7 @@ Not covered by the options: Fullbringer blows with an ordinary weapon, the Soul 
 
 ### 13.5 Decision for the owner
 
-7. **Our bosses as pack bosses.** Tagging captains, Espada, Privaron and Vasto Lordes `upgradearsenal.boss` (compat lane) would give them the pack's per-player factor: a level 30 pack player meets them at × 1.83 health and damage, a Bleach-only player in netherite at × 0.87, and the techniques that spare bosses (the Shrine slash share, the Cleave cap) spare them too. It closes P4 and P6 properly. If it is done, set `npcHealth` and `npcDamage` back toward 1.15 (1.15 × 0.87 = 1.0 for the Bleach-only player). Not done here: it is another lane's file and changes every boss fight.
+7. (Done in section 15.) **Our bosses as pack bosses.** Tagging captains, Espada, Privaron and Vasto Lordes `upgradearsenal.boss` (compat lane) would give them the pack's per-player factor: a level 30 pack player meets them at × 1.83 health and damage, a Bleach-only player in netherite at × 0.87, and the techniques that spare bosses (the Shrine slash share, the Cleave cap) spare them too. It closes P4 and P6 properly. If it is done, set `npcHealth` and `npcDamage` back toward 1.15 (1.15 × 0.87 = 1.0 for the Bleach-only player). Not done here: it is another lane's file and changes every boss fight.
 
 ### 13.6 Not determined
 
@@ -579,3 +605,170 @@ Not covered by the options: Fullbringer blows with an ordinary weapon, the Soul 
 - How long Upgrade Arsenal level 30 takes in hours, so the two ladders are compared by health killed, not time.
 - Whether the pack's shifter bosses all carry the boss tag (assumed).
 - New Game Plus (g up to 3.0, mob caps +50% per tier) is beyond the table; our mobs do not follow it.
+
+## 14. Chest loot pacing
+
+Owner request (2026-12-03): "make sure to try and balance op item spawns in chests." Measured with `ModSource/tools/loot_audit.py` over every chest table of both mods, the Java pools Upgrade Arsenal appends at load (`CursedToolsLoot`, `CaveLoot`, `TitanLoot`, `SixEyes`) and our `neoforge:add_table` modifiers. Before and after: `Design/sheets/loot_audit_before.md`, `loot_audit_after.md`. Every chance is per chest **and per player**: Upgrade Arsenal's `PersonalLoot` gives each player their own roll of every loot container (ours included), Upgrade Arsenal dungeons and Titan towns refill after 5 days, and our chests never refill. The structure-rate cuts made at the same time (our sets to 60%, other mods' sets to 92% of the old frequency) make every site rarer on top of these numbers.
+
+### 14.1 Tiers
+
+| Tier | What | Items |
+| --- | --- | --- |
+| T1 never random loot | Discipline 10: earned things | every Zanpakuto form, Hollow Mask, Hell Butterfly, Garganta Shard, Hogyoku, Espada Sigils, Privaron numbers, boss trophies. Allowed only where the design names the chest (below) |
+| T2 top | endgame power on its own | Tenshintai (Bankai without a Vasto Lorde), Vasto Core, Vasto Crown Shard, Pure Reishi Core, Royal Guard robes, Royal Feast; Sukuna's Finger, Upgrade Arsenal EPIC gear (Mjolnir, Thor set, Orbital Beacon, Meteor Staff, Singularity Orb, Titan Hammer, Dragon Cannon, Chrono Watch, Phoenix Charm, the three sigils), Special Grade cursed tools (Kamutoke, Okkotsu's katana, Executioner's Sword), Titan serums, awakening items; enchanted golden apple, totem, netherite gear and ingots, elytra |
+| T3 key | progression keys and strong mid tier | Asauchi, Quincy Cross, Memento, Substitute Badge, Converter Core, Tempering Stone, Name Slip, Kenpachi's Bells, Reishukaku; Fate Die, RARE arsenal gear (Inferno Blade, Warp Blade, Vampire Scythe...), Grade 1 cursed tools, lair offerings, voidite ingot, Six Eyes ingredients (useless alone), diamond block |
+| T4 mid | useful, not decisive | Adjuchas Fang and Horn, spirit steel, Seele Schneider, Gigai Charm, Mod Soul Pill; mythril gear, Grade 2 tools, netherite scrap, golden apple, diamond gear, 30-level books, Thunder Spear and ODM gear (both craftable) |
+
+### 14.2 Targets
+
+| Tier | Ordinary chest (unguarded, common site) | Chest in a hard, guarded site | Chest behind a boss or a clear |
+| --- | --- | --- | --- |
+| T1 | never | never, unless the design names it | only where the design names it |
+| T2 | at most 1 to 2% | 5 to 10% | may be guaranteed; one treasure roll |
+| T3 | 5 to 15% (the Asauchi keeps the owner's rates, `Structures.md`) | 10 to 30% | may be guaranteed |
+| T4 | 5 to 15% | 15 to 40% | free |
+| Materials, consumables | free, stacks no larger than a few kills' worth | | |
+
+The Asauchi stays as ruled (2026-12-03): one sword per player is enforced (`combat/OneSword.java`), the Upgrader blacklists it and a Ritual of Surrender returns a blank one anyway, so a spare copy buys nothing but a gift for a friend.
+
+### 14.3 Applied (2026-12-03)
+
+| Table | Item | Before (chest / site) | After | Why |
+| --- | --- | --- | --- | --- |
+| `bleachmod:chests/seireitei_archive` (5 chests) | nested Academy Dojo roll | 50%: Asauchi 2.5 a site, Tempering Stone and Name Slip 1.25, Hell Butterfly 12.5% a chest | 15%: Asauchi 0.75, Tempering Stone and Name Slip 0.4, Hell Butterfly 3.75% | five copies of a guaranteed-Asauchi table in one site |
+| `bleachmod:chests/visored_warehouse` | Tenshintai | 15%, unguarded Overworld | 5% | T2 in an unguarded chest; finding 11 |
+| `bleachmod:chests/royal_palace_gatonden` | Royal Feast | 2-4 | 1-2 | strong consumable, daily per player by design |
+| `upgradearsenal:chests/cave_chapel` (3 chests, unguarded cave) | enchanted golden apple | 11.6% / 30.8% | 1.5% / 4.6% | T2 in an ordinary chest |
+| `upgradearsenal:chests/dungeon_clear_special`, `dungeon_clear_detention` | enchanted golden apple, voidite ingot | 16.6% each | 6.1% | hard site, 5 to 10% |
+| same | Sukuna's Finger | 12.5% (site 23.4%) | 6.25% (12.1%) | hard site, refills every 5 days |
+| same | Fate Die | 1-2 guaranteed | 1 guaranteed | a free reroll every clear |
+| `upgradearsenal:chests/boss_room` | enchanted golden apple, totem | 8.4% each | 4.4% each | one T2 roll behind the boss, not three |
+| same | EPIC arsenal gear (15 items) | 11.8% in all | 6.3% | |
+| `upgradearsenal:chests/rare` (ruins: homestead, watchtower, keep, vault) | EPIC arsenal gear | 2.5% a chest | 1.1% | ordinary chest |
+| `upgradearsenal:chests/cave_tomb` (4 chests, unguarded cave) | Sukuna's Finger | 2.5% / 9.6% | 1% / 3.9% | T2 in an ordinary chest |
+| `upgradearsenal:chests/dungeon_special` | diamond, bulk pool | 1-3 | 1-2 | 8.6 diamonds a site every 5 days |
+| `upgradearsenal:chests/hxh_gorteau_palace` | diamond | 2-4 | 1-3 | 7.6 a site |
+
+Kept on purpose: the Las Noches vault (Hogyoku, Pure Reishi Core, Vasto Cores, 50% Tenshintai) behind the exile key and three Privaron bosses; the Royal Guard robes in the Senjuden (`Dimensions.md`); Las Noches throne (Vasto Core 35%, Tenshintai 15%) and outpost (10% / 8%), guarded; every Hell Butterfly and Garganta Shard chest listed in `Structures.md`, `Balance.md` section 9 and the Seireitei; Special Grade cursed tools at 5 to 6% in the Special Grade clear and the Malevolent Shrine; the Six Eyes ingredients (Upgrade Arsenal's own design: useless without the rest of the recipe).
+
+Not applied (other lanes' files): `compat/arsenal_common` and `arsenal_rare` (Asauchi 8% and 20% in every Upgrade Arsenal chest, 74% a site in a 16-chest underground city), being changed by the owner of those files. Upgrade Arsenal Java pools were left as they are: none puts a T2 item into an ordinary chest above 2%.
+
+## 15. Scaling with the player
+
+Owner request (2026-12-04): "scale enemies hp with how strong you get just like how the other mods do. it should feel like a cohesive modpack not seperate mods being played at the same time in one instance." Coordinator's ruling the same day: follow the pack's model in full for our mobs, damage included. Code: `core/Balance.java` (everything here), `compat/arsenal/ScalingBridge.java`, Upgrade Arsenal `Scaling.java`. Nothing here was play-tested: every number is arithmetic.
+
+### 15.1 The pack's model (Upgrade Arsenal 1.5.0, `Scaling.java`)
+
+| Part | Rule |
+| --- | --- |
+| Strength | S = level (0 to 30) + gear (0 to 10: +1 per 4 max health above 20, +1 per 5 armour, +1 per 4 toughness) + 5 per New Game Plus tier (0 to 10). Skills, techniques, artifacts and the chosen path are not read. A level 30 player in voidite is 40. |
+| Who counts | The nearest player within 128 blocks of the mob, spectators and fake players excluded. No average, no party size. |
+| Ordinary mobs | Every hostile mob (`Mob` and `Enemy`) of any mod that is not a boss, ally, pet, prop or minion: max health +5% per S (cap +150%, +50% per tier), attack attribute +3% per S (cap +90%, +30% per tier), armour + S / 10 (cap 4 + tier), knockback resistance + S / 100 (cap 0.3). Permanent modifiers, health stays full. |
+| When | Once, one tick after the mob appears; never for a mob loaded from disk; never again. The tag `upgradearsenal.scaled` marks a judged mob and makes the module skip a mob that carries it from the start. |
+| Bosses | Tag `upgradearsenal.boss`, its Disasters, the Ender Dragon, the Wither: never buffed. Per person: the boss hits a player g times as hard and takes 1 / g of that player's damage. g = 0.6 at S 0, 1.0 at S 15, 1.5 at S 30, 1.83 at S 40 (S without the tier part), x (1 + 0.12 per tier), kept within 0.6 to 3.0. Its Jujutsu, Hunter x Hunter, Titan, shifter and lair bosses all go this way; none scales by party size or has a rule of its own. |
+| Spawns | Weighted picks of cursed spirits and Titan kinds lean toward the player's grade (from the level). Weak kinds keep their weight. |
+| Rewards | None follow: renown is paid from the unbuffed health. New Game Plus has its own loot bonus. |
+| Config | None. One switch in code for its self-test. |
+
+### 15.2 A Bleach player's strength
+
+Before: Upgrade Arsenal saw a Soul Reaper as level 0, so only gear counted (finding P6: a level 50 Bankai player met Sukuna (Heian) at g 0.87). Now Upgrade Arsenal has an addon hook, `Scaling.addStrength(id, levels)`: another mod says which Upgrade Arsenal level its own progress equals for a player, and the module takes the higher of that and its own level (never the sum: one path per player) for the mob buff, the boss factor and the grade-weighted spawns. Gear is read by Upgrade Arsenal from the player as before, whatever the path.
+
+**Path strength** (`Balance.pathStrength`) = `scalingStrengthPerLevel` (0.4) x spirit level + stage bonus (`STAGE_STRENGTH`: awakened 0, Shikai 5, Bankai 7, mask 8), at most 30; 0 for a player who has not awakened. The stage is the highest one reached, not the form held: a mob is judged once, when it appears, and sealing the sword must not make it weaker. Quincy and Fullbringer use the same stages.
+
+Fitted so that equally advanced players of either path deal about the same damage to the mob that is then scaled for them (damage a second: section 4, 7 and 13.1; effective health against a 20 damage blow, armour and Protection counted):
+
+| Stage of play | Upgrade Arsenal player | S | Damage a second | Effective health | Bleach player | Path | S | Damage a second | Effective health |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Early | level 0 to 5, bronze | 4 to 9 | 10 to 11 | 29 | level 0 to 5, Asauchi, iron | 0 to 2 | 3 to 5 | 8 to 11 | 25 |
+| Mid | level 10 to 15, mythril, Protection III | 17 to 24 | 15 to 18 | about 150 | level 20, Shikai, diamond, Protection III | 13 | 20 | 18 | 115 |
+| Late | level 16 to 24, voidite, Protection IV | 26 to 34 | 18 to 42 | about 490 | level 40, Bankai, netherite, Protection IV | 23 | 32 | 34 | 216 |
+| Endgame | level 30, five-star artifacts, armour 30 | 40 | 82 melee, 55 to 90 techniques | about 760 | level 50, Bankai and mask, full skill tree (+25% damage, +30% health) | 28 | 38 | 45, 67 masked | 300 |
+
+Other points on the line: level 10 with Shikai is 9 (S 15.5 in diamond), level 30 with Shikai 17 (25.5 in netherite), level 30 with Bankai 19, level 40 with the mask 24. In Upgrade Arsenal's grades: Grade 3 from level 10 with Shikai, Grade 2 from level 13, Grade 1 from level 28 with Shikai or with Bankai (level 30: 19), Special Grade from level 40 with the mask or level 43 with Bankai.
+
+Time to kill the same scaled pack mob, seconds:
+
+| Mob (base health) | Upgrade Arsenal player | Bleach player |
+| --- | --- | --- |
+| Grade 3 curse (30), early | 39 health, 3.7 s | 38 health, 4.0 s |
+| Grade 2 curse (75), mid | 150 health, 9 s | 150 health, 8 s |
+| Special Grade curse (310), late | 775 health, 26 s | 775 health, 28 s |
+| the same, endgame | 775 health, 11 s | 775 health, 12 to 14 s masked, 17 to 22 s unmasked |
+| Sukuna (Heian) (1,000), endgame | g 1.83: 1,830, 20 to 33 s | g 1.75: 1,750, 26 to 39 s (before: g 0.87, 870, 16 to 20 s) |
+
+The Bleach player is placed a little under the Upgrade Arsenal player of the same stage (20 against 17 to 24, 32 against 26 to 34, 38 against 40) because their damage and above all their effective health are lower at the top.
+
+### 15.3 Our enemies
+
+One switch, `scaling` (default on), for all of this.
+
+**Ordinary enemies** (Hollows of classes 1 to 3, Arrancar; `Balance.judge`): the pack's buff exactly, once, a tick after the mob appears, from the nearest player, never for a mob loaded from disk, never again. So there is nothing to heal in mid-fight when a stronger player walks up. Health keeps its share. Health, armour and knockback resistance are permanent attribute modifiers (`bleachmod:scale_health` and so on); the damage bonus is stored on the mob (`bleachmod_scaling` in its persistent data) and multiplies every blow it deals in `Balance.onIncomingDamage`, because Cero, shots and several moves (`HollowMoves`, `NpcMoves`) never read the attack attribute. Frozen exhibits of the /test gallery are left alone.
+
+In the pack the numbers are Upgrade Arsenal's own (`Scaling.buffAt`: its nearest-player rule, its curve, its caps, New Game Plus included). Our mobs keep the tag `upgradearsenal.scaled` from their constructors so that Upgrade Arsenal does not also buff them itself: its buff raises the attack attribute, which would leave a Cero at base damage and, with ours on top, count the claws twice.
+
+**Bosses** (every Vasto Lorde, the captains, Jidanbo, the Espada, the Privaron Espada; `Balance.isBoss`): per person, never a change of health, so bars and boss bars stay right and a party of unequal players each gets their own fight. In the pack they carry `upgradearsenal.boss` (set by the bridge when they join a level) and Upgrade Arsenal applies g; they are then bosses for everything else it does too (techniques that spare bosses, no gore effect, renown x 3, the Seal of Ascension roll for its level 30 players). Without the pack `Balance` applies the same g from our own strength.
+
+**Not twice.** The tables (`HollowKind`, `NpcKind`) are tuned for the player expected to fight each mob, where Upgrade Arsenal's are what a player of no strength meets. So while scaling is on our enemies start from a share of their tables (`SCALED_HOLLOW_BASE` 0.8, `SCALED_NPC_BASE` 0.7, health and damage): an iron-geared new player (S 5: health x 1.25) meets an ordinary Hollow at 0.8 x 1.25 = 1.0, and the captains and Espada come out between 0.82 and 1.22 of their tables for the players they were made for. With that the flat pack multipliers `npcHealth` and `npcDamage` went from 1.25 back to 1.0: the 1.25 was the answer to pack players being stronger (P3, P4), which the per-person factor now gives (a level 30 pack player meets an Espada at 0.7 x 1.83 = 1.28, a level 50 Bleach player at 1.22).
+
+Health / attack as met (pack values, `hollowHealth` and the rest at 1.0). "New": level 0 to 5 in iron, S 3 to 5. "Mid": level 20, Shikai, diamond, S 20. "Endgame": level 50 at stage 4 (S 37.5) or an Upgrade Arsenal level 30 player (S 40).
+
+| Enemy (table) | New | Mid | Endgame | Rule |
+| --- | --- | --- | --- | --- |
+| Fishbone D (40 / 6) | 37 to 40 / 5.2 to 5.5 | 64 / 7.7 | 80 / 9.1 | buff |
+| Grand Fisher (80 / 9) | 74 to 80 / 7.8 to 8.3 | 128 / 11.5 | 160 / 13.7 | buff |
+| Gillian (200 / 14, Cero 18) | 184 to 200 / 12.2 to 12.9 | 320 / 17.9, Cero 23 | 400 / 21.3, Cero 27 | buff |
+| Hooleer (500 / 18) | 460 to 500 / 15.7 to 16.6 | 800 / 23 | 1,000 / 27.4 | buff |
+| Adjuchas Grimmjow (320 / 14) | 294 to 320 / 12.2 to 12.9 | 512 / 17.9, +2 armour | 640 / 21.3, +4 armour | buff |
+| Arrancar (240 / 16) | 193 to 210 / 12.2 to 12.9 | 336 / 17.9 | 420 / 21.3 | buff |
+| Vasto Harribel (700 / 20) | g 0.71: 400 / 11 | g 1.17: 650 / 19 | g 1.75 to 1.83: 980 to 1,030 / 28 to 29 | boss; health is effective health |
+| Horned Hollow (1,200 / 24) | 685 / 14 | 1,120 / 22 | 1,680 to 1,760 / 34 to 35 | boss |
+| Jidanbo (400 / 18) | 200 / 9 | 330 / 15 | 490 to 510 / 22 to 23 | boss |
+| Soi Fon (420 / 10) | 210 / 5 | 340 / 8.2 | 510 to 540 / 12 to 13 | boss |
+| Byakuya (650 / 18) | 325 / 9 | 530 / 15 | 800 to 830 / 22 to 23 | boss |
+| Kenpachi (1,800 / 24) | 900 / 12 | 1,470 / 20 | 2,200 to 2,310 / 29 to 31 | boss |
+| Privaron Dordoni (900 / 16) | 450 / 8 | 735 / 13 | 1,100 to 1,155 / 20 to 21 | boss |
+| Espada Grimmjow (2,000 / 24) | 1,000 / 12 | 1,630 / 20 | 2,450 to 2,570 / 29 to 31 | boss |
+| Yamamoto (2,800 / 26) | 1,400 / 13 | 2,290 / 21 | 3,430 to 3,590 / 32 to 33 | boss |
+| Starrk (3,000 / 26) | 1,500 / 13 | 2,450 / 21 | 3,675 to 3,850 / 32 to 33 | boss |
+
+For the player each boss was made for: Soi Fon at level 20 x 0.82, Byakuya and the Privaron at level 30 x 0.94, a Vasto Lorde at level 30 x 1.08, Kenpachi at level 40 x 1.10, the Horned Hollow at level 40 x 1.25, Yamamoto and the Espada at level 45 x 1.17 (Starrk 3,520: 153 s of the 175 s of Bankai) and at level 50 x 1.22 (3,675: 160 s of 188 s).
+
+**What moved for the player a mob was made for.** Class 1 is as section 4 says. A Gillian for a level 10 Shikai player (S 15.5) has 284 health and 16.4 attack (x 1.42 and x 1.17, +1.5 armour); an Adjuchas for a level 20 Shikai player 512 and 17.9 (x 1.6 and x 1.28, +2 armour). Those fights are that much longer than sections 3 and 4 say, and spirit XP is unchanged (below), so the hunting hours between level 10 and 30 grow by up to about half. This is the pack's own rule (its ladder absorbs the same); `hollowHealth` and `spiritXp` are the knobs if it proves too slow.
+
+**A party.** Ordinary enemy: whoever is nearest when it appears decides, for everyone who then fights it (a new player next to an endgame friend meets the friend's Hollows). Boss: each player has their own g, both ways, at the same moment. Espada Sigil shares count damage after the division, so a weaker player's blows count for more.
+
+**First encounters** (`entity/Encounters`: +25 / 60 / 100% health and +0 / 25 / 40% attack by pressure gap). The two run against each other: the encounter bonus grows as the player is weaker than the Hollow, the buff as the player is stronger. Both health bonuses are shares of base, so today they add: an Adjuchas first met by a level 20 Shikai player has 320 x 0.8 x (1 + 1.0 + 0.25) = 576 instead of 512; by a brand-new player 320 x 0.8 x (1 + 0.15 + 1.0) = 550. The only large sum needs a strong player with no pressure rating at all (a pack veteran who can notice Hollows): +150% and +100%, 896. `Balance.encounterBonus(mob, health, bonus)` returns what is left of an encounter bonus over the buff (the larger of the two counts, never the sum); `Encounters.scale` should pass its two bonuses through it (Creature lane). On a Vasto Lorde the encounter bonus (max health) and g (per person) multiply; for the level 30 player it was made for that is the encounter's own +25%.
+
+**Proving Pit.** Pit Hollows are scaled like any other of their kind (classes 1 to 3 buffed, Vasto Lordes per person). The champion's own health and attack factors (x 1.5 to 2.5, x 1.25) are a fixed ladder, not player scaling, and stay on top.
+
+**Rewards.** Unchanged, as in the pack, where the buff pays nothing extra: spirit XP is per class and kind, Kan per kind, drops per loot table; none reads health. `Balance.spiritXp()` and `kan()` are untouched.
+
+**Pressure.** `SpiritPressure` ratings are not touched: they say who notices and outranks whom.
+
+### 15.4 Without Upgrade Arsenal
+
+The same model from our own numbers (`Balance`), so a world plays the same with and without the pack:
+
+| Part | Rule |
+| --- | --- |
+| Strength | S = path strength (15.2) + gear (0 to 10, Upgrade Arsenal's formula). 0 to 40. |
+| Ordinary enemies | health +5% per S up to `scalingHealthCap` (+150%), all damage +3% per S up to 0.6 of the cap (+90%), armour + S / 10 (cap 4), knockback resistance + S / 100 (cap 0.3); nearest player within 128 blocks; once, a tick after the mob appears. |
+| Bosses | per person, g = 0.6 at S 0, 1.0 at 15, +1 per 30 above, within 0.6 to 3.0. |
+| Base | 0.8 (Hollows) and 0.7 (the others) of the tables while scaling is on. |
+
+| Option (`bleachmod-balance.toml`) | Default | Range | Meaning |
+| --- | --- | --- | --- |
+| `scaling` | true | | Off: every enemy has its table values for everyone, the base shares are not applied, and in the pack spiritual pressure counts for nothing in Upgrade Arsenal and our bosses lose its boss tag. |
+| `scalingStrengthPerLevel` | 0.4 | 0 to 2 | Strength a spirit level is worth; also what the pack is told. |
+| `scalingHealthCap` | 1.5 | 0 to 10 | Highest health bonus; damage stops at 0.6 of it. Not used in the pack. |
+
+When the bridge is running (`Balance.scaledBy`), our own buff and boss factor are off and Upgrade Arsenal's are used: one system at a time. A stock Upgrade Arsenal without `Scaling.addStrength` leaves ours running for our mobs (they carry `upgradearsenal.scaled`, so nothing is buffed twice) and sees a Soul Reaper through gear only, as before.
+
+### 15.5 Not determined
+
+- Nothing was run in the game. The self-test additions in `ScalingTest` have not been run either.
+- Sections 3 and 4 are not recomputed with scaling on; 15.3 gives the factors.
+- Mobs already in a world keep their state: they were never judged and are not judged when loaded, so they only drop to the 0.8 or 0.7 base. Bosses get the tag when they next join a level.
+- The damage bonus multiplies every blow of a buffed mob, where Upgrade Arsenal's own mobs get it on the attack attribute only. For our mobs this is on purpose.
+- Whether a pack player who has not awakened can come to fight Hollows often enough for the first-encounter sum to matter.

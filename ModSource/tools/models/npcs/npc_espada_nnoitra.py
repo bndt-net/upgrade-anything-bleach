@@ -63,7 +63,8 @@ def crescent_axe(m, parent="right_arm", name="weapon", hand=(-6.0, 13.5, -3.6), 
     gold = Mat("#d8b040", light="#f6dc84", dark="#a07c1c", edge="#64480a", style="smooth")
     pole = Mat("#2a2a30", light="#44444e", dark="#1a1a1e", edge="#0c0c0e", style="smooth")
     top = y + length - 12
-    w.cube((1.0, length, 1.0), o=(x - 0.5, y - 12.5, z - 0.5), mat=pole)
+    # the butt end stops above the ground (the chain rings below it used to sink 3.5 px into the floor)
+    w.cube((1.0, length - 4.0, 1.0), o=(x - 0.5, y - 8.5, z - 0.5), mat=pole)
     w.cube((1.6, 1.6, 1.6), o=(x - 0.8, top - 0.8, z - 0.8), mat=gold)
     for sg in (-1, 1):
         bx = x + sg * 3.2
@@ -72,7 +73,7 @@ def crescent_axe(m, parent="right_arm", name="weapon", hand=(-6.0, 13.5, -3.6), 
         w.cube((1.2, 4.2, 0.6), o=(bx - 0.6, top - 6.6, z - 0.3), mat=steel, rot=(0, 0, -sg * 38), piv=(bx, top - 2.4, z))
         w.cube((2.6, 1.0, 0.6), o=(x + (0.4 if sg > 0 else -3.0), top - 0.5, z - 0.3), mat=steel)
     for i in range(3):
-        c = w.cube((0.4, 1.4, 1.0), o=(x - 0.2, y - 14.0 - 1.2 * i, z - 0.5), mat=gold)
+        c = w.cube((0.4, 1.4, 1.0), o=(x - 0.2, y - 10.0 - 1.2 * i, z - 0.5), mat=gold)
         c.decal(("east", "west"), d_hollow_ring())
     return w
 

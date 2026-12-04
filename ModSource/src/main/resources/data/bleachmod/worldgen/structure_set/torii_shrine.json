@@ -2,8 +2,12 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 1149537102,
-    "separation": 10,
-    "spacing": 32
+    "separation": 16,
+    "spacing": 41,
+    "exclusion_zone": {
+      "other_set": "bleachmod:roadside_shrine",
+      "chunk_count": 2
+    }
   },
   "structures": [
     {

@@ -33,7 +33,7 @@ public class VastoLordeEntity extends HollowEntity {
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
         this.seen.add(player);
-        if (SpiritSense.senses(this, player)) this.bar.addPlayer(player);
+        if (!isShowcase() && com.bleachmod.entity.bossbar.BossBarRules.wants(this.bar, this, player)) this.bar.addPlayer(player);
     }
 
     @Override
@@ -47,7 +47,10 @@ public class VastoLordeEntity extends HollowEntity {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         this.bar.setProgress(Math.clamp(getHealth() / getMaxHealth(), 0f, 1f));
-        if (this.tickCount % 20 == 0) SpiritSense.syncBar(this.bar, this, this.seen);
+        if (this.tickCount % 20 == 0) {
+            if (isShowcase()) this.bar.removeAllPlayers();
+            else SpiritSense.syncBar(this.bar, this, this.seen);
+        }
     }
 
     @Override

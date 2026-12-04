@@ -5,9 +5,13 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.DustColorTransitionOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -72,7 +76,28 @@ public final class Travel {
             arrival = findSafeSpot(target, approx, entity);
             buildGate(target, arrival, entity);
         }
-        return transition(target, arrival, entity);
+        return transition(target, arrival, entity, SENKAIMON_ARRIVAL);
+    }
+
+    /** Motes of the gate's light, thrown where a traveller leaves and arrives. */
+    private static final DustColorTransitionOptions GATE_MOTE = new DustColorTransitionOptions(0xFFFFFF, 0xFFD877, 1.1f);
+
+    /**
+     * What stepping out of a Senkaimon is like: the paper doors slide shut behind the traveller and the light rings off,
+     * in place of the Nether portal's roar. Also used by the Dangai, which is entered and left through the same gates.
+     */
+    static final TeleportTransition.PostTeleportTransition SENKAIMON_ARRIVAL = entity -> {
+        if (entity.level() instanceof ServerLevel level) {
+            level.playSound(null, entity.blockPosition(), SoundEvents.BAMBOO_WOOD_DOOR_CLOSE, SoundSource.PLAYERS, 0.8f, 0.8f);
+            level.playSound(null, entity.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.1f);
+            level.sendParticles(GATE_MOTE, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(), 24, 0.35, 0.6, 0.35, 0.02);
+        }
+    };
+
+    /** A traveller is taken by the light of the gate they stand in: heard and seen by those left behind. */
+    static void senkaimonDeparture(ServerLevel level, Entity entity) {
+        level.playSound(null, entity.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.4f);
+        level.sendParticles(GATE_MOTE, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(), 24, 0.35, 0.6, 0.35, 0.02);
     }
 
     /**
@@ -87,7 +112,29 @@ public final class Travel {
         }
         BlockPos approx = target.getWorldBorder().clampToBounds(entity.getX(), entity.getY(), entity.getZ());
         approx = clearOfFortress(target, approx);
-        return transition(target, findSafeSpot(target, approx, entity), entity);
+        return transition(target, findSafeSpot(target, approx, entity), entity, GARGANTA_ARRIVAL);
+    }
+
+    /** Flecks of the rift's rim, thrown where the Garganta takes a traveller and where it lets them out. */
+    private static final DustColorTransitionOptions RIFT_FLECK = new DustColorTransitionOptions(0x2FD6C8, 0x7A3BD1, 1.0f);
+
+    /**
+     * What coming out of a Garganta is like: the dark lets go with a hollow drop and a breath of escaping souls, in place
+     * of the Nether portal's roar. There is no rift on this side; the traveller is simply put down.
+     */
+    static final TeleportTransition.PostTeleportTransition GARGANTA_ARRIVAL = entity -> {
+        if (entity.level() instanceof ServerLevel level) {
+            level.playSound(null, entity.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 0.8f, 0.5f);
+            level.playSound(null, entity.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1f, 0.7f);
+            level.sendParticles(ParticleTypes.SQUID_INK, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(), 14, 0.3, 0.5, 0.3, 0.02);
+            level.sendParticles(RIFT_FLECK, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(), 16, 0.4, 0.6, 0.4, 0.02);
+        }
+    };
+
+    /** The rift closes its teeth on a traveller: heard and seen by those left behind. */
+    static void gargantaDeparture(ServerLevel level, Entity entity) {
+        level.playSound(null, entity.blockPosition(), SoundEvents.PHANTOM_BITE, SoundSource.PLAYERS, 0.9f, 0.6f);
+        level.sendParticles(ParticleTypes.SQUID_INK, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(), 14, 0.3, 0.5, 0.3, 0.02);
     }
 
     /** {@code pos}, moved out of every Las Noches footprint (plus margin) it falls in. Unchanged if there is none. */
@@ -130,9 +177,10 @@ public final class Travel {
         return pos;
     }
 
-    private static TeleportTransition transition(ServerLevel target, BlockPos arrival, Entity entity) {
+    private static TeleportTransition transition(ServerLevel target, BlockPos arrival, Entity entity,
+            TeleportTransition.PostTeleportTransition onArrival) {
         return new TeleportTransition(target, Vec3.atBottomCenterOf(arrival), Vec3.ZERO, entity.getYRot(), entity.getXRot(),
-                TeleportTransition.PLAY_PORTAL_SOUND.then(e -> e.setPortalCooldown(WorldRules.ARRIVAL_COOLDOWN_TICKS)));
+                onArrival.then(e -> e.setPortalCooldown(WorldRules.ARRIVAL_COOLDOWN_TICKS)));
     }
 
     /**
@@ -286,9 +334,8 @@ public final class Travel {
         BlockState threshold = WorldBlocks.SENKAIMON_THRESHOLD.get().defaultBlockState();
         BlockState lintel = WorldBlocks.SENKAIMON_LINTEL.get().defaultBlockState().setValue(SenkaimonLintelBlock.FACING, Direction.SOUTH);
         BlockState lantern = WorldBlocks.SPIRIT_LANTERN.get().defaultBlockState();
-        BlockState portal = WorldBlocks.SENKAIMON_PORTAL.get().defaultBlockState().setValue(SenkaimonPortalBlock.AXIS, Direction.Axis.X);
         BlockPos origin = feet.north(2);
-        // Frame first (portal blocks check the frame when their neighbours change).
+        // Frame first (gate cells check the frame when their neighbours change).
         for (int dx = -2; dx <= 1; dx++) {
             level.setBlock(origin.offset(dx, -1, 0), threshold, Block.UPDATE_ALL);
             level.setBlock(origin.offset(dx, 3, 0), lintel, Block.UPDATE_ALL);
@@ -308,9 +355,14 @@ public final class Travel {
         }
         for (int dx = -1; dx <= 0; dx++) {
             for (int dy = 0; dy <= 2; dy++) {
-                level.setBlock(origin.offset(dx, dy, 0), portal, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                level.setBlock(origin.offset(dx, dy, 0), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 level.setBlock(feet.offset(dx, dy, -1), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
+        }
+        // The frame now measures as a gate: open it with the doors already aside, and give the parts their looks.
+        SenkaimonShape.Result built = SenkaimonShape.find(level, origin, Direction.Axis.X);
+        if (built.found()) {
+            built.shape().openNow(level);
         }
     }
 

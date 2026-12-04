@@ -54,7 +54,9 @@
   },
   "features": [
     [],
-    [],
+    [
+      "bleachmod:soul_pond_hills"
+    ],
     [],
     [],
     [],

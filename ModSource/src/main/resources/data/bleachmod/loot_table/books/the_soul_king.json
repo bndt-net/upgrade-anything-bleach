@@ -13,17 +13,710 @@
               "minecraft:written_book_content": {
                 "title": "The Soul King",
                 "author": "Seireitei Archives",
+                "generation": 2,
                 "pages": [
-                  "At the heart of all three worlds stands a being we call the Soul King. It is the pillar that holds the worlds apart so that they do not collapse into one.",
-                  "The living world, Soul Society and Hueco Mundo are three rooms of one house. The Soul King is the beam that keeps the walls from falling in.",
-                  "It does not speak to Reapers. It does not hear petitions. It is guarded by the Royal Guard at a distance that makes ordinary captains seem like students.",
-                  "Most of the Gotei 13 have never seen it. Many are not sure that it is a person, and not a thing. The Guard do not correct them.",
-                  "The records on this matter are thin by design. Those who write too much about it have a way of going quiet.",
-                  "What is certain is this. If the beam fails, the three worlds fail. Every ledger, every Hollow, every wheel of rebirth depends on one thing remaining where it is.",
-                  "A student of history should be careful. The truth about the Soul King is older than the Court, and the Court prefers it that way.",
-                  "We write only what we are permitted to write. Make of the silence what you will."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Soul King",
+                        "bold": true,
+                        "color": "#8A6300"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A sealed record of",
+                        "color": "#6B5A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "the Seireitei",
+                        "color": "#6B5A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Archives",
+                        "color": "#6B5A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Pillar",
+                        "bold": true,
+                        "color": "#8A6300"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8A6300",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "t the heart of all",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "three worlds",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "stands a being we call",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the Soul King. It is the",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "pillar that holds the",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "worlds apart so that",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "they do not collapse",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "into one.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The living world, Soul",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Society and Hueco",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Mundo are three",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "rooms of one house.",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The Soul King is the",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "beam that keeps the",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "walls from falling in.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "It does not speak to",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Reapers. It does not",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "hear petitions. It is",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "guarded by the Royal",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Guard at a distance",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "that makes ordinary",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "captains seem like",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "students.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "What Is Known",
+                        "bold": true,
+                        "color": "#8A6300"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8A6300",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "ost of the Gotei 13",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "have never seen",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "it. Many are not sure",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "that it is a person,",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and not a thing. The",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Guard do not correct",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "them.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "The records on this",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "matter are thin by",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "design. Those who",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "write too much about it",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "have a way of going",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "quiet.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "What is certain is this.",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "If the beam fails, the",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "three worlds fail.",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Every ledger, every",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Hollow, every wheel of",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "rebirth depends on",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "one thing remaining",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "where it is.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "A student of history",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "should be careful.",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The truth about the",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Soul King is older than",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the Court, and the",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Court prefers it that",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "way.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "We write only what we",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "are permitted to write.",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Make of the silence",
+                        "color": "#6B4A00",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "what you will.",
+                        "color": "#6B4A00",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.the_soul_king.title",
+                "fallback": "The Soul King",
+                "color": "#FFD34D",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.the_soul_king.kind",
+                  "fallback": "A sealed record of the Seireitei Archives",
+                  "color": "#E6D3A0",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_the_soul_king"
             }
           }
         }

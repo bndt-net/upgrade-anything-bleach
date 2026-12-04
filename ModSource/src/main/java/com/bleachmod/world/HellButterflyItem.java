@@ -4,10 +4,13 @@ import org.jspecify.annotations.Nullable;
 
 import com.bleachmod.quest.QuestEvent;
 import com.bleachmod.quest.Quests;
+import com.bleachmod.vfx.Vfx;
+import com.bleachmod.vfx.VfxKind;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -16,9 +19,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Used on a Shoji Door or any frame part of a built Senkaimon, it opens the gate. It is not used up. Never craftable.
+ * Used on a Shoji Door or any frame part of a built Senkaimon, it opens the gate: the doors slide apart from the middle
+ * onto the light behind them. It is not used up. Never craftable.
  * If the gate is not ready, the player is told the first thing it is missing.
  */
 public class HellButterflyItem extends Item {
@@ -49,13 +54,28 @@ public class HellButterflyItem extends Item {
         Direction.Axis doorAxis = level.getBlockState(door).getValue(ShojiDoorBlock.AXIS);
         SenkaimonShape.Result result = SenkaimonShape.findEither(level, door, doorAxis);
         SenkaimonShape.Problem problem = result.found() ? result.shape().checkReady(level) : result.problem();
+        if (result.found()) {
+            // A whole frame gets its footings and roof ends even if the gate cannot open yet (a found shrine gate was
+            // laid down without neighbour updates).
+            result.shape().dress(level);
+        }
         if (problem != null) {
             tell(player, problem.message());
             return InteractionResult.FAIL;
         }
-        result.shape().open(level);
-        level.playSound(null, clicked, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1f, 0.8f);
+        SenkaimonShape shape = result.shape();
+        shape.open(level);
+        // The latch gives; the leaves then make their own sound as they slide (SenkaimonPortalBlock.tick).
         level.playSound(null, clicked, SoundEvents.BAMBOO_WOOD_DOOR_OPEN, SoundSource.BLOCKS, 1f, 0.7f);
+        if (level instanceof ServerLevel serverLevel) {
+            // The light opens toward whoever used the butterfly.
+            Vec3 center = shape.center();
+            boolean alongX = shape.axis() == Direction.Axis.X;
+            Vec3 toward = player == null ? Vec3.ZERO
+                    : alongX ? new Vec3(0, 0, player.getZ() >= center.z ? 1 : -1) : new Vec3(player.getX() >= center.x ? 1 : -1, 0, 0);
+            Vfx.play(serverLevel, center, VfxKind.SENKAIMON_OPEN, toward,
+                    shape.width() / (float) WorldRules.SENKAIMON_MIN_WIDTH, Vfx.DEFAULT_COLOR);
+        }
         if (player != null) {
             Quests.trigger(player, QuestEvent.OPEN_GATE, "senkaimon", 1);
         }

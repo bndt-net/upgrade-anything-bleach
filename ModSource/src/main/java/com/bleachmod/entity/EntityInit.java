@@ -119,17 +119,16 @@ public final class EntityInit {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
+        CreatureSoundEvents.init(modBus); // creature sound events (CreatureSounds)
         com.bleachmod.quest.HandbookHooks.met = Bestiary::visibleInHandbook; // handbook Index, beings
         BossDrops.init(modBus);
         ExpansionInit.init(modBus);
+        Wildlife.init(modBus); // Soul Society wildlife: Hell Butterfly, Spirit Koi, Rukongai Sweetfish
         modBus.addListener(EntityInit::onAttributes);
         modBus.addListener(EntityInit::onSpawnPlacements);
         NeoForge.EVENT_BUS.addListener(HollowSpawns::onPotentialSpawns);
         NeoForge.EVENT_BUS.addListener(Duels::onLivingDeath);
-        NeoForge.EVENT_BUS.addListener(SpiritSense::onChangeTarget);
-        NeoForge.EVENT_BUS.addListener(SpiritSense::onIncomingDamage);
-        NeoForge.EVENT_BUS.addListener(SpiritSense::onAttack);
-        NeoForge.EVENT_BUS.addListener(SpiritSense::onLogout);
+        SpiritSense.register(); // spirit sense: targeting, contact, effects, blasts, sight refresh
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Grudges::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(Grudges::onServerTick);
         NeoForge.EVENT_BUS.addListener(EspadaReturns::onLevelTick);

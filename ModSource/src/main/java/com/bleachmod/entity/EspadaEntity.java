@@ -44,7 +44,7 @@ public class EspadaEntity extends HostileNpc {
         boolean bypass = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         if (!bypass && kind() == NpcKind.ESPADA_NNOITRA && amount < NpcKind.HIERRO_MIN && SpiritSense.meleeBlow(source, level)) {
             // Hierro: the blade does not cut.
-            level.playSound(null, blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.6f, 1.6f);
+            CreatureSounds.play(this, CreatureSounds.Cue.HIERRO); // gated: unheard by players who cannot perceive it
             return false;
         }
         float before = getHealth();
@@ -64,8 +64,9 @@ public class EspadaEntity extends HostileNpc {
         boolean hasTarget = target != null && target.isAlive();
         if (hasTarget && !this.hadTarget && anim() == Anim.NONE) {
             playAnim(Anim.A_ROAR, NpcKind.ROAR_TICKS);
-            Vfx.play(level, position().add(0, getBbHeight() * 0.5, 0), VfxKind.BOSS_ROAR, Vec3.ZERO, getBbHeight() / 3f, NpcMoves.color(kind()));
-            playSound(SoundEvents.WARDEN_ROAR, 2.5f, 1.1f);
+            Vfx.play(level, position().add(0, getBbHeight() * 0.5, 0), VfxKind.BOSS_ROAR, Vec3.ZERO, getBbHeight() / 3f, NpcMoves.color(kind()),
+                    p -> SpiritSense.shownTo(p, this, this.showcaseMode));
+            CreatureSounds.play(this, CreatureSounds.Cue.ESPADA_NOTICE); // human form: a surge of pressure, not a beast's roar
         }
         this.hadTarget = hasTarget;
         // Reset: nobody within 48 blocks for 30 s.

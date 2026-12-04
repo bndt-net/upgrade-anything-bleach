@@ -2,8 +2,12 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 1149537021,
-    "separation": 16,
-    "spacing": 48
+    "separation": 25,
+    "spacing": 62,
+    "exclusion_zone": {
+      "other_set": "bleachmod:rukongai_village",
+      "chunk_count": 3
+    }
   },
   "structures": [
     {

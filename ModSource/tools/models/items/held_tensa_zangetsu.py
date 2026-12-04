@@ -69,16 +69,14 @@ def build():
     m.octagon(base, HILT0 - 0.35, HILT0 + 0.45, 1.0, steel, "kashira")
     m.octagon(base, POMMEL, HILT0 - 0.3, 0.62, steel, "kashira_cap")
 
-    # ---- pommel ring and a short chain hanging toward the spine side (down when held)
+    # ---- pommel ring and a short chain hanging toward the edge side (down when held: held edge down)
     ring = base @ F((0, POMMEL - 0.15, 0), ry=90)
     sp.link(m, ring @ F((0, -1.1, 0)), 1.25, 1.1, 0.3, steel, name="ring")
-    pts = [(CX - 0.1, POMMEL - 1.0, CZ), (CX - 1.6, POMMEL - 2.6, CZ + 0.2),
-           (CX - 3.8, POMMEL - 3.2, CZ + 0.4), (CX - 6.0, POMMEL - 2.6, CZ + 0.5)]
+    pts = [(CX + 0.1, POMMEL - 1.0, CZ), (CX + 1.6, POMMEL - 2.6, CZ + 0.2),
+           (CX + 3.8, POMMEL - 3.2, CZ + 0.4), (CX + 6.0, POMMEL - 2.6, CZ + 0.5)]
     sp.chain(m, pts, 1.7, 1.05, 0.3, steel, broken_last=True, name="chain")
 
     # ---- display
-    hk.anchored(m, "thirdperson_righthand", (0, -90, 10), 0.62, GRIP)
-    hk.anchored(m, "thirdperson_lefthand", (0, -90, 10), 0.62, GRIP)
-    hk.anchored(m, "firstperson_righthand", (0, -75, -18), 0.46, GRIP, nudge=(0, 1.5, 0))
-    hk.anchored(m, "firstperson_lefthand", (0, -75, -18), 0.46, GRIP, nudge=(0, 1.5, 0))
+    hk.sword_display(m, GRIP, tp_rot=(0, 90, -10), fp_rot=(0, 105, 18), span=(POMMEL, BLADE0 + BLADE_LEN),
+                     fp_nudge=(0, 1.5, 0))
     return m

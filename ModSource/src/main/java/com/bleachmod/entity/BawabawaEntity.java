@@ -345,17 +345,32 @@ public class BawabawaEntity extends PathfinderMob implements BleachAnimatable {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return SoundEvents.CAMEL_AMBIENT;
+        return CreatureSounds.BAWABAWA.ambientSound();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return CreatureSounds.BAWABAWA.interval();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.CAMEL_HURT;
+        return CreatureSounds.BAWABAWA.hurtSound();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.CAMEL_DEATH;
+        return CreatureSounds.BAWABAWA.deathSound();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return CreatureSounds.BAWABAWA.pitch(this);
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return CreatureSounds.BAWABAWA.volume();
     }
 
     // ------------------------------------------------------------------ save

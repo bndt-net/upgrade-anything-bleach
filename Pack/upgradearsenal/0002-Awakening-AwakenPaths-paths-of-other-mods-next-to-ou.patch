@@ -1,0 +1,739 @@
+From 835c1073bce0cf125585707e0d9628a2be260985 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 23:19:34 -0800
+Subject: [PATCH 2/5] Awakening: AwakenPaths, paths of other mods next to ours
+
+AwakenPaths.register(id, title, lines, color, icon, has, chosen, wipe) adds another
+mod's ability path to the awakening. A player holds one path in the pack: while an
+outside path is theirs, ours are refused (the Awaken screen, the scrolls) with a
+message naming it, except through the confirm-then-wipe switch items (Cursed Womb,
+Hunter's Awakening, Wing), which now also end the outside path through its wipe.
+The chosen id is saved in PlayerData.outside ("outside_path", copied on death) and
+reaches the client as an Ext.extra line, so the wire format is unchanged.
+current(p), outside(p), claim(p, id) and wipeOwn(p) let the other mod read the
+player's path and switch a player in.
+
+The Awaken screen offers each outside path in a row under the three cards and
+draws it as a plain card (frame, tint, icon item, text). A player whose path is an
+outside one sees that card. "Press K to awaken" refusals tell an outside-path
+player their path instead.
+
+With nothing registered every path behaves as before.
+
+Co-Authored-By: Claude Opus <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ArsenalCommands.java   |   1 +
+ src/main/java/com/upgradearsenal/Arts.java    |   2 +-
+ .../java/com/upgradearsenal/Ascension.java    |   2 +-
+ .../java/com/upgradearsenal/AwakenPaths.java  | 168 ++++++++++++++++++
+ .../upgradearsenal/ClientUiAwakenScreen.java  | 104 +++++++++--
+ src/main/java/com/upgradearsenal/Domains.java |   2 +-
+ .../java/com/upgradearsenal/HxhArcArena.java  |   6 +-
+ .../java/com/upgradearsenal/HxhQuest.java     |   2 +
+ src/main/java/com/upgradearsenal/Nen.java     |  20 ++-
+ src/main/java/com/upgradearsenal/Net.java     |   7 +-
+ .../java/com/upgradearsenal/PlayerData.java   |  14 +-
+ src/main/java/com/upgradearsenal/Punch.java   |   2 +-
+ .../java/com/upgradearsenal/Reinforce.java    |   2 +-
+ src/main/java/com/upgradearsenal/Sight.java   |   2 +-
+ .../java/com/upgradearsenal/SkillTree.java    |   2 +-
+ src/main/java/com/upgradearsenal/Sorcery.java |   8 +-
+ .../java/com/upgradearsenal/TreeCommon.java   |   2 +-
+ 17 files changed, 311 insertions(+), 35 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/AwakenPaths.java
+
+diff --git a/src/main/java/com/upgradearsenal/ArsenalCommands.java b/src/main/java/com/upgradearsenal/ArsenalCommands.java
+index 52207db..8e5838d 100644
+--- a/src/main/java/com/upgradearsenal/ArsenalCommands.java
++++ b/src/main/java/com/upgradearsenal/ArsenalCommands.java
+@@ -58,6 +58,7 @@ public final class ArsenalCommands {
+         d.gift = "";
+         d.skills = "";
+         d.selected = 0;
++        d.outside = ""; // an outside path's own data is left to its mod
+         Sorcery.remove(p, Sorcery.CURSED_FOCUS.get());
+         Pacts.apply(p);
+         Sorcery.kit(p, true);
+diff --git a/src/main/java/com/upgradearsenal/Arts.java b/src/main/java/com/upgradearsenal/Arts.java
+index f433be7..68f879d 100644
+--- a/src/main/java/com/upgradearsenal/Arts.java
++++ b/src/main/java/com/upgradearsenal/Arts.java
+@@ -257,7 +257,7 @@ public final class Arts {
+     private static boolean castOrCycle(ServerLevel l, ServerPlayer p, boolean cycle) {
+         PlayerData d = PlayerData.get(p);
+         if (Forms.blocked(p)) return Abilities.fail(p, Forms.TITAN);
+-        if (d.path.isEmpty()) return Abilities.fail(p, "Press K to choose your path first");
++        if (d.path.isEmpty()) return Abilities.fail(p, AwakenPaths.unawakened(p, "Press K to choose your path first"));
+         if (d.path.equals("pact")) return Abilities.fail(p, "Your pact severed you from cursed energy");
+         if (SPINNING.contains(p.getUUID())) return false;
+         Art art = byId(d.gift);
+diff --git a/src/main/java/com/upgradearsenal/Ascension.java b/src/main/java/com/upgradearsenal/Ascension.java
+index be445cb..9295011 100644
+--- a/src/main/java/com/upgradearsenal/Ascension.java
++++ b/src/main/java/com/upgradearsenal/Ascension.java
+@@ -67,7 +67,7 @@ public final class Ascension {
+ 
+     static boolean use(ServerLevel l, ServerPlayer p, ItemStack s) {
+         PlayerData d = PlayerData.get(p);
+-        if (d.path.isEmpty()) return Abilities.fail(p, "Awaken first: press K");
++        if (d.path.isEmpty()) return Abilities.fail(p, AwakenPaths.unawakened(p, "Awaken first: press K"));
+         if (Arts.SPINNING.contains(p.getUUID())) return false;
+         int level = Progress.level(d);
+         if (level < Progress.MAX_LEVEL) return Abilities.fail(p, "Only a level " + Progress.MAX_LEVEL + " sorcerer can ascend (you are level " + level + ")");
+diff --git a/src/main/java/com/upgradearsenal/AwakenPaths.java b/src/main/java/com/upgradearsenal/AwakenPaths.java
+new file mode 100644
+index 0000000..6c22db9
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/AwakenPaths.java
+@@ -0,0 +1,168 @@
++package com.upgradearsenal;
++
++import java.util.ArrayList;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.function.Consumer;
++import java.util.function.Predicate;
++import net.minecraft.ChatFormatting;
++import net.minecraft.server.level.ServerPlayer;
++
++/**
++ * Paths of other mods next to ours (energy, pact, nen). A player holds ONE path in the pack: while an outside path is
++ * theirs, ours are refused (the Awaken screen, the scrolls), except through the confirm-then-wipe switch items (Cursed
++ * Womb, Hunter's Awakening, Wing), which now also end the outside path. A player with no path sees each outside path
++ * on the Awaken screen next to our cards; choosing it stores its id in {@link PlayerData#outside} and calls its
++ * {@code chosen}. Register during mod construction or common setup, on both sides (the screen reads title, lines,
++ * colour and icon; the callbacks only run on the server). With nothing registered every path behaves as before.
++ * COMMON class.
++ */
++public final class AwakenPaths {
++    /**
++     * One outside path.
++     *   id      saved id ("reiatsu"); never "energy", "pact" or "nen"
++     *   title   display name ("Spiritual Pressure"); lines: two or three short sentences for the card
++     *   color   0xRRGGBB; icon: an item id ("mymod:thing") drawn on the card
++     *   has     the other mod already counts this player as awakened on its path
++     *   chosen  the player picked this card on the Awaken screen
++     *   wipe    the player is leaving this path for one of ours
++     */
++    public record Path(String id, String title, List<String> lines, int color, String icon,
++                       Predicate<ServerPlayer> has, Consumer<ServerPlayer> chosen, Consumer<ServerPlayer> wipe) {}
++
++    private static final Map<String, Path> PATHS = new LinkedHashMap<>();
++    /** Ext.extra key carrying the player's outside path id to the client. */
++    static final String EXT = "outside_path";
++
++    private AwakenPaths() {}
++
++    public static void register(String id, String title, List<String> lines, int color, String icon,
++                                Predicate<ServerPlayer> has, Consumer<ServerPlayer> chosen, Consumer<ServerPlayer> wipe) {
++        if (id == null || id.isEmpty() || id.equals("energy") || id.equals("pact") || id.equals(Nen.PATH)) return;
++        synchronized (AwakenPaths.class) {
++            PATHS.put(id, new Path(id, title, List.copyOf(lines), color, icon, has, chosen, wipe));
++        }
++        UpgradeArsenal.LOG.info("Awakening: outside path {} added", id);
++    }
++
++    static synchronized List<Path> all() {
++        return new ArrayList<>(PATHS.values());
++    }
++
++    static synchronized Path byId(String id) {
++        return PATHS.get(id);
++    }
++
++    /** Display name of a path id, ours or outside. */
++    static String title(String id) {
++        Path x = byId(id);
++        if (x != null) return x.title();
++        return switch (id) {
++            case "energy" -> "Cursed Energy";
++            case "pact" -> "Heaven's Pact";
++            case Nen.PATH -> "Nen";
++            default -> id;
++        };
++    }
++
++    /** The player's path: "energy", "pact", "nen", an outside path id, or "" (none yet). Ours wins if both are held. */
++    public static String current(ServerPlayer p) {
++        String own = PlayerData.get(p).path;
++        return own.isEmpty() ? outside(p) : own;
++    }
++
++    /** The outside path this player holds (stored, or one whose mod already counts them as awakened), or "". */
++    public static String outside(ServerPlayer p) {
++        PlayerData d = PlayerData.get(p);
++        if (!d.outside.isEmpty() && byId(d.outside) != null) return d.outside;
++        for (Path x : all()) {
++            try {
++                if (x.has().test(p)) return x.id();
++            } catch (RuntimeException e) {
++                UpgradeArsenal.LOG.error("Awakening: path {} failed", x.id(), e);
++            }
++        }
++        return "";
++    }
++
++    /** Records an outside path as the player's own (an outside mod's own awakening). Does nothing if one is stored. */
++    public static void claim(ServerPlayer p, String id) {
++        PlayerData d = PlayerData.get(p);
++        if (byId(id) == null || !d.outside.isEmpty()) return;
++        d.outside = id;
++        Net.sync(p);
++    }
++
++    /** Clears our own path the way the switch items do (skill points refunded), so an outside path can take over. */
++    public static void wipeOwn(ServerPlayer p) {
++        PlayerData d = PlayerData.get(p);
++        if (d.path.isEmpty()) return;
++        if (Nen.isNen(d)) Nen.wipe(p);
++        else Nen.wipeCursed(p);
++        Hud.touch(p);
++        Net.sync(p);
++    }
++
++    /** True (with a message) when an outside path is the player's only path, so ours stay closed. */
++    static boolean refused(ServerPlayer p) {
++        if (!PlayerData.get(p).path.isEmpty()) return false;
++        String o = outside(p);
++        if (o.isEmpty()) return false;
++        Abilities.fail(p, "Your path is " + title(o) + ". A Cursed Womb or a Hunter's Awakening can change it.");
++        return true;
++    }
++
++    /** "Not awakened" refusals: an outside path holder is told their path instead of being sent to press K. */
++    static String unawakened(ServerPlayer p, String usual) {
++        String o = outside(p);
++        return o.isEmpty() ? usual : "Your path is " + title(o) + ". This power belongs to another path.";
++    }
++
++    /** The switch items' warning line for an outside path, or null when the player holds none (or also one of ours). */
++    static String leaving(ServerPlayer p) {
++        if (!PlayerData.get(p).path.isEmpty()) return null;
++        String o = outside(p);
++        return o.isEmpty() ? null : "This ends your " + title(o) + " for good.";
++    }
++
++    /** Ends the outside path of a player switching to one of ours (only when it is their only path). */
++    static void leave(ServerPlayer p) {
++        PlayerData d = PlayerData.get(p);
++        if (!d.path.isEmpty()) return;
++        String o = outside(p);
++        d.outside = "";
++        Path x = byId(o);
++        if (x == null) return;
++        try {
++            x.wipe().accept(p);
++        } catch (RuntimeException e) {
++            UpgradeArsenal.LOG.error("Awakening: wiping path {} failed", o, e);
++        }
++    }
++
++    /** Net CHOOSE with an outside path id: true when handled (chosen or refused). */
++    static boolean choose(ServerPlayer p, String id) {
++        Path x = byId(id);
++        if (x == null) return false;
++        if (!current(p).isEmpty()) {
++            Abilities.fail(p, "You have already awakened");
++            return true;
++        }
++        PlayerData.get(p).outside = id;
++        U.tell(p, "Your path is " + x.title() + ".", ChatFormatting.LIGHT_PURPLE);
++        try {
++            x.chosen().accept(p);
++        } catch (RuntimeException e) {
++            UpgradeArsenal.LOG.error("Awakening: choosing path {} failed", id, e);
++        }
++        Hud.touch(p);
++        return true;
++    }
++
++    /** Ext.extra line for the client. */
++    static String ext(ServerPlayer p) {
++        String o = outside(p);
++        return o.isEmpty() ? "" : EXT + "=" + o;
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/ClientUiAwakenScreen.java b/src/main/java/com/upgradearsenal/ClientUiAwakenScreen.java
+index 21cabcd..421dd57 100644
+--- a/src/main/java/com/upgradearsenal/ClientUiAwakenScreen.java
++++ b/src/main/java/com/upgradearsenal/ClientUiAwakenScreen.java
+@@ -1,12 +1,16 @@
+ package com.upgradearsenal;
+ 
+ import com.mojang.blaze3d.platform.InputConstants;
++import java.util.List;
++import java.util.Locale;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.input.KeyEvent;
+ import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.Mth;
++import net.minecraft.world.item.ItemStack;
+ import org.joml.Matrix3x2fStack;
+ 
+ import static com.upgradearsenal.ClientUiDraw.argb;
+@@ -14,6 +18,8 @@ import static com.upgradearsenal.ClientUiDraw.argb;
+ /**
+  * The awakening choice: three cards (Cursed Energy, Heaven's Pact, Nen), then a confirm step. Confirming sends
+  * Net.Action(CHOOSE, 0, "energy" | "pact" | "nen"); the server rolls the gift and the next Sync opens the reveal.
++ * Outside paths (AwakenPaths) are offered in a row under the cards and drawn as a plain card (frame, tint, icon item,
++ * text; no painted art). A player whose path is an outside one sees that card instead of the choice.
+  */
+ public class ClientUiAwakenScreen extends ClientUiScreen {
+     // 2.5.0: a third card, Nen (Hunter x Hunter).
+@@ -44,6 +50,18 @@ public class ClientUiAwakenScreen extends ClientUiScreen {
+     private int hoverButton = -1;
+     private final float[] lift = new float[3];
+     private static final float GAP = 14f;
++    /** Outside paths (AwakenPaths): card index ID.length + j; their buttons sit in a row under the cards. */
++    private final List<AwakenPaths.Path> extra = AwakenPaths.all();
++    private static final float BW = 132f, BH = 13f;
++
++    /** The local player's outside path id while they hold none of ours, else "". */
++    private static String own() {
++        return ClientUiState.path().isEmpty() ? ClientUiState.extValue(AwakenPaths.EXT, "") : "";
++    }
++
++    private float rowX(float cxm, int j) {
++        return cxm - (extra.size() * BW + (extra.size() - 1) * 6f) / 2f + 30f + j * (BW + 6f);
++    }
+ 
+     /** Resting x of card i (the cards sit centred in a row). */
+     private static float home(float cxm, int i) {
+@@ -76,10 +94,20 @@ public class ClientUiAwakenScreen extends ClientUiScreen {
+         ClientUiDraw.glow(g, cxm, hy + 8f, 70f, 0x8C7CFF, 0.30f * in);
+         ClientUiDraw.textC(g, this.font, "AWAKENING", cxm, hy, argb(in, 0xFFFFFF), 2f, true);
+         ClientUiDraw.tex(g, ClientUiDraw.DIVIDER, cxm - 70f, hy + 17.5f, 140f, 4f, argb(0.8f * in, 0xB0A0FF));
+-        String sub = chosen < 0 ? "Choose your path. Only rare relics can ever change it." : sent ? "Fate is deciding..." : CONFIRM[chosen];
++        AwakenPaths.Path mine = sent ? null : AwakenPaths.byId(own());
++        String sub = mine != null ? "Your path is " + mine.title() + "."
++                : chosen < 0 ? "Choose your path. Only rare relics can ever change it." : sent ? "Fate is deciding..."
++                : chosen >= ID.length ? "Walk the path of " + extra.get(chosen - ID.length).title() + "?" : CONFIRM[chosen];
+         ClientUiDraw.textC(g, this.font, sub, cxm, hy + 24f, argb(in, ClientUiTheme.TEXT_DIM), 1f, false);
+ 
+-        float top = 47f;
++        if (mine != null) { // an outside path is theirs: show it, offer nothing
++            hoverCard = hoverButton = -1;
++            outsideCard(g, mine, cxm - CW / 2f, 47f, in, true, t);
++            ClientUiDraw.textC(g, this.font, "A Cursed Womb or a Hunter's Awakening can change it   ·   Esc to close", cxm, vh - 10f, argb(0.9f * in, ClientUiTheme.TEXT_FAINT), S, false);
++            return;
++        }
++        float top = extra.isEmpty() ? 47f : 41f;
++        float rowY = top + CH + 3f;
+         float pick = chosen < 0 ? 0f : ClientUiDraw.easeInOut((float) ((t - chosenAt) / 0.35));
+         hoverCard = -1;
+         if (chosen < 0 && !sent) {
+@@ -92,8 +120,11 @@ public class ClientUiAwakenScreen extends ClientUiScreen {
+                     if (inside(x, top, CW, CH)) hoverCard = i;
+                 }
+             }
++            for (int j = 0; j < extra.size(); j++) {
++                if (shotHover.equals(extra.get(j).id()) || inside(rowX(cxm, j), rowY, BW, BH)) hoverCard = ID.length + j;
++            }
+         }
+-        hoverSound(hoverCard < 0 ? "" : ID[hoverCard]);
++        hoverSound(hoverCard < 0 ? "" : hoverCard >= ID.length ? extra.get(hoverCard - ID.length).id() : ID[hoverCard]);
+ 
+         for (int pass = 0; pass < 2; pass++) {
+             for (int i = 0; i < ID.length; i++) {
+@@ -118,9 +149,21 @@ public class ClientUiAwakenScreen extends ClientUiScreen {
+             }
+         }
+ 
++        if (chosen >= ID.length) {
++            outsideCard(g, extra.get(chosen - ID.length), Mth.lerp(pick, cxm - CW / 2f, cxm - CW - 8f), top, in * pick, true, t);
++        } else if (chosen < 0 && !extra.isEmpty()) {
++            ClientUiDraw.textR(g, this.font, "Also in this pack:", rowX(cxm, 0) - 5f, rowY + 4f, argb(in, ClientUiTheme.TEXT_DIM), S, false);
++            for (int j = 0; j < extra.size(); j++) {
++                AwakenPaths.Path x = extra.get(j);
++                float bx = rowX(cxm, j);
++                button(g, "     " + x.title(), bx, rowY, BW, BH, x.color(), true, hoverCard == ID.length + j);
++                icon(g, x, bx + 9f, rowY + BH / 2f, 10f);
++            }
++        }
++
+         hoverButton = -1;
+         if (chosen >= 0) confirmPanel(g, cxm + 6f, top + 12f, pick, t);
+-        else ClientUiDraw.textC(g, this.font, "Click a card to choose   ·   Esc to decide later", cxm, vh - 10f, argb(0.9f * in, ClientUiTheme.TEXT_FAINT), S, false);
++        else ClientUiDraw.textC(g, this.font, "Click a card to choose   ·   Esc to decide later", cxm, extra.isEmpty() ? vh - 10f : Math.max(vh - 10f, rowY + BH + 2f), argb(0.9f * in, ClientUiTheme.TEXT_FAINT), S, false);
+     }
+ 
+     private void card(GuiGraphicsExtractor g, int i, float x, float y, float scale, float alpha, boolean lit, boolean dimmed, double t) {
+@@ -163,18 +206,57 @@ public class ClientUiAwakenScreen extends ClientUiScreen {
+         pose.popMatrix();
+     }
+ 
++    /** An outside path's card, drawn with the screen's own helpers (no painted art): frame, tint, icon item, text. */
++    private void outsideCard(GuiGraphicsExtractor g, AwakenPaths.Path path, float x, float y, float alpha, boolean lit, double t) {
++        int col = path.color();
++        if (alpha <= 0.02f) return;
++        if (lit) ClientUiDraw.glow(g, x + CW / 2f, y + CH / 2f, CH * 0.78f, col, 0.24f * alpha);
++        ClientUiDraw.panel(g, ClientUiDraw.PANEL, x, y, CW, CH, alpha);
++        ClientUiDraw.gradV(g, x + 4f, y + 4f, CW - 8f, 92f, argb(alpha * 0.55f, ClientUiDraw.shade(col, 0.45f)), argb(0f, col));
++        float ax = x + CW / 2f, ay = y + 52f;
++        ClientUiDraw.rotated(g, ClientUiDraw.ADD, ClientUiDraw.RAYS, ax, ay, 100f, 100f, (float) (t * 0.16), argb(alpha * 0.26f, col));
++        ClientUiDraw.glow(g, ax, ay, 30f + 4f * ClientUiDraw.pulse(t, 2.6f), col, alpha * 0.22f);
++        ClientUiDraw.addC(g, ClientUiDraw.RING, ax, ay, 62f, 62f, argb(alpha * 0.5f, col));
++        if (alpha > 0.5f) icon(g, path, ax, ay, 36f);
++        float ty = y + 101f;
++        ClientUiDraw.textC(g, this.font, path.title().toUpperCase(Locale.ROOT), ax, ty, argb(alpha, ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.5f)), 1f, true);
++        ty += 11f;
++        ClientUiDraw.tex(g, ClientUiDraw.DIVIDER, x + 14f, ty, CW - 28f, 3f, argb(alpha * 0.8f, col));
++        ty += 5.5f;
++        for (String line : path.lines()) {
++            ty = ClientUiDraw.wrap(g, this.font, line, x + 10f, ty, CW - 20f, argb(alpha, ClientUiTheme.TEXT), S, 1.3f) + 2f;
++        }
++    }
++
++    /** The path's icon item centred on cx, cy, size units wide (nothing if the item is missing). */
++    private static void icon(GuiGraphicsExtractor g, AwakenPaths.Path path, float cx, float cy, float size) {
++        var item = BuiltInRegistries.ITEM.getOptional(Identifier.tryParse(path.icon()));
++        if (item.isEmpty()) return;
++        Matrix3x2fStack pose = g.pose();
++        pose.pushMatrix();
++        pose.translate(cx - size / 2f, cy - size / 2f);
++        pose.scale(size / 16f, size / 16f);
++        g.item(new ItemStack(item.get()), 0, 0);
++        pose.popMatrix();
++    }
++
+     private void confirmPanel(GuiGraphicsExtractor g, float x, float y, float a, double t) {
+-        int col = COLOR[chosen];
++        AwakenPaths.Path out = chosen >= ID.length ? extra.get(chosen - ID.length) : null;
++        int col = out != null ? out.color() : COLOR[chosen];
+         float w = 150f, h = CH - 24f;
+         float slide = (1f - a) * 16f;
+         x += slide;
+         ClientUiDraw.panel(g, ClientUiDraw.PANEL, x, y, w, h, a);
+         float ty = y + 10f;
+-        ClientUiDraw.text(g, this.font, TITLE[chosen], x + 10f, ty, argb(a, ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.4f)), 1f, true);
++        ClientUiDraw.text(g, this.font, out != null ? out.title().toUpperCase(Locale.ROOT) : TITLE[chosen], x + 10f, ty, argb(a, ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.4f)), 1f, true);
+         ty += 12f;
+         ClientUiDraw.tex(g, ClientUiDraw.DIVIDER, x + 8f, ty, w - 16f, 3f, argb(a * 0.7f, col));
+         ty += 7f;
+-        String[] points = chosen == 0
++        String[] points = out != null ? new String[] {
++                        "Upgrade Arsenal's paths close to you while you hold it.",
++                        "Its powers are earned in its own mod: this card only commits you.",
++                        "A Cursed Womb or a Hunter's Awakening can switch you later."}
++                : chosen == 0
+                 ? new String[] {"You receive one random cursed art, from Uncommon to Legendary.",
+                         "Your reserve is rolled too: 60 to 180 energy, rarely far more.",
+                         "Skill points unlock its second, third and Domain Expansion techniques."}
+@@ -189,7 +271,7 @@ public class ClientUiAwakenScreen extends ClientUiScreen {
+             ty = ClientUiDraw.wrap(g, this.font, p, x + 18f, ty, w - 28f, argb(a, ClientUiTheme.TEXT), S, 1.5f) + 3f;
+         }
+         ty += 1f;
+-        ClientUiDraw.wrap(g, this.font, "A Fate Die can reroll the result once. The path itself is permanent.", x + 10f, ty, w - 20f, argb(a, ClientUiTheme.TEXT_FAINT), S, 1.5f);
++        ClientUiDraw.wrap(g, this.font, out != null ? "One path in the pack: you cannot hold two." : "A Fate Die can reroll the result once. The path itself is permanent.", x + 10f, ty, w - 20f, argb(a, ClientUiTheme.TEXT_FAINT), S, 1.5f);
+ 
+         float by = y + h - 26f;
+         if (sent) {
+@@ -199,7 +281,7 @@ public class ClientUiAwakenScreen extends ClientUiScreen {
+             if (t - sentAt > 6.0) ClientUiDraw.textC(g, this.font, "No answer from the server. Esc to close.", x + w / 2f, by + 17f, argb(1f, ClientUiTheme.BAD), S, false);
+             return;
+         }
+-        boolean hc = button(g, "Awaken", x + 10f, by, 76f, 18f, col, a > 0.8f, shotHover.equals("confirm"));
++        boolean hc = button(g, out != null ? "Choose" : "Awaken", x + 10f, by, 76f, 18f, col, a > 0.8f, shotHover.equals("confirm"));
+         boolean hb = button(g, "Back", x + 92f, by, 48f, 18f, 0x9AA2C4, a > 0.8f, false);
+         hoverButton = hc ? 0 : hb ? 1 : -1;
+         hoverSound(hoverButton < 0 ? "" : "b" + hoverButton);
+@@ -208,7 +290,7 @@ public class ClientUiAwakenScreen extends ClientUiScreen {
+     /** Sends the choice (the Awaken button, and the screenshot harness). */
+     void confirm() {
+         if (chosen < 0 || sent) return;
+-        ClientUi.send(Net.CHOOSE, 0, ID[chosen]);
++        ClientUi.send(Net.CHOOSE, 0, chosen >= ID.length ? extra.get(chosen - ID.length).id() : ID[chosen]);
+         ClientUi.sound(ClientUi.Sfx.CONFIRM);
+         sent = true;
+         sentAt = ClientUiDraw.now();
+@@ -251,7 +333,7 @@ public class ClientUiAwakenScreen extends ClientUiScreen {
+     @Override
+     public void tick() {
+         // Someone else awakened us (a scroll, a command): this choice is over.
+-        if (ClientUiState.has() && !ClientUiState.path().isEmpty() && this.minecraft.gui.screen() == this) this.onClose();
++        if (ClientUiState.has() && (!ClientUiState.path().isEmpty() || sent && !own().isEmpty()) && this.minecraft.gui.screen() == this) this.onClose();
+     }
+ 
+     @Override
+diff --git a/src/main/java/com/upgradearsenal/Domains.java b/src/main/java/com/upgradearsenal/Domains.java
+index 5bc9354..c9098c4 100644
+--- a/src/main/java/com/upgradearsenal/Domains.java
++++ b/src/main/java/com/upgradearsenal/Domains.java
+@@ -129,7 +129,7 @@ public final class Domains {
+         }
+         PlayerData d = PlayerData.get(p);
+         if (d.path.isEmpty()) {
+-            U.overlay(p, "The gate does not answer you. Press K to awaken first.", ChatFormatting.GRAY);
++            U.overlay(p, AwakenPaths.unawakened(p, "The gate does not answer you. Press K to awaken first."), ChatFormatting.GRAY);
+             return;
+         }
+         ArtifactLoadout lo = ArtifactLoadout.get(p);
+diff --git a/src/main/java/com/upgradearsenal/HxhArcArena.java b/src/main/java/com/upgradearsenal/HxhArcArena.java
+index 4ea41a4..2aec4f5 100644
+--- a/src/main/java/com/upgradearsenal/HxhArcArena.java
++++ b/src/main/java/com/upgradearsenal/HxhArcArena.java
+@@ -240,14 +240,14 @@ final class HxhArcArena {
+             return;
+         }
+         PlayerData d = PlayerData.get(p);
+-        boolean wipe = !d.path.isEmpty();
++        boolean wipe = !AwakenPaths.current(p).isEmpty(); // an outside path (AwakenPaths) is wiped too
+         if (wipe) {
+             long now = l.getGameTime();
+             Long armed = CONFIRM.get(p.getUUID());
+             if (armed == null || now - armed > 200) {
+                 CONFIRM.put(p.getUUID(), now);
+-                U.tell(p, "Opening your aura nodes ERASES your current power (" + d.path + ": " + d.gift
+-                        + "). Skill points are refunded.", ChatFormatting.RED);
++                U.tell(p, "Opening your aura nodes ERASES your current power (" + (d.path.isEmpty() ? AwakenPaths.title(AwakenPaths.current(p))
++                        : d.path + ": " + d.gift) + "). Skill points are refunded.", ChatFormatting.RED);
+                 U.overlay(p, "Sneak and talk to Wing again within 10 seconds to confirm", ChatFormatting.GOLD);
+                 return;
+             }
+diff --git a/src/main/java/com/upgradearsenal/HxhQuest.java b/src/main/java/com/upgradearsenal/HxhQuest.java
+index 1a675c8..bb66b62 100644
+--- a/src/main/java/com/upgradearsenal/HxhQuest.java
++++ b/src/main/java/com/upgradearsenal/HxhQuest.java
+@@ -212,6 +212,8 @@ public final class HxhQuest {
+         npc.say(p, "I can force your aura nodes open: Hunter's Awakening. It is not gentle.");
+         p.sendSystemMessage(Component.literal("WARNING: Hunter's Awakening wipes your cursed energy path (your art or pact, "
+                 + "its energy and its skills). Nen takes its place. This cannot be undone.").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
++        String outside = AwakenPaths.leaving(p);
++        if (outside != null) p.sendSystemMessage(Component.literal(outside).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+         p.sendSystemMessage(Component.literal("To accept, sneak and talk to Wing again within 20 seconds.").withStyle(ChatFormatting.YELLOW));
+         return true;
+     }
+diff --git a/src/main/java/com/upgradearsenal/Nen.java b/src/main/java/com/upgradearsenal/Nen.java
+index c67d3be..70b8d58 100644
+--- a/src/main/java/com/upgradearsenal/Nen.java
++++ b/src/main/java/com/upgradearsenal/Nen.java
+@@ -353,13 +353,16 @@ public final class Nen {
+     static boolean cursedWomb(ServerLevel l, ServerPlayer p, ItemStack s) {
+         PlayerData d = PlayerData.get(p);
+         if (d.path.equals("energy")) return Abilities.fail(p, "Cursed energy already flows through you");
+-        if (!d.path.isEmpty() && !confirmed(p, "become a sorcerer",
+-                d.path.equals(PATH) ? "The womb will erase your Nen forever: your Hatsu, your type, your aura and every Nen skill."
++        String outside = AwakenPaths.leaving(p); // an outside path (AwakenPaths) is switched out the same way
++        if (!AwakenPaths.current(p).isEmpty() && !confirmed(p, "become a sorcerer",
++                outside != null ? "The womb will erase your power. " + outside
++                        : d.path.equals(PATH) ? "The womb will erase your Nen forever: your Hatsu, your type, your aura and every Nen skill."
+                         : "The womb will break your Heaven's Pact: your body's gift and price are gone.")) {
+             return false;
+         }
+         if (d.path.equals(PATH)) wipe(p);
+         else if (d.path.equals("pact")) wipeCursed(p);
++        else AwakenPaths.leave(p);
+         boolean ok = Sorcery.awakenEnergy(l, p, ItemStack.EMPTY);
+         if (ok) {
+             s.shrink(1);
+@@ -372,8 +375,10 @@ public final class Nen {
+     static boolean huntersAwakening(ServerLevel l, ServerPlayer p, ItemStack s) {
+         PlayerData d = PlayerData.get(p);
+         if (isNen(d)) return Abilities.fail(p, "Your aura nodes are already open");
+-        if (!d.path.isEmpty() && !confirmed(p, "awaken Nen",
+-                d.path.equals("energy") ? "Opening your aura nodes will purge your cursed energy and technique forever."
++        String outside = AwakenPaths.leaving(p);
++        if (!AwakenPaths.current(p).isEmpty() && !confirmed(p, "awaken Nen",
++                outside != null ? "Opening your aura nodes will erase your power. " + outside
++                        : d.path.equals("energy") ? "Opening your aura nodes will purge your cursed energy and technique forever."
+                         : "Opening your aura nodes will break your Heaven's Pact.")) {
+             return false;
+         }
+@@ -395,6 +400,13 @@ public final class Nen {
+         PlayerData d = PlayerData.get(p);
+         if (isNen(d)) return Abilities.fail(p, "You already use Nen");
+         boolean first = d.path.isEmpty();
++        if (first && AwakenPaths.leaving(p) != null) { // an outside path: refused, or switched out by a confirmed wipe
++            if (!wipe) {
++                AwakenPaths.refused(p);
++                return false;
++            }
++            AwakenPaths.leave(p);
++        }
+         if (!first) {
+             if (!wipe) return Abilities.fail(p, "You have already awakened");
+             wipeCursed(p);
+diff --git a/src/main/java/com/upgradearsenal/Net.java b/src/main/java/com/upgradearsenal/Net.java
+index 666b772..34f5d87 100644
+--- a/src/main/java/com/upgradearsenal/Net.java
++++ b/src/main/java/com/upgradearsenal/Net.java
+@@ -38,7 +38,7 @@ public final class Net {
+     public static final int CYCLE = 2;     // arg = signed step
+     public static final int BUY = 3;       // text = skill node id
+     public static final int SIGHT = 4;     // toggle Cursed Sight
+-    public static final int CHOOSE = 5;    // text = "energy", "pact" or "nen": the awakening choice
++    public static final int CHOOSE = 5;    // text = "energy", "pact", "nen" or an AwakenPaths id: the awakening choice
+     public static final int SYNC = 6;      // ask for a fresh Sync
+     public static final int HOLD = 7;      // the cast key of slot arg is held down (on press, then every 4 ticks)
+     public static final int RELEASE = 8;   // the held cast key came up, a screen opened or the window lost focus
+@@ -75,7 +75,7 @@ public final class Net {
+ 
+         public static Ext of(ServerPlayer p) {
+             PlayerData d = PlayerData.get(p);
+-            StringBuilder extra = new StringBuilder();
++            StringBuilder extra = new StringBuilder(AwakenPaths.ext(p)); // outside path (AwakenPaths), or ""
+             for (var f : EXT_INFO) {
+                 try {
+                     String line = f.apply(p);
+@@ -298,7 +298,8 @@ public final class Net {
+                 return;
+             }
+             case CHOOSE -> {
+-                if (d.path.isEmpty()) {
++                // An outside path id is chosen through AwakenPaths; ours are refused while an outside path is held.
++                if (d.path.isEmpty() && !AwakenPaths.choose(p, a.text()) && !AwakenPaths.refused(p)) {
+                     if (a.text().equals("energy")) Sorcery.awakenEnergy(l, p, ItemStack.EMPTY);
+                     else if (a.text().equals("pact")) Sorcery.awakenPact(l, p, ItemStack.EMPTY);
+                     else if (a.text().equals("nen")) Sorcery.awakenNen(l, p, ItemStack.EMPTY); // 2.5.0
+diff --git a/src/main/java/com/upgradearsenal/PlayerData.java b/src/main/java/com/upgradearsenal/PlayerData.java
+index 646277e..ac380c6 100644
+--- a/src/main/java/com/upgradearsenal/PlayerData.java
++++ b/src/main/java/com/upgradearsenal/PlayerData.java
+@@ -36,9 +36,11 @@ public class PlayerData {
+     public int bonusPoints;
+     /** Comma-separated free-form flags modules own (e.g. "flight" toggles). Use hasFlag/setFlag. */
+     public String flags;
++    /** An outside path id (AwakenPaths) chosen instead of ours, or "". */
++    public String outside;
+ 
+     public PlayerData() {
+-        this("", "", 100, 1000, 0, 0, false, "", "", 0, false, false, 0, "");
++        this("", "", 100, 1000, 0, 0, false, "", "", 0, false, false, 0, "", "");
+     }
+ 
+     public PlayerData(String path, String gift, int maxEnergy, int energy, int renown, int selected,
+@@ -49,6 +51,13 @@ public class PlayerData {
+     public PlayerData(String path, String gift, int maxEnergy, int energy, int renown, int selected,
+                       boolean starter, String skills, String pending, int ngTier, boolean cePunch, boolean pvp,
+                       int bonusPoints, String flags) {
++        this(path, gift, maxEnergy, energy, renown, selected, starter, skills, pending, ngTier, cePunch, pvp, bonusPoints, flags, "");
++    }
++
++    public PlayerData(String path, String gift, int maxEnergy, int energy, int renown, int selected,
++                      boolean starter, String skills, String pending, int ngTier, boolean cePunch, boolean pvp,
++                      int bonusPoints, String flags, String outside) {
++        this.outside = outside;
+         this.ngTier = ngTier;
+         this.cePunch = cePunch;
+         this.pvp = pvp;
+@@ -79,7 +88,8 @@ public class PlayerData {
+             Codec.BOOL.optionalFieldOf("ce_punch", false).forGetter(d -> d.cePunch),
+             Codec.BOOL.optionalFieldOf("pvp", false).forGetter(d -> d.pvp),
+             Codec.INT.optionalFieldOf("bonus_points", 0).forGetter(d -> d.bonusPoints),
+-            Codec.STRING.optionalFieldOf("flags", "").forGetter(d -> d.flags)
++            Codec.STRING.optionalFieldOf("flags", "").forGetter(d -> d.flags),
++            Codec.STRING.optionalFieldOf("outside_path", "").forGetter(d -> d.outside)
+     ).apply(i, PlayerData::new));
+ 
+     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+diff --git a/src/main/java/com/upgradearsenal/Punch.java b/src/main/java/com/upgradearsenal/Punch.java
+index 35113c8..27abb6e 100644
+--- a/src/main/java/com/upgradearsenal/Punch.java
++++ b/src/main/java/com/upgradearsenal/Punch.java
+@@ -69,7 +69,7 @@ public final class Punch {
+             return;
+         }
+         if (d.path.isEmpty()) {
+-            Abilities.fail(p, "Awaken first (K): your fists carry no cursed energy yet.");
++            Abilities.fail(p, AwakenPaths.unawakened(p, "Awaken first (K): your fists carry no cursed energy yet."));
+             return;
+         }
+         if (d.path.equals("pact")) {
+diff --git a/src/main/java/com/upgradearsenal/Reinforce.java b/src/main/java/com/upgradearsenal/Reinforce.java
+index 49f711d..4a7c145 100644
+--- a/src/main/java/com/upgradearsenal/Reinforce.java
++++ b/src/main/java/com/upgradearsenal/Reinforce.java
+@@ -83,7 +83,7 @@ public final class Reinforce {
+     /** Why this player cannot reinforce now, or null. */
+     static String refusal(ServerPlayer p) {
+         PlayerData d = PlayerData.get(p);
+-        if (d.path.isEmpty()) return "Awaken first (K): you have no cursed energy to wrap yourself in.";
++        if (d.path.isEmpty()) return AwakenPaths.unawakened(p, "Awaken first (K): you have no cursed energy to wrap yourself in.");
+         if (d.path.equals("pact")) return "Your pact severed you from cursed energy: your body is all you have.";
+         if (!d.path.equals("energy")) return "Reinforcement is a cursed energy art (Nen users have Ken).";
+         if (Forms.inTitan(p)) return Forms.TITAN;
+diff --git a/src/main/java/com/upgradearsenal/Sight.java b/src/main/java/com/upgradearsenal/Sight.java
+index 5b72dbc..289d07e 100644
+--- a/src/main/java/com/upgradearsenal/Sight.java
++++ b/src/main/java/com/upgradearsenal/Sight.java
+@@ -33,7 +33,7 @@ public final class Sight {
+     public static boolean toggle(ServerPlayer p) {
+         PlayerData d = PlayerData.get(p);
+         if (!d.path.equals("energy")) {
+-            U.overlay(p, d.path.equals("pact") ? "Without cursed energy you cannot see it" : "Awaken first", ChatFormatting.RED);
++            U.overlay(p, d.path.equals("pact") ? "Without cursed energy you cannot see it" : d.path.isEmpty() ? AwakenPaths.unawakened(p, "Awaken first") : "Awaken first", ChatFormatting.RED);
+             return false;
+         }
+         boolean on = !ON.remove(p.getUUID());
+diff --git a/src/main/java/com/upgradearsenal/SkillTree.java b/src/main/java/com/upgradearsenal/SkillTree.java
+index 2efc766..ac01d1a 100644
+--- a/src/main/java/com/upgradearsenal/SkillTree.java
++++ b/src/main/java/com/upgradearsenal/SkillTree.java
+@@ -386,7 +386,7 @@ public final class SkillTree {
+ 
+     public static boolean open(ServerPlayer p) {
+         PlayerData d = PlayerData.get(p);
+-        if (d.path.isEmpty()) return Abilities.fail(p, "Press K to choose your path first");
++        if (d.path.isEmpty()) return Abilities.fail(p, AwakenPaths.unawakened(p, "Press K to choose your path first"));
+         p.openMenu(new SimpleMenuProvider((id, inv, pl) -> {
+             SimpleContainer view = new SimpleContainer(MENU_SIZE);
+             fill(view, p);
+diff --git a/src/main/java/com/upgradearsenal/Sorcery.java b/src/main/java/com/upgradearsenal/Sorcery.java
+index f853679..741beaa 100644
+--- a/src/main/java/com/upgradearsenal/Sorcery.java
++++ b/src/main/java/com/upgradearsenal/Sorcery.java
+@@ -54,14 +54,14 @@ public final class Sorcery {
+ 
+     public static final DeferredItem<AbilityItem> SCROLL_ENERGY = ModItems.reg("scroll_energy",
+             p -> p.stacksTo(1).rarity(Rarity.RARE).fireResistant(),
+-            ModItems.spec().ability(40, Sorcery::awakenEnergy)
++            ModItems.spec().ability(40, (l, p, s) -> !AwakenPaths.refused(p) && awakenEnergy(l, p, s))
+                     .tip("Choose the path of cursed energy:",
+                             "a random energy reserve and a random art.",
+                             "You can only choose one path."));
+ 
+     public static final DeferredItem<AbilityItem> SCROLL_PACT = ModItems.reg("scroll_pact",
+             p -> p.stacksTo(1).rarity(Rarity.RARE).fireResistant(),
+-            ModItems.spec().ability(40, Sorcery::awakenPact)
++            ModItems.spec().ability(40, (l, p, s) -> !AwakenPaths.refused(p) && awakenPact(l, p, s))
+                     .tip("Choose a Heaven's Pact: give up cursed energy",
+                             "for a random body. It may be a blessing or a curse.",
+                             "You can only choose one path."));
+@@ -129,7 +129,7 @@ public final class Sorcery {
+ 
+     static boolean fateDie(ServerLevel l, ServerPlayer p, ItemStack s) {
+         PlayerData d = PlayerData.get(p);
+-        if (d.path.isEmpty()) return Abilities.fail(p, "Awaken first: press K");
++        if (d.path.isEmpty()) return Abilities.fail(p, AwakenPaths.unawakened(p, "Awaken first: press K"));
+         if (Arts.SPINNING.contains(p.getUUID())) return false;
+         s.shrink(1);
+         // 2.5.0: a new technique starts a new build: every skill point comes back.
+@@ -244,7 +244,7 @@ public final class Sorcery {
+         PlayerData d = PlayerData.get(p);
+         if (d.path.equals("energy")) d.gift = Arts.migrate(d.gift);
+         for (Item item : new Item[] {SCROLL_ENERGY.get(), SCROLL_PACT.get(), CODEX.get(), CURSED_FOCUS.get()}) remove(p, item);
+-        if (d.path.isEmpty() && login) {
++        if (d.path.isEmpty() && login && AwakenPaths.outside(p).isEmpty()) {
+             U.tell(p, "Choose your path: press K.", ChatFormatting.LIGHT_PURPLE);
+             U.tell(p, "  Cursed Energy: a random energy reserve and a random art to cast.", ChatFormatting.BLUE);
+             U.tell(p, "  Heaven's Pact: no energy, but a random body. It could be amazing or awful.", ChatFormatting.GOLD);
+diff --git a/src/main/java/com/upgradearsenal/TreeCommon.java b/src/main/java/com/upgradearsenal/TreeCommon.java
+index e32b680..20d1fc5 100644
+--- a/src/main/java/com/upgradearsenal/TreeCommon.java
++++ b/src/main/java/com/upgradearsenal/TreeCommon.java
+@@ -72,7 +72,7 @@ public final class TreeCommon {
+ 
+     static boolean talisman(ServerLevel l, ServerPlayer p, ItemStack s, long now) {
+         PlayerData d = PlayerData.get(p);
+-        if (d.path.isEmpty()) return Abilities.fail(p, "Awaken first: press K");
++        if (d.path.isEmpty()) return Abilities.fail(p, AwakenPaths.unawakened(p, "Awaken first: press K"));
+         UUID id = p.getUUID();
+         Long armed = ARMED.get(id);
+         Long last = LAST_USE.put(id, now);
+-- 
+2.49.0.windows.1
+

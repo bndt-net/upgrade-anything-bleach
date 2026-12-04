@@ -94,6 +94,14 @@ public final class BuildingBlocks {
                     .isRedstoneConductor((state, level, pos) -> false),
             p -> p.compostable(ContextIntProviders.COMPOSTABLE_LOW));
 
+    // ---- Persimmon wood ----
+    // The tree's trunk and limbs (the leaves, sapling and fruit are the goods package's). Pale wood with a black heart.
+    // Models, loot, recipe, tags, stripping and flammability: tools/persimmon_data.py.
+    public static final DeferredBlock<RotatedPillarBlock> PERSIMMON_LOG = log("persimmon_log", MapColor.SAND, MapColor.TERRACOTTA_GRAY);
+    public static final DeferredBlock<RotatedPillarBlock> STRIPPED_PERSIMMON_LOG = log("stripped_persimmon_log", MapColor.SAND, MapColor.SAND);
+    public static final DeferredBlock<Block> PERSIMMON_PLANKS = block("persimmon_planks", Block::new,
+            p -> pineWood(p).mapColor(MapColor.SAND), BuildingBlocks::woodFuel);
+
     // ---- Soul Society furnishings ----
     /** Paper wall on a wooden lattice; joins like a glass pane and lets light through. */
     public static final DeferredBlock<IronBarsBlock> SHOJI_SCREEN = block("shoji_screen", IronBarsBlock::new,

@@ -2,8 +2,12 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 1149537106,
-    "separation": 20,
-    "spacing": 60
+    "separation": 31,
+    "spacing": 77,
+    "exclusion_zone": {
+      "other_set": "bleachmod:torii_shrine",
+      "chunk_count": 5
+    }
   },
   "structures": [
     {

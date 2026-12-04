@@ -552,6 +552,24 @@ public final class CombatStats {
     public static final int BOND_IMPRINT_DIVISOR = 2;
     public static final int BOND_IMPRINT_CAP = 300;
 
+    // ------------------------------------------------------------------ Urahara's outfit and fan (loot only; not in Design/ yet)
+
+    /** Hat, haori over the green samue, trousers, geta: cloth, level with the Shihakusho plus a hat. */
+    public static final int URAHARA_DURABILITY = 15;
+    public static final int URAHARA_HEAD = 1;
+    public static final int URAHARA_CHEST = 4;
+    public static final int URAHARA_LEGS = 3;
+    public static final int URAHARA_FEET = 1;
+    public static final int URAHARA_ENCHANTABILITY = 15;
+    /** All four pieces worn: Hollows notice the wearer from this share of the usual distance (Bone Charm: 0.5). */
+    public static final float URAHARA_NOTICE_MULTIPLIER = 0.75f;
+    /** Folding fan: reach of the gust, its push (knockback power; a sprinting hit is 1.0), how wide (cosine of the half angle), wait and uses. */
+    public static final double FAN_RANGE = 5.0;
+    public static final double FAN_PUSH = 0.9;
+    public static final double FAN_CONE_DOT = 0.5;
+    public static final float FAN_COOLDOWN_SECONDS = 2f;
+    public static final int FAN_USES = 128;
+
     // ------------------------------------------------------------------ Training gear (section 16)
 
     /** Bokken: 3 damage (wooden tool material, baseline 2 + the player's 1), vanilla sword speed. Never kills. */
@@ -618,6 +636,40 @@ public final class CombatStats {
     /** Mobs this close that were hunting the boxed mob forget it. */
     public static final double NEGACION_FORGET_RANGE = 32.0;
     public static final int NEGACION_COLOR = 0xFFD84A;
+
+    // ------------------------------------------------------------------ World damage: Cero craters (Balance.md 10, "Cero craters")
+    // Radii are in blocks, before the config factor craterSize; smaller than the damage blast (2.5 red and green, 3.5 black).
+    /** Red Cero: the player's masked Cero and the red Hollows and Espada. */
+    public static final float CERO_CRATER_RED = 2f;
+    /** Green Cero (Ulquiorra). */
+    public static final float CERO_CRATER_GREEN = 3f;
+    /** Black Cero (Cero Oscuras, the Horned Hollow); also the size for a Gran Rey Cero. */
+    public static final float CERO_CRATER_BLACK = 4f;
+    /** One shot of Starrk's Cero Metralleta (ten in a burst): a pock-mark. */
+    public static final float CERO_CRATER_METRALLETA = 1f;
+    /** Towering shooters: + this much radius per block of body height above CERO_CRATER_BODY_FROM, up to the giant max. */
+    public static final float CERO_CRATER_PER_BODY_BLOCK = 0.4f;
+    public static final float CERO_CRATER_BODY_FROM = 2f;
+    /** A Gillian's Cero (10 blocks tall: 2 + 8 x 0.4, capped). */
+    public static final float CERO_CRATER_GIANT_MAX = 5f;
+    /** Below this (after craterSize) no crater; above the max it is clamped. */
+    public static final float CRATER_MIN_RADIUS = 0.75f;
+    public static final float CRATER_MAX_RADIUS = 12f;
+    /** Vertical radius as a share of the horizontal: a slightly flattened bowl. */
+    public static final double CRATER_FLATTEN = 0.75;
+    /** Rim raggedness: a block at the edge survives with up to this share of the radius squared. */
+    public static final double CRATER_RAGGED = 0.2;
+    /** Blocks harder than this survive (stone 1.5, deepslate 3, iron block 5; ancient debris 30 and obsidian 50 survive). */
+    public static final float CRATER_MAX_HARDNESS = 20f;
+    /** Item drops only from craters this small or smaller (a player's Cero); bigger ones leave nothing behind. */
+    public static final float CRATER_DROP_MAX_RADIUS = 2f;
+    /** Most blocks one crater may remove, and most removed per server tick across all craters. */
+    public static final int CRATER_MAX_BLOCKS = 1500;
+    public static final int CRATER_BLOCKS_PER_TICK = 200;
+    /** Blocks around each piece of this mod's generated structures that a crater also leaves alone. */
+    public static final int CRATER_STRUCTURE_MARGIN = 1;
+    /** A crater queue not pumped for this many ticks belongs to a stopped world and is dropped. */
+    public static final int CRATER_STALE_TICKS = 40;
 
     private CombatStats() {
     }

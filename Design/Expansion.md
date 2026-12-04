@@ -33,8 +33,11 @@ Hollows hunt spirit power. A player with too little of it is not prey.
 
 - New value **latent Reiatsu** (0 to 10) for players who have not awakened, kept in the pressure attachment. It rises +1 for each minute spent within 8 blocks of a Plus soul or inside a `bleachmod` structure, +1 per 10 hostile mobs killed, +3 the first time the Soul Reaper's Handbook is opened, and is set to 10 by carrying an Asauchi, Quincy Cross, Memento or Substitute Badge. It never falls.
 - `SpiritPressure.noticeable(Player)`: true when the player's pressure rating is **5 or more**. An awakened player always qualifies (level + 5 per stage). An un-awakened one qualifies at latent Reiatsu 5, and is told once: "You feel something watching you."
-- A Hollow (anything in `#bleachmod:hollows`) never targets and never damages a player who is not noticeable, and such a player's attacks pass through it (no damage, no knockback). Exception: a grudge Hollow and its maker (section 4).
-- Client: a player who is not noticeable sees Hollows and Plus souls as a faint shimmer (model drawn at 15% alpha, no name tag, no boss bar).
+- **Cannot affect.** A Hollow (anything in `#bleachmod:hollows`) never targets a player who is not noticeable and nothing it does reaches them: no melee, Cero or other shot, blast, aura, status effect, grab, pull, knockback or pressure, and they walk through each other. Such a player's blows, shots, techniques (Upgrade Arsenal's included), explosions and pets pass through it too: no damage, knockback, hit sound, wear, XP or drops. The same holds between such a player and a Plus soul. An invisible Hollow does not stop them sleeping.
+- **Cannot see.** A player whose own spirit awareness is below 5 (latent Reiatsu under 5 and not awakened) is never shown Hollows or Plus souls at all: no model, shadow, name, boss bar, health display, particles or sounds, and the crosshair cannot find them. There is no shimmer. In the story ordinary people cannot see souls either, so the Plus follows the Hollow rule. Sight switches live: the moment latent Reiatsu reaches 5 ("You feel something watching you"), the Hollows around them appear.
+- **Sealed is not blind.** Sekkiseki or cuffs set the rating to 0, so Hollows cannot notice or touch the player and the player cannot touch them, but an awakened (or latent 5) player still sees them.
+- **Exceptions.** A grudge Hollow and its maker always see and touch each other (section 4). Creative and Spectator players always see every Hollow and Plus, fully solid, and can hit them; Hollows still ignore them as vanilla mobs do. `/test` gallery exhibits are shown to everyone.
+- **Spawning.** Hollows spawn only for players they hunt (noticeable or Creative): the Overworld night spawn needs such a player to be the nearest one, and the Hueco Mundo director and the Hollow tide skip everyone else. Latent Reiatsu does not need Hollows: it grows near Plus souls (which still spawn for everyone, unseen), in `bleachmod` structures, from hostile kills and the Handbook.
 - Sneaking no longer hides an awakened player from Hollows; it only reins pressure in as before.
 
 ## 3. Substitute Badge: Hollow sense (Combat owns the item; Client HUD draws)
@@ -515,3 +518,34 @@ The plain `hollow_bait` (one random ordinary Hollow, 20–60 s, not in Soul Soci
 
 - Vasto Lorde are never baitable. Not in Soul Society or the Dangai; nothing comes on Peaceful (the bait is refused when placed and, if the world turned Peaceful meanwhile, drops back as an item).
 - Server side: the Hollow opens out of a Garganta (`Vfx.play(..., GARGANTA_OPEN)`), on solid ground with room for its size, goes for the nearest player within 48 blocks (normally whoever set the bait), and does not despawn. Baited Hollows are ordinary spawns: they start First Encounters and drop normally.
+
+## 24. Pressure weighs only on its own path; the outrank indicator (owner request, 2026-12-03 night; Systems lane)
+
+### 24.1 Who feels spiritual pressure
+
+- Spiritual pressure (the aura, not attacks) weighs **only on a player on the Spiritual Pressure path**: awakened in this mod (Soul Reaper, Visored, Quincy or Fullbringer), not in Creative or Spectator. The one test is `SpiritPressure.feelsPressure(Player)`; every pressure effect asks it.
+- A player on Cursed Energy, Heaven's Pact or Nen, or with no power yet, gets no pressure Slowness or Weakness, no heartbeat, no "air is too heavy" message and no pressure screen effect, from players, mobs or releases, in PvE and PvP. Swords, Ceros, techniques and other direct attacks still hit them as designed.
+- On top of that, unchanged: player-on-player pressure needs the pvp rule, the pack's opt-in (`pvpAllowed`) and band 1 at most; the Sekkiseki Pendant takes one band off; Sekkiseki suppression and cuffs make a rating 0; sneaking and the Menos Cloak make your pressing rating 0.
+- Mobs keep feeling pressure as in `Progression.md` (Slowness and Weakness from a Spiritual Pressure player in reach, no fight from band 3, flee from gap 70; Hollows and Arrancar never refuse a fight; bosses only press). A player off the path never presses anything: their rating is latent Reiatsu, 10 at most, below every band.
+
+### 24.2 The outrank indicator
+
+Gap tiers (`SpiritPressure.STRONGER_GAP`, `MAX_GAP_TIER`, bands from `BAND_GAP`), from the being's rating minus yours:
+
+| Tier | Gap | Word | Colour | Ticks |
+| --- | --- | --- | --- | --- |
+| 1 | 1 to 14 | Stronger | pale blue-white | 1 |
+| 2 | 15 to 29 | Far stronger | gold | 2 |
+| 3 | 30 to 49 | Crushing | orange | 3 |
+| 4 | 50 or more | Overwhelming | red | 4 |
+
+Tiers 2 to 4 start exactly at the pressure bands, so from "Far stronger" on the being also weighs on a Spiritual Pressure player within 8 blocks.
+
+- **Marked beings:** anything in `#bleachmod:hollows`, every other mob of this mod with a rating (Arrancar, Espada, captains, Soul Reapers, Urahara, exiles), and other mods' mobs given a rating with `setRating` (the pack's mobs, `compat/PackCompat`). Never players, never invisible mobs, never a being weaker than or equal to you.
+- **Who sees marks:** a player who is not a spectator and is Creative or `noticeable` (a player who cannot sense Hollows learns nothing). A player on another path who can see may read the marks as information; they are never debuffed.
+- **Server decides:** once a second the server works out the tier of each marked being within `INDICATOR_RANGE` (24 blocks) and sends the list (entity id, tier, "targets you") to that player only, and only when it changed (`core/pressure/PressureGapPayload`). The client never computes a rating.
+- **Under the crosshair:** when the crosshair is on a marked being (else on the strongest marked being targeting you), its glyph and tier word in the tier colour.
+- **Over the head:** the same glyph above each marked being in line of sight, fading from 16 to 24 blocks (drawn from the HUD by projecting with the last frame's camera; no renderer changes).
+- **Overwhelming nearby:** a thin pulsing red screen edge while a tier-4 being is within 16 blocks (not while you are already being pressed).
+- **Being pressed:** a Spiritual Pressure player under pressure sees "Crushed by spiritual pressure: <tier of the strongest source>" under the crosshair marker, the dark pressure vignette at the felt band (VFX lane's `VfxClient.pressure`) and, as before, the felt icon beside the Reiatsu bar.
+- Glyphs: `textures/gui/pressure/mark_1..4.png`, drawn by `tools/textures/pressure_glyphs.py`. Numbers: `SpiritPressure` (server), `client/hud/PressureHud` (drawing).

@@ -274,6 +274,9 @@
   "bleachmod:green_tea": [
    "craft"
   ],
+  "bleachmod:grilled_spirit_koi": [
+   "smelt"
+  ],
   "bleachmod:healing_herb": [
    "chest",
    "harvest"
@@ -481,6 +484,9 @@
   "bleachmod:persimmon": [
    "harvest"
   ],
+  "bleachmod:persimmon_planks": [
+   "craft"
+  ],
   "bleachmod:persimmon_sapling": [
    "chest",
    "harvest"
@@ -602,6 +608,9 @@
   "bleachmod:royal_guard_zori": [
    "chest"
   ],
+  "bleachmod:rukon_ayu": [
+   "drop"
+  ],
   "bleachmod:rukon_planks": [
    "craft"
   ],
@@ -613,6 +622,10 @@
   ],
   "bleachmod:sake_gourd": [
    "chest"
+  ],
+  "bleachmod:salted_ayu": [
+   "drop",
+   "smelt"
   ],
   "bleachmod:seele_schneider": [
    "chest",
@@ -729,6 +742,9 @@
   "bleachmod:spirit_arrow_quiver": [
    "craft"
   ],
+  "bleachmod:spirit_koi": [
+   "drop"
+  ],
   "bleachmod:spirit_lantern": [
    "chest",
    "craft"
@@ -836,6 +852,21 @@
   ],
   "bleachmod:unfired_teapot": [
    "craft"
+  ],
+  "bleachmod:urahara_fan": [
+   "chest"
+  ],
+  "bleachmod:urahara_geta": [
+   "chest"
+  ],
+  "bleachmod:urahara_haori": [
+   "chest"
+  ],
+  "bleachmod:urahara_hat": [
+   "chest"
+  ],
+  "bleachmod:urahara_samue": [
+   "chest"
   ],
   "bleachmod:vasto_baraggan_mask": [
    "drop"
@@ -971,6 +1002,7 @@
    "bleachmod:grand_fisher_mask",
    "bleachmod:grand_fisher_lure"
   ],
+  "bleachmod:hell_butterfly": [],
   "bleachmod:hexapodus": [
    "bleachmod:hollow_fragment",
    "bleachmod:reishi_crystal",
@@ -989,6 +1021,10 @@
   "bleachmod:privaron_cirucci": [],
   "bleachmod:privaron_dordoni": [],
   "bleachmod:privaron_gantenbainne": [],
+  "bleachmod:rukon_ayu": [
+   "bleachmod:salted_ayu",
+   "bleachmod:rukon_ayu"
+  ],
   "bleachmod:rukongai_merchant": [],
   "bleachmod:runuganga": [
    "bleachmod:menos_shard",
@@ -1004,6 +1040,9 @@
    "bleachmod:shrieker_leech"
   ],
   "bleachmod:soul_reaper": [],
+  "bleachmod:spirit_koi": [
+   "bleachmod:spirit_koi"
+  ],
   "bleachmod:vasto_baraggan": [
    "bleachmod:vasto_core",
    "bleachmod:garganta_shard",

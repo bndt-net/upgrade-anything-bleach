@@ -63,12 +63,13 @@ public final class WorldBlocks {
             p -> p.mapColor(MapColor.DIRT).strength(0.5f).sound(SoundType.GRAVEL));
 
     // Senkaimon parts (Design/Dimensions.md, "Senkaimon"). senkaimon_frame is shown as "Senkaimon Pillar".
-    public static final DeferredBlock<SenkaimonPartBlock> SENKAIMON_FRAME = block("senkaimon_frame", SenkaimonPartBlock::new,
-            p -> p.mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASS).strength(3f, 6f).sound(SoundType.WOOD));
+    // None of the three is a plain cube (post, roofed beam, stepped sill), so none hides the faces of its neighbours.
+    public static final DeferredBlock<SenkaimonPillarBlock> SENKAIMON_FRAME = block("senkaimon_frame", SenkaimonPillarBlock::new,
+            p -> p.mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASS).strength(3f, 6f).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredBlock<SenkaimonLintelBlock> SENKAIMON_LINTEL = block("senkaimon_lintel", SenkaimonLintelBlock::new,
-            p -> p.mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASS).strength(3f, 6f).sound(SoundType.WOOD));
-    public static final DeferredBlock<SenkaimonPartBlock> SENKAIMON_THRESHOLD = block("senkaimon_threshold", SenkaimonPartBlock::new,
-            p -> p.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2f, 6f));
+            p -> p.mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASS).strength(3f, 6f).sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredBlock<SenkaimonThresholdBlock> SENKAIMON_THRESHOLD = block("senkaimon_threshold", SenkaimonThresholdBlock::new,
+            p -> p.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2f, 6f).noOcclusion());
     public static final DeferredBlock<ShojiDoorBlock> SHOJI_DOOR = block("shoji_door", ShojiDoorBlock::new,
             p -> p.mapColor(MapColor.WOOL).strength(1f).sound(SoundType.BAMBOO_WOOD).noOcclusion().ignitedByLava());
     public static final DeferredBlock<SpiritLanternBlock> SPIRIT_LANTERN = block("spirit_lantern", SpiritLanternBlock::new,
@@ -80,10 +81,10 @@ public final class WorldBlocks {
     /** Portal blocks have no item: they only exist inside a lit frame or an open rift. */
     public static final DeferredBlock<SenkaimonPortalBlock> SENKAIMON_PORTAL = BLOCKS.registerBlock("senkaimon_portal",
             SenkaimonPortalBlock::new,
-            p -> p.noCollision().strength(-1f).sound(SoundType.GLASS).lightLevel(state -> WorldRules.SENKAIMON_PORTAL_LIGHT).pushReaction(PushReaction.IMMOVEABLE).noLootTable());
+            p -> p.noCollision().strength(-1f).sound(SoundType.BAMBOO_WOOD).lightLevel(SenkaimonPortalBlock::light).pushReaction(PushReaction.IMMOVEABLE).noLootTable());
     public static final DeferredBlock<GargantaPortalBlock> GARGANTA_PORTAL = BLOCKS.registerBlock("garganta_portal",
             GargantaPortalBlock::new,
-            p -> p.noCollision().strength(-1f, 3600000f).sound(SoundType.GLASS).lightLevel(state -> 6).randomTicks()
+            p -> p.noCollision().strength(-1f, 3600000f).sound(SoundType.GLASS).lightLevel(GargantaPortalBlock::light).randomTicks()
                     .pushReaction(PushReaction.IMMOVEABLE).noLootTable());
 
     // The Dangai (Design/Dimensions.md, "The Dangai"). Neither block has an item: they exist only in the tunnel.

@@ -40,6 +40,8 @@ import mob_adjuchas_yylfordt  # noqa: E402,F401
 import mob_adjuchas_shawlong  # noqa: E402,F401
 # mounts and companions (expansion)
 import mob_bawabawa  # noqa: E402,F401
+# passive creatures (Soul Society wildlife)
+import mob_hell_butterfly, mob_spirit_koi, mob_rukon_ayu  # noqa: E402,F401
 import validate  # noqa: E402
 
 
@@ -54,6 +56,25 @@ def build(mid):
     return m, anims
 
 
+def write_variants(m, handmade):
+    """Extra textures on the same model (m.params["tex_variants"]: suffix -> builder of a re-painted copy).
+    The copy must pack to the identical UV layout; it is checked texel rect by texel rect."""
+    out = []
+    for suffix, builder in m.params.get("tex_variants", {}).items():
+        v = builder()
+        v.pack()
+        v.paint()
+        a = [c.uv for c in m.all_cubes()]
+        b = [c.uv for c in v.all_cubes()]
+        if (v.tex_w, v.tex_h) != (m.tex_w, m.tex_h) or a != b:
+            raise RuntimeError("texture variant %s_%s does not share the UV layout" % (m.id, suffix))
+        p = os.path.join(geo.TEX_DIR, "%s_%s.png" % (m.id, suffix))
+        if geo.guarded(p, handmade):
+            v.texture.save(p, optimize=False)
+            out.append(p)
+    return out
+
+
 def main(ids):
     handmade = geo.load_handmade()
     ids = ids or list(MOBS)
@@ -61,6 +82,7 @@ def main(ids):
     for mid in ids:
         m, anims = build(mid)
         written = geo.write_model(m, anim_file(anims), handmade)
+        written += write_variants(m, handmade)
         total += len(written)
         print("%-20s rig=%-12s bones=%3d cubes=%4d tex=%dx%d dens=%.2f files=%d" % (
             mid, m.rig, len(m.order), sum(1 for _ in m.all_cubes()), m.tex_w, m.tex_h, m.used_density, len(written)))

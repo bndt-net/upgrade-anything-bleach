@@ -13,6 +13,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A built Senkaimon (Design/Dimensions.md): a Threshold row at the bottom, a Pillar column on each side, a Lintel row on
@@ -290,22 +291,118 @@ public final class SenkaimonShape {
         return false;
     }
 
-    /** Slides the doors open: the inside becomes Senkaimon portal blocks. */
+    /** Changes that must not make the gate's own blocks re-check each other. */
+    private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+
+    public int width() {
+        return this.width;
+    }
+
+    /**
+     * The top-centre cell of the opening: the top row, right under the middle of the lintel. For an even width it is the
+     * middle column nearer {@code bottomLeft} (always the same one for a given gate).
+     */
+    public BlockPos topCentre() {
+        return at((this.width - 1) / 2, this.height - 1);
+    }
+
+    /** The middle of the gate's opening. */
+    public Vec3 center() {
+        Vec3 a = Vec3.atLowerCornerOf(at(0, 0));
+        Vec3 b = Vec3.atLowerCornerOf(at(this.width - 1, this.height - 1)).add(1, 1, 1);
+        return a.add(b).scale(0.5);
+    }
+
+    /**
+     * Slides the doors open. Every cell becomes a gate cell that still shows its door shut, and is told when to move:
+     * the leaves part from the middle and travel half a block every {@link WorldRules#SENKAIMON_SLIDE_TICKS} until the
+     * last of them reach the pillars. (The cells do the moving in {@link SenkaimonPortalBlock#tick}, so a gate caught
+     * half open by a server stop finishes opening afterwards.)
+     */
     public void open(LevelAccessor level) {
-        BlockState portal = WorldBlocks.SENKAIMON_PORTAL.get().defaultBlockState().setValue(SenkaimonPortalBlock.AXIS, this.axis);
-        fillInside(level, portal);
-    }
-
-    /** Fills the inside with closed Shoji Doors (used by the return gate before it is opened). */
-    void fillWithDoors(LevelAccessor level) {
-        fillInside(level, door(this.axis));
-    }
-
-    private void fillInside(LevelAccessor level, BlockState state) {
+        dress(level);
+        Block gate = WorldBlocks.SENKAIMON_PORTAL.get();
         for (int x = 0; x < this.width; x++) {
+            BlockState shut = cell(x, 0);
+            // Half-block steps before this column's leaf first moves: the middle goes first, the pillar side last.
+            int firstStep = Math.max(1, this.width - 2 * Math.min(x, this.width - 1 - x) - 1);
             for (int y = 0; y < this.height; y++) {
-                level.setBlock(at(x, y), state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                level.setBlock(at(x, y), shut, QUIET);
+                level.scheduleTick(at(x, y), gate, firstStep * WorldRules.SENKAIMON_SLIDE_TICKS);
             }
+        }
+    }
+
+    /** Opens the gate with the doors already aside (the return gate a traveller arrives at). */
+    void openNow(LevelAccessor level) {
+        dress(level);
+        for (int x = 0; x < this.width; x++) {
+            BlockState open = cell(x, SenkaimonPortalBlock.OPEN);
+            for (int y = 0; y < this.height; y++) {
+                level.setBlock(at(x, y), open, QUIET);
+            }
+        }
+    }
+
+    /** The gate cell for column {@code x}: its leaf slides to the nearer pillar, and the columns beside a pillar are edges. */
+    private BlockState cell(int x, int slide) {
+        int toLeft = x;
+        int toRight = this.width - 1 - x;
+        SenkaimonPortalBlock.Leaf leaf = toLeft == toRight ? SenkaimonPortalBlock.Leaf.BOTH
+                : SenkaimonPortalBlock.Leaf.toward(toLeft < toRight ? this.rightDir.getOpposite() : this.rightDir);
+        return WorldBlocks.SENKAIMON_PORTAL.get().defaultBlockState()
+                .setValue(SenkaimonPortalBlock.AXIS, this.axis)
+                .setValue(SenkaimonPortalBlock.LEAF, leaf)
+                .setValue(SenkaimonPortalBlock.SLIDE, slide)
+                .setValue(SenkaimonPortalBlock.EDGE, Math.min(toLeft, toRight) == 0);
+    }
+
+    /**
+     * Gives every block of the gate the look its place calls for: the sill's steps face across the gate, each pillar gets
+     * its footing and collar, the lintel's roof runs along the gate and turns up at its open ends, and cells that are
+     * already open show their leaf ends beside the pillars. Blocks placed with neighbour updates do most of this
+     * themselves; this is for gates laid down by world generation, and for gates saved before the parts had these looks.
+     */
+    public void dress(LevelAccessor level) {
+        for (int x = -1; x <= this.width; x++) {
+            dressPart(level, at(x, -1));
+            dressPart(level, at(x, this.height));
+        }
+        for (int y = 0; y < this.height; y++) {
+            dressPart(level, at(-1, y));
+            dressPart(level, at(this.width, y));
+        }
+        // The lintel's ends depend on its facing, which the pass above may have just turned.
+        for (int x = -1; x <= this.width; x++) {
+            dressPart(level, at(x, this.height));
+        }
+        for (int x = 0; x < this.width; x++) {
+            BlockState open = cell(x, SenkaimonPortalBlock.OPEN);
+            for (int y = 0; y < this.height; y++) {
+                BlockState now = level.getBlockState(at(x, y));
+                if (isPortal(now) && SenkaimonPortalBlock.isOpen(now) && now != open) {
+                    level.setBlock(at(x, y), open, QUIET);
+                }
+            }
+        }
+    }
+
+    private void dressPart(LevelAccessor level, BlockPos pos) {
+        BlockState now = level.getBlockState(pos);
+        BlockState want = now;
+        if (isThreshold(now)) {
+            want = now.setValue(SenkaimonThresholdBlock.AXIS, this.axis);
+        } else if (isPillar(now)) {
+            want = SenkaimonPillarBlock.dressed(level, pos, now);
+        } else if (isLintel(now)) {
+            // The roof's ridge runs along the gate: a lintel placed facing along it is turned to face out of it.
+            if (now.getValue(SenkaimonLintelBlock.FACING).getAxis() == this.axis) {
+                want = now.setValue(SenkaimonLintelBlock.FACING, this.rightDir.getClockWise());
+            }
+            want = SenkaimonLintelBlock.dressed(level, pos, want);
+        }
+        if (want != now) {
+            level.setBlock(pos, want, QUIET);
         }
     }
 

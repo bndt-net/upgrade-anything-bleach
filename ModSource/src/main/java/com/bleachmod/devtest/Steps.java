@@ -36,6 +36,11 @@ final class Steps {
     static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
     /** Blocks a fill step touches per call. */
     private static final int FILL_BATCH = 4096;
+    /**
+     * A fill call that has run this long stops at the next chunk border. A long thin box crosses dozens of chunks in one
+     * batch, and in fresh terrain each of them is generated on the spot: that is seconds inside a single server tick.
+     */
+    private static final long FILL_NANOS = 10_000_000L;
 
     static final String TAG = "bleachmod.gallery";
 
@@ -90,12 +95,24 @@ final class Steps {
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             int xs = box.getXSpan();
             int zs = box.getZSpan();
+            long started = System.nanoTime();
+            boolean first = true;
+            int chunkX = 0;
+            int chunkZ = 0;
             for (int n = 0; n < FILL_BATCH && index[0] < total; n++, index[0]++) {
                 long i = index[0];
                 int x = (int) (i % xs);
                 int z = (int) (i / xs % zs);
                 int y = (int) (i / ((long) xs * zs));
                 pos.set(box.minX() + x, box.minY() + y, box.minZ() + z);
+                if (first || pos.getX() >> 4 != chunkX || pos.getZ() >> 4 != chunkZ) {
+                    if (!first && System.nanoTime() - started > FILL_NANOS) {
+                        break;
+                    }
+                    first = false;
+                    chunkX = pos.getX() >> 4;
+                    chunkZ = pos.getZ() >> 4;
+                }
                 BlockState want = state.apply(pos);
                 if (want != null && level.getBlockState(pos) != want) {
                     level.setBlock(pos, want, FLAGS);

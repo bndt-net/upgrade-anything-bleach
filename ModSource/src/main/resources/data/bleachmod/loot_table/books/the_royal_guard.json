@@ -13,17 +13,787 @@
               "minecraft:written_book_content": {
                 "title": "The Royal Guard",
                 "author": "Seireitei Archives",
+                "generation": 2,
                 "pages": [
-                  "Above Soul Society, in a place no gate reaches, stands the Royal Palace. It is guarded by Squad Zero, the Royal Guard.",
-                  "There are five of them. Each holds one of the five palaces, and each is a legend in the oldest records. None of them walks among the Gotei.",
-                  "Tenjiro Kirinji keeps Kirinden, where a hot spring is said to mend the worst wounds. Kirio Hikifune keeps Gatonden, where a feast is always laid.",
-                  "Oetsu Nimaiya keeps Hooden. It is he who forged the first Asauchi, and in his hall, they say, a sword may be reforged into a different spirit.",
-                  "Senjumaru Shutara keeps Senjuden. Her loom produces garments that no captain's haori could match.",
-                  "Ichibe Hyosube keeps the central palace and the door. He is the keeper of names, and he does not open that door for just anyone.",
-                  "The Palace cannot be reached by any common road. The only way to it is the Kakaku Cannon of the Shiba clan, and the strength to hold its sphere together. Do not try it below the twentieth level of the spirit.",
-                  "Those who arrive are not guests, but they are not turned away. The Guard watch what a visitor does with what they are given."
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Royal Guard",
+                        "bold": true,
+                        "color": "#8A6300"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "A sealed record of",
+                        "color": "#6B5A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "the Seireitei",
+                        "color": "#6B5A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Archives",
+                        "color": "#6B5A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Seireitei Archives",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Palace",
+                        "bold": true,
+                        "color": "#8A6300"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8A6300",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "bove Soul Society,",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "in a place no gate",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "reaches, stands the",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Royal Palace. It is",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "guarded by Squad",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Zero, the Royal Guard.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Five",
+                        "bold": true,
+                        "color": "#8A6300"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8A6300",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "here are five of",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "them. Each holds",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "one of the five",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "palaces, and each is a",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "legend in the oldest",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "records. None of them",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "walks among the Gotei.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Tenjiro Kirinji keeps",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Kirinden",
+                        "bold": true,
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": ", where a hot",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "spring is said to mend",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the worst wounds.",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Kirio Hikifune keeps",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Gatonden",
+                        "bold": true,
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": ", where a",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "feast is always laid.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Oetsu Nimaiya keeps",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Hooden",
+                        "bold": true,
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": ". It is he who",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "forged the first",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Asauchi, and in his",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "hall, they say, a sword",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "may be reforged into",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a different spirit.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Senjumaru Shutara",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "keeps ",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "Senjuden",
+                        "bold": true,
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": ". Her",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "loom produces",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "garments that no",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "captain's haori could",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "match.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Ichibe Hyosube keeps",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the central palace",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and the door. He is",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "the keeper of names,",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "and he does not open",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "that door for just",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "anyone.",
+                        "color": "#2A1F0E"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "The Way Up",
+                        "bold": true,
+                        "color": "#8A6300"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "color": "#8A6300",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "he Palace cannot",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "be reached by any",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "common road. The only",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "way to it is the Kakaku",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "Cannon of the Shiba",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "clan, and the strength",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "to hold its sphere",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "together.",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "Do not try it below",
+                        "color": "#6B5A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "the twentieth level",
+                        "color": "#6B5A3A",
+                        "italic": true
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "of the spirit.",
+                        "color": "#6B5A3A",
+                        "italic": true
+                      }
+                    ]
+                  },
+                  {
+                    "text": "",
+                    "extra": [
+                      {
+                        "text": "Those who arrive are",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "not guests, but they",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "are not turned away.",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "The Guard watch what",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "a visitor does with",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "what they are given.",
+                        "color": "#2A1F0E"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "\n"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#FFFFFF",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "font": "bleachmod:lore"
+                      },
+                      {
+                        "text": "",
+                        "color": "#9C7000",
+                        "font": "bleachmod:lore"
+                      }
+                    ]
+                  }
                 ]
-              }
+              },
+              "minecraft:custom_name": {
+                "translate": "lore.bleachmod.the_royal_guard.title",
+                "fallback": "The Royal Guard",
+                "color": "#FFD34D",
+                "italic": false
+              },
+              "minecraft:lore": [
+                {
+                  "translate": "lore.bleachmod.the_royal_guard.kind",
+                  "fallback": "A sealed record of the Seireitei Archives",
+                  "color": "#E6D3A0",
+                  "italic": true
+                }
+              ],
+              "minecraft:item_model": "bleachmod:lore_book_the_royal_guard"
             }
           }
         }

@@ -1,19 +1,117 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "bleachmod:block/senkaimon_lintel"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel"
+      }
     },
-    "facing=east": {
-      "model": "bleachmod:block/senkaimon_lintel",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "left": "true"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel_tip"
+      }
     },
-    "facing=south": {
-      "model": "bleachmod:block/senkaimon_lintel",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "right": "true"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel_tip",
+        "y": 180
+      }
     },
-    "facing=west": {
-      "model": "bleachmod:block/senkaimon_lintel",
-      "y": 270
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel_tip",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "true"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel_tip",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel_tip",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "true"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel_tip"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel_tip",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "true"
+      },
+      "apply": {
+        "model": "bleachmod:block/senkaimon_lintel_tip",
+        "y": 90
+      }
     }
-  }
+  ]
 }
