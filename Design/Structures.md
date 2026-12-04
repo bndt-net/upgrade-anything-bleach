@@ -29,10 +29,10 @@ How to build them: in code (a structure piece that places blocks), the way Upgra
 
 | Id | Dimension | Rarity | Summary (full spec in `Factions.md` and `Dimensions.md`) |
 | --- | --- | --- | --- |
-| `seireitei` | Soul Society | very rare, one near the origin | The walled court: gate with Jidanbo, five division barracks with their captains, Academy annex with an archive of history books, Sokyoku Hill |
+| `seireitei` | Soul Society | very rare, one near the origin | The walled court (249 x 249, see "Soul Society site sizes" below): white outer wall with four gates (Jidanbo at the west gate), all 13 division barracks with numbered courtyards (the five captains in theirs), the 1st Division hall at the centre, Sokyoku Hill with its execution stand, the Senzaikyu tower and bridge, Central 46, the Academy annex with its archive, the Kuchiki manor, the 4th Division relief station, the 12th Division institute, shop streets with canals, gardens |
 | `rukongai_village` | Soul Society | common | A cluster of 4-8 poor wooden houses on dirt paths with a well; Plus-like residents; a chest per two houses: food, Spirit Paper, sometimes a history book |
 | `shiba_house` | Soul Society | rare, one within 600 blocks of Seireitei | Kukaku Shiba's house: two giant stone arms holding a banner, the cannon barrel, a cellar firing chamber with the Kakaku Cannon; chest with 1 Reishukaku and fireworks |
-| `royal_palace` | Soul Society (sky, Y 260+) | one, above the Shiba House region | Six floating discs of Squad Zero with their stations |
+| `royal_palace` | Soul Society (sky, Y 260+) | one, above the Shiba House region | Seven floating islands (199 x 150): the landing, the Soul King's three-tier palace on a great pillar with the Mimihagi shrine, and the five Squad Zero stations (Kirinden spring, Gatonden feast hall, Hooden forge, Senjuden weaving hall, Ichibe's temple) joined by ten bridges |
 | `las_noches` | Hueco Mundo | very rare, one near the origin | The domed fortress of the Espada |
 
 ## Hueco Mundo expansion (`Expansion.md` 21.2)
@@ -61,6 +61,23 @@ The three Privaron numbers craft the `exile_key`, which opens the Las Noches vau
 - **Kan in chests**: nearly every chest now holds Kan coins, from 1-4 (hollow den, roadside shrine) up to 24-48 (Las Noches throne).
 - **Loot added to the older chests** (`loot_table/chests/`): `urahara_shop` gained Candy Jar (60%), Gigai Charm (15%), Onmitsukido set pieces (10%), Mod Soul Pill (5%), Kan 5-12; `seireitei_barracks` Sake Gourd (30%), Onmitsukido (35%), Kenpachi's Bells (8%); `roadside_shrine` and `torii_shrine` Omamori (15% and 30%); `hollow_den` Bone Charm (15%); `abandoned_clinic` Kon Plush (50%), daikon (30%); `rukongai_village` rice, Amanatto, Water Jug, persimmon sapling, daikon, azuki and soybeans; `quincy_ruins` the spell tubes Ginto Heizen, Gritz and Wolke 2-4 each, Reishi Ward (25%) and the `random_quincy` books; `royal_palace_hooden` an Asauchi, Tempering Stone, Kan 16-32; `menos_pit`, `las_noches_outpost` Kan 6-14.
 - Chest loot from `Balance.md` section 10 applied 2026-12-03: roadside shrine Asauchi 12% to 5% and Reishi Crystal 1-3 always to 1-2 at 60%; Urahara Shop Tenshintai 5% to 2% and a new Hell Butterfly 15%; Las Noches outpost Tenshintai 20% to 8%.
+
+## Soul Society site sizes (2026-12-04)
+
+Footprints from the preview builder (seed 1, flat), local blocks. Code: `structure/SeireiteiLayouts.java`, `PalaceLayouts.java`, `SoulSocietyLayouts.java`.
+
+| Site | Before | Now | Notes |
+| --- | --- | --- | --- |
+| `seireitei` | 163 x 163, y -26..60 | 249 x 249, y -26..64 | 5 x 5 grid of 41-block wards, 6-wide streets, wall at +-120 (241 across), apron to +-124. 23 pieces. Wards: 1st Division at the centre, 12 barracks (2nd-13th, each with its plaque number and courtyard character), Sokyoku Hill (north middle), Senzaikyu and its bridge, Central 46, Academy annex, Kuchiki manor, garden, three shop streets with canals and machiya. Barracks chests 4 to 12, plus 2 archive chests in Central 46 |
+| `royal_palace` | 107 x 96, y -14..34 | 199 x 150, y -48..56 | Landing (r 9), palace island (r 24, floor +8) on a pillar down to -47, five stations (r 18) on an ellipse, ten bridges. 17 pieces |
+| `rukongai_village` | 55 x 55 | unchanged | materials only |
+| `shiba_house` | 43 x 43 | unchanged | materials only |
+| `academy_dojo` | 33 x 33 | unchanged | materials only |
+| `senkaimon_shrine` | 27 x 27 | unchanged | materials only; the gate is block for block as before |
+
+Limits these sizes respect: a structure start is looked up at most 8 chunks from the chunk being filled (`ChunkGenerator.createReferences`, `range = 8`), so a centred site reaches -136..+135 from its centre and the palace (started at a chunk corner) -128..+143. Soul Society's build height ends at Y 319 and `SiteStructure` refuses a site whose top would reach it, so the palace (floor Y 261) has 58 blocks of headroom. A piece only builds where its box meets the chunk, so large sites are split into ward- and island-sized pieces.
+
+Sekkiseki seals spirit power within 4 blocks, so it is used only where sealing belongs (the outer wall's core, the Senzaikyu, the Central 46 chamber); footings and kerbs are Seireitei floor and polished andesite.
 
 ## Player-built structures
 

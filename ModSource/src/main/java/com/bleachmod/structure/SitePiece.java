@@ -88,7 +88,7 @@ public final class SitePiece extends StructurePiece {
             case QUINCY_RUINS -> OverworldLayouts.quincyRuins(b);
             case XCUTION_HIDEOUT -> OverworldLayouts.xcutionHideout(b);
             case RUKONGAI_VILLAGE -> SoulSocietyLayouts.rukongaiVillage(b);
-            case SEIREITEI -> SoulSocietyLayouts.seireitei(b, part);
+            case SEIREITEI -> SeireiteiLayouts.seireitei(b, part);
             case SHIBA_HOUSE -> SoulSocietyLayouts.shibaHouse(b);
             case ROYAL_PALACE -> PalaceLayouts.build(b, part);
             case LAS_NOCHES -> LasNochesLayouts.build(b, part);

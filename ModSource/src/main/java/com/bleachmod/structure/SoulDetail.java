@@ -38,9 +38,133 @@ final class SoulDetail {
         return s(Blocks.HAY_BLOCK);
     }
 
-    /** The grey footing course under a white wall. */
+    /**
+     * The pale stone footing course under a white wall, a hall's sill and plinth. Seireitei floor, not Sekkiseki: any
+     * block of the Sekkiseki tag seals a player's spirit power within 4 blocks (SpiritPressure.SEKKISEKI_RANGE) and
+     * stops ability projectiles, so Sekkiseki is kept to the places that should seal: the outer wall's core, the
+     * Senzaikyu and the Central 46 chamber.
+     */
     static BlockState footing() {
-        return SiteBlocks.sekkiseki();
+        return SiteBlocks.seireiteiFloor();
+    }
+
+    /** A street kerb or a paving band (vanilla filler: no Sekkiseki along the streets, see {@link #footing}). */
+    static BlockState kerb() {
+        return s(Blocks.POLISHED_ANDESITE);
+    }
+
+    // ================================================================ the mod's furnishing blocks, by id
+
+    private static BlockState of(String id, Block fallback) {
+        return SiteBlocks.of(id, fallback);
+    }
+
+    private static BlockState facing(BlockState st, Direction f) {
+        return SiteBlocks.with(st, "facing", f.getSerializedName());
+    }
+
+    static BlockState lamp() {
+        return Detail.paperLantern(false);
+    }
+
+    static BlockState hangingLamp() {
+        return Detail.paperLantern(true);
+    }
+
+    /** A Gotei division banner bearing {@code division}, its cloth facing {@code f} (local). */
+    static BlockState banner(int division, Direction f) {
+        return facing(SiteBlocks.with(of("bleachmod:division_banner", SiteBlocks.mc("white_wool").getBlock()), "division", Integer.toString(division)), f);
+    }
+
+    /** A katana rack on the floor, facing {@code f}. */
+    static BlockState swordStand(Direction f) {
+        return SiteBlocks.with(facing(of("bleachmod:zanpakuto_stand", Blocks.SPRUCE_FENCE), f), "wall", "false");
+    }
+
+    static BlockState mat() {
+        return of("bleachmod:meditation_mat", SiteBlocks.mc("white_carpet").getBlock());
+    }
+
+    static BlockState teapot(Direction f) {
+        return facing(of("bleachmod:teapot", Blocks.FLOWER_POT), f);
+    }
+
+    static BlockState teaCup() {
+        return of("bleachmod:tea_cup", Blocks.FLOWER_POT);
+    }
+
+    static BlockState kettle(Direction f) {
+        return facing(of("bleachmod:iron_kettle", Blocks.CAULDRON), f);
+    }
+
+    static BlockState koiBasin() {
+        return of("bleachmod:koi_pond_basin", Blocks.CAULDRON);
+    }
+
+    static BlockState reishiLamp() {
+        return of("bleachmod:reishi_lamp", Blocks.SOUL_LANTERN);
+    }
+
+    static BlockState reishiCrystal() {
+        return of("bleachmod:reishi_crystal_block", SiteBlocks.mc("light_blue_stained_glass").getBlock());
+    }
+
+    static BlockState soulSilver() {
+        return of("bleachmod:soul_silver_block", Blocks.IRON_BLOCK);
+    }
+
+    static BlockState spiritSteel() {
+        return of("bleachmod:spirit_steel_block", Blocks.IRON_BLOCK);
+    }
+
+    /** Sekkiseki: seals spirit power nearby (see {@link #footing}); only for the outer wall, prisons and the Central 46. */
+    static BlockState sekkisekiBricks() {
+        return of("bleachmod:sekkiseki_bricks", Blocks.POLISHED_ANDESITE);
+    }
+
+    static BlockState sekkisekiBars() {
+        return of("bleachmod:sekkiseki_bars", Blocks.IRON_BARS);
+    }
+
+    static BlockState dryingRack(Direction f) {
+        return facing(of("bleachmod:drying_rack", Blocks.SPRUCE_FENCE), f);
+    }
+
+    static BlockState persimmonLog(Direction.Axis a) {
+        return Detail.axis(of("bleachmod:persimmon_log", Blocks.JUNGLE_LOG), a);
+    }
+
+    /** Persimmon leaves that never decay, with ripe fruit ({@code fruit} 0-3). */
+    static BlockState persimmonLeaves(int fruit) {
+        return SiteBlocks.with(SiteBlocks.leaves(of("bleachmod:persimmon_leaves", Blocks.JUNGLE_LEAVES).getBlock()), "fruit",
+                Integer.toString(fruit));
+    }
+
+    static BlockState persimmonPlanks() {
+        return of("bleachmod:persimmon_planks", Blocks.JUNGLE_PLANKS);
+    }
+
+    static BlockState pineWood(Direction.Axis a) {
+        return Detail.axis(of("bleachmod:pine_wood", Blocks.DARK_OAK_WOOD), a);
+    }
+
+    static BlockState pineGate(Direction f) {
+        return facing(of("bleachmod:pine_fence_gate", Blocks.DARK_OAK_FENCE_GATE), f);
+    }
+
+    /** A crop of the mod by id at {@code age} (clamped by the block's own property; vanilla wheat when missing). */
+    static BlockState crop(String id, int age) {
+        return SiteBlocks.with(of("bleachmod:" + id, Blocks.WHEAT), "age", Integer.toString(age));
+    }
+
+    /**
+     * A two-high door (pine door or fusuma) at (x, y..y+1, z) facing {@code f} (local), closed. {@code id} is the
+     * mod's door id; {@code fallback} the vanilla door used when it is missing.
+     */
+    static void door(Builder b, int x, int y, int z, Direction f, String id, Block fallback) {
+        BlockState d = SiteBlocks.with(facing(of(id, fallback), f), "open", "false");
+        b.set(x, y, z, SiteBlocks.with(d, "half", "lower"));
+        b.set(x, y + 1, z, SiteBlocks.with(d, "half", "upper"));
     }
 
     // ================================================================ roofs
@@ -192,7 +316,7 @@ final class SoulDetail {
 
     /** A makiwara: a striking post of fence wrapped in straw on a stone foot. */
     static void makiwara(Builder b, int x, int z) {
-        b.set(x, 1, z, s(Blocks.COBBLESTONE_WALL));
+        b.set(x, 1, z, footing());
         b.set(x, 2, z, Detail.pineFence());
         b.set(x, 3, z, s(Blocks.HAY_BLOCK));
     }
@@ -202,8 +326,8 @@ final class SoulDetail {
         for (int x = x1; x <= x2; x += 2) b.pillar(x, z, y, y + 1, Detail.pineFence());
         b.fill(x1, y + 2, z, x2, y + 2, z, SiteBlocks.slab(Detail.pineSlab(), true));
         if (lanterns) {
-            b.set(x1, y + 3, z, SiteBlocks.lantern(Blocks.LANTERN, false));
-            b.set(x2, y + 3, z, SiteBlocks.lantern(Blocks.LANTERN, false));
+            b.set(x1, y + 3, z, lamp());
+            b.set(x2, y + 3, z, lamp());
         }
     }
 
@@ -216,7 +340,7 @@ final class SoulDetail {
 
     /** A stone water basin (tsukubai): a low stone ring around a little water, a bamboo pipe dripping into it. */
     static void tsukubai(Builder b, int x, int z) {
-        b.set(x, 1, z, SiteBlocks.with(SiteBlocks.mc("water_cauldron"), "level", "3"));
+        b.set(x, 1, z, koiBasin());
         b.set(x + 1, 1, z, s(Blocks.MOSSY_COBBLESTONE));
         b.set(x + 1, 2, z, s(Blocks.BAMBOO_FENCE));
         b.setIfOpen(x - 1, 1, z, s(Blocks.FERN));
@@ -262,13 +386,78 @@ final class SoulDetail {
         b.pillar(x1, z, 1, 3, fence);
         b.pillar(x2, z, 1, 3, fence);
         b.fill(x1, 3, z, x2, 3, z, fence);
-        b.set(x1, 4, z, SiteBlocks.lantern(Blocks.LANTERN, false));
+        b.set(x1, 4, z, lamp());
         String[] hung = {"white_wool", "light_blue_wool", "brown_wool", "hay_block"};
         for (int x = x1 + 1; x < x2; x++) {
+            // the mod's drying racks stand under the rail; cloth or straw hangs from it where there is none
+            if (b.chance(x, 5, z, 0.5)) {
+                b.set(x, 1, z, dryingRack(SOUTH));
+                continue;
+            }
             if (!b.chance(x, 3, z, 0.7)) continue;
             String id = hung[(int) (b.noise(x, 4, z) * hung.length)];
             b.set(x, 2, z, SiteBlocks.mc(id));
         }
+    }
+
+    // ================================================================ Seireitei streets
+
+    /**
+     * A small Seireitei town house (machiya) in its own frame, front at -z: posts and white walls on a pale sill, shoji,
+     * an orange hip roof; a shop front (open counter with a tea set and a hanging lantern) or a closed front with a
+     * pine door. Inside tatami, a low table and cushions, a paper lantern. Posts x -hw..hw, z -d..d.
+     */
+    static void machiya(Builder b, int hw, int d, boolean shop) {
+        int top = 5;
+        hall(b, -hw, -d, hw, d, 1, top, 1, 2, Detail.engawa());
+        shojiBand(b, -hw, -d, hw, d, 2, 3, 3);
+        b.fill(-hw + 2, 2, -d + 2, hw - 2, 2, d - 2, Detail.tatami());
+        b.set(0, 2, 1, Detail.teaTable());
+        b.set(-1, 2, 1, Detail.zabuton());
+        b.set(1, 2, 1, Detail.zabuton());
+        b.set(0, top, 0, hangingLamp());
+        if (shop) {
+            // the front opens on a counter of pine slabs: a teapot and cups for sale, a lantern hung over it
+            b.air(-hw + 1, 2, -d, hw - 1, 4, -d + 1);
+            b.fill(-hw + 1, 2, -d + 1, hw - 1, 2, -d + 1, SiteBlocks.slab(Detail.pineSlab(), true));
+            b.set(-hw + 1, 3, -d + 1, teapot(NORTH));
+            b.set(hw - 1, 3, -d + 1, teaCup());
+            b.set(0, 4, -d, hangingLamp());
+            b.fill(-hw + 1, 4, -d - 1, hw - 1, 4, -d - 1, SiteBlocks.mc("red_wool")); // the noren
+        } else {
+            b.air(0, 2, -d, 0, 3, -d + 1);
+            door(b, 0, 2, -d + 1, NORTH, "bleachmod:pine_door", Blocks.DARK_OAK_DOOR);
+            b.set(-hw + 1, 4, -d - 1, hangingLamp());
+        }
+    }
+
+    /**
+     * A canal along z from z1 to z2 at x (inclusive, 2 wide: x and x+1), 2 deep with pale stone banks and a floor of
+     * stone; an arched pine footbridge crosses it at each z in {@code bridges}.
+     */
+    static void canal(Builder b, int x, int z1, int z2, int[] bridges) {
+        b.fill(x - 1, -3, z1, x + 2, -3, z2, kerb());
+        b.fill(x - 1, -2, z1, x - 1, 0, z2, footing());
+        b.fill(x + 2, -2, z1, x + 2, 0, z2, footing());
+        b.fill(x, -2, z1, x + 1, -1, z2, s(Blocks.WATER));
+        b.air(x, 0, z1, x + 1, 2, z2);
+        for (int bz : bridges) {
+            // deck: slabs on the banks, planks over the water on an arch of upside-down stairs, rails along both sides
+            b.fill(x - 1, 1, bz - 2, x + 2, 1, bz + 2, SiteBlocks.slab(Detail.pineSlab(), false));
+            b.fill(x, 1, bz - 2, x + 1, 1, bz + 2, Detail.pinePlanks());
+            b.fill(x, 0, bz - 2, x + 1, 0, bz + 2, SiteBlocks.stair(Detail.pineStairs(), WEST, true));
+            for (int z : new int[] {bz - 2, bz + 2}) b.fill(x, 2, z, x + 1, 2, z, Detail.pineFence());
+        }
+    }
+
+    /** A persimmon tree: a short trunk, a round crown of fruiting leaves, a few fallen fruit-coloured petals. */
+    static void persimmonTree(Builder b, int x, int z, int h) {
+        BlockState log = persimmonLog(Direction.Axis.Y);
+        for (int y = 1; y <= h; y++) b.set(x, y, z, log);
+        b.set(x + 1, h, z, persimmonLog(Direction.Axis.X));
+        b.set(x - 1, h - 1, z, persimmonLog(Direction.Axis.X));
+        b.blob(x, h + 2, z, 2.6, 1.9, 2.6, persimmonLeaves(3), null, 0.3);
+        b.blob(x + 1, h + 1, z + 1, 1.6, 1.2, 1.6, persimmonLeaves(2), null, 0.3);
     }
 
     /** A wooden bucket well: a stone kerb, water, two posts with a beam and a pulley, a little thatch roof. */
@@ -286,7 +475,7 @@ final class SoulDetail {
         b.pillar(2, 0, 1, 3, post);
         b.fill(-2, 4, 0, 2, 4, 0, Detail.strippedPine(Direction.Axis.X));
         b.set(0, 3, 0, SiteBlocks.mc("iron_chain"));
-        b.set(0, 2, 0, SiteBlocks.lantern(Blocks.LANTERN, true));
+        b.set(0, 2, 0, hangingLamp());
         OverworldLayouts.gableMini(b, -3, 3, -1, 1, 4, thatchStairs(), thatch(), thatchSlab());
         b.set(1, 1, -2, s(Blocks.BARREL));
     }

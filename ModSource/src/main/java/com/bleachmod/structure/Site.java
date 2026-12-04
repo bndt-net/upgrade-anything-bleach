@@ -27,9 +27,9 @@ enum Site {
     XCUTION_HIDEOUT("xcution_hideout", Placement.SURFACE, 13, 16, 8, 4),
     // Soul Society landmarks (Design/Structures.md, Factions.md "Seireitei", Dimensions.md "The Royal Palace")
     RUKONGAI_VILLAGE("rukongai_village", Placement.SURFACE, 27, 10, 14, 6),
-    SEIREITEI("seireitei", Placement.LEVELLED, 82, 26, 60, 0),
+    SEIREITEI("seireitei", Placement.LEVELLED, 124, 26, 64, 0),
     SHIBA_HOUSE("shiba_house", Placement.SURFACE, 21, 12, 34, 8),
-    ROYAL_PALACE("royal_palace", Placement.PALACE, 56, 16, 50, 0),
+    ROYAL_PALACE("royal_palace", Placement.PALACE, 99, 48, 56, 0),
     // Hueco Mundo: the fortress of the Espada (Design/Factions.md, "Las Noches")
     LAS_NOCHES("las_noches", Placement.LEVELLED, 100, 26, 74, 0),
     // Hueco Mundo, Design/Expansion.md 21.2: the Proving Pit, the three Privaron towers, the lost expedition camps
@@ -101,7 +101,7 @@ enum Site {
     /** The districts of the site, one piece each; a small site is one square part of its reach. */
     List<Part> parts() {
         return switch (this) {
-            case SEIREITEI -> SoulSocietyLayouts.SEIREITEI_PARTS;
+            case SEIREITEI -> SeireiteiLayouts.SEIREITEI_PARTS;
             case ROYAL_PALACE -> PalaceLayouts.PARTS;
             case LAS_NOCHES -> LasNochesLayouts.PARTS;
             default -> List.of(new Part(-reach, -below, -reach, reach, above, reach));
