@@ -1,8 +1,52 @@
 # Handoff: Bleach: Soul Reaper (`bleachmod`)
 
-Updated 2026-12-04, 01:40. Read `CLAUDE.md` first: it has the project facts, lanes, roles, model-per-task table, disciplines and shared hooks. This file only says where the work stands.
+Updated 2026-12-04, 04:40. Read `CLAUDE.md` first: it has the project facts, lanes, roles, model-per-task table, disciplines and shared hooks. This file only says where the work stands.
 
-## Checkpoint 2026-12-04, 01:35 (read this first; the sections below are older)
+## Checkpoint 2026-12-04, 04:40: release `v0.1.0-preview3` (read this first; the sections below are older)
+
+`CHANGELOG.md` at the repo root says what changed in this release, what was tested and what is known to be wrong. Keep it
+up to date: one section per GitHub release, ending with the modpack files that changed.
+
+**State.** Everything from every session is committed and pushed to `main`. Built at 04:30: `UsableMod/bleachmod-0.1.0.jar`
+(25.6 MB, sha1 `77d5f51b…`). The patched Upgrade Arsenal jar is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (04:28,
+sha1 `943a9039…`), built from the clone's branch `bleach-addons` at `cf1dfcd` (15 commits on `a3592df`; they travel as
+`Pack/upgradearsenal/00*.patch` and the bundle). Pack files: `Pack/out/Shonen-Awakening-2.5.0-CurseForge.zip` and `.mrpack`,
+attached to the GitHub release with the mod jar.
+
+**Tested (automated only):** `gradlew runGameTestServer` passes all 60 tests beside the pack jars; Upgrade Arsenal's
+`runSelfTest` passes every new check (its README has the numbers); `runClient` with `ModSource/run/vfxshots/script.txt`
+played all 111 effects without an error. **Nobody has played this build**, and the pack files were not installed through a
+launcher.
+
+**New since the 01:35 checkpoint:**
+- **Pack integration.** The pack's keys (Z V B N, M, K) drive the Bleach abilities (`client/hud/AbilityKeys.linkPackHud`);
+  Reiatsu, form, level and the four technique slots are drawn in the pack's HUD cluster (`client/hud/PackHud`, through
+  `AwakenPaths.hud`); the Handbook's 111 quests are a path in the pack's quest screen (`compat/arsenal/QuestBridge`,
+  `quest/PackQuests`) and Bleach's own tracker and toasts stand down there; quest rewards are tiered.
+- **Charms** in the inventory with a toggle (`client/charm/CharmInventory`, `net/CharmClickPayload`).
+- **Terrain marks** (`combat/TerrainMarks`, `WorldDamage`, blocks `spirit_ice` and `spirit_frost`, game rule
+  `bleachmod:zanpakuto_terrain`); flash step costs Reiatsu.
+- **Site spacing:** placement `bleachmod:apart` (`structure/ApartPlacement`, `SiteApart`); Upgrade Arsenal has the same
+  rule for its own sets and counts Bleach's (`StructureApart` in its source). Its caverns are left out on purpose.
+- **Loot rule:** Bleach items only in Bleach structures; `tools/check_loot_ids.py` enforces it.
+- **Sounds:** 110 synthesized files (`tools/sounds/`), `technique.*` events in `entity/TechniqueSoundEvents`.
+- **Held weapons:** all 33 to one standard; glowing parts through the item model type `bleachmod:glowing_model`
+  (`client/held/`); `heldkit.GLOW_MODELS` names the four swords that use it.
+- **VFX:** 111 kinds; `VfxKind.forRelease(spiritId, bankai)` picks a sword's own release; client commands `/bleachvfx
+  play|screen|stats`; the screenshot harness is `client/vfx/VfxShots` (it runs when `run/vfxshots/script.txt` exists:
+  delete that file after a run or the next `runClient` is taken over).
+- **From other sessions:** all 40 worn armour pieces rebuilt in Blockbench with 4x textures (do not run
+  `tools/models/armor/geo_armor.py` to regenerate them; they are listed in `tools/handmade.txt`); NPC and Hollow
+  textures repainted (do not regenerate the Hollow textures: `grand_fisher.png` would change); multiblock build pages as
+  3D scenes (`client/quest/Build*`); Upgrade Arsenal wildlife, Hunter x Hunter models and ODM gear (in its patches);
+  the 100-file extra mod set and the patched Chunks Fade In (`Pack/README.md`).
+- `BlockbenchRemake/` holds another session's comparison set. Only its notes and scripts are tracked; `projects/`,
+  `resources/` and `pictures/` (130 MB) are git-ignored.
+
+**Next:** play it. Enter a world with the pack files, awaken Reiatsu, and look at the HUD cluster, a release, a terrain
+mark and the held swords. Then the audit findings the owner postponed (listed under "Known issues" in the changelog).
+
+## Checkpoint 2026-12-04, 01:35 (older)
 
 Built and load-tested at 01:35: `gradlew runGameTestServer` passed all 35 required tests with the patched Upgrade Arsenal and the pack jars, and `gradlew build` wrote `UsableMod/bleachmod-0.1.0.jar` (7.1 MB). Nothing in this batch has been seen in a played world; the Awaken screen has been seen through Upgrade Arsenal's screenshot harness only (`Design/sheets/awaken/`).
 
@@ -17,7 +61,7 @@ New since the 2026-12-03 batch:
 
 In progress when this was written (owner feedback of 2026-12-04): both boss bar sets are being redrawn as plain Souls-style bars with nothing on the ends; the Awaken screen goes back to the pack's original cards with animated emblems (Cursed Energy's emblem is approved, the other three are being redrawn); the Seireitei and the Royal Palace are being enlarged; every site is getting more of the mod's own blocks.
 
-Open: `Pack/tools/extra_mods.pending.json` is tested and can be renamed to `extra_mods.json`; whether to ship the patched Chunks Fade In jar is the owner's call; the Vasto Lordes and Soi Fon have one phase, so their released bar art never shows.
+Open then (both settled since: the extra mod set is in the build, the patched Chunks Fade In ships): the Vasto Lordes and Soi Fon have one phase, so their released bar art never shows.
 
 ## State in one paragraph
 
@@ -45,8 +89,10 @@ From `ModSource`, with `JAVA_HOME` set to `%USERPROFILE%\.jdks\jdk-25.0.5.1+2`:
 
 - Compile check: `.\gradlew.bat compileJava --console=plain -q`
 - Full build (copies the jar to `UsableMod\`): `.\gradlew.bat build --console=plain`
-- After any lang fragment change: `python ModSource/tools/build_lang.py` (2150 keys at last run)
-- Loot and recipe ids: `python ModSource/tools/check_loot_ids.py` (0 problems in 453 files)
+- After any lang fragment change: `python ModSource/tools/build_lang.py` (2611 keys at last run)
+- Loot and recipe ids: `python ModSource/tools/check_loot_ids.py` (0 problems in 463 files)
+- Game tests beside the pack jars: `.\gradlew.bat runGameTestServer --console=plain` (60 tests)
+- Pack files: `python Pack/tools/build_packs.py` (`--check` first), then attach `Pack/out/Shonen-Awakening-*` to the release
 - Missing textures: `python ModSource/tools/textures/check_missing.py --all` (0 missing)
 
 ## What exists
@@ -98,7 +144,9 @@ Preview sheets, all under `ModSource/tools/preview/`: `armor_3d.png`, `armor_new
 - One sword per player; Ritual of Surrender returns a blank Asauchi.
 - Every key ships unbound (ruling 2026-12-03); a chat line on login says where to set them. Sneak + special is the second technique.
 - Editing Upgrade Arsenal is allowed; changes travel as a patch (`Pack/upgradearsenal/`).
-- Asauchi rates were raised twice (`Design/Structures.md`, last section); Upgrade Arsenal chests give one at 8% common / 20% rare.
+- Asauchi rates were raised twice (`Design/Structures.md`). Upgrade Arsenal's chests no longer give one (ruling 2026-12-04: Bleach items only in Bleach structures).
+- The pack is **Shonen Awakening** by Bands (renamed from Upgrade Anything, 2026-12-04). Releases are named `v0.1.0-previewN`; the mod stays 0.1.0.
+- Structures must not stand in clusters, across mods as well (2026-12-04).
 - Downloads were approved only for JDK 25, the NeoForge template, Gradle libraries and documentation. Accepting a EULA or starting a real server needs asking.
 - The owner stops and redirects often; keep the number of agents modest (the Opus 5-hour limit was hit with five running).
 
