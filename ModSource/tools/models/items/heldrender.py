@@ -104,11 +104,31 @@ def box_quads(lo, hi):
     return out
 
 
-def load_model(item_id):
+def load_model(item_id, frame=0):
+    """Quads of the written model. Every face is drawn with its own texture (#tex, an animated #fx strip, a
+    cutout #fire sheet ...): the textures, at animation frame `frame`, sit side by side in one array and each
+    face's UVs are shifted onto its own texture."""
     with open(os.path.join(hk.MODEL_DIR, item_id + "_held.json")) as f:
         m = json.load(f)
     tex = np.asarray(Image.open(os.path.join(hk.TEX_DIR, item_id + ".png")).convert("RGBA"))
     T = tex.shape[0]
+    offset = {"tex": 0}
+    extra = [tex]
+    x = tex.shape[1]
+    for key, ref in m["textures"].items():
+        if key in offset or key == "particle":
+            continue
+        img = hk.texture_rgba(ref, frame)
+        if img is None:
+            continue
+        if img.shape[0] != T:        # face UVs are 0..16 of each texture: bring it to the atlas's size
+            img = np.asarray(Image.fromarray(img, "RGBA").resize((img.shape[1] * T // img.shape[0], T),
+                                                                 Image.NEAREST))
+        offset[key] = x
+        extra.append(img)
+        x += img.shape[1]
+    if len(extra) > 1:
+        tex = np.concatenate(extra, 1)
     quads = []
     for e in m["elements"]:
         lo, hi = np.asarray(e["from"], float), np.asarray(e["to"], float)
@@ -127,9 +147,10 @@ def load_model(item_id):
                 continue
             u0, v0, u1, v1 = e["faces"][d]["uv"]
             S = T / 16.0
-            uv = np.array([[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) * S
-            rect = (int(round(min(u0, u1) * S)), int(round(min(v0, v1) * S)),
-                    int(round(max(u0, u1) * S)), int(round(max(v0, v1) * S)))
+            off = offset.get(e["faces"][d]["texture"][1:], 0)
+            uv = np.array([[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) * S + [off, 0]
+            rect = (int(round(min(u0, u1) * S)) + off, int(round(min(v0, v1) * S)),
+                    int(round(max(u0, u1) * S)) + off, int(round(max(v0, v1) * S)))
             Pm = (P - o) @ R.T + o
             quads.append({"P": Pm / 16.0, "uv": uv, "rect": rect, "n": R @ n})
     return m, tex, quads

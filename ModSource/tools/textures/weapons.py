@@ -120,7 +120,9 @@ def zangetsu():
             if u == 18:
                 return black[1]
             if v == V_HI - 4:
-                return black[3]                     # shadow where black meets silver
+                return C("aab2be")                  # light grind line where black meets silver
+            if v == V_HI - 5:
+                return black[3]                     # shadow just above the grind
             if (v == -5 and 22 <= u <= 40) or (v == -2 and u % 6 == 0):
                 return black[1]                     # faint sheen
             return black[2]
@@ -164,11 +166,13 @@ def tensa_zangetsu():
     steel = ramp("d4d4de", "94949f", "56565f")
 
     def f(u, v):
-        end = {-1: 61, 0: 60, 1: 58}.get(v, -1)
+        end = {-2: 61, -1: 61, 0: 60, 1: 59, 2: 58}.get(v, -1)
         if 26 <= u <= end:
-            if v == -1:
-                return C("c4c4d0") if u % 10 == 5 else blk[0]
-            return blk[v + 1]
+            if v == -2:
+                return C("c4c4d0") if u % 10 == 5 else blk[0]   # grey back edge
+            if v == 2:
+                return C("e0303c") if u % 9 else C("ff7a80")   # thin red edge line
+            return blk[1] if v < 1 else blk[2]
         if 8 <= u <= 25 and abs(v) <= 1:
             if v == 0 and u % 4 == 0:
                 return red
@@ -206,7 +210,7 @@ def tensa_zangetsu():
                 s.put(*q, C("0a0a0d"))
     for (x, y) in shape:
         lit = (x - 1, y) not in shape or (x, y - 1) not in shape
-        s.put(x, y, C("aeaebe") if lit else C("5a5a68"))
+        s.put(x, y, C("d2d2dc") if lit else C("80808e"))   # grey-edged guard
     s.outline(C("08080a"))
     return s
 
@@ -323,17 +327,33 @@ def aura(s, col, ring=1):
         s.px.update(add)
 
 
+def _rot(rows):
+    """Turn a stamp a quarter turn clockwise."""
+    return ["".join(rows[len(rows) - 1 - j][i] for j in range(len(rows))) for i in range(len(rows[0]))]
+
+
+# cherry petal, 3x3: two lobes with the notch between them, pale centre, pointed base
+_PETAL = ["m.m", "mcm", ".d."]
+PETAL_SHAPES = [_PETAL, _rot(_PETAL), _rot(_rot(_PETAL)), _rot(_rot(_rot(_PETAL))),
+                ["lm", ".d"],                    # 4: a petal turned edge-on
+                ["l.", "md"]]                    # 5: edge-on, the other way
+PETAL_CENTRE = C("fff0f6")
+
+
 def petal(s, x, y, kind, pal):
-    """Tiny cherry-blossom petal; pal = light, mid, deep."""
-    shapes = {
-        0: [(0, 0, 0), (1, 0, 1)],
-        1: [(0, 0, 0), (1, 1, 2)],
-        2: [(0, 0, 0), (1, 0, 1), (0, 1, 2)],
-        3: [(0, 0, 1)],
-        4: [(1, 0, 0), (0, 1, 1)],
-    }
-    for dx, dy, c in shapes[kind]:
-        s.put(x + dx, y + dy, pal[c])
+    """Cherry-blossom petal with (x, y) its top-left corner; pal = light, mid, deep.
+    kind 0-3: notch up / right / down / left; 4-5: edge-on slivers."""
+    cols = {"l": pal[0], "m": pal[1], "d": pal[2], "c": PETAL_CENTRE}
+    rows = PETAL_SHAPES[kind]
+    first_m = True
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch == ".":
+                continue
+            c = cols[ch]
+            if ch == "m" and first_m:            # the lobe facing the light
+                c, first_m = pal[0], False
+            s.put(x + i, y + j, c)
 
 
 STEEL = ramp("eef3f7", "bcc6cf", "8b97a3")
@@ -393,6 +413,7 @@ HYO_WRAP = ramp("8ae6f4", "3cb4d0", "1e7896")
 HYO_DIAMOND = C("eaffff")
 HYO_CROSS = C("145a72")
 ICE = ramp("ffffff", "d6f4fc", "9edcf0", "5eaed0", "3a7ea8")
+GOLD_STAR = ramp("ffe8a0", "e0a848", "8a5a1a")
 
 
 def _hyo_sword(frost=False):
@@ -403,17 +424,20 @@ def _hyo_sword(frost=False):
         e = ends.get(v)
         if e is None or not (24 <= u <= e):
             return None
+        if frost and u <= 38 - abs(v) * 2:
+            # white frost creeping up the lower blade from the guard
+            return WHITE if v == -1 or (u + v) % 5 == 0 else ICE[1] if v == 0 else ICE[2]
         if v == -1 and u >= 36 and u % 7 == 3:
             return WHITE
-        if frost:
-            # frosted steel: cold tint, rime along the edge
-            return (ICE[1], ICE[1] if u % 6 == 2 else STEEL[1], ICE[2] if u % 4 else WHITE)[v + 1]
         return STEEL[v + 1]
 
+    # (u, v): shade -- small ice crystals jutting forward from both sides above the guard
+    CRYSTALS = {(26, -2): 1, (27, -3): 1, (28, -4): 0, (31, -3): 0, (30, -2): 1,
+                (26, 2): 2, (27, 3): 1, (30, 2): 2, (31, 3): 2, (32, 4): 1}
+
     def rime(u, v):
-        # small ice crystals jutting from the edge
-        if frost and v == 2 and 28 <= u <= 56 and u % 8 == 4:
-            return ICE[1]
+        if frost and (u, v) in CRYSTALS:
+            return (WHITE, ICE[1], ICE[3])[CRYSTALS[(u, v)]]
         return None
 
     paint_uv(s, first(blade_f, rime, cap(22, 23, BRONZE[0], BRONZE[2]),
@@ -445,60 +469,82 @@ def hyorinmaru():
     return s
 
 
-WING = [(12, 18), (10, 9), (8, 1), (6, 6), (2, 3), (4, 9), (0, 9), (3, 13), (0, 16), (4, 19), (8, 20)]
-WING_NOTCH = [(6, 6), (4, 9), (3, 13)]
+WING_ROOT = (7, 17)
+WING_TIPS = [(6, 1), (1, 4), (0, 12)]            # three crystal fingers fanning up and back
 
 
 def daiguren_hyorinmaru():
-    """Bankai: eight-point star guard, hilt and lower blade sealed in ice,
-    an ice wing spreading behind the guard."""
+    """Bankai: an ice blade running out of an ice dragon's open jaws at the guard,
+    a three-finger crystal wing spreading behind it, gold star guard."""
     s = Sprite(32)
-    wing = poly_set(WING)
-    for (x, y) in wing:
-        lead = (x + 1, y) not in wing or (x + 1, y - 1) not in wing
-        s.put(x, y, ICE[1] if lead else ICE[2])
-    for n in WING_NOTCH:                       # feather splits from root to each notch
-        for (x, y) in line_pts(11, 18, *n)[2:]:
-            s.put(x, y, ICE[3])
-    for (x, y) in line_pts(11, 17, 8, 2):      # leading-edge highlight
-        s.put(x, y, ICE[0])
-
-    def ice_case(u, v):
-        if not (2 <= u <= 36):
-            return None
-        hw = 3 + (1 if (u // 3) % 3 == 1 else 0) - (1 if u > 31 else 0) - (1 if u > 34 else 0)
-        if abs(v) > hw:
-            return None
-        inside = None
-        if 6 <= u <= 19 and abs(v) <= 1:
-            inside = HYO_WRAP[v + 1]
-        elif u >= 24 and abs(v) <= 1:
-            inside = STEEL[v + 1]
-        elif u in (4, 5, 22, 23) and abs(v) <= 1:
-            inside = BRONZE[1]
-        if (u + v) % 8 == 0 and v < hw:
-            return ICE[0]
-        if inside is not None:
-            return mix(inside, ICE[1], 0.45)
-        if v <= -hw + 1:
-            return ICE[1]
-        if v >= hw - 1:
-            return ICE[3]
-        return ICE[2]
+    rx, ry = WING_ROOT
+    # web between the fingers, close to the root
+    web = poly_set([(rx, ry)] + [(round(rx + (tx - rx) * 0.45), round(ry + (ty - ry) * 0.45))
+                                 for tx, ty in WING_TIPS])
+    for p in web:
+        s.put(*p, ICE[2])
+    # the fingers: 2 px crystal shafts tapering to a white point
+    for (tx, ty) in WING_TIPS:
+        pts = line_pts(rx, ry, tx, ty)
+        n = len(pts)
+        for i, (x, y) in enumerate(pts):
+            s.put(x, y, WHITE if i >= n - 2 else ICE[1])
+            if i < n * 0.7:
+                s.put(x + 1, y, ICE[3])          # shaded side of the shaft
+                if i % 4 == 2:
+                    s.put(x, y, ICE[0])          # glint on each joint
 
     def blade_f(u, v):
         e = {-1: 61, 0: 61, 1: 58}.get(v)
         if e is None or not (24 <= u <= e):
             return None
-        if v == 1 and u % 4 == 0:
-            return ICE[1]
         if v == -1 and u % 7 == 3:
             return WHITE
-        return STEEL[v + 1]
+        return (ICE[1], ICE[2], ICE[3])[v + 1]
 
-    paint_uv(s, first(ice_case, blade_f))
-    face_stamp(s, STAR8, 21, ramp("ffe8a0", "e0a848", "8a5a1a"))
-    s.outline(keep=0.3)
+    SPIKES = {(36, -2), (37, -3), (44, -2), (45, -3), (52, -2), (40, 2), (48, 2)}
+
+    def spikes(u, v):
+        return (ICE[0] if v < -2 else ICE[1] if v < 0 else ICE[2]) if (u, v) in SPIKES else None
+
+    DARK = C("143654")
+
+    def head(u, v):
+        # dragon head (deeper blue than the blade) round the base of the blade,
+        # jaws open toward the tip, the blade running out of its mouth
+        if 19 <= u <= 25 and abs(v) <= 5 - (u == 19) - (u == 25):
+            if (u, v) in ((22, -2), (23, -3)):
+                return C("e0283a") if u == 22 else C("ff8a94")   # Hyorinmaru's red eye
+            if v <= -4 + (u == 19):
+                return ICE[1]                    # lit brow
+            return ICE[3] if v < 1 else ICE[4]
+        if 26 <= u <= 34 and -5 <= v <= -2:      # upper jaw, long snout
+            top = -5 + (u - 26) // 3
+            if v < top:
+                return None
+            if v == -2:                          # the open mouth: dark gum, white fangs
+                return WHITE if u % 4 == 0 else DARK
+            return WHITE if v == top else ICE[2]
+        if 26 <= u <= 31 and 2 <= v <= 5:        # lower jaw, dropped open
+            if v > 5 - (u - 26) // 2:
+                return None
+            if v == 2:
+                return WHITE if u % 4 == 0 else DARK
+            return ICE[3] if v < 4 else ICE[4]
+        return None
+
+    paint_uv(s, first(spikes, blade_f, wrap(6, 15, HYO_WRAP, HYO_DIAMOND, HYO_CROSS),
+                      cap(4, 5, GOLD_STAR[1], GOLD_STAR[2])))
+    hs = Sprite(32)
+    paint_uv(hs, head)
+    for (x, y) in hs.px:                         # keep the head apart from the wing
+        for dx, dy in N4:
+            q = (x + dx, y + dy)
+            if q not in hs.px and s.has(*q) and uv(*q)[0] < 26 and abs(uv(*q)[1]) > 1:
+                s.put(*q, DARK)
+    s.px.update(hs.px)
+    face_stamp(s, STAR4, 17, GOLD_STAR, sep=DARK)
+    s.outline(DARK)
     return s
 
 
@@ -554,10 +600,24 @@ def _white_sword(s, ice=False):
             return body[1] if v < 0 else body[2] if v == 1 else body[3]
         if v == -2 and u % 7 == 3:
             return WHITE
+        if v == 0 and u < e - 1:
+            return C("9fd6f0")                   # ice-blue ridge line (shinogi)
         return body[min(3, abs(v) + (1 if v > 0 else 0))]
 
     paint_uv(s, first(blade_f, wrap(7, 19, SNOW[1:], C("ffffff"), SNOW[3]), cap(5, 6, SNOW[1], SNOW[3])))
     face_stamp(s, RING, 22, (SNOW[0], SNOW[1], SNOW[3]), sep=SNOW[3])
+
+
+SNOWFLAKE_GUARD = [
+    "g.....g",
+    ".g...g.",
+    "..g.g..",
+    "ggggggg",
+    "..g.g..",
+    ".g...g.",
+    "g.....g",
+]
+FLAKE = [".w.w.", "..w..", "wwcww", "..w..", ".w.w."]   # six arms: across and at +-60 degrees
 
 
 def sode_no_shirayuki():
@@ -573,26 +633,44 @@ def sode_no_shirayuki():
         for k in range(w + 1):
             if (x, y + k) in s.px and k == 0:
                 continue
-            s.put(x, y + k, SNOW[0] if k == 0 else SNOW[1] if k < w else SNOW[3])
+            s.put(x, y + k, SNOW[0] if k == 0 else SNOW[1] if k < w else C("8ccfee"))   # ice-blue hem
     s.outline(C("6c7a8e"))
     return s
 
 
 def hakka_no_togame():
-    """Bankai: the white blade turned to clear ice, pale blue core, cold mist."""
+    """Bankai: a slim blade of clear ice, snowflake guard, a short frozen ribbon,
+    six-armed snowflakes hanging in the air."""
     s = Sprite(32)
-    _white_sword(s, ice=True)
-    s.outline(C("4a8ab4"))
-    aura(s, C("dff6ff", 95))
-    # puffs of freezing mist drifting off the blade (soft, no outline)
-    for (cx, cy) in [(11, 14), (15, 9), (21, 4), (21, 18), (26, 13), (30, 8), (8, 18)]:
-        for (dx, dy, a) in [(0, 0, 215), (1, 0, 150), (-1, 0, 120), (0, 1, 120), (0, -1, 150),
-                            (1, -1, 90), (-1, 1, 70)]:
-            p = (cx + dx, cy + dy)
-            if not s.has(*p) or s.px[p][3] < a:
-                s.put(*p, C("eefaff", a))
-    for (x, y) in [(12, 17), (24, 6), (23, 15)]:
-        s.put(x, y, C("ffffff", 230))
+    glass = ramp("ffffff", "e6f8ff", "a8dcf4", "5aaed8")
+
+    def blade_f(u, v):
+        e = {-1: 61, 0: 62, 1: 60}.get(v)
+        if e is None or not (25 <= u <= e):
+            return None
+        if v == 0:
+            return glass[2] if u < e - 1 else WHITE   # pale blue core seen through the ice
+        if v == -1:
+            return WHITE if u % 6 == 1 else glass[1]
+        return glass[3]
+
+    paint_uv(s, first(blade_f, wrap(8, 19, SNOW[1:], C("ffffff"), glass[2]), cap(6, 7, SNOW[1], glass[3])))
+    # short frozen ribbon from the pommel
+    pts = bezier((3, 28), (6, 33), (12, 31), 40)
+    for (fx, fy) in pts:
+        x, y = int(round(fx)), int(round(fy))
+        if not s.has(x, y):
+            s.put(x, y, SNOW[0])
+        if not s.has(x, y + 1):
+            s.put(x, y + 1, C("8ccfee"))
+    face_stamp(s, SNOWFLAKE_GUARD, 21, (WHITE, glass[1], glass[3]), sep=C("3a78a8"))
+    s.outline(C("3a78a8"))
+    # six-armed snowflakes
+    for (ox, oy) in [(14, 6), (24, 14), (26, 1)]:
+        for j, row in enumerate(FLAKE):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    s.put(ox + i, oy + j, WHITE if ch == "w" else glass[3])
     return s
 
 
@@ -615,24 +693,22 @@ def senbonzakura_sealed():
     return s
 
 
-PETALS = [  # (x, y, kind): a stream drifting up and right from the broken blade
-    (20, 10, 0), (22, 10, 3), (21, 7, 2), (23, 8, 4), (24, 6, 0), (19, 8, 3),
-    (25, 9, 3), (26, 5, 2), (23, 4, 1), (27, 7, 0), (28, 3, 4), (25, 2, 3),
-    (29, 5, 3), (30, 1, 0), (27, 1, 3), (30, 8, 3), (18, 6, 3), (22, 2, 3),
-    (21, 12, 3), (23, 11, 0), (20, 9, 3), (24, 12, 3), (26, 10, 1),
+PETALS = [  # (x, y, kind): a stream peeling off the broken end, rising and arcing right
+    (21, 8, 4), (19, 4, 1), (22, 1, 0), (26, 0, 5), (27, 3, 2), (29, 7, 3), (24, 8, 5),
+    (24, 4, 1), (15, 1, 3), (30, 12, 4),
 ]
 
 
 def senbonzakura():
-    """Shikai: lower blade solid, the upper half scattering into petals."""
+    """Shikai: the lower blade whole, its broken end peeling away into petals."""
     s = Sprite(32)
 
     def blade_f(u, v):
-        e = {-1: 39, 0: 41, 1: 37}.get(v)
+        e = {-1: 40, 0: 42, 1: 37}.get(v)        # ragged break
         if e is None or not (24 <= u <= e):
             return None
-        if u >= 35 and (u + v) % 3 == 0:
-            return PINK[1]                       # blade turning to petals
+        if u >= e - 1 or (u >= 36 and v == 1):
+            return PINK[0] if v < 1 else PINK[1]  # steel blushing pink where it comes apart
         if v == -1 and u % 7 == 3:
             return WHITE
         return STEEL[v + 1]
@@ -640,35 +716,37 @@ def senbonzakura():
     paint_uv(s, first(blade_f, _byakuya_hilt()))
     face_stamp(s, WINDOW, 21, BRONZE)
     s.outline(keep=0.3)
-    # ragged broken end: a few loose shards just past the blade
-    for (x, y) in [(20, 12), (21, 11)]:
-        s.put(x, y, PINK[0])
     for (x, y, k) in PETALS:
         petal(s, x, y, k, PINK)
     return s
 
 
 def senbonzakura_kageyoshi():
-    """Bankai (Senkei): a sword of pink-white light, petals circling it."""
+    """Bankai (Senkei): a white blade edged in pink, a few petals drifting round it."""
     s = Sprite(32)
-    glow = ramp("ffffff", "ffe4f0", "ffaad0", "f070a8")
+    white = ramp("ffffff", "f4f0f4", "dcd2dc")
 
     def light_blade(u, v):
         e = {-2: 58, -1: 61, 0: 62, 1: 61, 2: 58}.get(v)
         if e is None or not (24 <= u <= e):
             return None
-        if abs(v) == 0 or (v == -1 and u < e - 1):
-            return glow[0]
-        if abs(v) == 1:
-            return glow[1]
-        return glow[2]
+        if v == -2:
+            return PINK[0]                       # pink edge, lit side
+        if v == 2:
+            return PINK[1]                       # pink edge, shade side
+        if v == -1 and u % 7 == 3:
+            return WHITE
+        return white[v + 1]
 
     paint_uv(s, first(light_blade, _byakuya_hilt()))
     face_stamp(s, WINDOW, 21, BRONZE)
-    s.outline(glow[3])
-    aura(s, C("ff8cc0", 110))
-    for (x, y, k) in [(14, 8, 0), (11, 11, 2), (9, 15, 3), (20, 4, 4), (25, 2, 3), (29, 9, 2),
-                      (27, 13, 0), (23, 16, 1), (19, 19, 2), (16, 21, 3), (6, 12, 4), (30, 13, 3)]:
+    cx, cy = at(21, 0)                           # the window guard glows pink inside
+    for j, row in enumerate(WINDOW):
+        for i, ch in enumerate(row):
+            if ch == "o":
+                s.put(cx - 3 + i, cy - 3 + j, PINK[0] if (i + j) % 3 else PETAL_CENTRE)
+    s.outline(C("6a1a44"))
+    for (x, y, k) in [(4, 11, 1), (15, 5, 0), (24, 0, 4), (28, 8, 3), (22, 13, 2), (17, 20, 5)]:
         petal(s, x, y, k, PINK)
     return s
 
@@ -710,16 +788,25 @@ def zabimaru():
 
     def f(u, v):
         for k, (a, b) in enumerate(SEGS):
-            if not (a <= u <= b):
+            if not (a <= u <= b + 2):
                 continue
             back = 2 + (k + 1) // 2              # spine half-width grows
             edge = 2 + k // 3
             if k == 5:                           # pointed last segment
                 edge = min(edge, (b - u) + 0)
                 back = min(back, (b - u) + 1)
-            fang = u - (b - 3)                   # 1..3 rising toward the front
-            if k < 5 and fang > 0 and -back - fang <= v < -back:
-                return seg[0] if v == -back - fang else seg[2]
+            if k < 5:
+                # hooked fang at the front of the segment: rises over the back,
+                # its point curling forward past the segment's end
+                if u in (b + 1, b + 2) and v in (-back - 4, -back - 3):
+                    return WHITE                 # the hook's point, curling forward
+                fang = u - (b - 4)               # 1..4 rising toward the front
+                if 0 < fang <= 4 and -back - fang <= v < -back:
+                    return seg[0] if v == -back - fang else seg[2] if fang < 4 else seg[1]
+            if u > b:
+                continue
+            if v == -back - 1 and (u // 2) % 2 == 0 and u < b - 2:
+                return seg[2]                    # saw teeth along the back
             if -back <= v <= edge:
                 if v == -back:
                     return seg[0]
@@ -728,8 +815,8 @@ def zabimaru():
                 if u == a:
                     return seg[1]
                 return seg[1] if v < 0 else seg[2] if v < edge - 1 else seg[3]
-        if 23 <= u <= 62 and v == 0:
-            return C("5a1414")                   # the thread between segments
+        if 23 <= u <= 62 and abs(v) <= 1:
+            return RENJI_WRAP[1] if v < 1 else RENJI_WRAP[2]   # red gaps: the cord between segments
         return None
 
     paint_uv(s, first(f, _renji_hilt()))
@@ -751,14 +838,24 @@ def hihio_zabimaru():
             marks.append(i)
             acc = 0.0
     # red mane bristling behind the skull (drawn first, skull covers its root)
-    mane = set(ellipse_set(17.5, 7, 3.2, 4.6))
-    for ang in range(100, 290, 28):
+    # a full collar of red mane bristling behind the skull, tufts all round
+    mcx, mcy = 17.5, 7.5
+    mane = set(ellipse_set(mcx, mcy, 4.4, 5.6))
+    tips = set()
+    for ang in range(90, 320, 20):
         a = math.radians(ang)
-        for k in range(3, 7):
-            mane.add((round(17.5 + math.cos(a) * k), round(7 - math.sin(a) * k * 1.2)))
+        reach = 8 if ang % 40 == 10 else 7
+        for k in range(4, reach + 1):
+            p = (round(mcx + math.cos(a) * k), round(mcy - math.sin(a) * k * 1.1))
+            mane.add(p)
+            if k == reach:
+                tips.add(p)
     for (x, y) in mane:
-        d = (x - 17.5) + (y - 7)
-        s.put(x, y, red[0] if d < -3 else red[2] if d > 2 else red[1])
+        if not (0 <= x < 32 and 0 <= y < 32):
+            continue
+        d = (x - mcx) + (y - mcy)
+        c = red[0] if d < -4 else red[2] if d > 2 else red[1]
+        s.put(x, y, red[0] if (x, y) in tips else c)
     # segmented spine: vertebrae with dark joints and a dorsal spike each
     arc = [0.0]
     for i in range(1, len(curve)):
@@ -780,15 +877,16 @@ def hihio_zabimaru():
             elif 1.7 <= phase <= 2.6 and -(r + 2.0) <= d < 0:
                 s.put(x, y, bone[1])
     # skull facing up-right: cranium, snout, open jaw, fangs, eye
-    SKULL = [
+    SKULL = [  # k socket, e glowing eye, g eye glint, f fang, m dark open mouth
         "....bbbbb.......",
         "..bbbbbbbbbb....",
-        ".bbbbekbbbbbbbb.",
-        "bbbbbkkbbbbbbbbb",
-        "bbbbbbbbbbbbbbf.",
-        "bbbbbbb.f..f....",
-        ".bbbb...........",
-        "..bbbb.....f....",
+        ".bbbkkkbbbbbbbb.",
+        "bbbkegkbbbbbbbbb",
+        "bbbbkkbbbbbbbbbf",
+        "bbbbbbbfmmfmmmff",
+        "bbbbbbbfmmfmmmf.",
+        ".bbbbbmmmfmmmfm.",
+        "..bbbbmfmfmmmf..",
         "...bbbbbbbbbbb..",
         ".....bbbbbbbb...",
     ]
@@ -804,7 +902,11 @@ def hihio_zabimaru():
         if ch == "k":
             c = C("2a1a10")
         elif ch == "e":
-            c = red[0]
+            c = C("ff3a1a")                     # glowing red eye
+        elif ch == "g":
+            c = C("ffd070")
+        elif ch == "m":
+            c = C("3a0c0c")
         elif ch == "f":
             c = bone[0]
         else:
@@ -829,15 +931,12 @@ FIRE = ramp("fffbd0", "ffe066", "ffa82a", "f0641c", "b02a10")
 def ryujin_jakka_sealed():
     """Sealed disguise: a gnarled wooden staff; the hilt hides at the top."""
     s = Sprite(32)
-    knots = {10: -1, 17: 1, 25: -1, 33: 1, 40: -1}
-
-    def wobble(u):
-        return round(math.sin(u * 0.33) * 0.9)
+    oak = ramp("9a7448", "70502e", "4c341c", "2c1c0e")
+    knots = {24: -1, 31: 1, 38: -1, 46: 1, 53: -1}
 
     def f(u, v):
         if not (1 <= u <= 61):
             return None
-        v -= wobble(u)
         lo, hi = -1, 1
         for ku, side in knots.items():
             if abs(u - ku) <= 1:
@@ -845,27 +944,33 @@ def ryujin_jakka_sealed():
                     lo = -2 - (u == ku)
                 else:
                     hi = 2 + (u == ku)
-        if u >= 55:                              # the knob at the head
+        if u <= 4:                               # the rounded butt knob
             lo, hi = -2, 2
-            if u >= 60:
+            if u <= 1:
                 lo, hi = -1, 1
         if not (lo <= v <= hi):
             return None
-        if 46 <= u <= 52:                        # concealed handle: worn purple cord
-            if u in (46, 52):
-                return C("2a1a10")
-            if v == 0 and u % 3 == 0:
-                return YAMA_WRAP[0]
-            return YAMA_WRAP[0] if v < 0 else YAMA_WRAP[1] if v == 0 else YAMA_WRAP[2]
+        if 5 <= u <= 15:                         # the hidden hilt: purple cord binding
+            if u == 5:
+                return oak[3]
+            if (u + v) % 6 == 0:
+                return C("3a2010")               # cord turns
+            return C("a070d0") if v < 0 else C("7448a8") if v == 0 else C("46286e")
+        if 16 <= u <= 17:                        # thin bronze collar
+            return BRONZE[0] if v < 0 else BRONZE[1] if v == 0 else BRONZE[2]
         if u in knots and v in (lo, hi) and abs(v) >= 2:
-            return WOOD[3] if v > 0 else WOOD[2]  # knot eye
-        if (u * 3 + v * 5) % 13 == 0:
-            return WOOD[3]                       # bark cracks
+            return oak[3] if v > 0 else oak[2]   # knot
+        if u <= 4:
+            return oak[0] if v < 0 else oak[2]
+        if v == -1 and u % 8 == 3:
+            return oak[0]                        # grain glint
+        if v == 0 and u % 5 == 2:
+            return oak[2]                        # grain line
         if v <= lo:
-            return WOOD[0]
+            return oak[0] if v == -1 else oak[1]
         if v >= hi:
-            return WOOD[2]
-        return WOOD[1] if (u + v) % 7 else WOOD[0]
+            return oak[2]
+        return oak[1]
 
     paint_uv(s, f)
     s.outline(keep=0.3)
@@ -881,56 +986,92 @@ def _yama_katana(s, blade_f):
                       cap(5, 6, BRONZE[1], BRONZE[2])))
 
 
+ROUND_GUARD = [".ggg.", "ggggg", "ggggg", "ggggg", ".ggg."]
+# (u at the root, height in v, lean toward the tip): separate tongues of flame
+# hugging the blade, a little taller off the back than under the edge
+FLAME_BACK = [(26, 5, 0.7), (31, 7, 0.8), (37, 6, 0.8), (42, 7, 0.7), (48, 6, 0.6), (53, 5, 0.5),
+              (58, 3, 0.4)]
+FLAME_EDGE = [(28, 4, 0.7), (34, 5, 0.7), (40, 4, 0.6), (46, 5, 0.6), (52, 3, 0.5)]
+
+
+def _flame_tongue(u, d, root, h, lean, base_w=3.0):
+    """Colour of a flame tongue at distance d (1..h) out from the blade, or None:
+    white-yellow heart, then yellow, then orange, red only on the thin outer tip."""
+    if not (1 <= d <= h):
+        return None
+    t = d / h
+    cu = root + d * lean
+    hw = base_w * (1 - t) + 0.4
+    off = abs(u - cu)
+    if off > hw:
+        return None
+    if d == h:
+        return FIRE[4] if h >= 4 else FIRE[3]   # the thin tip
+    if off <= hw * 0.4 and t < 0.5:
+        return FIRE[0]                           # white-yellow heart
+    if t < 0.7:
+        return FIRE[1] if off <= hw * 0.7 else FIRE[2]
+    return FIRE[2] if off <= hw * 0.5 else FIRE[3]
+
+
 def ryujin_jakka():
-    """Shikai: plain katana wreathed in roaring flame."""
+    """Shikai: a clean bright-steel katana (white-hot edge, orange heat strip along it),
+    round bronze tsuba, purple grip, wreathed in separate tongues of flame.
+    Only the sword itself gets a dark outline; the fire has none."""
     s = Sprite(32)
-    hot = ramp("fffbe0", "ffe08a", "e8a050")
-    _yama_katana(s, blade(25, {-1: 60, 0: 60, 1: 57}, hot, WHITE))
-    blade_px = [(x, y) for (x, y) in s.px if uv(x, y)[0] >= 25]
-    top = {}
-    for (x, y) in blade_px:
-        top[x] = min(top.get(x, 99), y)
-    heights = [3, 5, 2, 6, 4, 7, 3, 5, 8, 4, 6, 3]
-    flame = {}
-    for x, yt in top.items():
-        if x < 13:
-            continue
-        h = heights[x % len(heights)] - (2 if x > 27 else 0)
-        for d in range(1, h + 1):
-            t = d / h
-            c = FIRE[1] if t <= 0.35 else FIRE[2] if t <= 0.7 else FIRE[3]
-            if d == h:
-                c = FIRE[4]
-            flame[(x, yt - d)] = c
-        # flame licking under the blade too
-        yb = max(y for (bx, y) in blade_px if bx == x)
-        flame[(x, yb + 1)] = FIRE[2]
-        if x % 3 == 0:
-            flame[(x, yb + 2)] = FIRE[3]
-    for p, c in flame.items():
-        if not s.has(*p):
-            s.put(*p[:2], c)
-    for (x, y) in [(15, 7), (20, 2), (26, 4), (11, 13)]:
-        s.put(x, y, FIRE[1])
-    s.outline(C("4a1008"))
+    bright = ramp("ffffff", "e8eef4", "c4ccd6")
+
+    def flames(u, v):
+        if v < -1:
+            for root, h, lean in FLAME_BACK:
+                c = _flame_tongue(u, -v - 1, root, h, lean)
+                if c is not None:
+                    return c
+        if v > 2:
+            for root, h, lean in FLAME_EDGE:
+                c = _flame_tongue(u, v - 2, root, h, lean, 2.4)
+                if c is not None:
+                    return c
+        return None
+
+    def blade_f(u, v):
+        e = {-1: 60, 0: 60, 1: 59, 2: 57}.get(v)
+        if e is None or not (24 <= u <= e):
+            return None
+        if v == 2:
+            return C("fff8e0")                   # white-hot edge
+        if v == 1:
+            return FIRE[2] if u % 9 else FIRE[1]  # orange heat strip along the edge
+        if v == -1:
+            return WHITE if u % 7 == 3 else bright[1]
+        return bright[2]
+
+    paint_uv(s, first(blade_f, wrap(7, 20, YAMA_WRAP, C("c8a0e8"), YAMA_WRAP[2]),
+                      cap(5, 6, BRONZE[1], BRONZE[2])))
+    face_stamp(s, ROUND_GUARD, 22, BRONZE, sep=C("3a1e0c"))
+    rim = s.outline(C("2a1408"))
+    fire = Sprite(32)
+    paint_uv(fire, flames)
+    for p, c in fire.px.items():
+        # fire sits round the sword, never over it; along the blade it may cover the
+        # dark rim so the tongues rise straight off the steel
+        if not s.has(*p) or (p in rim and uv(*p)[0] >= 27):
+            s.put(*p, c)
     return s
 
 
 def zanka_no_tachi():
-    """Bankai: a thin, ancient, scorched blade; no flame, heat haze and embers."""
+    """Bankai: a thin, ancient, charred black blade; one thin white-hot edge line."""
     s = Sprite(32)
-    char = ramp("6a5040", "3e2c22", "1e1410")
-    ember = C("ff8a30")
+    char = ramp("4a4048", "26222a", "141216")
 
     def blade_f(u, v):
-        e = {-1: 59, 0: 60}.get(v)
+        e = {-1: 59, 0: 60, 1: 59}.get(v)
         if e is None or not (25 <= u <= e):
             return None
-        if u in (33, 47) and v == 0:
-            return None                          # chips in the old edge
-        if v == 0:
-            return C("e0682a") if u % 10 == 4 else char[2]    # glowing cracks in the char
-        return char[0] if u % 6 == 1 else char[1]
+        if v == 1:
+            return C("fff0d8") if u % 8 == 3 else C("ffb060")  # the white-orange edge line
+        return char[0] if v == -1 and u % 9 == 4 else char[1] if v == -1 else char[2]
 
     scorched = ramp("8a6a3a", "5a4224", "33240f")
 
@@ -938,25 +1079,14 @@ def zanka_no_tachi():
         if ((u - 22) / 1.7) ** 2 + (v / 3.4) ** 2 <= 1.0:
             return scorched[0] if v <= -2 else (scorched[2] if v >= 2 else scorched[1])
         return None
-    paint_uv(s, first(blade_f, guard, wrap(7, 20, ramp("4e3446", "32202e", "1a1018"), C("6a4a5e"), C("120a10")),
+    paint_uv(s, first(blade_f, guard, wrap(7, 20, ramp("5a3a8a", "3a2462", "1e1238"), C("8a6ab8"), C("120a20")),
                       cap(5, 6, scorched[1], scorched[2])))
-    s.outline(C("1a0a06"))
-    # heat haze along the edge side (soft, translucent)
-    for u in range(27, 61):
-        for v, a in ((1, 150), (2, 90), (3, 40)):
-            if (u + v) % 2:
-                continue
-            x, y = at(u, v)
-            if not s.has(x, y) or s.px[(x, y)][3] < 255 or s.px[(x, y)] == C("1a0a06"):
-                s.put(x, y, C("ff7a2a", a))
-    for (x, y, c) in [(22, 13, ember), (27, 8, C("ffd060")), (17, 16, ember), (29, 4, C("ff6a20")),
-                      (24, 3, C("ffd060")), (13, 20, C("ff6a20"))]:
-        s.put(x, y, c)
+    s.outline(C("0c0808"))
     return s
 
 
 # --- Shinso ------------------------------------------------------------------
-GIN_WRAP = ramp("d2e4fa", "98b8e8", "5e7cc0")
+GIN_WRAP = ramp("bcd8fa", "7eaae8", "4a6eb8")   # light-blue grip
 
 
 def _gin_hilt():
@@ -973,51 +1103,47 @@ def shinso_sealed():
 
 
 def shinso():
-    """Shikai: the short blade shooting out to full length, a thin white-blue streak."""
+    """Shikai: the same short blade, now lit from within: white core, pale blue edges,
+    crisp blue outline."""
     s = Sprite(32)
-    core = ramp("ffffff", "d4eeff", "8cc8f4")
+    core = ramp("ffffff", "d4eeff", "7ab8ec")
 
     def blade_f(u, v):
-        if 24 <= u <= 46:                        # the wakizashi's own blade
-            e = {-1: 46, 0: 46, 1: 43}.get(v)
-            if e is not None and u <= e:
-                return core[0] if v == 0 else core[1] if v < 0 else core[2]
+        e = {-1: 46, 0: 47, 1: 43}.get(v)
+        if e is None or not (24 <= u <= e):
             return None
-        if 47 <= u <= 62 and (v == 0 or (v == -1 and u < 54)):
-            return core[0] if v == 0 else core[1]   # the thrust, thinning out
-        return None
+        return core[0] if v == 0 else core[1] if v < 0 else core[2]
 
     paint_uv(s, first(blade_f, _gin_hilt()))
     face_stamp(s, S_GUARD, 21, ramp("f4f6fa", "b4bcc8", "6a7282"))
     s.outline(C("2c5a96"))
-    aura(s, C("a8dcff", 110))
-    # speed lines alongside the thrust
-    for (x, y) in [(19, 7), (20, 6), (23, 11), (24, 10), (25, 9), (28, 4), (29, 3)]:
-        if not s.has(x, y) or s.px[(x, y)][3] < 255:
-            s.put(x, y, C("eef8ff", 210))
     return s
 
 
 def kamishini_no_yari():
-    """Bankai: looks like the sealed wakizashi, a faint silver aura, a dark notch."""
+    """Bankai: Shinso's shape in silver-white, short streaks of light past the tip
+    where the blade has shot out and back."""
     s = Sprite(32)
+    silver = ramp("ffffff", "eef0f6", "c4cad6")
 
     def blade_f(u, v):
-        e = {-1: 46, 0: 46, 1: 43}.get(v)
+        e = {-1: 46, 0: 47, 1: 43}.get(v)
         if e is None or not (24 <= u <= e):
             return None
-        if 27 <= u <= 30 and v == 1:
-            return None                          # the notch bitten out of the edge
-        if v == 0 and u == 28:
-            return C("2a2e38")
-        if v == -1 and u >= 28 and u % 7 == 3:
+        if v == -1 and u % 7 == 3:
             return WHITE
-        return STEEL[v + 1]
+        return silver[v + 1]
+
+    def dashes(u, v):                            # three short dashes, shrinking away from the tip
+        if v == 0 and (50 <= u <= 54 or 56 <= u <= 58 or u == 61):
+            return WHITE if u not in (54, 58) else silver[1]
+        return None
 
     paint_uv(s, first(blade_f, _gin_hilt()))
-    face_stamp(s, S_GUARD, 21, ramp("f4f6fa", "b4bcc8", "6a7282"))
-    s.outline(keep=0.3)
-    aura(s, C("eef2ff", 120), ring=2)
+    face_stamp(s, S_GUARD, 21, ramp("ffffff", "d4d8e2", "7a8292"))
+    s.outline(C("4a5262"))
+    paint_uv(s, dashes)
+    s.outline(C("6a7488"), only={p for p, c in s.px.items() if uv(*p)[0] >= 50})
     return s
 
 
@@ -1032,27 +1158,31 @@ def benihime_sealed():
     silver = ramp("ffffff", "c4ccd4", "7c8590")
 
     def f(u, v):
-        if 18 <= u <= 61 and -1 <= v <= 1:
-            if u >= 60:
-                return silver[1] if v < 1 else silver[2]     # tip ferrule
-            if u <= 20:
-                return silver[0] if v < 0 else silver[1] if v == 0 else silver[2]   # silver base
+        if 16 <= u <= 61 and -1 <= v <= 1:
+            if u >= 59:
+                return silver[0] if v < 0 else silver[1] if v == 0 else silver[2]   # silver foot
+            if 20 <= u <= 22:
+                if u == 21 and v == 0:
+                    return C("3a4048")           # the seam the blade draws from
+                return silver[0] if v < 0 else silver[1] if v == 0 else silver[2]   # silver collar
             if v == -1 and u > 24 and u % 8 == 5:
                 return C("b08a60")               # varnish glint
             return CANE[v + 1]
         return None
 
     paint_uv(s, f)
-    # the crook: the handle bends forward and curls back under the hand
-    hook = [(9, 21), (8, 22), (7, 23), (6, 24), (5, 25), (4, 26), (4, 27), (4, 28), (5, 29), (6, 29), (7, 28)]
-    for i, (x, y) in enumerate(hook):
-        s.put(x, y, CANE[0])
-        s.put(x + 1, y, CANE[1])
-        s.put(x, y + 1, CANE[2] if i > 6 else CANE[1])
-    s.put(3, 27, CANE[0])
-    s.put(3, 28, CANE[1])
-    for (x, y) in [(5, 25), (4, 27)]:
-        s.put(x, y, C("a87a50"))
+    # the crook: a wide J, the shaft running on down, bottoming out and curling back up,
+    # a silver cap on its end
+    path = thick_path([(7, 24), (4, 27), (3, 28), (3, 29), (4, 30), (6, 30), (7, 29), (8, 28)])
+    for (x, y) in path:
+        if not s.has(x + 1, y):
+            s.put(x + 1, y, CANE[1])
+        if not s.has(x, y + 1):
+            s.put(x, y + 1, CANE[2])
+    for (x, y) in path:
+        s.put(x, y, CANE[0] if y < 29 or x < 5 else CANE[1])
+    for (x, y, c) in [(8, 27, 0), (9, 27, 1), (9, 28, 2)]:
+        s.put(x, y, silver[c])
     s.outline(keep=0.3)
     return s
 
@@ -1063,42 +1193,51 @@ def _benihime_body(s, stitched=False):
 
     def blade_f(u, v):
         e = {-1: 61, 0: 60, 1: 59, 2: 58}.get(v)   # straight, tip cut on a slant
-        if e is None or not (25 <= u <= e):
+        if e is None or not (24 <= u <= e):
             return None
         if stitched and 29 <= u <= 57:
-            if v == 0 and u % 6 == 0:
-                return CRIMSON[0]                # cross-stitches: an X every 3 px
-            if v in (-1, 1) and u % 6 in (1, 5):
-                return CRIMSON[1]
-            if v == 0 and u % 6 == 3:
-                return CRIMSON[2]
+            # crimson seam down the black blade, closed by cross-stitches (an X every 4 u)
+            if v == 0 and u % 8 == 0:
+                return CRIMSON[0]                # crossing point
+            if v in (-1, 1) and u % 8 in (1, 7):
+                return CRIMSON[1]                # the arms of each X
+            if v == 0:
+                return C("4a0a14")               # the seam itself, dark against the black
         if v == 2:
             return edge[0] if u % 7 == 2 else edge[1]
         if v == 1:
             return edge[2]
         return black[0] if v == -1 else black[1]
 
-    def u_guard(u, v):
-        # crimson U-shaped guard cupping the base of the blade, opening toward the tip
-        if 22 <= u <= 29 and abs(v) <= 5:
-            if u <= 23 and abs(v) <= 4:
-                return CRIMSON[1] if v < 2 else CRIMSON[2]
-            if 3 <= abs(v) <= 5 and (abs(v) <= 4 or u <= 26):
-                if (u + v) % 4 == 0:
-                    return C("ffb0bc")           # petal pattern
-                return CRIMSON[0] if v < 0 else CRIMSON[2] if abs(v) == 5 else CRIMSON[1]
-        return None
+    gold = ramp("fff0a0", "e8b830", "a07010")
 
-    def bend(u):
-        return 1 if u <= 12 else 0
-
-    hilt = wrap(9, 21, ramp("3a3a44", "22222a", "121216"), CRIMSON[1], CRIMSON[2], bend=bend)
-    pommel = cap(6, 8, C("6a6a78"), C("2a2a32"), half=2)
-    paint_uv(s, first(u_guard, blade_f, hilt, lambda u, v: pommel(u, v - 1)))
-    # crimson tassel hanging from the pommel
-    for (x, y, c) in [(4, 27, 1), (4, 28, 0), (3, 29, 1), (4, 29, 2), (3, 30, 0), (2, 31, 1), (4, 30, 2),
-                      (3, 31, 2)]:
+    hilt_pal = ramp("3a3a44", "22222a", "121216")
+    paint_uv(s, first(blade_f, wrap(12, 23, hilt_pal, CRIMSON[1], CRIMSON[2])))
+    # the hilt's end bends down (a cane-like crook), grey pommel cap, crimson tassel
+    for (x, y) in thick_path([(5, 26), (4, 27), (4, 29)]):
+        s.put(x, y, hilt_pal[0])
+        s.put(x + 1, y, hilt_pal[2] if y > 26 else hilt_pal[1])
+    s.put(4, 28, CRIMSON[1])
+    for (x, y, c) in [(4, 30, C("9a9aa8")), (5, 30, C("4a4a56"))]:
+        s.put(x, y, c)
+    for (x, y, c) in [(6, 30, 0), (6, 31, 1), (7, 31, 2), (5, 31, 1)]:
         s.put(x, y, CRIMSON[c])
+    # gold U guard round the base of the blade, open toward the tip,
+    # with a crimson band inlaid along its inside
+    cx, cy = 12.0, 19.0
+    for y in range(13, 26):
+        for x in range(6, 19):
+            dx, dy = x - cx, y - cy
+            r = math.hypot(dx, dy)
+            if not (2.0 <= r <= 3.75):
+                continue
+            if (dx - dy) / max(r, 0.01) > 0.75:      # the open mouth facing up-right
+                continue
+            if r < 2.8:
+                s.put(x, y, CRIMSON[1] if (x + y) % 2 else CRIMSON[0])
+            else:
+                lit = dx + dy < -1.0
+                s.put(x, y, gold[0] if lit else gold[2] if dx + dy > 2.0 else gold[1])
 
 
 def benihime():
@@ -1110,11 +1249,10 @@ def benihime():
 
 
 def benihime_aratame():
-    """Bankai: Benihime with crimson stitching up the blade and a red aura."""
+    """Bankai: Benihime's black blade sewn with a crimson cross-stitched seam, gold guard."""
     s = Sprite(32)
     _benihime_body(s, stitched=True)
-    s.outline(C("4a0410"))
-    aura(s, C("ff2a4a", 120), ring=2)
+    s.outline(C("2a0408"))
     return s
 
 
@@ -1144,64 +1282,54 @@ def suzumebachi_sealed():
 
     paint_uv(s, first(blade_f, guard, wrap(10, 20, GOLD[1:], HORNET_BLACK[1], GOLD[3]),
                       cap(8, 9, GOLD[0], GOLD[2])))
-    # ring pommel (Chinese dao style)
+    # small black ring at the pommel (Chinese dao style)
     for (x, y) in [(2, 27), (3, 26), (4, 27), (2, 28), (4, 28), (3, 29)]:
-        s.put(x, y, GOLD[1] if y < 28 else GOLD[2])
+        s.put(x, y, HORNET_BLACK[0] if y < 28 else HORNET_BLACK[2])
     s.outline(keep=0.3)
     return s
 
 
 def suzumebachi():
-    """Shikai: a black and gold vambrace and armoured hand, a long gold stinger
-    over the middle finger, its ring joined to the gauntlet by a short chain."""
+    """Shikai: a black and gold armguard with gold V-stripes, a short link to a
+    gold ring, and from the ring the long gold stinger."""
     s = Sprite(32)
 
-    def gauntlet(u, v):
-        if 1 <= u <= 17:                         # vambrace: black with hornet bands
-            if abs(v) > 3:
-                return None
-            if u <= 2 or u >= 16 or u % 6 in (3, 4):
-                return GOLD[0] if v < 0 else GOLD[2] if v >= 2 else GOLD[1]
-            if v == -3:
-                return HORNET_BLACK[0]
-            return HORNET_BLACK[1] if v < 2 else HORNET_BLACK[2]
-        if 18 <= u <= 19 and abs(v) <= 2:       # wrist
-            return HORNET_BLACK[1] if v < 1 else HORNET_BLACK[2]
-        if 20 <= u <= 29 and abs(v) <= 4:       # armoured fist, wider than the arm
-            if u == 20 and abs(v) == 4 or u == 29 and abs(v) == 4:
-                return None
-            if u == 26:
-                return HORNET_BLACK[1]           # knuckle seam
-            return GOLD[0] if v < -1 else GOLD[1] if v < 2 else GOLD[2]
-        if 30 <= u <= 31 and v in (-3, -1, 1, 3):   # finger tips
-            return GOLD[1] if v < 0 else GOLD[2]
+    def armguard(u, v):
+        # a chunky black armguard, gold rim, gold V-stripes pointing toward the stinger
+        if not (2 <= u <= 21 and abs(v) <= 6):
+            return None
+        if (u <= 3 or u >= 20) and abs(v) == 6:
+            return None                          # clipped corners
+        if abs(v) >= 5 or u <= 3 or u >= 20:
+            return GOLD[0] if v < 0 and u > 3 else GOLD[2] if v > 0 else GOLD[1]
+        if 6 <= u <= 18 and (u + abs(v)) % 6 in (0, 1):
+            return GOLD[1] if v < 0 else GOLD[2]  # chevron
+        return HORNET_BLACK[0] if v <= -4 else HORNET_BLACK[1] if v < 2 else HORNET_BLACK[2]
+
+    def link(u, v):                              # short black link up to the ring
+        if 22 <= u <= 24 and abs(v) <= 1:
+            return HORNET_BLACK[0] if v < 0 else HORNET_BLACK[2]
         return None
 
     def stinger(u, v):
-        if 32 <= u <= 34 and abs(v) <= 2:       # black ring on the middle finger
-            return HORNET_BLACK[0] if v < 0 else HORNET_BLACK[2] if u != 33 else GOLD[1]
-        if 35 <= u <= 62:
-            hw = 1 if u < 50 else 0
+        if 29 <= u <= 62:
+            hw = 1 if u < 52 else 0
             if abs(v) <= hw:
+                if u in (36, 44, 52) or (u == 37 and v == 0) or (u == 45 and v == 0):
+                    return HORNET_BLACK[1]       # thin black bands
                 if v == -1 and u % 5 == 0:
                     return WHITE
                 return GOLD[1 + max(0, v)] if v >= 0 else GOLD[0]
         return None
 
-    paint_uv(s, first(stinger, gauntlet))
-    s.outline(keep=0.3)
-    # the small chain from the wrist to the stinger ring, hanging below the fist
-    for i, u in enumerate(range(19, 34)):
-        v = 6 if 21 <= u <= 31 else 5 if u in (20, 32) else 4
-        if (u + v) % 2:
-            continue
-        x, y = at(u, v)
-        s.put(x, y, GOLD[0] if i % 4 == 0 else C("9a8040"))
+    paint_uv(s, first(stinger, link, armguard))
+    face_stamp(s, RING, 26, GOLD[:3], sep=HORNET_BLACK[2])   # the ring the stinger hangs from
+    s.outline(C("1a1408"))
     return s
 
 
 def jakuho_raikoben():
-    """Bankai: a giant gold missile, black nose, hornet-striped base, swept fins."""
+    """Bankai: a giant pointed gold missile banded in black, swept fins, a small shield on top."""
     s = Sprite(32)
     body = ramp("fff6b8", "f8d850", "e0aa2a", "a8761a", "6a4a10")
     HW = 4
@@ -1213,30 +1341,32 @@ def jakuho_raikoben():
                 if abs(v) == reach:
                     return GOLD[1] if v < 0 else GOLD[2]
                 return HORNET_BLACK[0] if v < 0 else HORNET_BLACK[1]
+        if 29 <= u <= 39 and -8 <= v <= -5:      # small shield riding on top of the body
+            if u in (29, 39) or v == -8:
+                return GOLD[0] if v < -6 else GOLD[1]
+            return HORNET_BLACK[0] if v == -7 else HORNET_BLACK[1]
         if 12 <= u <= 62:
-            hw = HW if u <= 49 else max(0, HW - (u - 49) * HW // 12)
+            hw = HW if u <= 48 else max(0, round(HW * (62 - u) / 14))
             if abs(v) > hw:
                 return None
-            if u >= 50:                          # black nose cone
-                if v == -hw and u % 5 == 1:
-                    return C("8a8a96")
+            idx = {-4: 0, -3: 1, -2: 1, -1: 2, 0: 2, 1: 2, 2: 3, 3: 3, 4: 4}[v]
+            if u >= 60:
+                return HORNET_BLACK[0] if v < 0 else HORNET_BLACK[1]   # small black point
+            if u >= 49:                          # pointed gold nose, stepped in rings
+                if u in (52, 56):
+                    return body[3] if v <= 0 else body[4]
+                return body[max(0, idx - 1)] if v < 0 else body[idx]
+            if u in (17, 18, 27, 28, 41, 42, 47, 48):
                 return HORNET_BLACK[0] if v < -1 else HORNET_BLACK[1] if v < 2 else HORNET_BLACK[2]
-            if 45 <= u <= 46:
-                return HORNET_BLACK[1]           # black ring below the nose
             if u == 12:
                 return HORNET_BLACK[2]           # exhaust end
-            if 13 <= u <= 24 and (u // 3) % 2 == 1:  # hornet stripes at the base
-                return HORNET_BLACK[0] if v < -1 else HORNET_BLACK[1] if v < 2 else HORNET_BLACK[2]
-            if 27 <= u <= 39 and v == 1:
-                return HORNET_BLACK[1]           # black marking along the body
-            idx = {-4: 0, -3: 1, -2: 1, -1: 2, 0: 2, 1: 2, 2: 3, 3: 3, 4: 4}[v]
             if v == -3 and u % 6 == 2:
                 return WHITE
             return body[idx]
         return None
 
     paint_uv(s, f)
-    s.outline(keep=0.3)
+    s.outline(C("1a1408"))
     return s
 
 

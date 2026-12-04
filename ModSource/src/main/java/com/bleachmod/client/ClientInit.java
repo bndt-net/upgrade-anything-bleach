@@ -12,6 +12,7 @@ public final class ClientInit {
         QuestClient.init(modBus);
         VfxClient.init(modBus);
         com.bleachmod.client.skill.SkillClient.init(modBus);
+        com.bleachmod.client.held.HeldClient.init(modBus);
     }
 
     private ClientInit() {

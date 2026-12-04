@@ -1,17 +1,15 @@
-"""shinso_sealed: Gin's sealed sword - a plain wakizashi (0.6 m) with the silver four-ring tsuba and a pale wrap."""
+"""shinso_sealed: Gin's sealed sword - a plain wakizashi (0.6 m): light-blue wrap over white ray skin, the silver
+S-swirl tsuba (two slim swirls looping round the blade into an open oval) and a plain steel blade with a misty hamon.
+No glow. Shape shared with the Shikai (held_shinso.shinso_sword)."""
 import heldkit as hk
-import palettes as pl
-import swordparts as sp
+from held_shinso import shinso_sword, steel_strips
 
 ID = "shinso_sealed"
+CLOSE_VIEW = (40.0, -42.0, -45.0)
 
 
 def build():
     m = hk.HeldModel(ID, 128)
-    mats = sp.katana_mats(pl.SHINSO_BLUE, pl.CLOTH, fitting=pl.SILVER, fit_tone=3.0)
-    L = sp.katana(m, mats, blade_len=17.0, width=2.3, width_tip=1.9, thick=0.68, curve=0.6, segs=7, hilt_len=6.6,
-                  rings=4, kissaki=(0.14, 3, 1.7),
-                  guard=lambda m_, b, y0, y1: sp.guard_quatrefoil(1.5, 0.85, 0.34)(m_, b, y0, y1, mats["fit"],
-                                                                                    mats["fit_dk"]))
+    L, _ = shinso_sword(m, steel_strips(), curve=0.55)
     hk.sword_display(m, L.GRIP, span=(L.POMMEL, L.TIP))
     return m

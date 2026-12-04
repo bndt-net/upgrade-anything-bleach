@@ -511,15 +511,22 @@ class HeldModel:
         return D
 
 
+# Held models with a second, glowing texture (#fire or #fx). Their 3D model is drawn through the mod's own item model
+# type (client/held/GlowingItemModel.java), which shows the faces on that texture at full brightness whichever way
+# they face; the plain item shader darkens faces turned from the light. Add an id here when a model gains such a texture.
+GLOW_MODELS = {"ryujin_jakka", "senbonzakura", "senbonzakura_kageyoshi", "hakka_no_togame"}
+
+
 def item_definition(item_id):
     """Trident pattern: sprite for gui/ground/fixed/on_shelf, the 3D model everywhere else."""
+    held_type = "bleachmod:glowing_model" if item_id in GLOW_MODELS else "minecraft:model"
     return {
         "model": {
             "type": "minecraft:select",
             "property": "minecraft:display_context",
             "cases": [{"when": SPRITE_CONTEXTS,
                        "model": {"type": "minecraft:model", "model": "bleachmod:item/" + item_id}}],
-            "fallback": {"type": "minecraft:model", "model": "bleachmod:item/" + item_id + "_held"},
+            "fallback": {"type": held_type, "model": "bleachmod:item/" + item_id + "_held"},
         }
     }
 
@@ -726,6 +733,7 @@ def validate(item_id):
         if not os.path.exists(os.path.join(ASSETS, "textures", path + ".png")):
             errs.append("missing texture %s=%s" % (k, ref))
     tex = Image.open(os.path.join(TEX_DIR, item_id + ".png"))
+    frames = {}          # texture key -> alpha of each animation frame (only for faces not on #tex)
     for i, e in enumerate(m["elements"]):
         for key in ("from", "to"):
             if any(v < MIN_EXTENT or v > MAX_EXTENT for v in e[key]):
@@ -742,6 +750,25 @@ def validate(item_id):
             u0, v0, u1, v1 = fc["uv"]
             if not (0 <= u0 <= 16 and 0 <= u1 <= 16 and 0 <= v0 <= 16 and 0 <= v1 <= 16):
                 errs.append("uv out of range in element %d" % i)
+            key = fc["texture"][1:]
+            if key != "tex" and key in m["textures"]:
+                # another texture (an animated strip, a cutout sheet): judge the face against that texture.
+                # Cutout faces may be clear (in some frames, or in all: the loader accepts that), but their
+                # alpha must stay 0/255 or the quad is baked translucent.
+                if key not in frames:
+                    frames[key] = texture_frames(m["textures"][key])
+                fa = frames[key]
+                if fa is None:
+                    continue
+                S = fa.shape[2] / 16.0
+                x0, x1 = sorted((int(round(u0 * S)), int(round(u1 * S))))
+                y0, y1 = sorted((int(round(v0 * S)), int(round(v1 * S))))
+                a = fa[:, y0:y1, x0:x1]
+                if a.size == 0:
+                    errs.append("face %s of element %d has an empty uv on #%s" % (d, i, key))
+                elif not np.isin(a, (0, 255)).all():
+                    errs.append("face %s of element %d samples translucent texels of #%s" % (d, i, key))
+                continue
             # texels under the face must be opaque
             S = tex.size[0] / 16.0
             x0, y0, x1, y1 = int(round(u0 * S)), int(round(v0 * S)), int(round(u1 * S)), int(round(v1 * S))
@@ -760,6 +787,32 @@ def validate(item_id):
         if any(abs(v) > MAX_SCALE for v in d.get("scale", [1, 1, 1])):
             errs.append("scale clamps in " + ctx)
     return errs, len(m["elements"])
+
+
+def texture_rgba(ref, frame=0):
+    """RGBA array of one frame of a bleachmod texture reference ("bleachmod:item/held/x"), or None if missing.
+    A texture with a .mcmeta animation is a vertical strip of square frames (AnimationMetadataSection)."""
+    path = os.path.join(ASSETS, "textures", ref.split(":")[1] + ".png")
+    if not os.path.exists(path):
+        return None
+    img = np.asarray(Image.open(path).convert("RGBA"))
+    if os.path.exists(path + ".mcmeta"):
+        W = img.shape[1]
+        n = max(1, img.shape[0] // W)
+        return img[(frame % n) * W:(frame % n + 1) * W]
+    return img
+
+
+def texture_frames(ref):
+    """Alpha of every animation frame of a texture reference: (frames, H, W), or None if missing."""
+    path = os.path.join(ASSETS, "textures", ref.split(":")[1] + ".png")
+    if not os.path.exists(path):
+        return None
+    a = np.asarray(Image.open(path).convert("RGBA"))[..., 3]
+    if os.path.exists(path + ".mcmeta"):
+        W = a.shape[1]
+        return a[:(a.shape[0] // W) * W].reshape(-1, W, W)
+    return a[None]
 
 
 def _model_refs(node):
