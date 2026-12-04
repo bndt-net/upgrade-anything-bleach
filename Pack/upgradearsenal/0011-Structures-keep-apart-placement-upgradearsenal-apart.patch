@@ -1,0 +1,1842 @@
+From 8bfde583f30fe0397f2456ff793933dab55893e3 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 04:27:47 -0800
+Subject: [PATCH 11/15] Structures keep apart: placement upgradearsenal:apart,
+ ranked table, area cap, other mods' sets counted
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ApartPlacement.java    |  61 ++
+ .../com/upgradearsenal/StructureApart.java    | 628 ++++++++++++++++++
+ .../upgradearsenal/StructureApartTest.java    | 578 ++++++++++++++++
+ .../com/upgradearsenal/UpgradeArsenal.java    |   2 +-
+ .../worldgen/structure_set/buried_vault.json  |   2 +-
+ .../worldgen/structure_set/caves.json         |   4 +-
+ .../structure_set/cursed_schools.json         |   2 +-
+ .../worldgen/structure_set/cursed_sites.json  |   2 +-
+ .../structure_set/detention_center.json       |   2 +-
+ .../worldgen/structure_set/domains.json       |   2 +-
+ .../structure_set/hxh_chimera_nest.json       |   2 +-
+ .../worldgen/structure_set/hxh_exam_site.json |   2 +-
+ .../structure_set/hxh_gorteau_palace.json     |   2 +-
+ .../structure_set/hxh_greed_island.json       |   2 +-
+ .../structure_set/hxh_heavens_arena.json      |   2 +-
+ .../worldgen/structure_set/hxh_hunter_hq.json |   2 +-
+ .../structure_set/hxh_meteor_city.json        |   2 +-
+ .../structure_set/hxh_troupe_hideout.json     |   2 +-
+ .../structure_set/hxh_whale_island.json       |   2 +-
+ .../structure_set/hxh_yorknew_auction.json    |   2 +-
+ .../structure_set/hxh_zoldyck_estate.json     |   2 +-
+ .../structure_set/jjk_jujutsu_high.json       |   2 +-
+ .../worldgen/structure_set/jjk_places.json    |   2 +-
+ .../structure_set/kin_settlements.json        |   2 +-
+ .../worldgen/structure_set/lairs.json         |   2 +-
+ .../structure_set/malevolent_shrine.json      |   2 +-
+ .../worldgen/structure_set/ruined_keep.json   |   2 +-
+ .../structure_set/scout_regiment_hq.json      |   2 +-
+ .../structure_set/scout_supply_outpost.json   |   2 +-
+ .../worldgen/structure_set/sky_sanctum.json   |   2 +-
+ .../worldgen/structure_set/sunken_shrine.json |   2 +-
+ .../worldgen/structure_set/titan_cities.json  |   2 +-
+ .../worldgen/structure_set/titan_forests.json |   2 +-
+ .../structure_set/titan_villages.json         |   2 +-
+ .../worldgen/structure_set/utgard_tower.json  |   2 +-
+ .../structure_set/walled_homestead.json       |   6 +-
+ .../worldgen/structure_set/watchtower.json    |   6 +-
+ .../worldgen/structure_set/wayside_ruin.json  |   6 +-
+ tools/structure_rates.py                      |  19 +-
+ 39 files changed, 1324 insertions(+), 46 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/ApartPlacement.java
+ create mode 100644 src/main/java/com/upgradearsenal/StructureApart.java
+ create mode 100644 src/main/java/com/upgradearsenal/StructureApartTest.java
+
+diff --git a/src/main/java/com/upgradearsenal/ApartPlacement.java b/src/main/java/com/upgradearsenal/ApartPlacement.java
+new file mode 100644
+index 0000000..0a708a2
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/ApartPlacement.java
+@@ -0,0 +1,61 @@
++package com.upgradearsenal;
++
++import com.mojang.serialization.Codec;
++import com.mojang.serialization.DataResult;
++import com.mojang.serialization.MapCodec;
++import com.mojang.serialization.codecs.RecordCodecBuilder;
++import java.util.Optional;
++import net.minecraft.core.Holder;
++import net.minecraft.core.Vec3i;
++import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
++import net.minecraft.world.level.levelgen.structure.StructureSet;
++import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
++import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
++
++/**
++ * The placement {@code upgradearsenal:apart}: a {@code minecraft:random_spread} (same fields, same grid, same numbers)
++ * that also keeps its structure away from the other places of the pack. The rule and its numbers are in
++ * {@link StructureApart}. It stays a RandomSpreadStructurePlacement so that /locate, the Seeker Talisman and
++ * {@link Crowd} go on treating it as one. COMMON class.
++ */
++public final class ApartPlacement extends RandomSpreadStructurePlacement {
++    private static final MapCodec<ApartPlacement> OWN = RecordCodecBuilder.<ApartPlacement>mapCodec(i -> placementCodec(i)
++                    .and(i.group(
++                            Codec.intRange(0, 4096).fieldOf("spacing").forGetter(RandomSpreadStructurePlacement::spacing),
++                            Codec.intRange(0, 4096).fieldOf("separation").forGetter(RandomSpreadStructurePlacement::separation),
++                            RandomSpreadType.CODEC.optionalFieldOf("spread_type", RandomSpreadType.LINEAR)
++                                    .forGetter(RandomSpreadStructurePlacement::spreadType)))
++                    .apply(i, ApartPlacement::new))
++            .validate(p -> p.spacing() <= p.separation() ? DataResult.error(() -> "Spacing has to be larger than separation")
++                    : DataResult.success(p));
++
++    /** The registered codec. Typed as the parent's because {@link #codec()} overrides the parent's method. */
++    public static final MapCodec<RandomSpreadStructurePlacement> CODEC = OWN.xmap(p -> p, p -> (ApartPlacement) p);
++
++    public ApartPlacement(Vec3i locateOffset, FrequencyReductionMethod method, float frequency, int salt, Optional<ExclusionZone> exclusionZone,
++            int spacing, int separation, RandomSpreadType spreadType) {
++        super(locateOffset, method, frequency, salt, exclusionZone, spacing, separation, spreadType);
++    }
++
++    @Override
++    public boolean isStructureChunk(ChunkGeneratorStructureState state, int sourceX, int sourceZ) {
++        // Nearly every chunk ends here: it is not the chunk of its grid cell.
++        if (!isPlacementChunk(state, sourceX, sourceZ)) return false;
++        return StructureApart.builds(this, state, sourceX, sourceZ);
++    }
++
++    /** What plain random_spread says: the grid, the frequency and the file's own exclusion zone. */
++    boolean raw(ChunkGeneratorStructureState state, int sourceX, int sourceZ) {
++        return super.isStructureChunk(state, sourceX, sourceZ);
++    }
++
++    /** The set the file's own exclusion zone names, if it has one. */
++    Optional<Holder<StructureSet>> avoids() {
++        return exclusionZone().map(ExclusionZone::otherSet);
++    }
++
++    @Override
++    public MapCodec<RandomSpreadStructurePlacement> codec() {
++        return CODEC;
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/StructureApart.java b/src/main/java/com/upgradearsenal/StructureApart.java
+new file mode 100644
+index 0000000..f5c9f4a
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/StructureApart.java
+@@ -0,0 +1,628 @@
++package com.upgradearsenal;
++
++import com.mojang.serialization.MapCodec;
++import java.lang.reflect.Field;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.Comparator;
++import java.util.IdentityHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++import java.util.Set;
++import java.util.WeakHashMap;
++import java.util.concurrent.ConcurrentHashMap;
++import java.util.concurrent.atomic.AtomicBoolean;
++import java.util.function.Supplier;
++import net.minecraft.core.Holder;
++import net.minecraft.core.RegistryAccess;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.level.ChunkPos;
++import net.minecraft.world.level.LevelHeightAccessor;
++import net.minecraft.world.level.biome.BiomeSource;
++import net.minecraft.world.level.biome.Climate;
++import net.minecraft.world.level.chunk.ChunkGenerator;
++import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
++import net.minecraft.world.level.levelgen.LegacyRandomSource;
++import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
++import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
++import net.minecraft.world.level.levelgen.WorldgenRandom;
++import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
++import net.minecraft.world.level.levelgen.structure.Structure;
++import net.minecraft.world.level.levelgen.structure.StructureSet;
++import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
++import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
++import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
++import net.neoforged.bus.api.IEventBus;
++import net.neoforged.neoforge.registries.DeferredRegister;
++import net.neoforged.neoforge.server.ServerLifecycleHooks;
++
++/**
++ * Keeps the places of the pack apart and limits how many stand in one area.
++ *
++ * <p><b>Who takes part.</b> Every structure set of this mod (placement {@code upgradearsenal:apart}, see
++ * {@link ApartPlacement}) and every random-spread set of any other mod that the world lists (namespace neither
++ * {@code minecraft} nor this mod's). The others are found by id in the world's own list of structure sets, so nothing
++ * here refers to a mod that may be absent. They cannot give way, so they rank above everything of this mod; the ones
++ * {@link #TABLE} names have their own half width, the rest {@link #FOREIGN_HALF}. Vanilla sets take no part: the set
++ * files keep their own exclusion zones for those.
++ *
++ * <p><b>Rule one, the distance.</b> Every set has a rank (its line in the table) and a footprint. A set of this mod
++ * builds in a chunk only if no set of a higher rank builds a structure whose middle is nearer than {@link #ring}: the
++ * two half widths plus a gap, and never less than a least distance. "Builds" is meant exactly: the other set's chunk
++ * must pass its own placement (these rules included) and its structure must find a spot there (biome, level ground,
++ * whatever it asks for), worked out the way the game does when it reaches that chunk. A candidate that would never be
++ * built blocks nothing, so nothing is thinned out for the sake of a place that is not there.
++ *
++ * <p><b>Rule two, the area.</b> A common set (from {@link #CAP_FROM} down) also builds only where fewer than
++ * {@link #CAP} places of the pack stand within {@link #AREA} blocks already: those of every higher set that are built,
++ * and those of its own set that pass rule one and come first in a fixed order ({@link #order}). The rare places above
++ * that line (quest homes, towns, dungeons) are never refused by rule two, and they use the shorter distances
++ * {@link #RARE_GAP} and {@link #RARE_LEAST}: with the sets of other mods standing everywhere, the common distances
++ * alone cost them half their number.
++ *
++ * <p>Why it holds and ends: a set only ever asks about sets above it (and, for rule two, about rule one for its own
++ * set), so the question goes up the table and stops at the top; the answer depends on the seed and the terrain noise
++ * alone, never on which chunks exist, so it is the same in whatever order the world is generated.
++ *
++ * <p>Cost: a chunk that is not the chunk of its grid cell is refused after one random number, as before. A candidate
++ * chunk works out its own spot and those of the higher candidates around it; every answer is remembered
++ * ({@link Roster#memo}), so each candidate is worked out about once, which is what the game does anyway when it
++ * generates that chunk.
++ *
++ * <p>Without the world's generator (no server, which worldgen never is) the rules fall back to counting candidates,
++ * built or not: fewer structures, never a pair too close.
++ *
++ * <p>Only chunks generated from now on follow the rules. COMMON class.
++ */
++public final class StructureApart {
++    private StructureApart() {}
++
++    static final DeferredRegister<MapCodec<? extends StructurePlacement>> PLACEMENTS =
++            DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, UpgradeArsenal.MODID);
++    static final Supplier<MapCodec<RandomSpreadStructurePlacement>> APART = PLACEMENTS.register("apart", () -> ApartPlacement.CODEC);
++
++    /** Open ground between two footprints, in blocks, when a common place gives way. */
++    static final int GAP = 48;
++    /** Least distance between the middles of two places, in blocks, when a common place gives way. */
++    static final int LEAST = 96;
++    /** The same two numbers when a rare place (above {@link #CAP_FROM}) gives way. */
++    static final int RARE_GAP = 24, RARE_LEAST = 64;
++
++    /** A common place is not built where this many places of the pack stand within {@link #AREA} blocks already. */
++    static final int CAP = 4;
++    /** The radius rule two counts in, in blocks (16 chunks). */
++    static final int AREA = 256;
++    /** The first common set of the table: it and every line below it follow rule two. */
++    static final String CAP_FROM = "upgradearsenal:jjk_places";
++
++    /** A set of another mod that the table does not name: half width and shift (see {@link Row}) in blocks. */
++    static final int FOREIGN_HALF = 24, FOREIGN_SHIFT = 32;
++    /**
++     * Sets of other mods that take no part after all. Terralith's two dense underground sets (spacing 11 and 9 chunks):
++     * they sit deep below the surface, so a ruin above one is no cluster to a player or on the map, and counting them
++     * would thin our common sets to almost nothing.
++     */
++    static final Set<String> IGNORED = Set.of("terralith:underground", "terralith:underground_dungeon");
++    /**
++     * Sets of this mod that take no part: the caverns. They are deep underground, so a place above one is no cluster to
++     * a player or on the map, and a cavern already keeps clear of the Titan towns by itself ({@link Crowd}). As the
++     * lowest line of the table nearly every cavern gave way, and /locate for one kind of cavern then walked for minutes.
++     * Their set file keeps plain {@code minecraft:random_spread}.
++     */
++    static final Set<String> UNDERGROUND = Set.of("upgradearsenal:caves");
++
++    /**
++     * One structure set. half: half the width of its largest structure in blocks, slope or skirt included. shift: how far
++     * the middle of the structure can be from the middle of its start chunk (a town looks for level ground nearby, a
++     * template is laid out from the chunk corner); only used to know how far to look, and the self-test measures it.
++     */
++    record Row(String id, int half, int shift) {}
++
++    /**
++     * The sets with a known footprint, highest rank first: when two are too close, the upper one is built. Bleach's
++     * Overworld sets (Site.reach in its source; they cannot give way). Then this mod's: the rare places, largest first
++     * (fewer than about one in five square kilometres each), the other quest places and dungeons, largest first, and
++     * last the common places, which fill what room is left.
++     */
++    static final List<Row> TABLE = List.of(
++            // Bleach: Soul Reaper, Overworld sites (placed on the middle of their chunk)
++            new Row("bleachmod:visored_warehouse", 24, 8),
++            new Row("bleachmod:quincy_ruins", 20, 8),
++            new Row("bleachmod:hollow_den", 26, 8),
++            new Row("bleachmod:torii_shrine", 18, 8),
++            new Row("bleachmod:urahara_shop", 16, 8),
++            new Row("bleachmod:xcution_hideout", 14, 8),
++            new Row("bleachmod:soul_burial_ground", 14, 8),
++            new Row("bleachmod:abandoned_clinic", 12, 8),
++            new Row("bleachmod:roadside_shrine", 8, 8),
++            // rare places, largest first: TownKind r + blend / 2, LairDesigns.core + skirt, HxhSite.r + 6
++            new Row("upgradearsenal:titan_cities", 65, 40), // standing up to 34 blocks from the chunk
++            new Row("upgradearsenal:malevolent_shrine", 48, 8),
++            new Row("upgradearsenal:titan_forests", 48, 56), // the camp; the giant trees leave room for small places
++            new Row("upgradearsenal:cursed_schools", 46, 8),
++            new Row("upgradearsenal:detention_center", 40, 8),
++            new Row("upgradearsenal:hxh_meteor_city", 38, 8),
++            new Row("upgradearsenal:hxh_zoldyck_estate", 38, 8),
++            new Row("upgradearsenal:hxh_gorteau_palace", 36, 8),
++            new Row("upgradearsenal:hxh_exam_site", 32, 8),
++            new Row("upgradearsenal:hxh_chimera_nest", 30, 8),
++            new Row("upgradearsenal:hxh_yorknew_auction", 28, 8),
++            new Row("upgradearsenal:hxh_greed_island", 26, 8),
++            new Row("upgradearsenal:hxh_troupe_hideout", 26, 8),
++            new Row("upgradearsenal:hxh_heavens_arena", 24, 8),
++            new Row("upgradearsenal:hxh_hunter_hq", 24, 8),
++            new Row("upgradearsenal:hxh_whale_island", 20, 8),
++            // the other quest places and dungeons, largest first
++            new Row("upgradearsenal:titan_villages", 53, 56), // standing up to 52 blocks from the chunk
++            new Row("upgradearsenal:lairs", 48, 8),
++            new Row("upgradearsenal:jjk_jujutsu_high", 34, 28), // JjkSite.r + 4, up to 24 blocks from the chunk
++            new Row("upgradearsenal:domains", 32, 8),
++            new Row("upgradearsenal:cursed_sites", 30, 8),
++            new Row("upgradearsenal:kin_settlements", 28, 28), // KinBuild.R + BLEND, up to 24 blocks from the chunk
++            new Row("upgradearsenal:ruined_keep", 24, 48), // templates of 45, 41, 44 x 34, 41 and 27 blocks
++            new Row("upgradearsenal:sky_sanctum", 22, 46),
++            new Row("upgradearsenal:buried_vault", 22, 44),
++            new Row("upgradearsenal:scout_regiment_hq", 22, 46),
++            new Row("upgradearsenal:utgard_tower", 14, 36),
++            // the common places: rule two as well (CAP_FROM names the first of them)
++            new Row("upgradearsenal:jjk_places", 16, 28),
++            new Row("upgradearsenal:watchtower", 6, 24),
++            new Row("upgradearsenal:scout_supply_outpost", 10, 30),
++            new Row("upgradearsenal:sunken_shrine", 10, 30),
++            new Row("upgradearsenal:walled_homestead", 12, 32),
++            new Row("upgradearsenal:wayside_ruin", 8, 24));
++
++    /** A set of this mod that is not in the table yet: lowest rank, a small common place. */
++    static final int DEFAULT_HALF = 24, DEFAULT_SHIFT = 48;
++
++    /** Extra rows for the self-test only (a vanilla set standing in for another mod's set that the table names). */
++    static volatile List<Row> testRows = List.of();
++    /** Self-test only: vanilla sets that stand in for sets of a mod the table does not know. */
++    static volatile Set<String> testForeign = Set.of();
++    /** Self-test only: for this state, behave as if the world's generator could not be found. */
++    static volatile ChunkGeneratorStructureState testBlind;
++
++    public static void init(IEventBus modBus) {
++        PLACEMENTS.register(modBus);
++    }
++
++    public static void selfTest(ServerLevel level, ServerPlayer fake) {
++        StructureApartTest.run(level);
++    }
++
++    /**
++     * Least distance between the middles of a structure of each set, in blocks. The lower of the two is the one that
++     * gives way; a rare place gives way at the shorter distance.
++     */
++    static int ring(Member a, Member b) {
++        Member low = a.index > b.index ? a : b;
++        boolean rare = low.ours && !low.capped;
++        return Math.max(rare ? RARE_LEAST : LEAST, a.half + b.half + (rare ? RARE_GAP : GAP));
++    }
++
++    // ------------------------------------------------------------------ who takes part in a world
++
++    /** One set as it is in a world. */
++    static final class Member {
++        final String id;
++        final StructureSet set;
++        final RandomSpreadStructurePlacement spread;
++        final int half, shift;
++        /** True for a set with the apart placement: it gives way. Other sets only stand in the way. */
++        final boolean ours;
++        /** True for a common set of this mod: rule two as well. */
++        final boolean capped;
++        /** Rank in this world, 0 highest. */
++        int index;
++        /** Line in the table; -1 for a set of another mod that is not listed, past the end for one of this mod. */
++        final int line;
++
++        Member(String id, StructureSet set, RandomSpreadStructurePlacement spread, int half, int shift, int line, int capLine) {
++            this.id = id;
++            this.set = set;
++            this.spread = spread;
++            this.half = half;
++            this.shift = shift;
++            this.ours = spread instanceof ApartPlacement;
++            this.capped = ours && line >= capLine;
++            this.line = line;
++        }
++
++        /** Grid, frequency and the file's own exclusion zone; not the rules of this class. */
++        boolean raw(ChunkGeneratorStructureState state, int cx, int cz) {
++            return spread instanceof ApartPlacement a ? a.raw(state, cx, cz) : spread.isStructureChunk(state, cx, cz);
++        }
++    }
++
++    /** What is needed to ask a structure whether it would be built in a chunk. */
++    record Env(ChunkGenerator generator, BiomeSource biomes, RegistryAccess registries, StructureTemplateManager templates,
++               LevelHeightAccessor heights) {}
++
++    /** The members of one world (one generator state), and what has been worked out for it. */
++    static final class Roster {
++        final Member[] members;
++        final Map<StructurePlacement, Member> byPlacement = new IdentityHashMap<>();
++        /** Member and chunk to the packed block x, z of what is built from there, or NONE. */
++        final ConcurrentHashMap<Long, Long> memo = new ConcurrentHashMap<>();
++        /** The same after rule one alone, for the common sets (rule two asks it about a set's own places). */
++        final ConcurrentHashMap<Long, Long> apart = new ConcurrentHashMap<>();
++        /** The generator of the level this state belongs to, once found (or given by a test). */
++        volatile Env env;
++        /** True once the state was found to belong to no level; standIn is then the generator used instead, if any. */
++        volatile boolean borrowed;
++        volatile Env standIn;
++        /** Self-test only: member and chunk to the middle of what would have been built there but gave way (rule one). */
++        volatile Map<Long, Long> gaveWay;
++        /** Self-test only: the same for what rule two refused. */
++        volatile Map<Long, Long> overCap;
++
++        Roster(List<Member> list) {
++            members = list.toArray(new Member[0]);
++            for (int i = 0; i < members.length; i++) {
++                members[i].index = i;
++                byPlacement.put(members[i].spread, members[i]);
++            }
++        }
++
++        Member member(String id) {
++            for (Member m : members) if (m.id.equals(id)) return m;
++            return null;
++        }
++
++        void forget() {
++            memo.clear();
++            apart.clear();
++        }
++    }
++
++    private static final Map<ChunkGeneratorStructureState, Roster> ROSTERS = Collections.synchronizedMap(new WeakHashMap<>());
++
++    static Roster roster(ChunkGeneratorStructureState state) {
++        Roster r = ROSTERS.get(state);
++        if (r == null) {
++            r = new Roster(members(state));
++            ROSTERS.put(state, r);
++        }
++        return r;
++    }
++
++    private static List<Member> members(ChunkGeneratorStructureState state) {
++        List<Row> rows = new ArrayList<>(TABLE);
++        rows.addAll(0, testRows);
++        int capLine = rows.size();
++        for (int i = 0; i < rows.size(); i++) if (rows.get(i).id().equals(CAP_FROM)) capLine = i;
++        Set<String> standIns = testForeign;
++        List<Member> out = new ArrayList<>();
++        for (Holder<StructureSet> holder : state.possibleStructureSets()) {
++            if (!(holder.value().placement() instanceof RandomSpreadStructurePlacement spread)) continue;
++            String id = holder.unwrapKey().map(k -> k.identifier().toString()).orElse(null);
++            if (id == null || IGNORED.contains(id)) continue;
++            int line = -1;
++            for (int i = 0; i < rows.size() && line < 0; i++) if (rows.get(i).id().equals(id)) line = i;
++            if (line >= 0) {
++                out.add(new Member(id, holder.value(), spread, rows.get(line).half(), rows.get(line).shift(), line, capLine));
++            } else if (spread instanceof ApartPlacement) {
++                out.add(new Member(id, holder.value(), spread, DEFAULT_HALF, DEFAULT_SHIFT, rows.size(), capLine));
++            } else if (foreign(id) || standIns.contains(id)) {
++                out.add(new Member(id, holder.value(), spread, FOREIGN_HALF, FOREIGN_SHIFT, -1, capLine));
++            }
++        }
++        out.sort(Comparator.<Member>comparingInt(m -> m.line).thenComparing(m -> m.id));
++        return out;
++    }
++
++    /** A set of another mod: neither vanilla's nor this mod's. */
++    static boolean foreign(String id) {
++        return !id.startsWith("minecraft:") && !id.startsWith(UpgradeArsenal.MODID + ":");
++    }
++
++    /** Self-test: the generator of a state that belongs to no level. */
++    static void bind(ChunkGeneratorStructureState state, ServerLevel level, ChunkGenerator generator) {
++        Roster r = roster(state);
++        r.env = new Env(generator, generator.getBiomeSource(), level.registryAccess(), level.getServer().getStructureTemplateManager(),
++                LevelHeightAccessor.create(generator.getMinY(), generator.getGenDepth()));
++        r.forget();
++    }
++
++    /** The generator this state generates with; a state of no level gets a stand-in. Null without a server. */
++    static Env env(ChunkGeneratorStructureState state, Roster r) {
++        if (state == testBlind) return null;
++        Env e = r.env;
++        if (e != null) return e;
++        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
++        if (server == null) return null;
++        try {
++            ServerLevel level = null;
++            for (ServerLevel l : server.getAllLevels()) {
++                if (l.getChunkSource().getGeneratorState() == state) {
++                    level = l;
++                    break;
++                }
++            }
++            if (level != null) {
++                ChunkGenerator g = level.getChunkSource().getGenerator();
++                e = new Env(g, g.getBiomeSource(), level.registryAccess(), server.getStructureTemplateManager(),
++                        LevelHeightAccessor.create(level.getMinY(), level.getHeight()));
++                // What was worked out with a stand-in generator while the level was being made does not count.
++                if (r.borrowed) r.forget();
++                r.env = e;
++                return e;
++            }
++            if (!r.borrowed) {
++                r.standIn = standIn(state, server);
++                r.borrowed = true;
++            }
++            return r.standIn;
++        } catch (RuntimeException ex) {
++            return null; // the list of levels is being changed (server start): the careful answer for now
++        }
++    }
++
++    /**
++     * A state that belongs to no level of the server: a world a self-test made for itself, never one a player is in.
++     * Those are normal Overworlds, so the stand-in is the normal Overworld generator on the state's own biome source
++     * (the state does not hand it out; Minecraft's field names are the real ones since 26.1). Null, and so the careful
++     * answer, when that cannot be had. The server's own Overworld is no stand-in: in the self-test it is flat.
++     */
++    private static Env standIn(ChunkGeneratorStructureState state, MinecraftServer server) {
++        try {
++            Field field = ChunkGeneratorStructureState.class.getDeclaredField("biomeSource");
++            field.setAccessible(true);
++            BiomeSource biomes = (BiomeSource) field.get(state);
++            RegistryAccess registries = server.registryAccess();
++            ChunkGenerator g = new NoiseBasedChunkGenerator(biomes,
++                    registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD));
++            return new Env(g, biomes, registries, server.getStructureTemplateManager(),
++                    LevelHeightAccessor.create(g.getMinY(), g.getGenDepth()));
++        } catch (ReflectiveOperationException | RuntimeException e) {
++            return null;
++        }
++    }
++
++    // ------------------------------------------------------------------ the rules
++
++    static final long NONE = Long.MIN_VALUE;
++    private static final int MEMO = 1 << 16;
++    /** How often the rules may be entered again from inside themselves (through a file's exclusion zone) before they give up. */
++    private static final int REENTER = 6;
++    private static final ThreadLocal<int[]> ENTERED = ThreadLocal.withInitial(() -> new int[1]);
++    private static final AtomicBoolean COMPLAINED = new AtomicBoolean();
++    private static final AtomicBoolean FOREIGN_FAILED = new AtomicBoolean();
++
++    static long pack(int x, int z) {
++        return (long) x << 32 | z & 0xFFFFFFFFL;
++    }
++
++    static int x(long packed) {
++        return (int) (packed >> 32);
++    }
++
++    static int z(long packed) {
++        return (int) packed;
++    }
++
++    static long key(int member, int cx, int cz) {
++        return (long) member << 44 | (cx & 0x3FFFFFL) << 22 | cz & 0x3FFFFFL;
++    }
++
++    /**
++     * The fixed order of a set's own places for rule two: a number from the seed and the chunk, the lower one first.
++     * It has no direction, so no side of a crowd is favoured.
++     */
++    static long order(long seed, int cx, int cz) {
++        long h = seed ^ cx * 0x9E3779B97F4A7C15L ^ cz * 0xC2B2AE3D27D4EB4FL;
++        h ^= h >>> 33;
++        h *= 0xFF51AFD7ED558CCDL;
++        h ^= h >>> 33;
++        h *= 0xC4CEB9FE1A85EC53L;
++        h ^= h >>> 33;
++        return h;
++    }
++
++    /** True when the place of chunk a comes before the place of chunk b among the places of one set. */
++    static boolean before(long seed, int ax, int az, int bx, int bz) {
++        long a = order(seed, ax, az), b = order(seed, bx, bz);
++        return a != b ? a < b : pack(ax, az) < pack(bx, bz);
++    }
++
++    /** Called by the placement for the chunk of its grid cell: does this set build here? */
++    static boolean builds(ApartPlacement placement, ChunkGeneratorStructureState state, int cx, int cz) {
++        Roster r = roster(state);
++        Member m = r.byPlacement.get(placement);
++        // A set the world does not list (no biome for it there): nothing to compare with.
++        if (m == null) return placement.raw(state, cx, cz);
++        int[] entered = ENTERED.get();
++        if (entered[0] >= REENTER) {
++            if (COMPLAINED.compareAndSet(false, true)) {
++                UpgradeArsenal.LOG.error("Structure set {} is asked about itself: an exclusion_zone of one set of this mod names "
++                        + "another, or another mod's placement asks about this mod's sets. It builds nothing until that is removed.", m.id);
++            }
++            return false;
++        }
++        entered[0]++;
++        try {
++            Env env = env(state, r);
++            if (env == null) return placement.raw(state, cx, cz) && !crowdedBlind(state, r, m, cx, cz);
++            return spot(state, r, env, m, cx, cz) != NONE;
++        } finally {
++            entered[0]--;
++        }
++    }
++
++    private static void remember(ConcurrentHashMap<Long, Long> map, Long key, long value) {
++        if (map.size() >= MEMO) map.clear();
++        map.put(key, value);
++    }
++
++    /** Where this member builds from this chunk (packed block x, z of the middle), or NONE: both rules. */
++    static long spot(ChunkGeneratorStructureState state, Roster r, Env env, Member m, int cx, int cz) {
++        Long key = key(m.index, cx, cz);
++        Long known = r.memo.get(key);
++        if (known != null) return known;
++        long out = apart(state, r, env, m, cx, cz);
++        if (out != NONE && m.capped && crowd(state, r, env, m, cx, cz, out, CAP) >= CAP) {
++            Map<Long, Long> trace = r.overCap;
++            if (trace != null) trace.put(key, out);
++            out = NONE;
++        }
++        remember(r.memo, key, out);
++        return out;
++    }
++
++    /** The same after rule one alone. Remembered apart from the final answer only for the sets that rule two can refuse. */
++    static long apart(ChunkGeneratorStructureState state, Roster r, Env env, Member m, int cx, int cz) {
++        if (!m.capped) return standsApart(state, r, env, m, cx, cz);
++        Long key = key(m.index, cx, cz);
++        Long known = r.apart.get(key);
++        if (known != null) return known;
++        long out = standsApart(state, r, env, m, cx, cz);
++        remember(r.apart, key, out);
++        return out;
++    }
++
++    /** Rule one: the member's own spot, unless a higher set builds within the ring. */
++    private static long standsApart(ChunkGeneratorStructureState state, Roster r, Env env, Member m, int cx, int cz) {
++        if (!m.raw(state, cx, cz)) return NONE;
++        long own = stub(state, env, m, cx, cz);
++        if (own == NONE || !m.ours) return own;
++        int ox = x(own), oz = z(own);
++        long seed = state.getLevelSeed();
++        for (int i = 0; i < m.index; i++) {
++            Member t = r.members[i];
++            int ring = ring(m, t);
++            int reach = ring + t.shift;
++            int sp = t.spread.spacing();
++            int gx1 = Math.floorDiv(ox + reach >> 4, sp), gz1 = Math.floorDiv(oz + reach >> 4, sp);
++            for (int gx = Math.floorDiv(ox - reach >> 4, sp); gx <= gx1; gx++) {
++                for (int gz = Math.floorDiv(oz - reach >> 4, sp); gz <= gz1; gz++) {
++                    ChunkPos at = t.spread.getPotentialStructureChunk(seed, gx * sp, gz * sp);
++                    if (!within(at.getMiddleBlockX() - ox, at.getMiddleBlockZ() - oz, reach)) continue;
++                    long there = spot(state, r, env, t, at.x(), at.z());
++                    if (there != NONE && within(x(there) - ox, z(there) - oz, ring)) {
++                        Map<Long, Long> trace = r.gaveWay;
++                        if (trace != null) trace.put(key(m.index, cx, cz), own);
++                        return NONE;
++                    }
++                }
++            }
++        }
++        return own;
++    }
++
++    /**
++     * Rule two: how many places of the pack come before this one within AREA blocks of its middle. Those of every higher
++     * set that are built, and those of its own set that pass rule one and come first in the fixed order. Stops counting
++     * at the limit.
++     */
++    private static int crowd(ChunkGeneratorStructureState state, Roster r, Env env, Member m, int cx, int cz, long own, int limit) {
++        int ox = x(own), oz = z(own);
++        long seed = state.getLevelSeed();
++        int n = 0;
++        for (int i = 0; i <= m.index; i++) {
++            Member t = r.members[i];
++            boolean self = t == m;
++            int reach = AREA + t.shift;
++            int sp = t.spread.spacing();
++            int gx1 = Math.floorDiv(ox + reach >> 4, sp), gz1 = Math.floorDiv(oz + reach >> 4, sp);
++            for (int gx = Math.floorDiv(ox - reach >> 4, sp); gx <= gx1; gx++) {
++                for (int gz = Math.floorDiv(oz - reach >> 4, sp); gz <= gz1; gz++) {
++                    ChunkPos at = t.spread.getPotentialStructureChunk(seed, gx * sp, gz * sp);
++                    if (!within(at.getMiddleBlockX() - ox, at.getMiddleBlockZ() - oz, reach)) continue;
++                    long there;
++                    if (self) {
++                        if (at.x() == cx && at.z() == cz || !before(seed, at.x(), at.z(), cx, cz)) continue;
++                        there = apart(state, r, env, m, at.x(), at.z());
++                    } else {
++                        there = spot(state, r, env, t, at.x(), at.z());
++                    }
++                    if (there != NONE && within(x(there) - ox, z(there) - oz, AREA) && ++n >= limit) return n;
++                }
++            }
++        }
++        return n;
++    }
++
++    static boolean within(long dx, long dz, long distance) {
++        return dx * dx + dz * dz < distance * distance;
++    }
++
++    /**
++     * Without a generator: is a candidate of a higher set in reach, built or not, or are there as many candidates in the
++     * area as rule two allows places? Middles of chunks stand in for the places.
++     */
++    private static boolean crowdedBlind(ChunkGeneratorStructureState state, Roster r, Member m, int cx, int cz) {
++        int ox = (cx << 4) + 8, oz = (cz << 4) + 8;
++        long seed = state.getLevelSeed();
++        int n = 0;
++        for (int i = 0; i < m.index; i++) {
++            Member t = r.members[i];
++            int near = ring(m, t) + m.shift + t.shift;
++            int reach = m.capped ? Math.max(near, AREA + m.shift + t.shift) : near;
++            int sp = t.spread.spacing();
++            int gx1 = Math.floorDiv(ox + reach >> 4, sp), gz1 = Math.floorDiv(oz + reach >> 4, sp);
++            for (int gx = Math.floorDiv(ox - reach >> 4, sp); gx <= gx1; gx++) {
++                for (int gz = Math.floorDiv(oz - reach >> 4, sp); gz <= gz1; gz++) {
++                    ChunkPos at = t.spread.getPotentialStructureChunk(seed, gx * sp, gz * sp);
++                    long dx = at.getMiddleBlockX() - ox, dz = at.getMiddleBlockZ() - oz;
++                    if (!within(dx, dz, reach) || !t.raw(state, at.x(), at.z())) continue;
++                    if (within(dx, dz, near) || ++n >= CAP) return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    /**
++     * The middle of the structure the game would start in this chunk for this set, or NONE: the same choice among the
++     * set's structures, in the same order, as ChunkGenerator.createStructures.
++     */
++    static long stub(ChunkGeneratorStructureState state, Env env, Member m, int cx, int cz) {
++        if (m.ours) return choose(state, env, m, cx, cz);
++        try {
++            return choose(state, env, m, cx, cz);
++        } catch (RuntimeException e) {
++            // Another mod's structure could not be asked this way: take it that it stands there, the careful answer.
++            if (FOREIGN_FAILED.compareAndSet(false, true)) {
++                UpgradeArsenal.LOG.warn("StructureApart could not ask structure set {} where it builds; its candidates count as built", m.id, e);
++            }
++            return pack((cx << 4) + 8, (cz << 4) + 8);
++        }
++    }
++
++    private static long choose(ChunkGeneratorStructureState state, Env env, Member m, int cx, int cz) {
++        ChunkPos at = new ChunkPos(cx, cz);
++        Climate.Sampler climate = state.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build());
++        List<StructureSet.StructureSelectionEntry> all = m.set.structures();
++        if (all.size() == 1) return point(state, env, climate, all.get(0).structure().value(), at);
++        List<StructureSet.StructureSelectionEntry> left = new ArrayList<>(all);
++        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
++        random.setLargeFeatureSeed(state.getLevelSeed(), cx, cz);
++        int total = 0;
++        for (StructureSet.StructureSelectionEntry e : left) total += e.weight();
++        while (!left.isEmpty()) {
++            int choice = random.nextInt(total);
++            int index = 0;
++            for (StructureSet.StructureSelectionEntry e : left) {
++                choice -= e.weight();
++                if (choice < 0) break;
++                index++;
++            }
++            StructureSet.StructureSelectionEntry picked = left.remove(index);
++            total -= picked.weight();
++            long p = point(state, env, climate, picked.structure().value(), at);
++            if (p != NONE) return p;
++        }
++        return NONE;
++    }
++
++    private static long point(ChunkGeneratorStructureState state, Env env, Climate.Sampler climate, Structure s, ChunkPos at) {
++        Optional<Structure.GenerationStub> found = s.findValidGenerationPoint(new Structure.GenerationContext(env.registries(),
++                env.generator(), env.biomes(), climate, state.randomState(), env.templates(), state.getLevelSeed(), at, env.heights(),
++                s.biomes()::contains));
++        return found.map(g -> pack(g.position().getX(), g.position().getZ())).orElse(NONE);
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/StructureApartTest.java b/src/main/java/com/upgradearsenal/StructureApartTest.java
+new file mode 100644
+index 0000000..a407a66
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/StructureApartTest.java
+@@ -0,0 +1,578 @@
++package com.upgradearsenal;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.TreeMap;
++import java.util.concurrent.ConcurrentHashMap;
++import net.minecraft.core.Registry;
++import net.minecraft.core.RegistryAccess;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.world.level.ChunkPos;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.biome.Climate;
++import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
++import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
++import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
++import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
++import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
++import net.minecraft.world.level.levelgen.RandomState;
++import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
++import net.minecraft.world.level.levelgen.structure.Structure;
++import net.minecraft.world.level.levelgen.structure.StructureSet;
++import net.minecraft.world.level.levelgen.structure.StructureStart;
++
++/**
++ * Development-only checks for {@link StructureApart}, run by the headless self-test. Nothing is generated and no chunk
++ * is loaded: for several seeds it works out, from the seed and the terrain noise, where every structure set that takes
++ * part would build over a large square, then measures every pair and counts every neighbourhood.
++ */
++final class StructureApartTest {
++    private StructureApartTest() {}
++
++    /** Half the side of the measured square, in chunks: 4096 x 4096 blocks, 16.8 km2 per seed. */
++    private static final int RADIUS = 128;
++    private static final long[] SEEDS = {20261204L, -4172144997902289642L, 77L};
++    /** Past this expected distance to the nearest one (blocks) a set is named in the log. */
++    private static final int FAR = 3000;
++
++    static void run(ServerLevel level) {
++        step("registered", () -> registered(level));
++        step("world", () -> world(level));
++        step("seeds", () -> seeds(level));
++        step("other mods", () -> otherMods(level));
++        step("unknown mod", () -> unknownMod(level));
++        step("blind", () -> blind(level));
++    }
++
++    private static void step(String name, Runnable body) {
++        try {
++            body.run();
++        } catch (Throwable t) {
++            SelfTest.check("apart " + name, false, t.toString());
++            UpgradeArsenal.LOG.error("SELFTEST exception", t);
++        } finally {
++            StructureApart.testRows = List.of();
++            StructureApart.testForeign = Set.of();
++            StructureApart.testBlind = null;
++        }
++    }
++
++    private static void ok(String name, boolean ok, String detail) {
++        SelfTest.check("apart " + name, ok, detail);
++    }
++
++    private static void info(String text) {
++        UpgradeArsenal.LOG.info("SELFTEST INFO apart {}", text);
++    }
++
++    // ------------------------------------------------------------------ data
++
++    private static void registered(ServerLevel level) {
++        Identifier type = BuiltInRegistries.STRUCTURE_PLACEMENT.getKey(ApartPlacement.CODEC);
++        ok("registered", UpgradeArsenal.id("apart").equals(type), "placement type " + type);
++
++        Registry<StructureSet> sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
++        List<String> listed = new ArrayList<>();
++        for (StructureApart.Row row : StructureApart.TABLE) listed.add(row.id());
++        List<String> wrong = new ArrayList<>();
++        List<String> loops = new ArrayList<>();
++        int ours = 0;
++        for (var e : sets.entrySet()) {
++            String id = e.getKey().identifier().toString();
++            if (!e.getKey().identifier().getNamespace().equals(UpgradeArsenal.MODID)) continue;
++            if (StructureApart.UNDERGROUND.contains(id)) {
++                // the caverns stay out of the rules: plain random_spread and no line in the table
++                if (e.getValue().placement() instanceof ApartPlacement) wrong.add(id + " is underground and must stay minecraft:random_spread");
++                if (listed.contains(id)) wrong.add(id + " is underground and must not be in StructureApart.TABLE");
++                continue;
++            }
++            ours++;
++            if (!(e.getValue().placement() instanceof ApartPlacement p)) {
++                wrong.add(id + " is not upgradearsenal:apart");
++                continue;
++            }
++            if (!listed.contains(id)) wrong.add(id + " is not in StructureApart.TABLE");
++            // an exclusion zone that names another set of this mod would ask the rules about themselves
++            p.avoids().flatMap(h -> h.unwrapKey()).map(k -> k.identifier().toString())
++                    .filter(other -> other.startsWith(UpgradeArsenal.MODID + ":"))
++                    .ifPresent(other -> loops.add(id + " -> " + other));
++        }
++        int foreign = 0;
++        for (String id : listed) {
++            boolean here = sets.containsKey(Identifier.parse(id));
++            if (id.startsWith(UpgradeArsenal.MODID + ":")) {
++                if (!here) wrong.add(id + " is in the table but not a structure set");
++            } else if (here) {
++                foreign++;
++            }
++        }
++        int capFrom = listed.indexOf(StructureApart.CAP_FROM);
++        if (capFrom < 0) wrong.add("CAP_FROM " + StructureApart.CAP_FROM + " is not a line of the table");
++        ok("table", wrong.isEmpty() && ours > 0, ours + " sets of this mod, all with the apart placement and a line in the table; "
++                + foreign + " of " + (listed.size() - ours) + " listed sets of other mods are loaded; " + (listed.size() - Math.max(capFrom, 0))
++                + " common sets from " + StructureApart.CAP_FROM + " down " + wrong);
++        ok("no loops", loops.isEmpty(), "no exclusion_zone of a set of this mod names another set of this mod " + loops);
++    }
++
++    // ------------------------------------------------------------------ a world worked out from its seed
++
++    /** One place: the member, its start chunk, the block x and z of its middle. */
++    private record Place(StructureApart.Member member, int cx, int cz, int x, int z) {}
++
++    private static final class Sample {
++        ChunkGeneratorStructureState state;
++        StructureApart.Roster roster;
++        StructureApart.Env env;
++        long seed;
++        int radius;
++        /** What would be built without the rules, and what is built with them. */
++        final List<Place> before = new ArrayList<>(), after = new ArrayList<>();
++        /** What gave way to a neighbour (rule one), and what the area rule refused (rule two). */
++        final List<Place> gaveWay = new ArrayList<>(), overCap = new ArrayList<>();
++        /** Member and chunk to spot, for every candidate looked at. */
++        final Map<Long, Long> spots = new HashMap<>();
++        long ms;
++    }
++
++    /** The normal Overworld generator. The test world itself is flat and lists none of the sets, so it cannot be used. */
++    private static NoiseBasedChunkGenerator generator(ServerLevel level) {
++        RegistryAccess ra = level.registryAccess();
++        return new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.createFromPreset(ra.lookupOrThrow(
++                Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)),
++                ra.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD));
++    }
++
++    /** A fresh state for this seed on that generator. */
++    private static Sample open(ServerLevel level, NoiseBasedChunkGenerator g, long seed, int radius, boolean bind) {
++        RegistryAccess ra = level.registryAccess();
++        RandomState random = RandomState.create(ra.lookupOrThrow(Registries.NOISE), seed, g.generatorSettings().value());
++        Sample s = new Sample();
++        s.state = g.createState(ra.lookupOrThrow(Registries.STRUCTURE_SET), random, seed);
++        s.seed = seed;
++        s.radius = radius;
++        if (bind) StructureApart.bind(s.state, level, g);
++        s.roster = StructureApart.roster(s.state);
++        s.env = s.roster.env;
++        return s;
++    }
++
++    /** The candidate chunks of a member inside the square, in grid order. */
++    private static List<ChunkPos> candidates(StructureApart.Member m, long seed, int radius) {
++        List<ChunkPos> out = new ArrayList<>();
++        int sp = m.spread.spacing();
++        for (int gx = Math.floorDiv(-radius, sp); gx <= Math.floorDiv(radius - 1, sp); gx++) {
++            for (int gz = Math.floorDiv(-radius, sp); gz <= Math.floorDiv(radius - 1, sp); gz++) {
++                ChunkPos at = m.spread.getPotentialStructureChunk(seed, gx * sp, gz * sp);
++                if (at.x() >= -radius && at.x() < radius && at.z() >= -radius && at.z() < radius) out.add(at);
++            }
++        }
++        return out;
++    }
++
++    /** Asks the rules about every candidate, the way the game does, and notes the answers. */
++    private static void measure(Sample s) {
++        long t0 = System.currentTimeMillis();
++        Map<Long, Long> way = new ConcurrentHashMap<>(), cap = new ConcurrentHashMap<>();
++        s.roster.gaveWay = way;
++        s.roster.overCap = cap;
++        List<String> odd = new ArrayList<>();
++        for (StructureApart.Member m : s.roster.members) {
++            for (ChunkPos at : candidates(m, s.seed, s.radius)) {
++                long spot = StructureApart.spot(s.state, s.roster, s.env, m, at.x(), at.z());
++                // the game's own question must give the same answer
++                if (m.ours && m.spread.isStructureChunk(s.state, at.x(), at.z()) != (spot != StructureApart.NONE) && odd.size() < 5) {
++                    odd.add(m.id + " " + at);
++                }
++                long key = StructureApart.key(m.index, at.x(), at.z());
++                s.spots.put(key, spot);
++                Long lost = way.get(key), refused = cap.get(key);
++                if (spot != StructureApart.NONE) {
++                    Place p = new Place(m, at.x(), at.z(), StructureApart.x(spot), StructureApart.z(spot));
++                    s.before.add(p);
++                    s.after.add(p);
++                } else if (refused != null) {
++                    Place p = new Place(m, at.x(), at.z(), StructureApart.x(refused), StructureApart.z(refused));
++                    s.before.add(p);
++                    s.overCap.add(p);
++                } else if (lost != null) {
++                    Place p = new Place(m, at.x(), at.z(), StructureApart.x(lost), StructureApart.z(lost));
++                    s.before.add(p);
++                    s.gaveWay.add(p);
++                }
++            }
++        }
++        s.ms = System.currentTimeMillis() - t0;
++        if (!odd.isEmpty()) throw new IllegalStateException("isStructureChunk disagrees with the rules at " + odd);
++    }
++
++    /** {pairs nearer than the table allows, least margin in blocks (distance minus ring)}; text names the tightest pair. */
++    private static long[] pairs(List<Place> places, String[] tightest) {
++        long bad = 0;
++        double least = Double.MAX_VALUE;
++        for (int i = 0; i < places.size(); i++) {
++            Place a = places.get(i);
++            for (int j = i + 1; j < places.size(); j++) {
++                Place b = places.get(j);
++                if (a.member == b.member) continue;
++                // The rule binds the lower of the two; a pair of two sets of other mods is theirs to keep apart.
++                StructureApart.Member lower = a.member.index > b.member.index ? a.member : b.member;
++                if (!lower.ours) continue;
++                double d = Math.hypot(a.x - b.x, a.z - b.z);
++                double margin = d - StructureApart.ring(a.member, b.member);
++                if (margin < 0) bad++;
++                if (margin < least) {
++                    least = margin;
++                    if (tightest != null) {
++                        tightest[0] = String.format("%s at %d %d and %s at %d %d: %.0f blocks apart, %d wanted", path(a.member), a.x, a.z,
++                                path(b.member), b.x, b.z, d, StructureApart.ring(a.member, b.member));
++                    }
++                }
++            }
++        }
++        return new long[] {bad, least == Double.MAX_VALUE ? Long.MAX_VALUE : (long) Math.floor(least)};
++    }
++
++    private static boolean inArea(Place a, Place b) {
++        return StructureApart.within(a.x - b.x, a.z - b.z, StructureApart.AREA);
++    }
++
++    /** True when q comes before p for rule two: a higher set, or the same set and first in the fixed order. */
++    private static boolean comesBefore(long seed, Place q, Place p) {
++        if (q.member != p.member) return q.member.index < p.member.index;
++        return StructureApart.before(seed, q.cx, q.cz, p.cx, p.cz);
++    }
++
++    /**
++     * Rule two, counted again from the finished lists alone. {common places built with CAP or more places before them in
++     * their area, the most places before a built common place, refused places looked at, refused places that had fewer
++     * than CAP before them, the most places of the pack within AREA of one place (itself included)}.
++     */
++    private static int[] areas(Sample s) {
++        int broken = 0, most = 0, looked = 0, wrongly = 0, crowd = 0;
++        for (Place p : s.after) {
++            int before = 0, all = 1;
++            for (Place q : s.after) {
++                if (q == p || !inArea(p, q)) continue;
++                all++;
++                if (comesBefore(s.seed, q, p)) before++;
++            }
++            crowd = Math.max(crowd, all);
++            if (!p.member.capped) continue;
++            most = Math.max(most, before);
++            if (before >= StructureApart.CAP) broken++;
++        }
++        // A refused place had CAP places before it: the built ones of higher sets, and its own set's that pass rule one.
++        // Only where the whole area lies inside the measured square.
++        int inner = s.radius * 16 - StructureApart.AREA - 64;
++        for (Place p : s.overCap) {
++            if (Math.abs(p.x) > inner || Math.abs(p.z) > inner) continue;
++            looked++;
++            int before = 0;
++            for (Place q : s.after) if (q != p && inArea(p, q) && comesBefore(s.seed, q, p)) before++;
++            for (Place q : s.overCap) if (q != p && q.member == p.member && inArea(p, q) && comesBefore(s.seed, q, p)) before++;
++            if (before < StructureApart.CAP) wrongly++;
++        }
++        return new int[] {broken, most, looked, wrongly, crowd};
++    }
++
++    private static String path(StructureApart.Member m) {
++        return m.id.startsWith(UpgradeArsenal.MODID + ":") ? m.id.substring(UpgradeArsenal.MODID.length() + 1) : m.id;
++    }
++
++    private static double km2(int radius) {
++        double side = radius * 2 * 16 / 1000.0;
++        return side * side;
++    }
++
++    // ------------------------------------------------------------------ the checks over several seeds
++
++    private static void seeds(ServerLevel level) {
++        NoiseBasedChunkGenerator g = generator(level);
++        Map<String, int[]> counts = new TreeMap<>(); // id -> {before, after}
++        Map<String, int[]> shifts = new TreeMap<>(); // id -> {largest seen, allowed}
++        List<String> ranks = new ArrayList<>();
++        double area = 0;
++        int before = 0, after = 0, oursBefore = 0, oursAfter = 0, gaveWay = 0, overCap = 0;
++        long closeBefore = 0;
++        Sample first = null;
++        for (long seed : SEEDS) {
++            Sample s = open(level, g, seed, RADIUS, true);
++            measure(s);
++            if (first == null) {
++                first = s;
++                for (StructureApart.Member m : s.roster.members) ranks.add(path(m) + (m.ours ? m.capped ? " (common)" : "" : " (other mod)"));
++            }
++            String[] tight = {"no pair"};
++            long[] now = pairs(s.after, tight);
++            long[] then = pairs(s.before, null);
++            closeBefore += then[0];
++            ok("spacing seed " + seed, now[0] == 0 && !s.after.isEmpty(), String.format("%.1f km2, %d sets: %d places without the rules "
++                            + "(%d pairs nearer than the table allows), %d places with them, %d pairs too near; tightest %s; %d ms",
++                    km2(RADIUS), s.roster.members.length, s.before.size(), then[0], s.after.size(), now[0], tight[0], s.ms));
++            int[] a = areas(s);
++            ok("area cap seed " + seed, a[0] == 0 && a[3] == 0 && !s.overCap.isEmpty(), String.format("at most %d places of the pack within %d "
++                            + "blocks before a common place is refused: %d common places built with that many before them, the fullest has %d; "
++                            + "%d places refused, %d of them looked at again and %d refused for nothing; %d gave way to a neighbour; the most "
++                            + "places of the pack within %d blocks of one place, itself included: %d", StructureApart.CAP, StructureApart.AREA,
++                    a[0], a[1], s.overCap.size(), a[2], a[3], s.gaveWay.size(), StructureApart.AREA, a[4]));
++            area += km2(RADIUS);
++            before += s.before.size();
++            after += s.after.size();
++            gaveWay += s.gaveWay.size();
++            overCap += s.overCap.size();
++            for (Place p : s.before) {
++                counts.computeIfAbsent(p.member.id, k -> new int[2])[0]++;
++                if (p.member.ours) oursBefore++;
++                int off = (int) Math.ceil(Math.hypot(p.x - ((p.cx << 4) + 8), p.z - ((p.cz << 4) + 8)));
++                int[] sh = shifts.computeIfAbsent(p.member.id, k -> new int[] {0, p.member.shift});
++                sh[0] = Math.max(sh[0], off);
++            }
++            for (Place p : s.after) {
++                counts.computeIfAbsent(p.member.id, k -> new int[2])[1]++;
++                if (p.member.ours) oursAfter++;
++            }
++        }
++
++        // The table's "shift" is how far the rules look for a neighbour: a structure further from its chunk would be missed.
++        List<String> far = new ArrayList<>();
++        StringBuilder seen = new StringBuilder();
++        for (var e : shifts.entrySet()) {
++            if (e.getValue()[0] > e.getValue()[1]) far.add(e.getKey() + " " + e.getValue()[0] + " > " + e.getValue()[1]);
++            if (e.getValue()[0] > 8) seen.append(' ').append(e.getKey().substring(e.getKey().indexOf(':') + 1)).append(' ')
++                    .append(e.getValue()[0]).append('/').append(e.getValue()[1]);
++        }
++        ok("shift", far.isEmpty(), "no structure stands further from the middle of its start chunk than its line in the table says "
++                + far + "; seen/allowed:" + seen);
++
++        anyOrder(level, g, first);
++        noLevel(level, g, first);
++        matchesGeneration(level, g, first);
++
++        ok("density", after > 0 && oursAfter * 5 >= oursBefore, String.format("%d seeds, %.0f km2: %.1f places per 1000 x 1000 blocks "
++                        + "without the rules, %.1f with them (%d%%); this mod's own %.1f -> %.1f; %.1f gave way to a neighbour, %.1f were over "
++                        + "the area cap; %d pairs were nearer than the table allows, now 0",
++                SEEDS.length, area, before / area, after / area, before == 0 ? 0 : 100 * after / before, oursBefore / area, oursAfter / area,
++                gaveWay / area, overCap / area, closeBefore));
++        List<String> gone = new ArrayList<>();
++        List<String> distant = new ArrayList<>();
++        StringBuilder line = new StringBuilder();
++        for (var e : counts.entrySet()) {
++            int[] c = e.getValue();
++            String name = e.getKey().substring(e.getKey().indexOf(':') + 1);
++            // A set that is rare to begin with may have nothing in three squares; one that had ten must keep some.
++            if (c[0] >= 10 && c[1] == 0) gone.add(e.getKey());
++            line.append(' ').append(name).append(' ').append(c[0]).append("->").append(c[1]);
++            // the mean distance to the nearest of places scattered at this density
++            double was = c[0] == 0 ? Double.MAX_VALUE : 500 / Math.sqrt(c[0] / area), is = c[1] == 0 ? Double.MAX_VALUE : 500 / Math.sqrt(c[1] / area);
++            if (e.getKey().startsWith(UpgradeArsenal.MODID + ":") && is > FAR) {
++                distant.add(name + (c[1] == 0 ? " none left" : String.format(" %.0f", is)) + (c[0] == 0 ? "" : String.format(" (was %.0f)", was)));
++            }
++        }
++        ok("every set places", gone.isEmpty(), "places per set over " + String.format("%.0f", area) + " km2, without -> with the rules:" + line
++                + (gone.isEmpty() ? "" : "; nothing left of " + gone));
++        info("rank order: " + String.join(", ", ranks));
++        info("sets of this mod whose nearest place is expected further than " + FAR + " blocks away (whole set, any structure of it): "
++                + (distant.isEmpty() ? "none" : String.join(", ", distant)));
++    }
++
++    /** The answers do not depend on the order of asking: forget everything, ask backwards, compare. */
++    private static void anyOrder(ServerLevel level, NoiseBasedChunkGenerator g, Sample first) {
++        int radius = RADIUS / 2;
++        Sample again = open(level, g, first.seed, radius, true);
++        int asked = 0, differ = 0;
++        for (int i = again.roster.members.length - 1; i >= 0; i--) {
++            StructureApart.Member m = again.roster.members[i];
++            List<ChunkPos> list = candidates(m, again.seed, radius);
++            for (int k = list.size() - 1; k >= 0; k--) {
++                ChunkPos at = list.get(k);
++                long spot = StructureApart.spot(again.state, again.roster, again.env, m, at.x(), at.z());
++                Long was = first.spots.get(StructureApart.key(m.index, at.x(), at.z()));
++                asked++;
++                if (was == null || was != spot) differ++;
++            }
++        }
++        ok("any order", asked > 0 && differ == 0, asked + " candidates asked again from the lowest set up and back to front on a fresh state: "
++                + differ + " answers differ");
++    }
++
++    /**
++     * A state that belongs to no level of the server (the worlds other self-tests make for themselves) and that nobody
++     * named a generator for: the rules find a stand-in from the state's own biome source and give the same answers.
++     */
++    private static void noLevel(ServerLevel level, NoiseBasedChunkGenerator g, Sample first) {
++        int radius = 32;
++        Sample loose = open(level, g, first.seed, radius, false);
++        StructureApart.Env env = StructureApart.env(loose.state, loose.roster);
++        boolean standIn = env != null && env.generator() != g && env.generator() instanceof NoiseBasedChunkGenerator
++                && env.biomes() == g.getBiomeSource();
++        int asked = 0, differ = 0;
++        for (StructureApart.Member m : loose.roster.members) {
++            if (!m.ours) continue;
++            for (ChunkPos at : candidates(m, loose.seed, radius)) {
++                Long was = first.spots.get(StructureApart.key(m.index, at.x(), at.z()));
++                asked++;
++                if (was == null || m.spread.isStructureChunk(loose.state, at.x(), at.z()) != (was != StructureApart.NONE)) differ++;
++            }
++        }
++        ok("no level", standIn && asked > 0 && differ == 0, "a state of no level gets the normal Overworld generator on its own biome source "
++                + standIn + "; " + asked + " candidates asked through the placement: " + differ + " answers differ from the named generator's");
++    }
++
++    /** What the rules call built is what Structure.generate builds: a valid start around that very spot. */
++    private static void matchesGeneration(ServerLevel level, NoiseBasedChunkGenerator g, Sample s) {
++        Climate.Sampler climate = s.state.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build());
++        Map<String, Integer> perSet = new HashMap<>();
++        int tried = 0;
++        List<String> bad = new ArrayList<>();
++        for (Place p : s.after) {
++            // three of each set are plenty
++            if (perSet.merge(p.member.id, 1, Integer::sum) > 3) continue;
++            tried++;
++            boolean found = false;
++            for (StructureSet.StructureSelectionEntry e : p.member.set.structures()) {
++                Structure structure = e.structure().value();
++                StructureStart start = structure.generate(e.structure(), Level.OVERWORLD, level.registryAccess(), g, g.getBiomeSource(), climate,
++                        s.state.randomState(), level.getServer().getStructureTemplateManager(), s.seed, new ChunkPos(p.cx, p.cz), 0,
++                        s.env.heights(), structure.biomes()::contains);
++                if (start.isValid() && start.getBoundingBox().intersects(p.x, p.z, p.x, p.z)) {
++                    found = true;
++                    break;
++                }
++            }
++            if (!found && bad.size() < 6) bad.add(path(p.member) + " chunk " + p.cx + " " + p.cz);
++        }
++        ok("matches generation", tried > 0 && bad.isEmpty(), tried + " places (up to three per set): Structure.generate makes a valid start around "
++                + "the spot the rules measured from " + bad);
++    }
++
++    // ------------------------------------------------------------------ the real world, other mods, no generator
++
++    /** The Overworld of the running server: its generator is found without help and the rules answer. */
++    private static void world(ServerLevel level) {
++        ChunkGeneratorStructureState state = level.getChunkSource().getGeneratorState();
++        StructureApart.Roster roster = StructureApart.roster(state);
++        StructureApart.Env env = StructureApart.env(state, roster);
++        boolean own = env != null && roster.env == env && env.generator() == level.getChunkSource().getGenerator();
++        int radius = 48, asked = 0, built = 0, others = 0;
++        for (StructureApart.Member m : roster.members) {
++            if (!m.ours) {
++                others++;
++                continue;
++            }
++            for (ChunkPos at : candidates(m, state.getLevelSeed(), radius)) {
++                asked++;
++                if (m.spread.isStructureChunk(state, at.x(), at.z())) built++;
++            }
++        }
++        // The self-test's own Overworld is flat and lists none of the sets; a normal one must list some.
++        boolean flat = !(level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator);
++        ok("world", own && (flat || roster.members.length > 0 && asked > 0), "the level's own generator found " + own
++                + (flat ? " (a flat world)" : "") + ", " + roster.members.length + " sets take part, " + others
++                + " of them of other mods; around the origin (" + String.format("%.1f", km2(radius)) + " km2, no chunk loaded) " + built + " of "
++                + asked + " candidate chunks build");
++    }
++
++    /**
++     * Vanilla's ruined portals stand in for a set of another mod (the development run may have none): they are found by
++     * id in the world's own sets, never give way, rank above every set of this mod, and everything of this mod keeps
++     * clear of them and counts them in its area.
++     */
++    private static void standIn(ServerLevel level, String check, List<StructureApart.Row> rows, Set<String> unknown, String what) {
++        NoiseBasedChunkGenerator g = generator(level);
++        String id = "minecraft:ruined_portals";
++        int radius = RADIUS / 2;
++        Sample plain = open(level, g, SEEDS[0], radius, true);
++        measure(plain);
++        StructureApart.testRows = rows;
++        StructureApart.testForeign = unknown;
++        Sample with = open(level, g, SEEDS[0], radius, true);
++        StructureApart.testRows = List.of();
++        StructureApart.testForeign = Set.of();
++        measure(with);
++        StructureApart.Member portals = with.roster.member(id);
++        if (portals == null || plain.roster.member(id) != null) {
++            ok(check, false, portals == null ? id + " not among the sets that take part" : id + " takes part without being named");
++            return;
++        }
++        int stand = 0, wouldStand = 0, ours = 0, oursPlain = 0, counted = 0;
++        boolean above = !portals.ours;
++        for (StructureApart.Member m : with.roster.members) if (m.ours && m.index < portals.index) above = false;
++        double nearest = Double.MAX_VALUE;
++        for (Place p : with.before) if (p.member == portals) wouldStand++;
++        for (Place p : with.after) {
++            if (p.member == portals) stand++;
++            else if (p.member.ours) ours++;
++        }
++        for (Place p : plain.after) if (p.member.ours) oursPlain++;
++        for (Place a : with.after) {
++            if (a.member != portals) continue;
++            for (Place b : with.after) {
++                if (!b.member.ours) continue;
++                nearest = Math.min(nearest, Math.hypot(a.x - b.x, a.z - b.z) - StructureApart.ring(a.member, b.member));
++                if (b.member.capped && inArea(a, b)) counted++;
++            }
++        }
++        long[] now = pairs(with.after, null);
++        int[] a = areas(with);
++        boolean good = above && stand > 0 && stand == wouldStand && now[0] == 0 && nearest >= 0 && ours > 0 && a[0] == 0 && a[3] == 0 && counted > 0;
++        ok(check, good, String.format("ruined portals as %s (half width %d): above every set of this mod %s, %d of %d stand (none gives way), "
++                        + "this mod builds %d places instead of %d, %d pairs too near, the nearest keeps %.0f blocks more than it must; %d times "
++                        + "a portal is one of the places in the area of a common place, %d common places over the area cap, %d refused for nothing",
++                what, portals.half, above, stand, wouldStand, ours, oursPlain, now[0], nearest, counted, a[0], a[3]));
++    }
++
++    /** A set of another mod that the table names (its own half width). */
++    private static void otherMods(ServerLevel level) {
++        standIn(level, "other mods", List.of(new StructureApart.Row("minecraft:ruined_portals", 8, 32)), Set.of(), "a listed set of another mod");
++    }
++
++    /** A set of a mod the table has never heard of: FOREIGN_HALF, and it is respected all the same. */
++    private static void unknownMod(ServerLevel level) {
++        standIn(level, "unknown mod", List.of(), Set.of("minecraft:ruined_portals"), "a set of an unknown mod");
++    }
++
++    /** Without a generator the rules refuse whenever a higher set has a candidate in reach: fewer places, none too near. */
++    private static void blind(ServerLevel level) {
++        NoiseBasedChunkGenerator g = generator(level);
++        int radius = RADIUS / 2;
++        Sample s = open(level, g, SEEDS[0], radius, false);
++        StructureApart.testBlind = s.state;
++        int asked = 0, kept = 0, near = 0, full = 0;
++        Map<StructureApart.Member, List<ChunkPos>> raw = new HashMap<>();
++        for (StructureApart.Member m : s.roster.members) {
++            List<ChunkPos> list = new ArrayList<>();
++            // a wider square, so that the neighbours of the places at the edge are known too
++            for (ChunkPos at : candidates(m, s.seed, radius + 32)) if (m.raw(s.state, at.x(), at.z())) list.add(at);
++            raw.put(m, list);
++        }
++        for (StructureApart.Member m : s.roster.members) {
++            if (!m.ours) continue;
++            for (ChunkPos at : candidates(m, s.seed, radius)) {
++                if (!m.raw(s.state, at.x(), at.z())) continue;
++                asked++;
++                if (!m.spread.isStructureChunk(s.state, at.x(), at.z())) continue;
++                kept++;
++                int around = 0;
++                for (int i = 0; i < m.index; i++) {
++                    StructureApart.Member t = s.roster.members[i];
++                    int reach = StructureApart.ring(m, t) + m.shift + t.shift;
++                    for (ChunkPos o : raw.get(t)) {
++                        double d = Math.hypot((o.x() - at.x()) * 16.0, (o.z() - at.z()) * 16.0);
++                        if (d < reach) near++;
++                        if (d < StructureApart.AREA + m.shift + t.shift) around++;
++                    }
++                }
++                if (m.capped && around >= StructureApart.CAP) full++;
++            }
++        }
++        ok("blind", asked > 0 && near == 0 && full == 0, "with no generator to ask: " + kept + " of " + asked + " candidate chunks still build, "
++                + near + " of them with a candidate of a higher set in reach, " + full + " common ones with " + StructureApart.CAP
++                + " or more candidates in their area");
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/UpgradeArsenal.java b/src/main/java/com/upgradearsenal/UpgradeArsenal.java
+index 212c947..794bede 100644
+--- a/src/main/java/com/upgradearsenal/UpgradeArsenal.java
++++ b/src/main/java/com/upgradearsenal/UpgradeArsenal.java
+@@ -15,7 +15,7 @@ public class UpgradeArsenal {
+     public static final Logger LOG = LogUtils.getLogger();
+ 
+     /** Feature modules, each with a static init(IEventBus). Looked up by name so each can be built on its own. */
+-    static final String[] MODULES = {"Sorcery", "Bestiary", "Ruins", "Horror", "Creatures", "Titans", "TechA", "TechB", "TechC", "Curses", "Disasters", "Fingers", "Mahoraga", "Shikigami", "Metals", "Armory", "Caves", "Guide", "Quests", "Dungeons", "TitanTowns", "Lairs", "Smeltery", "Shifters", "PersonalLoot", "Relics", "Menagerie", "ScoutGear", "TitanKinds", "QuestTitans", "QuestMinecraft", "BossSense", "LootVariety", "Decor", "Squads", "Wild1", "Wild2", "Wild3", "Wild4", "WildCrowKoi", "Compat", "SpawnFix", "StructureRates", "Scaling", "Ascension", "LimitlessTree", "TreeCommon", "Protect", "Nen", "Hx2", "AotNpcs", "TechD", "KinVillagers", "TechE", "TechF", "TechG", "Hxh", "JjkNpcs", "CursedTools", "Aot2", "Artifacts", "Domains", "SixEyes", "HxhArcs", "Portals", "JjkArcs", "AotArcs"};
++    static final String[] MODULES = {"Sorcery", "Bestiary", "Ruins", "Horror", "Creatures", "Titans", "TechA", "TechB", "TechC", "Curses", "Disasters", "Fingers", "Mahoraga", "Shikigami", "Metals", "Armory", "Caves", "Guide", "Quests", "Dungeons", "TitanTowns", "Lairs", "Smeltery", "Shifters", "PersonalLoot", "Relics", "Menagerie", "ScoutGear", "TitanKinds", "QuestTitans", "QuestMinecraft", "BossSense", "LootVariety", "Decor", "Squads", "Wild1", "Wild2", "Wild3", "Wild4", "WildCrowKoi", "Compat", "SpawnFix", "StructureRates", "Scaling", "Ascension", "LimitlessTree", "TreeCommon", "Protect", "Nen", "Hx2", "AotNpcs", "TechD", "KinVillagers", "TechE", "TechF", "TechG", "Hxh", "JjkNpcs", "CursedTools", "Aot2", "Artifacts", "Domains", "SixEyes", "HxhArcs", "Portals", "JjkArcs", "AotArcs", "StructureApart"};
+ 
+     /**
+      * Named effect kinds (the bespoke client compositions, research/NAMED_KINDS.md) are on by default. Modules test
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/buried_vault.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/buried_vault.json
+index e0cf3e7..9efe34e 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/buried_vault.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/buried_vault.json
+@@ -4,7 +4,7 @@
+     "frequency": 0.978,
+     "separation": 25,
+     "spacing": 66,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/caves.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/caves.json
+index c79bdc9..ff3f5f0 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/caves.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/caves.json
+@@ -3,8 +3,8 @@
+     "type": "minecraft:random_spread",
+     "salt": 640271193,
+     "frequency": 0.92,
+-    "separation": 8,
+-    "spacing": 16,
++    "separation": 12,
++    "spacing": 24,
+     "exclusion_zone": {
+       "chunk_count": 8,
+       "other_set": "minecraft:trial_chambers"
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_schools.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_schools.json
+index a640ebd..b89f1cb 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_schools.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_schools.json
+@@ -8,7 +8,7 @@
+     "frequency": 0.92,
+     "separation": 9,
+     "spacing": 22,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_sites.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_sites.json
+index ed9a356..e571295 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_sites.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_sites.json
+@@ -8,7 +8,7 @@
+     "frequency": 0.92,
+     "separation": 7,
+     "spacing": 16,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/detention_center.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/detention_center.json
+index d141441..bb3ce8d 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/detention_center.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/detention_center.json
+@@ -8,7 +8,7 @@
+     "frequency": 0.967,
+     "separation": 17,
+     "spacing": 41,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/domains.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/domains.json
+index c339195..3a9ab53 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/domains.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/domains.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 31,
+     "separation": 13,
+     "salt": 560120211,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_chimera_nest.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_chimera_nest.json
+index 83c6470..fa4d214 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_chimera_nest.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_chimera_nest.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 58,
+     "separation": 21,
+     "salt": 880473359,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_exam_site.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_exam_site.json
+index 9924d6a..6347ae0 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_exam_site.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_exam_site.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 41,
+     "separation": 14,
+     "salt": 880410007,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_gorteau_palace.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_gorteau_palace.json
+index d2a9c58..edec198 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_gorteau_palace.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_gorteau_palace.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 66,
+     "separation": 25,
+     "salt": 880481278,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_greed_island.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_greed_island.json
+index 0dcdfa3..02d30a2 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_greed_island.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_greed_island.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 58,
+     "separation": 21,
+     "salt": 880465440,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_heavens_arena.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_heavens_arena.json
+index 901b133..5253fc5 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_heavens_arena.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_heavens_arena.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 58,
+     "separation": 21,
+     "salt": 880417926,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_hunter_hq.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_hunter_hq.json
+index dfa7503..7a44c0a 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_hunter_hq.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_hunter_hq.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 58,
+     "separation": 21,
+     "salt": 880489197,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_meteor_city.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_meteor_city.json
+index 79a4158..af0990b 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_meteor_city.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_meteor_city.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 58,
+     "separation": 21,
+     "salt": 880457521,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_troupe_hideout.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_troupe_hideout.json
+index 14127c9..89fcb54 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_troupe_hideout.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_troupe_hideout.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 58,
+     "separation": 21,
+     "salt": 880449602,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_whale_island.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_whale_island.json
+index a74ed3d..e1c91dc 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_whale_island.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_whale_island.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 58,
+     "separation": 21,
+     "salt": 880433764,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_yorknew_auction.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_yorknew_auction.json
+index f57c33f..b40407c 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_yorknew_auction.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_yorknew_auction.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 58,
+     "separation": 21,
+     "salt": 880441683,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_zoldyck_estate.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_zoldyck_estate.json
+index 0ed4e28..076798d 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_zoldyck_estate.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/hxh_zoldyck_estate.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 58,
+     "separation": 21,
+     "salt": 880425845,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/jjk_jujutsu_high.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/jjk_jujutsu_high.json
+index 6857a31..c2ac392 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/jjk_jujutsu_high.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/jjk_jujutsu_high.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 45,
+     "separation": 18,
+     "salt": 730114021,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/jjk_places.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/jjk_places.json
+index a244762..826098b 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/jjk_places.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/jjk_places.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 31,
+     "separation": 13,
+     "salt": 730114037,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/kin_settlements.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/kin_settlements.json
+index e23c341..08a8cab 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/kin_settlements.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/kin_settlements.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 41,
+     "separation": 14,
+     "salt": 771204401,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/lairs.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/lairs.json
+index a729005..57d82f4 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/lairs.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/lairs.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 29,
+     "separation": 12,
+     "salt": 560120071,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/malevolent_shrine.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/malevolent_shrine.json
+index d7a7870..958630a 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/malevolent_shrine.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/malevolent_shrine.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 62,
+     "separation": 27,
+     "salt": 560120083,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/ruined_keep.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/ruined_keep.json
+index 775172f..e82e2bd 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/ruined_keep.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/ruined_keep.json
+@@ -8,7 +8,7 @@
+     "frequency": 0.987,
+     "separation": 21,
+     "spacing": 58,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_regiment_hq.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_regiment_hq.json
+index 3661b67..b06b6f5 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_regiment_hq.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_regiment_hq.json
+@@ -8,7 +8,7 @@
+     "frequency": 0.987,
+     "separation": 24,
+     "spacing": 58,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_supply_outpost.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_supply_outpost.json
+index 2b06ca7..0ace009 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_supply_outpost.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_supply_outpost.json
+@@ -8,7 +8,7 @@
+     },
+     "separation": 12,
+     "spacing": 29,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/sky_sanctum.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/sky_sanctum.json
+index 027498e..c77be92 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/sky_sanctum.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/sky_sanctum.json
+@@ -4,7 +4,7 @@
+     "frequency": 0.998,
+     "separation": 27,
+     "spacing": 75,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/sunken_shrine.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/sunken_shrine.json
+index 3ba041b..4d9fb37 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/sunken_shrine.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/sunken_shrine.json
+@@ -4,7 +4,7 @@
+     "frequency": 0.92,
+     "separation": 9,
+     "spacing": 22,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_cities.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_cities.json
+index 9dd4b01..589e4f2 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_cities.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_cities.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 33,
+     "separation": 12,
+     "salt": 560120053,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_forests.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_forests.json
+index 6592b16..de4146d 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_forests.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_forests.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 27,
+     "separation": 11,
+     "salt": 560120067,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_villages.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_villages.json
+index d3243ec..ad13430 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_villages.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_villages.json
+@@ -1,6 +1,6 @@
+ {
+   "placement": {
+-    "type": "minecraft:random_spread",
++    "type": "upgradearsenal:apart",
+     "spacing": 27,
+     "separation": 10,
+     "salt": 560120041,
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/utgard_tower.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/utgard_tower.json
+index 9325cf4..3a601d5 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/utgard_tower.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/utgard_tower.json
+@@ -8,7 +8,7 @@
+     "frequency": 0.962,
+     "separation": 18,
+     "spacing": 45,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/walled_homestead.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/walled_homestead.json
+index 79833e2..b936222 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/walled_homestead.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/walled_homestead.json
+@@ -6,9 +6,9 @@
+     },
+     "salt": 731904622,
+     "frequency": 0.92,
+-    "separation": 8,
+-    "spacing": 18,
+-    "type": "minecraft:random_spread"
++    "separation": 10,
++    "spacing": 24,
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/watchtower.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/watchtower.json
+index 7dae19a..348ffb3 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/watchtower.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/watchtower.json
+@@ -2,13 +2,9 @@
+   "placement": {
+     "salt": 731904633,
+     "frequency": 0.982,
+-    "exclusion_zone": {
+-      "other_set": "upgradearsenal:wayside_ruin",
+-      "chunk_count": 2
+-    },
+     "separation": 13,
+     "spacing": 31,
+-    "type": "minecraft:random_spread"
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/wayside_ruin.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/wayside_ruin.json
+index f1cf601..c406308 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/wayside_ruin.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/wayside_ruin.json
+@@ -6,9 +6,9 @@
+       "other_set": "minecraft:villages",
+       "chunk_count": 3
+     },
+-    "separation": 6,
+-    "spacing": 14,
+-    "type": "minecraft:random_spread"
++    "separation": 9,
++    "spacing": 22,
++    "type": "upgradearsenal:apart"
+   },
+   "structures": [
+     {
+diff --git a/tools/structure_rates.py b/tools/structure_rates.py
+index 2a79239..e642916 100644
+--- a/tools/structure_rates.py
++++ b/tools/structure_rates.py
+@@ -77,9 +77,16 @@ for _s in ("chimera_nest", "exam_site", "gorteau_palace", "greed_island", "heave
+ # A start is refused when the other set has a start candidate within chunk_count chunks.
+ EXCLUSIONS = {
+     "wayside_ruin": ("minecraft:villages", 3),
+-    "watchtower": ("upgradearsenal:wayside_ruin", 2),
++    # No zone from one Upgrade Arsenal set to another (watchtower had one to wayside_ruin): StructureApart.java keeps
++    # the pack's sets apart, and such a zone would make that rule ask about itself.
+     "scout_supply_outpost": ("minecraft:villages", 4),
+ }
++# The placement type Upgrade Arsenal's own sets are written with: random_spread with the same fields that also keeps
++# the pack's places apart (ApartPlacement.java, StructureApart.java). The baseline keeps minecraft:random_spread.
++OWN_TYPE = "upgradearsenal:apart"
++# Spacing and separation of the common filler sets, thinned on purpose for StructureApart (not at FACTOR): written
++# after the numbers above are worked out; frequency stays as worked out.
++THINNED = {"wayside_ruin": (22, 9), "caves": (24, 12), "walled_homestead": (24, 10)}
+ # Spacing and frequency of the sets named as other_set above, for the estimate in the table (after this script).
+ VANILLA_SPACING = {"minecraft:villages": (34, 1.0)}
+ 
+@@ -183,11 +190,19 @@ def own_sets(factor, sep_floor, rows, problems):
+         rows.append(row)
+         if before["placement"].get("type") != "minecraft:random_spread":
+             continue
++        if name[:-5] in THINNED:
++            pa = after["placement"]
++            pa["spacing"], pa["separation"] = THINNED[name[:-5]]
++            row.update(spacing=(row["spacing"][0], pa["spacing"]), separation=(row["separation"][0], pa["separation"]),
++                       percent=100.0 * rate(pa["spacing"], row["frequency"][1]) / rate(row["spacing"][0], row["frequency"][0]),
++                       thinned=True, note="thinned for StructureApart (common filler set)")
+         new_text = edit_text(text, before["placement"], after["placement"])
+         parsed = json.loads(new_text)
+         if parsed != after:
+             problems.append(f"{key}: text edit does not match the intended object")
+         problems.extend(same_except_numbers(before, parsed, key))
++        # after the checks, which compare with the baseline: the type the game is to read
++        new_text = new_text.replace('"minecraft:random_spread"', '"' + OWN_TYPE + '"', 1)
+         with open(os.path.join(OWN_DIR, name), "w", encoding="utf8", newline="") as f:
+             f.write(new_text)
+ 
+@@ -342,7 +357,7 @@ def main():
+     made = third_party(a.mods_dir, a.factor, a.sep_floor, rows, problems)
+     problems.extend(check_java(made))
+     for r in rows:
+-        if "percent" in r and abs(r["percent"] - 100 * a.factor) > 0.5:
++        if "percent" in r and not r.get("thinned") and abs(r["percent"] - 100 * a.factor) > 0.5:
+             problems.append(f"{r['set']}: ends at {r['percent']:.1f}%")
+     md = table(rows, a.factor, a.sep_floor, a.mods_dir)
+     with open(TABLE, "w", encoding="utf8", newline="\n") as f:
+-- 
+2.49.0.windows.1
+

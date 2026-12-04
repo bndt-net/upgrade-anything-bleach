@@ -1,0 +1,2806 @@
+From 89e191d65fcdbf79137843e08d1ea592c59f8736 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 04:27:48 -0800
+Subject: [PATCH 13/15] ODM gear: auto refuel, steadier winch, look steering,
+ 3D held model
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/TitanOdm.java     |  116 +-
+ src/main/java/com/upgradearsenal/Titans.java  |    6 +-
+ .../java/com/upgradearsenal/TitansTest.java   |   32 +
+ .../assets/upgradearsenal/guide/topics.json   |    7 +-
+ .../assets/upgradearsenal/items/odm_gear.json |   19 +-
+ .../models/item/odm_gear_held.json            | 2016 +++++++++++++++++
+ .../textures/item/held/odm_gear.png           |  Bin 0 -> 10576 bytes
+ tools/gen_odm_model.py                        |  222 ++
+ 8 files changed, 2393 insertions(+), 25 deletions(-)
+ create mode 100644 src/main/resources/assets/upgradearsenal/models/item/odm_gear_held.json
+ create mode 100644 src/main/resources/assets/upgradearsenal/textures/item/held/odm_gear.png
+ create mode 100644 tools/gen_odm_model.py
+
+diff --git a/src/main/java/com/upgradearsenal/TitanOdm.java b/src/main/java/com/upgradearsenal/TitanOdm.java
+index 235f60e..66fc9c0 100644
+--- a/src/main/java/com/upgradearsenal/TitanOdm.java
++++ b/src/main/java/com/upgradearsenal/TitanOdm.java
+@@ -53,9 +53,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
+  * on its path; one that reaches its range without a hit falls back to the gear with a click.
+  *
+  * On the wires: the winch reels in by itself (gas every tick) and the line can never get longer than it is, so
+- * gravity turns into a swing around the anchor (a pendulum). W reels in harder, S stops the winch and pays the line
+- * out (a free swing, no gas), A/D push the swing sideways (changing its plane), jump is a gas burst, sneak lets go.
+- * Momentum is kept after letting go: for a moment the air does not slow the flier down as it slows a walker.
++ * gravity turns into a swing around the anchor (a pendulum). By itself the winch holds a cruising speed and eases off
++ * as the anchor comes close, so an arrival is gentle; W is full power with no easing. S stops the winch and pays the
++ * line out (a free swing, no gas). While the winch runs the flight turns toward where the player looks; A/D push
++ * sideways (changing the plane of the swing), jump is a gas burst, sneak lets go. Momentum is kept after letting go:
++ * for a moment the air does not slow the flier down as it slows a walker, and the flight can still be turned.
++ *
++ * Gas: when the tank cannot pay for what is asked, a gas canister from the inventory is swapped in ({@link #topUp}).
+  *
+  * The public methods fire / release / burst are the whole control surface, so a key binding (through a
+  * Net.Action style packet) can call exactly what the items call.
+@@ -77,8 +81,22 @@ public final class TitanOdm {
+     /** W held: the winch at full power. */
+     static final double REEL_HARD = 0.24;
+     static final double LIFT = 0.05;
++    /** Speed toward the anchor the winch holds by itself (W: up to {@link #MAX_SPEED}). */
++    static final double REEL_CRUISE = 1.15;
++    /** Near the anchor the winch eases off: it holds at most ARRIVE_SPEED + REEL_EASE per block still to go. */
++    static final double ARRIVE_SPEED = 0.45;
++    static final double REEL_EASE = 0.07;
++    /** How hard the gear brakes a flier coming in faster than the winch holds, blocks/tick per tick. */
++    static final double REEL_BRAKE = 0.08;
+     /** A/D while hanging on the wires. */
+-    static final double ORBIT_ACCEL = 0.08;
++    static final double ORBIT_ACCEL = 0.12;
++    /** Share of the way the flight turns toward the look direction each tick: on the wires, and flying on after. */
++    static final double STEER = 0.08;
++    static final double CARRY_STEER = 0.05;
++    /** Below this speed there is nothing to turn. */
++    static final double STEER_MIN_SPEED = 0.25;
++    /** W/A/D while flying on after letting go. */
++    static final double CARRY_ACCEL = 0.035;
+     static final double MAX_SPEED = 1.9;
+     static final double ARRIVE = 2.4;
+     /** Gravity of a player, added here because the server's velocity replaces the client's every tick. */
+@@ -271,7 +289,7 @@ public final class TitanOdm {
+         if (gear.isEmpty()) return fail(p, "Wear ODM gear (leg slot) to fire a hook");
+         if (!holdingBlade(p)) return fail(p, "Hold a blade: the grips fire the hooks");
+         if (p.isShiftKeyDown()) return false;
+-        int gas = gas(gear);
++        int gas = topUp(p, gear, FIRE_COST);
+         if (gas < FIRE_COST) return fail(p, "Out of gas");
+         Rig rig = RIGS.computeIfAbsent(p.getUUID(), u -> new Rig());
+         int side = freeSide(rig);
+@@ -334,7 +352,7 @@ public final class TitanOdm {
+         if (!(p.level() instanceof ServerLevel l) || TitanShift.isTransformed(p)) return false;
+         ItemStack gear = gear(p);
+         if (gear.isEmpty()) return false;
+-        int gas = gas(gear);
++        int gas = topUp(p, gear, BURST_COST);
+         if (gas < BURST_COST) return fail(p, "Not enough gas");
+         Rig rig = RIGS.computeIfAbsent(p.getUUID(), u -> new Rig());
+         long now = l.getGameTime();
+@@ -519,6 +537,7 @@ public final class TitanOdm {
+         rig.airTicks = p.onGround() ? 0 : rig.airTicks + 1;
+         rig.ticks++;
+         int gas = gas(gear);
++        if (live(rig) > 0 && !p.isSpectator() && p.isAlive()) gas = topUp(p, gear, REEL_COST + 2); // before the wires drop
+ 
+         if (live(rig) > 0) {
+             if (p.isShiftKeyDown() || in.shift()) {
+@@ -581,10 +600,12 @@ public final class TitanOdm {
+      * One tick on the wires, a pure step: from the hip position and velocity, the anchored hooks, the input and the
+      * look direction, the new velocity (and the new line lengths). Null when every wire let go this tick.
+      *
+-     * Gravity pulls, the winch reels toward the anchor (two anchors: toward the point between them), A/D push the
+-     * swing sideways (which tilts its plane), W leans into the look direction, S pays the line out. Then each line
+-     * is made taut: where the hip would end up farther from an anchor than the line is long, the velocity is bent
+-     * back onto the sphere around the anchor, which turns falling into swinging.
++     * Gravity pulls, the winch reels toward the anchor (two anchors: toward the point between them) up to the speed
++     * it holds (see {@link #REEL_CRUISE}; W: full power), A/D push the swing sideways (which tilts its plane), W
++     * leans into the look direction, the flight turns toward the look direction ({@link #steer}), S pays the line
++     * out and leaves the swing alone. Then each line is made taut: where the hip would end up farther from an
++     * anchor than the line is long, the velocity is bent back onto the sphere around the anchor, which turns
++     * falling into swinging.
+      */
+     static Vec3 swing(Rig rig, Vec3 hip, Vec3 v, Input in, Vec3 look, double snap) {
+         List<Hook> on = new ArrayList<>(2);
+@@ -611,10 +632,19 @@ public final class TitanOdm {
+         for (Hook h : on) mid = mid.add(h.pos);
+         mid = mid.scale(1.0 / on.size());
+         Vec3 pull = mid.subtract(hip);
+-        pull = pull.lengthSqr() > 1.0e-6 ? pull.normalize() : UP;
++        double togo = pull.length();
++        pull = togo > 1.0e-3 ? pull.scale(1 / togo) : UP;
+ 
+         v = v.add(0, -GRAVITY, 0);
+-        if (reel) v = v.add(pull.scale(in.forward() ? REEL_HARD : REEL_ACCEL)).add(0, LIFT, 0);
++        if (reel) {
++            // The winch holds a speed toward the anchor instead of pulling ever harder: a steady pace that eases off
++            // on the last blocks, so the flier arrives instead of slamming in. W: full power, no easing.
++            double closing = v.dot(pull);
++            double hold = in.forward() ? MAX_SPEED : Math.min(REEL_CRUISE, ARRIVE_SPEED + togo * REEL_EASE);
++            if (closing < hold) v = v.add(pull.scale(Math.min(in.forward() ? REEL_HARD : REEL_ACCEL, hold - closing)));
++            else v = v.subtract(pull.scale(Math.min(REEL_BRAKE, closing - hold)));
++            v = v.add(0, LIFT, 0);
++        }
+         Vec3 right = new Vec3(look.x, 0, look.z).cross(UP);
+         if (right.lengthSqr() > 1.0e-4) {
+             right = right.normalize();
+@@ -626,6 +656,7 @@ public final class TitanOdm {
+             }
+         }
+         if (in.forward()) v = v.add(look.scale(0.035));
++        if (reel) v = steer(v, look, STEER); // the camera steers; a free swing (S) is left to gravity
+         if (!reel) {
+             for (Hook h : on) h.len = Math.min(h.max + 4, h.len + PAY_OUT);
+         }
+@@ -653,10 +684,27 @@ public final class TitanOdm {
+         return v;
+     }
+ 
++    /**
++     * Turns a velocity toward a direction without changing its speed: each tick the heading moves `share` of the
++     * way there. Nothing happens below {@link #STEER_MIN_SPEED}, or when the direction points back the way the
++     * flier came (looking over the shoulder does not throw the flight around).
++     */
++    static Vec3 steer(Vec3 v, Vec3 toward, double share) {
++        double speed = v.length();
++        double n = toward.length();
++        if (speed < STEER_MIN_SPEED || n < 1.0e-4) return v;
++        Vec3 heading = v.scale(1 / speed);
++        Vec3 want = toward.scale(1 / n);
++        if (heading.dot(want) <= 0) return v;
++        Vec3 turned = heading.add(want.subtract(heading).scale(share));
++        double t = turned.length();
++        return t < 1.0e-6 ? v : turned.scale(speed / t);
++    }
++
+     /**
+      * Flying on after letting go: the server keeps the momentum for a moment (gravity, light drag) instead of the
+-     * strong air drag of a walker, with a little air control. Ends on landing, hitting something, in water, riding,
+-     * gliding, or once slow.
++     * strong air drag of a walker, with some air control: W/A/D push, and the flight turns level toward where the
++     * player looks. Ends on landing, hitting something, in water, riding, gliding, or once slow.
+      */
+     private static void carry(ServerPlayer p, Rig rig, Input in) {
+         rig.carry--;
+@@ -670,10 +718,12 @@ public final class TitanOdm {
+         Vec3 flat = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
+         if (flat.lengthSqr() > 1.0e-4) {
+             flat = flat.normalize();
+-            if (in.forward()) v = v.add(flat.scale(0.02));
++            Vec3 level = steer(new Vec3(v.x, 0, v.z), flat, CARRY_STEER); // turns left and right only: no free climbing
++            v = new Vec3(level.x, v.y, level.z);
++            if (in.forward()) v = v.add(flat.scale(CARRY_ACCEL));
+             Vec3 right = flat.cross(UP);
+-            if (in.right()) v = v.add(right.scale(0.02));
+-            if (in.left()) v = v.add(right.scale(-0.02));
++            if (in.right()) v = v.add(right.scale(CARRY_ACCEL));
++            if (in.left()) v = v.add(right.scale(-CARRY_ACCEL));
+         }
+         if (v.horizontalDistance() < 0.3) {
+             rig.carry = 0;
+@@ -696,7 +746,7 @@ public final class TitanOdm {
+     public static void onFall(LivingFallEvent event) {
+         if (!(event.getEntity() instanceof ServerPlayer p) || event.getDistance() < 3.5) return;
+         ItemStack gear = gear(p);
+-        int gas = gas(gear);
++        int gas = topUp(p, gear, FALL_COST);
+         if (gas <= 0) return;
+         setGas(gear, gas - Math.min(gas, FALL_COST));
+         event.setDamageMultiplier(0f);
+@@ -764,6 +814,36 @@ public final class TitanOdm {
+ 
+     // ------------------------------------------------------------------ gas and blades
+ 
++    /**
++     * Auto-refuel: when the worn gear cannot pay `need` gas, one gas canister from the player's inventory is swapped
++     * in (a full tank, as by hand). Returns the gas in the tank afterwards. Without a canister nothing changes.
++     */
++    static int topUp(ServerPlayer p, ItemStack gear, int need) {
++        int gas = gas(gear);
++        if (gear.isEmpty() || gas >= need) return gas;
++        var inv = p.getInventory();
++        ItemStack found = ItemStack.EMPTY;
++        int have = 0;
++        for (int i = 0; i < inv.getContainerSize(); i++) {
++            ItemStack s = inv.getItem(i);
++            if (s.getItem() != Titans.GAS_CANISTER.get()) continue;
++            if (found.isEmpty()) found = s;
++            have += s.getCount();
++        }
++        if (found.isEmpty()) return gas;
++        if (!p.isCreative()) {
++            found.shrink(1);
++            have--;
++        }
++        setGas(gear, tank(gear));
++        if (p.level() instanceof ServerLevel l) {
++            TitanFx.gas(l, hip(p), UP, 0.8f);
++            TitanFx.sound(l, p.position(), SoundEvents.BOTTLE_EMPTY, 1f, 0.7f);
++        }
++        U.overlay(p, "Fresh gas canister (" + have + " left)", ChatFormatting.AQUA);
++        return gas(gear);
++    }
++
+     /** Item ability of the gas canister: tops up the gear you wear (or carry). */
+     public static boolean refillItem(ServerLevel l, ServerPlayer p, ItemStack canister) {
+         ItemStack gear = gear(p);
+diff --git a/src/main/java/com/upgradearsenal/Titans.java b/src/main/java/com/upgradearsenal/Titans.java
+index f8e9484..e2d8c23 100644
+--- a/src/main/java/com/upgradearsenal/Titans.java
++++ b/src/main/java/com/upgradearsenal/Titans.java
+@@ -42,9 +42,11 @@ public final class Titans {
+                             .setEquipSound(SoundEvents.ARMOR_EQUIP_IRON).setDamageOnHurt(false).build()),
+             ModItems.spec().tip("Worn in the leg slot. The bar shows the gas left.",
+                     "Holding a blade: right-click fires a hook (left, then right; 36 blocks)",
+-                    "The winch reels in; W harder, S lets the line out to swing. A/D steer the swing",
++                    "The winch reels in and slows near the anchor; W full power, S lets the line out to swing",
++                    "You fly toward where you look. A/D push sideways",
+                     "Sneak lets go (you keep your speed). Jump in the air: gas burst. No fall damage while there is gas.",
+-                    "Click blades or a gas canister onto it in your inventory to load it (8 blades)"));
++                    "Click blades or a gas canister onto it in your inventory to load it (8 blades)",
++                    "Out of gas: a canister from your inventory is swapped in by itself"));
+ 
+     public static final DeferredItem<AbilityItem> GAS_CANISTER = ModItems.reg("gas_canister",
+             p -> p.stacksTo(16).rarity(Rarity.COMMON),
+diff --git a/src/main/java/com/upgradearsenal/TitansTest.java b/src/main/java/com/upgradearsenal/TitansTest.java
+index 0a64fc6..e424bf8 100644
+--- a/src/main/java/com/upgradearsenal/TitansTest.java
++++ b/src/main/java/com/upgradearsenal/TitansTest.java
+@@ -749,6 +749,38 @@ final class TitansTest {
+                         + " and a full tank refuses another");
+         fake.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+ 
++        // auto-refuel: with a canister in the pack, an empty tank is swapped by itself and the hook still fires
++        fake.getInventory().setItem(21, new ItemStack(Titans.GAS_CANISTER.get(), 2));
++        TitanOdm.setGas(gear, 0);
++        place(fake, at.x, at.y, at.z, 0f, 10f);
++        boolean autoFired = TitanOdm.fire(fake);
++        int autoGas = TitanOdm.gas(gear);
++        int cansLeft = fake.getInventory().getItem(21).getCount();
++        TitanOdm.release(fake);
++        fake.getInventory().setItem(21, ItemStack.EMPTY);
++        ok("odm auto refuel", autoFired && autoGas == TitanOdm.GAS_MAX - TitanOdm.FIRE_COST && cansLeft == (fake.isCreative() ? 2 : 1),
++                "empty tank, 2 canisters in the pack: the hook fires, gas " + autoGas + ", canisters left " + cansLeft);
++
++        // the winch holds a speed: coming in fast it brakes near the anchor, W keeps full power; the camera steers
++        TitanOdm.Rig bench = new TitanOdm.Rig();
++        TitanOdm.Hook line = new TitanOdm.Hook();
++        line.state = TitanOdm.ANCHORED;
++        line.pos = new Vec3(0, 0, 6);
++        line.len = 6;
++        line.max = 36;
++        bench.hooks.add(line);
++        Vec3 ahead = new Vec3(0, 0, 1), fast = new Vec3(0, 0, 1.5);
++        Vec3 eased = TitanOdm.swing(bench, Vec3.ZERO, fast, Input.EMPTY, ahead, 48);
++        line.len = 6;
++        Vec3 full = TitanOdm.swing(bench, Vec3.ZERO, fast, new Input(true, false, false, false, false, false, false), ahead, 48);
++        Vec3 turned = TitanOdm.steer(ahead, new Vec3(1, 0, 1), TitanOdm.STEER);
++        Vec3 back = TitanOdm.steer(ahead, new Vec3(0, 0, -1), TitanOdm.STEER);
++        ok("odm control", eased != null && full != null && eased.z < 1.45 && full.z > eased.z + 0.05
++                        && turned.x > 0.02 && Math.abs(turned.length() - 1) < 1.0e-6 && back.equals(ahead),
++                String.format("6 blocks out at 1.50: the winch brakes to %.2f, W goes on to %.2f; looking 45 degrees aside turns the "
++                        + "flight by %.2f a tick at the same speed, looking back does nothing",
++                        eased == null ? 0 : eased.z, full == null ? 0 : full.z, turned.x));
++
+         // blades: a nape cut dulls the blade, a broken one is replaced from the gear, then from the inventory
+         TitanOdm.setBlades(gear, 1);
+         ItemStack blade = fake.getMainHandItem();
+diff --git a/src/main/resources/assets/upgradearsenal/guide/topics.json b/src/main/resources/assets/upgradearsenal/guide/topics.json
+index 9883a99..2e1dbf7 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/topics.json
++++ b/src/main/resources/assets/upgradearsenal/guide/topics.json
+@@ -676,11 +676,12 @@
+         "@mckey use|Aim at a block or Titan (40 blocks): fire a hook and reel in. Again for a second wire",
+         "@mckey left|Swing left around the anchor",
+         "@mckey right|Swing right around the anchor",
+-        "@mckey forward|Lean in",
+-        "@mckey back|Brake",
++        "@mckey forward|Full power: no slowing near the anchor",
++        "@mckey back|Winch off: swing freely and let the line out",
++        "By itself the winch holds a steady pace and slows on the last blocks. You fly toward where you look, on the wires and for a moment after letting go.",
+         "@mckey jump|In the air: a burst of gas where you look",
+         "@mckey sneak|Let go",
+-        "No fall damage while there is gas. Click blades (up to 8) or a gas canister onto the gear in your inventory to load it. Thunder Spears blow a Titan's hide apart.",
++        "No fall damage while there is gas. When the tank runs dry, a gas canister from your inventory is swapped in by itself. Click blades (up to 8) or a gas canister onto the gear in your inventory to load it. Thunder Spears blow a Titan's hide apart.",
+         "@items odm_gear broken_odm_gear gas_canister ultrahard_blade thunder_spear"
+       ]
+     },
+diff --git a/src/main/resources/assets/upgradearsenal/items/odm_gear.json b/src/main/resources/assets/upgradearsenal/items/odm_gear.json
+index 8746ee5..9ff7c0e 100644
+--- a/src/main/resources/assets/upgradearsenal/items/odm_gear.json
++++ b/src/main/resources/assets/upgradearsenal/items/odm_gear.json
+@@ -1,6 +1,21 @@
+ {
+   "model": {
+-    "type": "minecraft:model",
+-    "model": "upgradearsenal:item/odm_gear"
++    "type": "minecraft:select",
++    "property": "minecraft:display_context",
++    "cases": [
++      {
++        "when": [
++          "gui"
++        ],
++        "model": {
++          "type": "minecraft:model",
++          "model": "upgradearsenal:item/odm_gear"
++        }
++      }
++    ],
++    "fallback": {
++      "type": "minecraft:model",
++      "model": "upgradearsenal:item/odm_gear_held"
++    }
+   }
+ }
+diff --git a/src/main/resources/assets/upgradearsenal/models/item/odm_gear_held.json b/src/main/resources/assets/upgradearsenal/models/item/odm_gear_held.json
+new file mode 100644
+index 0000000..754046e
+--- /dev/null
++++ b/src/main/resources/assets/upgradearsenal/models/item/odm_gear_held.json
+@@ -0,0 +1,2016 @@
++{
++  "credit": "generated by tools/gen_odm_model.py",
++  "texture_size": [
++    128,
++    128
++  ],
++  "textures": {
++    "gear": "upgradearsenal:item/held/odm_gear",
++    "particle": "upgradearsenal:item/held/odm_gear"
++  },
++  "elements": [
++    {
++      "name": "belt_front",
++      "from": [
++        3,
++        9.5,
++        4
++      ],
++      "to": [
++        13,
++        11,
++        5
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            0.0,
++            0.0,
++            2.5,
++            0.375
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            2.5,
++            0.0,
++            5.0,
++            0.375
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            5.0,
++            0.0,
++            5.25,
++            0.375
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            5.25,
++            0.0,
++            5.5,
++            0.375
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            5.5,
++            0.0,
++            8.0,
++            0.25
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            8.0,
++            0.0,
++            10.5,
++            0.25
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "belt_back",
++      "from": [
++        3,
++        9.5,
++        9
++      ],
++      "to": [
++        13,
++        11,
++        10
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            10.5,
++            0.0,
++            13.0,
++            0.375
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            13.0,
++            0.0,
++            15.5,
++            0.375
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            15.5,
++            0.0,
++            15.75,
++            0.375
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            15.75,
++            0.0,
++            16.0,
++            0.375
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            0.0,
++            0.375,
++            2.5,
++            0.625
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            2.5,
++            0.375,
++            5.0,
++            0.625
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "belt_east",
++      "from": [
++        13,
++        9.5,
++        4
++      ],
++      "to": [
++        14,
++        11,
++        10
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            5.0,
++            0.375,
++            5.25,
++            0.75
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            5.25,
++            0.375,
++            5.5,
++            0.75
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            5.5,
++            0.375,
++            7.0,
++            0.75
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            7.0,
++            0.375,
++            8.5,
++            0.75
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            8.5,
++            0.375,
++            8.75,
++            1.875
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            8.75,
++            0.375,
++            9.0,
++            1.875
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "belt_west",
++      "from": [
++        2,
++        9.5,
++        4
++      ],
++      "to": [
++        3,
++        11,
++        10
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            9.0,
++            0.375,
++            9.25,
++            0.75
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            9.25,
++            0.375,
++            9.5,
++            0.75
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            9.5,
++            0.375,
++            11.0,
++            0.75
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            11.0,
++            0.375,
++            12.5,
++            0.75
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            12.5,
++            0.375,
++            12.75,
++            1.875
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            12.75,
++            0.375,
++            13.0,
++            1.875
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "buckle",
++      "from": [
++        7,
++        9.25,
++        3.6
++      ],
++      "to": [
++        9,
++        11.25,
++        4.0
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            13.0,
++            0.375,
++            13.5,
++            0.875
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            13.5,
++            0.375,
++            14.0,
++            0.875
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            14.0,
++            0.375,
++            14.125,
++            0.875
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            14.125,
++            0.375,
++            14.25,
++            0.875
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            14.25,
++            0.375,
++            14.75,
++            0.5
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            14.75,
++            0.375,
++            15.25,
++            0.5
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "winch",
++      "from": [
++        5,
++        7.5,
++        10
++      ],
++      "to": [
++        11,
++        11.5,
++        13
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            0.0,
++            1.875,
++            1.5,
++            2.875
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            1.5,
++            1.875,
++            3.0,
++            2.875
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            3.0,
++            1.875,
++            3.75,
++            2.875
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            3.75,
++            1.875,
++            4.5,
++            2.875
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            4.5,
++            1.875,
++            6.0,
++            2.625
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            6.0,
++            1.875,
++            7.5,
++            2.625
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "exhaust",
++      "from": [
++        7,
++        8.5,
++        13
++      ],
++      "to": [
++        9,
++        10.5,
++        15
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            7.5,
++            1.875,
++            8.0,
++            2.375
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            8.0,
++            1.875,
++            8.5,
++            2.375
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            8.5,
++            1.875,
++            9.0,
++            2.375
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            9.0,
++            1.875,
++            9.5,
++            2.375
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            9.5,
++            1.875,
++            10.0,
++            2.375
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            10.0,
++            1.875,
++            10.5,
++            2.375
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "launcher_e",
++      "from": [
++        10.4,
++        9.6,
++        1.9
++      ],
++      "to": [
++        11.6,
++        10.8,
++        4
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            10.5,
++            1.875,
++            10.75,
++            2.125
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            10.75,
++            1.875,
++            11.0,
++            2.125
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            11.0,
++            1.875,
++            11.5,
++            2.125
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            11.5,
++            1.875,
++            12.0,
++            2.125
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            12.0,
++            1.875,
++            12.25,
++            2.375
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            12.25,
++            1.875,
++            12.5,
++            2.375
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "launcher_w",
++      "from": [
++        4.4,
++        9.6,
++        1.9
++      ],
++      "to": [
++        5.6,
++        10.8,
++        4
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            12.5,
++            1.875,
++            12.75,
++            2.125
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            12.75,
++            1.875,
++            13.0,
++            2.125
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            13.0,
++            1.875,
++            13.5,
++            2.125
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            13.5,
++            1.875,
++            14.0,
++            2.125
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            14.0,
++            1.875,
++            14.25,
++            2.375
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            14.25,
++            1.875,
++            14.5,
++            2.375
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "hook_e",
++      "from": [
++        10.75,
++        9.95,
++        0.8
++      ],
++      "to": [
++        11.25,
++        10.45,
++        1.9
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            14.5,
++            1.875,
++            14.625,
++            2.0
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            14.625,
++            1.875,
++            14.75,
++            2.0
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            14.75,
++            1.875,
++            15.0,
++            2.0
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            15.0,
++            1.875,
++            15.25,
++            2.0
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            15.25,
++            1.875,
++            15.375,
++            2.125
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            15.375,
++            1.875,
++            15.5,
++            2.125
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "hook_w",
++      "from": [
++        4.75,
++        9.95,
++        0.8
++      ],
++      "to": [
++        5.25,
++        10.45,
++        1.9
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            15.5,
++            1.875,
++            15.625,
++            2.0
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            15.625,
++            1.875,
++            15.75,
++            2.0
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            15.75,
++            1.875,
++            16.0,
++            2.0
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            0.0,
++            2.875,
++            0.25,
++            3.0
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            0.25,
++            2.875,
++            0.375,
++            3.125
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            0.375,
++            2.875,
++            0.5,
++            3.125
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "blade_box_e",
++      "from": [
++        14,
++        4.5,
++        1.5
++      ],
++      "to": [
++        16,
++        8.5,
++        12.5
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            0.5,
++            2.875,
++            1.0,
++            3.875
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            1.0,
++            2.875,
++            1.5,
++            3.875
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            1.5,
++            2.875,
++            4.25,
++            3.875
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            4.25,
++            2.875,
++            7.0,
++            3.875
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            7.0,
++            2.875,
++            7.5,
++            5.625
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            7.5,
++            2.875,
++            8.0,
++            5.625
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "blade_box_w",
++      "from": [
++        0,
++        4.5,
++        1.5
++      ],
++      "to": [
++        2,
++        8.5,
++        12.5
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            8.0,
++            2.875,
++            8.5,
++            3.875
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            8.5,
++            2.875,
++            9.0,
++            3.875
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            9.0,
++            2.875,
++            11.75,
++            3.875
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            11.75,
++            2.875,
++            14.5,
++            3.875
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            14.5,
++            2.875,
++            15.0,
++            5.625
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            15.0,
++            2.875,
++            15.5,
++            5.625
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "grips_e",
++      "from": [
++        14.4,
++        5,
++        0.9
++      ],
++      "to": [
++        15.6,
++        8,
++        1.5
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            15.5,
++            2.875,
++            15.75,
++            3.625
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            15.75,
++            2.875,
++            16.0,
++            3.625
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            0.0,
++            5.625,
++            0.125,
++            6.375
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            0.125,
++            5.625,
++            0.25,
++            6.375
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            0.25,
++            5.625,
++            0.5,
++            5.75
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            0.5,
++            5.625,
++            0.75,
++            5.75
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "grips_w",
++      "from": [
++        0.40000000000000036,
++        5,
++        0.9
++      ],
++      "to": [
++        1.5999999999999996,
++        8,
++        1.5
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            0.75,
++            5.625,
++            1.0,
++            6.375
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            1.0,
++            5.625,
++            1.25,
++            6.375
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            1.25,
++            5.625,
++            1.375,
++            6.375
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            1.375,
++            5.625,
++            1.5,
++            6.375
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            1.5,
++            5.625,
++            1.75,
++            5.75
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            1.75,
++            5.625,
++            2.0,
++            5.75
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "tank_e_0",
++      "from": [
++        13.85,
++        9.27367,
++        3.0
++      ],
++      "to": [
++        16.15,
++        10.22633,
++        12.0
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            2.0,
++            5.625,
++            2.625,
++            5.875
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            2.625,
++            5.625,
++            3.25,
++            5.875
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            3.25,
++            5.625,
++            5.5,
++            5.875
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            5.5,
++            5.625,
++            7.75,
++            5.875
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            7.75,
++            5.625,
++            8.375,
++            7.875
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            8.375,
++            5.625,
++            9.0,
++            7.875
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "tank_e_1",
++      "from": [
++        14.52367,
++        8.6,
++        2.98
++      ],
++      "to": [
++        15.47633,
++        10.9,
++        12.02
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            9.0,
++            5.625,
++            9.25,
++            6.25
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            9.25,
++            5.625,
++            9.5,
++            6.25
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            9.5,
++            5.625,
++            11.75,
++            6.25
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            11.75,
++            5.625,
++            14.0,
++            6.25
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            14.0,
++            5.625,
++            14.25,
++            7.875
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            14.25,
++            5.625,
++            14.5,
++            7.875
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "tank_e_2",
++      "from": [
++        13.85,
++        9.27367,
++        2.96
++      ],
++      "to": [
++        16.15,
++        10.22633,
++        12.04
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            14.5,
++            5.625,
++            15.125,
++            5.875
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            15.125,
++            5.625,
++            15.75,
++            5.875
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            0.0,
++            7.875,
++            2.25,
++            8.125
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            2.25,
++            7.875,
++            4.5,
++            8.125
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            4.5,
++            7.875,
++            5.125,
++            10.125
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            5.125,
++            7.875,
++            5.75,
++            10.125
++          ],
++          "texture": "#gear"
++        }
++      },
++      "rotation": {
++        "origin": [
++          15.0,
++          9.75,
++          7.5
++        ],
++        "axis": "z",
++        "angle": 45
++      }
++    },
++    {
++      "name": "tank_e_3",
++      "from": [
++        14.52367,
++        8.6,
++        2.94
++      ],
++      "to": [
++        15.47633,
++        10.9,
++        12.06
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            5.75,
++            7.875,
++            6.0,
++            8.5
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            6.0,
++            7.875,
++            6.25,
++            8.5
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            6.25,
++            7.875,
++            8.5,
++            8.5
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            8.5,
++            7.875,
++            10.75,
++            8.5
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            10.75,
++            7.875,
++            11.0,
++            10.125
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            11.0,
++            7.875,
++            11.25,
++            10.125
++          ],
++          "texture": "#gear"
++        }
++      },
++      "rotation": {
++        "origin": [
++          15.0,
++          9.75,
++          7.5
++        ],
++        "axis": "z",
++        "angle": 45
++      }
++    },
++    {
++      "name": "valve_e",
++      "from": [
++        14.6,
++        9.35,
++        2.2
++      ],
++      "to": [
++        15.4,
++        10.15,
++        3
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            11.25,
++            7.875,
++            11.5,
++            8.125
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            11.5,
++            7.875,
++            11.75,
++            8.125
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            11.75,
++            7.875,
++            12.0,
++            8.125
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            12.0,
++            7.875,
++            12.25,
++            8.125
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            12.25,
++            7.875,
++            12.5,
++            8.125
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            12.5,
++            7.875,
++            12.75,
++            8.125
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "strap_e",
++      "from": [
++        13.78,
++        4.38,
++        6.5
++      ],
++      "to": [
++        16.22,
++        11.0,
++        7.5
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            12.75,
++            7.875,
++            13.375,
++            9.5
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            13.375,
++            7.875,
++            14.0,
++            9.5
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            14.0,
++            7.875,
++            14.25,
++            9.5
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            14.25,
++            7.875,
++            14.5,
++            9.5
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            14.5,
++            7.875,
++            15.125,
++            8.125
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            15.125,
++            7.875,
++            15.75,
++            8.125
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "tank_w_0",
++      "from": [
++        -0.1499999999999999,
++        9.27367,
++        3.0
++      ],
++      "to": [
++        2.15,
++        10.22633,
++        12.0
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            0.0,
++            10.125,
++            0.625,
++            10.375
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            0.625,
++            10.125,
++            1.25,
++            10.375
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            1.25,
++            10.125,
++            3.5,
++            10.375
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            3.5,
++            10.125,
++            5.75,
++            10.375
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            5.75,
++            10.125,
++            6.375,
++            12.375
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            6.375,
++            10.125,
++            7.0,
++            12.375
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "tank_w_1",
++      "from": [
++        0.5236700000000001,
++        8.6,
++        2.98
++      ],
++      "to": [
++        1.47633,
++        10.9,
++        12.02
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            7.0,
++            10.125,
++            7.25,
++            10.75
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            7.25,
++            10.125,
++            7.5,
++            10.75
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            7.5,
++            10.125,
++            9.75,
++            10.75
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            9.75,
++            10.125,
++            12.0,
++            10.75
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            12.0,
++            10.125,
++            12.25,
++            12.375
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            12.25,
++            10.125,
++            12.5,
++            12.375
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "tank_w_2",
++      "from": [
++        -0.1499999999999999,
++        9.27367,
++        2.96
++      ],
++      "to": [
++        2.15,
++        10.22633,
++        12.04
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            12.5,
++            10.125,
++            13.125,
++            10.375
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            13.125,
++            10.125,
++            13.75,
++            10.375
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            13.75,
++            10.125,
++            16.0,
++            10.375
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            0.0,
++            12.375,
++            2.25,
++            12.625
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            2.25,
++            12.375,
++            2.875,
++            14.625
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            2.875,
++            12.375,
++            3.5,
++            14.625
++          ],
++          "texture": "#gear"
++        }
++      },
++      "rotation": {
++        "origin": [
++          1.0,
++          9.75,
++          7.5
++        ],
++        "axis": "z",
++        "angle": 45
++      }
++    },
++    {
++      "name": "tank_w_3",
++      "from": [
++        0.5236700000000001,
++        8.6,
++        2.94
++      ],
++      "to": [
++        1.47633,
++        10.9,
++        12.06
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            3.5,
++            12.375,
++            3.75,
++            13.0
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            3.75,
++            12.375,
++            4.0,
++            13.0
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            4.0,
++            12.375,
++            6.25,
++            13.0
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            6.25,
++            12.375,
++            8.5,
++            13.0
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            8.5,
++            12.375,
++            8.75,
++            14.625
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            8.75,
++            12.375,
++            9.0,
++            14.625
++          ],
++          "texture": "#gear"
++        }
++      },
++      "rotation": {
++        "origin": [
++          1.0,
++          9.75,
++          7.5
++        ],
++        "axis": "z",
++        "angle": 45
++      }
++    },
++    {
++      "name": "valve_w",
++      "from": [
++        0.6,
++        9.35,
++        2.2
++      ],
++      "to": [
++        1.4,
++        10.15,
++        3
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            9.0,
++            12.375,
++            9.25,
++            12.625
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            9.25,
++            12.375,
++            9.5,
++            12.625
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            9.5,
++            12.375,
++            9.75,
++            12.625
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            9.75,
++            12.375,
++            10.0,
++            12.625
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            10.0,
++            12.375,
++            10.25,
++            12.625
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            10.25,
++            12.375,
++            10.5,
++            12.625
++          ],
++          "texture": "#gear"
++        }
++      }
++    },
++    {
++      "name": "strap_w",
++      "from": [
++        -0.21999999999999997,
++        4.38,
++        6.5
++      ],
++      "to": [
++        2.2199999999999998,
++        11.0,
++        7.5
++      ],
++      "faces": {
++        "north": {
++          "uv": [
++            10.5,
++            12.375,
++            11.125,
++            14.0
++          ],
++          "texture": "#gear"
++        },
++        "south": {
++          "uv": [
++            11.125,
++            12.375,
++            11.75,
++            14.0
++          ],
++          "texture": "#gear"
++        },
++        "east": {
++          "uv": [
++            11.75,
++            12.375,
++            12.0,
++            14.0
++          ],
++          "texture": "#gear"
++        },
++        "west": {
++          "uv": [
++            12.0,
++            12.375,
++            12.25,
++            14.0
++          ],
++          "texture": "#gear"
++        },
++        "up": {
++          "uv": [
++            12.25,
++            12.375,
++            12.875,
++            12.625
++          ],
++          "texture": "#gear"
++        },
++        "down": {
++          "uv": [
++            12.875,
++            12.375,
++            13.5,
++            12.625
++          ],
++          "texture": "#gear"
++        }
++      }
++    }
++  ],
++  "display": {
++    "thirdperson_righthand": {
++      "rotation": [
++        0,
++        90,
++        0
++      ],
++      "translation": [
++        0,
++        -1.5,
++        1
++      ],
++      "scale": [
++        0.6,
++        0.6,
++        0.6
++      ]
++    },
++    "firstperson_righthand": {
++      "rotation": [
++        8,
++        -35,
++        0
++      ],
++      "translation": [
++        1,
++        2,
++        -1
++      ],
++      "scale": [
++        0.55,
++        0.55,
++        0.55
++      ]
++    },
++    "ground": {
++      "rotation": [
++        0,
++        0,
++        0
++      ],
++      "translation": [
++        0,
++        0,
++        0
++      ],
++      "scale": [
++        0.6,
++        0.6,
++        0.6
++      ]
++    },
++    "fixed": {
++      "rotation": [
++        0,
++        180,
++        0
++      ],
++      "translation": [
++        0,
++        0,
++        0
++      ],
++      "scale": [
++        0.9,
++        0.9,
++        0.9
++      ]
++    },
++    "on_shelf": {
++      "rotation": [
++        0,
++        180,
++        0
++      ],
++      "translation": [
++        0,
++        0,
++        0
++      ],
++      "scale": [
++        0.9,
++        0.9,
++        0.9
++      ]
++    },
++    "head": {
++      "rotation": [
++        0,
++        0,
++        0
++      ],
++      "translation": [
++        0,
++        2,
++        0
++      ],
++      "scale": [
++        1.2,
++        1.2,
++        1.2
++      ]
++    }
++  }
++}
+diff --git a/src/main/resources/assets/upgradearsenal/textures/item/held/odm_gear.png b/src/main/resources/assets/upgradearsenal/textures/item/held/odm_gear.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..90c38508fdfc4db99fc7ab645bd470bb9d9e038a
+GIT binary patch
+literal 10576
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/tools/gen_odm_model.py b/tools/gen_odm_model.py
+new file mode 100644
+index 0000000..f03a639
+--- /dev/null
++++ b/tools/gen_odm_model.py
+@@ -0,0 +1,222 @@
++"""gen_odm_model: the 3D item model of the ODM gear, drawn by code.
++
++The gear keeps its drawn sprite in the inventory and becomes a model of small cuboids everywhere else (in the
++hands, dropped on the ground, in an item frame, on a shelf). Worn in the leg slot it is drawn by ClientArmory,
++not by this model.
++
++Writes, under src/main/resources/assets/upgradearsenal:
++  items/odm_gear.json               sprite for "gui", the model for every other display context
++  models/item/odm_gear_held.json    the cuboids and the display transforms
++  textures/item/held/odm_gear.png   its texture: one rectangle per face
++
++Run:  python tools/gen_odm_model.py        (needs Pillow)
++
++Format notes (Minecraft 26.3, read in CuboidModelElement.Deserializer and ItemTransform):
++  * element from/to must lie in [-16, 32]; rotation is {"origin", "axis", "angle"} with any angle
++  * face uv is [u0, v0, u1, v1] in 0..16 units of the texture
++  * a left-hand display entry that is missing is the mirrored right-hand one
++
++The model: the wearer faces north (-Z). A belt with a buckle and the two hook launchers in front, the winch and
++its exhaust at the back, and on each side a blade box with a gas cylinder strapped on top of it.
++"""
++import json
++import os
++import random
++
++from PIL import Image
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ASSETS = os.path.join(os.path.dirname(HERE), "src", "main", "resources", "assets", "upgradearsenal")
++MODEL = os.path.join(ASSETS, "models", "item", "odm_gear_held.json")
++ITEMDEF = os.path.join(ASSETS, "items", "odm_gear.json")
++TEXTURE = os.path.join(ASSETS, "textures", "item", "held", "odm_gear.png")
++
++TEX = 128          # texture size in texels
++RES = 2            # texels per model unit (16 units = one block)
++SPRITE_CONTEXTS = ["gui"]
++
++# ----------------------------------------------------------------------------- materials (light to dark)
++MATERIALS = {
++    "steel":   [(0xC9, 0xD0, 0xD8), (0xA4, 0xAC, 0xB6), (0x7C, 0x85, 0x90), (0x56, 0x5E, 0x69)],
++    "dark":    [(0x6B, 0x72, 0x7C), (0x4E, 0x55, 0x5F), (0x38, 0x3D, 0x46), (0x25, 0x29, 0x30)],
++    "tank":    [(0xB9, 0xC4, 0xCC), (0x93, 0xA0, 0xAB), (0x6E, 0x7B, 0x87), (0x4C, 0x57, 0x62)],
++    "leather": [(0x9A, 0x6B, 0x43), (0x7C, 0x53, 0x32), (0x5E, 0x3D, 0x24), (0x43, 0x2A, 0x18)],
++    "brass":   [(0xE8, 0xC8, 0x6A), (0xC9, 0xA2, 0x47), (0x9C, 0x79, 0x30), (0x6E, 0x53, 0x1F)],
++    "grip":    [(0x8A, 0x8F, 0x97), (0x5A, 0x3E, 0x28), (0x3E, 0x2A, 0x1B), (0x24, 0x27, 0x2D)],
++}
++# How light each face is painted (the game shades faces too; this only adds a little depth).
++FACE_TONE = {"up": 0.35, "north": 0.9, "south": 1.1, "east": 1.25, "west": 1.25, "down": 2.0}
++# Which model axes run along u and v of a face.
++FACE_AXES = {"up": (0, 2), "down": (0, 2), "north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1)}
++
++elements = []      # (from, to, material, rotation or None, name)
++
++
++def box(name, lo, hi, mat, rot=None):
++    for v in list(lo) + list(hi):
++        assert -16 <= v <= 32, (name, lo, hi)
++    elements.append((tuple(lo), tuple(hi), mat, rot, name))
++
++
++def mirrored(name, lo, hi, mat):
++    """A part on the east side and its mirror image on the west side."""
++    box(name + "_e", lo, hi, mat)
++    box(name + "_w", (16 - hi[0], lo[1], lo[2]), (16 - lo[0], hi[1], hi[2]), mat)
++
++
++def cylinder(name, cx, cy, z0, z1, d, mat):
++    """An octagonal cylinder along Z: four planks, two of them turned 45 degrees. Lengths differ a hair so the
++    end faces of the planks never lie in one plane (that would flicker)."""
++    t = d * 0.4142 / 2          # half the thickness of a plank of a regular octagon
++    r = d / 2
++    for i, (w, h, angle) in enumerate([(r, t, 0), (t, r, 0), (r, t, 45), (t, r, 45)]):
++        e = 0.02 * i
++        rot = {"origin": [cx, cy, (z0 + z1) / 2], "axis": "z", "angle": angle} if angle else None
++        box("%s_%d" % (name, i), (cx - w, cy - h, z0 - e), (cx + w, cy + h, z1 + e), mat, rot)
++
++
++def build():
++    # belt: a loop around the waist, buckle in front
++    box("belt_front", (3, 9.5, 4), (13, 11, 5), "leather")
++    box("belt_back", (3, 9.5, 9), (13, 11, 10), "leather")
++    box("belt_east", (13, 9.5, 4), (14, 11, 10), "leather")
++    box("belt_west", (2, 9.5, 4), (3, 11, 10), "leather")
++    box("buckle", (7, 9.25, 3.6), (9, 11.25, 4.0), "brass")
++    # winch and exhaust at the back
++    box("winch", (5, 7.5, 10), (11, 11.5, 13), "dark")
++    box("exhaust", (7, 8.5, 13), (9, 10.5, 15), "dark")
++    # hook launchers left and right of the buckle
++    mirrored("launcher", (10.4, 9.6, 1.9), (11.6, 10.8, 4), "dark")
++    mirrored("hook", (10.75, 9.95, 0.8), (11.25, 10.45, 1.9), "steel")
++    # blade boxes at the thighs, the grips of the spare blades showing in front
++    mirrored("blade_box", (14, 4.5, 1.5), (16, 8.5, 12.5), "steel")
++    mirrored("grips", (14.4, 5, 0.9), (15.6, 8, 1.5), "grip")
++    # gas cylinders on top of the boxes, with a valve, and a strap that holds cylinder and box to the belt
++    for side, cx in (("e", 15.0), ("w", 1.0)):
++        cylinder("tank_" + side, cx, 9.75, 3, 12, 2.3, "tank")
++        box("valve_" + side, (cx - 0.4, 9.35, 2.2), (cx + 0.4, 10.15, 3), "brass")
++        box("strap_" + side, (cx - 1.22, 4.38, 6.5), (cx + 1.22, 11.0, 7.5), "leather")
++
++
++# ----------------------------------------------------------------------------- texture
++class Atlas:
++    """Rows of rectangles, left to right, top to bottom."""
++
++    def __init__(self):
++        self.img = Image.new("RGBA", (TEX, TEX), (0, 0, 0, 0))
++        self.x = self.y = self.row = 0
++
++    def take(self, w, h):
++        if self.x + w > TEX:
++            self.x, self.y, self.row = 0, self.y + self.row, 0
++        assert self.y + h <= TEX, "texture full: raise TEX"
++        at = (self.x, self.y)
++        self.x += w
++        self.row = max(self.row, h)
++        return at
++
++
++def shade(ramp, level):
++    """Colour at a level from 0 (lightest) to 3 (darkest), blended between the ramp's steps."""
++    level = max(0.0, min(3.0, level))
++    i = min(2, int(level))
++    k = level - i
++    a, b = ramp[i], ramp[i + 1]
++    return tuple(int(round(a[c] + (b[c] - a[c]) * k)) for c in range(3)) + (255,)
++
++
++def paint(img, at, w, h, mat, face, name, rng):
++    ramp = MATERIALS[mat]
++    tone = FACE_TONE[face]
++    au, av = FACE_AXES[face]
++    for py in range(h):
++        for px in range(w):
++            fu, fv = (px + 0.5) / w, (py + 0.5) / h          # 0..1 across the face
++            level = tone + rng.uniform(-0.12, 0.12)
++            edge = px in (0, w - 1) or py in (0, h - 1)
++            if edge and w > 2 and h > 2:
++                level += 0.55                                  # a darker rim reads as a bevel
++            fz = fu if au == 2 else fv if av == 2 else None    # position along the length (Z), if the face has one
++            if mat == "tank" and fz is not None and (0.12 < fz < 0.2 or 0.8 < fz < 0.88):
++                level += 1.0                                   # two bands around the cylinder
++            if mat == "steel" and name.startswith("blade_box") and face in ("east", "west"):
++                if abs(fv - 0.5) < 0.5 / h:
++                    level += 0.8                               # the seam of the lid
++                if px in (2, w - 3) and py in (2, h - 3):
++                    level -= 0.9                               # rivets
++            if mat == "grip" and face in ("north", "up"):
++                level = 0.2 if px % 2 == 0 else 2.2            # four grips side by side: steel pommel, dark gap
++                if face == "north" and py > 1 and px % 2 == 0:
++                    level = 1.0                                # leather wrap under the pommel
++            if mat == "leather" and (py == h // 2) and px % 3 == 1 and w > 4:
++                level -= 0.7                                   # stitches
++            if name == "winch" and face in ("east", "west"):
++                d = ((fu - 0.5) * w) ** 2 + ((fv - 0.5) * h) ** 2
++                if d < 4.2:
++                    level -= 1.1                               # the spool
++                if d < 0.8:
++                    level += 2.0
++            if name == "winch" and face == "south" and py % 2 == 1 and 1 < px < w - 2:
++                level += 0.7                                   # cooling slits
++            if name == "exhaust" and face == "south" and 0 < px < w - 1 and 0 < py < h - 1:
++                level = 3.4                                    # the nozzle
++            img.putpixel((at[0] + px, at[1] + py), shade(ramp, level))
++
++
++def faces_of(lo, hi):
++    """Size of each face in model units: (u extent, v extent)."""
++    dx, dy, dz = (hi[i] - lo[i] for i in range(3))
++    return {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy), "up": (dx, dz), "down": (dx, dz)}
++
++
++def main():
++    build()
++    rng = random.Random(1997)
++    atlas = Atlas()
++    out = []
++    for lo, hi, mat, rot, name in elements:
++        faces = {}
++        for face, (eu, ev) in faces_of(lo, hi).items():
++            w, h = max(1, int(round(eu * RES))), max(1, int(round(ev * RES)))
++            at = atlas.take(w, h)
++            paint(atlas.img, at, w, h, mat, face, name, rng)
++            k = 16.0 / TEX
++            faces[face] = {"uv": [at[0] * k, at[1] * k, (at[0] + w) * k, (at[1] + h) * k], "texture": "#gear"}
++        el = {"name": name, "from": list(lo), "to": list(hi), "faces": faces}
++        if rot:
++            el["rotation"] = rot
++        out.append(el)
++
++    side = {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.9, 0.9, 0.9]}
++    model = {
++        "credit": "generated by tools/gen_odm_model.py",
++        "texture_size": [TEX, TEX],
++        "textures": {"gear": "upgradearsenal:item/held/odm_gear", "particle": "upgradearsenal:item/held/odm_gear"},
++        "elements": out,
++        "display": {
++            # carried by the belt, hanging from the hand
++            "thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [0, -1.5, 1], "scale": [0.6, 0.6, 0.6]},
++            "firstperson_righthand": {"rotation": [8, -35, 0], "translation": [1, 2, -1], "scale": [0.55, 0.55, 0.55]},
++            "ground": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.6, 0.6, 0.6]},
++            "fixed": dict(side, rotation=[0, 180, 0]),
++            "on_shelf": dict(side, rotation=[0, 180, 0]),
++            "head": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [1.2, 1.2, 1.2]},
++        },
++    }
++    itemdef = {"model": {
++        "type": "minecraft:select",
++        "property": "minecraft:display_context",
++        "cases": [{"when": SPRITE_CONTEXTS, "model": {"type": "minecraft:model", "model": "upgradearsenal:item/odm_gear"}}],
++        "fallback": {"type": "minecraft:model", "model": "upgradearsenal:item/odm_gear_held"},
++    }}
++    os.makedirs(os.path.dirname(TEXTURE), exist_ok=True)
++    atlas.img.save(TEXTURE)
++    for path, data in ((MODEL, model), (ITEMDEF, itemdef)):
++        with open(path, "w", encoding="utf-8", newline="\n") as f:
++            json.dump(data, f, indent=2)
++            f.write("\n")
++    print("%d cuboids, texture rows used: %d of %d" % (len(out), atlas.y + atlas.row, TEX))
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.49.0.windows.1
+

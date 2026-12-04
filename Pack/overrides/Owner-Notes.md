@@ -45,13 +45,15 @@ The per-player chest blacklist is not a config file. It is the item tag `upgrade
 **Structure rates are baked into the jars, with no config:**
 - Upgrade Arsenal's structures, plus Ecologics, Terralith and Friends & Foes, appear at 92% of their old density and with more spacing.
 - Bleach structures appear at about 60% of theirs, with exclusion zones around villages.
+- **Places keep apart (new).** Upgrade Arsenal's and Bleach's Overworld sets use their own placement types (`upgradearsenal:apart`, `bleachmod:apart`): a ranked table decides which of two places that are too close is built (about 100 blocks apart at least, at most four of the pack's places within 256 blocks before a common ruin is left out). Sets of other mods count and never give way. Underground caverns take no part. It applies to newly generated chunks only, and `/locate` for a rare place can take a few seconds longer than before.
+- **Techniques change terrain (new).** Game rule `bleachmod:zanpakuto_terrain` (default on) switches every Bleach terrain mark off. Chests, bedrock, obsidian, protected blocks and generated structures are never touched.
 
 ## Keys that changed in 2.5.0
 
 - Cast selected technique: **R → M**. The key id was renamed, so an old R binding does not double-fire.
 - Cursed Energy Punch: **R**.
 - Reinforcement: **[**.
-- Every Bleach key ships **unbound**.
+- Every Bleach key ships **unbound**, and players do not need them: with Spiritual Pressure the pack's power keys (Z V B N, M and K) drive the Bleach abilities and skill tree.
 - If a player reports a dead key, check Options > Controls for red (conflicting) entries.
 
 ## Commands (operator level 2 unless marked)

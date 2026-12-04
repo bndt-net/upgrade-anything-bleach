@@ -1,0 +1,116 @@
+From 9c656b3f3b42a8ed2819e5e904be6c8a49b8e7e4 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 02:32:07 -0800
+Subject: [PATCH 08/15] Outside paths: K opens the path's own skill screen, the
+ ability keys reach its mod
+
+AwakenPaths.opener(id, Runnable): what the skill tree key opens for a holder of that outside path. AwakenPaths.keys(id, IntConsumer): cast selected (-1) and move 1 to 4 (0..3) are handed to the path's mod, so every awakened power shares one set of binds. Both client only; without them nothing changes.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/AwakenPaths.java  | 33 +++++++++++++++++
+ .../java/com/upgradearsenal/ClientUiKeys.java | 36 +++++++++++++++++--
+ 2 files changed, 67 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/AwakenPaths.java b/src/main/java/com/upgradearsenal/AwakenPaths.java
+index ffb0a0d..444446e 100644
+--- a/src/main/java/com/upgradearsenal/AwakenPaths.java
++++ b/src/main/java/com/upgradearsenal/AwakenPaths.java
+@@ -67,6 +67,39 @@ public final class AwakenPaths {
+         return LOOKS.getOrDefault(id, new Look("", "", 1f));
+     }
+ 
++    private static final Map<String, Runnable> OPENERS = new LinkedHashMap<>();
++
++    /**
++     * Client only: what the path key (K) opens for a player who holds this outside path, the other mod's own skill
++     * screen. The first press of K opens the Awaken screen for everyone; once a player holds an outside path with an
++     * opener, K runs it instead, as K opens our skill tree for our paths. Without one, K shows the path's card.
++     */
++    public static synchronized void opener(String id, Runnable open) {
++        if (id == null || id.isEmpty() || open == null) return;
++        OPENERS.put(id, open);
++    }
++
++    static synchronized Runnable openerOf(String id) {
++        return OPENERS.get(id);
++    }
++
++    private static final Map<String, java.util.function.IntConsumer> KEYS = new LinkedHashMap<>();
++
++    /**
++     * Client only: the pack's ability keys for a player who holds this outside path and none of ours. The handler gets
++     * -1 for "cast selected" (M) and 0..3 for move 1..4 (Z V B N), once per press, never while a screen is open; the
++     * other mod maps them to its own abilities and sends its own packets. Every awakened power then shares one set of
++     * binds. Without a handler those keys do nothing for the path's holder, as before.
++     */
++    public static synchronized void keys(String id, java.util.function.IntConsumer onKey) {
++        if (id == null || id.isEmpty() || onKey == null) return;
++        KEYS.put(id, onKey);
++    }
++
++    static synchronized java.util.function.IntConsumer keysOf(String id) {
++        return KEYS.get(id);
++    }
++
+     static synchronized List<Path> all() {
+         return new ArrayList<>(PATHS.values());
+     }
+diff --git a/src/main/java/com/upgradearsenal/ClientUiKeys.java b/src/main/java/com/upgradearsenal/ClientUiKeys.java
+index 5892f8d..3944cab 100644
+--- a/src/main/java/com/upgradearsenal/ClientUiKeys.java
++++ b/src/main/java/com/upgradearsenal/ClientUiKeys.java
+@@ -72,8 +72,23 @@ public final class ClientUiKeys {
+         while (TREE.consumeClick()) {
+             if (mc.gui.screen() != null) continue;
+             if (!ClientUiState.has()) continue; // the server does not run the mod, or nothing has arrived yet
+-            if (ClientUiState.path().isEmpty()) mc.gui.setScreen(new ClientUiAwakenScreen());
+-            else mc.gui.setScreen(new ClientUiTreeScreen());
++            if (!ClientUiState.path().isEmpty()) {
++                mc.gui.setScreen(new ClientUiTreeScreen());
++                continue;
++            }
++            // An outside path (another mod's): K opens that mod's own skill screen once the path is held.
++            String outside = ClientUiState.extValue(AwakenPaths.EXT, "");
++            Runnable open = outside.isEmpty() ? null : AwakenPaths.openerOf(outside);
++            if (open == null) {
++                mc.gui.setScreen(new ClientUiAwakenScreen());
++                continue;
++            }
++            try {
++                open.run();
++            } catch (RuntimeException | LinkageError e) {
++                UpgradeArsenal.LOG.error("Awakening: the skill screen of path {} failed to open", outside, e);
++                mc.gui.setScreen(new ClientUiAwakenScreen());
++            }
+         }
+         while (WHEEL.consumeClick()) {
+             if (mc.gui.screen() == null && ClientUiState.energyPath() && !ClientUiState.moves.isEmpty()) {
+@@ -105,7 +120,24 @@ public final class ClientUiKeys {
+         if (heldSlot >= 0 && heldTicks++ % 4 == 0) ClientUi.send(Net.HOLD, Math.max(0, ClientUiState.serverIndex(heldSlot)), "");
+     }
+ 
++    /** A cast key pressed by a player with none of our paths: hand it to the outside path's own mod, if it asked. */
++    private static void outsideKey(int slot) {
++        if (Minecraft.getInstance().gui.screen() != null) return;
++        String outside = ClientUiState.extValue(AwakenPaths.EXT, "");
++        java.util.function.IntConsumer keys = outside.isEmpty() ? null : AwakenPaths.keysOf(outside);
++        if (keys == null) return;
++        try {
++            keys.accept(slot);
++        } catch (RuntimeException | LinkageError e) {
++            UpgradeArsenal.LOG.error("Awakening: the ability keys of path {} failed", outside, e);
++        }
++    }
++
+     static void cast(int slot) {
++        if (ClientUiState.path().isEmpty()) {
++            outsideKey(slot);
++            return;
++        }
+         if (!ClientUiState.energyPath()) return;
+         int s = slot < 0 ? ClientUiState.selected() : slot;
+         // The server casts the SELECTED move when the requested slot is not unlocked, so a locked slot is never sent.
+-- 
+2.49.0.windows.1
+

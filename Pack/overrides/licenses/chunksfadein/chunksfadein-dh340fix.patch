@@ -1,0 +1,336 @@
+diff --git a/build.gradle b/build.gradle
+index ed09dcf..65ff274 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -38,6 +38,11 @@ subprojects {
+         withSourcesJar()
+     }
+ 
++    // The Distant Horizons OpenGL hooks still target the DH 3.3.x renderer layout and do not compile against
++    // DH 3.4.0 (RenderParams, IDhMetaRenderer and the LodRenderer.metaRenderer field are gone). Until they are
++    // ported they are left out of the build; chunksfadein_dh.mixins.json lists the Blaze3D hooks only.
++    sourceSets.main.java.exclude "**/compat/dh/mixin/ogl/**"
++
+     tasks.withType(JavaCompile).configureEach {
+         options.encoding = "UTF-8"
+     }
+diff --git a/common/src/main/java/com/koteinik/chunksfadein/ChunksFadeInMixinPlugin.java b/common/src/main/java/com/koteinik/chunksfadein/ChunksFadeInMixinPlugin.java
+index aa83cc8..2ec9d2a 100644
+--- a/common/src/main/java/com/koteinik/chunksfadein/ChunksFadeInMixinPlugin.java
++++ b/common/src/main/java/com/koteinik/chunksfadein/ChunksFadeInMixinPlugin.java
+@@ -15,6 +15,15 @@ import java.util.Set;
+ public class ChunksFadeInMixinPlugin implements IMixinConfigPlugin {
+ 	private static boolean dhIsBlaze = false;
+ 
++	/**
++	 * Distant Horizons 3.4.0 moved its renderers behind the render definition API
++	 * (com.seibel.distanthorizons.api.interfaces.render.renderDef). The Blaze3D hooks in this build target that
++	 * layout, so they are skipped on older DH versions instead of crashing the game. The OpenGL hooks are not
++	 * ported yet and are not part of this build (see the root build.gradle).
++	 */
++	private static final boolean dhHasRenderDefApi =
++		hasClass("com.seibel.distanthorizons.api.interfaces.render.renderDef.IDhApiTerrainRenderer");
++
+ 	static {
+ 		if (hasClass("com.seibel.distanthorizons.api.DhApi")) {
+ 			EDhApiRenderingEngine api = EDhApiRenderingEngine.AUTO;
+@@ -75,6 +84,10 @@ public class ChunksFadeInMixinPlugin implements IMixinConfigPlugin {
+ 
+ 			if (isBlazeMixin && !dhIsBlaze)
+ 				allow = false;
++
++			// this build's Blaze3D hooks need DH 3.4.0+
++			if (isBlazeMixin && !dhHasRenderDefApi)
++				allow = false;
+ 		}
+ 
+ 		return allow;
+diff --git a/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeDhMetaRendererMixin.java b/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeDhMetaRendererMixin.java
+index fa53f4a..fd25555 100644
+--- a/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeDhMetaRendererMixin.java
++++ b/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeDhMetaRendererMixin.java
+@@ -6,7 +6,7 @@ import com.koteinik.chunksfadein.core.SkyFBO;
+ import com.koteinik.chunksfadein.core.Utils;
+ import com.koteinik.chunksfadein.hooks.CompatibilityHook;
+ import com.seibel.distanthorizons.common.render.blaze.BlazeDhMetaRenderer;
+-import com.seibel.distanthorizons.core.render.RenderParams;
++import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+@@ -18,7 +18,7 @@ public class BlazeDhMetaRendererMixin {
+ 		method = "copyToMcTexture",
+ 		at = @At(value = "TAIL")
+ 	)
+-	private void cfi_blitDHBufferAfterDraw(RenderParams renderParams, CallbackInfo ci) {
++	private void cfi_blitDHBufferAfterDraw(DhApiRenderParam renderParams, CallbackInfo ci) {
+ 		if (!Config.isModEnabled || !Config.isFadeEnabled || !CompatibilityHook.isDHRenderingEnabled())
+ 			return;
+ 
+diff --git a/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeDhTerrainRendererMixin.java b/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeDhTerrainRendererMixin.java
+index 293588e..256587b 100644
+--- a/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeDhTerrainRendererMixin.java
++++ b/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeDhTerrainRendererMixin.java
+@@ -16,13 +16,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
+ import com.mojang.renderpearl.api.buffers.GpuBuffer;
+ import com.mojang.renderpearl.api.commands.RenderPass;
+ import com.mojang.renderpearl.api.textures.FilterMode;
++import com.seibel.distanthorizons.api.interfaces.render.renderDef.AbstractDhApiRenderDefinition;
++import com.seibel.distanthorizons.api.interfaces.render.renderDef.objects.IDhApiTerrainBufferContainer;
+ import com.seibel.distanthorizons.common.render.blaze.BlazeDhTerrainRenderer;
+ import com.seibel.distanthorizons.common.render.blaze.wrappers.RenderPassWrapper;
+ import com.seibel.distanthorizons.common.render.blaze.wrappers.RenderPipelineBuilderWrapper;
+-import com.seibel.distanthorizons.core.dataObjects.render.bufferBuilding.LodBufferContainer;
+-import com.seibel.distanthorizons.core.render.RenderParams;
+-import com.seibel.distanthorizons.core.util.objects.SortedArraySet;
+-import com.seibel.distanthorizons.core.wrapperInterfaces.minecraft.IProfilerWrapper;
+ import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+@@ -30,20 +28,20 @@ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
++/**
++ * Targets Distant Horizons 3.4.0+, where the terrain renderer became part of the render definition API:
++ * {@code render} takes API types, the pipelines are rebuilt whenever the render definition changes
++ * and the buffer containers are handed over as {@link IDhApiTerrainBufferContainer}.
++ */
+ @Mixin(value = BlazeDhTerrainRenderer.class, remap = false)
+ public abstract class BlazeDhTerrainRendererMixin implements BlazeDhTerrainRendererExt {
+ 	@Shadow
+-	private boolean init;
+-
+-	@Shadow
+-	protected abstract void tryInit();
++	private AbstractDhApiRenderDefinition currentRenderDef;
+ 
+ 	@Override
+ 	public void cfi_rebuildPipeline() {
+-		if (!init) return;
+-
+-		init = false;
+-		tryInit();
++		// tryInit(RenderParam) rebuilds both pipelines on the next frame when this is null
++		currentRenderDef = null;
+ 	}
+ 
+ 	@Inject(method = "<init>", at = @At(value = "TAIL"))
+@@ -69,13 +67,7 @@ public abstract class BlazeDhTerrainRendererMixin implements BlazeDhTerrainRende
+ 			shift = At.Shift.AFTER
+ 		)
+ 	)
+-	private void cfi_setup(
+-		RenderParams renderEventParam,
+-		boolean opaquePass,
+-		SortedArraySet<LodBufferContainer> bufferContainers,
+-		IProfilerWrapper profiler,
+-		CallbackInfo ci
+-	) {
++	private void cfi_setup(CallbackInfo ci) {
+ 		if (!Config.isModEnabled || !CompatibilityHook.isDHRenderingEnabled())
+ 			return;
+ 
+@@ -101,11 +93,7 @@ public abstract class BlazeDhTerrainRendererMixin implements BlazeDhTerrainRende
+ 			shift = At.Shift.AFTER
+ 		)
+ 	)
+-	private void cfi_setup(
+-		RenderParams renderEventParam,
+-		boolean opaquePass,
+-		SortedArraySet<LodBufferContainer> bufferContainers,
+-		IProfilerWrapper profiler,
++	private void cfi_bindShared(
+ 		CallbackInfo ci,
+ 		@Local(name = "renderPassWrapper") RenderPassWrapper renderPassWrapper
+ 	) {
+@@ -143,18 +131,18 @@ public abstract class BlazeDhTerrainRendererMixin implements BlazeDhTerrainRende
+ 		)
+ 	)
+ 	private void cfi_bindPerDraw(
+-		RenderParams renderEventParam,
+-		boolean opaquePass,
+-		SortedArraySet<LodBufferContainer> bufferContainers,
+-		IProfilerWrapper profiler,
+ 		CallbackInfo ci,
+ 		@Local(name = "renderPassWrapper") RenderPassWrapper renderPassWrapper,
+-		@Local(name = "bufferContainer") LodBufferContainer bufferContainer
++		@Local(name = "apiBufferContainer") IDhApiTerrainBufferContainer bufferContainer
+ 	) {
+ 		if (!Config.isModEnabled || !CompatibilityHook.isDHRenderingEnabled())
+ 			return;
+ 
+-		GpuBuffer fade = ((BlazeLodBufferContainerExt) bufferContainer).cfi_getBuffer();
++		// containers can come from another render definition through the DH API, those don't carry our buffer
++		if (!(bufferContainer instanceof BlazeLodBufferContainerExt ext))
++			return;
++
++		GpuBuffer fade = ext.cfi_getBuffer();
+ 		if (fade == null)
+ 			return;
+ 
+@@ -166,20 +154,17 @@ public abstract class BlazeDhTerrainRendererMixin implements BlazeDhTerrainRende
+ 		method = "render",
+ 		at = @At(
+ 			value = "INVOKE",
+-			target = "Lcom/seibel/distanthorizons/core/wrapperInterfaces/render/objects/ILodContainerUniformBufferWrapper;tryUpload(Lcom/seibel/distanthorizons/core/dataObjects/render/bufferBuilding/LodBufferContainer;)V",
++			target = "Lcom/seibel/distanthorizons/api/interfaces/render/renderDef/objects/IDhApiTerrainContainerUniformBufferWrapper;tryUpload(Lcom/seibel/distanthorizons/api/interfaces/render/renderDef/objects/IDhApiTerrainBufferContainer;)V",
+ 			shift = At.Shift.AFTER
+ 		)
+ 	)
+ 	private void cfi_uploadUniforms(
+-		RenderParams renderEventParam,
+-		boolean opaquePass,
+-		SortedArraySet<LodBufferContainer> bufferContainers,
+-		IProfilerWrapper profiler,
+ 		CallbackInfo ci,
+-		@Local(name = "bufferContainer") LodBufferContainer bufferContainer
++		@Local(name = "bufferContainer") IDhApiTerrainBufferContainer bufferContainer
+ 	) {
+ 		if (!Config.isModEnabled || !CompatibilityHook.isDHRenderingEnabled()) return;
+ 
+-		((BlazeLodBufferContainerExt) bufferContainer).cfi_upload();
++		if (bufferContainer instanceof BlazeLodBufferContainerExt ext)
++			ext.cfi_upload();
+ 	}
+ }
+diff --git a/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeLodBufferContainerMixin.java b/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeLodBufferContainerMixin.java
+index 5f29b86..20f5297 100644
+--- a/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeLodBufferContainerMixin.java
++++ b/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/BlazeLodBufferContainerMixin.java
+@@ -9,7 +9,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
+ import com.mojang.renderpearl.api.buffers.GpuBuffer;
+ import com.seibel.distanthorizons.core.dataObjects.render.bufferBuilding.LodBufferContainer;
+ import com.seibel.distanthorizons.core.pos.DhSectionPos;
+-import com.seibel.distanthorizons.core.pos.blockPos.DhBlockPos;
++import com.seibel.distanthorizons.api.objects.math.DhApiVec3i;
+ import com.seibel.distanthorizons.core.render.RenderThreadTaskHandler;
+ import net.minecraft.world.phys.Vec3;
+ import org.lwjgl.system.MemoryStack;
+@@ -27,7 +27,7 @@ import java.nio.ByteBuffer;
+ public abstract class BlazeLodBufferContainerMixin implements BlazeLodBufferContainerExt {
+ 	@Shadow
+ 	@Final
+-	public DhBlockPos minCornerBlockPos;
++	public DhApiVec3i minCornerBlockPos;
+ 
+ 	@Shadow
+ 	@Final
+@@ -39,7 +39,7 @@ public abstract class BlazeLodBufferContainerMixin implements BlazeLodBufferCont
+ 	private GpuBuffer cfi_fadeBuffer = null;
+ 
+ 	@Inject(method = "<init>", at = @At(value = "TAIL"))
+-	private void cfi_init(long pos, DhBlockPos minCornerBlockPos, CallbackInfo ci) {
++	private void cfi_init(CallbackInfo ci) {
+ 		cfi_fader = DHState.getFader(pos);
+ 	}
+ 
+@@ -99,8 +99,8 @@ public abstract class BlazeLodBufferContainerMixin implements BlazeLodBufferCont
+ 	@Unique
+ 	private boolean cfi_isInRenderDistance() {
+ 		int size = DhSectionPos.getChunkWidth(pos);
+-		int bX = (int) Math.floor((double) minCornerBlockPos.getX() / 16);
+-		int bZ = (int) Math.floor((double) minCornerBlockPos.getZ() / 16);
++		int bX = (int) Math.floor((double) minCornerBlockPos.x / 16);
++		int bZ = (int) Math.floor((double) minCornerBlockPos.z / 16);
+ 
+ 		Vec3 cameraPosition = Utils.cameraPosition();
+ 		int cX = (int) Math.floor(cameraPosition.x / 16);
+diff --git a/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/ShaderManagerMixin.java b/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/ShaderManagerMixin.java
+index 061f814..b89165b 100644
+--- a/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/ShaderManagerMixin.java
++++ b/common/src/main/java/com/koteinik/chunksfadein/compat/dh/mixin/blaze/ShaderManagerMixin.java
+@@ -36,10 +36,15 @@ public abstract class ShaderManagerMixin {
+ 			return original;
+ 	}
+ 
++	// DH 3.4.0 uses varying locations 0-8 in its Blaze terrain shaders (7 and 8 are new),
++	// so our varyings have to start after them.
++	@Unique
++	private static final int CFI_BASE_LOCATION = 9;
++
+ 	@Unique
+ 	private static ShaderInjector cfi_terrainVertexInjector() {
+ 		ShaderInjector injector = new ShaderInjector();
+-		FadeShader shader = new FadeShader().baseLocation(8);
++		FadeShader shader = new FadeShader().baseLocation(CFI_BASE_LOCATION);
+ 
+ 		injector.replace("#version 150", "#version 330 core");
+ 
+@@ -61,10 +66,10 @@ public abstract class ShaderManagerMixin {
+ 				.vertInitOutVars("localPos", "offsetPos")
+ 				.vertInitMod("localPos", "vertexWorldPos", false, "offsetPos", true)
+ 				// push water and lava slightly down
+-				.newLine("if (irisMaterial == 12u || irisMaterial == 6u) { vertexWorldPos.y -= 0.115; }")
++				.newLine("if (materialNormalTile.x == 12u || materialNormalTile.x == 6u) { vertexWorldPos.y -= 0.115; }")
+ 				.newLineIf(
+ 					Config.isFadeEnabled && !CompatibilityHook.isDHDitherEnabled(),
+-					"cfi_material = irisMaterial;"
++					"cfi_material = materialNormalTile.x;"
+ 				)
+ 				.flushMultiline()
+ 		);
+@@ -75,7 +80,7 @@ public abstract class ShaderManagerMixin {
+ 	@Unique
+ 	private static ShaderInjector cfi_terrainFragmentInjector() {
+ 		ShaderInjector injector = new ShaderInjector();
+-		FadeShader shader = new FadeShader().baseLocation(8);
++		FadeShader shader = new FadeShader().baseLocation(CFI_BASE_LOCATION);
+ 
+ 		injector.insertAfterInVars(
+ 			shader.dhSamplers()
+@@ -84,7 +89,7 @@ public abstract class ShaderManagerMixin {
+ 		);
+ 
+ 		if (Config.isFadeEnabled && !CompatibilityHook.isDHDitherEnabled())
+-			injector.insertAfterInVars(shader.withLoc(FadeShader.MATERIAL, "flat in int cfi_material;"));
++			injector.insertAfterInVars(shader.withLoc(FadeShader.MATERIAL, "flat in uint cfi_material;"));
+ 
+ 		injector.insertAfterInVars(
+ 			shader.fragInVars()
+diff --git a/common/src/main/resources/chunksfadein_dh.mixins.json b/common/src/main/resources/chunksfadein_dh.mixins.json
+index d465fe2..9dccc9a 100644
+--- a/common/src/main/resources/chunksfadein_dh.mixins.json
++++ b/common/src/main/resources/chunksfadein_dh.mixins.json
+@@ -11,20 +11,7 @@
+     "blaze.BlazeLodBufferContainerMixin",
+     "blaze.RenderPassWrapperMixin",
+     "blaze.RenderPipelineBuilderWrapperMixin",
+-    "blaze.ShaderManagerMixin",
+-    "ogl.iris.DHTerrainTransformerMixin",
+-    "ogl.iris.IrisGlDhMetaRendererMixin",
+-    "ogl.iris.IrisLodBufferContainerMixin",
+-    "ogl.iris.IrisLodRendererMixin",
+-    "ogl.iris.IrisLodRenderProgramMixin",
+-    "ogl.no_iris.NoIrisGlDhMetaRendererMixin",
+-    "ogl.no_iris.NoIrisLodBufferContainerMixin",
+-    "ogl.no_iris.NoIrisLodRendererMixin",
+-    "ogl.GlDhTerrainRendererMixin",
+-    "ogl.GlDhTerrainShaderProgramMixin",
+-    "ogl.GlShaderProgramMixin",
+-    "ogl.SSAOShaderMixin",
+-    "ogl.SSAOApplyShaderMixin"
++    "blaze.ShaderManagerMixin"
+   ],
+   "server": [],
+   "injectors": {
+diff --git a/gradle.properties b/gradle.properties
+index 0856578..aa7c30f 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,5 +1,5 @@
+ # Project
+-version = 3.0.29-26.3
++version = 3.0.29-26.3-dh340fix
+ group = com.koteinik.chunksfadein
+ java_version = 25
+ 
+@@ -38,7 +38,7 @@ iris_version = 1.11.6+26.3-fabric
+ iris_version_range_fabric = <1.10.7
+ iris_version_range_neoforge = [1.10.7,)
+ 
+-dh_version = 3.3.0-26.3
++dh_version = 3.4.0-26.3
+ modmenu_version = 18.0.0-alpha.7
+ crowdin_translate_version = 1.0.0
+ toml4j_version = 0.7.2

@@ -16,27 +16,28 @@ The mod still loads on 2.4.1 (Upgrade Arsenal 1.4.1): the quest bridge only uses
 
 ## Test status
 
-**The previous developer's handoff says the 2.5.0 preview was never launched or play-tested.** Do not put it on the
-server until someone has played it.
+**Nobody has played this pack.** The previous developer's handoff says the 2.5.0 preview was never launched or
+play-tested, and what has been checked since is automated. Do not put it on the server until someone has played it.
 
-What has been verified since (from this project's `HANDOFF.md`):
-- **Load-tested** with the patched Upgrade Arsenal 1.5.0 plus the 12 other pack jars:
-  - `gradlew runGameTestServer` passed: 35 tests, 124 pressure ratings, 111 quests mirrored.
-  - `runClient` reached the title screen.
-- **Release `v0.1.0-preview2`** (2.5.0-preview, patched Upgrade Arsenal and the 22:40 bleachmod jar) was run on a
-  dedicated server with a real client:
-  - all 23 Bleach structures locate and generate;
-  - every entity summons and dies cleanly;
-  - 216 loot tables roll;
-  - travel works.
-- **Not yet seen:**
-  - the Grand Compendium pages;
-  - the HUD and effects by eye;
-  - the Gigai Charm across a server restart;
-  - the 2.4.1 set with this jar;
-  - the client mods and resource packs below (added after that run);
-  - Upgrade Arsenal's own 1.5.0 self-test, which has about 90 failing checks, mostly stale expectations (see the
-    handoff).
+Release `v0.1.0-preview3` (2026-12-04; bleachmod jar of 04:30, Upgrade Arsenal `bleach-addons` jar of 04:28):
+- **Bleach game tests** (`gradlew runGameTestServer`, with the patched Upgrade Arsenal and the 12 other pack jars):
+  all 60 pass. 124 pressure ratings, 111 quests mirrored.
+- **Upgrade Arsenal self-test** (`gradlew runSelfTest` in its clone): see `Pack/upgradearsenal/README.md`. About 90
+  checks fail as they did before any patch; the new ones pass.
+- **Real client, unattended** (`gradlew runClient` with a screenshot script): the dev client with the patched Upgrade
+  Arsenal loads, joins a world and plays all 111 Bleach effects three ways (533 screenshots, no errors, no missing
+  sounds, worst frame 22 ms). This is also the only time this release's HUD, sounds and held models were loaded in a
+  client; nobody looked at them in play.
+- **The pack files** are built by `build_packs.py` and their contents listed; they were not installed through a
+  launcher. The 100 extra mods were client-tested by another session (see "Extra mod set") with earlier mod jars.
+
+Earlier releases:
+- `v0.1.0-preview2` (2.5.0-preview, patched Upgrade Arsenal and the 22:40 bleachmod jar) was run on a dedicated
+  server with a real client: all 23 Bleach structures locate and generate, every entity summons and dies cleanly, 216
+  loot tables roll, travel works.
+
+**Not yet seen by anyone:** the Grand Compendium pages, the HUD and effects in play, the Gigai Charm across a server
+restart, the 2.4.1 set with this jar, a dedicated server with this release.
 
 ## What a 2.5.0 pack needs from this project
 
@@ -49,11 +50,14 @@ The owner's other session ships the official pack files. It has to add exactly t
 | `Pack/overrides/config/bleachmod-balance.toml` | `overrides/config/` | The balance lane's pack values (`npcHealth` and `npcDamage` 1.25, the rest 1.0). |
 | `Pack/overrides/Player-Guide.md`, `Pack/overrides/Owner-Notes.md` | `overrides/` (instance root) | The pack's guide for players and notes for the owner. The preview zips had none, so these are new. |
 | `Pack/upgradearsenal/` (optional, when it exists) | replaces `overrides/mods/upgradearsenal-1.5.0-preview.jar` | The patched Upgrade Arsenal build (`ModSource/libs/upgradearsenal-1.5.0-bleach.jar`). Without it the preview jar stays. |
-| `Pack/tools/extra_mods.json` | manifest / index entries (downloaded, not bundled) | The client-tested extra set. Tested and waiting as `extra_mods.pending.json`; renaming it puts it in the build: see "Extra mod set" below. |
+| `Pack/tools/extra_mods.json` | manifest / index entries (downloaded, not bundled) | The client-tested extra set: 100 files, in the build since 2026-12-04. A copy of `extra_mods.pending.json`: see "Extra mod set" below. |
 
 The 13 CurseForge mods of the base pack are the same files in 2.4.1 and 2.5.0.
 
-## Client mods and resource packs from the 2.5.0 handoff (`Pack/tools/extra_mods.handoff.json`, not yet in the build)
+## Client mods and resource packs from the 2.5.0 handoff (`Pack/tools/extra_mods.handoff.json`, kept for reference)
+
+The build reads `extra_mods.json` (the 100-file set below), which holds every project of this file. This file is no
+longer read by anything.
 
 The file has one entry per file:
 - the pinned Modrinth version (version id, file name, size, sha1, sha512, `cdn.modrinth.com` URL, loaders, game
@@ -78,14 +82,8 @@ Contents:
   - Nothing switches them on. The pack ships no `options.txt`: one in `overrides/` would replace every player's
     settings on a fresh install and is ignored on update. Players enable both in Options > Resource Packs, and the
     Player Guide says so.
-- **Hyper Punchy is not on CurseForge.** Its CurseForge ids are null, so `build_packs.py --check` lists it as
-  "CurseForge: missing" and exits 1.
-  - A real build refuses until run with `--allow-missing-curseforge`. That flag leaves Hyper Punchy out of the
-    CurseForge zip only; the `.mrpack` keeps it.
-  - It is All Rights Reserved, so it cannot be bundled in `overrides/` either.
-- A larger, separate candidate set from another session sits in `Pack/tools/extra_mods.pending.json` (100 files,
-  client-tested 2026-12-04: Sodium 0.9.3, Distant Horizons 3.4.0, no Iris and no shader pack). The script does not
-  read it until it is renamed to `extra_mods.json`.
+- Hyper Punchy has CurseForge ids in the 100-file set, so the CurseForge zip lists it like the rest and
+  `--allow-missing-curseforge` is not needed. It is All Rights Reserved, so it is never bundled in `overrides/`.
 
 ## Fallback builder
 
@@ -109,10 +107,21 @@ with a NeoForge 26.3 file can go in. `Pack/tools/extra_mods.pending.json` holds 
 - The 2.5.0 handoff's client set (`extra_mods.handoff.json`) is folded in: all of its projects are in the pending
   file, including Visuality: Reforged, Spatial GUI and Hyper Punchy. Where the versions differ the pending file has
   the newer one (Spatial GUI 1.13.2, Particular Reforged 1.6.2, KotlinLangForge for Kotlin 2.5.0).
-- 14 entries carry the handoff's `curseforge` block (same file, matched by sha1). The other 86 have no CurseForge
-  ids yet, so `--check` lists them as "CurseForge: missing" and the CurseForge zip leaves them out.
+- **All 100 entries carry a `curseforge` block** (projectID, fileID, file page), so the CurseForge zip lists the
+  whole set and `--allow-missing-curseforge` is not needed for it. Looked up 2026-12-04 through `api.cfwidget.com`
+  (by slug, or by project id where the slug lookup fails) and CurseForge's own file pages. No project repeats one of
+  the base manifest's 13.
+  - 98 are the same bytes on both sites (same file name and size; CurseForge renames `+` and `[ ]` to `-`).
+  - **Macaw's Paths and Pavings 1.1.1:** CurseForge's file (9068783) is a rebuild, 80 bytes larger. Compared entry
+    by entry, only two description strings differ.
+  - **Jacaranda:** CurseForge has 1.0.7 (file 9781346), not yet 1.0.8, which reached Modrinth on 2026-12-03. The
+    CurseForge zip gets 1.0.7 and the `.mrpack` 1.0.8. It is a client-only mod. Move the `fileID` when 1.0.8 is on
+    CurseForge.
+  - Both entries say so in `differs_from_modrinth`.
 
-**To put the set in the build, rename the file to `extra_mods.json`.** Nothing else reads the pending file.
+**The set is in the build:** `Pack/tools/extra_mods.json` is a copy of the pending file (sha1 `0400228121…`), and
+`build_packs.py --check` resolves 100 files, all with CurseForge ids. To change the set, edit the pending file, test
+it, and copy it over `extra_mods.json` again.
 
 | Checked | Result |
 |---|---|
@@ -120,8 +129,11 @@ with a NeoForge 26.3 file can go in. `Pack/tools/extra_mods.pending.json` holds 
 | Game-test server: the 15 jars of the 2.5.0-preview-bleach profile plus the server-side mods (67 jars, Distant Horizons left out) | Loads, registries and tags clean, all 35 game tests pass, same as the pack alone. |
 | Client: the profile jars plus all 96 mods (111 jars), the 4 resource packs enabled | Joins a world and runs 75 s. No crash, no errors beyond the two harmless ones below. |
 | Client with the patched Chunks Fade In jar added (112 jars) | Joins a world and runs 90 s, same log. Its Distant Horizons hooks are applied (checked with `mixin.debug.export`). |
+| Same client at render distance 6, three in-game screenshots (6 s, 25 s, 80 s after joining) | Terrain runs to the horizon with no gap, hole or flicker where the distant terrain takes over. The fade itself is not visible in stills. |
+| Same client with CurseForge's copies of Macaw's Paths and Pavings and Jacaranda (1.0.7) swapped in | Joins a world and runs 60 s. The set of log errors is identical to the run with the Modrinth copies. |
 
-The client runs were unattended, in a flat test world: nobody has looked at the picture. Harmless log lines: ModernFix
+The client runs were unattended, in a flat test world; the picture was checked only in those three screenshots.
+Harmless log lines: ModernFix
 "No rules matched mixin 'perf.dynamic_resources'" and Inventory Interactions "No physics model for vanilla item" (one
 per modded item).
 
@@ -136,9 +148,11 @@ Rules the set follows:
   1.9.2, Better Block Entities 1.4.1. Update them together.
 - **Chunks Fade In is not in the list.** The Modrinth file (3.0.29) crashes on world join with Distant Horizons
   3.4.0. A patched build that fixes it is in `Pack/patched-mods/chunksfadein/` (jar, patch, source, licence, and a
-  README with what changed and what was tested). It is GPL-3.0 and not a Modrinth download: to ship it, bundle the
-  jar under `overrides/mods` on the client side and ship the patch or source with it. The pending file names it
-  under `bundled_builds`; `build_packs.py` does not read that key.
+  README with what changed and what was tested). **It ships in the pack (owner's decision 2026-12-04):** the jar is
+  in `overrides/mods/`, and because it is GPL-3.0 its patch, source zip and licence are in
+  `overrides/licenses/chunksfadein/`. It is a client mod: keep it out of a server pack. It is not a CurseForge or
+  Modrinth download, so a pack uploaded to CurseForge may have it questioned in review; the fallback is to delete
+  those four files. The pending file names it under `bundled_builds`; `build_packs.py` does not read that key.
 - **Sounds is client-only.** Modrinth lists it for servers, but it crashes a dedicated server on the first tag load
   (`TagPairHelper.buildCache`, null sound definitions).
 - **Distant Horizons** casts the server to `DedicatedServer`, so it cannot run under the game-test server; its server
@@ -148,13 +162,16 @@ Rules the set follows:
   the pack does not ship that setting.
 - **Resource packs are not switched on by the pack** (it ships no `options.txt`): Fresh Animations, its two
   extensions and Hyper Punchy are enabled by the player in Options > Resource Packs.
-- **Two effects ship switched off (owner request 2026-12-04).** Both files are the mods' own generated defaults with
+- **Three effects ship switched off (owner request 2026-12-04).** The files are the mods' own generated defaults with
   only the named keys changed, and the client was run with them (loads, values kept):
   - `overrides/config/spatial-gui.json5`: `enabled: false`. Spatial GUI is the mod that turns the inventory into a
     floating 3D panel and swings the camera to third person when it opens.
   - `overrides/config/punchy/punchy_config.json`: `enableModelPartsGlow` and `enableBlurGlowAtDark` set to `false`.
     That is Punchy!'s emissive glow on the items held in first person.
-  - Players can turn either back on in the mods' config screens. Like every file in `overrides/config`, they
+  - `overrides/config/jacaranda/jacaranda.json`: in `contexts`, `firstPerson`, `particlesFirstPerson` and
+    `thirdPerson` set to `false`. Jacaranda draws an outline, glow and halo on enchanted and rare items; this turns
+    that off for items in the hand and leaves it on in the inventory, on armour, on dropped items and in item frames.
+  - Players can turn any of them back on in the mods' config screens. Like every file in `overrides/config`, they
     replace a player's own copy when the pack is installed or updated.
 - **Already in the pack, pack version kept:** Terralith, Tectonic (3.0.31, not the 3.1.0 beta), AppleSkin, GeckoLib,
   Resourceful Lib, Friends & Foes, Lithostitched.
@@ -205,20 +222,16 @@ per-tag blacklist, so the list is by item id; **a new earned item must be added 
 - The 2.5.0-preview blacklist is still only the first 11 of 2.4.1's 106 Upgrade Arsenal entries. Boss cores, boss
   armour, serums, offerings, lures and the rest are no longer listed. Whether to restore them is the pack owner's call.
 
-## Bleachmod loot in Upgrade Arsenal's chests (mod side, for reference)
+## Loot stays with its own theme (mod side, for reference)
 
-Two global loot modifiers (`data/bleachmod/loot_modifiers/arsenal_common.json` and `arsenal_rare.json`, type
-`neoforge:add_table`, loaded only when `upgradearsenal` is loaded) roll an extra bleachmod table into Upgrade Arsenal's
-chests. All targeted tables exist in 1.5.0. Ids that a pack lacks (the HxH chests on 2.4.1) simply never match.
-
-| Table | Upgrade Arsenal chests | Rolls (each independent) |
-|---|---|---|
-| `bleachmod:compat/arsenal_common` | caves (`cave_*`), `common`, cursed sites and schools, `sunken`, Titan towns, and since 1.5.0 the Hunter x Hunter sites `hxh_chimera_nest`, `hxh_exam_site`, `hxh_greed_island`, `hxh_heavens_arena`, `hxh_hunter_hq`, `hxh_meteor_city`, `hxh_whale_island` | Reishi Crystal 35% (1-2), Spirit Thread 15%, Soul Candy 20% (1-2), a history book 6%, Name Slip 3%, Asauchi 8% |
-| `bleachmod:compat/arsenal_rare` | cleared-site rewards, the five lairs, `malevolent_shrine`, `rare`, `titan_vault`, and since 1.5.0 the boss sites `hxh_gorteau_palace`, `hxh_troupe_hideout`, `hxh_yorknew_auction`, `hxh_zoldyck_estate` | Reishi Crystal 60% (2-4), Spirit Thread 35% (1-2), Tempering Stone 15%, a history book 15%, Name Slip 8%, Asauchi 20% |
-
-Jujutsu High, the Gojo rooftop, Tokyo street, Kyoto gate, the Scout HQ, Kin settlements, Domain dungeons and the arc
-instances have no loot tables (arc and Domain rewards are given in code), so nothing is added there and no arc-exclusive
-reward is touched.
+Owner ruling 2026-12-04: Bleach items are found only in Bleach structures, and Bleach chests hold only Bleach and
+vanilla items.
+- The two global loot modifiers that rolled a bleachmod table into Upgrade Arsenal's chests
+  (`loot_modifiers/arsenal_common.json`, `arsenal_rare.json`) and their `compat/` tables are removed.
+- `python ModSource/tools/check_loot_ids.py` checks every bleachmod loot table for a foreign item id and fails the
+  check on one.
+- Upgrade Arsenal does the same per theme on its side: Titan gear and Greed Island cards no longer land in other
+  themes' chests (see `Pack/upgradearsenal/README.md`).
 
 ## Other configs
 

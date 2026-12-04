@@ -12,7 +12,7 @@ Minecraft 26.3 with NeoForge. You awaken **one** anime power (Cursed Energy, Hea
    - **Cursed Energy**: rolls a random technique.
    - **Heaven's Pact**: a body made strong by giving up cursed energy.
    - **Nen**: rolls a Nen type and a Hatsu.
-   - **Spiritual Pressure**: the Bleach powers. It is listed under "Also in this pack".
+   - **Spiritual Pressure** (Reiatsu): the Bleach powers. The card only wakes your spirit power; you still earn a path in the world (section 8).
 2. You get **one power**. To switch later you need a special item, and switching wipes your old power (your skill points are refunded).
    - **Cursed Womb** switches you to Cursed Energy.
    - **Hunter's Awakening** switches you to Nen.
@@ -21,7 +21,7 @@ Minecraft 26.3 with NeoForge. You awaken **one** anime power (Cursed Energy, Hea
 3. Kill things to earn **renown**. Renown raises your level, up to **level 30**.
    - Each level gives a skill point. Spend points in the skill tree (**K**).
    - Your grade rises with level: Grade 4 at the start, Grade 3 at level 5, Grade 2 at level 10, Grade 1 at level 16, Special Grade at level 24.
-4. Press **I** for your quests. They come in tabs: Minecraft, Jujutsu, Attack on Titan and Hunter x Hunter.
+4. Press **I** for your quests. They come in tabs: Minecraft, Jujutsu, Attack on Titan, Hunter x Hunter and, for Spiritual Pressure, the 111 quests of the Bleach Handbook. One tracker on screen follows them all.
 
 ### Keys (all can be changed in Options > Controls > Key Binds)
 
@@ -40,7 +40,8 @@ Minecraft 26.3 with NeoForge. You awaken **one** anime power (Cursed Energy, Hea
 | **U** | Show the uses of the item under your mouse. Also works with a screen open. |
 | **,  .  `  ;  '** | Squads: map, team, ping (hold), markers, minimap |
 
-- **Bleach: Soul Reaper keys ship unbound.** You set them yourself under Options > Controls > Key Binds > "Bleach: Soul Reaper": Release, Special, Shunpo, Hollow Mask, Charms and Skill Tree. A chat line reminds you on login while they are unset.
+- **Spiritual Pressure uses the same keys.** **Z** releases your sword (Shikai, then Bankai), **V** is your technique (sneak for the second one), **B** is the flash step (Shunpo), **N** is the Hollow mask, **M** also casts your technique, and **K** opens the Bleach skill tree. Your Reiatsu, form and level show in the same bar as the other powers.
+- Bleach: Soul Reaper also has keys of its own under Options > Controls > Key Binds > "Bleach: Soul Reaper". They ship unbound, and you do not need them in this pack.
 - Upgrade Arsenal's **O** key may share a key with a vanilla control. If something does not respond, check Key Binds for red entries.
 
 ---
@@ -158,8 +159,8 @@ There are 16 new cursed tools, from Grade 4 to Special Grade. They are found in 
 
 - **ODM gear** (reworked):
   - Wear it on your legs and hold a blade, then right-click: **each press fires one hook**, up to two at once. The range is 36 blocks.
-  - **Controls:** W reels in, S lets the line out for a free swing, A/D swing sideways, Jump is a gas burst, Sneak lets go.
-  - The cable stays steady and the swing is smoother than before.
+  - **Controls:** the winch pulls you in at a steady pace by itself and slows on the last blocks. W is full power, S switches the winch off for a free swing, A/D swing sideways, Jump is a gas burst, Sneak lets go. You fly toward where you look.
+  - When the tank runs dry, a gas canister from your inventory is swapped in by itself.
 - **Titan Shifting:**
   - Craft a shifter serum from spinal fluid, a serum base and the boss trophies of that Titan, then right-click it. You can hold one Titan power.
   - To transform, sneak and right-click a block twice with an empty hand, or use `/titan shift`. Leave with `/titan exit`.
@@ -269,7 +270,13 @@ You get **one sword per player**. The Ritual of Surrender gives you back a blank
   - It is a night desert with the Menos Forest below. You find Las Noches and its vault, the Proving Pit, three Privaron towers and lost expedition camps.
   - A Hollow tide sweeps through regularly.
 
-**Bleach keys are unbound.** Set Release, Special (sneak and Special for your second technique), Shunpo, Hollow Mask, Charms and the Bleach Skill Tree in Key Binds. The Bleach skill tree also has a button in your inventory.
+**Keys:** the pack's power keys drive the Bleach powers (see the key table in section 1). The Bleach skill tree also has a button in your inventory.
+
+**Charms:** the three charm slots are in your inventory. The small toggle by your player preview swaps the armour column for the charm slots.
+
+**Techniques mark the world.** Ice techniques freeze the ground and raise spikes that shatter after a while, fire scorches and melts, Getsuga Tensho gouges, petals shred leaves and grass. Chests, protected places and generated structures are never touched. An operator can switch it off with `/gamerule bleachmod:zanpakuto_terrain false`.
+
+**Flash step costs Reiatsu:** 10 on the ground, 20 in the air.
 
 The **Grand Compendium** has a **Bleach** chapter (spiritual pressure, the Zanpakuto, the three paths, the worlds and how to build a Senkaimon), plus Bleach pages in the structure, metal, tool, armour, foe and boss chapters.
 
@@ -279,13 +286,14 @@ The **Grand Compendium** has a **Bleach** chapter (spiritual pressure, the Zanpa
 
 - **Personal (gold) chests:** chests, barrels and chest minecarts in generated places give **every player their own loot**.
   - A container you have not searched yet looks gold; one you have searched looks grey.
-  - Earned Bleach items (Asauchi, Zanpakuto, Hollow Masks, Hell Butterflies, Garganta Shards and relics) do **not** come out of other mods' personal chests. Find them in Bleach places.
+  - **Loot stays with its own theme.** Bleach items are found only in Bleach places, and Bleach chests hold only Bleach and vanilla items. Titan gear and Greed Island cards likewise stay in their own places.
 - **PvP is opt-in.** Type `/pvp on`. Players only hurt each other when **both** have PvP on.
   - PvP damage is reduced, and no single hit takes more than 40% of your health.
   - `/pvp off` turns it back off.
 - **Structures:**
-  - Other mods' structures appear a little less often than their defaults (92%) and with more space between them.
-  - Bleach structures are spread out further (about 60% of their old density). They keep clear of villages and of each other.
+  - **Places keep apart.** The pack's places no longer stand in clusters: every place keeps at least about 100 blocks from the next one, whichever mod it comes from, and at most four stand within 256 blocks before a common ruin is left out. Rare and quest places always win over common ruins.
+  - This holds for newly generated land only. Land you explored before this version keeps its clusters.
+  - Bleach structures are spread out further (about 60% of their old density) and keep clear of villages.
 - **Boss fights lock the arena:** while a boss is alive inside its structure, you cannot break or place blocks there.
 - **Cursed sites** keep their ground and chests safe from techniques and explosions. You can still mine them by hand.
 

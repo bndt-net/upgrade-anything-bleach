@@ -1,0 +1,892 @@
+From 25d44d187e707d315fddc7a53da8242f122b6ae5 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 04:27:46 -0800
+Subject: [PATCH 09/15] Quests: richer rewards on every path, steps with extras
+ and Quests.settle for other mods' paths
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/ClientQuests.java |  6 ++
+ .../upgradearsenal/ClientQuestsScreen.java    | 18 +++-
+ .../java/com/upgradearsenal/HxhQuest.java     | 75 ++++++++------
+ .../java/com/upgradearsenal/QuestAll.java     |  1 +
+ .../java/com/upgradearsenal/QuestBosses.java  |  4 +-
+ .../java/com/upgradearsenal/QuestJujutsu.java | 73 ++++++++------
+ .../com/upgradearsenal/QuestMinecraft.java    | 99 +++++++++++--------
+ .../java/com/upgradearsenal/QuestPath.java    | 21 ++++
+ .../com/upgradearsenal/QuestRewardsTest.java  |  2 +
+ .../java/com/upgradearsenal/QuestTest.java    |  8 +-
+ .../java/com/upgradearsenal/QuestTitans.java  | 92 +++++++++--------
+ src/main/java/com/upgradearsenal/Quests.java  | 86 +++++++++++++++-
+ .../assets/upgradearsenal/guide/topics.json   |  6 +-
+ 13 files changed, 335 insertions(+), 156 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ClientQuests.java b/src/main/java/com/upgradearsenal/ClientQuests.java
+index 71e1476..c121418 100644
+--- a/src/main/java/com/upgradearsenal/ClientQuests.java
++++ b/src/main/java/com/upgradearsenal/ClientQuests.java
+@@ -131,6 +131,12 @@ public final class ClientQuests {
+         else mc.gui.setScreen(new ClientQuestsScreen());
+     }
+ 
++    /** Opens the screen on the tab of this path: for a mod whose own quest book hands over to this screen. */
++    public static void open(String pathId) {
++        ClientQuestsScreen.show(pathId);
++        open();
++    }
++
+     static String tr(String key, Object... args) {
+         return Component.translatable("quest.upgradearsenal." + key, args).getString();
+     }
+diff --git a/src/main/java/com/upgradearsenal/ClientQuestsScreen.java b/src/main/java/com/upgradearsenal/ClientQuestsScreen.java
+index 30b6dc9..45da7fc 100644
+--- a/src/main/java/com/upgradearsenal/ClientQuestsScreen.java
++++ b/src/main/java/com/upgradearsenal/ClientQuestsScreen.java
+@@ -63,6 +63,11 @@ public class ClientQuestsScreen extends ClientUiScreen {
+         SELECTED.clear();
+     }
+ 
++    /** The tab the screen shows when it is opened next (a path that is not there: the first one). */
++    static void show(String pathId) {
++        tab = pathId == null ? "" : pathId;
++    }
++
+     private QuestPath path() {
+         List<QuestPath> all = ClientQuests.paths();
+         for (QuestPath p : all) if (p.id.equals(tab)) return p;
+@@ -549,9 +554,10 @@ public class ClientQuestsScreen extends ClientUiScreen {
+         float by = y + h - 9f - 15f;
+         buttons(g, p, s, v, lx, by, lw, t);
+         float help = s.helps.isEmpty() ? 0f : 8f;
+-        float ry = by - (s.rewards.isEmpty() ? 0f : 31f) - help;
+-        if (!s.rewards.isEmpty() && ry > ty - 4f) rewards(g, s, st, lx, ry, lw);
+-        else if (!s.rewards.isEmpty()) rewards(g, s, st, lx, by - 29f - help, lw);
++        // the head and the row of icons, and above that row one line for what another mod pays itself
++        float block = (s.rewards.isEmpty() ? s.extras.isEmpty() ? 0f : 10f : 31f) + (s.extras.isEmpty() ? 0f : 8f);
++        float ry = by - block - help;
++        if (block > 0f) rewards(g, s, st, lx, ry > ty - 4f ? ry : ry + 2f, lw);
+     }
+ 
+     private float rows(GuiGraphicsExtractor g, String head, List<QuestPath.Goal> goals, List<Integer> now, float x, float y, float w, int col) {
+@@ -592,6 +598,12 @@ public class ClientQuestsScreen extends ClientUiScreen {
+         QuestPath.Reward pick = s.choiceReward();
+         ClientUiDraw.text(g, this.font, ClientQuests.tr(pick != null ? "screen.choose" : "screen.rewards"), x, y, argb(1f, ClientUiTheme.TEXT_FAINT), S, false);
+         float rx = x, ry = y + 8f;
++        if (!s.extras.isEmpty()) {
++            StringBuilder line = new StringBuilder();
++            for (QuestPath.Extra e : s.extras) line.append(line.isEmpty() ? "" : "   ").append(e.label().getString());
++            ClientUiDraw.text(g, this.font, ClientUiDraw.fit(this.font, line.toString(), w, S), x, ry + 0.5f, argb(1f, ClientUiTheme.ENERGY), S, false);
++            ry += 8f;
++        }
+         if (!s.helps.isEmpty()) {
+             Component what = s.helps.get(0).text();
+             for (int i = 1; i < s.helps.size(); i++) what = Component.empty().append(what).append(", ").append(s.helps.get(i).text());
+diff --git a/src/main/java/com/upgradearsenal/HxhQuest.java b/src/main/java/com/upgradearsenal/HxhQuest.java
+index 7feeb4a..33468c6 100644
+--- a/src/main/java/com/upgradearsenal/HxhQuest.java
++++ b/src/main/java/com/upgradearsenal/HxhQuest.java
+@@ -46,73 +46,84 @@ public final class HxhQuest {
+     static QuestPath path() {
+         QuestPath p = new QuestPath(PATH, 0x3FAE4A, 4, "hunter_license");
+ 
++        // Rewards (2.x rebalance): Hunter Coins on every step (a card pack costs 5 at Heavens Arena), about one and a half
++        // to twice the renown, every arc ends on Hunter gear, a card haul or a Nen relic, and three more Hunter's Insights
++        // (Uvogin, Neferpitou, Meruem). The exam steps keep no choice: HxhTest claims them without one.
+         QuestPath.Chapter c = p.chapter("exam");
+         c.step("zaban").icon("minecraft:cooked_beef").home(HxhSite.EXAM_SITE.id).goal(visit(HxhSite.EXAM_SITE, "zaban"))
+-                .item("minecraft:cooked_beef", 8).item("minecraft:bread", 8);
++                .item("minecraft:cooked_beef", 12).item("hunter_coin", 5);
+         c.step("tunnel").icon("minecraft:leather_boots").goal(QuestPath.Goal.count("hxh_tunnel", 1, G + "tunnel"))
+-                .item("minecraft:golden_carrot", 8).renown(60);
++                .item("minecraft:golden_carrot", 12).item("hunter_coin", 5).renown(100);
+         c.step("trick_tower").icon("minecraft:chiseled_stone_bricks").goal(QuestPath.Goal.count("hxh_tower", 1, G + "tower"))
+-                .item("minecraft:ender_pearl", 4).renown(90);
++                .item("minecraft:ender_pearl", 6).item("hunter_coin", 8).renown(150);
+         c.step("final_phase").icon("hunter_license").goal(QuestPath.Goal.count("hxh_spar_" + HxhCast.HANZO, 1, G + "hanzo"))
+-                .item("hunter_license", 1).item("hunter_insight", 1).renown(150).grantTitle("quest.upgradearsenal.title.hunter");
++                .item("hunter_license", 1).item("hunter_insight", 1).item("hunter_coin", 25).item("minecraft:golden_apple", 2).renown(250)
++                .grantTitle("quest.upgradearsenal.title.hunter");
+ 
+         c = p.chapter("heavens_arena");
+         c.step("arena").icon("minecraft:quartz_pillar").goal(visit(HxhSite.HEAVENS_ARENA, "arena"))
+-                .item("minecraft:cooked_porkchop", 12).item("minecraft:emerald", 6);
++                .item("minecraft:cooked_porkchop", 16).item("hunter_coin", 10);
+         c.step("floor_200").icon("minecraft:ladder").goal(QuestPath.Goal.count("hxh_floor200", 1, G + "floor200"))
+-                .item("minecraft:golden_apple", 2).renown(120);
++                .item("minecraft:golden_apple", 3).item("hunter_coin", 15).item("greed_island_card_pack", 1).renown(200);
+         c.step("awakening").icon("minecraft:experience_bottle").goal(QuestPath.Goal.check(G + "awakening", HxhQuest::awakened))
+-                .item("hunter_insight", 1).renown(200);
+-        c.step("hisoka").icon("hisoka_deck").goal(boss(HxhCast.HISOKA)).item("hunter_insight", 1).item("minecraft:diamond", 3).renown(250);
++                .item("hunter_insight", 1).item("nen_weights", 1).item("hunter_divination_glass", 1).renown(300);
++        c.step("hisoka").icon("hisoka_deck").goal(boss(HxhCast.HISOKA)).item("hunter_insight", 1).item("minecraft:diamond", 6).item("hisoka_card", 16)
++                .item("hunter_coin", 25).choice("killua_yoyo", "gon_fishing_rod", "leorio_briefcase").renown(400);
+ 
+         c = p.chapter("zoldyck");
+         c.step("kukuroo").icon("minecraft:dark_oak_log").goal(visit(HxhSite.ZOLDYCK_ESTATE, "kukuroo"))
+-                .item("minecraft:cooked_beef", 12).item("minecraft:iron_ingot", 8);
++                .item("minecraft:cooked_beef", 16).item("minecraft:iron_ingot", 16).item("hunter_coin", 10);
+         c.step("testing_gate").icon("minecraft:iron_block").goal(QuestPath.Goal.count("hxh_gate", 1, G + "gate"))
+-                .item("minecraft:potion#strong_strength", 2).renown(150);
+-        c.step("illumi").icon("minecraft:ender_eye").goal(boss(HxhCast.ILLUMI)).item("hunter_insight", 1).item("minecraft:diamond", 4).renown(300);
++                .item("minecraft:potion#strong_strength", 3).item("hunter_coin", 15).renown(250);
++        c.step("illumi").icon("minecraft:ender_eye").goal(boss(HxhCast.ILLUMI)).item("hunter_insight", 1).item("minecraft:diamond", 6)
++                .item("minecraft:golden_apple", 4).item("hunter_coin", 30).renown(450);
+ 
+         c = p.chapter("yorknew");
+         c.step("auction").icon("minecraft:gold_ingot").goal(visit(HxhSite.YORKNEW_AUCTION, "auction"))
+-                .item("minecraft:emerald", 16).item("minecraft:gold_ingot", 8);
+-        c.step("hideout").icon("minecraft:cobweb").goal(visit(HxhSite.TROUPE_HIDEOUT, "hideout")).item("minecraft:golden_apple", 2);
+-        c.step("uvogin").icon("minecraft:tnt").goal(boss(HxhCast.UVOGIN)).item("minecraft:diamond", 4)
+-                .item("minecraft:enchanted_book#protection:3", 1).renown(300);
++                .item("minecraft:emerald", 24).item("minecraft:gold_ingot", 12).item("hunter_coin", 20);
++        c.step("hideout").icon("minecraft:cobweb").goal(visit(HxhSite.TROUPE_HIDEOUT, "hideout")).item("minecraft:golden_apple", 3).item("hunter_coin", 10).renown(150);
++        c.step("uvogin").icon("minecraft:tnt").goal(boss(HxhCast.UVOGIN)).item("hunter_insight", 1).item("minecraft:diamond", 6)
++                .item("minecraft:enchanted_book#protection:4", 1).renown(450);
+         c.step("chrollo").icon("minecraft:book").goal(boss(HxhCast.CHROLLO)).item("hunter_insight", 1)
+-                .item("minecraft:enchanted_book#sharpness:4", 1).renown(350);
++                .item("minecraft:enchanted_book#sharpness:5", 1).item("minecraft:enchanted_golden_apple", 1).item("hunter_coin", 40).renown(550);
+ 
+         c = p.chapter("greed_island");
+-        c.step("ruins").icon("greed_island_spell_card").goal(visit(HxhSite.GREED_ISLAND, "greed_island")).item("greed_island_spell_card", 3);
++        c.step("ruins").icon("greed_island_spell_card").goal(visit(HxhSite.GREED_ISLAND, "greed_island")).item("greed_island_spell_card", 5)
++                .item("greed_island_binder", 1).item("greed_island_card_pack", 2);
+         c.step("bisky").icon("minecraft:pink_dye").goal(QuestPath.Goal.count("hxh_spar_" + HxhCast.BISKY, 1, G + "bisky"))
+-                .item("minecraft:golden_apple", 3).renown(200);
++                .item("minecraft:golden_apple", 4).item("greed_island_card_pack", 2).item("hunter_coin", 15).renown(300);
+         c.step("genthru").icon("minecraft:fire_charge").goal(boss(HxhCast.GENTHRU)).item("hunter_insight", 1)
+-                .item("greed_island_spell_card", 4).renown(350);
++                .item("greed_island_spell_card", 6).item("greed_island_card_pack", 4).item("hunter_coin", 40).renown(550);
+ 
+         c = p.chapter("chimera");
+-        c.step("ngl").icon("minecraft:mud_bricks").goal(visit(HxhSite.CHIMERA_NEST, "ngl")).item("minecraft:cooked_beef", 16);
++        c.step("ngl").icon("minecraft:mud_bricks").goal(visit(HxhSite.CHIMERA_NEST, "ngl")).item("minecraft:cooked_beef", 24).item("minecraft:golden_apple", 2)
++                .item("hunter_coin", 10);
+         c.step("ants").icon("minecraft:spider_eye").goal(QuestPath.Goal.count("hxh_ants", ANTS, G + "ants"))
+-                .item("minecraft:diamond", 3).renown(200);
+-        c.step("pitou").icon("minecraft:white_wool").goal(boss(HxhCast.PITOU)).item("hunter_insight", 1)
+-                .item("minecraft:netherite_scrap", 2).renown(450);
++                .item("minecraft:diamond", 5).item("hunter_coin", 15).renown(300);
++        c.step("pitou").icon("minecraft:white_wool").goal(boss(HxhCast.PITOU)).item("hunter_insight", 2)
++                .item("minecraft:netherite_scrap", 3).item("hunter_coin", 30).renown(650);
+         c.step("palace").icon("minecraft:quartz_block").goal(visit(HxhSite.GORTEAU_PALACE, "palace"))
+-                .item("minecraft:golden_apple", 4);
+-        c.step("meruem").icon("minecraft:dragon_head").goal(boss(HxhCast.MERUEM)).item("hunter_insight", 2)
+-                .item("minecraft:netherite_ingot", 1).item("minecraft:enchanted_golden_apple", 1).renown(800)
++                .item("minecraft:golden_apple", 6).item("hunter_coin", 20).renown(200);
++        c.step("meruem").icon("minecraft:dragon_head").goal(boss(HxhCast.MERUEM)).item("hunter_insight", 3)
++                .item("minecraft:netherite_ingot", 2).item("minecraft:enchanted_golden_apple", 3).item("hunter_coin", 64)
++                .choice("relic_ko_charm", "relic_en_compass", "relic_aura_vessel").renown(1500)
+                 .grantTitle("quest.upgradearsenal.title.double_star");
+ 
+         c = p.side("hunter_life");
+         c.step("whale_island").icon("minecraft:fishing_rod").goal(visit(HxhSite.WHALE_ISLAND, "whale_island"))
+-                .item("minecraft:cooked_cod", 12).item("minecraft:fishing_rod", 1);
++                .item("minecraft:cooked_cod", 16).item("minecraft:fishing_rod", 1).item("minecraft:enchanted_book#luck_of_the_sea:3", 1);
+         c.step("hq").icon("minecraft:green_banner").opens(QuestPath.Goal.step(step("final_phase")))
+-                .goal(visit(HxhSite.HUNTER_HQ, "hq")).item("minecraft:emerald", 12);
++                .goal(visit(HxhSite.HUNTER_HQ, "hq")).item("minecraft:emerald", 16).item("hunter_coin", 20);
+         c.step("netero").icon("minecraft:snowball").opens(QuestPath.Goal.step(step("hq")))
+-                .goal(QuestPath.Goal.count("hxh_spar_" + HxhCast.NETERO, 1, G + "netero")).item("hunter_insight", 1).renown(300);
++                .goal(QuestPath.Goal.count("hxh_spar_" + HxhCast.NETERO, 1, G + "netero")).item("hunter_insight", 1)
++                .item("minecraft:enchanted_golden_apple", 1).renown(500);
+         c.step("zushi").icon("minecraft:white_dye").opens(QuestPath.Goal.step(step("arena")))
+-                .goal(QuestPath.Goal.count("hxh_spar_" + HxhCast.ZUSHI, 1, G + "zushi")).item("minecraft:bread", 12).renown(60);
++                .goal(QuestPath.Goal.count("hxh_spar_" + HxhCast.ZUSHI, 1, G + "zushi")).item("minecraft:cooked_beef", 12).item("hunter_coin", 10).renown(120);
+         c.step("meteor_city").icon("minecraft:iron_bars").goal(visit(HxhSite.METEOR_CITY, "meteor_city"))
+-                .item("minecraft:iron_ingot", 12).item("minecraft:emerald", 6);
++                .item("minecraft:iron_ingot", 20).item("minecraft:emerald", 10).item("hunter_coin", 10);
+         c.step("ant_hunter").icon("minecraft:iron_sword").opens(QuestPath.Goal.step(step("ngl")))
+-                .goal(QuestPath.Goal.count("hxh_ants", ANT_HUNTER, G + "ant_hunter")).item("minecraft:diamond", 6).renown(300);
++                .goal(QuestPath.Goal.count("hxh_ants", ANT_HUNTER, G + "ant_hunter")).item("minecraft:diamond", 10).item("chimera_mandible", 1)
++                .item("hunter_coin", 30).renown(500);
+         return p;
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/QuestAll.java b/src/main/java/com/upgradearsenal/QuestAll.java
+index 8d8a29c..482fb85 100644
+--- a/src/main/java/com/upgradearsenal/QuestAll.java
++++ b/src/main/java/com/upgradearsenal/QuestAll.java
+@@ -19,6 +19,7 @@ final class QuestAll {
+         QuestPath.Step s = p.chapter("pack").step("everything").icon("minecraft:nether_star");
+         for (String line : LINES) s.goal(QuestPath.Goal.value(G + line, 100, q -> percent(QuestData.get(q), line)));
+         s.choice("mjolnir", "orbital_beacon", "singularity_orb", "chrono_watch").item("fate_die", 6)
++                .item("minecraft:netherite_ingot", 4).item("minecraft:enchanted_golden_apple", 4).item("minecraft:nether_star", 1).renown(2000)
+                 .grantTitle("quest.upgradearsenal.title.three_worlds");
+         return p;
+     }
+diff --git a/src/main/java/com/upgradearsenal/QuestBosses.java b/src/main/java/com/upgradearsenal/QuestBosses.java
+index 010eb92..1b8df83 100644
+--- a/src/main/java/com/upgradearsenal/QuestBosses.java
++++ b/src/main/java/com/upgradearsenal/QuestBosses.java
+@@ -28,8 +28,8 @@ final class QuestBosses {
+         disaster(DisasterKinds.SUKUNA_HEIAN).repeatRenown(0).name("quest.upgradearsenal.boss.sukuna_heian");
+         disaster(DisasterKinds.MAHITO, DisasterKinds.MAHITO_SPIRIT).repeatRenown(0);
+         // forms that normally turn into the next one: in a trial they end there, pay nothing themselves and drop nothing
+-        disaster(DisasterKinds.SUKUNA_VESSEL).repeatRenown(150).noTrialLoot().name("quest.upgradearsenal.boss.sukuna_vessel");
+-        disaster(DisasterKinds.SUKUNA_AWAKENED).repeatRenown(250).noTrialLoot().name("quest.upgradearsenal.boss.sukuna_awakened");
++        disaster(DisasterKinds.SUKUNA_VESSEL).repeatRenown(225).noTrialLoot().name("quest.upgradearsenal.boss.sukuna_vessel");
++        disaster(DisasterKinds.SUKUNA_AWAKENED).repeatRenown(375).noTrialLoot().name("quest.upgradearsenal.boss.sukuna_awakened");
+         DisasterBoss.formChanged = Quests::formChanged;
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/QuestJujutsu.java b/src/main/java/com/upgradearsenal/QuestJujutsu.java
+index 4227256..a046735 100644
+--- a/src/main/java/com/upgradearsenal/QuestJujutsu.java
++++ b/src/main/java/com/upgradearsenal/QuestJujutsu.java
+@@ -67,80 +67,91 @@ final class QuestJujutsu {
+     static QuestPath path() {
+         QuestPath p = new QuestPath(PATH, 0xB06BFF, 0, "cursed_crystal");
+ 
++        // Rewards (2.x rebalance): every step pays about twice what it did, every chapter ends on a cursed tool or a piece of
++        // the uniform, Fate Dice are unchanged. Renown before Mahito stays under half of level 8 (QuestRewardsTest), and no
++        // infernite, netherite, silver or echo shard is added before the steps that need them.
+         QuestPath.Chapter c = p.chapter("awakening");
+-        c.step("awaken").icon("cursed_focus").goal(QuestPath.Goal.check(G + "awaken", QuestJujutsu::awakened)).item("cursed_crystal", 4).item("minecraft:bread", 8);
++        c.step("awaken").icon("cursed_focus").goal(QuestPath.Goal.check(G + "awaken", QuestJujutsu::awakened)).item("cursed_crystal", 4)
++                .item("minecraft:cooked_beef", 12).item("minecraft:torch", 16);
+         c.step("technique").icon("codex").pactText()
+                 .goal(QuestPath.Goal.any(G + "technique", QuestPath.Goal.tally("technique_hits", 5, G + "technique"), QuestPath.Goal.tally("melee_hits", 10, G + "technique")))
+-                .pactGoal(QuestPath.Goal.tally("melee_hits", 10, G + "melee_hits")).item("minecraft:cooked_beef", 8).renown(60);
+-        c.step("skill").goal(QuestPath.Goal.value(G + "skill", 1, q -> SkillTree.spent(PlayerData.get(q)))).item("fate_die", 1).item("minecraft:torch", 16);
++                .pactGoal(QuestPath.Goal.tally("melee_hits", 10, G + "melee_hits")).item("minecraft:golden_carrot", 12).renown(100);
++        c.step("skill").goal(QuestPath.Goal.value(G + "skill", 1, q -> SkillTree.spent(PlayerData.get(q)))).item("fate_die", 1).item("minecraft:experience_bottle", 8);
+         c.step("sight").icon("minecraft:ender_eye").pactText().goal(QuestPath.Goal.tally("sight", 1, G + "sight"))
+-                .pactGoal(QuestPath.Goal.tally("melee_kills", 3, G + "melee_kills")).item("minecraft:golden_apple", 2);
++                .pactGoal(QuestPath.Goal.tally("melee_kills", 3, G + "melee_kills")).item("minecraft:golden_apple", 3).item("cursed_kunai", 8);
+ 
+         c = p.chapter("grade4");
+-        c.step("exorcise").goal(QuestPath.Goal.killKind("curse_low", 5, G + "curse_low")).item("silver_sword", 1).item("bronze_ingot", 3).helps(PATH + "/fieldwork");
+-        c.step("level2").goal(QuestPath.Goal.level(2)).item("curse_glasses", 1).item("minecraft:coal", 16);
++        c.step("exorcise").goal(QuestPath.Goal.killKind("curse_low", 5, G + "curse_low")).item("silver_sword", 1).item("bronze_ingot", 3).helps(PATH + "/fieldwork")
++                .renown(50);
++        c.step("level2").goal(QuestPath.Goal.level(2)).item("curse_glasses", 1).item("minecraft:experience_bottle", 8);
+         c.step("ore").goal(QuestPath.Goal.any(G + "ore", QuestPath.Goal.mine(G + "ore", 4, "cursed_crystal_ore", "deepslate_cursed_crystal_ore"),
+-                QuestPath.Goal.own("cursed_crystal", 8))).icon("cursed_crystal").item("sealing_talisman", 4).item("minecraft:iron_ingot", 8);
++                QuestPath.Goal.own("cursed_crystal", 8))).icon("cursed_crystal").item("sealing_talisman", 6).item("minecraft:iron_ingot", 16)
++                .item("ward_knuckles", 1);
+ 
+         c = p.chapter("grade2");
+         c.step("fieldwork").goal(QuestPath.Goal.killKind("curse_high", 3, G + "curse_high"), QuestPath.Goal.level(4),
+-                QuestPath.Goal.value(G + "armor", 4, QuestJujutsu::armor)).item("jujutsu_jacket", 1).item("minecraft:hanging_roots", 2).helps(PATH + "/hanami");
+-        c.step("finger_bearer").boss("curse_finger_bearer").gate(QuestPath.Goal.level(4)).item("sukuna_finger", 1).helps(PATH + "/special_grade").renown(100);
++                QuestPath.Goal.value(G + "armor", 4, QuestJujutsu::armor)).item("jujutsu_jacket", 1).item("minecraft:hanging_roots", 2).helps(PATH + "/hanami")
++                .item("minecraft:golden_apple", 2);
++        c.step("finger_bearer").boss("curse_finger_bearer").gate(QuestPath.Goal.level(4)).item("sukuna_finger", 1).helps(PATH + "/special_grade").renown(200)
++                .choice("mechamaru_cannon", "vow_charm_revealed");
+ 
+         c = p.chapter("grade1");
+         c.step("council").pactText().icon("codex").goal(QuestPath.Goal.level(6), QuestPath.Goal.check(G + "third", q -> skill(q, "m3")))
+                 .pactGoal(QuestPath.Goal.level(6), QuestPath.Goal.check(G + "third_pact", q -> skill(q, "unbreakable") || skill(q, "brawler")))
+-                .item("fate_die", 2).item("minecraft:turtle_scute", 1).helps(PATH + "/dagon");
++                .item("fate_die", 2).item("minecraft:turtle_scute", 1).helps(PATH + "/dagon").item("jujutsu_trousers", 1);
+         c.step("dagon").home("lair_dagon").boss("dagon").gate(QuestPath.Goal.level(6), QuestPath.Goal.step(PATH + "/finger_bearer"),
+-                QuestPath.Goal.check(G + "water", QuestJujutsu::water)).item("cursed_naginata", 1).helps(PATH + "/mahito").item("minecraft:golden_carrot", 12);
+-        c.step("hanami").home("lair_hanami").boss("hanami").gate(QuestPath.Goal.level(6), QuestPath.Goal.step(PATH + "/dagon")).item("mythril_ingot", 6).item("minecraft:enchanted_book#thorns:2", 1);
++                QuestPath.Goal.check(G + "water", QuestJujutsu::water)).item("cursed_naginata", 1).helps(PATH + "/mahito").item("minecraft:golden_carrot", 16)
++                .item("minecraft:diamond", 4);
++        c.step("hanami").home("lair_hanami").boss("hanami").gate(QuestPath.Goal.level(6), QuestPath.Goal.step(PATH + "/dagon")).item("mythril_ingot", 8)
++                .item("minecraft:enchanted_book#thorns:3", 1).choice("chain_of_a_thousand_miles", "garuda", "gakuganji_guitar", "mei_mei_axe");
+ 
+         c = p.chapter("special");
+         c.step("special_grade").icon("sukuna_finger").goal(QuestPath.Goal.level(8),
+                 QuestPath.Goal.any(G + "first_finger", eaten(1), QuestPath.Goal.own("sukuna_finger", 2))).item("infernite_ingot", 2).helps(PATH + "/jogo")
+-                .item("minecraft:potion#long_strength", 1);
++                .item("minecraft:potion#long_strength", 1).item("jujutsu_boots", 1);
+         c.step("mahito").home("lair_mahito").boss("mahito").gate(QuestPath.Goal.level(8), QuestPath.Goal.step(PATH + "/hanami"),
+-                QuestPath.Goal.ownAny(G + "tool", 1, s -> tool(s), TOOLS)).item("blunt_blade", 1).item("fate_die", 1);
++                QuestPath.Goal.ownAny(G + "tool", 1, s -> tool(s), TOOLS)).item("blunt_blade", 1).item("fate_die", 1).item("minecraft:golden_apple", 4).renown(250);
+         c.step("jogo").home("lair_jogo").boss("jogo").gate(QuestPath.Goal.level(8), QuestPath.Goal.step(PATH + "/mahito"),
+                 QuestPath.Goal.check(G + "fire", QuestJujutsu::fire)).item("inferno_blade", 1)
+-                .item("minecraft:netherite_scrap", 1).helps(PATH + "/prepare");
++                .item("minecraft:netherite_scrap", 1).helps(PATH + "/prepare").item("jujutsu_collar", 1).item("minecraft:experience_bottle", 16).renown(300);
+ 
+         c = p.chapter("killer");
+         c.step("prepare").pactText().icon("voidite_ingot").goal(QuestPath.Goal.level(10), QuestPath.Goal.check(G + "domain", q -> skill(q, "ult")), voidite())
+                 .pactGoal(QuestPath.Goal.level(10), QuestPath.Goal.check(G + "domain_pact", q -> skill(q, "apexpredator")), voidite())
+-                .item("silver_ingot", 2).helps(PATH + "/toji").item("minecraft:potion#strong_healing", 2);
++                .item("silver_ingot", 2).helps(PATH + "/toji").item("minecraft:potion#strong_healing", 3).item("minecraft:golden_apple", 3);
+         c.step("toji").home("lair_toji").boss("toji").pactText().gate(QuestPath.Goal.level(10), QuestPath.Goal.step(PATH + "/jogo"),
+                         QuestPath.Goal.check(G + "domain", q -> skill(q, "ult")), voidite())
+                 .pactGate(QuestPath.Goal.level(10), QuestPath.Goal.step(PATH + "/jogo"),
+                         QuestPath.Goal.check(G + "domain_pact", q -> skill(q, "apexpredator")), voidite())
+-                .item("split_soul_replica", 1).item("fate_die", 2);
++                .item("split_soul_replica", 1).item("fate_die", 2).item("minecraft:diamond", 8).item("minecraft:enchanted_book#sharpness:5", 1).renown(400);
+ 
+         c = p.chapter("king");
+         c.step("five").icon("sukuna_finger").goal(QuestPath.Goal.level(11), fingers(5)).item("minecraft:netherite_ingot", 1).helps(PATH + "/sukuna_vessel")
+-                .item("minecraft:golden_apple", 4);
++                .item("minecraft:golden_apple", 6).renown(300);
+         c.step("sukuna_vessel").home("malevolent_shrine").boss("sukuna_vessel").gate(QuestPath.Goal.level(11), QuestPath.Goal.step(PATH + "/toji"), fingers(5))
+-                .item("sukuna_finger", 2).helps(PATH + "/ten").item("minecraft:enchanted_book#mending:1", 1);
+-        c.step("ten").icon("sukuna_finger").goal(QuestPath.Goal.level(12), fingers(10)).item("minecraft:enchanted_golden_apple", 1)
+-                .item("minecraft:experience_bottle", 24);
++                .item("sukuna_finger", 2).helps(PATH + "/ten").item("minecraft:enchanted_book#mending:1", 1).item("minecraft:experience_bottle", 24).renown(400);
++        c.step("ten").icon("sukuna_finger").goal(QuestPath.Goal.level(12), fingers(10)).item("minecraft:enchanted_golden_apple", 2)
++                .item("minecraft:experience_bottle", 48);
+         c.step("sukuna_fifteen").home("malevolent_shrine").boss("sukuna_awakened").gate(QuestPath.Goal.level(12), QuestPath.Goal.step(PATH + "/sukuna_vessel"), fingers(10))
+-                .item("sukuna_finger", 2).item("voidite_ingot", 3);
++                .item("sukuna_finger", 2).item("voidite_ingot", 5).renown(500);
+         c.step("sukuna_heian").home("malevolent_shrine").boss("sukuna_heian").gate(QuestPath.Goal.level(12), QuestPath.Goal.step(PATH + "/sukuna_fifteen"), fingers(10))
+-                .choice("voidite_helmet", "voidite_chestplate", "voidite_leggings", "voidite_boots").item("fate_die", 3).grantTitle("quest.upgradearsenal.title.king");
++                .choice("voidite_helmet", "voidite_chestplate", "voidite_leggings", "voidite_boots").item("fate_die", 3).item("minecraft:netherite_ingot", 2)
++                .item("minecraft:enchanted_golden_apple", 2).renown(1000).grantTitle("quest.upgradearsenal.title.king");
+ 
+         c = p.side("trials");
+         c.step("kuchisake").opens(QuestPath.Goal.level(4)).boss("curse_kuchisake").gate(QuestPath.Goal.level(4))
+-                .item("fate_die", 1).item("curse_jade", 4);
++                .item("fate_die", 1).item("curse_jade", 8).item("minecraft:golden_apple", 3);
+         c.step("smallpox").opens(QuestPath.Goal.level(6), QuestPath.Goal.step(PATH + "/finger_bearer")).boss("curse_smallpox")
+-                .gate(QuestPath.Goal.level(6)).item("minecraft:diamond", 5).item("minecraft:enchanted_book#smite:4", 1).renown(150);
++                .gate(QuestPath.Goal.level(6)).item("minecraft:diamond", 8).item("minecraft:enchanted_book#smite:5", 1).renown(200);
+         c.step("kurourushi").opens(QuestPath.Goal.level(7), QuestPath.Goal.step(PATH + "/hanami")).boss("curse_kurourushi")
+-                .gate(QuestPath.Goal.level(7)).item("mythril_ingot", 8).item("minecraft:potion#strong_regeneration", 2).renown(150);
++                .gate(QuestPath.Goal.level(7)).item("mythril_ingot", 12).item("minecraft:potion#strong_regeneration", 3).renown(200);
+         c.step("uraume").opens(QuestPath.Goal.level(11), QuestPath.Goal.step(PATH + "/sukuna_vessel")).boss("uraume")
+-                .gate(QuestPath.Goal.level(11)).item("cursed_crystal", 8).item("minecraft:golden_apple", 3).renown(150);
++                .gate(QuestPath.Goal.level(11)).item("cursed_crystal", 16).item("minecraft:golden_apple", 5).renown(300);
+         c.step("mahoraga").opens(QuestPath.Goal.check(G + "shadows", q -> PlayerData.get(q).gift.equals("ten_shadows"))).icon("voidite_ingot")
+-                .goal(QuestPath.Goal.check(G + "mahoraga", q -> MahoragaData.get(q).tamed)).item("minecraft:diamond_block", 2).item("fate_die", 2)
+-                .grantTitle("quest.upgradearsenal.title.general");
+-        c.step("eat10").opens(QuestPath.Goal.level(4)).icon("sukuna_finger").goal(eaten(10)).item("fate_die", 2).item("minecraft:enchanted_golden_apple", 1);
+-        c.step("eat20").opens(QuestPath.Goal.step(PATH + "/eat10")).icon("sukuna_finger").goal(eaten(20)).item("fate_die", 5).item("minecraft:enchanted_golden_apple", 2)
++                .goal(QuestPath.Goal.check(G + "mahoraga", q -> MahoragaData.get(q).tamed)).item("minecraft:diamond_block", 4).item("fate_die", 2)
++                .item("minecraft:enchanted_golden_apple", 1).grantTitle("quest.upgradearsenal.title.general");
++        c.step("eat10").opens(QuestPath.Goal.level(4)).icon("sukuna_finger").goal(eaten(10)).item("fate_die", 2).item("minecraft:enchanted_golden_apple", 2);
++        c.step("eat20").opens(QuestPath.Goal.step(PATH + "/eat10")).icon("sukuna_finger").goal(eaten(20)).item("fate_die", 5).item("minecraft:enchanted_golden_apple", 4)
+                 .grantTitle("quest.upgradearsenal.title.twenty");
+         return p;
+     }
+diff --git a/src/main/java/com/upgradearsenal/QuestMinecraft.java b/src/main/java/com/upgradearsenal/QuestMinecraft.java
+index 8ff2240..6a508ad 100644
+--- a/src/main/java/com/upgradearsenal/QuestMinecraft.java
++++ b/src/main/java/com/upgradearsenal/QuestMinecraft.java
+@@ -117,95 +117,112 @@ public final class QuestMinecraft {
+     static QuestPath path() {
+         QuestPath p = new QuestPath(PATH, 0x6CC24A, 2, "minecraft:grass_block");
+ 
++        // Rewards (2.x rebalance): about twice as much per step, each chapter ends on a tool, relic or charm of this mod,
++        // Fate Dice are unchanged. Renown only from the deep dark on. Before Colossus no diamonds and no strong weapon (its
++        // gate), and no brick, bronze, mythril, blaze rods, pearls, skulls, infernite, netherite, echo shards or voidite
++        // are added before the steps they are one piece of (QuestRewardsTest).
+         QuestPath.Chapter c = p.chapter("first_days");
+         c.step("iron").icon("minecraft:iron_pickaxe").goal(check("iron", q -> adv(q, "story/iron_tools") || has(q, "minecraft:iron_pickaxe")))
+-                .item("minecraft:torch", 32).item("minecraft:bread", 8);
++                .item("minecraft:torch", 32).item("minecraft:cooked_beef", 12).item("minecraft:iron_ingot", 8);
+         c.step("tin").icon("raw_tin").goal(QuestPath.Goal.any(G + "tin", QuestPath.Goal.mine(G + "tin", 4, "tin_ore", "deepslate_tin_ore"),
+-                QuestPath.Goal.own("raw_tin", 4), QuestPath.Goal.own("tin_ingot", 2), QuestPath.Goal.own("tin_oven", 1))).item("minecraft:coal", 16).item("minecraft:brick", 2).helps(PATH + "/oven");
++                QuestPath.Goal.own("raw_tin", 4), QuestPath.Goal.own("tin_ingot", 2), QuestPath.Goal.own("tin_oven", 1))).item("minecraft:coal", 24).item("minecraft:brick", 2).helps(PATH + "/oven")
++                .item("minecraft:golden_carrot", 8);
+         c.step("oven").icon("tin_oven").goal(needs(check("oven", q -> has(q, "tin_oven") || made(q, "tin_oven")), "tin_oven"))
+-                .item("minecraft:cooked_porkchop", 12).item("bronze_ingot", 2).helps("item:ultrahard_oven");
++                .item("minecraft:cooked_porkchop", 12).item("bronze_ingot", 2).helps("item:ultrahard_oven").item("minecraft:golden_apple", 1);
+         c.step("armor").icon("bronze_chestplate").goal(QuestPath.Goal.value(G + "armor", 4, q -> armor(q, QuestMinecraft::ironOrBetter)))
+-                .item("minecraft:shield", 1).item("minecraft:cooked_beef", 12);
+-        c.step("elite").icon("minecraft:skeleton_skull").goal(QuestPath.Goal.killKind("elite", 1, G + "elite")).item("bronze_hammer", 1).item("fate_die", 1);
+-        c.step("chests").optional().icon("minecraft:chest").goal(QuestPath.Goal.count("loot_chests", 10, G + "chests")).item("minecraft:gold_ingot", 8).item("minecraft:saddle", 1);
++                .item("minecraft:shield", 1).item("minecraft:cooked_beef", 16).item("minecraft:enchanted_book#protection:2", 1);
++        c.step("elite").icon("minecraft:skeleton_skull").goal(QuestPath.Goal.killKind("elite", 1, G + "elite")).item("bronze_hammer", 1).item("fate_die", 1)
++                .item("prospector_pickaxe", 1).item("minecraft:golden_apple", 2);
++        c.step("chests").optional().icon("minecraft:chest").goal(QuestPath.Goal.count("loot_chests", 10, G + "chests")).item("minecraft:gold_ingot", 16).item("minecraft:saddle", 1)
++                .item("minecraft:emerald", 8);
+ 
+         c = p.chapter("below");
+         c.step("diamonds").icon("minecraft:diamond").goal(check("diamonds", q -> adv(q, "story/mine_diamond") || has(q, "minecraft:diamond")))
+-                .item("minecraft:experience_bottle", 8);
+-        c.step("site").icon("minecraft:lantern").goal(QuestPath.Goal.any(G + "site", visits(CAVES))).item("minecraft:lapis_lazuli", 12).item("miners_lantern", 1);
+-        c.step("enchant").icon("minecraft:enchanting_table").goal(check("enchant", q -> adv(q, "story/enchant_item"))).item("minecraft:experience_bottle", 6)
+-                .item("mythril_ingot", 1).helps(PATH + "/colossus");
++                .item("minecraft:experience_bottle", 16).item("minecraft:enchanted_book#efficiency:3", 1);
++        c.step("site").icon("minecraft:lantern").goal(QuestPath.Goal.any(G + "site", visits(CAVES))).item("minecraft:lapis_lazuli", 24).item("miners_lantern", 1)
++                .item("minecraft:golden_carrot", 12);
++        c.step("enchant").icon("minecraft:enchanting_table").goal(check("enchant", q -> adv(q, "story/enchant_item"))).item("minecraft:experience_bottle", 12)
++                .item("mythril_ingot", 1).helps(PATH + "/colossus").item("minecraft:golden_apple", 1);
+         c.step("colossus").home("buried_vault").boss(Bosses.COLOSSUS).icon("colossus_sigil")
+-                .gate(QuestPath.Goal.ownAny(G + "weapon", 1, QuestMinecraft::strongWeapon, "minecraft:diamond_sword")).item("mythril_ingot", 4)
+-                .item("minecraft:enchanted_book#sharpness:3", 1);
++                .gate(QuestPath.Goal.ownAny(G + "weapon", 1, QuestMinecraft::strongWeapon, "minecraft:diamond_sword")).item("mythril_ingot", 6)
++                .item("minecraft:enchanted_book#sharpness:4", 1).item("minecraft:diamond", 4).item("relic_miners_charm", 1);
+         c.step("guardian").optional().icon("minecraft:prismarine_shard").goal(killed("guardian", "minecraft:elder_guardian"))
+-                .choice("minecraft:trident", "frost_scepter");
++                .choice("minecraft:trident", "frost_scepter").item("minecraft:sponge", 4);
+ 
+         c = p.chapter("fire");
+         c.step("nether").icon("minecraft:netherrack").goal(check("nether", q -> adv(q, "story/enter_the_nether") || been(q, "minecraft:the_nether")))
+-                .item("minecraft:golden_apple", 1).item("minecraft:golden_carrot", 12);
++                .item("minecraft:golden_apple", 2).item("minecraft:golden_carrot", 16).item("minecraft:potion#long_fire_resistance", 2);
+         c.step("blaze").icon("minecraft:blaze_rod").goal(QuestPath.Goal.value(G + "blaze", 6, q -> Math.max(count(q, "minecraft:blaze_rod"), pickedUp(q, "minecraft:blaze_rod"))))
+-                .item("minecraft:glowstone", 8).item("minecraft:ender_pearl", 1).helps(PATH + "/stronghold");
++                .item("minecraft:glowstone", 8).item("minecraft:ender_pearl", 1).helps(PATH + "/stronghold").item("minecraft:experience_bottle", 8);
+         c.step("infernite").icon("raw_infernite").goal(QuestPath.Goal.any(G + "infernite", QuestPath.Goal.mine(G + "infernite", 3, "infernite_ore"),
+-                QuestPath.Goal.own("raw_infernite", 3), QuestPath.Goal.own("infernite_ingot", 2))).item("minecraft:quartz", 16).item("cursed_steel_ingot", 1).helps(PATH + "/forged");
++                QuestPath.Goal.own("raw_infernite", 3), QuestPath.Goal.own("infernite_ingot", 2))).item("minecraft:quartz", 24).item("cursed_steel_ingot", 1).helps(PATH + "/forged")
++                .item("minecraft:experience_bottle", 8);
+         c.step("forged").icon("infernite_pickaxe").goal(QuestPath.Goal.ownAny(G + "forged", 1, s -> forged(s, "infernite_", "voidite_"), "infernite_pickaxe"))
+-                .item("minecraft:netherite_upgrade_smithing_template", 1).helps("netherite");
++                .item("minecraft:netherite_upgrade_smithing_template", 1).helps("netherite").item("minecraft:diamond", 3).item("minecraft:golden_apple", 2);
+         c.step("storm_titan").home("ruined_keep").boss(Bosses.STORM_TITAN).icon("titan_sigil").gate(QuestPath.Goal.boss(Bosses.COLOSSUS))
+-                .item("fate_die", 1).item("minecraft:wither_skeleton_skull", 1).helps(PATH + "/three");
++                .item("fate_die", 1).item("minecraft:wither_skeleton_skull", 1).helps(PATH + "/three").item("minecraft:diamond", 4).item("relic_stride_charm", 1);
+         c.step("bastion").optional().icon("minecraft:gilded_blackstone").goal(check("bastion", q -> adv(q, "nether/loot_bastion")))
+-                .item("minecraft:gold_block", 2).item("minecraft:enchanted_book#fire_protection:3", 1);
++                .item("minecraft:gold_block", 4).item("minecraft:enchanted_book#fire_protection:4", 1);
+         c.step("ember_fiend").optional().icon("minecraft:fire_charge").goal(QuestPath.Goal.kill("ember_fiend", 1))
+-                .item("minecraft:magma_cream", 4).item("minecraft:blaze_rod", 1).helps(PATH + "/blaze");
++                .item("minecraft:magma_cream", 4).item("minecraft:blaze_rod", 1).helps(PATH + "/blaze").item("minecraft:potion#long_fire_resistance", 1);
+ 
+         c = p.chapter("skulls");
+         c.step("three").icon("minecraft:wither_skeleton_skull").goal(QuestPath.Goal.value(G + "three", 3,
+                 q -> adv(q, "nether/summon_wither") || kills(q, "minecraft:wither") > 0 ? 3 : count(q, "minecraft:wither_skeleton_skull")))
+-                .item("minecraft:golden_apple", 2).item("minecraft:potion#strong_healing", 2);
++                .item("minecraft:golden_apple", 3).item("minecraft:potion#strong_healing", 3);
+         c.step("wither").icon("minecraft:nether_star").goal(killed("wither", "minecraft:wither"))
+-                .item("minecraft:diamond", 4).item("minecraft:enchanted_book#protection:4", 1).item("minecraft:experience_bottle", 16);
+-        c.step("beacon").optional().icon("minecraft:beacon").goal(check("beacon", q -> adv(q, "nether/create_full_beacon"))).item("minecraft:diamond", 8)
+-                .item("minecraft:enchanted_book#efficiency:5", 1);
++                .item("minecraft:diamond", 6).item("minecraft:enchanted_book#protection:4", 1).item("minecraft:experience_bottle", 24).item("magnet", 1);
++        c.step("beacon").optional().icon("minecraft:beacon").goal(check("beacon", q -> adv(q, "nether/create_full_beacon"))).item("minecraft:diamond", 10)
++                .item("minecraft:enchanted_book#efficiency:5", 1).item("minecraft:enchanted_book#unbreaking:3", 1);
+ 
+         c = p.chapter("deep");
+         c.step("city").icon("minecraft:sculk").goal(QuestPath.Goal.visited("minecraft:ancient_city", G + "city"))
+-                .item("minecraft:golden_carrot", 16).item("infernite_ingot", 3).helps(PATH + "/warden");
++                .item("minecraft:golden_carrot", 24).item("infernite_ingot", 3).helps(PATH + "/warden").item("minecraft:potion#long_night_vision", 2).renown(150);
+         c.step("warden").icon("wardens_horn").goal(QuestPath.Goal.value(G + "deep_armor", 4, q -> armor(q, QuestMinecraft::infernalOrBetter)), killed("warden", "minecraft:warden"))
+-                .item("minecraft:echo_shard", 4).item("shadow_dagger", 1).item("wardens_horn", 1).questLocked();
++                .item("minecraft:echo_shard", 4).item("shadow_dagger", 1).item("minecraft:enchanted_book#swift_sneak:3", 1).renown(400)
++                .item("wardens_horn", 1).questLocked();
+ 
+         c = p.chapter("end");
+         c.step("stronghold").icon("minecraft:ender_eye").goal(QuestPath.Goal.any(G + "stronghold", QuestPath.Goal.visited("minecraft:stronghold", G + "stronghold"),
+                 check("stronghold", q -> adv(q, "story/follow_ender_eye")), check("stronghold", q -> been(q, "minecraft:the_end"))))
+-                .item("minecraft:spectral_arrow", 32).item("minecraft:potion#long_slow_falling", 1);
++                .item("minecraft:spectral_arrow", 32).item("minecraft:potion#long_slow_falling", 2).item("minecraft:golden_apple", 2);
+         c.step("enter_end").icon("minecraft:end_stone").goal(check("enter_end", q -> adv(q, "story/enter_the_end") || been(q, "minecraft:the_end")))
+-                .item("minecraft:golden_apple", 3).item("minecraft:end_crystal", 1).helps(PATH + "/respawn");
++                .item("minecraft:golden_apple", 4).item("minecraft:end_crystal", 1).helps(PATH + "/respawn").item("minecraft:experience_bottle", 16).renown(200);
+         c.step("dragon").icon("minecraft:dragon_head").goal(killed("dragon", "minecraft:ender_dragon", "end/kill_dragon"))
+-                .choice("minecraft:elytra", "dragon_cannon", "phoenix_charm").item("fate_die", 3);
++                .choice("minecraft:elytra", "dragon_cannon", "phoenix_charm").item("fate_die", 3).item("minecraft:diamond", 8)
++                .item("minecraft:enchanted_golden_apple", 1).renown(800);
+         c.step("respawn").optional().icon("minecraft:end_crystal").goal(check("respawn", q -> adv(q, "end/respawn_dragon")))
+-                .item("minecraft:dragon_breath", 8).item("minecraft:shulker_shell", 2);
++                .item("minecraft:dragon_breath", 12).item("minecraft:shulker_shell", 4);
+ 
+         c = p.chapter("beyond");
+-        c.step("outer").icon("minecraft:chorus_fruit").goal(check("outer", QuestMinecraft::outerEnd)).item("minecraft:firework_rocket", 32);
++        c.step("outer").icon("minecraft:chorus_fruit").goal(check("outer", QuestMinecraft::outerEnd)).item("minecraft:firework_rocket", 64).item("pocket_ender_chest", 1)
++                .renown(200);
+         c.step("voidite").icon("raw_voidite").goal(QuestPath.Goal.any(G + "voidite", QuestPath.Goal.mine(G + "voidite", 3, "voidite_ore"),
+-                QuestPath.Goal.own("raw_voidite", 3))).item("minecraft:experience_bottle", 24)
+-                .item("minecraft:netherite_scrap", 1).helps(PATH + "/void_tool");
++                QuestPath.Goal.own("raw_voidite", 3))).item("minecraft:experience_bottle", 32)
++                .item("minecraft:netherite_scrap", 1).helps(PATH + "/void_tool").renown(250);
+         c.step("void_tool").icon("voidite_pickaxe").goal(QuestPath.Goal.ownAny(G + "void_tool", 1, QuestMinecraft::voidTool, "voidite_pickaxe"))
+-                .item("voidite_ingot", 3).item("minecraft:enchanted_golden_apple", 1);
++                .item("voidite_ingot", 3).item("minecraft:enchanted_golden_apple", 2).item("skyrunner_boots", 1).renown(300);
+         c.step("awakened").home("sky_sanctum").boss(AwakenedReaper.ID).icon("awakened_scythe").gate(QuestPath.Goal.step(PATH + "/dragon"))
+                 .choice("voidite_helmet", "voidite_chestplate", "voidite_leggings", "voidite_boots")
++                .item("minecraft:netherite_ingot", 2).item("minecraft:enchanted_golden_apple", 2).renown(1200)
+                 .grantTitle("quest.upgradearsenal.title.voidbreaker").item("awakened_scythe", 1).questLocked();
+-        c.step("void_knight").optional().icon("minecraft:ender_eye").goal(QuestPath.Goal.kill("void_knight", 1)).item("minecraft:shulker_shell", 1).item("minecraft:chorus_fruit", 16);
++        c.step("void_knight").optional().icon("minecraft:ender_eye").goal(QuestPath.Goal.kill("void_knight", 1)).item("minecraft:shulker_shell", 2).item("minecraft:chorus_fruit", 16)
++                .item("minecraft:experience_bottle", 12); // not pearls: with the blaze rod they would make the Void Altar's offerings
+         c.step("sets").optional().icon("king_helmet").goal(needs(QuestPath.Goal.value(G + "sets", SETS.length, QuestMinecraft::sets),
+-                Arrays.stream(SETS).map(s -> s + "_chestplate").toArray(String[]::new))).item("minecraft:netherite_ingot", 2).item("fate_die", 4).grantTitle("quest.upgradearsenal.title.collector");
++                Arrays.stream(SETS).map(s -> s + "_chestplate").toArray(String[]::new))).item("minecraft:netherite_ingot", 3).item("fate_die", 4)
++                .item("minecraft:enchanted_golden_apple", 2).grantTitle("quest.upgradearsenal.title.collector");
+         c.step("altars").optional().icon("void_altar").goal(QuestPath.Goal.boss(Bosses.COLOSSUS), QuestPath.Goal.boss(Bosses.STORM_TITAN), QuestPath.Goal.boss(Bosses.VOID_REAPER))
+-                .item("fate_die", 3).item("minecraft:enchanted_golden_apple", 1);
++                .item("fate_die", 3).item("minecraft:enchanted_golden_apple", 2).renown(500);
+ 
+         c = p.side("roads");
+-        c.step("outpost").icon("minecraft:crossbow").goal(QuestPath.Goal.visited("minecraft:pillager_outpost", G + "outpost")).item("minecraft:emerald", 8).item("minecraft:arrow", 32);
++        c.step("outpost").icon("minecraft:crossbow").goal(QuestPath.Goal.visited("minecraft:pillager_outpost", G + "outpost")).item("minecraft:emerald", 16).item("minecraft:arrow", 32)
++                .item("minecraft:enchanted_book#multishot:1", 1);
+         c.step("raid").opens(QuestPath.Goal.step(PATH + "/armor")).icon("minecraft:totem_of_undying")
+-                .goal(check("raid", q -> adv(q, "adventure/hero_of_the_village"))).item("minecraft:emerald", 16)
+-                .item("minecraft:nether_star", 1).helps(PATH + "/beacon");
++                .goal(check("raid", q -> adv(q, "adventure/hero_of_the_village"))).item("minecraft:emerald", 32)
++                .item("minecraft:nether_star", 1).helps(PATH + "/beacon").item("minecraft:totem_of_undying", 1);
+         c.step("trial").opens(QuestPath.Goal.step(PATH + "/diamonds")).icon("minecraft:trial_key")
+-                .goal(check("trial", q -> adv(q, "adventure/minecraft_trials_edition"))).item("minecraft:trial_key", 2).item("minecraft:wind_charge", 16);
++                .goal(check("trial", q -> adv(q, "adventure/minecraft_trials_edition"))).item("minecraft:trial_key", 3).item("minecraft:wind_charge", 32)
++                .item("minecraft:experience_bottle", 12);
+         return p;
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/QuestPath.java b/src/main/java/com/upgradearsenal/QuestPath.java
+index bf7a3d7..ed142ac 100644
+--- a/src/main/java/com/upgradearsenal/QuestPath.java
++++ b/src/main/java/com/upgradearsenal/QuestPath.java
+@@ -5,6 +5,7 @@ import java.util.Arrays;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Set;
++import java.util.function.Consumer;
+ import java.util.function.Predicate;
+ import java.util.function.Supplier;
+ import java.util.function.ToIntFunction;
+@@ -177,6 +178,8 @@ public final class QuestPath {
+         public final List<Goal> pactGoals = new ArrayList<>();
+         public final List<Goal> pactGates = new ArrayList<>();
+         public final List<Reward> rewards = new ArrayList<>();
++        /** Rewards that the mod which added them pays itself when the step is claimed (see extra). */
++        public final List<Extra> extras = new ArrayList<>();
+         /** Optional steps only: what has to be true before the step opens (a level, a step of a chapter...). */
+         public final List<Goal> opens = new ArrayList<>();
+         /** Rewards that are one needed piece of something hard that comes later. */
+@@ -285,6 +288,16 @@ public final class QuestPath {
+             return this;
+         }
+ 
++        /**
++         * A reward that is not an item, renown or a title, paid by the mod that adds it (its own experience, its own
++         * currency): the text (a language key with n as its argument) is shown with the rewards, and pay runs once, on the
++         * server, when the step is claimed. A step that has only such rewards still has to be claimed.
++         */
++        public Step extra(String text, int n, Consumer<ServerPlayer> pay) {
++            this.extras.add(new Extra(text, n, pay));
++            return this;
++        }
++
+         public Step text(String titleText, String descText) {
+             this.title = titleText;
+             this.desc = descText;
+@@ -348,6 +361,13 @@ public final class QuestPath {
+     /** One of: n of an item, renown, a choice (several items), a title. locked = only from this step (titles always are). */
+     public record Reward(List<String> items, int n, int renown, String title, boolean locked) {}
+ 
++    /** A reward another mod pays itself (Step.extra): the text shown (a language key, n is its argument) and what pays it. */
++    public record Extra(String text, int n, Consumer<ServerPlayer> pay) {
++        public Component label() {
++            return Component.translatable(this.text, this.n);
++        }
++    }
++
+     // ================================================================== goals
+ 
+     /** Progress of a goal right now. */
+@@ -638,6 +658,7 @@ public final class QuestPath {
+                     if (!r.items().isEmpty() && items.isEmpty()) continue;
+                     n.rewards.add(new Reward(items, r.n(), r.renown(), r.title(), r.locked()));
+                 }
++                n.extras.addAll(s.extras);
+                 for (Help h : s.helps) if (item.test(h.item())) n.helps.add(h);
+                 nc.steps.add(n);
+             }
+diff --git a/src/main/java/com/upgradearsenal/QuestRewardsTest.java b/src/main/java/com/upgradearsenal/QuestRewardsTest.java
+index 3f2c4ae..8d52131 100644
+--- a/src/main/java/com/upgradearsenal/QuestRewardsTest.java
++++ b/src/main/java/com/upgradearsenal/QuestRewardsTest.java
+@@ -53,6 +53,8 @@ final class QuestRewardsTest {
+     private static final Set<String> CLUTTER = Set.of(("bread torch coal cooked_beef cooked_chicken cooked_porkchop golden_carrot enchanted_book saddle arrow "
+             + "spectral_arrow brick shield experience_bottle lapis_lazuli quartz glowstone gold_ingot gold_block magma_cream ender_pearl iron_ingot "
+             + "hanging_roots turtle_scute netherite_scrap netherite_upgrade_smithing_template end_crystal spyglass emerald firework_rocket "
++            + "golden_apple enchanted_golden_apple potion diamond totem_of_undying cooked_cod wind_charge trial_key "
++            + "upgradearsenal:cursed_kunai upgradearsenal:grenade_bundle upgradearsenal:hunter_coin "
+             + "upgradearsenal:bronze_ingot upgradearsenal:silver_ingot upgradearsenal:mythril_ingot upgradearsenal:cursed_steel_ingot "
+             + "upgradearsenal:ultrahard_steel_ingot upgradearsenal:miners_lantern upgradearsenal:sealing_talisman upgradearsenal:curse_glasses "
+             + "upgradearsenal:gas_canister upgradearsenal:odm_hook upgradearsenal:odm_gear upgradearsenal:ultrahard_blade upgradearsenal:ap_trigger_unit "
+diff --git a/src/main/java/com/upgradearsenal/QuestTest.java b/src/main/java/com/upgradearsenal/QuestTest.java
+index b1490ae..3f0a16b 100644
+--- a/src/main/java/com/upgradearsenal/QuestTest.java
++++ b/src/main/java/com/upgradearsenal/QuestTest.java
+@@ -382,8 +382,8 @@ final class QuestTest {
+         }
+         int hits = d.count("technique_hits");
+         int renown = pd.renown;
+-        boolean tech = claim(a, "technique") && pd.renown == renown + 60;
+-        check("technique step", casting && hits >= 5 && tech, hits + " monsters hit by a technique, 60 renown paid");
++        boolean tech = claim(a, "technique") && pd.renown == renown + 100;
++        check("technique step", casting && hits >= 5 && tech, hits + " monsters hit by a technique, 100 renown paid");
+         Scheduler.fastForward(200);
+         sweep();
+ 
+@@ -401,11 +401,11 @@ final class QuestTest {
+         // full inventory: the reward lands at the feet
+         for (int i = 0; i < a.getInventory().getContainerSize(); i++) if (a.getInventory().getItem(i).isEmpty()) a.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
+         sweep();
+-        boolean full = claim(a, "sight") && loot() == 2 && !claim(a, "sight") && loot() == 2;
++        boolean full = claim(a, "sight") && loot() == 11 && !claim(a, "sight") && loot() == 11;
+         drop(a, "minecraft:dirt");
+         sweep();
+         check("chapter order", shut && unclaimed && view(a, "exorcise") == QuestNet.OPEN, "chapter 2 opens when every reward of chapter 1 is claimed");
+-        check("full inventory", full, "2 golden apples dropped at the feet, once");
++        check("full inventory", full, "3 golden apples and 8 cursed kunai dropped at the feet, once");
+ 
+         // a natural encounter long before its step: remembered
+         DisasterBoss wild = (DisasterBoss) Disasters.spawn(l, home.add(3, 0, 0), DisasterKinds.HANAMI, 0f);
+diff --git a/src/main/java/com/upgradearsenal/QuestTitans.java b/src/main/java/com/upgradearsenal/QuestTitans.java
+index 7ceac00..1c02adc 100644
+--- a/src/main/java/com/upgradearsenal/QuestTitans.java
++++ b/src/main/java/com/upgradearsenal/QuestTitans.java
+@@ -140,75 +140,89 @@ public final class QuestTitans {
+         boolean towns = module.test("TitanTowns"), kinds = module.test("TitanKinds");
+         QuestPath p = new QuestPath(PATH, 0x7FA06A, 1, "odm_gear");
+ 
++        // Rewards (2.x rebalance): about twice as much per step, each rank chapter ends on Scout gear or a relic, Fate Dice
++        // are unchanged. Renown only from Section Commander on, and no silver, mythril, infernite, ultrahard steel, thunder
++        // spears, saddles or netherite are added before the steps they are one piece of (QuestRewardsTest).
+         QuestPath.Chapter c = p.chapter("cadet");
+         c.step("tools").icon("signal_flare_gun").goal(QuestPath.Goal.own("signal_flare_gun", 1), QuestPath.Goal.own("gas_supply_tank", 1))
+-                .item("minecraft:cooked_chicken", 12).item("minecraft:coal", 16);
+-        c.step("small").icon("ultrahard_blade").goal(QuestPath.Goal.count("titan_small", SMALL_T1, G + "small")).item("minecraft:arrow", 32).item("bronze_ingot", 2).helps(PATH + "/cart");
+-        goals(c.step("hamlet").icon("minecraft:mossy_cobblestone"), towns, clears("titan_hamlet", 1, "hamlet")).item("gas_canister", 2).item("minecraft:bread", 12);
+-        c.step("eight").icon("minecraft:iron_sword").goal(QuestPath.Goal.count("titan_kills", KILLS_T1, G + "kills")).item("minecraft:golden_apple", 1).item("odm_hook", 1).helps(PATH + "/gear");
++                .item("minecraft:cooked_chicken", 16).item("gas_canister", 2);
++        c.step("small").icon("ultrahard_blade").goal(QuestPath.Goal.count("titan_small", SMALL_T1, G + "small")).item("minecraft:golden_carrot", 12).item("bronze_ingot", 2).helps(PATH + "/cart");
++        goals(c.step("hamlet").icon("minecraft:mossy_cobblestone"), towns, clears("titan_hamlet", 1, "hamlet")).item("gas_canister", 4).item("minecraft:cooked_beef", 12);
++        c.step("eight").icon("minecraft:iron_sword").goal(QuestPath.Goal.count("titan_kills", KILLS_T1, G + "kills")).item("minecraft:golden_apple", 3).item("odm_hook", 1).helps(PATH + "/gear")
++                .item("scout_badge", 1).item("minecraft:experience_bottle", 8);
+ 
+         c = p.chapter("scout");
+-        c.step("rank_scout").icon("scout_cloak").goal(marksGoal(SCOUT)).item("scout_cloak", 1);
++        c.step("rank_scout").icon("scout_cloak").goal(marksGoal(SCOUT)).item("scout_cloak", 1).item("minecraft:golden_apple", 2);
+         c.step("gear").icon("odm_gear").goal(QuestPath.Goal.own("odm_gear", 1), QuestPath.Goal.own("ultrahard_blade", 1))
+-                .item("gas_canister", 3).item("minecraft:saddle", 1).helps("scout_horse");
+-        goals(c.step("village").icon("minecraft:cobblestone"), towns, clears("titan_village", 1, "village")).item("minecraft:cooked_porkchop", 16).item("minecraft:enchanted_book#feather_falling:3", 1);
+-        c.step("reaper").icon("minecraft:diamond_sword").goal(QuestPath.Goal.count("titan_kills", KILLS_T2, G + "kills")).item("ultrahard_blade", 3).item("silver_ingot", 2).helps(PATH + "/jaw");
++                .item("gas_canister", 6).item("minecraft:saddle", 1).helps("scout_horse").item("ultrahard_blade", 4);
++        goals(c.step("village").icon("minecraft:cobblestone"), towns, clears("titan_village", 1, "village")).item("minecraft:cooked_porkchop", 16).item("minecraft:enchanted_book#feather_falling:3", 1)
++                .item("gas_canister", 3).item("minecraft:experience_bottle", 8);
++        c.step("reaper").icon("minecraft:diamond_sword").goal(QuestPath.Goal.count("titan_kills", KILLS_T2, G + "kills")).item("ultrahard_blade", 6).item("silver_ingot", 2).helps(PATH + "/jaw")
++                .item("minecraft:diamond", 3).item("relic_gas_regulator", 1);
+ 
+         c = p.chapter("veteran");
+-        c.step("rank_veteran").icon("scout_jacket").goal(marksGoal(VETERAN)).item("scout_jacket", 1);
+-        goals(c.step("district").icon("minecraft:stone_bricks"), towns, clears("titan_district", 1, "district")).item("gas_canister", 4).item("minecraft:diamond", 3);
++        c.step("rank_veteran").icon("scout_jacket").goal(marksGoal(VETERAN)).item("scout_jacket", 1).item("minecraft:golden_apple", 3).item("gas_canister", 4);
++        goals(c.step("district").icon("minecraft:stone_bricks"), towns, clears("titan_district", 1, "district")).item("gas_canister", 8).item("minecraft:diamond", 5);
+         c.step("regulators").icon("ap_trigger_unit").goal(QuestPath.Goal.killMarked(MP_CITY, SQUAD, G + "regulators"))
+-                .item("minecraft:potion#strong_healing", 2).item("ap_trigger_unit", 1).helps("item:ap_odm_gear");
++                .item("minecraft:potion#strong_healing", 3).item("ap_trigger_unit", 1).helps("item:ap_odm_gear").item("grenade_bundle", 4);
+         c.step("thirty").icon("minecraft:diamond_sword").goal(QuestPath.Goal.count("titan_kills", KILLS_T3, G + "kills")).item("minecraft:golden_carrot", 16)
+-                .item("ultrahard_steel_ingot", 1).helps(PATH + "/female");
++                .item("ultrahard_steel_ingot", 1).helps(PATH + "/female").item("ultrahard_blade", 4).item("minecraft:experience_bottle", 12);
+         c.step("female").icon("titan_serum_female").boss("shifter_female").gate(marksGoal(SQUAD_LEADER)).item("fate_die", 1)
+-                .item("mythril_ingot", 2).helps(PATH + "/armored");
++                .item("mythril_ingot", 2).helps(PATH + "/armored").item("minecraft:diamond", 4).item("relic_nape_whetstone", 1);
+         c.step("cart").icon("titan_serum_cart").optional().opens(marksGoal(SQUAD_LEADER)).boss("shifter_cart").gate(marksGoal(SQUAD_LEADER))
+-                .item("minecraft:diamond", 4).item("gas_canister", 6);
++                .item("minecraft:diamond", 6).item("gas_canister", 10);
+         c.step("jaw").icon("titan_serum_jaw").optional().opens(marksGoal(SQUAD_LEADER)).boss("shifter_jaw").gate(marksGoal(SQUAD_LEADER))
+-                .item("minecraft:enchanted_book#sharpness:4", 1).item("minecraft:emerald", 12);
++                .item("minecraft:enchanted_book#sharpness:4", 1).item("minecraft:emerald", 20).item("minecraft:golden_apple", 3);
+ 
+         c = p.chapter("squad_leader");
+-        c.step("rank_squad").icon("scout_trousers").goal(marksGoal(SQUAD_LEADER)).item("scout_trousers", 1);
++        c.step("rank_squad").icon("scout_trousers").goal(marksGoal(SQUAD_LEADER)).item("scout_trousers", 1).item("minecraft:golden_apple", 3).item("gas_canister", 6);
+         goals(c.step("district2").icon("minecraft:stone_bricks"), towns, clears("titan_district", 2, "districts")).item("minecraft:cooked_beef", 16)
+-                .item("thunder_spear", 2).helps(PATH + "/spears");
+-        c.step("spears").icon("thunder_spear").goal(QuestPath.Goal.own("thunder_spear", SPEARS)).item("minecraft:golden_apple", 3).item("minecraft:potion#long_swiftness", 1);
++                .item("thunder_spear", 2).helps(PATH + "/spears").item("minecraft:diamond", 4);
++        c.step("spears").icon("thunder_spear").goal(QuestPath.Goal.own("thunder_spear", SPEARS)).item("minecraft:golden_apple", 4).item("minecraft:potion#long_swiftness", 2)
++                .item("grenade_bundle", 4);
+         c.step("armored").icon("titan_serum_armored").boss("shifter_armored").gate(marksGoal(SQUAD_LEADER))
+-                .item("minecraft:diamond", 6).item("minecraft:enchanted_book#unbreaking:3", 1).item("fate_die", 1);
++                .item("minecraft:diamond", 8).item("minecraft:enchanted_book#unbreaking:3", 1).item("fate_die", 1).item("minecraft:experience_bottle", 16);
+         c.step("raid").icon("raid_breastplate").goal(QuestPath.Goal.any(G + "raid", QuestPath.Goal.own("raid_hood", 1),
+-                QuestPath.Goal.own("raid_breastplate", 1), QuestPath.Goal.own("raid_boots", 1))).item("thunder_spear", 4).item("infernite_ingot", 1).helps(PATH + "/beast");
++                QuestPath.Goal.own("raid_breastplate", 1), QuestPath.Goal.own("raid_boots", 1))).item("thunder_spear", 6).item("infernite_ingot", 1).helps(PATH + "/beast")
++                .item("grappling_hook", 1).item("minecraft:totem_of_undying", 1);
+ 
+         c = p.chapter("section");
+-        c.step("rank_section").icon("scout_boots").goal(marksGoal(SECTION)).item("scout_boots", 1);
+-        goals(c.step("district3").icon("minecraft:stone_bricks"), towns, clears("titan_district", 3, "districts")).item("ultrahard_blade", 4).item("minecraft:diamond", 6);
+-        goals(c.step("smiling").icon("minecraft:skeleton_skull"), kinds, named("smiling")).item("mythril_ingot", 4).item("minecraft:totem_of_undying", 1);
+-        goals(c.step("moonlit").icon("minecraft:clock"), kinds, QuestPath.Goal.count("titan_moonlit_night", PACK, G + "moonlit")).item("gas_canister", 6).item("minecraft:potion#long_night_vision", 2);
+-        c.step("beast").icon("titan_serum_beast").boss("shifter_beast").gate(marksGoal(SECTION)).item("infernite_ingot", 4)
+-                .item("minecraft:netherite_scrap", 1).helps(PATH + "/voidite");
++        c.step("rank_section").icon("scout_boots").goal(marksGoal(SECTION)).item("scout_boots", 1).item("minecraft:golden_apple", 4).renown(200);
++        goals(c.step("district3").icon("minecraft:stone_bricks"), towns, clears("titan_district", 3, "districts")).item("ultrahard_blade", 8).item("minecraft:diamond", 8);
++        goals(c.step("smiling").icon("minecraft:skeleton_skull"), kinds, named("smiling")).item("mythril_ingot", 6).item("minecraft:totem_of_undying", 1).renown(200);
++        goals(c.step("moonlit").icon("minecraft:clock"), kinds, QuestPath.Goal.count("titan_moonlit_night", PACK, G + "moonlit")).item("gas_canister", 10).item("minecraft:potion#long_night_vision", 2)
++                .renown(150);
++        c.step("beast").icon("titan_serum_beast").boss("shifter_beast").gate(marksGoal(SECTION)).item("infernite_ingot", 6)
++                .item("minecraft:netherite_scrap", 1).helps(PATH + "/voidite").item("minecraft:enchanted_golden_apple", 1).renown(300);
+ 
+         c = p.chapter("commander");
+-        c.step("rank_commander").icon("scout_cloak").goal(marksGoal(COMMANDER)).item("wall_cannon", 1).item("minecraft:golden_apple", 4);
++        c.step("rank_commander").icon("scout_cloak").goal(marksGoal(COMMANDER)).item("wall_cannon", 1).item("minecraft:golden_apple", 6).renown(300);
+         // royal_spine is shown as the icon only: it is never asked for
+-        c.step("voidite").icon("royal_spine").goal(voidite()).item("ultrahard_blade", 6).item("voidite_ingot", 1).helps(PATH + "/founding");
++        c.step("voidite").icon("royal_spine").goal(voidite()).item("ultrahard_blade", 10).item("voidite_ingot", 1).helps(PATH + "/founding")
++                .item("minecraft:experience_bottle", 24);
+         c.step("founding").icon("titan_serum_founding").boss("shifter_founding").gate(marksGoal(COMMANDER), QuestPath.Goal.step(PATH + "/smiling"), voidite())
+-                .choice("voidite_hammer", "anti_titan_rifle").item("minecraft:netherite_ingot", 2).item("fate_die", 3).grantTitle("quest.upgradearsenal.title.commander");
++                .choice("voidite_hammer", "anti_titan_rifle").item("minecraft:netherite_ingot", 3).item("fate_die", 3).item("minecraft:enchanted_golden_apple", 2)
++                .renown(1000).grantTitle("quest.upgradearsenal.title.commander");
+ 
+         // Beside the path: nothing here is ever asked for by a step above.
+         c = p.side("beyond");
+-        c.step("rifles").icon("minecraft:crossbow").opens(marksGoal(VETERAN)).goal(QuestPath.Goal.kill("marleyan_rifleman", 5)).item("minecraft:spyglass", 1).item("minecraft:emerald", 12);
+-        goals(c.step("talking").icon("ilses_notebook").opens(marksGoal(SCOUT)), kinds, named("talking")).item("gas_canister", 3).item("minecraft:experience_bottle", 12);
+-        goals(c.step("housebound").icon("minecraft:oak_door").opens(marksGoal(VETERAN)), kinds, named("housebound")).item("minecraft:diamond", 4).item("minecraft:golden_apple", 2);
+-        goals(c.step("dragger").icon("minecraft:anvil").opens(marksGoal(SECTION)), kinds, named("dragger")).item("minecraft:diamond", 5).item("minecraft:experience_bottle", 20);
++        c.step("rifles").icon("minecraft:crossbow").opens(marksGoal(VETERAN)).goal(QuestPath.Goal.kill("marleyan_rifleman", 5)).item("minecraft:spyglass", 1).item("minecraft:emerald", 20)
++                .item("gas_canister", 4);
++        goals(c.step("talking").icon("ilses_notebook").opens(marksGoal(SCOUT)), kinds, named("talking")).item("gas_canister", 6).item("minecraft:experience_bottle", 20);
++        goals(c.step("housebound").icon("minecraft:oak_door").opens(marksGoal(VETERAN)), kinds, named("housebound")).item("minecraft:diamond", 6).item("minecraft:golden_apple", 4);
++        goals(c.step("dragger").icon("minecraft:anvil").opens(marksGoal(SECTION)), kinds, named("dragger")).item("minecraft:diamond", 8).item("minecraft:experience_bottle", 30);
+         c.step("attack").icon("titan_serum_attack").opens(marksGoal(SQUAD_LEADER)).boss("shifter_attack").gate(marksGoal(SQUAD_LEADER))
+-                .item("ultrahard_blade", 6).item("minecraft:enchanted_book#looting:3", 1);
+-        c.step("captain").icon("armor_serum").opens(marksGoal(SECTION)).goal(QuestPath.Goal.kill("reiss_captain", 1)).item("minecraft:emerald", 16).item("minecraft:enchanted_book#protection:4", 1);
++                .item("ultrahard_blade", 10).item("minecraft:enchanted_book#looting:3", 1).item("minecraft:golden_apple", 3);
++        c.step("captain").icon("armor_serum").opens(marksGoal(SECTION)).goal(QuestPath.Goal.kill("reiss_captain", 1)).item("minecraft:emerald", 24).item("minecraft:enchanted_book#protection:4", 1)
++                .renown(200);
+         c.step("kenny").icon("ap_trigger_unit").opens(QuestPath.Goal.step(PATH + "/captain")).goal(QuestPath.Goal.kill("kenny_ackerman", 1))
+-                .item("ap_pistol", 1).item("fate_die", 1).grantTitle("quest.upgradearsenal.title.ripper");
++                .item("ap_pistol", 1).item("fate_die", 1).item("minecraft:diamond", 6).renown(250).grantTitle("quest.upgradearsenal.title.ripper");
+         c.step("war_hammer").icon("titan_serum_war_hammer").opens(marksGoal(SECTION)).boss("shifter_war_hammer").gate(marksGoal(SECTION))
+-                .item("minecraft:netherite_ingot", 1).item("fate_die", 1);
++                .item("minecraft:netherite_ingot", 1).item("fate_die", 1).item("minecraft:golden_apple", 4).renown(300);
+         c.step("colossal").icon("titan_serum_colossal").opens(marksGoal(COMMANDER)).boss("shifter_colossal").gate(marksGoal(COMMANDER))
+-                .item("minecraft:netherite_ingot", 2).item("minecraft:enchanted_golden_apple", 1);
+-        c.step("yeagerists").icon("minecraft:white_banner").opens(QuestPath.Goal.boss("shifter_colossal")).goal(QuestPath.Goal.kill("yeagerist_trooper", 6)).item("grenade_bundle", 6).item("gas_canister", 4);
++                .item("minecraft:netherite_ingot", 2).item("minecraft:enchanted_golden_apple", 2).renown(400);
++        c.step("yeagerists").icon("minecraft:white_banner").opens(QuestPath.Goal.boss("shifter_colossal")).goal(QuestPath.Goal.kill("yeagerist_trooper", 6)).item("grenade_bundle", 10)
++                .item("gas_canister", 8);
+         return p;
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/Quests.java b/src/main/java/com/upgradearsenal/Quests.java
+index 34c515b..217f7a3 100644
+--- a/src/main/java/com/upgradearsenal/Quests.java
++++ b/src/main/java/com/upgradearsenal/Quests.java
+@@ -206,6 +206,23 @@ public final class Quests {
+         return p != null && QuestData.get(p).claimed.contains(fullId(stepId));
+     }
+ 
++    /**
++     * Marks steps as done with their reward already paid, and pays nothing: for a mod whose own quest book paid these
++     * rewards before its steps came here. Steps that do not exist are ignored; a step that is settled already stays so.
++     */
++    public static void settle(ServerPlayer p, java.util.Collection<String> stepIds) {
++        if (p == null || stepIds == null) return;
++        QuestData d = QuestData.get(p);
++        boolean moved = false;
++        for (String id : stepIds) {
++            QuestPath.Step s = step(fullId(id));
++            if (s == null) continue;
++            moved |= d.done.add(s.id);
++            moved |= d.claimed.add(s.id);
++        }
++        if (moved) update(p);
++    }
++
+     static String fullId(String stepId) {
+         if (stepId == null || stepId.indexOf('/') >= 0) return stepId;
+         for (QuestPath path : paths()) if (step(path.id + "/" + stepId) != null) return path.id + "/" + stepId;
+@@ -406,7 +423,7 @@ public final class Quests {
+                     }
+                     if (!all) continue;
+                     d.done.add(s.id);
+-                    if (s.rewards.isEmpty()) d.claimed.add(s.id);
++                    if (s.rewards.isEmpty() && s.extras.isEmpty()) d.claimed.add(s.id);
+                     again = moved = true;
+                 }
+             }
+@@ -455,6 +472,13 @@ public final class Quests {
+                 p.refreshTabListName();
+             }
+         }
++        for (QuestPath.Extra x : s.extras) {
++            try {
++                x.pay().accept(p);
++            } catch (RuntimeException e) { // another mod's reward: its failure must not undo the claim or stop the others
++                UpgradeArsenal.LOG.error("Quest step {}: the reward {} could not be paid", s.id, x.text(), e);
++            }
++        }
+         Fx.sound(p.level(), p.position(), SoundEvents.PLAYER_LEVELUP, 0.7f, 1.3f);
+         refresh(p);
+         if (open && complete(s.chapter.path, d)) {
+@@ -1181,5 +1205,65 @@ public final class Quests {
+     public static void selfTest(ServerLevel level, ServerPlayer fake) {
+         QuestTest.run(level, fake);
+         QuestRewardsTest.run(level, fake);
++        hooksTest(fake);
++    }
++
++    /**
++     * The hooks for other mods' quest books: a reward the other mod pays (QuestPath.Step.extra) is paid once and has to
++     * be claimed, and settle marks a step as paid without paying it.
++     */
++    private static void hooksTest(ServerPlayer p) {
++        String path = "quest_hooks", counter = "quest_hooks_counter";
++        int[] paid = {0};
++        QuestData d = QuestData.get(p);
++        try {
++            d.reset();
++            p.getInventory().clearContent();
++            QuestPath q = new QuestPath(path, 0x66CCFF, 6, "minecraft:paper").title("Hooks");
++            QuestPath.Chapter c = q.chapter("one").title("One");
++            c.step("paid_by_mod").text("Paid by the mod", "Only an extra reward").goal(QuestPath.Goal.count(counter, 1, "Count to one"))
++                    .extra("%s points", 7, x -> paid[0] += 7);
++            c.step("both").text("Both", "An item and an extra reward").goal(QuestPath.Goal.count(counter, 1, "Count to one"))
++                    .item("minecraft:apple", 2).extra("%s points", 5, x -> paid[0] += 5);
++            c.step("settled").text("Settled", "Paid long ago").goal(QuestPath.Goal.count(counter, 99, "Count to ninety-nine"))
++                    .item("minecraft:diamond", 1).extra("%s points", 100, x -> paid[0] += 100);
++            c.step("fails").text("Fails", "Its mod throws").optional().goal(QuestPath.Goal.count(counter, 1, "Count to one"))
++                    .extra("%s points", 1, x -> {
++                        throw new IllegalStateException("self-test: this reward cannot be paid");
++                    }).extra("%s points", 3, x -> paid[0] += 3);
++            register(q);
++            QuestPath.Step first = step(path + "/paid_by_mod");
++            SelfTest.check("quest hooks extra kept", first != null && first.extras.size() == 1
++                    && first.extras.get(0).label().getString().equals("7 points"), "a registered step keeps its extra reward and its text");
++
++            count(p, counter, 1);
++            SelfTest.check("quest hooks extra waits", done(p, path + "/paid_by_mod") && !claimed(p, path + "/paid_by_mod") && paid[0] == 0,
++                    "a step with only an extra reward is not claimed by itself: paid " + paid[0]);
++            boolean once = claim(p, path + "/paid_by_mod", 0) == null && paid[0] == 7;
++            boolean again = claim(p, path + "/paid_by_mod", 0) != null && paid[0] == 7;
++            SelfTest.check("quest hooks extra once", once && again, "claim pays the extra reward once, a second claim nothing: paid " + paid[0]);
++            boolean both = claim(p, path + "/both", 0) == null && paid[0] == 12 && QuestPath.Goal.count(p, s -> s.is(net.minecraft.world.item.Items.APPLE)) == 2;
++            SelfTest.check("quest hooks extra with items", both, "items and the extra reward are paid together: paid " + paid[0]);
++            boolean thrown = claim(p, path + "/fails", 0) == null && paid[0] == 15 && claimed(p, path + "/fails");
++            SelfTest.check("quest hooks extra failure", thrown, "a reward that throws neither undoes the claim nor stops the next one: paid " + paid[0]);
++
++            settle(p, List.of(path + "/settled", path + "/not_a_step"));
++            boolean settled = done(p, path + "/settled") && claimed(p, path + "/settled") && paid[0] == 15
++                    && QuestPath.Goal.count(p, s -> s.is(net.minecraft.world.item.Items.DIAMOND)) == 0
++                    && !d.done.contains(path + "/not_a_step") && !d.claimed.contains(path + "/not_a_step");
++            boolean refused = claim(p, path + "/settled", 0) != null && paid[0] == 15
++                    && QuestPath.Goal.count(p, s -> s.is(net.minecraft.world.item.Items.DIAMOND)) == 0;
++            SelfTest.check("quest hooks settle", settled && refused, "settle marks a step as paid and pays nothing, and it cannot be claimed after: paid " + paid[0]);
++            QuestNet.View view = null;
++            for (QuestNet.View v : state(p).steps()) if (v.id().equals(path + "/settled")) view = v;
++            SelfTest.check("quest hooks settle shown", view != null && view.state() == QuestNet.DONE, "a settled step is sent as claimed");
++        } catch (Throwable t) {
++            SelfTest.check("quest hooks exception", false, t.toString());
++            UpgradeArsenal.LOG.error("SELFTEST quest hooks exception", t);
++        } finally {
++            unregister(path);
++            d.reset();
++            p.getInventory().clearContent();
++        }
+     }
+ }
+diff --git a/src/main/resources/assets/upgradearsenal/guide/topics.json b/src/main/resources/assets/upgradearsenal/guide/topics.json
+index 210347d..9883a99 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/topics.json
++++ b/src/main/resources/assets/upgradearsenal/guide/topics.json
+@@ -563,13 +563,13 @@
+       "icon": "upgradearsenal:hunter_insight",
+       "text": [
+         "The Hunter x Hunter tab of the quest path. Each step is a visit, a duel or a boss.",
+-        "- The Exam: the exam site, the tunnel, the Trick Tower roof, then make Hanzo yield. The Hunter License and a Hunter's Insight are the reward.",
+-        "- Heavens Arena: reach the 200th floor zone, awaken Nen, defeat Hisoka.",
++        "- The Exam: the exam site, the tunnel, the Trick Tower roof, then make Hanzo yield. The Hunter License, a Hunter's Insight and 25 Hunter Coins are the reward.",
++        "- Heavens Arena: reach the 200th floor zone, awaken Nen, defeat Hisoka. Hisoka pays a friend's gear of your choice: Killua's yo-yo, Gon's fishing rod or Leorio's briefcase.",
+         "- The Zoldyck estate: open the Testing Gate, defeat Illumi.",
+         "- Yorknew: the auction hall and the hideout, then Uvogin and Chrollo.",
+         "- Greed Island: make Bisky yield, defeat Genthru.",
+         "- The Chimera Ants: the nest, twelve Chimera Ants, Neferpitou, then the palace and Meruem.",
+-        "A friendly fighter \"yields\" when you bring it to a fifth of its health. A Hunter's Insight is worth one skill point.",
++        "A friendly fighter \"yields\" when you bring it to a fifth of its health. A Hunter's Insight is worth one skill point. Most steps pay Hunter Coins or Greed Island cards, and Meruem lets you pick a Nen relic.",
+         "@items hunter_license hunter_insight"
+       ]
+     },
+-- 
+2.49.0.windows.1
+

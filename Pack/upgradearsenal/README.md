@@ -1,22 +1,64 @@
 # Upgrade Arsenal: bleach-addons
 
-Five patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `a9db380`). The first
-two and the Scaling change are additive hooks that Bleach: Soul Reaper uses; with nothing registered, Upgrade Arsenal
-behaves exactly as before. `0003` to `0005` are changes to the pack's own look and organisation, made on 2026-12-03 and
-2026-12-04. The patches carry their textures, so they are large (about 3 MB together).
+Fifteen patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `cf1dfcd`,
+2026-12-04). Some are additive hooks that Bleach: Soul Reaper uses (with nothing registered, Upgrade Arsenal behaves as
+before); the rest change the pack's own look, quests, structures and creatures. The patches carry their textures and
+models, so they are large (about 21 MB together; `bleach-addons.bundle` is 11 MB).
 
-- `0003` **Boss bars**: every Upgrade Arsenal boss gets a bar of its own (48 designs), drawn by
-  `tools/gen_bossbars.py`. New `ClientBossBar*` classes and `BossBarMark`. This set is being redesigned (plainer,
-  Souls-style frames with nothing on the ends); expect a `0006`.
-- `0004` **Awaken screen**: animated emblems (frame strips), painted two-layer card backdrops with parallax, no
-  subtitles, and a card for each outside path next to the pack's three. `AwakenPaths.look(id, emblem, sound, pitch)`
-  is new; `subtitle` is gone. Cards never clip with an empty scissor (that crashed the client). The owner has since
-  asked for the original cards back with only the animated emblems; expect a `0006`.
-- `0005` **Pack integration**: the Compendium knows its own chapter and synonyms for addon pages
-  (`GuideBook.ourChapter`, `synonyms`); Squads places and map icons for other mods' structures (`SquadPlaces`);
-  structure rates for the whole pack from one table (`StructureRates`, `tools/structure_rates.py`,
-  `resources/structure_rates/`); the Scaling hooks described below; names for sixteen structures that had none; and
-  small fixes from the self-test (3250 pass, 90 fail, the same failures as before the changes).
+The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 111 MB, built 2026-12-04
+04:28, sha1 `943a9039f82571165d114333d05ec27bbd915d60`). `Pack/tools/build_packs.py` puts it in both pack files.
+
+| Patch | What it does |
+|---|---|
+| `0001` | **GuideAddons**: pages of other mods in the Grand Compendium (below) |
+| `0002` | **AwakenPaths**: paths of other mods in the awakening (below) |
+| `0003` | Boss bars: a designed bar per boss, drawn by `tools/gen_bossbars.py` (redrawn by `0006`) |
+| `0004` | Awaken screen: animated emblems, painted card backdrops, no subtitles (cards restored by `0007`) |
+| `0005` | Pack integration: Compendium chapter and synonyms for addon pages, Squads places and map icons for other mods' structures, structure rates from one table, the Scaling hooks (below), names for sixteen structures |
+| `0006` | Boss bars redrawn: one long plain Souls-style bar per boss, nothing on the ends |
+| `0007` | Awaken screen: back to the original framed cards, keeping the animated emblems |
+| `0008` | Outside paths: K opens the path's own skill screen (`AwakenPaths.opener`), the ability keys reach its mod (`AwakenPaths.keys`) |
+| `0009` | Quests: richer rewards on the Jujutsu, Titans, Minecraft, Hunter and boss paths; steps of other mods' paths can carry an extra reward; `Quests.settle` marks a step as paid without paying |
+| `0010` | Loot by theme: Titan gear and Greed Island cards no longer land in other themes' chests |
+| `0011` | **Structures keep apart**: placement type `upgradearsenal:apart` (below) |
+| `0012` | `AwakenPaths.hud`: another mod's energy bar, label and four slots in the pack's HUD cluster. Fix: the squad minimap no longer crashes the client when the window is made very small |
+| `0013` | ODM gear: auto refuel from a canister in the inventory, steadier winch, look steering, 3D held model |
+| `0014` | Hunter x Hunter: the 20 mobs as GeckoLib models with detailed textures (`tools/hxh_models/`) |
+| `0015` | Wildlife: eight passive creatures (Jujutsu, Hunter x Hunter, Attack on Titan) with food and buckets (`Pack/docs/Wildlife.md`) |
+
+## Self-test (2026-12-04, tip `cf1dfcd`)
+
+`gradlew runSelfTest`: **3,343 pass, 87 fail** (`SELFTEST DONE pass=3343 fail=87`). Before patches 0009 to 0015 the
+same run gave 3,250 pass and 90 fail.
+
+- Passing and new: every `apart` check (0 pairs too near on three seeds), `quest hooks`, `quest rewards`, `titans odm auto refuel` and `control`, `hxh models`, `wild6jjk one punch`.
+- All 87 failures were failing before these patches as well (stale expectations in the 1.5.0 source: titans 15,
+  loot 13, quests 6, scout_npc 5 and smaller groups). `nen cursed_womb` fails with a different gift name each run.
+- `shifter trials` is not steady: it failed in the run before this one on its item count only (the Colossal trial was
+  won, paid and marked, but one more dropped item lay near it than the check expects) and passed in this one. Not
+  looked into further.
+
+## What 0011 does (structures keep apart)
+
+- All structure sets of the mod except the caverns use `upgradearsenal:apart`: the same fields and grid as
+  `minecraft:random_spread`, plus two rules worked out from the seed and the terrain alone (`StructureApart`).
+- **Distance:** every set has a rank (a line in `StructureApart.TABLE`) and a half width. A place is built only if no
+  place of a higher-ranked set that is really built stands within `max(96, half + half + 48)` blocks (rare places give
+  way at `max(64, half + half + 24)`).
+- **Area:** a common place (from `jjk_places` down) is also not built where 4 places of the pack already stand within
+  256 blocks.
+- **Other mods:** every random-spread set of another mod's namespace counts and never gives way. Bleach's nine
+  Overworld sets are in the table with their own widths; an unknown mod's set counts with a half width of 24.
+  Terralith's two deep underground sets are ignored. Vanilla sets take no part.
+- **Caverns** (`upgradearsenal:caves`) keep plain `random_spread`: they are underground, and as the lowest line of the
+  table nearly all of them gave way, which made `/locate` for a cavern run for minutes.
+- Wayside ruins, caverns and walled homesteads are spaced wider (22/9, 24/12, 24/10 chunks).
+- Measured by the self-test over 50 km2 on three seeds: 16.9 places per square kilometre before, 11.8 after; 321
+  pairs nearer than the table allows before, 0 after; every set still places.
+- Only chunks generated from now on follow the rules. The first time an area is asked about, the rules work out every
+  candidate in reach (about 2 s of worldgen-thread time per square kilometre); answers are remembered.
+
+## The three hooks Bleach uses
 
 1. `0001` **GuideAddons**: another mod adds its pages to the Grand Compendium, inside Upgrade Arsenal's own chapters
    where one fits and in chapters of its own otherwise. Bleach adds one chapter, "Bleach", next to Jujutsu and Attack on
@@ -107,7 +149,7 @@ Either of these:
 
 ```
 git checkout -b bleach-addons main
-git am 000*.patch
+git am 00*.patch
 ```
 
 ```
@@ -137,6 +179,14 @@ AwakenPaths.current(p);   // "energy", "pact", "nen", an outside id, or ""
 AwakenPaths.outside(p);   // the outside id the player holds (stored, or by has), or ""
 AwakenPaths.claim(p, id); // store an outside id after the other mod's own awakening (no-op if one is stored)
 AwakenPaths.wipeOwn(p);   // clear Upgrade Arsenal's path like its switch items do, so the other mod can switch a player in
+
+// Client only, for an outside path (0004, 0008, 0012):
+AwakenPaths.look("reiatsu", emblemTexture, soundId, pitch);      // the card's animated emblem and its sound
+AwakenPaths.opener("reiatsu", () -> openMySkillScreen());        // what K opens once the player holds the path
+AwakenPaths.keys("reiatsu", key -> myAbility(key));              // -1 = cast selected (M), 0..3 = moves 1..4 (Z V B N)
+AwakenPaths.hud("reiatsu", bar, color, label, slot, slotState);  // energy bar, label and four slots in the HUD cluster
+// Server (0009): mark steps of a registered quest path as done and already paid, paying nothing
+Quests.settle(player, stepIds);
 
 // Scaling. COMMON, during mod construction or common setup:
 Scaling.addStrength("mymod", p -> myLevelsFor(p));   // which Upgrade Arsenal level (0..30) this player's progress in

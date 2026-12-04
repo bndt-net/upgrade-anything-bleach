@@ -1,0 +1,87 @@
+From d08c9b264928b0899353dca5812f5b51358ae636 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 04:27:47 -0800
+Subject: [PATCH 10/15] Loot by theme: Titan gear and Greed Island cards stay
+ in their own chests
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/GreedIsland.java    | 17 ++++++++++++++++-
+ src/main/java/com/upgradearsenal/TitanLoot.java | 15 +++++++++++++--
+ 2 files changed, 29 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/GreedIsland.java b/src/main/java/com/upgradearsenal/GreedIsland.java
+index 9ed7f19..217dc66 100644
+--- a/src/main/java/com/upgradearsenal/GreedIsland.java
++++ b/src/main/java/com/upgradearsenal/GreedIsland.java
+@@ -256,11 +256,26 @@ public final class GreedIsland {
+         if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getLevel() instanceof ServerLevel l)) return;
+         if (p.isSpectator() || !(l.getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity c)) return;
+         if (c.getLootTable() == null) return;
++        boolean cardFits = cardMayGoIn(c.getLootTable());
+         c.unpackLootTable(p);
+-        if (l.getRandom().nextDouble() >= HunterConfig.chestCardChance()) return;
++        if (!cardFits || l.getRandom().nextDouble() >= HunterConfig.chestCardChance()) return;
+         putInChest(l, c);
+     }
+ 
++    /**
++     * Loot is kept per theme: a card may turn up in a vanilla chest, in this mod's generic ruins and caves and in its
++     * Hunter x Hunter sites, never in another mod's chest (a Bleach structure holds only Bleach and vanilla items) nor
++     * in a Jujutsu (dungeon_, lair_, malevolent_shrine) or Titan (titan_) site, which hold their own theme only.
++     */
++    static boolean cardMayGoIn(net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table) {
++        net.minecraft.resources.Identifier id = table.identifier();
++        if (id.getNamespace().equals("minecraft")) return true;
++        if (!id.getNamespace().equals(UpgradeArsenal.MODID)) return false;
++        String path = id.getPath();
++        return !path.startsWith("chests/titan_") && !path.startsWith("chests/dungeon_") && !path.startsWith("chests/lair_")
++                && !path.equals("chests/malevolent_shrine");
++    }
++
+     static boolean putInChest(ServerLevel l, RandomizableContainerBlockEntity c) {
+         List<Integer> free = new ArrayList<>();
+         for (int i = 0; i < c.getContainerSize(); i++) if (c.getItem(i).isEmpty()) free.add(i);
+diff --git a/src/main/java/com/upgradearsenal/TitanLoot.java b/src/main/java/com/upgradearsenal/TitanLoot.java
+index e712a60..e137d99 100644
+--- a/src/main/java/com/upgradearsenal/TitanLoot.java
++++ b/src/main/java/com/upgradearsenal/TitanLoot.java
+@@ -22,7 +22,8 @@ import net.neoforged.neoforge.event.LootTableLoadEvent;
+  *       one of the nine serums 0.45% (0.05% each)
+  *       Fate Die pool 4%: upgradearsenal:fate_die (another module's item, looked up by id; skipped if absent)
+  *   Nether and End chests (DIE_ONLY): the Fate Die pool only
+- *   the mod's own ruins, upgradearsenal:chests/* except the titan_ tables
++ *   the mod's own theme-neutral ruins, upgradearsenal:chests/* except the titan_ tables and other themes' tables
++ *   (hxh_, dungeon_, lair_, malevolent_shrine: see otherTheme)
+  *       common and sunken 1%: broken gear 0.4%, gas 0.2%, blade 0.2%, spear 0.02%, serum 0.18%
+  *       rare and boss_room 2%: broken gear 0.7%, gas 0.4%, blade 0.4%, spear 0.14%, serum 0.36%
+  *
+@@ -79,6 +80,16 @@ public final class TitanLoot {
+                 .build();
+     }
+ 
++    /**
++     * Chest tables of another theme (Hunter x Hunter places, the Jujutsu dungeons, lairs and the Malevolent Shrine):
++     * Titan gear stays out of them. Each theme's structures hold their own theme's loot plus vanilla; only the
++     * theme-neutral ruins (common, rare, sunken, boss_room, caves) carry a little of everything.
++     */
++    static boolean otherTheme(String name) {
++        return name.startsWith("hxh_") || name.startsWith("dungeon_") || name.startsWith("lair_")
++                || name.startsWith("malevolent_shrine");
++    }
++
+     @SubscribeEvent
+     public static void onLoad(LootTableLoadEvent event) {
+         Identifier id = event.getName();
+@@ -93,7 +104,7 @@ public final class TitanLoot {
+                 LootPool die = die();
+                 if (die != null) event.getTable().addPool(die);
+                 TOUCHED.add(id.toString());
+-            } else if (id.getNamespace().equals(UpgradeArsenal.MODID) && !name.startsWith("titan_")) {
++            } else if (id.getNamespace().equals(UpgradeArsenal.MODID) && !name.startsWith("titan_") && !otherTheme(name)) {
+                 boolean small = name.equals("common") || name.equals("sunken");
+                 event.getTable().addPool(small ? parts(40, 20, 20, 2, 2) : parts(70, 40, 40, 14, 4));
+                 TOUCHED.add(id.toString());
+-- 
+2.49.0.windows.1
+

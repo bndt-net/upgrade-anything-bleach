@@ -1,0 +1,602 @@
+From 72787a144af95ca88c13eb538cc3104793445105 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 04:27:47 -0800
+Subject: [PATCH 12/15] Outside paths: AwakenPaths.hud draws another mod's
+ energy, label and slots in the HUD cluster; minimap scissor no longer crashes
+ on a small window
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/AwakenPaths.java  |  37 +++
+ .../upgradearsenal/ClientSquadsMinimap.java   |   4 +-
+ .../java/com/upgradearsenal/ClientUiHud.java  | 301 +++++++++++++++++-
+ .../com/upgradearsenal/ClientUiShots.java     |  48 +++
+ tools/shots/outside_hud.txt                   |  74 +++++
+ 5 files changed, 456 insertions(+), 8 deletions(-)
+ create mode 100644 tools/shots/outside_hud.txt
+
+diff --git a/src/main/java/com/upgradearsenal/AwakenPaths.java b/src/main/java/com/upgradearsenal/AwakenPaths.java
+index 444446e..1b7dfa9 100644
+--- a/src/main/java/com/upgradearsenal/AwakenPaths.java
++++ b/src/main/java/com/upgradearsenal/AwakenPaths.java
+@@ -100,6 +100,43 @@ public final class AwakenPaths {
+         return KEYS.get(id);
+     }
+ 
++    /**
++     * What the always-on HUD cluster shows for an outside path, read every drawn frame (ClientUiHud). Only JDK types,
++     * so another mod can register it by reflection without linking any class of ours.
++     *   bar        {energy now, energy maximum}; null = show nothing this frame (no bar, no slots)
++     *   color      the bar's colour, 0xRRGGBB (the slots' glows and the roundel ring follow it)
++     *   label      short text over the slots ("Shikai"); a tab splits it into a left part and a gold right part
++     *              ("Shikai\tLV 12"); null or "" = the path's title
++     *   slot       move i (0..3, the pack's move keys 1..4) -> {name, icon}, or null when that slot is empty.
++     *              icon: an item id ("mymod:thing"), a texture id ending in ".png" drawn into the slot, or "" for the
++     *              name's initial
++     *   slotState  move i -> {cooldown left as a fraction 1..0, usable now (1) or not (0), seconds left (optional,
++     *              0 = no number), cost (optional, 0 = no cost pip)}; null = ready and usable
++     */
++    public record HudFeed(java.util.function.Supplier<float[]> bar, java.util.function.IntSupplier color,
++                          java.util.function.Supplier<String> label, java.util.function.IntFunction<String[]> slot,
++                          java.util.function.IntFunction<float[]> slotState) {}
++
++    private static final Map<String, HudFeed> HUDS = new LinkedHashMap<>();
++
++    /**
++     * Client only: lets this outside path's holder (one who holds none of our paths) see their power in our HUD cluster,
++     * drawn like ours: the same bar art tinted with {@code color}, the four move slots with our move keys' caps
++     * ({@link #keys} hands those keys to the other mod). Our selected-move marker, wheel, Cursed Sight eye and renown are
++     * left out. Without one the cluster is unchanged for that path. Arguments: see {@link HudFeed}.
++     */
++    public static synchronized void hud(String id, java.util.function.Supplier<float[]> bar, java.util.function.IntSupplier color,
++                                        java.util.function.Supplier<String> label, java.util.function.IntFunction<String[]> slot,
++                                        java.util.function.IntFunction<float[]> slotState) {
++        if (id == null || id.isEmpty() || bar == null || slot == null) return;
++        HUDS.put(id, new HudFeed(bar, color == null ? () -> 0x8C7CFF : color, label == null ? () -> "" : label, slot,
++                slotState == null ? i -> null : slotState));
++    }
++
++    static synchronized HudFeed hudOf(String id) {
++        return HUDS.get(id);
++    }
++
+     static synchronized List<Path> all() {
+         return new ArrayList<>(PATHS.values());
+     }
+diff --git a/src/main/java/com/upgradearsenal/ClientSquadsMinimap.java b/src/main/java/com/upgradearsenal/ClientSquadsMinimap.java
+index b6256d7..e2da54c 100644
+--- a/src/main/java/com/upgradearsenal/ClientSquadsMinimap.java
++++ b/src/main/java/com/upgradearsenal/ClientSquadsMinimap.java
+@@ -49,7 +49,9 @@ public final class ClientSquadsMinimap {
+         float in = 4f, mid = size / 2f, half = mid - in;
+         float zoom = half * 2f / ClientSquads.MINIMAP_BLOCKS.get();
+         ClientUiDraw.rect(g, in, in, half * 2f, half * 2f, argb(0.88f, 0x10121C));
+-        g.enableScissor(Math.round(in), Math.round(in), Math.round(size - in), Math.round(size - in));
++        // Guarded clip: on the frame a window shrinks the map is still laid out for the old width, and a scissor that
++        // lies outside the new window crashes the renderer ("Scissor size must be >0").
++        ClientUiAwakenCard.clip(g, 1f, in, in, size - 2f * in, size - 2f * in);
+         ClientSquadsMap.draw(g, me.x, me.z, mid, mid, zoom, in, in, half * 2f, half * 2f, 1f);
+         for (ClientSquadsMapData.Place p : ClientSquadsMapData.places()) {
+             if (!ClientSquads.here(mc, p.dim())) continue;
+diff --git a/src/main/java/com/upgradearsenal/ClientUiHud.java b/src/main/java/com/upgradearsenal/ClientUiHud.java
+index ed7fd57..78b0378 100644
+--- a/src/main/java/com/upgradearsenal/ClientUiHud.java
++++ b/src/main/java/com/upgradearsenal/ClientUiHud.java
+@@ -43,6 +43,8 @@ public final class ClientUiHud {
+     private static final float H_ENERGY = 57f;
+     private static final float H_PACT = 38f;
+     private static final float H_NONE = 18f;
++    /** An outside path's cluster: the energy layout without the renown row. */
++    private static final float H_OUTSIDE = 50f;
+ 
+     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+         Minecraft mc = Minecraft.getInstance();
+@@ -54,7 +56,15 @@ public final class ClientUiHud {
+ 
+         boolean energy = ClientUiState.energyPath();
+         boolean pact = ClientUiState.pactPath();
+-        float h = energy ? H_ENERGY : pact ? H_PACT : H_NONE;
++        // An outside path (another mod's) held instead of ours: its own mod may feed the cluster (AwakenPaths.hud).
++        String outId = ClientUiState.path().isEmpty() ? outsideId() : "";
++        AwakenPaths.HudFeed feed = outId.isEmpty() ? null : AwakenPaths.hudOf(outId);
++        OutFrame out = feed == null ? null : OutFrame.read(outId, feed);
++        if (out == OutFrame.FAILED) {
++            feed = null;
++            out = null;
++        }
++        float h = energy ? H_ENERGY : pact ? H_PACT : out != null ? H_OUTSIDE : H_NONE;
+         float gw = g.guiWidth(), gh = g.guiHeight();
+         float guiScale = Math.max(1, mc.getWindow().getGuiScale());
+         float pref = Mth.clamp(3f / guiScale, 1f, 3f);
+@@ -90,10 +100,32 @@ public final class ClientUiHud {
+         pose.scale(k, k);
+         if (energy) energy(g, mc.font);
+         else if (pact) pact(g, mc.font);
+-        else prompt(g, mc.font);
++        else if (out != null) outside(g, mc.font, out);
++        else if (feed == null) prompt(g, mc.font);
++        // (a feed with nothing to show this frame draws nothing: the player has awakened, so no "Awaken" prompt)
++        if (shotPair && !shotOutside.isEmpty() && out == null && (energy || pact)) {
++            // Screenshot harness: the stand-in outside path's cluster stacked over the one drawn above (to its left
++            // would be the hotbar), for a side-by-side look in one picture.
++            AwakenPaths.HudFeed pairFeed = AwakenPaths.hudOf(shotOutside);
++            OutFrame pair = pairFeed == null ? null : OutFrame.read(shotOutside, pairFeed);
++            if (pair != null && pair != OutFrame.FAILED) {
++                pose.translate(0f, topAnchored ? h + 12f : -H_OUTSIDE - 12f);
++                outside(g, mc.font, pair);
++            }
++        }
+         pose.popMatrix();
+     }
+ 
++    /** Screenshot harness: treat the local player as holding this outside path ("" = whatever the server says). */
++    public static String shotOutside = "";
++    /** Screenshot harness: also draw the shotOutside cluster beside the normal one. */
++    public static boolean shotPair;
++
++    /** The outside path the local player holds, as the server last said (Ext line), or the harness's stand-in. */
++    private static String outsideId() {
++        return !shotOutside.isEmpty() ? shotOutside : ClientUiState.extValue(AwakenPaths.EXT, "");
++    }
++
+     /** True while the cluster sits in the top-right corner (see render): pop-up labels then open downwards. */
+     private static boolean topAnchored;
+     /** Screenshot harness: show the top-right placement although the window has room at the bottom. */
+@@ -271,11 +303,19 @@ public final class ClientUiHud {
+ 
+     private static void bar(GuiGraphicsExtractor g, Font font, float bx, float by, int col, int col2, double t) {
+         Net.Sync s = ClientUiState.sync;
+-        float refuse = ClientUiState.since(ClientUiState.refusedAt);
+-        if (refuse < 0.35f) bx += Mth.sin(refuse * 70f) * 1.6f * (1f - refuse / 0.35f);
+         float f = ClientUiState.energyFraction();
+         float gf = s.maxEnergy() <= 0 ? 0f : Mth.clamp(ClientUiState.energyGhost() / s.maxEnergy(), 0f, 1f);
+-        boolean full = ClientUiState.full();
++        barArt(g, font, bx, by, col, col2, t, f, gf, ClientUiState.full(), ClientUiState.since(ClientUiState.fullAt),
++                ClientUiState.since(ClientUiState.refusedAt), Math.round(ClientUiState.energy()) + " / " + s.maxEnergy());
++    }
++
++    /**
++     * The energy bar art: f = filled fraction, gf = the "just spent" ghost, pop = seconds since it became full,
++     * refuse = seconds since a cast was refused (shake and red flash), text = the numbers over it.
++     */
++    private static void barArt(GuiGraphicsExtractor g, Font font, float bx, float by, int col, int col2, double t,
++                               float f, float gf, boolean full, float pop, float refuse, String text) {
++        if (refuse < 0.35f) bx += Mth.sin(refuse * 70f) * 1.6f * (1f - refuse / 0.35f);
+         Matrix3x2fStack pose = g.pose();
+         pose.pushMatrix();
+         pose.translate(bx, by);
+@@ -306,7 +346,6 @@ public final class ClientUiHud {
+         if (full) {
+             float sc = (float) ((t * 0.10) % 1.0);
+             fillQuad(g, ClientUiDraw.ADD, BAR_WISP, x, y, 0f, 1f, sc, sc + 1.4f, argb(0.5f, 0xFFFFFF), argb(0.5f, 0xFFFFFF));
+-            float pop = ClientUiState.since(ClientUiState.fullAt);
+             if (pop < 0.7f) fillQuad(g, ClientUiDraw.ADD, ClientUiDraw.WHITE, x, y, 0f, 1f, 0f, 1f, argb(0.8f * (1f - pop / 0.7f), 0xFFFFFF), argb(0.8f * (1f - pop / 0.7f), 0xFFFFFF));
+         }
+         if (refuse < 0.5f) {
+@@ -317,7 +356,6 @@ public final class ClientUiHud {
+         ClientUiDraw.tex(g, BAR_FRAME, 0f, 0f, BAR_W, BAR_H, 0xFFFFFFFF);
+         pose.popMatrix();
+ 
+-        String text = Math.round(ClientUiState.energy()) + " / " + s.maxEnergy();
+         ClientUiDraw.textC(g, font, text, bx + BAR_W * BAR_SCALE / 2f, by + BAR_H * BAR_SCALE / 2f - 2.4f, 0xFFFFFFFF, S, true);
+     }
+ 
+@@ -392,6 +430,255 @@ public final class ClientUiHud {
+         renown(g, font, 10f, 33.5f, W - 12f, s, t);
+     }
+ 
++    // ------------------------------------------------------------------ outside path (another mod's, AwakenPaths.hud)
++
++    /** One frame of what an outside path's mod supplies; read once per drawn frame. */
++    private record OutFrame(String id, float now, float max, int col, String left, String right, String[][] slots, float[][] states) {
++        static final OutFrame FAILED = new OutFrame("", 0f, 0f, 0, "", "", new String[0][], new float[0][]);
++        private static String failedId = "";
++
++        /** The feed's values, null when it shows nothing this frame, FAILED when it threw (logged once per path). */
++        static OutFrame read(String id, AwakenPaths.HudFeed feed) {
++            try {
++                float[] bar = feed.bar().get();
++                if (bar == null || bar.length < 2) return null;
++                String label = feed.label().get();
++                if (label == null || label.isEmpty()) label = AwakenPaths.title(id);
++                int tab = label.indexOf('\t');
++                String left = tab < 0 ? label : label.substring(0, tab);
++                String right = tab < 0 ? "" : label.substring(tab + 1);
++                String[][] slots = new String[4][];
++                float[][] states = new float[4][];
++                for (int i = 0; i < 4; i++) {
++                    String[] s = feed.slot().apply(i);
++                    slots[i] = s == null ? null : new String[] {s.length > 0 && s[0] != null ? s[0] : "", s.length > 1 && s[1] != null ? s[1] : ""};
++                    float[] st = s == null ? null : feed.slotState().apply(i);
++                    states[i] = st == null ? new float[0] : st;
++                }
++                float max = Math.max(0f, bar[1]);
++                return new OutFrame(id, Mth.clamp(bar[0], 0f, Math.max(max, 0f)), max, feed.color().getAsInt() & 0xFFFFFF, left, right, slots, states);
++            } catch (RuntimeException | LinkageError e) {
++                if (!id.equals(failedId)) {
++                    failedId = id;
++                    UpgradeArsenal.LOG.error("Awakening: the HUD feed of path {} failed", id, e);
++                }
++                return FAILED;
++            }
++        }
++
++        float cooldown(int i) {
++            return states[i].length > 0 ? Mth.clamp(states[i][0], 0f, 1f) : 0f;
++        }
++
++        boolean usable(int i) {
++            return states[i].length < 2 || states[i][1] >= 0.5f;
++        }
++
++        float seconds(int i) {
++            return states[i].length > 2 ? states[i][2] : 0f;
++        }
++
++        int cost(int i) {
++            return states[i].length > 3 ? Math.round(states[i][3]) : 0;
++        }
++    }
++
++    /** Smoothing and "just became ready / full" moments of the outside cluster, as ClientUiState keeps them for ours. */
++    private static final class Out {
++        static String id = "";
++        static float shown = -1f, ghost;
++        static long ghostHold, lastFrame, fullAt = -100000;
++        static boolean wasFull;
++        static final boolean[] WAS_COOLING = new boolean[4];
++        static final long[] READY_AT = {-100000, -100000, -100000, -100000};
++
++        static void frame(OutFrame o) {
++            long now = ClientUiState.millis();
++            if (!o.id().equals(id)) {
++                id = o.id();
++                shown = -1f;
++                java.util.Arrays.fill(WAS_COOLING, false);
++                java.util.Arrays.fill(READY_AT, -100000);
++                fullAt = -100000;
++            }
++            if (shown < 0f) {
++                shown = ghost = o.now();
++                wasFull = o.max() > 0f && o.now() >= o.max() - 0.05f;
++                lastFrame = now;
++            }
++            if (now != lastFrame) {
++                float dt = Mth.clamp((now - lastFrame) / 1000f, 0f, 0.25f);
++                lastFrame = now;
++                float before = shown;
++                shown += (o.now() - shown) * (1f - (float) Math.exp(-dt * 14f));
++                if (Math.abs(o.now() - shown) < 0.02f) shown = o.now();
++                if (before > shown + 0.01f && ghost < before) {
++                    ghost = before;
++                    ghostHold = now + 450;
++                }
++                if (ghost > shown && now > ghostHold) ghost += (shown - ghost) * (1f - (float) Math.exp(-dt * 6f));
++                if (ghost < shown) ghost = shown;
++                boolean full = full(o);
++                if (full && !wasFull) fullAt = now;
++                wasFull = full;
++                for (int i = 0; i < 4; i++) {
++                    boolean cooling = o.slots()[i] != null && o.cooldown(i) > 0f;
++                    if (WAS_COOLING[i] && !cooling) READY_AT[i] = now;
++                    WAS_COOLING[i] = cooling;
++                }
++            }
++        }
++
++        static boolean full(OutFrame o) {
++            return o.max() > 0f && shown >= o.max() - 0.05f;
++        }
++    }
++
++    /**
++     * The cluster for an outside path: its label, the same bar art in its colour, the four move slots with our move
++     * keys' caps, and the roundel with the path's emblem (or its card item). No selected-move marker, wheel, Cursed
++     * Sight eye or renown: those belong to our paths.
++     */
++    private static void outside(GuiGraphicsExtractor g, Font font, OutFrame o) {
++        Out.frame(o);
++        int col = o.col();
++        int col2 = ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.55f);
++        double t = ClientUiDraw.now();
++
++        ClientUiDraw.tex(g, ClientUiDraw.GLOW, -26f, -8f, W + 40f, H_OUTSIDE + 22f, argb(0.42f, 0x000008));
++
++        float rw = o.right().isEmpty() ? 0f : font.width(o.right()) * S + 6f;
++        String left = ClientUiDraw.fit(font, o.left(), W - 8f - rw, S);
++        ClientUiDraw.text(g, font, left, 2f, 0f, argb(1f, ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.55f)), S, true);
++        if (!o.right().isEmpty()) ClientUiDraw.textR(g, font, o.right(), W - 1f, 0f, argb(1f, ClientUiTheme.GOLD), S, true);
++
++        float f = o.max() <= 0f ? 0f : Mth.clamp(Out.shown / o.max(), 0f, 1f);
++        float gf = o.max() <= 0f ? 0f : Mth.clamp(Math.max(Out.ghost, Out.shown) / o.max(), 0f, 1f);
++        barArt(g, font, 0f, 35f, col, col2, t, f, gf, Out.full(o), ClientUiState.since(Out.fullAt), 1000f,
++                Math.round(Math.max(0f, Out.shown)) + " / " + Math.round(o.max()));
++
++        for (int i = 0; i < 4; i++) outsideSlot(g, font, o, i, 1f + i * 20.5f, 8f, col, t);
++
++        float cx = W - 19f, cy = 27f;
++        ClientUiDraw.glow(g, cx, cy, 24f, col, 0.20f + 0.10f * ClientUiDraw.pulse(t, 3.2f));
++        ClientUiDraw.texC(g, ROUNDEL, cx, cy, 36f, 36f, 0xFFFFFFFF);
++        ClientUiDraw.addC(g, ROUNDEL_RING, cx, cy, 48f, 48f, argb(Out.full(o) ? 0.55f + 0.3f * ClientUiDraw.pulse(t, 1.6f) : 0.28f, col));
++        pathEmblem(g, font, o.id(), cx, cy, 24f);
++    }
++
++    private static void outsideSlot(GuiGraphicsExtractor g, Font font, OutFrame o, int i, float x, float y, int col, double t) {
++        float cx = x + 10f, cy = y + 10f;
++        String[] s = o.slots()[i];
++        ClientUiDraw.tex(g, SLOT, x - 2f, y - 2f, 24f, 24f, 0xFFFFFFFF);
++        String key = ClientUiKeys.shortName(ClientUiKeys.MOVES[i]);
++        if (s == null) { // no move here yet: an empty socket, its key dimmed
++            if (!key.isEmpty()) {
++                float kw = ClientUiDraw.keycapWidth(font, key, S);
++                ClientUiDraw.keycap(g, font, key, cx - kw / 2f, y + 16.5f, S, 0.35f);
++            }
++            return;
++        }
++        float left = o.cooldown(i);
++        boolean cooling = left > 0f;
++        boolean usable = o.usable(i);
++        if (usable && !cooling) ClientUiDraw.glow(g, cx, cy + 2f, 9f, col, 0.14f);
++        boolean dim = !usable && !cooling;
++        slotIcon(g, font, s[0], s[1], cx, cy, 15.5f, dim ? 0xFF4A5068 : 0xFFFFFFFF, dim);
++
++        if (cooling) {
++            ClientUiDraw.sweep(g, cx, cy, 8.4f, left, 0xB4040410);
++            ClientUiDraw.sweepEdge(g, cx, cy, 8.4f, left, argb(0.9f, ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.6f)));
++            int secs = (int) Math.ceil(o.seconds(i));
++            if (secs > 0) {
++                String label = secs >= 100 ? (secs / 60) + "m" : String.valueOf(secs);
++                ClientUiDraw.textC(g, font, label, cx + 0.3f, cy - 3.6f, 0xFFFFFFFF, secs >= 100 ? S : 1f, true);
++            }
++        }
++        if (dim) ClientUiDraw.texC(g, ClientUiDraw.LOCK, cx, cy, 11f, 11f, 0xC8FFFFFF);
++        float ready = ClientUiState.since(Out.READY_AT[i]);
++        if (ready < 0.6f) {
++            float p = ready / 0.6f;
++            ClientUiDraw.addC(g, SLOT_FLASH, cx, cy, 30f + 10f * p, 30f + 10f * p, argb((1f - p) * 0.9f, ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.5f)));
++        }
++        int cost = o.cost(i);
++        if (cost > 0 && usable && !cooling) {
++            ClientUiDraw.textR(g, font, String.valueOf(cost), x + 19.5f, y + 1.5f, argb(0.95f, 0xDCE4FF), S, true);
++        }
++        if (!key.isEmpty()) {
++            float kw = ClientUiDraw.keycapWidth(font, key, S);
++            ClientUiDraw.keycap(g, font, key, cx - kw / 2f, y + 16.5f, S, usable ? 1f : 0.55f);
++        }
++    }
++
++    private static final java.util.Map<String, net.minecraft.world.item.ItemStack> ITEMS = new java.util.HashMap<>();
++
++    /** The item for an id ("" or unknown = empty), cached. */
++    private static net.minecraft.world.item.ItemStack itemOf(String id) {
++        return ITEMS.computeIfAbsent(id, k -> {
++            Identifier rl = k.isEmpty() ? null : Identifier.tryParse(k);
++            return rl == null ? net.minecraft.world.item.ItemStack.EMPTY
++                    : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(rl).map(net.minecraft.world.item.ItemStack::new)
++                    .orElse(net.minecraft.world.item.ItemStack.EMPTY);
++        });
++    }
++
++    /** A texture the resource packs (or the screenshot harness) have, else null. */
++    private static Identifier texture(String id) {
++        Identifier rl = id == null || id.isEmpty() ? null : Identifier.tryParse(id);
++        return rl != null && (ClientUiDraw.exists(rl) || ClientUiShots.REGISTERED.contains(rl)) ? rl : null;
++    }
++
++    /** An item at its 16 px size scaled to 'size' units, centred. Items take no tint; 'dim' lays a shade over it. */
++    private static void item(GuiGraphicsExtractor g, net.minecraft.world.item.ItemStack stack, float cx, float cy, float size, boolean dim) {
++        Matrix3x2fStack pose = g.pose();
++        pose.pushMatrix();
++        pose.translate(cx - size / 2f, cy - size / 2f);
++        pose.scale(size / 16f, size / 16f);
++        g.item(stack, 0, 0);
++        pose.popMatrix();
++        if (dim) ClientUiDraw.rect(g, cx - size / 2f, cy - size / 2f, size, size, 0x9C05050C);
++    }
++
++    /** A move's icon: a texture (".png"), an item, else the name's initial. */
++    private static void slotIcon(GuiGraphicsExtractor g, Font font, String name, String icon, float cx, float cy, float size, int tint, boolean dim) {
++        if (icon.endsWith(".png")) {
++            Identifier tex = texture(icon);
++            if (tex != null) {
++                int frames = ClientUiAwakenPaths.frames(tex);
++                ClientUiDraw.img(g, ClientUiDraw.BLEND, tex, false, cx - size / 2f, cy - size / 2f, size, size, 0f, 0f, 1f, 1f / frames, tint);
++                return;
++            }
++        } else {
++            net.minecraft.world.item.ItemStack stack = itemOf(icon);
++            if (!stack.isEmpty()) {
++                item(g, stack, cx, cy, size * 0.9f, dim);
++                return;
++            }
++        }
++        String letter = name.isEmpty() ? "?" : name.substring(0, Math.min(2, name.length()));
++        ClientUiDraw.textC(g, font, letter, cx + 0.3f, cy - 3.6f, tint, 1f, true);
++    }
++
++    /** The path's emblem (AwakenPaths.look, or its mod's conventional awaken texture), first frame; else its card item. */
++    private static void pathEmblem(GuiGraphicsExtractor g, Font font, String id, float cx, float cy, float size) {
++        AwakenPaths.Path p = AwakenPaths.byId(id);
++        String icon = p == null || p.icon() == null ? "" : p.icon();
++        AwakenPaths.Look look = AwakenPaths.lookOf(id);
++        Identifier emblem = texture(look.emblem());
++        if (emblem == null) {
++            Identifier iconId = icon.isEmpty() ? null : Identifier.tryParse(icon);
++            if (iconId != null) emblem = texture(iconId.getNamespace() + ":textures/gui/awaken/" + id + ".png");
++        }
++        if (emblem != null) {
++            int frames = ClientUiAwakenPaths.frames(emblem);
++            ClientUiDraw.img(g, ClientUiDraw.BLEND, emblem, false, cx - size / 2f, cy - size / 2f, size, size, 0f, 0f, 1f, 1f / frames, 0xFFFFFFFF);
++            return;
++        }
++        net.minecraft.world.item.ItemStack stack = itemOf(icon);
++        if (!stack.isEmpty()) item(g, stack, cx, cy, size * 0.8f, false);
++        else slotIcon(g, font, AwakenPaths.title(id), "", cx, cy, size, 0xFFFFFFFF, false);
++    }
++
+     // ------------------------------------------------------------------ not awakened yet
+ 
+     private static void prompt(GuiGraphicsExtractor g, Font font) {
+diff --git a/src/main/java/com/upgradearsenal/ClientUiShots.java b/src/main/java/com/upgradearsenal/ClientUiShots.java
+index aff9e9f..62ef159 100644
+--- a/src/main/java/com/upgradearsenal/ClientUiShots.java
++++ b/src/main/java/com/upgradearsenal/ClientUiShots.java
+@@ -28,6 +28,11 @@ import net.minecraft.client.Minecraft;
+  *   ui energy <points>           change the frozen Sync's energy (the bar animates to it)
+  *   ui flash refuse|full|level|select|cast|ready <slot>|nag <slot>     trigger a HUD animation
+  *   ui hudtop on|off             HUD: force the small-window placement (top-right corner)
++ *   ui outside <id> [rgb] [label...] | off   HUD: hold this outside path, fed by a stand-in AwakenPaths.hud (bar part
++ *                                full, move 1 ready, move 2 cooling, move 3 unusable, move 4 empty); "\t" in the label
++ *                                splits it into a left and a gold right part
++ *   ui outsidebar <now> [max]    the stand-in feed's bar values
++ *   ui hudpair on|off            HUD: also draw the 'ui outside' cluster stacked over our own (compare in one picture)
+  *   ui tick <n>                  fast-forward the ui animation clock by n ticks
+  *   ui scale <n>                 GUI scale (0 = auto)
+  */
+@@ -76,6 +81,10 @@ public final class ClientUiShots {
+         ClientUiState.inject(null);
+         ClientUiState.frozen = false;
+         ClientUiHud.forceTop = false;
++        ClientUiHud.shotOutside = "";
++        ClientUiHud.shotPair = false;
++        OUTSIDE_BAR[0] = 62f;
++        OUTSIDE_BAR[1] = 100f;
+         if (savedScale >= 0) {
+             mc.options.guiScale().set(savedScale);
+             mc.resizeGui();
+@@ -147,6 +156,21 @@ public final class ClientUiShots {
+                 if (mc.gui.screen() instanceof ClientUiRevealScreen s && a.length > 1) s.setTime(Float.parseFloat(a[1]));
+             }
+             case "hudtop" -> ClientUiHud.forceTop = a.length > 1 && a[1].equals("on");
++            case "outside" -> { // outside <id> [rgb hex] [label...] | off: a stand-in AwakenPaths.hud feed, and hold that path
++                if (a.length < 2 || a[1].equals("off")) {
++                    ClientUiHud.shotOutside = "";
++                } else {
++                    int rgb = a.length > 2 ? Integer.parseInt(a[2], 16) : 0x9B6BFF;
++                    String label = a.length > 3 ? String.join(" ", java.util.Arrays.copyOfRange(a, 3, a.length)) : "";
++                    standInHud(a[1], rgb, label);
++                    ClientUiHud.shotOutside = a[1];
++                }
++            }
++            case "outsidebar" -> { // outsidebar <now> [max]: the stand-in feed's bar (the HUD animates to it)
++                if (a.length > 1) OUTSIDE_BAR[0] = Float.parseFloat(a[1]);
++                if (a.length > 2) OUTSIDE_BAR[1] = Float.parseFloat(a[2]);
++            }
++            case "hudpair" -> ClientUiHud.shotPair = a.length > 1 && a[1].equals("on");
+             case "confirm" -> {
+                 if (mc.gui.screen() instanceof ClientUiAwakenScreen s) s.confirm();
+             }
+@@ -222,6 +246,30 @@ public final class ClientUiShots {
+         }
+     }
+ 
++    /** The stand-in feed's bar: {now, max}. */
++    private static final float[] OUTSIDE_BAR = {62f, 100f};
++
++    /**
++     * A stand-in AwakenPaths.hud feed, as another mod would register it: the bar part full, move 1 ready (an item icon
++     * and a cost), move 2 cooling down, move 3 not usable now, move 4 empty.
++     */
++    private static void standInHud(String id, int rgb, String label) {
++        AwakenPaths.hud(id, () -> new float[] {OUTSIDE_BAR[0], OUTSIDE_BAR[1]}, () -> rgb,
++                () -> label.isEmpty() ? AwakenPaths.title(id) + "\tLV 7" : label.replace("\\t", "\t"),
++                i -> switch (i) {
++                    case 0 -> new String[] {"Release", "minecraft:iron_sword"};
++                    case 1 -> new String[] {"Special", "minecraft:amethyst_shard"};
++                    case 2 -> new String[] {"Step", "minecraft:feather"};
++                    default -> null;
++                },
++                i -> switch (i) {
++                    case 0 -> new float[] {0f, 1f, 0f, 10f};
++                    case 1 -> new float[] {0.55f, 1f, 7f};      // frozen at 55 % (the harness clock does not move it)
++                    case 2 -> new float[] {0f, 0f};
++                    default -> null;
++                });
++    }
++
+     /** Shot harness: layers one translation over the current language (until the next resource reload). */
+     private static void lang(String key, String value) {
+         net.minecraft.locale.Language base = net.minecraft.locale.Language.getInstance();
+diff --git a/tools/shots/outside_hud.txt b/tools/shots/outside_hud.txt
+new file mode 100644
+index 0000000..8f382d6
+--- /dev/null
++++ b/tools/shots/outside_hud.txt
+@@ -0,0 +1,74 @@
++# HUD cluster for an outside path (another mod's) fed through AwakenPaths.hud, beside our own Cursed Energy cluster.
++#   .\gradlew.bat runShots -Pshots.dir=<folder> -Pshots.script=tools/shots/outside_hud.txt
++# "ui path" stands in for the other mod's path (the Bleach mod's Reiatsu, pale blue), "ui emblem" gives the roundel
++# its emblem (tools/out/reiatsu.png from gen_awaken_emblems.py; without it the roundel shows the card item).
++# "ui outside" registers a stand-in feed and makes the local player hold that path: the bar 62 / 100, move 1 ready
++# (item icon, cost pip), move 2 cooling down (55 %, 7 s), move 3 not usable now (dimmed, lock), move 4 empty.
++# "ui hudpair on" draws that cluster stacked over our own one, so both read in one picture.
++cmd gamerule send_command_feedback false
++cmd time set noon
++cmd tp @s ~ ~ ~ 135 10
++hud on
++ui path reiatsu 8FD3FF minecraft:iron_sword Reiatsu
++ui emblem reiatsu ../tools/out/reiatsu.png
++wait 10
++
++# ---- the outside path alone (the player holds none of ours)
++ui sync none
++ui outside reiatsu 8FD3FF Shikai\tLV 7
++wait 30
++shot h1280_outside_alone
++ui outsidebar 100
++wait 30
++shot h1280_outside_full
++ui outsidebar 8
++wait 30
++shot h1280_outside_low
++ui outsidebar 62
++
++# ---- beside our own cluster: Cursed Energy (mid preset) under, the outside path over it
++ui sync energy_mid
++ui hudpair on
++wait 30
++shot h1280_pair_energy
++ui hudpair off
++
++# ---- other GUI scales and the small-window placement
++ui sync none
++ui scale 2
++wait 20
++shot h1280_outside_scale2
++ui scale 4
++wait 20
++shot h1280_outside_scale4
++ui scale 0
++ui hudtop on
++wait 20
++shot h1280_outside_top
++ui hudtop off
++
++# ---- no label from the feed: the path's title, with the stand-in's level in gold
++ui outside reiatsu 8FD3FF
++wait 20
++shot h1280_outside_title
++
++# ---- 854x480
++ui window 854 480
++wait 20
++ui sync energy_mid
++ui outside reiatsu 8FD3FF Bankai\tLV 12
++ui hudpair on
++wait 30
++shot b854_pair_energy
++ui hudpair off
++ui sync none
++wait 20
++shot b854_outside_alone
++ui window 1280 720
++wait 20
++
++# ---- feed removed: back to what the cluster shows without one
++ui outside off
++ui sync none
++wait 20
++shot h1280_no_feed
+-- 
+2.49.0.windows.1
+

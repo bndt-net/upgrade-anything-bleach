@@ -1,0 +1,2035 @@
+{
+ "minecraft": "26.3",
+ "loader": "neoforge",
+ "note": "Extra set on top of the Upgrade Anything base pack; every file is a pinned Modrinth download. Tested 2026-12-04 with the 2.5.0-preview-bleach profile jars: client in a world for 75 s with no errors (111 jars), and again for 90 s with the patched Chunks Fade In jar added (112 jars); game-test server 35/35 (Distant Horizons left out of the server harness). No shader loader: Iris 1.11.7 is the only Iris for 26.3 and conflicts with Sodium 0.9.3+ and Distant Horizons 3.4.0. Sounds is client-only (it crashes a dedicated server). Rename this file to extra_mods.json to put the set in the build. CurseForge ids: looked up 2026-12-04 through api.cfwidget.com and CurseForge's own file pages; every file has a projectID/fileID. 98 are the same bytes as the Modrinth file (same name and size); Macaw's Paths and Pavings and Jacaranda are not, see differs_from_modrinth on those two entries.",
+ "left_out_after_testing": {
+  "iris": "Iris 1.11.7 is the only Iris for 26.3; current Sodium (0.9.3+) declares it incompatible and Distant Horizons 3.4.0 crashes against it.",
+  "complementary-reimagined": "Shader pack; needs Iris.",
+  "euphoria-patches": "Patches the Complementary shader; needs Iris.",
+  "chunks-fade-in": "Upstream 3.0.29 crashes on world join with Distant Horizons 3.4.0 (its Distant Horizons mixins target the 3.3.x renderer). Not listed as a Modrinth download; a patched build that fixes it is in Pack/patched-mods/chunksfadein/ and can be bundled under overrides/mods (see bundled_builds)."
+ },
+ "bundled_builds": [
+  {
+   "project": "chunks-fade-in",
+   "title": "Chunks Fade In (patched for Distant Horizons 3.4.0)",
+   "version": "3.0.29-26.3-dh340fix",
+   "file": "chunksfadein-neoforge-3.0.29-26.3-dh340fix.jar",
+   "folder": "Pack/patched-mods/chunksfadein",
+   "target": "overrides/mods",
+   "client": "required",
+   "server": "unsupported",
+   "size": 416148,
+   "sha1": "a836ef28459b12bbccd2bd99b2491a4bb138469b",
+   "license": "GPL-3.0-only (ship the patch or source zip from the same folder)",
+   "note": "Not read by build_packs.py. Client-tested with this set on 2026-12-04; see the folder's README.md."
+  }
+ ],
+ "files": [
+  {
+   "project": "ct-overhaul-village",
+   "title": "ChoiceTheorem's Overhauled Village",
+   "dependency_only": false,
+   "version": "4.2.2b",
+   "path": "mods/[neoforge]ctov-26-3-4.2.2b-dev-shadow.jar",
+   "client": "unsupported",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/fgmhI8kH/versions/lJkQTrca/%5Bneoforge%5Dctov-26-3-4.2.2b-dev-shadow.jar",
+   "size": 7242514,
+   "sha1": "1f11005b9b1dd0a7aba1b9c45410262df4fe9787",
+   "sha512": "92a16931b952b3fe30a70be8883a520076b867fbd2f98f892c813fc543e9eb46a0522af06106bfbe743ed8be506f16f55aac03c53de27f531ffc7e2ca52ae6ae",
+   "curseforge": {
+    "projectID": 623908,
+    "fileID": 9508409,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/choicetheorems-overhauled-village/files/9508409",
+    "file_name": "neoforge-ctov-26-3-4.2.2b-dev-shadow.jar",
+    "matched_by": "size, loader and game version match"
+   }
+  },
+  {
+   "project": "ambientsounds",
+   "title": "AmbientSounds",
+   "dependency_only": false,
+   "version": "6.3.11",
+   "path": "mods/AmbientSounds_NEOFORGE_v6.3.11_mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/fM515JnW/versions/dCMudV9Z/AmbientSounds_NEOFORGE_v6.3.11_mc26.3.jar",
+   "size": 84817294,
+   "sha1": "ac81dcfd77459844f4528b73dc09bbfe0e59ccd5",
+   "sha512": "abf968e98044e9b03bc58720909641e5c6ff303e95f3b7eb18ca46dfda8e7028a3fa4a65a93288a93d0dde2145c5bae6d660fade9461f438b371b54b644544d3",
+   "curseforge": {
+    "projectID": 254284,
+    "fileID": 9254840,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/ambientsounds/files/9254840",
+    "file_name": "AmbientSounds_NEOFORGE_v6.3.11_mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "architectury-api",
+   "title": "Architectury API",
+   "dependency_only": false,
+   "version": "22.1.7+neoforge",
+   "path": "mods/architectury-neoforge-22.1.7.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/qsquQ3dx/architectury-neoforge-22.1.7.jar",
+   "size": 653117,
+   "sha1": "fced3053ad09384b8446c6e03f9a3a664acd8f1a",
+   "sha512": "9bd2a0ff45cead07e2c39ea307c0132c6b19547cba5022ea3f5fc44af9ebcc63a2264d8ba10d633a2a8e88b22e241e50242695035a60f887e39e8230e30fe97b",
+   "curseforge": {
+    "projectID": 419699,
+    "fileID": 9800579,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/architectury-api/files/9800579",
+    "file_name": "architectury-neoforge-22.1.7.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "badoptimizations",
+   "title": "BadOptimizations",
+   "dependency_only": false,
+   "version": "3.0.1",
+   "path": "mods/BadOptimizations-3.0.1-26.1-4.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/J0NMnnFn/BadOptimizations-3.0.1-26.1-4.jar",
+   "size": 76190,
+   "sha1": "709abbafb29a26a1e5672c286e0bcd27df046e28",
+   "sha512": "e3a467a36337421a54a94c6eee8fcde6a833ee25610861501bcf82742c82d5d1750b08d06d4b95152076e18adf1064cbad187be7c7928b761c0b8805a8cd6a86",
+   "curseforge": {
+    "projectID": 949555,
+    "fileID": 9858858,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/badoptimizations/files/9858858",
+    "file_name": "BadOptimizations-3.0.1-26.1-4.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "baguettelib",
+   "title": "BaguetteLib",
+   "dependency_only": true,
+   "version": "2.0.8",
+   "path": "mods/baguettelib-26.3-NeoForge-2.0.8.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/OfKzpbRU/versions/QLhX7IND/baguettelib-26.3-NeoForge-2.0.8.jar",
+   "size": 111797,
+   "sha1": "65fd5cf154655b2b649dd01b510ecbad85ac3689",
+   "sha512": "39ec37341c770c0dbe1543367532b18654e11e41279790db71642d50ba7fde681ef5daa52d3842e7bb902546b0a8cdaf0ecd86103e7e61be586482265dde092b",
+   "curseforge": {
+    "projectID": 1264423,
+    "fileID": 9134480,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/baguettelib/files/9134480",
+    "file_name": "baguettelib-26.3-NeoForge-2.0.8.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "balm",
+   "title": "Balm",
+   "dependency_only": false,
+   "version": "26.3.0.3+neoforge-26.3",
+   "path": "mods/balm-neoforge-26.3-26.3.0.3.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/QcBcRJZb/balm-neoforge-26.3-26.3.0.3.jar",
+   "size": 1188379,
+   "sha1": "a42f20df25844e8cbf198d43f9b21fc0ed91344d",
+   "sha512": "7e741916eb3893f5732902cbda274284ef32aad9bcf0686fe0321fc43323061c8ae7fedaed574e613623fced59150f6237ddbfa6e6dd3339fef06798b91f3f6e",
+   "curseforge": {
+    "projectID": 531761,
+    "fileID": 9035246,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/balm/files/9035246",
+    "file_name": "balm-neoforge-26.3-26.3.0.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "better-block-entities",
+   "title": "Better Block Entities",
+   "dependency_only": false,
+   "version": "1.4.1+mc26.3",
+   "path": "mods/bbe-neoforge-1.4.1+mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/ONZm0H7Y/versions/BjouYEFw/bbe-neoforge-1.4.1%2Bmc26.3.jar",
+   "size": 206086,
+   "sha1": "a1db8614483d6716fe70dc0e03710491ee464252",
+   "sha512": "94cb8310ce80807419d6b1c1f44c183cc78d6095e6965063dcd782bac323c7a7ec97a8c0df6dfdd8e62ded5e1835e4ff3ca11417c94f6139be3b12c28a70ccf7",
+   "curseforge": {
+    "projectID": 1434533,
+    "fileID": 9498886,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/better-block-entities/files/9498886",
+    "file_name": "bbe-neoforge-1.4.1-mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "better-clouds",
+   "title": "Better Clouds",
+   "dependency_only": false,
+   "version": "1.15.1",
+   "path": "mods/better-clouds-1.15.1+26.3-neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/5srFLIaK/versions/9XrdE3tu/better-clouds-1.15.1%2B26.3-neoforge.jar",
+   "size": 1351477,
+   "sha1": "c0f1b48a55ef9839b3625c1e8373b3f72af6d3cf",
+   "sha512": "a350f0fa0f3f76fc986b580dc492bf36cf37f3d2e1a109b6ea14558a255d1975dca270cc568dc66e98b149f97bb1bd52d1fb91e434265fa44d093e5f2292ce5e",
+   "curseforge": {
+    "projectID": 1285973,
+    "fileID": 9659919,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/better-clouds/files/9659919",
+    "file_name": "better-clouds-1.15.1-26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "betterf3",
+   "title": "BetterF3",
+   "dependency_only": false,
+   "version": "20.0.0",
+   "path": "mods/BetterF3-20.0.0-NeoForge-26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/8shC1gFX/versions/1rOnEBD0/BetterF3-20.0.0-NeoForge-26.3.jar",
+   "size": 497214,
+   "sha1": "c26d7b0fa40b884bac2de4d29aad10a7bbbfc86b",
+   "sha512": "84218e4095728c31a0caae53105298a31e0bbe5830ecc2d892ebeaf459ff2b7623bcda5e4e478b320d3bd8413df9061a487fbecf921e4c64cd2352fcce18578c",
+   "curseforge": {
+    "projectID": 401648,
+    "fileID": 9062694,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/betterf3/files/9062694",
+    "file_name": "BetterF3-20.0.0-NeoForge-26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "better-stats",
+   "title": "Better Statistics Screen",
+   "dependency_only": false,
+   "version": "5.10.0+fn-26.3",
+   "path": "mods/betterstats-5.10.0+fn-26.3.jar",
+   "client": "required",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/n6PXGAoM/versions/ToZHtO1f/betterstats-5.10.0%2Bfn-26.3.jar",
+   "size": 427675,
+   "sha1": "5946913afb4bfb50b1e8e5776302f8f736bae1d5",
+   "sha512": "b01b99bea019679930541a989101cf50275f658ff1eb21648d4fa5c61399c321a184416676d07d30f5b8917486d7580546357192d764aa701fc15e10dcf7a2d1",
+   "curseforge": {
+    "projectID": 667464,
+    "fileID": 10024615,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/betterstats/files/10024615",
+    "file_name": "betterstats-5.10.0-fn-26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "blur-plus",
+   "title": "Blur+",
+   "dependency_only": false,
+   "version": "6.3.1+26.3-neoforge",
+   "path": "mods/blur-neoforge-6.3.1+26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/NK39zBp2/versions/MMDqvgIl/blur-neoforge-6.3.1%2B26.3.jar",
+   "size": 156275,
+   "sha1": "aa221ef09cfe22d79841994aef051245daf63e51",
+   "sha512": "843bb95e1c7c36ddb0719302345ffb604141b9fd21ae55b7d2748c2f54a3df51d349631c6ba4afb1c0f95daab9fa3220dcb8b028dbae24030b03bad1e60a0d65",
+   "curseforge": {
+    "projectID": 393563,
+    "fileID": 8921645,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/blur-fabric/files/8921645",
+    "file_name": "blur-neoforge-6.3.1+26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "cameraoverhaul",
+   "title": "CameraOverhaul",
+   "dependency_only": false,
+   "version": "2.1.2-neoforge+mc.26.3-plus",
+   "path": "mods/CameraOverhaul-v2.1.2-neoforge+mc[26.3-plus].jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/m0oRwcZx/versions/8NAGipZQ/CameraOverhaul-v2.1.2-neoforge%2Bmc%5B26.3-plus%5D.jar",
+   "size": 136919,
+   "sha1": "793c19812a361c5e4817debb9f6a7a4d2c5d66d5",
+   "sha512": "6d6063d466fd92488d146b15f1670a196c4a6ee03988f2720f8ad88d35e16860d2212185687bc5b6bb3316f8b3bc48ca5f333661d63e28f76bf5220e0595c7bf",
+   "curseforge": {
+    "projectID": 423602,
+    "fileID": 8979499,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/cameraoverhaul/files/8979499",
+    "file_name": "CameraOverhaul-v2.1.2-neoforge+mc[26.3-plus].jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "chat-heads",
+   "title": "Chat Heads",
+   "dependency_only": false,
+   "version": "1.3.3",
+   "path": "mods/chat_heads-1.3.3-neoforge-26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/Wb5oqrBJ/versions/2Wgzr1Bm/chat_heads-1.3.3-neoforge-26.3.jar",
+   "size": 101615,
+   "sha1": "18a43f097cecf3e52aef10e39d870740e08680e8",
+   "sha512": "d816407f11fa596bab3932287bf8305a270686d5434764d4fa5f29cbccfc3d74349013b16eca3192d3b85196568a37f6e07e821c05b3ed1419191bc8e3a2628f",
+   "curseforge": {
+    "projectID": 407206,
+    "fileID": 9757109,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/chat-heads/files/9757109",
+    "file_name": "chat_heads-1.3.3-neoforge-26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "chatanimation",
+   "title": "Chat Animation",
+   "dependency_only": false,
+   "version": "1.3.5+neoforge-26.3",
+   "path": "mods/chatanimation-neoforge-1.3.5+mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/DnNYdJsx/versions/SI6VIHkJ/chatanimation-neoforge-1.3.5%2Bmc26.3.jar",
+   "size": 1069187,
+   "sha1": "b9d5ba6032808af3a3616eb21586d88ae82c9cfe",
+   "sha512": "3475e820773d478b6d7b2ec0bac7867cb4a95a56c2a2cd9853742c34196d25e0b18d8dc67735f1da7a8261734506d2e0ca9f5748f5f08c4bd0dc0faaf8ffa919",
+   "curseforge": {
+    "projectID": 892086,
+    "fileID": 9206426,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/chatanimation/files/9206426",
+    "file_name": "chatanimation-neoforge-1.3.5+mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "cinematic-respawn",
+   "title": "Cinematic Respawn",
+   "dependency_only": false,
+   "version": "26.3-neoforge-1.5.0",
+   "path": "mods/cinematic_respawn-26.3-neoforge-1.5.0.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/CFJWaa89/versions/cZxmqMb1/cinematic_respawn-26.3-neoforge-1.5.0.jar",
+   "size": 40361,
+   "sha1": "fd19ace0fe09f0cd3c69b493b2c99ab118c43f3f",
+   "sha512": "fe02a729a9be1ff8df52376de444f1c979ea66699b1dabbd2908194b8e0f503170421b7b3f2d9b5169054d0031ba8d7a867123327ad9b367e0b5b49bc55417b9",
+   "curseforge": {
+    "projectID": 1579853,
+    "fileID": 9682190,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/cinematic-respawn/files/9682190",
+    "file_name": "cinematic_respawn-26.3-neoforge-1.5.0.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "cloth-config",
+   "title": "Cloth Config API",
+   "dependency_only": false,
+   "version": "26.3.161+neoforge",
+   "path": "mods/cloth-config-neoforge-26.3.161.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/KWfYVFYi/cloth-config-neoforge-26.3.161.jar",
+   "size": 1135678,
+   "sha1": "ee5ebff4e0894793fb82f21aa3a2ea332064bef4",
+   "sha512": "4dc4df89d6b31b329bfab58d48a388e4c550ecfd27fe0868c70f6b48d5a1defdfd12b4892ffc2ca13c4e18e296fa5fd807d704095a399f68dd0b861e3f26c0ea",
+   "curseforge": {
+    "projectID": 348521,
+    "fileID": 9807595,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/cloth-config/files/9807595",
+    "file_name": "cloth-config-neoforge-26.3.161.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "controlling",
+   "title": "Controlling",
+   "dependency_only": false,
+   "version": "26.3.4",
+   "path": "mods/Controlling-neoforge-26.3-26.3.4.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/xv94TkTM/versions/k8C4cEvR/Controlling-neoforge-26.3-26.3.4.jar",
+   "size": 78847,
+   "sha1": "77c21687adefcac6ee231f86ce394cb2c9de664b",
+   "sha512": "c254af0386e1f8d6a5512cd7a25edeefbd02a404d51ec768326cc9f4ba800a57d2f3211046099f70edfb8593070a43d740e822c4ad60973d114d574cc1b61214",
+   "curseforge": {
+    "projectID": 250398,
+    "fileID": 9110876,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/controlling/files/9110876",
+    "file_name": "Controlling-neoforge-26.3-26.3.4.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "creativecore",
+   "title": "CreativeCore",
+   "dependency_only": false,
+   "version": "2.14.25",
+   "path": "mods/CreativeCore_NEOFORGE_v2.14.25_mc26.3.jar",
+   "client": "required",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/OsZiaDHq/versions/vAuq0QA4/CreativeCore_NEOFORGE_v2.14.25_mc26.3.jar",
+   "size": 1370613,
+   "sha1": "3f02eab297a66ae18793d245cfd9adc68eb8cca8",
+   "sha512": "7eea81e1cc1f9cad5484af4b53ed96e70b4005e89a5850b014e24b986c852c4a2e417e987b156581c150dfea3bbecaded50763228433d8742e491301c467b9d8",
+   "curseforge": {
+    "projectID": 257814,
+    "fileID": 9542789,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/creativecore/files/9542789",
+    "file_name": "CreativeCore_NEOFORGE_v2.14.25_mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "cristel-lib",
+   "title": "Cristel Lib",
+   "dependency_only": false,
+   "version": "neoforge-26.3-3.1.13",
+   "path": "mods/cristellib-neoforge-26.3-3.1.13.jar",
+   "client": "optional",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/cl223EMc/versions/v197aEhs/cristellib-neoforge-26.3-3.1.13.jar",
+   "size": 581558,
+   "sha1": "4d4ef0d578ca419b0ce1c2bfab38cba66e49e694",
+   "sha512": "efb06f8c5cdc8ec4852e705fab68fb6f1668be0b226058a24d7ae9d511d8eb77800d128f314fb5d7652fc56faef81c430d8becb376d54991fb14ec1ebeb1dea3",
+   "curseforge": {
+    "projectID": 856996,
+    "fileID": 8921501,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/cristel-lib/files/8921501",
+    "file_name": "cristellib-neoforge-26.3-3.1.13.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "distanthorizons",
+   "title": "Distant Horizons",
+   "dependency_only": false,
+   "version": "3.4.0-26.3",
+   "path": "mods/DistantHorizons-3.4.0-26.3-fabric-neoforge.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/76CRwgQe/DistantHorizons-3.4.0-26.3-fabric-neoforge.jar",
+   "size": 30645374,
+   "sha1": "a2ca060622d127ca42db295112c8986423fb53c9",
+   "sha512": "b854e1dfb760684031e42937ac972afef870f69861177d33f5987c5839de5d2db4747a6acc73815aae738bff26eade7348a0f9eef2f7a1cb769d504e1b2aab1f",
+   "curseforge": {
+    "projectID": 508933,
+    "fileID": 10024028,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/distant-horizons/files/10024028",
+    "file_name": "DistantHorizons-3.4.0-26.3-fabric-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "dungeons-and-taverns",
+   "title": "Dungeons and Taverns",
+   "dependency_only": false,
+   "version": "6.2.0+mod",
+   "path": "mods/dungeons-and-taverns-6.2.0.jar",
+   "client": "optional",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/tpehi7ww/versions/xIZY0Uqm/dungeons-and-taverns-6.2.0.jar",
+   "size": 42569406,
+   "sha1": "c8efcbd28b3abe9f13b7ff271d33b93465ee3272",
+   "sha512": "cb817d2cbd00b86e06bcf34adbf83652eef840295127fc53c04c567b4f9086e102de4acca57281e1ce07a9e6bc3feaffdd30521f9f2191c22136106d763432d6",
+   "curseforge": {
+    "projectID": 853794,
+    "fileID": 9688541,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/dungeon-and-taverns/files/9688541",
+    "file_name": "dungeons-and-taverns-6.2.0-NeoForge.jar",
+    "matched_by": "size, loader and game version match"
+   }
+  },
+  {
+   "project": "dynamic-fps",
+   "title": "Dynamic FPS",
+   "dependency_only": false,
+   "version": "3.11.10",
+   "path": "mods/dynamic-fps-3.11.10+minecraft-26.3.0-neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/KGWebRrW/dynamic-fps-3.11.10%2Bminecraft-26.3.0-neoforge.jar",
+   "size": 186475,
+   "sha1": "3b6d398a201195ae96201154743bee4c4361f634",
+   "sha512": "8add2316e6b41405535a1411daf40e9e700c70091963baac530a2769f122ee3a70608ef51e95a821d5aae80e17b384d9822d2a8b4e3dff38dfd7e72d727bd282",
+   "curseforge": {
+    "projectID": 335493,
+    "fileID": 8897868,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/dynamic-fps/files/8897868",
+    "file_name": "dynamic-fps-3.11.10+minecraft-26.3.0-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "particle-interactions",
+   "title": "Particle Interactions",
+   "dependency_only": false,
+   "version": "0.10.5+26.3-neoforge",
+   "path": "mods/eg_particle_interactions-0.10.5+26.3-neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/xFCYuAs8/versions/t1pfitvn/eg_particle_interactions-0.10.5%2B26.3-neoforge.jar",
+   "size": 983351,
+   "sha1": "b5883d74a575606ed5029b04e9ea32000db791f8",
+   "sha512": "1c0bbe4f13af8cfe5a6af29ac1d53022e998285c9bfa1fce2721ddc2bc4e749ef48ede70245b58a01e934f9af291848c527c7dfbe28092b784163bed186e73b2",
+   "curseforge": {
+    "projectID": 1235471,
+    "fileID": 9118887,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/particle-interactions/files/9118887",
+    "file_name": "eg_particle_interactions-0.10.5+26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "entity-model-features",
+   "title": "Entity Model Features",
+   "dependency_only": false,
+   "version": "3.3.15-neoforge-26.3",
+   "path": "mods/entity_model_features-3.3.15-26.3-neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/Rn2UWEky/entity_model_features-3.3.15-26.3-neoforge.jar",
+   "size": 677915,
+   "sha1": "baaee7bc77431910e022ff83a88a4dd4ebb10ed2",
+   "sha512": "5a7c7fc0455dee356df2afaafa20da812ffd7bf0bf65e09d0ac12c3bbb450f1f09cd698102d46f18e16aa55f59b969edc968ecedb4a0652b9e35826199d1bb7a",
+   "curseforge": {
+    "projectID": 844662,
+    "fileID": 9921735,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/entity-model-features/files/9921735",
+    "file_name": "entity_model_features-3.3.15-26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "esf",
+   "title": "Entity Sound Features",
+   "dependency_only": false,
+   "version": "0.8.2-neoforge-26.1",
+   "path": "mods/entity_sound_features-0.8.2-26.1-neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/IMuO8COj/versions/LukqwQFL/entity_sound_features-0.8.2-26.1-neoforge.jar",
+   "size": 98357,
+   "sha1": "2b5eff0554dabffb71d6b30ac099ef945646a377",
+   "sha512": "4a49cfb3223d8b0317f7cee9a9179e9795e5f98319fc02960c730e1bb1494b5ade21b97bcf439dfb2835db80c3b53cea22b31fa6cb94f32a596961af489aec94",
+   "curseforge": {
+    "projectID": 1060324,
+    "fileID": 8782854,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/esf-entity-sound-features/files/8782854",
+    "file_name": "entity_sound_features-0.8.2-26.1-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "entitytexturefeatures",
+   "title": "Entity Texture Features",
+   "dependency_only": false,
+   "version": "7.2.8-neoforge-26.3",
+   "path": "mods/entity_texture_features-7.2.8-26.3-neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/x2kg2LDK/entity_texture_features-7.2.8-26.3-neoforge.jar",
+   "size": 807242,
+   "sha1": "a390d55dc952a44efe53a9460a049b3d19f10214",
+   "sha512": "4bb3fd770f022d3c80c27060317aaff986e4a591b5b934e6d49101303a6ffe893c57e1dc10f022d57c33b923a115eb7d2d45ad157b21a80423d25101c5415c98",
+   "curseforge": {
+    "projectID": 568563,
+    "fileID": 9883858,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/entity-texture-features-fabric/files/9883858",
+    "file_name": "entity_texture_features-7.2.8-26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "entityculling",
+   "title": "Entity Culling",
+   "dependency_only": false,
+   "version": "1.12.2",
+   "path": "mods/entityculling-neoforge-1.12.2-mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/uyl3yvIu/entityculling-neoforge-1.12.2-mc26.3.jar",
+   "size": 1512642,
+   "sha1": "1e7aae8d44bb68cf32b035d76001971e7e8c955e",
+   "sha512": "74648d6513291a848fcdc87c57af60aac91e3a1665a3dbef922bc331e156d8e955b618ff886b4405857ab54605e87a5b71fb40b5dbba1a567539d4db276506fe",
+   "curseforge": {
+    "projectID": 448233,
+    "fileID": 9752311,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/entityculling/files/9752311",
+    "file_name": "entityculling-neoforge-1.12.2-mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "ferrite-core",
+   "title": "FerriteCore",
+   "dependency_only": false,
+   "version": "9.0.0-neoforge",
+   "path": "mods/ferritecore-9.0.0-neoforge.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LtVvw4uS/ferritecore-9.0.0-neoforge.jar",
+   "size": 71947,
+   "sha1": "b8bfb14ba6ce7068aae08c3a132ca40bda6bd143",
+   "sha512": "e96a99ac5539f56a1f4cd109d62b668ebd5283f0068491ede956f52e67023beba7abe2e40021499352ffc41ead950bebcabce7792352249a1b45c5dccb3cf99c",
+   "curseforge": {
+    "projectID": 429235,
+    "fileID": 7806039,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/ferritecore/files/7806039",
+    "file_name": "ferritecore-9.0.0-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "first-person-model",
+   "title": "First-person Model",
+   "dependency_only": false,
+   "version": "2.7.3",
+   "path": "mods/firstperson-neoforge-2.7.3-mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/H5XMjpHi/versions/fhSP8fWj/firstperson-neoforge-2.7.3-mc26.3.jar",
+   "size": 1517792,
+   "sha1": "80516b8999c766d2ca1899daf38837cbb2cfc09b",
+   "sha512": "b1aebec69ac3e01c26cf34420863f633082e80a8f78d3f3b2792fdffb0bc6b0d5ee9b6ed29f1389aaf9aa972fe195004d03249f273a246f90f9a98096bc5154f",
+   "curseforge": {
+    "projectID": 333287,
+    "fileID": 8990506,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/first-person-model/files/8990506",
+    "file_name": "firstperson-neoforge-2.7.3-mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "forge-config-api-port",
+   "title": "Forge Config API Port",
+   "dependency_only": false,
+   "version": "26.3.1",
+   "path": "mods/ForgeConfigAPIPort-v26.3.1-mc26.3.x-NeoForge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/ohNO6lps/versions/XmQjDLuW/ForgeConfigAPIPort-v26.3.1-mc26.3.x-NeoForge.jar",
+   "size": 80709,
+   "sha1": "d85526d614b404072cdc88b0989b5eaa4a4e6d36",
+   "sha512": "e9266f2720a93a96e83e01fb40c23338196935d0b844ee8ace86e5d88ea9926b49d8c5228ca1e9b553510e587da6c7796b2c1d9f23dfb6bfc154b7d44a111dab",
+   "curseforge": {
+    "projectID": 547434,
+    "fileID": 8938806,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/forge-config-api-port/files/8938806",
+    "file_name": "ForgeConfigAPIPort-v26.3.1-mc26.3.x-NeoForge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "fzzy-config",
+   "title": "Fzzy Config",
+   "dependency_only": false,
+   "version": "0.7.7+fix3+26.3+neoforge",
+   "path": "mods/fzzy_config-0.7.7+fix3+26.3+neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/hYykXjDp/versions/FS7j9uST/fzzy_config-0.7.7%2Bfix3%2B26.3%2Bneoforge.jar",
+   "size": 2349016,
+   "sha1": "a064921ed0505f2c8707664e6f8e0b07eeefa641",
+   "sha512": "fabf96cf0e1a1ad40929c9e27da001fc02d556df6d08191a2b0b54e2b32940e1d19094ac03b675ab0d093e765c37ac9608621f5998bcc30892795495f9f1a22e",
+   "curseforge": {
+    "projectID": 1005914,
+    "fileID": 9050005,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/fzzy-config/files/9050005",
+    "file_name": "fzzy_config-0.7.7+fix3+26.3+neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "iceberg",
+   "title": "Iceberg",
+   "dependency_only": false,
+   "version": "1.4.3.2",
+   "path": "mods/Iceberg-26.3-neoforge-1.4.3.2.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/5faXoLqX/versions/cMrzvYxJ/Iceberg-26.3-neoforge-1.4.3.2.jar",
+   "size": 165630,
+   "sha1": "f4d07b36d194151479335f952588d119ed951d57",
+   "sha512": "613b90f0a976b5fae2493b7d4502f1fea311738c358762d16b68e8184f0794b722714133f164f3ad22360f29ba55d747d4c6d1fbe778a18fa2a2dbf0b53cbd53",
+   "curseforge": {
+    "projectID": 520110,
+    "fileID": 9134438,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/iceberg/files/9134438",
+    "file_name": "Iceberg-26.3-neoforge-1.4.3.2.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "immediatelyfast",
+   "title": "ImmediatelyFast",
+   "dependency_only": false,
+   "version": "1.17.1+26.3-neoforge",
+   "path": "mods/ImmediatelyFast-NeoForge-1.17.1+26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/4SovUFpn/ImmediatelyFast-NeoForge-1.17.1%2B26.3.jar",
+   "size": 109497,
+   "sha1": "a072863c3b4e7cfed81899d8d3115839a161a708",
+   "sha512": "6fddcf7e9de2bf179bdd18cc317fa1cc50ea9c3a40b06a0e0673ecb1dba29fb2ac2743ada361e32f52c2c1f333043795a5149b8b89ee467665c2b734e7d5d951",
+   "curseforge": {
+    "projectID": 686911,
+    "fileID": 8905048,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/immediatelyfast/files/8905048",
+    "file_name": "ImmediatelyFast-NeoForge-1.17.1+26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "immersive-ui",
+   "title": "Immersive UI",
+   "dependency_only": false,
+   "version": "0.3.6+26.3",
+   "path": "mods/immersiveui-neoforge-26.3-0.3.6+26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/9wv7LuMc/versions/f63H96q5/immersiveui-neoforge-26.3-0.3.6%2B26.3.jar",
+   "size": 212799,
+   "sha1": "9b9eb194e72165cf42686e36f2bd7c84f61a6d05",
+   "sha512": "4593cd826500f9301026f996f6a0a1dd8da13bdcf0c372e3e15adb19376facb9f6c928c7d041a45a66cc9c6ac28a540462257e33dbcd7a7cc5986fb5c45f6712",
+   "curseforge": {
+    "projectID": 1021685,
+    "fileID": 9240879,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/immersive-ui/files/9240879",
+    "file_name": "immersiveui-neoforge-26.3-0.3.6+26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "inventory-interactions",
+   "title": "Inventory Interactions",
+   "dependency_only": false,
+   "version": "2.3.0+26.3+neoforge",
+   "path": "mods/InventoryInteractions-2.3.0+26.3+neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/FCzmUKBr/versions/56NFFFax/InventoryInteractions-2.3.0%2B26.3%2Bneoforge.jar",
+   "size": 444892,
+   "sha1": "ba7212814a6c7f39819fb39be63852c81b369d98",
+   "sha512": "926a59e347124b4b8f563c99853af9b07af6bffb418f5e05de8b3498232905ad3c02c76ea170780420de80bd9a94b37d240b032d9683d2c63351dca71f4db9d8",
+   "curseforge": {
+    "projectID": 1426644,
+    "fileID": 9720408,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/inventory-interactions/files/9720408",
+    "file_name": "InventoryInteractions-2.3.0-26.3-neoforge.jar",
+    "matched_by": "version and size match"
+   }
+  },
+  {
+   "project": "inventory-particles",
+   "title": "Inventory Particles",
+   "dependency_only": false,
+   "version": "4.0.0+26.3+neoforge",
+   "path": "mods/InventoryParticles-4.0.0+26.3+neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/XYnKrsxH/versions/zy5fBXXX/InventoryParticles-4.0.0%2B26.3%2Bneoforge.jar",
+   "size": 2050845,
+   "sha1": "1d9ec12a0d48f92d2c9ccbc27bf11a43fdf8d8bb",
+   "sha512": "5485274af0e02389ce9b91d5977725858507f91e8b276c1f64e6beb47193d3f70a91160d6cd829d017ee48ff80cc81b359181b566b187ee0fe4cf144872042c5",
+   "curseforge": {
+    "projectID": 1339689,
+    "fileID": 9719804,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/inventory-particles/files/9719804",
+    "file_name": "InventoryParticles-4.0.0-26.3-neoforge.jar",
+    "matched_by": "version and size match"
+   }
+  },
+  {
+   "project": "itemphysic-lite",
+   "title": "ItemPhysic Lite",
+   "dependency_only": false,
+   "version": "1.6.13",
+   "path": "mods/ItemPhysicLite_NEOFORGE_v1.6.13_mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/OuyCgP8t/versions/LQs3Ting/ItemPhysicLite_NEOFORGE_v1.6.13_mc26.3.jar",
+   "size": 25011,
+   "sha1": "a798ade4c409da60c5e9cce8cd5a406603aaf6db",
+   "sha512": "0d2928303b978fcf07faf07b87a45eaf19d9c626bfc4d3d4146cd403ef38e0219a8cb7cf491a53a4cb5a9acfaeef469e3cdd5713f5bdb1bee31504b9b52977e0",
+   "curseforge": {
+    "projectID": 270441,
+    "fileID": 8974988,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/itemphysic-lite/files/8974988",
+    "file_name": "ItemPhysicLite_NEOFORGE_v1.6.13_mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "jacaranda",
+   "title": "Jacaranda",
+   "dependency_only": false,
+   "version": "1.0.8",
+   "path": "mods/jacaranda-1.0.8-neoforge-26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/yLDE8hgv/versions/vDrZ4jc9/jacaranda-1.0.8-neoforge-26.3.jar",
+   "size": 960579,
+   "sha1": "e659704957c455f3fd17204439d391f8376d7967",
+   "sha512": "186839fd6a98060d12c6a33a7cda378c2c4cc11960c75f9efea6bce8f8ade1eef8d031bdde10b6ebeee8a08df5adfcab1dcc5196e3e28774c811eea998df5060",
+   "curseforge": {
+    "projectID": 1812144,
+    "fileID": 9781346,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/jacaranda/files/9781346",
+    "file_name": "jacaranda-1.0.7-neoforge-26.3.jar",
+    "size": 867428,
+    "sha1": "d4b8ffec8346505a7417b5856c81e80f2a32b87b",
+    "matched_by": "one version older: CurseForge has 1.0.7, not yet 1.0.8 (published on Modrinth 2026-12-03)",
+    "differs_from_modrinth": "The CurseForge zip gets 1.0.7 (same bytes as Modrinth's 1.0.7), the .mrpack gets 1.0.8. Client-only mod. Move fileID to the 1.0.8 file once CurseForge has it."
+   }
+  },
+  {
+   "project": "jade",
+   "title": "Jade",
+   "dependency_only": false,
+   "version": "26.3.5+neoforge",
+   "path": "mods/Jade-mc26.3-NeoForge-26.3.5.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/dVB8U7Td/Jade-mc26.3-NeoForge-26.3.5.jar",
+   "size": 1084541,
+   "sha1": "add5199928930724adbe6f9dfaaf646bd1027294",
+   "sha512": "32219fb2a8b004d027179bdf2707647be4c08ab374ca5204432d63601e7e4cbc4f4574273289bb867a8afa476db63a69a5a0d08746e9bc134d52eb41489e3add",
+   "curseforge": {
+    "projectID": 324717,
+    "fileID": 9042207,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/jade/files/9042207",
+    "file_name": "Jade-mc26.3-NeoForge-26.3.5.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "kotlin-for-forge",
+   "title": "Kotlin for Forge",
+   "dependency_only": true,
+   "version": "6.5.0",
+   "path": "mods/kotlinforforge-6.5.0-all.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/sGsRJU5e/kotlinforforge-6.5.0-all.jar",
+   "size": 7311078,
+   "sha1": "8867046d743652ffa9511af1476628b11727e440",
+   "sha512": "dc8b47e5af59025570a6d182b4392188d40e3e1ee74545de080c07b0eb52d2c5c13761c21fccbcd1ac09ddf4eeec030c3b167142abbbfd06b1bb4f394792c6cb",
+   "curseforge": {
+    "projectID": 351264,
+    "fileID": 9522310,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/9522310",
+    "file_name": "kotlinforforge-6.5.0-all.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "kotlin-lang-forge",
+   "title": "KotlinLangForge",
+   "dependency_only": true,
+   "version": "2.20.1-k2.5.0-3.1+neoforge",
+   "path": "mods/KotlinLangForge-2.20.1-k2.5.0-3.1+neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/1vrSzlao/versions/JKB9DXEq/KotlinLangForge-2.20.1-k2.5.0-3.1%2Bneoforge.jar",
+   "size": 8429861,
+   "sha1": "43992ae94add64af4551791abcc94dc871507b10",
+   "sha512": "aae232a6355925affaa0758c1806cb3bd7e0f2d60dff0274a98654a992b2c28c4e9cd0b756139cf78b10214988f972e2f08b80e75b8d70b115bc633fc421afe7",
+   "curseforge": {
+    "projectID": 1244682,
+    "fileID": 9965792,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/kotlinlangforge/files/9965792",
+    "file_name": "KotlinLangForge-2.20.1-k2.5.0-3.1-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "lambdynamiclights",
+   "title": "LambDynamicLights",
+   "dependency_only": false,
+   "version": "4.13.0+26.3",
+   "path": "mods/lambdynamiclights-4.13.0+26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/yBW8D80W/versions/rylKnJ4M/lambdynamiclights-4.13.0%2B26.3.jar",
+   "size": 1345715,
+   "sha1": "18c8ab40f03219bfcf809a83db6e3958ed8bb866",
+   "sha512": "67c37ca7d619bd7f2b0dc02217070c20e34fb3bb3363d4e23f5ef9ca90b1b58adb223fab73639a3499d366497316f1eb297d2759f3ffb976467b4759f784619d",
+   "curseforge": {
+    "projectID": 393442,
+    "fileID": 8890400,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/lambdynamiclights/files/8890400",
+    "file_name": "lambdynamiclights-4.13.0+26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "lithium",
+   "title": "Lithium",
+   "dependency_only": false,
+   "version": "mc26.3-0.26.4-neoforge",
+   "path": "mods/lithium-neoforge-0.26.4+mc26.3.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/KDYrDhS5/lithium-neoforge-0.26.4%2Bmc26.3.jar",
+   "size": 910143,
+   "sha1": "d12dbd230b0297e2473b354604e6db25344b759a",
+   "sha512": "e79dc1c2ab30b968aaad323a92c93151759c5dcb4c78da57c1abf967245980a5885e8d3b8500e8403ad066a560892571044525a0d701b4b71f8586b3df9a9d6f",
+   "curseforge": {
+    "projectID": 360438,
+    "fileID": 9702956,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/lithium/files/9702956",
+    "file_name": "lithium-neoforge-0.26.4-mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "macaws-bridges",
+   "title": "Macaw's Bridges",
+   "dependency_only": false,
+   "version": "3.1.2",
+   "path": "mods/mcw-bridges-3.1.2-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/GURcjz8O/versions/XYmXzoYz/mcw-bridges-3.1.2-mc26.3neoforge.jar",
+   "size": 1471637,
+   "sha1": "2aa1496673e0914633aacef54738e3d1501eeed4",
+   "sha512": "e2ffde5f64a09d85ef0b3a80998c41ae672968dd70ba55add2d4efcdb5ef89f4ec8611e450d52b9b15a77f4d51fb7faf770d73ef9480248f34cb7f76442a9ea9",
+   "curseforge": {
+    "projectID": 351725,
+    "fileID": 8959854,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-bridges/files/8959854",
+    "file_name": "mcw-bridges-3.1.2-mc26.3neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "macaws-doors",
+   "title": "Macaw's Doors",
+   "dependency_only": false,
+   "version": "1.1.5",
+   "path": "mods/mcw-doors-1.1.5-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/kNxa8z3e/versions/E2VcPSnN/mcw-doors-1.1.5-mc26.3neoforge.jar",
+   "size": 1531340,
+   "sha1": "4f076eb7560f77f233a229ff3a73821f3b84bd13",
+   "sha512": "0334d495b433aab9144c4872275b8748c1574853f908d36eacc7a9438a0c19b7bb6671c335a9066cdb04f5ee406f4776fb46fdf5d9df8af546e6419ee7dfe1d7",
+   "curseforge": {
+    "projectID": 378646,
+    "fileID": 9007650,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-doors/files/9007650",
+    "file_name": "mcw-doors-1.1.5-mc26.3neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "macaws-fences-and-walls",
+   "title": "Macaw's Fences and Walls",
+   "dependency_only": false,
+   "version": "1.2.1",
+   "path": "mods/mcw-fences-1.2.1-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/GmwLse2I/versions/FqeBH5BQ/mcw-fences-1.2.1-mc26.3neoforge.jar",
+   "size": 731461,
+   "sha1": "072fcbd44b193a3d3c8dc33c604850d3a0e43401",
+   "sha512": "350109bfcf7c60dc823e5ba5a4a7dcdabec0e54ebf79fa187edba48ae1635964ecb69a6bed1f26fcd10cb73b01db98afdf02f0bbd3f5eee2583531a43f5e09c7",
+   "curseforge": {
+    "projectID": 453925,
+    "fileID": 9007657,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-fences-and-walls/files/9007657",
+    "file_name": "mcw-fences-1.2.1-mc26.3neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "macaws-furniture",
+   "title": "Macaw's Furniture",
+   "dependency_only": false,
+   "version": "3.4.2",
+   "path": "mods/mcw-furniture-3.4.2-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/dtWC90iB/versions/uozKZar1/mcw-furniture-3.4.2-mc26.3neoforge.jar",
+   "size": 2450372,
+   "sha1": "f8aed8896b25c9fcd205aa22663ca3383c03b56d",
+   "sha512": "0bd481f1c29ec86a82a366fcdc63118eacd952638637142f62d98afa1be65cef903878aadb8ef99fd1b93b04a4a3b0af33e6395b6fa9c510b17574849c520fa5",
+   "curseforge": {
+    "projectID": 359540,
+    "fileID": 9007573,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-furniture/files/9007573",
+    "file_name": "mcw-furniture-3.4.2-mc26.3neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "macaws-lights-and-lamps",
+   "title": "Macaw's Lights and Lamps",
+   "dependency_only": false,
+   "version": "1.1.5",
+   "path": "mods/mcw-lights-1.1.5-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/w4an97C2/versions/qpLnrKeQ/mcw-lights-1.1.5-mc26.3neoforge.jar",
+   "size": 547749,
+   "sha1": "1f438e1db831fb823e69b9d61bd7c0ebe22dff69",
+   "sha512": "7459538a72038ece0b5a548d89e1f607d982810d527dee9b740ecede2f61c49bd1ae8dd8ac005481ba32ee62fb60824c226734517090200e2023dc23e5e7f0c5",
+   "curseforge": {
+    "projectID": 502372,
+    "fileID": 9007653,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-lights-and-lamps/files/9007653",
+    "file_name": "mcw-lights-1.1.5-mc26.3neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "macaws-paintings",
+   "title": "Macaw's Paintings",
+   "dependency_only": false,
+   "version": "1.1.0",
+   "path": "mods/mcw-paintings-1.1.0-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/okE6QVAY/versions/NXlg5qRA/mcw-paintings-1.1.0-mc26.3neoforge.jar",
+   "size": 206431,
+   "sha1": "10aac05aff143c299329dfd6c453f035b6ec396e",
+   "sha512": "66b7a3b71ffc31c8da655653d564ed9b6d3a51f80c4549f3e11fc4144304836c05160dc93c1185f4b292e140fdf98760ac8139f44a1a17ff5adb801903c023f5",
+   "curseforge": {
+    "projectID": 438116,
+    "fileID": 9007580,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-paintings/files/9007580",
+    "file_name": "mcw-paintings-1.1.0-mc26.3neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "macaws-paths-and-pavings",
+   "title": "Macaw's Paths and Pavings",
+   "dependency_only": false,
+   "version": "1.1.1",
+   "path": "mods/mcw-paths-1.1.1-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/VRLhWB91/versions/hQ1wZDL5/mcw-paths-1.1.1-mc26.3neoforge.jar",
+   "size": 794508,
+   "sha1": "effd47b9815335b7865981df851486729b3b32e6",
+   "sha512": "20b729449968ef5029145404514605cb4586c44c2d0d5d614e1cad69b41fe529b463bea3d4480c1914d2a8f6dab34f16e178a68cccca13e2db046640c43e37a4",
+   "curseforge": {
+    "projectID": 629153,
+    "fileID": 9068783,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-paths-and-pavings/files/9068783",
+    "file_name": "mcw-paths-1.1.1-mc26.3neoforge.jar",
+    "size": 794588,
+    "sha1": "fc19865a8c9951bf6cf7e85db5a94cca280cfa56",
+    "matched_by": "same version and file name; CurseForge's upload is a rebuild (80 bytes larger)",
+    "differs_from_modrinth": "Only two description strings differ (META-INF/neoforge.mods.toml and pack.mcmeta); all 2081 other entries are identical."
+   }
+  },
+  {
+   "project": "macaws-roofs",
+   "title": "Macaw's Roofs",
+   "dependency_only": false,
+   "version": "2.3.2",
+   "path": "mods/mcw-roofs-2.3.3-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/B8jaH3P1/versions/BvcpY8hI/mcw-roofs-2.3.3-mc26.3neoforge.jar",
+   "size": 1888948,
+   "sha1": "14fb52bc9034125968b42535df54baa95c3b4fbe",
+   "sha512": "e607af4a23d235708c217f2f6e9d619c78e5900e83f1bfc975eba2120b5c90e3442ded5d4edaf041facb0a8406259e51a47f18224fd0fa915b9ca18f62ee71c0",
+   "curseforge": {
+    "projectID": 352039,
+    "fileID": 9007606,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-roofs/files/9007606",
+    "file_name": "mcw-roofs-2.3.3-mc26.3neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "macaws-stairs",
+   "title": "Macaw's Stairs",
+   "dependency_only": false,
+   "version": "1.0.2",
+   "path": "mods/mcw-stairs-1.0.2-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/iP3wH1ha/versions/SxwPujmc/mcw-stairs-1.0.2-mc26.3neoforge.jar",
+   "size": 570249,
+   "sha1": "49ab328d21f5c3aed88e2525cf51ff4906d72729",
+   "sha512": "ee0962cf6fa6545ac94820bbeb38c01e0ff4a438a5abc867f5ecc36ce65aee080bab79eb424222f1ef7f780751ea0099be96f062daefcc793b5773abcd029f34",
+   "curseforge": {
+    "projectID": 1119394,
+    "fileID": 9007664,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-stairs/files/9007664",
+    "file_name": "mcw-stairs-1.0.2-mc26.3neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "macaws-trapdoors",
+   "title": "Macaw's Trapdoors",
+   "dependency_only": false,
+   "version": "1.1.5",
+   "path": "mods/mcw-trapdoors-1.1.5-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/n2fvCDlM/versions/H4y0vycd/mcw-trapdoors-1.1.5-mc26.3neoforge.jar",
+   "size": 716776,
+   "sha1": "2f1a00e69045f8beae11a866e2bd54873b8d3bf5",
+   "sha512": "7c7407796510f585c2493e885bbe6d8ff1f574d5eec4bcfc1c283392ee800d20241def0ff2aa371697be118d4a87847ceb2b6cd07273765027a768b3b1c2e7b5",
+   "curseforge": {
+    "projectID": 400933,
+    "fileID": 9007661,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-trapdoors/files/9007661",
+    "file_name": "mcw-trapdoors-1.1.5-mc26.3neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "macaws-windows",
+   "title": "Macaw's Windows",
+   "dependency_only": false,
+   "version": "2.4.3",
+   "path": "mods/mcw-windows-2.4.3-mc26.3neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/C7I0BCni/versions/bR0T8isX/mcw-windows-2.4.3-mc26.3neoforge.jar",
+   "size": 1390761,
+   "sha1": "24c3cf603bba458f2b8dc06e3739cb9dc755b6cf",
+   "sha512": "4d30d8f5cebdc400f7001f9bc8ea3de543044075cdae2c61084710799da90d90c317ade1a86d693c153ac50a35de281450367006964740c505f779dae3fa5a37",
+   "curseforge": {
+    "projectID": 363569,
+    "fileID": 9615420,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/macaws-windows/files/9615420",
+    "file_name": "mcw-windows-2.4.3-mc26.3neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "midnightlib",
+   "title": "MidnightLib",
+   "dependency_only": false,
+   "version": "1.10.0+26.3-neoforge",
+   "path": "mods/midnightlib-neoforge-1.10.0+26.3.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/codAaoxh/versions/gu26dV5w/midnightlib-neoforge-1.10.0%2B26.3.jar",
+   "size": 66551,
+   "sha1": "0b6422cde982368367e52ce137ef25948bf5d1f8",
+   "sha512": "3d0ce9302b377e538526e4d27c0cd82f0581a7835a343ad9495eb933a944dae1b8212e3cb3a54af8bad6b50a8bf0bb6ac1f5cecdcfa91c985a65cd2b6abe6127",
+   "curseforge": {
+    "projectID": 488090,
+    "fileID": 9184501,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/midnightlib/files/9184501",
+    "file_name": "midnightlib-neoforge-1.10.0+26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "modernfix-mvus",
+   "title": "ModernFix-mVUS",
+   "dependency_only": false,
+   "version": "5.27.23+mc26.3",
+   "path": "mods/modernfix-neoforge-5.27.23+mc26.3.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/TjSm1wrD/versions/EN1XVG4V/modernfix-neoforge-5.27.23%2Bmc26.3.jar",
+   "size": 490067,
+   "sha1": "f0e63ec7281e6980324f5e8fa134d1aed4f5635e",
+   "sha512": "182083934dca68ca9f4b4ffafb994cf573a429293b590bc5106b1e16fce910e61318a4dc2f888fb1fe2930dd7002336d7530566713e0ead79db1d4abd1a51daa",
+   "curseforge": {
+    "projectID": 1367508,
+    "fileID": 9157019,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/modernfix-mvus/files/9157019",
+    "file_name": "modernfix-neoforge-5.27.23+mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "mmr-moogs-mineshafts-reimagined",
+   "title": "Moog's Mineshafts Reimagined",
+   "dependency_only": false,
+   "version": "1.1.0",
+   "path": "mods/MoogsMineshaftsReimagined-universal-1.21-1.1.0.jar",
+   "client": "unsupported",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/z25hqseO/versions/JJc7pNHb/MoogsMineshaftsReimagined-universal-1.21-1.1.0.jar",
+   "size": 5067871,
+   "sha1": "8062c40df67327fa880eafd7991a373035d254a8",
+   "sha512": "ccf495329a6afc5cf73f18e1b1a6c7eecf74378cad1513fdeb0e76d836fecb7013d61bc3f5e70e566dd1f5507b6c381a43bf50cd9bb096c6af035929a23a9f20",
+   "curseforge": {
+    "projectID": 1570795,
+    "fileID": 9025889,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/mmr-moogs-mineshafts-reimagined/files/9025889",
+    "file_name": "MoogsMineshaftsReimagined-universal-1.21-1.1.0.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "mos-moogs-ocean-structures",
+   "title": "Moog's Ocean Structures",
+   "dependency_only": false,
+   "version": "1.1.1",
+   "path": "mods/MoogsOceanStructures-universal-1.21-1.1.1.jar",
+   "client": "unsupported",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/ZKBkklMv/versions/QfMITqh9/MoogsOceanStructures-universal-1.21-1.1.1.jar",
+   "size": 1590700,
+   "sha1": "e272a06fee7e4b0a4c2efe8c1d338f7e250a0bd9",
+   "sha512": "62c209637f8fad6588caf39ce2357672b3fffdd0d12afdbf75e2ab77654073f773d386e8271666774d08134e6ae617d65581df7fa1695c298c91eb8831bda961",
+   "curseforge": {
+    "projectID": 1628830,
+    "fileID": 8902208,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/mos-moogs-ocean-structures/files/8902208",
+    "file_name": "MoogsOceanStructures-universal-1.21-1.1.1.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "moogs-structure-lib",
+   "title": "Moog's Structure Lib",
+   "dependency_only": false,
+   "version": "3.4.2-neoforge-26.3",
+   "path": "mods/MoogsStructureLib-neoforge-26.3-3.4.2.jar",
+   "client": "unsupported",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/1oUDhxuy/versions/DyrpWnuR/MoogsStructureLib-neoforge-26.3-3.4.2.jar",
+   "size": 1098684,
+   "sha1": "fb535b5644020c3aa9d03435110597f8c4628986",
+   "sha512": "83d82fcdad6b0b48a07e72ac647a981960856e8d0970fc670a8192396b855e2f8390dc61dd14a53e090c06427d02a57186ebbb942d85c11604aac32c9c6d6a94",
+   "curseforge": {
+    "projectID": 1337167,
+    "fileID": 9047187,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/moogs-structure-lib/files/9047187",
+    "file_name": "MoogsStructureLib-neoforge-26.3-3.4.2.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "moogs-voyager-structures",
+   "title": "Moog's Voyager Structures",
+   "dependency_only": false,
+   "version": "5.1.3",
+   "path": "mods/MoogsVoyagerStructures-universal-1.21-5.1.3.jar",
+   "client": "unsupported",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/OQAgZMH1/versions/PiFoSPXI/MoogsVoyagerStructures-universal-1.21-5.1.3.jar",
+   "size": 2234287,
+   "sha1": "6759fa57891f731e54f865c13ffa0601a829b76a",
+   "sha512": "80e9e4a6543e8fc7d24d7e1fb4d4245d1d30f9aaf02ae2ba1098956106bea411a4502ce1d4b8fa97b935c9421a0eebf42226a46c8172cbbf621cc8ca16a50457",
+   "curseforge": {
+    "projectID": 656977,
+    "fileID": 8970306,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/moogs-voyager-structures/files/8970306",
+    "file_name": "MoogsVoyagerStructures-universal-1.21-5.1.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "moreculling",
+   "title": "More Culling",
+   "dependency_only": false,
+   "version": "1.9.2",
+   "path": "mods/moreculling-neoforge-26.3-1.9.2.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/51shyZVL/versions/CrZ3fy5A/moreculling-neoforge-26.3-1.9.2.jar",
+   "size": 279768,
+   "sha1": "b96d88e30d593a0b871ed633f72dba427ed5814b",
+   "sha512": "15524f7abbbf5e5a7bb1dcb56ed51b4e45991cbbe33186fa63d76275ecefd1e62ad4d19f8fd256fd1e6b9425bf264ea74a1992e45640e4caa6569fa6e3fd1f00",
+   "curseforge": {
+    "projectID": 630104,
+    "fileID": 9512114,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/moreculling/files/9512114",
+    "file_name": "moreculling-neoforge-26.3-1.9.2.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "mossylib",
+   "title": "MossyLib",
+   "dependency_only": true,
+   "version": "2.0.0+26.3+neoforge",
+   "path": "mods/MossyLib-2.0.0+26.3+neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/ffLDUGbm/versions/miVDRQO7/MossyLib-2.0.0%2B26.3%2Bneoforge.jar",
+   "size": 228866,
+   "sha1": "1e86f8d8ed8de222e69973da9b64aee42f1e78b9",
+   "sha512": "7b1ef74445deb5b72de107fa8764a939fcd2249910f9cc45b2e53aa4a72596d6608d2e91f4d9b9337e9f3b1b4f87202a18dd32a52643f1172e2ceabd55ebf088",
+   "curseforge": {
+    "projectID": 1399257,
+    "fileID": 9718498,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/mossylib/files/9718498",
+    "file_name": "MossyLib-2.0.0-26.3-neoforge.jar",
+    "matched_by": "version and size match"
+   }
+  },
+  {
+   "project": "mouse-tweaks",
+   "title": "Mouse Tweaks",
+   "dependency_only": false,
+   "version": "26.3-2.31-neoforge",
+   "path": "mods/MouseTweaks-neoforge-mc26.3-2.31.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/f4tPRGDq/MouseTweaks-neoforge-mc26.3-2.31.jar",
+   "size": 74133,
+   "sha1": "de224d4e3c270b749345c3a6703b51336a3ce5d3",
+   "sha512": "93e7ac34bbc15de635073722054b11fed3981e0f39954286e8a57214ce5ce007e5562882cb81cd230c8ea49970970c84548cfc598332c539777986090b090798",
+   "curseforge": {
+    "projectID": 60089,
+    "fileID": 8890228,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/mouse-tweaks/files/8890228",
+    "file_name": "MouseTweaks-neoforge-mc26.3-2.31.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "mru",
+   "title": "MRU",
+   "dependency_only": false,
+   "version": "1.0.45+26.3-neoforge",
+   "path": "mods/mru-1.0.45+26.3-neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/SNVQ2c0g/versions/LMtqlivi/mru-1.0.45%2B26.3-neoforge.jar",
+   "size": 163378,
+   "sha1": "a271f587cc93ccb1f7cc689836e093e5c85cd95f",
+   "sha512": "627592fd387c6825efb85604069cd14a7e3c7de090207dc138bafbdde842a85ab3bc41cb171c5f4e1a4c06760e568fd0e87509cc9e9e61e53511c28c068b40d6",
+   "curseforge": {
+    "projectID": 669659,
+    "fileID": 9401068,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/mru/files/9401068",
+    "file_name": "mru-1.0.45-26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "not-enough-animations",
+   "title": "Not Enough Animations",
+   "dependency_only": false,
+   "version": "1.12.7",
+   "path": "mods/notenoughanimations-neoforge-1.12.7-mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/MPCX6s5C/versions/g1sqoaEl/notenoughanimations-neoforge-1.12.7-mc26.3.jar",
+   "size": 1856768,
+   "sha1": "8c298691ee93fc36261176bddb6ca4110e0759f8",
+   "sha512": "d052655eebcd2621a11f4937ae6a8163e9c70acaebb9850c23f0f8159eb58f41f6e1c67dd0a0efb08884c4e29afa5c7d23f2e63ff7ff38b471cbe7083c78b621",
+   "curseforge": {
+    "projectID": 433760,
+    "fileID": 9396217,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/not-enough-animations/files/9396217",
+    "file_name": "notenoughanimations-neoforge-1.12.7-mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "particle-core",
+   "title": "Particle Core",
+   "dependency_only": false,
+   "version": "0.3.3+fix1+26.2+neoforge",
+   "path": "mods/particle_core-0.3.3+fix1+26.2+neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/RSeLon5O/versions/zrlSv2ot/particle_core-0.3.3%2Bfix1%2B26.2%2Bneoforge.jar",
+   "size": 130549,
+   "sha1": "b23bd135df5420cc1d067b1ba30f100345a33a81",
+   "sha512": "254a755347460c89aaa94319ebb7fa98565b9b4c0e9c11fc445327fb3f1bd6992e9a2d907218adf72f0a35019c050b911da7f182157f16b950a42ca5e00dc5f9",
+   "curseforge": {
+    "projectID": 985426,
+    "fileID": 9118700,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/particle-core/files/9118700",
+    "file_name": "particle_core-0.3.3+fix1+26.2+neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "particle-rain",
+   "title": "Particle Rain",
+   "dependency_only": false,
+   "version": "v4.0.4+26.3-neoforge",
+   "path": "mods/particlerain-4.0.4+26.3-neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/nrikgvxm/versions/7LQ75TVK/particlerain-4.0.4%2B26.3-neoforge.jar",
+   "size": 625981,
+   "sha1": "933b6637b45bd7f07575e04c4636d21819a6fab9",
+   "sha512": "45053a79d15ffbba138bef28b4682595c09e7bb3ddc675a9fef0f68b5263a044aa4f7f99c2aa40e628c8d0003a9884b8f22120d06c523c7b0f4c53c74fab023c",
+   "curseforge": {
+    "projectID": 421897,
+    "fileID": 9707337,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/particle-rain/files/9707337",
+    "file_name": "particlerain-4.0.4-26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "particular-reforged",
+   "title": "Particular Reforged",
+   "dependency_only": false,
+   "version": "1.6.2",
+   "path": "mods/particular-26.3-NeoForge-1.6.2.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/pYFUU6cq/versions/K1Tpljsb/particular-26.3-NeoForge-1.6.2.jar",
+   "size": 372843,
+   "sha1": "9891507f5b299028876ba5def6c6b582037bbe2a",
+   "sha512": "cfd28a05f3da1e827431904a32818f2f85c17f118ee795f937b1a69a41e39368d5469578f8a4763dc65e6ca4d12b722490076f8e8de861922bb5aa8c10f97036",
+   "curseforge": {
+    "projectID": 1219053,
+    "fileID": 10023242,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/particular-reforged/files/10023242",
+    "file_name": "particular-26.3-NeoForge-1.6.2.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "player-animation-library",
+   "title": "Player Animation Library",
+   "dependency_only": false,
+   "version": "1.2.10",
+   "path": "mods/PlayerAnimationLibMerged-1.2.10+mc.26.3.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/ha1mEyJS/versions/caGZhbw9/PlayerAnimationLibMerged-1.2.10%2Bmc.26.3.jar",
+   "size": 412466,
+   "sha1": "d578492077b46aa44d68312ee6b8dc9bd18e8b4c",
+   "sha512": "b42553a3f62e79f47dd4903d947c9c548c7ed48c1e2d26f3de8c94612ef79f523c2570a6eb2fea58e58feeabb3d03e6876b961c442f88a28195d43b158f461f5",
+   "curseforge": {
+    "projectID": 1283899,
+    "fileID": 9866298,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/player-animation-library/files/9866298",
+    "file_name": "PlayerAnimationLibMerged-1.2.10-mc.26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "polytone",
+   "title": "Polytone",
+   "dependency_only": false,
+   "version": "26.3-6.9.0",
+   "path": "mods/polytone-26.3-6.9.0-neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/3qAYkBMB/versions/g8FjkFeY/polytone-26.3-6.9.0-neoforge.jar",
+   "size": 1646364,
+   "sha1": "8e7950d38c4e53dc955195c47b7731749ffe7118",
+   "sha512": "39e5219bc37de79f6041340963c326a9a94ab8ad5b95df378323fbfc858ee392680ea042f013a01960e2eab5e6bcb3fb8978c1445f6f9658a5a6e9c21d63ed09",
+   "curseforge": {
+    "projectID": 958094,
+    "fileID": 9740077,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/polytone/files/9740077",
+    "file_name": "polytone-26.3-6.9.0-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "punchy-fpa",
+   "title": "Punchy!",
+   "dependency_only": false,
+   "version": "3.2b",
+   "path": "mods/punchy-3.2b-neoforge-26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/8aoMKplv/versions/sS2u4aQy/punchy-3.2b-neoforge-26.3.jar",
+   "size": 5097275,
+   "sha1": "54be0176a996c2427d91f8e2dc91dddf705bec72",
+   "sha512": "97a969f60faa05953badaf101e897b98e147101781948eb3ec43573c34cda5fae9d5480928098bc5b0b2f6ccb13d1fbd52a63e85b4f7173098620f520332edc2",
+   "curseforge": {
+    "projectID": 1374153,
+    "fileID": 9575810,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/punchy/files/9575810",
+    "file_name": "punchy-3.2b-neoforge-26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "puzzles-lib",
+   "title": "Puzzles Lib",
+   "dependency_only": false,
+   "version": "26.3.19",
+   "path": "mods/puzzleslib-v26.3.19-mc26.3.x+neoforge.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/QAGBst4M/versions/CgGKiu2a/puzzleslib-v26.3.19-mc26.3.x%2Bneoforge.jar",
+   "size": 1040294,
+   "sha1": "0cd15a8604bb772f4c1d291e00cf38fd973bd6af",
+   "sha512": "0848c8836fa7c04c5bc8c1f06855cb9255154dd05a0467e5d59ea617d0b4bda7a97d63cc890a2e0820fe5fd66367860d5a6c03d6218e8b576500b65f831383cb",
+   "curseforge": {
+    "projectID": 495476,
+    "fileID": 9807480,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/puzzles-lib/files/9807480",
+    "file_name": "puzzleslib-v26.3.19-mc26.3.x-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "reeses-sodium-options",
+   "title": "Reese's Sodium Options",
+   "dependency_only": false,
+   "version": "mc26.3-2.2.6+neoforge",
+   "path": "mods/reeses-sodium-options-neoforge-2.2.6+mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/Bh37bMuy/versions/34NzgB4m/reeses-sodium-options-neoforge-2.2.6%2Bmc26.3.jar",
+   "size": 265784,
+   "sha1": "9df11bda08238cf18c36778e7fa00a481f1bdd1a",
+   "sha512": "a8e34097575f599f3ba80aa52020f3f96d975bb67cadafd586e5d84ac5b7fb2c9ebed36d86c1a20a0b7e9b98a83180f387ca5fb67d250d1a35edc8be10887855",
+   "curseforge": {
+    "projectID": 511319,
+    "fileID": 9739905,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/reeses-sodium-options/files/9739905",
+    "file_name": "reeses-sodium-options-neoforge-2.2.6-mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "resourcify",
+   "title": "Resourcify",
+   "dependency_only": false,
+   "version": "1.8.7",
+   "path": "mods/Resourcify (26.3-neoforge)-1.8.7.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/RLzHAoZe/versions/ol15YPGp/Resourcify%20%2826.3-neoforge%29-1.8.7.jar",
+   "size": 2858002,
+   "sha1": "b2a5e9b8e00bc381fe1914804c1959f6268322a2",
+   "sha512": "f6a0ed002834b745f7dc456839b0d5f7a1695ddfcc75aaf19af3168fe6454814bc57f1235e39eb8b58431babf92c360e80da108219b6e060fad608131e346e10",
+   "curseforge": {
+    "projectID": 870076,
+    "fileID": 9309826,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/resourcify/files/9309826",
+    "file_name": "Resourcify (26.3-neoforge)-1.8.7.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "searchables",
+   "title": "Searchables",
+   "dependency_only": false,
+   "version": "1.0.3",
+   "path": "mods/Searchables-neoforge-26.3-1.0.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/fuuu3xnx/versions/V62qRRhH/Searchables-neoforge-26.3-1.0.3.jar",
+   "size": 78423,
+   "sha1": "674a24084048f85403b6541033dbff53c24b662d",
+   "sha512": "6e502811734298c43dba32b38416ce93b6f10ceafe171512d7d332089737eea24d816ec00faf4a55db9996cbdcba40eac40aa22820078409c39073b9207e8c7f",
+   "curseforge": {
+    "projectID": 858542,
+    "fileID": 9110867,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/searchables/files/9110867",
+    "file_name": "Searchables-neoforge-26.3-1.0.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "shatterbyte-lib",
+   "title": "ShatterLib | OctoLib",
+   "dependency_only": true,
+   "version": "0.7.0-beta.6+26.3",
+   "path": "mods/shatterlib-neoforge-0.7.0-beta.6+26.3.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/RH2KUdKJ/versions/ZqGEByhS/shatterlib-neoforge-0.7.0-beta.6%2B26.3.jar",
+   "size": 422224,
+   "sha1": "3f8af01400126da7969aa9871e0fdde486a98167",
+   "sha512": "19caa4ffb43eafc0af74a41a83393492d710104ae15719d8c599cf295a9963616c094f47adcea7b8d6bf8f26dd382c876c59dbf80903a1485c97de00b4f16df3",
+   "curseforge": {
+    "projectID": 916747,
+    "fileID": 9742092,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/shatterbyte-lib/files/9742092",
+    "file_name": "shatterlib-neoforge-0.7.0-beta.6-26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "shogi",
+   "title": "Shogi",
+   "dependency_only": false,
+   "version": "26.3.0.3+neoforge-26.3",
+   "path": "mods/shogi-neoforge-26.3-26.3.0.3.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/bi4iCmsw/versions/wFw6qDQV/shogi-neoforge-26.3-26.3.0.3.jar",
+   "size": 465094,
+   "sha1": "b639f1025fc28985aa1f68ea43cc9abcb7784b90",
+   "sha512": "51e57e3f262ad3e055245486a8ea3376db42eee93024492f38554fafae6e75c966df05442ddf96369bff6c8d11415258e2bac8c7b747bb4de40885dfa8e7c05d",
+   "curseforge": {
+    "projectID": 1475746,
+    "fileID": 8978491,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/shogi/files/8978491",
+    "file_name": "shogi-neoforge-26.3-26.3.0.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "shulkerboxtooltip",
+   "title": "Shulker Box Tooltip",
+   "dependency_only": false,
+   "version": "5.4.3+26.3-neoforge",
+   "path": "mods/shulkerboxtooltip-neoforge-5.4.3+26.3.jar",
+   "client": "required",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/2M01OLQq/versions/mt6otkUC/shulkerboxtooltip-neoforge-5.4.3%2B26.3.jar",
+   "size": 424001,
+   "sha1": "cf1bba312b46395401118ab2742e722b66946a1e",
+   "sha512": "a9c3da0dca97447d85e17d0e59ace6ef757a7ba59f223a7a4772bfb1870964a25dd4e7103e3ed9b968688f348340efee81668beb49f6ad2d8e4c8f3d3dc14448",
+   "curseforge": {
+    "projectID": 315811,
+    "fileID": 9326211,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/shulkerboxtooltip/files/9326211",
+    "file_name": "shulkerboxtooltip-neoforge-5.4.3+26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "3dskinlayers",
+   "title": "3D Skin Layers",
+   "dependency_only": false,
+   "version": "1.11.4",
+   "path": "mods/skinlayers3d-neoforge-1.11.4-mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/wEqkPuIv/skinlayers3d-neoforge-1.11.4-mc26.3.jar",
+   "size": 1882611,
+   "sha1": "3a00dea67fa5d3dbc9d12da62b0d655ad5ce7160",
+   "sha512": "26cca52dc5f50e0264151fc90ee1d0b46a66e8accf483562eefbb97cd80e4fdd5136e8879069a9971107321d41ebc235cffd18bb07e8b30c9f8122880703343b",
+   "curseforge": {
+    "projectID": 521480,
+    "fileID": 9243682,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/skin-layers-3d/files/9243682",
+    "file_name": "skinlayers3d-neoforge-1.11.4-mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "smooth-swapping",
+   "title": "Smooth Swapping",
+   "dependency_only": false,
+   "version": "0.9.11-26.3",
+   "path": "mods/smoothswapping-0.9.11-26.3-neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/ydZic5r4/versions/fHyuH8rx/smoothswapping-0.9.11-26.3-neoforge.jar",
+   "size": 67647,
+   "sha1": "b697fb7d56ef712bfaac01ac5cfbf8cd4aa2fba8",
+   "sha512": "1b730be291337dc2bf269b12afd0c53197d740e21ea13d59ae4225d772e973ce54eceec854aecfc526b949e3931540b9bfdb066b9ae3a3ecda3c7da5608bee58",
+   "curseforge": {
+    "projectID": 513689,
+    "fileID": 8896135,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/smooth-swapping/files/8896135",
+    "file_name": "smoothswapping-0.9.11-26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "sodium-extra",
+   "title": "Sodium Extra",
+   "dependency_only": false,
+   "version": "mc26.3-0.9.6+neoforge",
+   "path": "mods/sodium-extra-neoforge-0.9.6+mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/PtjYWJkn/versions/LJfS34sQ/sodium-extra-neoforge-0.9.6%2Bmc26.3.jar",
+   "size": 483347,
+   "sha1": "fa19869ad25e303d6130064b16edf4e62a6431f1",
+   "sha512": "0df0070d57a7309f8aaad0eb65916e393673ce5b551a5b8ba1d5b89d35d5328a093ea77abadb96c6d9f6ca18b747c73d30302160ec431c151b43a80925980583",
+   "curseforge": {
+    "projectID": 447673,
+    "fileID": 9738845,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/sodium-extra/files/9738845",
+    "file_name": "sodium-extra-neoforge-0.9.6-mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "sodium",
+   "title": "Sodium",
+   "dependency_only": false,
+   "version": "mc26.3-0.9.3-neoforge",
+   "path": "mods/sodium-neoforge-0.9.3+mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/AANobbMI/versions/2R9btaY6/sodium-neoforge-0.9.3%2Bmc26.3.jar",
+   "size": 1212391,
+   "sha1": "b51a0c28a0b9b39b943cfaf5d54c6462ea5bd37a",
+   "sha512": "2b3914e632c921ff3c99285de7c7c54e50bda8d86d195205a5de2e7732849df598f7233378a5cc61c2ef9ba39d3c004bf1c547fe85a51bbf496a104fb16ce03f",
+   "curseforge": {
+    "projectID": 394468,
+    "fileID": 9737188,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/sodium/files/9737188",
+    "file_name": "sodium-neoforge-0.9.3-mc26.3.jar",
+    "matched_by": "version, loader and size match"
+   }
+  },
+  {
+   "project": "sound-physics-remastered",
+   "title": "Sound Physics Remastered",
+   "dependency_only": false,
+   "version": "neoforge-1.5.4+26.3",
+   "path": "mods/sound-physics-remastered-neoforge-1.5.4+26.3.jar",
+   "client": "required",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/qyVF9oeo/versions/LRqF5jrg/sound-physics-remastered-neoforge-1.5.4%2B26.3.jar",
+   "size": 205480,
+   "sha1": "f96adec55d493cdc2862402cd842c85c9146da7f",
+   "sha512": "ff38ba8acfa1fe0a4a3aee2e856ef6a0fcd1d808d6ddbc15ebe88e5e2933d025becd1a2985a323d415517f502d8e9dd046a822c851577c387d0099bb587f928f",
+   "curseforge": {
+    "projectID": 535489,
+    "fileID": 9679705,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/sound-physics-remastered/files/9679705",
+    "file_name": "sound-physics-remastered-neoforge-1.5.4-26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "sound",
+   "title": "Sounds",
+   "dependency_only": false,
+   "version": "2.6.0+26.3-neoforge",
+   "path": "mods/sounds-2.6.0+26.3-neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/ZouiUX7t/versions/uBdUO13k/sounds-2.6.0%2B26.3-neoforge.jar",
+   "size": 8112685,
+   "sha1": "4d36f480ce5706c83516c7b44ff9b8534b2bbdd7",
+   "sha512": "a8d3bee41acf989b7a639718ffc7e5aa3e84e356a2654bed28da14dbfc2b02853c970581b99b3210b41fce6ba17b18bf596652049eff77bffbd7228b923b9ef6",
+   "curseforge": {
+    "projectID": 925889,
+    "fileID": 9060128,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/sound/files/9060128",
+    "file_name": "sounds-2.6.0+26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "spark",
+   "title": "spark",
+   "dependency_only": false,
+   "version": "1.10.187-neoforge",
+   "path": "mods/spark-1.10.187-neoforge.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/l6YH9Als/versions/HwHxykP9/spark-1.10.187-neoforge.jar",
+   "size": 3910570,
+   "sha1": "be5c8cf137b1bcaa5627a85c7cfe83da846e9e36",
+   "sha512": "130c6f529346cd275460070491a47d76c0e61b30f1d02530e97aae7fce3eccba2b82b4e3bef5abe5febff62daf53066a235d843a94e81fed2ecf1def5946349a",
+   "curseforge": {
+    "projectID": 361579,
+    "fileID": 8918574,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/spark/files/8918574",
+    "file_name": "spark-1.10.187-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "spatial-gui",
+   "title": "Spatial GUI",
+   "dependency_only": false,
+   "version": "1.13.2-neoforge+26.3",
+   "path": "mods/spatial-gui-1.13.2+26.3-neoforge.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/zLBn2IE4/versions/LTBJUbMo/spatial-gui-1.13.2%2B26.3-neoforge.jar",
+   "size": 314758,
+   "sha1": "9ecfd5af304a1fee21abc5c3af748d5a50bc6ddd",
+   "sha512": "abdffcf88d32dfdb6dcb73f4675a0cf6a9bb9c30ad13a05e46abb05bc7916cba81f8c882a77e2ffb7de0befb57ceb77a90578bc0f539403d09f2650acba38f61",
+   "curseforge": {
+    "projectID": 1676741,
+    "fileID": 10022037,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/spatial-gui/files/10022037",
+    "file_name": "spatial-gui-1.13.2-26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "subtle-effects",
+   "title": "Subtle Effects",
+   "dependency_only": false,
+   "version": "1.15.3",
+   "path": "mods/SubtleEffects-neoforge-26.3-1.15.3.jar",
+   "client": "required",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/4q8UOK1d/versions/jrMOBGI0/SubtleEffects-neoforge-26.3-1.15.3.jar",
+   "size": 3533718,
+   "sha1": "4458c4c8c7f0ca81b60844b1913cadb6be0297ed",
+   "sha512": "2f9d15ab8f615821c422743a877563fcb5851610313d3774d6cba464ef611647dfbb8cbfa406291d34113622e891a56ce21f20965269143a82d793695d90e713",
+   "curseforge": {
+    "projectID": 1023913,
+    "fileID": 9672025,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/subtle-effects/files/9672025",
+    "file_name": "SubtleEffects-neoforge-26.3-1.15.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "towns-and-towers",
+   "title": "Towns and Towers",
+   "dependency_only": false,
+   "version": "1.13.13",
+   "path": "mods/t_and_t-fabric-neoforge-1.13.13.jar",
+   "client": "optional",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/DjLobEOy/versions/vHZIKy6e/t_and_t-fabric-neoforge-1.13.13.jar",
+   "size": 3194933,
+   "sha1": "02e5907b2a2db5337fc84f56f2221ddc77abd74e",
+   "sha512": "bd0469d23a80d1bbbb0a3696b3c1a62f90cc5ad16e4cc58fe9e0e08e7453c3015ff7619b1d429106a034279b46fe909a0962b6dc9e970920f717fc518d9e292d",
+   "curseforge": {
+    "projectID": 626761,
+    "fileID": 9341836,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/towns-and-towers/files/9341836",
+    "file_name": "t_and_t-fabric-neoforge-1.13.13.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "tcdcommons",
+   "title": "TCDCommons API",
+   "dependency_only": true,
+   "version": "5.10.0+fn-26.3",
+   "path": "mods/tcdcommons-5.10.0+fn-26.3.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/Eldc1g37/versions/Ux3EBNKE/tcdcommons-5.10.0%2Bfn-26.3.jar",
+   "size": 542496,
+   "sha1": "7ef5511f79cbae7ec69f8b611e4b187a03377439",
+   "sha512": "cfd1dd623551c9a9205bf0aaa992294d6357e64e449678fd4e47e1555db92b8ba4b975c20b0265c454fb4016aaf85b7d16203ac02d5dbd874c0dbdf8eb1166ed",
+   "curseforge": {
+    "projectID": 711539,
+    "fileID": 10024610,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/tcdcommons/files/10024610",
+    "file_name": "tcdcommons-5.10.0-fn-26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "travelersbackpack",
+   "title": "Traveler's Backpack",
+   "dependency_only": false,
+   "version": "26.3-11.4.7",
+   "path": "mods/travelersbackpack-neoforge-26.3-11.4.7.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/8GW6QP6W/travelersbackpack-neoforge-26.3-11.4.7.jar",
+   "size": 1531755,
+   "sha1": "1c39e866dd60ef950ca4a34fa2e2905b57e8689a",
+   "sha512": "9a7c402576ee249da138848fe55066c2c6e73339f6781d5c42859dc24296b09c94d0d7cf815e68b3bcc22d72a793309eaca5489968fceb3341dd57d361b80e25",
+   "curseforge": {
+    "projectID": 321117,
+    "fileID": 9880250,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/travelers-backpack/files/9880250",
+    "file_name": "travelersbackpack-neoforge-26.3-11.4.7.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "visuality-forge",
+   "title": "Visuality: Reforged",
+   "dependency_only": false,
+   "version": "3.0.0",
+   "path": "mods/visuality-3.0.0.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/z13R7Et1/versions/LedDF3on/visuality-3.0.0.jar",
+   "size": 134572,
+   "sha1": "4d8116d5cfb5adaf9545ef7d84def0dec82ec59e",
+   "sha512": "60d36ff1d0f9c9ddcf93582e81077c1839e8b5aafb8c6af8a483425db93f0d0e45b93b4756545f84b65372e6faf5087f4a44e76cdc8bb5d88f9d2297036ff90e",
+   "curseforge": {
+    "projectID": 704256,
+    "fileID": 9678608,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/visuality-reforged/files/9678608",
+    "file_name": "visuality-3.0.0.jar",
+    "matched_by": "file name, game version 26.3 and size match"
+   }
+  },
+  {
+   "project": "simple-voice-chat",
+   "title": "Simple Voice Chat",
+   "dependency_only": false,
+   "version": "neoforge-2.6.27+26.3",
+   "path": "mods/voicechat-neoforge-2.6.27+26.3.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/qqFzNjgd/voicechat-neoforge-2.6.27%2B26.3.jar",
+   "size": 4939338,
+   "sha1": "8e80b80f3f11b956f84433f951e18e141202407d",
+   "sha512": "56ec2b31881836bb66fa7b0fe72df80dff65e95b0fc85f3e4c6fe0ab0aced9c5bc78c0b1192f050dd4f86b13940718f7a0ee63175a77a4e993f8e731cb951fb1",
+   "curseforge": {
+    "projectID": 416089,
+    "fileID": 9350667,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/simple-voice-chat/files/9350667",
+    "file_name": "voicechat-neoforge-2.6.27+26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "wavey-capes",
+   "title": "Wavey Capes",
+   "dependency_only": false,
+   "version": "1.11.3",
+   "path": "mods/waveycapes-neoforge-1.11.3-mc26.3.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/kYuIpRLv/versions/ypIJFpel/waveycapes-neoforge-1.11.3-mc26.3.jar",
+   "size": 1754974,
+   "sha1": "9c57ce21dd5588bb609c877118e66929181a2454",
+   "sha512": "4fe79684770ffe6f8afbda85bda48ac719f91201b3f1a5e0ccf427e385ef874852d9efa3ced24b5f62ea4690d662cc5b5091f4f84572f20d1826c5e8087e7bf1",
+   "curseforge": {
+    "projectID": 521594,
+    "fileID": 9229118,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/waveycapes/files/9229118",
+    "file_name": "waveycapes-neoforge-1.11.3-mc26.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "waystones",
+   "title": "Waystones",
+   "dependency_only": false,
+   "version": "26.3.0.3+neoforge-26.3",
+   "path": "mods/waystones-neoforge-26.3-26.3.0.3.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/LOpKHB2A/versions/CEfraVFf/waystones-neoforge-26.3-26.3.0.3.jar",
+   "size": 1226578,
+   "sha1": "d0adaa3477814d360dcae170c28e4e582a32e739",
+   "sha512": "e8cfb01cd6bb9c11144206c663a9303f3ad14504b38998dad57a23231378af4f140cf2fddcbe30c7c1193f576a794569184a5f8932e9db6a32cf09e066e3cf59",
+   "curseforge": {
+    "projectID": 245755,
+    "fileID": 9626191,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/waystones/files/9626191",
+    "file_name": "waystones-neoforge-26.3-26.3.0.3.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "yacl",
+   "title": "Yet Another Config Lib",
+   "dependency_only": false,
+   "version": "3.9.7+26.3-neoforge",
+   "path": "mods/yet_another_config_lib_v3-3.9.7+26.3-neoforge.jar",
+   "client": "optional",
+   "server": "optional",
+   "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/GL24RgOP/yet_another_config_lib_v3-3.9.7%2B26.3-neoforge.jar",
+   "size": 1117503,
+   "sha1": "2b69bd5bd28b08e17efb7f39ccbf53bbffab4f69",
+   "sha512": "4f94b08706825c0e5f8413a68783355d60bd3da7b6526c817caad997147db6eae42f187c7f14a0242941a7ceec9d69396978e154342f6c9d55862258b0afbfa8",
+   "curseforge": {
+    "projectID": 667299,
+    "fileID": 8935497,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/yacl/files/8935497",
+    "file_name": "yet_another_config_lib_v3-3.9.7+26.3-neoforge.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "zoomify",
+   "title": "Zoomify",
+   "dependency_only": false,
+   "version": "2.17.1+mc26.3",
+   "path": "mods/zoomify-2.17.1+mc26.3-universal.jar",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/w7ThoJFB/versions/x1VV74PR/zoomify-2.17.1%2Bmc26.3-universal.jar",
+   "size": 580539,
+   "sha1": "d8ec7d073d20ad570590bc5190eff1afb66d01de",
+   "sha512": "f1f66b905c651bb54b51c22c39cc49073bc59b326e78994dc739396327bb9c50bdc7d4ee07047465339938ee54b039e988d4993a240b5773f846718f7593c746",
+   "curseforge": {
+    "projectID": 574741,
+    "fileID": 9833303,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/zoomify/files/9833303",
+    "file_name": "zoomify-2.17.1-mc26.3-universal.jar",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "fresh-animations-extensions",
+   "title": "Fresh Animations Extensions",
+   "dependency_only": false,
+   "version": "1.10.1",
+   "path": "resourcepacks/FA+All_Extensions-v1.10.1.zip",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/YAVTU8mK/versions/zphVu6Oe/FA%2BAll_Extensions-v1.10.1.zip",
+   "size": 548952,
+   "sha1": "33c6cc4d621ba7f27e2d5c45269ac28f2287deae",
+   "sha512": "7accd41fc3b4286e08085b3dcc3818c6c4d1c0e4a90d6b13bed125a827131531706d20c62ec87edd271c8880077c25d7731acaae88e5f5ec0fa92f5600e6859e",
+   "curseforge": {
+    "projectID": 813608,
+    "fileID": 9389506,
+    "page": "https://www.curseforge.com/minecraft/texture-packs/fresh-animations-extensions/files/9389506",
+    "file_name": "FA-All_Extensions-v1.10.1.zip",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "fa-player-extension",
+   "title": "Fresh Animations: Player Extension",
+   "dependency_only": false,
+   "version": "1.1.0",
+   "path": "resourcepacks/FA+Player-v1.1.zip",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/TAIMVZCL/versions/Wj7NeGjP/FA%2BPlayer-v1.1.zip",
+   "size": 110203,
+   "sha1": "122e397af111e3dc5fb6b60004aad9464980f13a",
+   "sha512": "d2a5c46ae53e4bb6355604a1ade253ab49f1deb205f5ee69085014965241d3c9623204951ab174a5dbdaf24d9b25ecae9a1638cc6a13d780b398a6d70d157a4e",
+   "curseforge": {
+    "projectID": 1281029,
+    "fileID": 8245230,
+    "page": "https://www.curseforge.com/minecraft/texture-packs/fa-player-extension/files/8245230",
+    "file_name": "FA+Player-v1.1.zip",
+    "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "fresh-animations",
+   "title": "Fresh Animations",
+   "dependency_only": false,
+   "version": "1.11.2",
+   "path": "resourcepacks/FreshAnimations_v1.11.2_26.1+.zip",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/50dA9Sha/versions/xfE3qfr5/FreshAnimations_v1.11.2_26.1%2B.zip",
+   "size": 778725,
+   "sha1": "8176a3c13963aac2adc1f12214ceabfc45127ab2",
+   "sha512": "c0a529479b9e43465d8b5c5f939711fded92d92fd26053b75fcbe0560046e23655f2d429d108b286cbfceb0470960b5a519ac2311ab108899b7529b76a9e9e30",
+   "curseforge": {
+    "projectID": 453763,
+    "fileID": 9394038,
+    "page": "https://www.curseforge.com/minecraft/texture-packs/fresh-animations/files/9394038",
+    "file_name": "FreshAnimations_v1.11.2_26.1.zip",
+    "matched_by": "version and size match"
+   }
+  },
+  {
+   "project": "hyper-punchy",
+   "title": "Hyper Punchy",
+   "dependency_only": false,
+   "version": "2.8",
+   "path": "resourcepacks/HyperPunchy-v2.8.zip",
+   "client": "required",
+   "server": "unsupported",
+   "url": "https://cdn.modrinth.com/data/NVBMhec4/versions/kZtBCHN5/HyperPunchy-v2.8.zip",
+   "size": 1171220,
+   "sha1": "13086519e82092678ef150513ac55f3e72a19a68",
+   "sha512": "b7e20bd6a046b8db7b564315c33015825c990920b75640daddfe981fceeea0a2d8ee53c8ce96a3676bf50bf657a99b22da86f1b634c91ba51db31186619ee972",
+   "curseforge": {
+    "projectID": 1452122,
+    "fileID": 9364126,
+    "page": "https://www.curseforge.com/minecraft/texture-packs/hyper-punchy/files/9364126",
+    "file_name": "HyperPunchy-v2.8.zip",
+    "matched_by": "file name and size match"
+   }
+  }
+ ]
+}

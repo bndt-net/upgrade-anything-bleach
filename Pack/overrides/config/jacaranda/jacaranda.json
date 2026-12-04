@@ -1,0 +1,2319 @@
+{
+  "version": 4,
+  "enabled": true,
+  "looks": {
+    "jacaranda": {
+      "name": "Jacaranda",
+      "shadeItem": false,
+      "fullbrightItem": true,
+      "outline": {
+        "enabled": true,
+        "mode": "GRADIENT",
+        "width": 0.3,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F1E8FF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "VERTICAL",
+        "animation": "SHIMMER",
+        "speed": 0.7,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": true,
+        "radius": 2.5,
+        "intensity": 0.55,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F1E8FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#B096EA"
+            },
+            {
+              "at": 1.0,
+              "color": "#7E5CCB"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "pulse": 0.0,
+        "pulseSpeed": 1.0,
+        "quality": 3
+      },
+      "halo": {
+        "enabled": true,
+        "shape": "SOFT",
+        "custom": "",
+        "size": 1.6,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#E6DCFA"
+            },
+            {
+              "at": 1.0,
+              "color": "#9677DD"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "spin": 0.05,
+        "rays": 8,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": true,
+        "alphabet": "ENCHANTING",
+        "motion": "ORBIT",
+        "space": "ATTACHED",
+        "count": 5,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.8,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": false,
+        "emitters": [
+          {
+            "particle": "jacaranda:sparkle",
+            "rate": 6.0,
+            "lifetime": 1.2,
+            "size": 1.0,
+            "speed": 0.25,
+            "spread": 0.15,
+            "gravity": -0.2,
+            "drag": 0.6,
+            "spin": 0.2,
+            "colors": {
+              "stops": [
+                {
+                  "at": 0.0,
+                  "color": "#FFFFFF"
+                },
+                {
+                  "at": 1.0,
+                  "color": "#B096EA"
+                }
+              ],
+              "blend": "OKLAB"
+            },
+            "additive": true,
+            "onlyMoving": false,
+            "shape": "SILHOUETTE"
+          }
+        ]
+      },
+      "light": {
+        "enabled": true,
+        "matchLook": true,
+        "color": "#B096EA",
+        "level": 15,
+        "radius": 3.0,
+        "flicker": 0.0
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": true,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "ARC",
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F3E9FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#B096EA"
+            },
+            {
+              "at": 1.0,
+              "color": "#6F43B7"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "jacaranda:petal,jacaranda:petal,jacaranda:sparkle",
+        "particleAmount": 1.0,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    },
+    "radiant": {
+      "name": "Radiant",
+      "shadeItem": false,
+      "fullbrightItem": false,
+      "outline": {
+        "enabled": true,
+        "mode": "GRADIENT",
+        "width": 0.5,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFF3B0"
+            },
+            {
+              "at": 0.5,
+              "color": "#FFD866"
+            },
+            {
+              "at": 1.0,
+              "color": "#F2B01E"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "VERTICAL",
+        "animation": "SHIMMER",
+        "speed": 1.0,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": true,
+        "radius": 3.5,
+        "intensity": 0.8,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFE08A"
+            },
+            {
+              "at": 1.0,
+              "color": "#F2A51E"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "pulse": 0.0,
+        "pulseSpeed": 1.0,
+        "quality": 3
+      },
+      "halo": {
+        "enabled": false,
+        "shape": "SOFT",
+        "custom": "",
+        "size": 1.6,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#E6DCFA"
+            },
+            {
+              "at": 1.0,
+              "color": "#9677DD"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "spin": 0.05,
+        "rays": 8,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": true,
+        "alphabet": "ENCHANTING",
+        "motion": "RISE",
+        "space": "ATTACHED",
+        "count": 6,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.85,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": false,
+        "emitters": []
+      },
+      "light": {
+        "enabled": true,
+        "matchLook": true,
+        "color": "#B096EA",
+        "level": 11,
+        "radius": 7.0,
+        "flicker": 0.0
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": true,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "ARC",
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F3E9FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#B096EA"
+            },
+            {
+              "at": 1.0,
+              "color": "#6F43B7"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "jacaranda:sparkle",
+        "particleAmount": 0.8,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    },
+    "classic_glint": {
+      "name": "Classic glint",
+      "shadeItem": true,
+      "fullbrightItem": false,
+      "outline": {
+        "enabled": true,
+        "mode": "GLINT",
+        "width": 0.5,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#8A5CF0"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "VERTICAL",
+        "animation": "NONE",
+        "speed": 1.0,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": false,
+        "radius": 2.5,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#C9B3F5"
+            },
+            {
+              "at": 1.0,
+              "color": "#8E6FD1"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "pulse": 0.0,
+        "pulseSpeed": 1.0,
+        "quality": 3
+      },
+      "halo": {
+        "enabled": false,
+        "shape": "SOFT",
+        "custom": "",
+        "size": 1.6,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#E6DCFA"
+            },
+            {
+              "at": 1.0,
+              "color": "#9677DD"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "spin": 0.05,
+        "rays": 8,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": false,
+        "alphabet": "ENCHANTING",
+        "motion": "RISE",
+        "space": "ATTACHED",
+        "count": 6,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.85,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": false,
+        "emitters": []
+      },
+      "light": {
+        "enabled": false,
+        "matchLook": true,
+        "color": "#B096EA",
+        "level": 10,
+        "radius": 7.0,
+        "flicker": 0.0
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": false,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "ARC",
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F3E9FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#B096EA"
+            },
+            {
+              "at": 1.0,
+              "color": "#6F43B7"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "",
+        "particleAmount": 1.0,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    },
+    "bedrock": {
+      "name": "Bedrock",
+      "shadeItem": false,
+      "fullbrightItem": false,
+      "outline": {
+        "enabled": true,
+        "mode": "SOLID",
+        "width": 0.35,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#D7B8FF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "VERTICAL",
+        "animation": "NONE",
+        "speed": 1.0,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": true,
+        "radius": 1.5,
+        "intensity": 0.35,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#D7B8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#A77BFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "pulse": 0.0,
+        "pulseSpeed": 1.0,
+        "quality": 3
+      },
+      "halo": {
+        "enabled": false,
+        "shape": "SOFT",
+        "custom": "",
+        "size": 1.6,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#E6DCFA"
+            },
+            {
+              "at": 1.0,
+              "color": "#9677DD"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "spin": 0.05,
+        "rays": 8,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": true,
+        "alphabet": "ENCHANTING",
+        "motion": "RISE",
+        "space": "ATTACHED",
+        "count": 4,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.85,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": false,
+        "emitters": []
+      },
+      "light": {
+        "enabled": false,
+        "matchLook": true,
+        "color": "#B096EA",
+        "level": 10,
+        "radius": 7.0,
+        "flicker": 0.0
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": false,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "ARC",
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F3E9FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#B096EA"
+            },
+            {
+              "at": 1.0,
+              "color": "#6F43B7"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "",
+        "particleAmount": 1.0,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    },
+    "arcane": {
+      "name": "Arcane",
+      "shadeItem": true,
+      "fullbrightItem": false,
+      "outline": {
+        "enabled": true,
+        "mode": "GRADIENT",
+        "width": 0.35,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#E7C8FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#9B4DFF"
+            },
+            {
+              "at": 1.0,
+              "color": "#5A1FB8"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "VERTICAL",
+        "animation": "SCROLL",
+        "speed": 0.6,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": true,
+        "radius": 3.0,
+        "intensity": 0.7,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#C07CFF"
+            },
+            {
+              "at": 1.0,
+              "color": "#6A2BD9"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "pulse": 0.0,
+        "pulseSpeed": 1.0,
+        "quality": 3
+      },
+      "halo": {
+        "enabled": true,
+        "shape": "RAYS",
+        "custom": "",
+        "size": 1.9,
+        "intensity": 0.45,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F0DDFF"
+            },
+            {
+              "at": 1.0,
+              "color": "#8A3CFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "spin": 0.06,
+        "rays": 10,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": true,
+        "alphabet": "ENCHANTING",
+        "motion": "SWIRL",
+        "space": "ATTACHED",
+        "count": 8,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.85,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": true,
+        "emitters": [
+          {
+            "particle": "jacaranda:glyph",
+            "rate": 5.0,
+            "lifetime": 1.6,
+            "size": 1.0,
+            "speed": 0.15,
+            "spread": 0.15,
+            "gravity": -0.25,
+            "drag": 0.6,
+            "spin": 0.2,
+            "colors": {
+              "stops": [
+                {
+                  "at": 0.0,
+                  "color": "#FFFFFF"
+                },
+                {
+                  "at": 1.0,
+                  "color": "#00C07CFF"
+                }
+              ],
+              "blend": "OKLAB"
+            },
+            "additive": true,
+            "onlyMoving": false,
+            "shape": "SILHOUETTE"
+          }
+        ]
+      },
+      "light": {
+        "enabled": true,
+        "matchLook": true,
+        "color": "#B096EA",
+        "level": 9,
+        "radius": 7.0,
+        "flicker": 0.0
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": true,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "RUNES",
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F0DDFF"
+            },
+            {
+              "at": 0.5,
+              "color": "#B16BFF"
+            },
+            {
+              "at": 1.0,
+              "color": "#5A1FB8"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "jacaranda:glyph,jacaranda:glyph,jacaranda:twinkle",
+        "particleAmount": 0.9,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    },
+    "ember": {
+      "name": "Ember",
+      "shadeItem": true,
+      "fullbrightItem": false,
+      "outline": {
+        "enabled": true,
+        "mode": "GRADIENT",
+        "width": 0.35,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFE07A"
+            },
+            {
+              "at": 0.5,
+              "color": "#FF8A1F"
+            },
+            {
+              "at": 1.0,
+              "color": "#D8341A"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "VERTICAL",
+        "animation": "SCROLL",
+        "speed": 1.4,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": true,
+        "radius": 3.0,
+        "intensity": 0.75,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFB347"
+            },
+            {
+              "at": 1.0,
+              "color": "#E0401A"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "pulse": 0.0,
+        "pulseSpeed": 1.0,
+        "quality": 3
+      },
+      "halo": {
+        "enabled": false,
+        "shape": "SOFT",
+        "custom": "",
+        "size": 1.6,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#E6DCFA"
+            },
+            {
+              "at": 1.0,
+              "color": "#9677DD"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "spin": 0.05,
+        "rays": 8,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": false,
+        "alphabet": "ENCHANTING",
+        "motion": "RISE",
+        "space": "ATTACHED",
+        "count": 6,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.85,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": true,
+        "emitters": [
+          {
+            "particle": "jacaranda:ember",
+            "rate": 10.0,
+            "lifetime": 1.1,
+            "size": 1.0,
+            "speed": 0.2,
+            "spread": 0.15,
+            "gravity": -0.6,
+            "drag": 0.6,
+            "spin": 0.2,
+            "colors": {
+              "stops": [
+                {
+                  "at": 0.0,
+                  "color": "#FFF0A0"
+                },
+                {
+                  "at": 0.5,
+                  "color": "#FF7A1F"
+                },
+                {
+                  "at": 1.0,
+                  "color": "#00C0301A"
+                }
+              ],
+              "blend": "OKLAB"
+            },
+            "additive": true,
+            "onlyMoving": false,
+            "shape": "SILHOUETTE"
+          },
+          {
+            "particle": "minecraft:small_flame",
+            "rate": 2.0,
+            "lifetime": 1.2,
+            "size": 1.0,
+            "speed": 0.02,
+            "spread": 0.15,
+            "gravity": -0.2,
+            "drag": 0.6,
+            "spin": 0.2,
+            "colors": {
+              "stops": [
+                {
+                  "at": 0.0,
+                  "color": "#FFFFFF"
+                },
+                {
+                  "at": 1.0,
+                  "color": "#B096EA"
+                }
+              ],
+              "blend": "OKLAB"
+            },
+            "additive": true,
+            "onlyMoving": false,
+            "shape": "EDGE"
+          }
+        ]
+      },
+      "light": {
+        "enabled": true,
+        "matchLook": false,
+        "color": "#FF9A3C",
+        "level": 12,
+        "radius": 7.0,
+        "flicker": 0.35
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": true,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "FLAME",
+        "lookColors": false,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFF4B8"
+            },
+            {
+              "at": 0.33333334,
+              "color": "#FFA43A"
+            },
+            {
+              "at": 0.6666667,
+              "color": "#E8461C"
+            },
+            {
+              "at": 1.0,
+              "color": "#7A1408"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "jacaranda:ember,jacaranda:ember,jacaranda:spark",
+        "particleAmount": 1.4,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    },
+    "frost": {
+      "name": "Frost",
+      "shadeItem": true,
+      "fullbrightItem": false,
+      "outline": {
+        "enabled": true,
+        "mode": "GRADIENT",
+        "width": 0.35,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            },
+            {
+              "at": 0.5,
+              "color": "#BFE9FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#5CB8FF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "VERTICAL",
+        "animation": "PULSE",
+        "speed": 0.5,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": true,
+        "radius": 2.5,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#D9F4FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#6CC4FF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "pulse": 0.0,
+        "pulseSpeed": 1.0,
+        "quality": 3
+      },
+      "halo": {
+        "enabled": false,
+        "shape": "SOFT",
+        "custom": "",
+        "size": 1.6,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#E6DCFA"
+            },
+            {
+              "at": 1.0,
+              "color": "#9677DD"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "spin": 0.05,
+        "rays": 8,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": false,
+        "alphabet": "ENCHANTING",
+        "motion": "RISE",
+        "space": "ATTACHED",
+        "count": 6,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.85,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": true,
+        "emitters": [
+          {
+            "particle": "minecraft:snowflake",
+            "rate": 3.0,
+            "lifetime": 1.2,
+            "size": 1.0,
+            "speed": 0.02,
+            "spread": 0.15,
+            "gravity": -0.2,
+            "drag": 0.6,
+            "spin": 0.2,
+            "colors": {
+              "stops": [
+                {
+                  "at": 0.0,
+                  "color": "#FFFFFF"
+                },
+                {
+                  "at": 1.0,
+                  "color": "#B096EA"
+                }
+              ],
+              "blend": "OKLAB"
+            },
+            "additive": true,
+            "onlyMoving": false,
+            "shape": "AROUND"
+          }
+        ]
+      },
+      "light": {
+        "enabled": true,
+        "matchLook": false,
+        "color": "#9ED8FF",
+        "level": 9,
+        "radius": 7.0,
+        "flicker": 0.0
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": true,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "FROST",
+        "lookColors": false,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            },
+            {
+              "at": 0.5,
+              "color": "#C4ECFF"
+            },
+            {
+              "at": 1.0,
+              "color": "#5CB8FF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "jacaranda:snowflake,jacaranda:snowflake,jacaranda:twinkle",
+        "particleAmount": 1.0,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    },
+    "prism": {
+      "name": "Prism",
+      "shadeItem": true,
+      "fullbrightItem": false,
+      "outline": {
+        "enabled": true,
+        "mode": "GRADIENT",
+        "width": 0.35,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FF6B6B"
+            },
+            {
+              "at": 0.25,
+              "color": "#FFD93D"
+            },
+            {
+              "at": 0.5,
+              "color": "#6BCB77"
+            },
+            {
+              "at": 0.75,
+              "color": "#4D96FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#B06BFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "AROUND",
+        "animation": "RAINBOW",
+        "speed": 1.0,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": true,
+        "radius": 2.5,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            },
+            {
+              "at": 1.0,
+              "color": "#B06BFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "RAINBOW",
+        "speed": 1.0,
+        "pulse": 0.0,
+        "pulseSpeed": 1.0,
+        "quality": 3
+      },
+      "halo": {
+        "enabled": false,
+        "shape": "SOFT",
+        "custom": "",
+        "size": 1.6,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#E6DCFA"
+            },
+            {
+              "at": 1.0,
+              "color": "#9677DD"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "spin": 0.05,
+        "rays": 8,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": false,
+        "alphabet": "ENCHANTING",
+        "motion": "RISE",
+        "space": "ATTACHED",
+        "count": 6,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.85,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": false,
+        "emitters": []
+      },
+      "light": {
+        "enabled": false,
+        "matchLook": true,
+        "color": "#B096EA",
+        "level": 10,
+        "radius": 7.0,
+        "flicker": 0.0
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": true,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "ARC",
+        "lookColors": false,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FF6B6B"
+            },
+            {
+              "at": 0.25,
+              "color": "#FFD93D"
+            },
+            {
+              "at": 0.5,
+              "color": "#6BCB77"
+            },
+            {
+              "at": 0.75,
+              "color": "#4D96FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#B06BFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "jacaranda:star",
+        "particleAmount": 0.8,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    },
+    "soft_halo": {
+      "name": "Soft halo",
+      "shadeItem": true,
+      "fullbrightItem": false,
+      "outline": {
+        "enabled": false,
+        "mode": "SOLID",
+        "width": 0.35,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "VERTICAL",
+        "animation": "NONE",
+        "speed": 1.0,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": false,
+        "radius": 2.5,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#C9B3F5"
+            },
+            {
+              "at": 1.0,
+              "color": "#8E6FD1"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "pulse": 0.0,
+        "pulseSpeed": 1.0,
+        "quality": 3
+      },
+      "halo": {
+        "enabled": true,
+        "shape": "SOFT",
+        "custom": "",
+        "size": 1.8,
+        "intensity": 0.7,
+        "falloff": "GAUSSIAN",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F4EFFC"
+            },
+            {
+              "at": 1.0,
+              "color": "#9677DD"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "spin": 0.05,
+        "rays": 8,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": false,
+        "alphabet": "ENCHANTING",
+        "motion": "RISE",
+        "space": "ATTACHED",
+        "count": 6,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.85,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": false,
+        "emitters": []
+      },
+      "light": {
+        "enabled": false,
+        "matchLook": true,
+        "color": "#B096EA",
+        "level": 10,
+        "radius": 7.0,
+        "flicker": 0.0
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": false,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "ARC",
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F3E9FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#B096EA"
+            },
+            {
+              "at": 1.0,
+              "color": "#6F43B7"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "",
+        "particleAmount": 1.0,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    },
+    "minimal": {
+      "name": "Minimal",
+      "shadeItem": true,
+      "fullbrightItem": false,
+      "outline": {
+        "enabled": true,
+        "mode": "SOLID",
+        "width": 0.2,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "VERTICAL",
+        "animation": "NONE",
+        "speed": 1.0,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": false,
+        "radius": 2.5,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#C9B3F5"
+            },
+            {
+              "at": 1.0,
+              "color": "#8E6FD1"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "pulse": 0.0,
+        "pulseSpeed": 1.0,
+        "quality": 3
+      },
+      "halo": {
+        "enabled": false,
+        "shape": "SOFT",
+        "custom": "",
+        "size": 1.6,
+        "intensity": 0.6,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#E6DCFA"
+            },
+            {
+              "at": 1.0,
+              "color": "#9677DD"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "NONE",
+        "speed": 1.0,
+        "spin": 0.05,
+        "rays": 8,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": false,
+        "alphabet": "ENCHANTING",
+        "motion": "RISE",
+        "space": "ATTACHED",
+        "count": 6,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.85,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": false,
+        "emitters": []
+      },
+      "light": {
+        "enabled": false,
+        "matchLook": true,
+        "color": "#B096EA",
+        "level": 10,
+        "radius": 7.0,
+        "flicker": 0.0
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": false,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "ARC",
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F3E9FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#B096EA"
+            },
+            {
+              "at": 1.0,
+              "color": "#6F43B7"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "",
+        "particleAmount": 1.0,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    },
+    "auto_base": {
+      "name": "Rare items",
+      "shadeItem": false,
+      "fullbrightItem": true,
+      "outline": {
+        "enabled": true,
+        "mode": "GRADIENT",
+        "width": 0.1,
+        "depth": 1.0,
+        "opacity": 1.0,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F1E8FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#B096EA"
+            },
+            {
+              "at": 1.0,
+              "color": "#7E5CCB"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "axis": "VERTICAL",
+        "animation": "SHIMMER",
+        "speed": 0.7,
+        "glint": false,
+        "emissive": true
+      },
+      "glow": {
+        "enabled": false,
+        "radius": 3.0,
+        "intensity": 0.65,
+        "falloff": "GAUSSIAN",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#C9B3F5"
+            },
+            {
+              "at": 1.0,
+              "color": "#8E6FD1"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "PULSE",
+        "speed": 1.0,
+        "pulse": 0.55,
+        "pulseSpeed": 1.0,
+        "quality": 6
+      },
+      "halo": {
+        "enabled": true,
+        "shape": "SOFT",
+        "custom": "",
+        "size": 2.0,
+        "intensity": 1.05,
+        "falloff": "SMOOTH",
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#E6DCFA"
+            },
+            {
+              "at": 1.0,
+              "color": "#9677DD"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "animation": "BREATHE",
+        "speed": 1.0,
+        "spin": 0.05,
+        "rays": 8,
+        "thickness": 0.25,
+        "pulse": 0.15,
+        "pulseSpeed": 0.8
+      },
+      "glyphs": {
+        "enabled": true,
+        "alphabet": "ENCHANTING",
+        "motion": "ORBIT",
+        "space": "ATTACHED",
+        "count": 6,
+        "size": 1.0,
+        "radius": 0.75,
+        "speed": 1.0,
+        "opacity": 0.8,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#FFFFFF"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "additive": true
+      },
+      "particles": {
+        "enabled": false,
+        "emitters": []
+      },
+      "light": {
+        "enabled": true,
+        "matchLook": true,
+        "color": "#B096EA",
+        "level": 15,
+        "radius": 3.0,
+        "flicker": 0.0
+      },
+      "glint": {
+        "mode": "TINTED",
+        "matchOutline": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#B096EA"
+            }
+          ],
+          "blend": "OKLAB"
+        }
+      },
+      "trail": {
+        "enabled": true,
+        "weaponsOnly": true,
+        "length": 0.42,
+        "width": 0.7,
+        "opacity": 0.85,
+        "tracer": true,
+        "shape": "ARC",
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#F3E9FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#B096EA"
+            },
+            {
+              "at": 1.0,
+              "color": "#6F43B7"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "particle": "jacaranda:sparkle",
+        "particleAmount": 0.6,
+        "motion": "AUTO"
+      },
+      "afterimage": {
+        "enabled": false,
+        "armor": true,
+        "held": true,
+        "swings": true,
+        "lookColors": true,
+        "colors": {
+          "stops": [
+            {
+              "at": 0.0,
+              "color": "#BFE6FF"
+            },
+            {
+              "at": 0.5,
+              "color": "#6FA8FF"
+            },
+            {
+              "at": 1.0,
+              "color": "#3A55D6"
+            }
+          ],
+          "blend": "OKLAB"
+        },
+        "opacity": 0.5,
+        "life": 0.3,
+        "spacing": 0.05,
+        "minSpeed": 5.0
+      }
+    }
+  },
+  "enchantedLook": "jacaranda",
+  "onlyRealEnchantments": false,
+  "rules": [],
+  "groups": {},
+  "styles": [],
+  "auto": {
+    "smartEnchanted": false,
+    "rareItems": true,
+    "minRarity": 1,
+    "families": false,
+    "base": "auto_base",
+    "texturePalette": true,
+    "familyOverrides": {}
+  },
+  "contexts": {
+    "firstPerson": false,
+    "particlesFirstPerson": false,
+    "thirdPerson": false,
+    "dropped": true,
+    "itemFrames": true,
+    "otherEntities": true,
+    "armor": true,
+    "gui": true,
+    "guiOutline": true,
+    "guiGlow": false,
+    "guiHalo": false,
+    "guiGlyphs": false,
+    "guiShading": true,
+    "overridePackOutlines": true
+  },
+  "performance": {
+    "maxParticles": 800,
+    "maxVanillaPerSecond": 120,
+    "effectDistance": 48.0,
+    "outlineDistance": 96.0
+  },
+  "lights": {
+    "enabled": true,
+    "builtIn": true,
+    "strength": 1.0,
+    "maxSources": 8,
+    "lambDynamicLights": true,
+    "irisHandLight": true,
+    "polytone": true
+  },
+  "trails": {
+    "enabled": true,
+    "others": true,
+    "firstPerson": true,
+    "impacts": true
+  },
+  "arms": {
+    "enabled": false,
+    "width": 0.25,
+    "opacity": 1.0,
+    "colorSource": "CUSTOM",
+    "color": -1,
+    "gradient": false,
+    "shoulderColor": -5614081,
+    "rainbowSpeed": 0.25,
+    "glow": false,
+    "glowSize": 0.6,
+    "glowIntensity": 0.6,
+    "pulse": false,
+    "pulseSpeed": 1.0,
+    "pulseStrength": 0.5,
+    "picture": -1,
+    "scroll": 0.6,
+    "motion": "IN_PLACE",
+    "flow": false,
+    "flowStrength": 0.85,
+    "flowFill": 0.75,
+    "particles": false,
+    "particleKind": 2,
+    "particleAmount": 1.0,
+    "particleSize": 1.0,
+    "showWhen": "ALWAYS",
+    "lowHealthPercent": 40,
+    "preset": ""
+  },
+  "armPresets": {},
+  "shares": "",
+  "afterimages": {
+    "enabled": true,
+    "others": true
+  },
+  "trims": {
+    "enabled": false,
+    "pulse": false,
+    "strength": 1.0,
+    "speed": 0.5,
+    "depth": 0.8
+  },
+  "presets": [],
+  "previewItem": "minecraft:diamond_sword",
+  "previewEnchanted": true
+}
