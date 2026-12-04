@@ -107,7 +107,7 @@ public final class GreatForge {
     }
 
     /** True if the structure is complete in some rotation. */
-    public static boolean complete(Level level, BlockPos heart) {
+    public static boolean complete(net.minecraft.world.level.BlockGetter level, BlockPos heart) {
         rotations:
         for (int r = 0; r < 4; r++) {
             for (Part part : PARTS) {
@@ -125,17 +125,44 @@ public final class GreatForge {
         return fault.expected() == Blocks.AIR ? Component.translatable("message.bleachmod.forge.empty_space") : fault.expected().getName();
     }
 
-    /** The handbook page, drawn from {@link #PARTS} in rotation 0 (hearth to the north), the Heart at the centre. */
+    /**
+     * The handbook page, drawn from {@link #PARTS} in rotation 0 (hearth to the north), the Heart at the centre, in the
+     * order it is built. Every part goes into exactly one step (a part no rule names lands in the last one), and the
+     * finished build must pass {@link #complete} or the page is left out.
+     */
     public static MultiblockGuide guide() {
-        List<MultiblockGuide.Cell> cells = new ArrayList<>();
-        cells.add(new MultiblockGuide.Cell(0, 0, 0, MultiblockGuide.block(BuiltInRegistries.BLOCK.getKey(ForgeBlocks.FORGE_HEART.get()).toString())));
+        List<MultiblockGuide.Cell> floor = new ArrayList<>();
+        List<MultiblockGuide.Cell> stations = new ArrayList<>();
+        List<MultiblockGuide.Cell> pillars = new ArrayList<>();
+        List<MultiblockGuide.Cell> chimney = new ArrayList<>();
+        Block brick = ForgeBlocks.FORGE_BRICK.get();
         for (Part part : PARTS) {
             Block block = part.block().get();
             MultiblockGuide.Key key = block == Blocks.AIR ? MultiblockGuide.KEEP_EMPTY
                     : MultiblockGuide.block(BuiltInRegistries.BLOCK.getKey(block).toString());
-            cells.add(new MultiblockGuide.Cell(part.dx(), part.dy(), part.dz(), key));
+            MultiblockGuide.Cell cell = new MultiblockGuide.Cell(part.dx(), part.dy(), part.dz(), key);
+            boolean corner = Math.abs(part.dx()) == 3 && Math.abs(part.dz()) == 3;
+            if (part.dy() == 0) {
+                floor.add(cell);
+            } else if (corner) {
+                pillars.add(cell);
+            } else if (part.dy() == 1 && block != brick) {
+                stations.add(cell);
+            } else {
+                chimney.add(cell);
+            }
         }
-        return MultiblockGuide.of("great_forge", BleachMod.id("forge_heart").toString(), 40, cells);
+        List<MultiblockGuide.Cell> heart = List.of(new MultiblockGuide.Cell(0, 0, 0,
+                MultiblockGuide.block(BuiltInRegistries.BLOCK.getKey(ForgeBlocks.FORGE_HEART.get()).toString())));
+        return MultiblockGuide.build("great_forge", BleachMod.id("forge_heart").toString(), 40)
+                .place("floor", floor)
+                .place("heart", heart)
+                .place("stations", stations)
+                .place("pillars", pillars)
+                .place("chimney", chimney)
+                .use("kindle", "", heart, List.of())
+                .check(built -> complete(built, BlockPos.ZERO))
+                .done();
     }
 
     private GreatForge() {

@@ -46,12 +46,12 @@ final class Surrender {
         return is(level, feet, POOL) || is(level, feet.below(), POOL) || lanternRing(level, feet);
     }
 
-    private static boolean is(Level level, BlockPos pos, Identifier id) {
+    private static boolean is(net.minecraft.world.level.BlockGetter level, BlockPos pos, Identifier id) {
         return id.equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()));
     }
 
     /** At least one Spirit Lantern in each quarter around the player, 4 in all, within the radius. */
-    private static boolean lanternRing(Level level, BlockPos centre) {
+    private static boolean lanternRing(net.minecraft.world.level.BlockGetter level, BlockPos centre) {
         Ring ring = ring(level, centre);
         return ring.found() >= CombatStats.SURRENDER_LANTERNS && ring.quarters() == QUARTERS;
     }
@@ -62,7 +62,7 @@ final class Surrender {
     private record Ring(int found, int quarters) {
     }
 
-    private static Ring ring(Level level, BlockPos centre) {
+    private static Ring ring(net.minecraft.world.level.BlockGetter level, BlockPos centre) {
         int r = CombatStats.SURRENDER_LANTERN_RADIUS;
         boolean[] quarter = new boolean[QUARTERS];
         int found = 0;
@@ -105,20 +105,27 @@ final class Surrender {
     }
 
     /**
-     * The handbook page: one example ring that passes {@link #lanternRing}, a lantern {@link CombatStats#SURRENDER_GUIDE_SPREAD}
-     * blocks out on each diagonal, the player in the middle.
+     * The handbook page: one example ring, a lantern {@link CombatStats#SURRENDER_GUIDE_SPREAD} blocks out on each
+     * diagonal, the player in the middle. The finished ring must pass {@link #lanternRing} or the page is left out.
      */
     static com.bleachmod.quest.MultiblockGuide guide() {
         int s = CombatStats.SURRENDER_GUIDE_SPREAD;
-        java.util.List<com.bleachmod.quest.MultiblockGuide.Cell> cells = new java.util.ArrayList<>();
+        java.util.List<com.bleachmod.quest.MultiblockGuide.Cell> lanterns = new java.util.ArrayList<>();
         com.bleachmod.quest.MultiblockGuide.Key lantern = com.bleachmod.quest.MultiblockGuide.block(LANTERN.toString());
         for (int x = -s; x <= s; x += 2 * s) {
             for (int z = -s; z <= s; z += 2 * s) {
-                cells.add(new com.bleachmod.quest.MultiblockGuide.Cell(x, 0, z, lantern));
+                lanterns.add(new com.bleachmod.quest.MultiblockGuide.Cell(x, 0, z, lantern));
             }
         }
-        cells.add(new com.bleachmod.quest.MultiblockGuide.Cell(0, 0, 0, com.bleachmod.quest.MultiblockGuide.STAND_HERE));
-        return com.bleachmod.quest.MultiblockGuide.of("surrender_ring", LANTERN.toString(), 30, cells);
+        java.util.List<com.bleachmod.quest.MultiblockGuide.Cell> stand = java.util.List.of(
+                new com.bleachmod.quest.MultiblockGuide.Cell(0, 0, 0, com.bleachmod.quest.MultiblockGuide.STAND_HERE));
+        String sword = BuiltInRegistries.ITEM.getKey(CombatItems.ASAUCHI.get()).toString();
+        return com.bleachmod.quest.MultiblockGuide.build("surrender_ring", LANTERN.toString(), 30)
+                .place("lanterns", lanterns)
+                .place("stand", stand)
+                .use("kneel", sword, stand, java.util.List.of())
+                .check(built -> lanternRing(built, BlockPos.ZERO))
+                .done();
     }
 
     static void forgetPlayer(UUID id) {

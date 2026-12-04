@@ -97,7 +97,7 @@ final class Summoning {
             "L   L"};
     private static final int CIRCLE_HALF = CIRCLE.length / 2;
 
-    static Missing missing(Level level, BlockPos centre) {
+    static Missing missing(net.minecraft.world.level.BlockGetter level, BlockPos centre) {
         int bones = 0;
         int lanterns = 0;
         for (int row = 0; row < CIRCLE.length; row++) {
@@ -122,23 +122,37 @@ final class Summoning {
         return new Missing(bones, lanterns);
     }
 
-    /** The handbook page for the circle, drawn from {@link #CIRCLE}. */
+    /**
+     * The handbook page for the circle, drawn from {@link #CIRCLE} in the order it is built (brazier, bone blocks,
+     * lanterns, then an offering). The finished build must pass {@link #missing} or the page is left out.
+     */
     static MultiblockGuide guide() {
-        List<MultiblockGuide.Cell> cells = new ArrayList<>();
+        List<MultiblockGuide.Cell> brazier = new ArrayList<>();
+        List<MultiblockGuide.Cell> bones = new ArrayList<>();
+        List<MultiblockGuide.Cell> lanterns = new ArrayList<>();
         for (int row = 0; row < CIRCLE.length; row++) {
             for (int col = 0; col < CIRCLE[row].length(); col++) {
-                String item = switch (CIRCLE[row].charAt(col)) {
-                    case '#' -> BleachMod.id("summoning_brazier").toString();
-                    case 'B' -> BuiltInRegistries.BLOCK.getKey(Blocks.BONE_BLOCK).toString();
-                    case 'L' -> SPIRIT_LANTERN.toString();
-                    default -> null;
-                };
-                if (item != null) {
-                    cells.add(new MultiblockGuide.Cell(col, 0, row, MultiblockGuide.block(item)));
+                int x = col - CIRCLE_HALF;
+                int z = row - CIRCLE_HALF;
+                switch (CIRCLE[row].charAt(col)) {
+                    case '#' -> brazier.add(new MultiblockGuide.Cell(x, 0, z, MultiblockGuide.block(BleachMod.id("summoning_brazier").toString())));
+                    case 'B' -> bones.add(new MultiblockGuide.Cell(x, 0, z,
+                            MultiblockGuide.block(BuiltInRegistries.BLOCK.getKey(Blocks.BONE_BLOCK).toString())));
+                    case 'L' -> lanterns.add(new MultiblockGuide.Cell(x, 0, z, MultiblockGuide.block(SPIRIT_LANTERN.toString())));
+                    default -> {
+                    }
                 }
             }
         }
-        return MultiblockGuide.of("summoning_circle", BleachMod.id("summoning_brazier").toString(), 20, cells);
+        Item offering = OFFERINGS.getFirst().item().get();
+        String offered = offering == null ? "" : BuiltInRegistries.ITEM.getKey(offering).toString();
+        return MultiblockGuide.build("summoning_circle", BleachMod.id("summoning_brazier").toString(), 20)
+                .place("brazier", brazier)
+                .place("bones", bones)
+                .place("lanterns", lanterns)
+                .use("offer", offered, brazier, List.of())
+                .check(built -> missing(built, BlockPos.ZERO).complete())
+                .done();
     }
 
     private static @Nullable Offering offeringOf(ItemStack stack) {

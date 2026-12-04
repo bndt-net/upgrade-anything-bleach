@@ -82,34 +82,83 @@ public final class SenkaimonShape {
 
     /**
      * The smallest gate {@link #find} and {@link #checkReady} accept ({@link WorldRules#SENKAIMON_MIN_WIDTH} x
-     * {@link WorldRules#SENKAIMON_MIN_HEIGHT} inside), seen layer by layer: Pillars up both sides (corners included),
-     * Threshold along the bottom, Lintel across the top, Shoji Doors inside, and {@link WorldRules#SENKAIMON_LANTERNS}
-     * Spirit Lanterns one block in front of the pillars.
+     * {@link WorldRules#SENKAIMON_MIN_HEIGHT} inside), in the order it is built: Threshold along the bottom, Pillars up
+     * both sides (bottom corners included), Lintel across the top and over the pillars, Shoji Doors inside, {@link WorldRules#SENKAIMON_LANTERNS}
+     * Spirit Lanterns one block in front of the pillars, then a Hell Butterfly on a door. The gate is laid out with
+     * this class's own {@link #at}, given the looks {@link #dress} gives a real one, and the finished build must pass
+     * {@link #find} and {@link #checkReady} or the page is left out.
      */
     public static com.bleachmod.quest.MultiblockGuide guide() {
         int w = WorldRules.SENKAIMON_MIN_WIDTH;
         int h = WorldRules.SENKAIMON_MIN_HEIGHT;
-        var pillar = key(WorldBlocks.SENKAIMON_FRAME.get());
-        var threshold = key(WorldBlocks.SENKAIMON_THRESHOLD.get());
-        var lintel = key(WorldBlocks.SENKAIMON_LINTEL.get());
-        var door = key(WorldBlocks.SHOJI_DOOR.get());
-        var lantern = key(WorldBlocks.SPIRIT_LANTERN.get());
-        java.util.List<com.bleachmod.quest.MultiblockGuide.Cell> cells = new java.util.ArrayList<>();
-        for (int y = 0; y <= h + 1; y++) {
+        Direction.Axis axis = Direction.Axis.X;
+        // The same frame of reference find() works out: inside cells are at(0..w-1, 0..h-1), the ground is y 0.
+        SenkaimonShape shape = new SenkaimonShape(axis, Direction.WEST, new BlockPos(0, 1, 0), w, h);
+        Direction front = Direction.SOUTH;
+        var grid = new com.bleachmod.quest.MultiblockGuide.Grid();
+        for (int y = -1; y <= h; y++) {
             for (int x = -1; x <= w; x++) {
                 boolean side = x == -1 || x == w;
-                var k = side ? pillar : y == 0 ? threshold : y == h + 1 ? lintel : door;
-                cells.add(new com.bleachmod.quest.MultiblockGuide.Cell(x, y, 0, k));
+                // The lintel lies across the pillar tops (so its roof ends overhang); the pillars stand on the ground.
+                BlockState state = y == h ? WorldBlocks.SENKAIMON_LINTEL.get().defaultBlockState().setValue(SenkaimonLintelBlock.FACING, front)
+                        : side ? WorldBlocks.SENKAIMON_FRAME.get().defaultBlockState()
+                        : y == -1 ? WorldBlocks.SENKAIMON_THRESHOLD.get().defaultBlockState()
+                        : door(axis);
+                grid.put(shape.at(x, y), state);
             }
         }
-        for (int i = 0; i < WorldRules.SENKAIMON_LANTERNS; i++) {
-            cells.add(new com.bleachmod.quest.MultiblockGuide.Cell(i % 2 == 0 ? -1 : w, 0, 1 + i / 2, lantern));
+        // The looks dress() gives a gate (the lintel twice: its ends depend on its facing).
+        for (int pass = 0; pass < 2; pass++) {
+            for (int y = -1; y <= h; y++) {
+                for (int x = -1; x <= w; x++) {
+                    BlockPos pos = shape.at(x, y);
+                    grid.put(pos, shape.dressedPart(grid, pos, grid.getBlockState(pos)));
+                }
+            }
         }
-        return com.bleachmod.quest.MultiblockGuide.of("senkaimon", "bleachmod:senkaimon_lintel", 10, cells);
+
+        var threshold = new java.util.ArrayList<com.bleachmod.quest.MultiblockGuide.Cell>();
+        var pillars = new java.util.ArrayList<com.bleachmod.quest.MultiblockGuide.Cell>();
+        var lintel = new java.util.ArrayList<com.bleachmod.quest.MultiblockGuide.Cell>();
+        var doors = new java.util.ArrayList<com.bleachmod.quest.MultiblockGuide.Cell>();
+        var light = new java.util.ArrayList<com.bleachmod.quest.MultiblockGuide.Cell>();
+        for (int y = -1; y <= h; y++) {
+            for (int x = -1; x <= w; x++) {
+                BlockPos pos = shape.at(x, y);
+                BlockState state = grid.getBlockState(pos);
+                var cell = cell(pos, state);
+                (isPillar(state) ? pillars : isThreshold(state) ? threshold : isLintel(state) ? lintel : doors).add(cell);
+                if (isDoor(state)) {
+                    light.add(new com.bleachmod.quest.MultiblockGuide.Cell(pos.getX(), pos.getY(), pos.getZ(),
+                            com.bleachmod.quest.MultiblockGuide.OUTCOME, shape.cell(x, SenkaimonPortalBlock.OPEN)));
+                }
+            }
+        }
+        var lanterns = new java.util.ArrayList<com.bleachmod.quest.MultiblockGuide.Cell>();
+        for (int i = 0; i < WorldRules.SENKAIMON_LANTERNS; i++) {
+            BlockPos pos = shape.at(i % 2 == 0 ? -1 : w, -1).relative(front, 1 + i / 2);
+            lanterns.add(cell(pos, WorldBlocks.SPIRIT_LANTERN.get().defaultBlockState()));
+        }
+        String butterfly = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(WorldBlocks.HELL_BUTTERFLY.get()).toString();
+        return com.bleachmod.quest.MultiblockGuide.build("senkaimon", "bleachmod:senkaimon_lintel", 10)
+                .place("threshold", threshold)
+                .place("pillars", pillars)
+                .place("lintel", lintel)
+                .place("doors", front, doors)
+                .place("lanterns", lanterns)
+                .use("open", butterfly, doors, light)
+                .check(built -> {
+                    Result found = find(built, shape.at(0, 0), axis);
+                    return found.found() && found.shape().width == w && found.shape().height == h
+                            && found.shape().checkReady(built) == null;
+                })
+                .done();
     }
 
-    private static com.bleachmod.quest.MultiblockGuide.Key key(Block block) {
-        return com.bleachmod.quest.MultiblockGuide.block(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).toString());
+    private static com.bleachmod.quest.MultiblockGuide.Cell cell(BlockPos pos, BlockState state) {
+        String item = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+        return new com.bleachmod.quest.MultiblockGuide.Cell(pos.getX(), pos.getY(), pos.getZ(),
+                com.bleachmod.quest.MultiblockGuide.block(item), state);
     }
 
     // ---- block tests ----
@@ -389,6 +438,14 @@ public final class SenkaimonShape {
 
     private void dressPart(LevelAccessor level, BlockPos pos) {
         BlockState now = level.getBlockState(pos);
+        BlockState want = dressedPart(level, pos, now);
+        if (want != now) {
+            level.setBlock(pos, want, QUIET);
+        }
+    }
+
+    /** The look a frame part of this gate should have at {@code pos}; {@code now} itself if it is no frame part. */
+    private BlockState dressedPart(BlockGetter level, BlockPos pos, BlockState now) {
         BlockState want = now;
         if (isThreshold(now)) {
             want = now.setValue(SenkaimonThresholdBlock.AXIS, this.axis);
@@ -401,9 +458,7 @@ public final class SenkaimonShape {
             }
             want = SenkaimonLintelBlock.dressed(level, pos, want);
         }
-        if (want != now) {
-            level.setBlock(pos, want, QUIET);
-        }
+        return want;
     }
 
     static BlockState door(Direction.Axis axis) {

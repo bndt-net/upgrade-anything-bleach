@@ -42,8 +42,8 @@ import org.joml.Matrix3x2fStack;
  * <ul>
  * <li><b>Lore</b>: every history book and journal (texts generated from tools/books), grouped. All readable from the
  * start: the books are plain written books with no id, so tracking "found" would need a new synced store.</li>
- * <li><b>Index</b>, with a search box: player-built structures ({@link MultiblockGuide}, layer diagrams from the
- * validation data), generated structures ({@link StructureGuide}), Hollows and other beings (from the entity
+ * <li><b>Index</b>, with a search box: player-built structures ({@link MultiblockGuide}, played step by step as a
+ * {@link BuildScene} from the validation data, with a button to the full view), generated structures ({@link StructureGuide}), Hollows and other beings (from the entity
  * registry; a Hollow shows as "???" until met, through {@link HandbookHooks#met}), dimensions and travel, and every
  * block and item of the mod (from the item registry, with its tooltip and how it is obtained).</li>
  * </ul>
@@ -83,14 +83,19 @@ final class HandbookPages {
     private static final float DET_X = 128f, DET_W = 400f - DET_X - 6f;
     private static final float TEXT_W = 128f;
     private static final float DIA_X = DET_X + TEXT_W + 6f, DIA_W = DET_X + DET_W - DIA_X;
-    private static final float BTN = 12f;
-    private static final int MAX_CELL = 16;
+    /** The build scene on a structure's page: its height, the room under it for the step's text, the button. */
+    private static final float SCENE_H = 104f, CAPTION_LINE = 6.5f, CAPTION_SCALE = 0.6f, FULL_BTN_H = 12f;
     private static final int SEARCH_MAX = 32;
 
     // remembered while the game runs, per tab
     private static final String[] SELECTED = {"", ""};
-    private static int layer;
     private static String search = "";
+
+    /** Picks the entry a tab opens on, by entry id ({@code build:senkaimon}), and clears the search that could hide it. */
+    static void select(Mode mode, String entryId) {
+        SELECTED[mode.ordinal()] = entryId;
+        search = "";
+    }
 
     private final Mode mode;
     private final float top, bottom;
@@ -101,6 +106,8 @@ final class HandbookPages {
     private String shownFor;
     private float listScroll, textScroll, textContent;
     private final List<Hover> hovers = new ArrayList<>();
+    /** One scene per structure, kept while the book is open so a page comes back where it was left. */
+    private final java.util.Map<String, BuildScene> scenes = new java.util.HashMap<>();
 
     HandbookPages(Mode mode, float top, float bottom, HandbookData data) {
         this.mode = mode;
@@ -239,7 +246,6 @@ final class HandbookPages {
         }
         if (first != null) {
             SELECTED[slot] = first.id();
-            layer = 0;
         }
         return first;
     }
@@ -378,10 +384,20 @@ final class HandbookPages {
         return y + 9;
     }
 
+    private BuildScene scene(MultiblockGuide guide) {
+        return this.scenes.computeIfAbsent(guide.id(), id -> {
+            BuildScene scene = new BuildScene(guide);
+            scene.setLoop(true);
+            return scene;
+        });
+    }
+
+    private float fullButtonY() {
+        return bottom - FULL_BTN_H;
+    }
+
     private void drawBuild(GuiGraphicsExtractor g, Font font, MultiblockGuide guide, float mx, float my) {
         title(g, font, QuestClient.stack(guide.icon(), 1), Component.translatable(guide.key("name")).getString(), QuestClient.trGuide("build_sub"));
-        int layers = guide.layers().size();
-        layer = Mth.clamp(layer, 0, Math.max(0, layers - 1));
 
         // Left column: what it does and the parts list (scrolls).
         float t = bodyTop(), b = bottom;
@@ -402,57 +418,44 @@ final class HandbookPages {
             }
             y += 2;
         }
-        for (MultiblockGuide.Key key : guide.legend().values()) {
-            if (!key.isPart()) {
-                marker(g, font, key, DET_X + 3, y - 1, 8);
-                QuestDraw.text(g, font, QuestDraw.fit(font, label(key, ItemStack.EMPTY), TEXT_W - 20, SMALL), DET_X + 14, y, QuestDraw.PAPER_DIM, SMALL);
-                y += 10;
-            }
+        for (MultiblockGuide.Key key : guide.markers()) {
+            marker(g, font, key, DET_X + 3, y - 1, 8);
+            QuestDraw.text(g, font, QuestDraw.fit(font, label(key, ItemStack.EMPTY), TEXT_W - 20, SMALL), DET_X + 14, y, QuestDraw.PAPER_DIM, SMALL);
+            y += 10;
         }
         textContent = y - y0 + 2;
         g.disableScissor();
 
-        // Right column: layer controls and the grid, seen from above.
-        float cy = t;
-        arrowButton(g, font, "<", DIA_X, cy, layer > 0, mx, my);
-        arrowButton(g, font, ">", DIA_X + DIA_W - BTN, cy, layer < layers - 1, mx, my);
-        QuestDraw.textCentered(g, font, QuestClient.trGuide("layer", layer + 1, layers), DIA_X + DIA_W / 2f, cy + 3, QuestDraw.PAPER, SMALL);
-        String where = layers <= 1 ? "" : layer == 0 ? QuestClient.trGuide("bottom") : layer == layers - 1 ? QuestClient.trGuide("top") : "";
-        QuestDraw.textCentered(g, font, where, DIA_X + DIA_W / 2f, cy + 12, QuestDraw.PAPER_DIM, 0.6f);
-
-        int gw = guide.width(), gd = guide.depth();
-        int cell = Math.max(6, Math.min(MAX_CELL, (int) Math.floor((DIA_W - 4) / Math.max(1, Math.max(gw, gd)))));
-        float gx = DIA_X + (DIA_W - gw * cell) / 2f;
-        float gy = cy + 24;
-        QuestDraw.textCentered(g, font, QuestClient.trGuide("north"), DIA_X + DIA_W / 2f, gy - 7, QuestDraw.FAINT, 0.6f);
-        List<String> rows = guide.layers().get(layer);
-        List<String> below = layer > 0 ? guide.layers().get(layer - 1) : null;
-        for (int r = 0; r < gd; r++) {
-            for (int c = 0; c < gw; c++) {
-                float x = gx + c * cell, y1 = gy + r * cell;
-                QuestDraw.rect(g, x, y1, cell, cell, QuestDraw.INK_LIGHT);
-                QuestDraw.frame(g, x, y1, cell, cell, QuestDraw.withAlpha(QuestDraw.PAPER, 0.08f));
-                MultiblockGuide.Key key = guide.legend().get(rows.get(r).charAt(c));
-                if (key == null) {
-                    // Nothing required here; a faint dot where the layer below has a block, to line the layers up.
-                    if (below != null && guide.legend().containsKey(below.get(r).charAt(c))) {
-                        QuestDraw.rect(g, x + cell / 2f - 1, y1 + cell / 2f - 1, 2, 2, QuestDraw.withAlpha(QuestDraw.PAPER, 0.2f));
-                    }
-                } else if (key.isPart()) {
-                    ItemStack stack = QuestClient.stack(key.item(), 1);
-                    icon(g, stack, x, y1, cell / 16f);
-                    hovers.add(new Hover(stack, x, y1, cell));
-                } else {
-                    marker(g, font, key, x, y1, cell);
-                }
+        // Right column: the build going up step by step, its progress bar, the step's text, and the way to the full view.
+        BuildScene scene = scene(guide);
+        QuestDraw.rect(g, DIA_X, t, DIA_W, SCENE_H, QuestDraw.INK_DEEP);
+        scene.draw(g, font, DIA_X, t, DIA_W, SCENE_H, mx, my, false, false);
+        QuestDraw.frame(g, DIA_X, t, DIA_W, SCENE_H, QuestDraw.withAlpha(QuestDraw.PAPER, 0.15f));
+        float cy = t + SCENE_H + 2;
+        scene.drawControls(g, DIA_X, cy, DIA_W, mx, my);
+        cy += BuildScene.CONTROLS_H + 3;
+        int now = scene.step();
+        QuestDraw.text(g, font, QuestClient.trGuide("step", now + 1, scene.stepCount()), DIA_X, cy, scene.stepColor(now), CAPTION_SCALE);
+        cy += CAPTION_LINE + 1;
+        float by = fullButtonY();
+        ItemStack used = scene.stepItem(now);
+        float tx = DIA_X;
+        if (!used.isEmpty()) {
+            icon(g, used, DIA_X, cy, 0.625f);
+            hovers.add(new Hover(used, DIA_X, cy, 10));
+            tx += 12;
+        }
+        for (FormattedCharSequence seq : QuestDraw.wrap(font, scene.stepText(now), DIA_X + DIA_W - tx, CAPTION_SCALE)) {
+            if (cy + CAPTION_LINE > by - 1) {
+                break;
             }
+            QuestDraw.text(g, font, seq, tx, cy, QuestDraw.PAPER, CAPTION_SCALE);
+            cy += CAPTION_LINE;
         }
-        QuestDraw.frame(g, gx - 1, gy - 1, gw * cell + 2, gd * cell + 2, QuestDraw.withAlpha(QuestDraw.PAPER, 0.3f));
-        float ny = gy + gd * cell + 4;
-        for (FormattedCharSequence seq : QuestDraw.wrap(font, QuestClient.trGuide("above"), DIA_W, 0.6f)) {
-            QuestDraw.text(g, font, seq, DIA_X, ny, QuestDraw.FAINT, 0.6f);
-            ny += 6;
-        }
+        boolean hover = in(mx, my, DIA_X, by, DIA_W, FULL_BTN_H);
+        QuestDraw.rect(g, DIA_X, by, DIA_W, FULL_BTN_H, hover ? QuestDraw.INK_HOVER : QuestDraw.INK_DEEP);
+        QuestDraw.frame(g, DIA_X, by, DIA_W, FULL_BTN_H, hover ? QuestDraw.RED : QuestDraw.withAlpha(QuestDraw.PAPER, 0.3f));
+        QuestDraw.textCentered(g, font, QuestClient.trGuide("full_view"), DIA_X + DIA_W / 2f, by + 3, hover ? QuestDraw.PAPER : QuestDraw.PAPER_DIM, SMALL);
     }
 
     private void drawSite(GuiGraphicsExtractor g, Font font, StructureGuide.Site site) {
@@ -602,13 +605,6 @@ final class HandbookPages {
         }
     }
 
-    private static void arrowButton(GuiGraphicsExtractor g, Font font, String s, float x, float y, boolean enabled, float mx, float my) {
-        boolean hover = enabled && in(mx, my, x, y, BTN, BTN);
-        QuestDraw.rect(g, x, y, BTN, BTN, hover ? QuestDraw.INK_HOVER : QuestDraw.INK_DEEP);
-        QuestDraw.frame(g, x, y, BTN, BTN, enabled ? QuestDraw.RED : QuestDraw.withAlpha(QuestDraw.PAPER, 0.2f));
-        QuestDraw.textCentered(g, font, s, x + BTN / 2f, y + 2, enabled ? QuestDraw.PAPER : QuestDraw.FAINT, 1f);
-    }
-
     private static float paragraph(GuiGraphicsExtractor g, Font font, String s, float x, float y, float width, int color) {
         for (String para : s.split("\n")) {
             for (FormattedCharSequence line : QuestDraw.wrap(font, para, width, SMALL)) {
@@ -643,7 +639,6 @@ final class HandbookPages {
             for (Entry e : entries) {
                 if (e.kind() != Kind.HEADING && my >= y && my < y + e.height() && !e.id().equals(SELECTED[mode.ordinal()])) {
                     SELECTED[mode.ordinal()] = e.id();
-                    layer = 0;
                     textScroll = 0;
                     changed[0] = true;
                 }
@@ -653,17 +648,48 @@ final class HandbookPages {
         }
         Entry cur = current(entries);
         if (cur != null && cur.data() instanceof MultiblockGuide guide) {
-            float cy = bodyTop();
-            if (in(mx, my, DIA_X, cy, BTN, BTN) && layer > 0) {
-                layer--;
+            if (in(mx, my, DIA_X, fullButtonY(), DIA_W, FULL_BTN_H)) {
                 changed[0] = true;
+                BuildPreview.open(guide);
                 return true;
             }
-            if (in(mx, my, DIA_X + DIA_W - BTN, cy, BTN, BTN) && layer < guide.layers().size() - 1) {
-                layer++;
-                changed[0] = true;
+            if (scene(guide).press(mx, my)) {
                 return true;
             }
+        }
+        return false;
+    }
+
+    /** The build scene on show, if the open page is a structure's. */
+    private BuildScene openScene() {
+        Entry cur = current(shown());
+        return cur != null && cur.data() instanceof MultiblockGuide guide ? scene(guide) : null;
+    }
+
+    /** The mouse moved with the left button held (turning the scene, scrubbing its bar). */
+    boolean drag(float mx, float my, float dx, float dy) {
+        BuildScene scene = openScene();
+        return scene != null && scene.drag(mx, my, dx, dy);
+    }
+
+    boolean release() {
+        BuildScene scene = openScene();
+        return scene != null && scene.release();
+    }
+
+    /** Arrow keys step the open structure's scene (Space and letters belong to the search box). */
+    boolean key(net.minecraft.client.input.KeyEvent event) {
+        BuildScene scene = openScene();
+        if (scene == null) {
+            return false;
+        }
+        if (event.isLeft()) {
+            scene.stepBy(-1);
+            return true;
+        }
+        if (event.isRight()) {
+            scene.stepBy(1);
+            return true;
         }
         return false;
     }
