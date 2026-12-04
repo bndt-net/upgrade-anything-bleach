@@ -568,3 +568,9 @@ Sources: Upgrade Arsenal 1.5.0 source (`UpgradeArsenal/` working copy, `GuideDat
 - **UA's schema needs namespaced ids inside addon data.** `GuideData.item`, `GuideBook.key("item:x")` and `@items` fill in `upgradearsenal:` when the namespace is missing, so `build_compendium.py` writes every item id and link with `bleachmod:`. **V**
 - **Lock order.** `GuideBook.chapters()` holds the GuideBook lock while it reads `GuideAddons`; `GuideAddons.register` therefore calls `GuideBook.forget()` outside its own lock (parallel mod construction could otherwise deadlock). **V** (by reading)
 - **Bleachmod structures are built in code, not from templates** (no `.nbt` under `data/bleachmod`), so "where a block stands" comes from the structure classes, and natural blocks from `worldgen`, `dimension` and `neoforge` JSON. **V**
+
+## Solid blocks and the `blocks_motion` tag (2026-12-03)
+
+| Finding | Source | Mark |
+|---|---|---|
+| In 26.3 heightmaps, suffocation and fluid blocking follow the block tag `minecraft:blocks_motion` (`blocks_motion_no_leaves` plus leaves). Every new solid block must be added to `data/minecraft/tags/block/blocks_motion_no_leaves.json`, or structures stop generating on it and arrivals sink through it. | Owner's crash-audit session, dedicated-server test of the 2.5.0 pack set | S (reported by another session after a live test; not re-derived here from the 26.3 sources) |

@@ -4,7 +4,7 @@ Updated 2026-12-03, 22:45. Read `CLAUDE.md` first: it has the project facts, lan
 
 ## State in one paragraph
 
-**Target pack (owner ruling 2026-12-03): Upgrade Anything 2.5.0 = Upgrade Arsenal 1.5.0.** The build compiles against `ModSource/libs/upgradearsenal-1.5.0-preview.jar` (git-ignored; taken from `overrides/mods` of the 2.5.0-preview CurseForge zip). The mod also runs on 2.4.1 (Upgrade Arsenal 1.4.1: same quest API) and with no Upgrade Arsenal at all. **Load-tested, not play-tested**: the release state of 22:25 passed `gradlew runGameTestServer` alone and with Upgrade Arsenal 1.5.0-preview plus the 12 other pack jars (35 tests, 124 pressure ratings, 111 quests mirrored), and `runClient` reached the title screen with that set. Another session of the owner's entered a world on a dedicated server with the 2.4.1 set (4 dimensions, 17 structures, no errors) and reported that the Hueco Mundo sets with an exclusion zone (Las Noches outpost, lost expedition camp, Proving Pit, Privaron towers) could not be found with `/locate`: open.
+**Target pack (owner ruling 2026-12-03): Upgrade Anything 2.5.0 = Upgrade Arsenal 1.5.0.** The build compiles against `ModSource/libs/upgradearsenal-1.5.0-preview.jar` (git-ignored; taken from `overrides/mods` of the 2.5.0-preview CurseForge zip). The mod also runs on 2.4.1 (Upgrade Arsenal 1.4.1: same quest API) and with no Upgrade Arsenal at all. **Load-tested, not play-tested**: the release state of 22:25 passed `gradlew runGameTestServer` alone and with Upgrade Arsenal 1.5.0-preview plus the 12 other pack jars (35 tests, 124 pressure ratings, 111 quests mirrored), and `runClient` reached the title screen with that set. Another session of the owner's entered a world on a dedicated server with the 2.4.1 set (4 dimensions, 17 structures, no errors) and at first could not `/locate` the Hueco Mundo sets with an exclusion zone; on the final pack set all 23 structures locate and generate.
 
 **Two folders.** `C:\Users\angel\Documents\ModPacks\BleachModProject-release` is a git worktree (local branch `release-base`) holding the frozen, tested release state and its jar (`UsableMod/bleachmod-0.1.0.jar`, 22:25); pack files are built from there. Its `References` is a directory junction to this project's `References` (remove with `rmdir`, never recursively). The main folder carries on with polish work; when that is tested it becomes the next release.
 
@@ -109,6 +109,10 @@ Preview sheets, all under `ModSource/tools/preview/`: `armor_3d.png`, `armor_new
 6. Held models for the remaining sword forms once the style is approved.
 
 ## Known loose ends
+
+- **`/test here confirm` on a dedicated server ends in a ServerWatchdog shutdown** ("single server tick took 60.01 seconds"; `GalleryPlan$PlaceStructure.run` calling `level.getChunk` from `GalleryJobs.onTick`): synchronous chunk generation every tick lets the server fall behind. Op-only; singleplayer has no watchdog. Suggested fix: in `GalleryJobs.onTick` skip gallery work while the server is more than about 1 s behind `getNextTickTime()`.
+- The pack's `bleachmod-balance.toml` is rewritten on first load ("not correct. Correcting", leaves a `.bak`): values are kept, only the comments differ from the spec. Regenerate the pack copy from a config the game wrote.
+- Pack release `v0.1.0-preview2` (2.5.0-preview + patched Upgrade Arsenal + the 22:40 jar) was run on a dedicated server with a real client by the owner's other session: all 23 structures locate and generate, every entity summons and dies cleanly, 216 loot tables roll, travel works. Unseen: the Grand Compendium pages, the HUD and effects by eye, Gigai Charm across a server restart, the 2.4.1 set with this jar.
 
 - First kills and trades made before the quest update do not count toward the new quests.
 - The handbook's "how to get" lines omit traders, boss drops and forging.
