@@ -51,6 +51,7 @@ final class Abilities {
             if (wraps > 0) {
                 ready[ability.ordinal()] = now + wraps;
             }
+            com.bleachmod.net.CooldownSyncPayload.sync(player, ready); // HUD pips
             return;
         }
         // One set of keys, routed by path: Quincy and Fullbringer have their own; everyone else gets the Soul Reaper's.
@@ -63,6 +64,7 @@ final class Abilities {
         if (cooldown > 0) {
             ready[ability.ordinal()] = now + cooldown;
         }
+        com.bleachmod.net.CooldownSyncPayload.sync(player, ready); // HUD pips; sends only when a cooldown changed
     }
 
     static void forget(Player player) {

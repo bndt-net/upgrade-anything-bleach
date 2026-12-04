@@ -1,4 +1,4 @@
-"""The thirteen armour sets as 3D part models (shared garment pieces live in armor_designs.py).
+"""The fourteen armour sets as 3D part models (shared garment pieces live in armor_designs.py).
 
 Each builder returns a list of ArmorModel; each model carries the ArmorParts.java row it needs
 (item, sway, gain, cape) via .row(...), which generate_armor.py checks against the Java table.
@@ -671,6 +671,170 @@ def crown_parts():
     return [h]
 
 
+# ----------------------------------------------------------------------------- hierro
+def hierro_parts():
+    """Hierro: Arrancar plate forged from Hueco Mundo ore. Bone-white plates over the white uniform, black trim,
+    gold rivets, a mask fragment on the helm (jaw on the right, a horn stub on the left) and a hollow hole on the
+    breastplate."""
+    Bn = hard("bone", BONE, 1.4)
+    Bd = hard("bone_d", BONE, 2.3)
+    K = hard("black", BLACK, 3.0, hl=0.6)
+    Kc = cloth("black_c", BLACK, 2.8)
+    W = cloth("white", WHITE, 1.3)
+    out = []
+
+    def rivets(pts, r=0.42):
+        def fn(X, Y, Z, n):
+            on = np.zeros(X.shape, bool)
+            for px, py in pts:
+                on |= (X - px) ** 2 + (Y - py) ** 2 < r * r
+            return None, on.astype(int)
+        return fn
+
+    # ---- helm: bone cap, black brow band, mask fragment
+    h = ArmorModel("hierro_helm", "HEAD", (0, 0, 0)).row("hierro_helm")
+    waist_band(h, Bn, -9.0, -7.1, hx=5.6, hz=5.6, t=0.45)
+    waist_band(h, K, -7.1, -6.2, hx=5.65, hz=5.65, t=0.45)
+    h.bb((-5.6, -9.55, -5.6), (5.6, -9.0, 5.6), Bn)
+    h.bb((-4.2, -10.0, -4.4), (4.2, -9.55, 4.6), Bd)
+    for k in range(5):   # low crest ridge, front to back
+        h.rod((0, -9.9, -4.6 + 2.2 * k), (0, -10.6 - 0.25 * (k % 2), -3.6 + 2.2 * k), 0.75, Bn)
+    nk = Bn.variant("neck", pattern=bpat(h, lambda X, Y, Z, n: (None, (Y > -0.2).astype(int))), alts=[BLACK])
+    h.bb((-4.8, -6.2, 5.6), (4.8, 0.6, 6.15), nk)                 # neck guard
+    for sx in (-1, 1):
+        h.bb((min(sx * 5.6, sx * 6.1), -6.2, 2.0), (max(sx * 5.6, sx * 6.1), -2.4, 6.15), Bd)   # ear guards
+
+    def jaw(X, Y, Z, n):
+        fr = n[2] < -0.6
+        teeth = fr & (Y > -1.3) & (Y < -0.1) & ((np.floor(X * 1.4) % 2) == 0)
+        return None, teeth.astype(int)
+    jm = Bn.variant("jaw", pattern=bpat(h, jaw), alts=[VOIDC])
+    h.bb((-5.6, -2.4, -6.3), (-0.5, 0.9, -5.6), jm)              # jaw fragment over the right half of the mouth
+    h.bb((-6.2, -5.0, -5.95), (-5.6, 0.9, -0.8), Bd)              # along the right cheek to the ear
+    h.rod((-5.9, -5.0, -5.95), (-5.9, -5.4, -1.2), 0.7, Bn)        # cheekbone ridge
+    h.horn(np.array([4.0, -8.6, -5.4]), [(0.25, -1, -0.3), (0.45, -1, 0.2), (0.35, -0.7, 0.8)], 1.6, 1.3, 0.5,
+           Bn, side=(0, 0, 1))
+    out.append(h)
+
+    # ---- cuirass: breastplate, back plate, abdominal lames, Arrancar stand collar
+    item = "hierro_cuirass"
+    c = ArmorModel("hierro_breastplate", "BODY", (0, 0, 0)).row(item)
+
+    def chest(X, Y, Z, n):
+        fr = n[2] < -0.6
+        r = np.hypot(X - 1.2, Y - 2.4)
+        hole = fr & (r < 0.95)
+        rim = fr & (r >= 0.95) & (r < 1.4)
+        riv = rivets([(-3.9, 0.5), (3.9, 0.5), (-3.9, 4.6), (3.9, 4.6)])(X, Y, Z, n)[1].astype(bool) & fr
+        return None, np.where(hole, 1, np.where(rim | (Y > 5.0), 2, np.where(riv, 3, 0)))
+    pm = Bn.variant("plate", pattern=bpat(c, chest), alts=[VOIDC, BLACK, GOLD])
+    c.bb((-4.7, -0.7, -3.95), (4.7, 5.5, -3.35), pm)
+    for sx in (-1, 1):   # side wraps of the breastplate
+        c.bb((min(sx * 4.7, sx * 5.35), -0.7, -3.95), (max(sx * 4.7, sx * 5.35), 5.5, -0.6), Bd)
+        c.bb((min(sx * 1.9, sx * 4.9), -1.5, -3.95), (max(sx * 1.9, sx * 4.9), -0.7, 3.95), Bn)   # shoulder straps
+    for i, y in enumerate((5.9, 7.35, 8.8)):   # three lames, each a little narrower
+        w = 4.5 - 0.25 * i
+        lm = Bn.variant("lame%d" % i, pattern=bpat(c, lambda X, Y, Z, n, _y=y: (None, (Y > _y + 1.05).astype(int))),
+                        alts=[BLACK])
+        c.bb((-w, y, -3.85 + 0.05 * i), (w, y + 1.35, -3.35), lm)
+    def back(X, Y, Z, n):
+        return None, ((Y > 6.1) | ((np.abs(X) < 0.35) & (n[2] > 0.6))).astype(int)
+    c.bb((-4.7, -0.7, 3.35), (4.7, 6.6, 3.95), Bn.variant("back", pattern=bpat(c, back), alts=[BLACK]))
+    c.rod((0, 0.0, 4.05), (0, 5.8, 4.05), 0.8, Bd, tz=0.6)
+    lo = ring(-0.4, 4.75, 4.35, 0, 360, 16, cz=0.5, p=2.5)
+    hi = ring(-3.4, 5.05, 4.7, 0, 360, 16, cz=0.6, p=2.5)
+    skip = [k for k in range(16) if abs(360.0 * (k + 0.5) / 16 - 270.0) < 26]
+    c.loft(lo, hi, 0.45, W, centre=np.array([0, -1, 0.5]), skip=skip)
+    lo2 = [p * np.array([0.93, 1, 0.92]) for p in lo]
+    hi2 = [p * np.array([0.93, 1, 0.92]) + np.array([0, 0.5, 0]) for p in hi]
+    c.loft(lo2, hi2, 0.25, Kc, centre=np.array([0, -1, 0.5]), skip=skip)
+    out.append(c)
+    for side in "rl":
+        s = side_sign(side)
+        cx = -1.0 if side == "r" else 1.0
+        a = ArmorModel("hierro_arm_" + side, arm_bone(side), (0, 0, 0)).row(item)
+        a0, a1 = (90.0, 270.0) if side == "r" else (-90.0, 90.0)
+        for j in range(3):   # three overlapping shoulder lames, top one widest
+            y0 = -3.4 + 1.55 * j
+            r0 = 3.45 + 0.12 * j
+            top = ring(y0, r0, r0, a0, a1, 8, cx=cx, p=3.0)
+            bot = ring(y0 + 2.1, r0 + 0.45, r0 + 0.45, a0, a1, 8, cx=cx, p=3.0)
+            if j == 2:
+                def edge(X, Y, Z, n, _y=y0 + 2.1):
+                    return None, (Y > _y - 0.55).astype(int)
+                mt = Bn.variant("lame_e", pattern=bpat(a, edge), alts=[BLACK])
+            else:
+                mt = Bn if j == 0 else Bd
+            a.loft(top, bot, 0.5, mt, centre=np.array([cx, y0, 0]))
+        a.bb((cx - 3.0, -3.95, -3.45), (cx + 3.0, -3.35, 3.45), Bn)            # cap over the shoulder
+        a.horn(np.array([cx + s * 3.0, -3.8, 0]), [(s * 0.6, -1, 0), (s * 1.0, -0.5, 0)], 0.8, 0.8, 0.4, Bd)
+        arm_tube(a, side, 4.6, 7.6, 3.25, 3.4, Bn.variant("brace", pattern=bpat(a, rivets(
+            [(cx + s * 3.3, 5.0), (cx + s * 3.3, 7.1)], r=0.5)), alts=[GOLD]), t=0.45)
+        arm_tube(a, side, 7.4, 9.6, 3.45, 3.95, Kc)                            # black Arrancar cuff
+        out.append(a)
+    t = ArmorModel("hierro_coat_tails", "BODY", (0, 12.2, 3.45)).row(item, "BACK", 0.95)
+
+    def tail(X, Y, Z, n):
+        return hfold(X, Y, Z, n, 2.6, 0.4), ((Y > 18.9) | (np.abs(X) < 0.6)).astype(int)
+    tm = W.variant("tail", pattern=bpat(t, tail), alts=[BLACK])
+    for sx in (-1, 1):
+        top = line((sx * 0.3, 12.2, 3.45), (sx * 5.0, 12.2, 3.45), 3)
+        bot = line((sx * 0.5, 19.8, 4.6), (sx * 5.9, 19.2, 4.4), 3)
+        t.loft(top, bot, 0.45, tm, outward=lambda k, a: (0, 0, 1), overlap=0.1)
+    out.append(t)
+
+    # ---- greaves: black sash with bone buckle, side tassets, leg plates
+    item = "hierro_greaves"
+    b = ArmorModel("hierro_belt", "BODY", (0, 0, 0)).row(item)
+    waist_band(b, Kc, 9.4, 11.3)
+
+    def buckle(X, Y, Z, n):
+        r = np.hypot(X, Y - 10.35)
+        return None, ((n[2] < -0.6) & (r < 0.55)).astype(int)
+    b.bb((-1.5, 9.1, -4.1), (1.5, 11.6, -3.65), Bn.variant("buckle", pattern=bpat(b, buckle), alts=[VOIDC]))
+    bow(b, (3.6, 10.4, -3.75), cloth("black_b", BLACK, 2.6), size=0.9, tails=4.4)
+    out.append(b)
+    for side in "rl":
+        s = side_sign(side)
+        ts = ArmorModel("hierro_tasset_" + side, "BODY", (s * 5.1, 10.6, 0))
+        ts.row(item, "SIDE_RIGHT" if side == "r" else "SIDE_LEFT", 1.0)
+        ts.strip((s * 5.1, 10.6, 0), (s * 5.7, 14.6, 0), 4.6, 0.7, Bn, out=(s, 0, 0))
+
+        def tedge(X, Y, Z, n):
+            return None, (Y > 16.7).astype(int)
+        ts.strip((s * 5.5, 13.6, 0), (s * 6.1, 17.4, 0), 4.0, 0.65, Bd.variant("tedge", pattern=bpat(ts, tedge),
+                                                                             alts=[BLACK]), out=(s, 0, 0))
+        out.append(ts)
+        g = ArmorModel("hierro_greave_" + side, leg_bone(side), (0, 0, 0)).row(item)
+        g.strip((0, 0.8, -2.7), (0, 4.0, -2.85), 4.6, 0.6, Bn, out=(0, 0, -1))           # thigh plate
+        g.strip((s * 2.6, 1.0, 0), (s * 2.75, 4.4, 0), 3.8, 0.5, Bd, out=(s, 0, 0))     # outer thigh
+        g.strip((0, 3.9, -2.95), (0, 6.6, -3.05), 4.9, 0.75, Bn, out=(0, 0, -1))         # knee cop
+        g.rod((0, 4.4, -3.75), (0, 6.2, -3.95), 0.9, Bd)
+        g.rod((0, 5.2, -3.8), (0, 4.6, -4.8), 0.7, Bn)                                    # knee spur
+        sh = Bn.variant("shin", pattern=bpat(g, rivets([(-1.5, 7.4), (1.5, 7.4)], r=0.45)), alts=[GOLD])
+        g.strip((0, 6.6, -3.05), (0, 10.0, -3.15), 4.4, 0.6, sh, out=(0, 0, -1))           # upper shin
+        for y in (3.95, 6.55):   # black straps behind the plates
+            g.loft(ring(y - 0.35, 2.6, 2.6, 0, 360, 10, p=3.6), ring(y + 0.35, 2.6, 2.6, 0, 360, 10, p=3.6), 0.3,
+                   K, centre=np.array([0, 0, 0]), overlap=0.3)
+        out.append(g)
+
+    # ---- sabatons: plated boots, black soles and cuff trim
+    for side in "rl":
+        f = ArmorModel("hierro_sabaton_" + side, leg_bone(side), (0, 12, 0)).row("hierro_sabatons")
+
+        def cuff(X, Y, Z, n):
+            return None, (Y < 7.8).astype(int)
+        f.loft(ring(7.1, 3.0, 3.0, 0, 360, 12, p=3.4), ring(9.9, 3.2, 3.25, 0, 360, 12, p=3.4), 0.45,
+               Bn.variant("cuff", pattern=bpat(f, cuff), alts=[BLACK]), centre=np.array([0, 0, 0]))
+        f.bb((-3.1, 9.9, -4.3), (3.1, 12.0, -1.0), Bn)                  # toe cap
+        f.bb((-2.5, 9.5, -4.0), (2.5, 9.9, -1.3), Bd)
+        f.rod((0, 9.6, -4.45), (0, 11.7, -4.55), 0.8, Bd)               # toe ridge
+        f.bb((-3.15, 12.0, -4.5), (3.15, 12.6, 3.3), K)                 # sole
+        f.bb((-3.1, 10.4, 2.4), (3.1, 12.0, 3.3), Bd)                   # heel plate
+        out.append(f)
+    return out
+
+
 BUILDERS = {
     "shihakusho": shihakusho_parts,
     "captains_haori": haori_parts,
@@ -685,4 +849,5 @@ BUILDERS = {
     "menos_cloak": menos_parts,
     "tentoken": tentoken_parts,
     "crown_of_hueco_mundo": crown_parts,
+    "hierro": hierro_parts,
 }

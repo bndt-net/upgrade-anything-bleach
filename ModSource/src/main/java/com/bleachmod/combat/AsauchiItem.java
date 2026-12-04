@@ -84,7 +84,7 @@ public class AsauchiItem extends BladeItem {
     @SuppressWarnings("deprecation")
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
         int imprint = Imprint.get(stack);
-        int filled = imprint * TOOLTIP_BAR_LENGTH / CombatStats.IMPRINT_MAX;
+        int filled = Math.max(0, Math.min(TOOLTIP_BAR_LENGTH, imprint * TOOLTIP_BAR_LENGTH / CombatStats.IMPRINT_MAX));
         builder.accept(Component.translatable("tooltip.bleachmod.imprint",
                 Component.literal("|".repeat(filled)).withStyle(ChatFormatting.AQUA)
                         .append(Component.literal("|".repeat(TOOLTIP_BAR_LENGTH - filled)).withStyle(ChatFormatting.DARK_GRAY)),

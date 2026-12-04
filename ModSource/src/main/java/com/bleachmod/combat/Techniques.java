@@ -52,6 +52,12 @@ final class Techniques {
     /** Game time at which each player's techniques are ready again. */
     private static final Map<UUID, Map<Technique, Long>> READY = new HashMap<>();
 
+    /** Read-only view of a player's technique ready times (game time), or null when none is cooling down. For the HUD sync. */
+    static Map<Technique, Long> readyTimes(UUID player) {
+        Map<Technique, Long> ready = READY.get(player);
+        return ready == null ? null : java.util.Collections.unmodifiableMap(ready);
+    }
+
     /** True while a technique is dealing damage, so melee-only passives (Homonka) ignore it. */
     static boolean dealing;
     /** True while petals deal damage: half the target's armour is ignored (see {@link FormEffects}). */
@@ -126,7 +132,9 @@ final class Techniques {
                 return;
             }
             for (LivingEntity target : around(player, spot, CombatStats.TSUKISHIRO_RADIUS)) {
-                hurt(player, target, CombatStats.TSUKISHIRO_DAMAGE);
+                if (!hurt(player, target, CombatStats.TSUKISHIRO_DAMAGE)) {
+                    continue; // the hit was refused (PvP opt-out, protection): no launch, no freeze either
+                }
                 push(target, target.getDeltaMovement().add(0, CombatStats.TSUKISHIRO_LAUNCH, 0));
                 freeze(player, target, CombatStats.TSUKISHIRO_FREEZE_TICKS);
             }
@@ -140,7 +148,9 @@ final class Techniques {
 
     static void hakuren(ServerPlayer player, ServerLevel level) {
         for (LivingEntity target : inCone(player, CombatStats.HAKUREN_RANGE, CombatStats.HAKUREN_HALF_ANGLE)) {
-            hurt(player, target, CombatStats.HAKUREN_DAMAGE);
+            if (!hurt(player, target, CombatStats.HAKUREN_DAMAGE)) {
+                continue;
+            }
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CombatStats.HAKUREN_SLOW_TICKS, CombatStats.HAKUREN_SLOW_AMPLIFIER), player);
         }
         coneParticles(level, player, ParticleTypes.SNOWFLAKE, CombatStats.HAKUREN_RANGE, CombatStats.HAKUREN_HALF_ANGLE);
@@ -151,8 +161,9 @@ final class Techniques {
     static void hakkaNoTogame(ServerPlayer player, ServerLevel level) {
         Vec3 center = player.position().add(0, 1, 0);
         for (LivingEntity target : around(player, center, CombatStats.HAKKA_RADIUS)) {
-            hurt(player, target, CombatStats.HAKKA_DAMAGE);
-            freeze(player, target, CombatStats.HAKKA_FREEZE_TICKS);
+            if (hurt(player, target, CombatStats.HAKKA_DAMAGE)) {
+                freeze(player, target, CombatStats.HAKKA_FREEZE_TICKS);
+            }
         }
         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CombatStats.HAKKA_SELF_SLOW_TICKS, CombatStats.HAKKA_SELF_SLOW_AMPLIFIER), player);
         ring(level, ParticleTypes.SNOWFLAKE, player.position().add(0, 0.2, 0), CombatStats.HAKKA_RADIUS, 80);
@@ -208,11 +219,13 @@ final class Techniques {
         Vec3 from = player.getEyePosition();
         Vec3 to = blockEnd(player, CombatStats.HOWL_RANGE);
         List<LivingEntity> targets = onLine(player, from, to, 0.6);
+        LivingEntity first = null;
         for (LivingEntity target : targets) {
-            hurt(player, target, CombatStats.HOWL_DAMAGE);
+            if (hurt(player, target, CombatStats.HOWL_DAMAGE) && first == null) {
+                first = target; // only a target the hit landed on is pulled
+            }
         }
-        if (!targets.isEmpty()) {
-            LivingEntity first = targets.getFirst();
+        if (first != null) {
             Vec3 pull = player.position().subtract(first.position()).multiply(1, 0, 1);
             if (pull.lengthSqr() > 1.0E-4) {
                 push(first, pull.normalize().scale(CombatStats.HOWL_PULL).add(0, 0.25, 0));
@@ -247,7 +260,9 @@ final class Techniques {
 
     static void kyokujitsujin(ServerPlayer player, ServerLevel level) {
         for (LivingEntity target : inCone(player, CombatStats.KYOKUJITSUJIN_RANGE, CombatStats.KYOKUJITSUJIN_HALF_ANGLE)) {
-            hurt(player, target, CombatStats.KYOKUJITSUJIN_DAMAGE);
+            if (!hurt(player, target, CombatStats.KYOKUJITSUJIN_DAMAGE)) {
+                continue;
+            }
             target.igniteForSeconds(CombatStats.KYOKUJITSUJIN_BURN_SECONDS);
         }
         coneParticles(level, player, ParticleTypes.FLAME, CombatStats.KYOKUJITSUJIN_RANGE, CombatStats.KYOKUJITSUJIN_HALF_ANGLE);

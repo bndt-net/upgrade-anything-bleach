@@ -59,7 +59,7 @@ public final class VfxParticles {
     public static final Supplier<SimpleParticleType> BOLT = simple("bolt");
     /** Star-shaped impact burst flipbook, 5 frames by age (hot star to eroded spikes). Tintable. */
     public static final Supplier<SimpleParticleType> BURST = simple("burst");
-    /** Wing: 0 Quincy light wing, 1 ice-dragon wing. Tintable. Drawn as a right wing; mirrored by roll. */
+    /** Wing: 0 Quincy light wing, 1 ice-dragon wing (right wings, mirrored by flip), 2 ice tail (root at the top), 3 ice flower. Tintable. */
     public static final Supplier<SimpleParticleType> WING = simple("wing");
     /** Suzumebachi hornet crest (Homonka mark). Tintable. */
     public static final Supplier<SimpleParticleType> CREST = simple("crest");
@@ -69,6 +69,9 @@ public final class VfxParticles {
     public static final Supplier<SimpleParticleType> VEIN = simple("vein");
     /** Crimson stitch / thread cross, 2 frames. Tintable. */
     public static final Supplier<SimpleParticleType> STITCH = simple("stitch");
+    // ---- pass 3
+    /** Daiguren Hyorinmaru's right ice wing unfolding, 4 frames (folded .. fully spread; play with an "open" flipbook). Tintable. */
+    public static final Supplier<SimpleParticleType> ICEWING = simple("icewing");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         // overrideLimiter = true: these only ever come from deliberate effects with their own budgets.

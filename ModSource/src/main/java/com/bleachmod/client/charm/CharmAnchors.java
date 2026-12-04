@@ -1,7 +1,9 @@
 package com.bleachmod.client.charm;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import com.bleachmod.BleachMod;
 
@@ -23,13 +25,14 @@ import net.minecraft.resources.Identifier;
  * {@code row(...)} call per line with plain float literals.
  */
 public final class CharmAnchors {
-    public enum Part { HEAD, BODY, RIGHT_ARM, LEFT_ARM }
+    public enum Part { HEAD, BODY, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG }
 
     public record Anchor(Part part, float x, float y, float z, float yaw, float pitch, float roll, float scale,
                          String group, float stepX, float stepY, float stepZ, float slimDx, float slimScaleX) {
     }
 
     private static final Map<Identifier, Anchor> TABLE = new LinkedHashMap<>();
+    private static final Set<Identifier> PAIRED = new HashSet<>();
 
     /** Any charm in {@code #bleachmod:charms} without a row: hangs at the right hip, rendered from its item model. */
     public static final Anchor DEFAULT =
@@ -59,6 +62,48 @@ public final class CharmAnchors {
         row("kenpachi_eyepatch",   Part.HEAD,      0f,     -4f,    0f,     0f,     0f,     0f,     1f,     "eye",            0f,    0f,    0f,    0f,    1f);
         row("mask_fragment_charm", Part.HEAD,      0f,     -4f,    0f,     0f,     0f,     0f,     1f,     "face_left",      0f,    0f,    0f,    0f,    1f);
         row("kenpachi_bells",      Part.HEAD,      0f,     -4f,    0f,     0f,     0f,     0f,     1f,     "head_top",       0f,    0f,    0f,    0f,    1f);
+        row("squad_four_satchel",  Part.BODY,      2.6f,   10.3f,  -2f,    0f,     0f,     0f,     1f,     "left_hip_bag",   0f,    0f,    0f,    0f,    1f);
+        row("grand_fisher_lure",   Part.BODY,      -3.5f,  10.2f,  -2f,    0f,     0f,     0f,     1f,     "right_hip_lure",   0f,    0f,    0f,    0f,    1f);
+        row("vasto_horn",          Part.BODY,      2.3f,   10f,    2f,     180f,   0f,     0f,     0.85f,  "back_left_hip",   0f,    0f,    0f,    0f,    1f);
+        row("runuganga_heart",     Part.BODY,      0f,     0f,     -2f,    0f,     0f,     0f,     1f,     "neck",           -2.4f, 0f,    -0.1f, 0f,    1f);
+        row("vasto_wing_bone",     Part.BODY,      -2f,    3f,     2f,     180f,   0f,     0f,     0.75f,  "back_right",     0f,    0f,    0f,    0f,    1f);
+        row("privaron_number_103", Part.BODY,      -2.2f,  3.6f,   -2f,    0f,     0f,     0f,     0.7f,   "chest_right",    0f,    1.8f,  0f,    0f,    1f);
+        row("privaron_number_105", Part.BODY,      -2.2f,  3.6f,   -2f,    0f,     0f,     0f,     0.7f,   "chest_right",    0f,    1.8f,  0f,    0f,    1f);
+        row("privaron_number_107", Part.BODY,      -2.2f,  3.6f,   -2f,    0f,     0f,     0f,     0.7f,   "chest_right",    0f,    1.8f,  0f,    0f,    1f);
+        row("vasto_crown_shard",   Part.HEAD,      0f,     -4f,    0f,     0f,     0f,     0f,     1f,     "crown",          0f,    0f,    0f,    0f,    1f);
+        row("vasto_shark_tooth",   Part.HEAD,      0f,     -4f,    0f,     0f,     0f,     0f,     1f,     "ear_left",       0f,    0f,    0f,    0f,    1f);
+        row("vasto_pale_mask",     Part.HEAD,      0f,     -4f,    0f,     0f,     0f,     0f,     1f,     "head_right",     0f,    0f,    0f,    0f,    1f);
+        row("reiatsu_weights",     Part.LEFT_LEG,  0f,     7.4f,   0f,     0f,     0f,     0f,     1f,     "left_shin",    0f,    0f,    0f,    0f,    1f);
+        // drawn a second time on the opposite limb (a symmetric model: no mirroring of the mesh needed)
+        pair("reiatsu_weights");
+    }
+
+    /** Marks a limb charm to be drawn on both limbs of the pair (weights on both ankles). */
+    private static void pair(String id) {
+        PAIRED.add(BleachMod.id(id));
+    }
+
+    /** True if this charm is also drawn, mirrored, on the opposite limb ({@link #mirror(Anchor)}). */
+    public static boolean paired(Identifier itemId) {
+        return PAIRED.contains(itemId);
+    }
+
+    /**
+     * The same anchor on the opposite limb: the part swapped left/right, x, yaw, roll, stepX and slimDx negated, and
+     * "left"/"right" swapped in the group name. The mesh itself is not mirrored, so use it for symmetric models only.
+     */
+    public static Anchor mirror(Anchor a) {
+        Part part = switch (a.part()) {
+            case RIGHT_ARM -> Part.LEFT_ARM;
+            case LEFT_ARM -> Part.RIGHT_ARM;
+            case RIGHT_LEG -> Part.LEFT_LEG;
+            case LEFT_LEG -> Part.RIGHT_LEG;
+            default -> a.part();
+        };
+        String group = a.group().contains("left") ? a.group().replace("left", "right")
+                : a.group().replace("right", "left");
+        return new Anchor(part, -a.x(), a.y(), a.z(), -a.yaw(), a.pitch(), -a.roll(), a.scale(), group,
+                -a.stepX(), a.stepY(), a.stepZ(), -a.slimDx(), a.slimScaleX());
     }
 
     private static void row(String id, Part part, float x, float y, float z, float yaw, float pitch, float roll, float scale,

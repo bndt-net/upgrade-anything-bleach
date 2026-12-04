@@ -1,5 +1,6 @@
 package com.bleachmod.combat;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -7,6 +8,7 @@ import com.bleachmod.BleachMod;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -44,6 +46,17 @@ public final class CombatAttachments {
     public static final Supplier<AttachmentType<Map<String, Long>>> BRAZIER_READY = REGISTER.register("brazier_ready",
             () -> AttachmentType.<Map<String, Long>>builder(() -> Map.of())
                     .serialize(Codec.unboundedMap(Codec.STRING, Codec.LONG).fieldOf("ready"))
+                    .build());
+
+    /**
+     * Fullbring Focus stacks held back from a death's drops until the player respawns. On the dead player, saved with
+     * them, so a logout or a server stop on the death screen does not lose the Focus. Not copied on death:
+     * {@code PathEvents.onClone} reads it from the old body.
+     */
+    public static final Supplier<AttachmentType<List<ItemStack>>> KEPT_FOCUS = REGISTER.register("kept_focus",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.OPTIONAL_CODEC.orElse(ItemStack.EMPTY).listOf().optionalFieldOf("items", List.of()),
+                            kept -> !kept.isEmpty())
                     .build());
 
     public static PathData get(Player player) {

@@ -60,7 +60,7 @@ A player has **one Zanpakuto at a time**: the inventory (hotbar, main, off hand,
 ### The three sources of an Asauchi
 
 1. **Loot and quests**: shrines, the Academy Dojo, the Hooden disc, the quest reward.
-2. **A worn-out sword awakening** (`combat/Bond.java`): any ordinary sword keeps a Bond count (+1 per kill, +3 per Hollow kill, +1 per 20 hits). When it breaks in the hands of someone with awakened spirit sense and no Asauchi or Zanpakuto, there is a Bond / 10 percent chance (at most 60%) that it returns as an Asauchi starting at Imprint min(300, Bond / 2). Tooltip hint at Bond 150.
+2. **A worn-out sword awakening** (`combat/Bond.java`): any ordinary sword keeps a Bond count (+1 per kill, +3 per Hollow kill, +1 per 20 hits). When it breaks in the hands of someone with awakened spirit sense and no Asauchi or Zanpakuto, there is a Bond / 4 percent chance (at most 90%) that it returns as an Asauchi starting at Imprint min(300, Bond / 2). Tooltip hint at Bond 150.
 3. **The Great Forge**: a player who has reached Bankai strikes a billet (`Expansion.md` 12.2). As built, the billet is `spirit_steel_block` + 2 `condensed_reishi` (8 Reishi Crystal each) + Tempering Stone + Vasto Core; nine strikes, white heat, quench in the Reforging Pool. Result: Masterwork Asauchi at Imprint 250, sound at 100, otherwise 4 ingots back.
 
 ## Asauchi → Zanpakuto (Imprint)

@@ -1,0 +1,99 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "upgradearsenal"
+    }
+  ],
+  "type": "neoforge:add_table",
+  "condition": {
+    "type": "minecraft:any_of",
+    "terms": [
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/dungeon_clear_detention"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/dungeon_clear_grade_1"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/dungeon_clear_grade_3"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/dungeon_clear_site"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/dungeon_clear_special"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/lair_dagon"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/lair_hanami"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/lair_jogo"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/lair_mahito"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/lair_toji"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/malevolent_shrine"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/rare"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/titan_town_clear_camp"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/titan_town_clear_district"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/titan_town_clear_hamlet"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/titan_town_clear_village"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/titan_vault"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_gorteau_palace"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_troupe_hideout"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_yorknew_auction"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_zoldyck_estate"
+      }
+    ]
+  },
+  "table": "bleachmod:compat/arsenal_rare"
+}

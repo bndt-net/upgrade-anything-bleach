@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.charm.Charms;
@@ -50,6 +51,13 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * the HUD reads {@link #pressedLevel} and {@link #suppressed} on the client. All numbers live at the top of this class.
  */
 public final class SpiritPressure {
+    /**
+     * Whether {@code attacker} may affect {@code victim} as PvP (pressure Slowness, Gritz holds). Default: always; the
+     * world's pvp rule is checked separately. A pack bridge (compat/arsenal/PvpBridge) replaces it with the pack's
+     * opt-in check. Server side.
+     */
+    public static volatile BiPredicate<ServerPlayer, ServerPlayer> pvpAllowed = (attacker, victim) -> true;
+
     // ------------------------------------------------------------------ numbers (Design/Progression.md)
 
     /** Player rating: spirit level + this per stage reached. */
@@ -479,7 +487,8 @@ public final class SpiritPressure {
             if (other instanceof Player otherPlayer) {
                 // Each player's own scan handles what presses on them; here only "other presses on me".
                 // Players press each other at band 1 at most, and never a player who has not awakened.
-                if (!pvp || player.isAlliedTo(otherPlayer) || !feels || !awakened) {
+                if (!pvp || player.isAlliedTo(otherPlayer) || !feels || !awakened
+                        || !(otherPlayer instanceof ServerPlayer presser && pvpAllowed.test(presser, player))) {
                     continue;
                 }
                 double reach = reach(otherPlayer);

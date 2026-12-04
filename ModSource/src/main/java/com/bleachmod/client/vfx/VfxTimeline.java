@@ -140,6 +140,7 @@ public final class VfxTimeline {
         if ((e.graph.loop || e.hold) && e.age >= e.graph.length && clock <= e.keepUntil) {
             e.age = 0;
             e.spawned = 0;
+            e.cycle++;
         }
     }
 

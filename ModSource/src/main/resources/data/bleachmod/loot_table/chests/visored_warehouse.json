@@ -179,6 +179,19 @@
           }
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:asauchi"
+        }
+      ]
     }
   ],
   "random_sequence": "bleachmod:chests/visored_warehouse"

@@ -77,6 +77,40 @@ public final class SenkaimonShape {
         return this.axis;
     }
 
+    // ---- the handbook page ----
+
+    /**
+     * The smallest gate {@link #find} and {@link #checkReady} accept ({@link WorldRules#SENKAIMON_MIN_WIDTH} x
+     * {@link WorldRules#SENKAIMON_MIN_HEIGHT} inside), seen layer by layer: Pillars up both sides (corners included),
+     * Threshold along the bottom, Lintel across the top, Shoji Doors inside, and {@link WorldRules#SENKAIMON_LANTERNS}
+     * Spirit Lanterns one block in front of the pillars.
+     */
+    public static com.bleachmod.quest.MultiblockGuide guide() {
+        int w = WorldRules.SENKAIMON_MIN_WIDTH;
+        int h = WorldRules.SENKAIMON_MIN_HEIGHT;
+        var pillar = key(WorldBlocks.SENKAIMON_FRAME.get());
+        var threshold = key(WorldBlocks.SENKAIMON_THRESHOLD.get());
+        var lintel = key(WorldBlocks.SENKAIMON_LINTEL.get());
+        var door = key(WorldBlocks.SHOJI_DOOR.get());
+        var lantern = key(WorldBlocks.SPIRIT_LANTERN.get());
+        java.util.List<com.bleachmod.quest.MultiblockGuide.Cell> cells = new java.util.ArrayList<>();
+        for (int y = 0; y <= h + 1; y++) {
+            for (int x = -1; x <= w; x++) {
+                boolean side = x == -1 || x == w;
+                var k = side ? pillar : y == 0 ? threshold : y == h + 1 ? lintel : door;
+                cells.add(new com.bleachmod.quest.MultiblockGuide.Cell(x, y, 0, k));
+            }
+        }
+        for (int i = 0; i < WorldRules.SENKAIMON_LANTERNS; i++) {
+            cells.add(new com.bleachmod.quest.MultiblockGuide.Cell(i % 2 == 0 ? -1 : w, 0, 1 + i / 2, lantern));
+        }
+        return com.bleachmod.quest.MultiblockGuide.of("senkaimon", "bleachmod:senkaimon_lintel", 10, cells);
+    }
+
+    private static com.bleachmod.quest.MultiblockGuide.Key key(Block block) {
+        return com.bleachmod.quest.MultiblockGuide.block(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).toString());
+    }
+
     // ---- block tests ----
 
     public static boolean isPillar(BlockState state) {

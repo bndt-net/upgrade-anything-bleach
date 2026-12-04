@@ -24,7 +24,7 @@ import vfx_defs  # noqa: E402
 
 SPRITES = ["wisp", "mote", "crescent", "ring", "shard", "ember", "spark", "dust", "streak", "butterfly", "rift", "glow",
            "shoji", "sword", "silhouette", "petal", "flake", "flame", "bolt", "burst", "wing", "crest", "paper", "vein",
-           "stitch"]
+           "stitch", "icewing"]
 SHAPES = {"point": "POINT", "sphere": "SPHERE", "ring": "RING", "disc": "DISC", "line": "LINE", "cone": "CONE",
           "pring": "PRING", "box": "BOX"}
 FACING = {"camera": "FACE_CAMERA", "y": "FACE_AXIS_Y", "flat": "FACE_FLAT", "dir": "FACE_TOWARD_DIR",
@@ -38,7 +38,8 @@ CODES = {"$c": "C", "$cd": "C_DARK", "$cl": "C_LIGHT", "$cdeep": "C_DEEP", "$cor
 
 P_KEYS = {"t", "every", "n", "rate", "sec", "reduced", "nofirst", "noFirst", "onlyFirst", "ns", "spr", "fr", "shape", "h",
           "l", "cone", "even", "at", "ground", "face", "end", "v", "vu", "vf", "vt", "vj", "drag", "grav", "curl",
-          "attract", "orbit", "follow", "body", "flip", "life", "size", "col", "a", "glow", "bright", "fc", "roll"}
+          "attract", "orbit", "follow", "body", "flip", "life", "size", "col", "a", "glow", "bright", "fc", "roll",
+          "once", "later"}
 M_KEYS = {"t", "r", "w", "life", "ease", "len", "col", "alpha", "at", "ground", "normal", "span", "sweep", "roll",
           "vertical", "grow", "band", "scroll", "decal", "blend", "reveal", "points", "follow", "sec", "reduced"}
 
@@ -204,7 +205,8 @@ def emit_p(kw, tune, frames):
         c.append(".body(%s)" % f(kw["body"]))
     flags = [("sec", "sec"), ("reduced", "reduced"), ("nofirst", "noFirst"), ("noFirst", "noFirst"),
              ("onlyFirst", "onlyFirst"), ("ns", "fixedSize"), ("ground", "ground"), ("face", "face"), ("end", "end"),
-             ("follow", "follow"), ("flip", "flip"), ("glow", "glow"), ("bright", "bright")]
+             ("follow", "follow"), ("flip", "flip"), ("glow", "glow"), ("bright", "bright"), ("once", "once"),
+             ("later", "later")]
     for key, meth in flags:
         if kw.get(key):
             c.append(".%s()" % meth)

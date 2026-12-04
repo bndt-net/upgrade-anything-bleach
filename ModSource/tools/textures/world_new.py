@@ -5,8 +5,9 @@ pit gong and Las Noches vault blocks.
 
     python ModSource/tools/textures/world_new.py            textures + tools/preview/world_batch4.png
 
-Blocks are 16x16. Leaves, sapling and moon lily stages have transparent gaps (cutout); every other block
-tile is fully opaque. Doors are drawn whole (16x32) and cut into top/bottom halves; the vanilla door
+Blocks are 16x16. Leaves, sapling, moon lily stages and the pine door's window openings have transparent
+gaps (alpha 0, cutout); the shoji screen's paper is alpha 200 (translucent); every other block tile is fully
+opaque, the fusuma door included (solid painted panels). Doors are drawn whole (16x32) and cut into top/bottom halves; the vanilla door
 model shows columns 0-2 of each half on the door's thin edge. The shoji pane follows the vanilla glass
 pane templates: the pane face is the whole tile, the edge strip is columns 7-8 of shoji_screen_top.
 Multi-part models (bonsai, koi pond, stone lantern, tea table, zabuton) sample sub-rectangles; each
@@ -267,7 +268,9 @@ def pine_sapling():
 
 # ============================================================================ doors (whole leaf, then halves)
 def door_pine(w=16, h=32):
-    """Black pine door: dark stiles and rails, a paper-backed lattice window up top, vertical boards below."""
+    """Black pine door: dark stiles and rails, an open kumiko lattice window up top, vertical boards below.
+    The window openings between the lattice bars are alpha 0 (the game renders the door cutout, like the
+    vanilla oak door); the wood is fully opaque."""
     s = Sprite(w, h)
     rail = lambda f: int(round(f * (h - 1)))  # noqa: E731
     top1, win1, mid0, mid1, bot0 = rail(0.06), rail(0.40), rail(0.42), rail(0.47), rail(0.93)
@@ -290,10 +293,7 @@ def door_pine(w=16, h=32):
                 cy = (y - top1 - 1) % 4
                 if cx == 3 or cy == 3:
                     s.put(x, y, T(PLANK, 2.4 if cx == 3 else 1.8))    # kumiko lattice
-                else:
-                    s.put(x, y, PAPER[1] if (cx + cy) else PAPER[0])
-                    if cx == 2 or cy == 2:
-                        s.put(x, y, PAPER[2])
+                # else: an opening, left transparent
             else:
                 bw = (x - 2) % 4
                 lvl = 1.6 + 1.4 * (vnoise(x, y, 53, 1, 8) - 0.5)
@@ -380,7 +380,9 @@ def door_icon(fn):
     d = fn(14, 30)
     for (x, y), c in d.px.items():
         s.put(x + 9, y + 1, c)
-    s.outline(OUT)
+    for p in s.outline(OUT):
+        if 9 <= p[0] <= 22 and 1 <= p[1] <= 30:
+            s.put(*p, None)                                   # keep window openings clear, outline the outside only
     return s
 
 
@@ -412,8 +414,12 @@ def pine_trapdoor():
 
 
 # ============================================================================ shoji, tiles, boards
+SHOJI_PAPER_ALPHA = 200    # washi lets light through: partial alpha makes the pane render translucent
+
+
 def shoji_screen():
-    """Paper on a hinoki lattice: frame round the edge, lattice at x 5/10 and y 5/10."""
+    """Paper on a hinoki lattice: frame round the edge, lattice at x 5/10 and y 5/10. The wood is fully
+    opaque; the paper panes are alpha SHOJI_PAPER_ALPHA so the screen glows and shows shadows through it."""
     def f(x, y):
         if x in (0, 15) or y in (0, 15):
             lvl = 1.4 if (x == 0 or y == 0) else 3.2
@@ -426,7 +432,7 @@ def shoji_screen():
             c = PAPER[1]
         if hval(x, y, 83) > 0.9:
             c = PAPER[2]                                     # paper fibre flecks
-        return c
+        return c[:3] + (SHOJI_PAPER_ALPHA,)
     return tile(f)
 
 
@@ -1169,7 +1175,11 @@ BLOCKS = {
     "pit_gong": pit_gong, "vault_seal": vault_seal, "vault_stone": vault_stone,
 }
 
-CUTOUT = {"pine_leaves", "pine_sapling", "moon_lily_stage0", "moon_lily_stage1", "moon_lily_stage2"}
+CUTOUT = {"pine_leaves", "pine_sapling", "moon_lily_stage0", "moon_lily_stage1", "moon_lily_stage2",
+          "pine_door_top"}
+# Translucent on purpose: shoji paper. The fusuma stays opaque: its panels are heavy painted paper on a
+# solid core, not see-through like shoji.
+TRANSLUCENT = {"shoji_screen"}
 TILING = {"pine_log", "stripped_pine_log", "pine_planks", "pine_leaves", "blue_kawara_tiles", "orange_kawara_tiles",
           "engawa_planks", "shoji_screen", "menos_ember", "hierro_ore", "reishi_geode_shell", "reishi_geode",
           "bonsai_foliage", "bonsai_trunk", "koi_pond_basin", "vault_seal", "vault_stone", "stone_lantern"}
@@ -1277,7 +1287,7 @@ def verify():
     """Opaque check for every non-cutout block tile."""
     bad = []
     for n, fn in BLOCKS.items():
-        if n in CUTOUT:
+        if n in CUTOUT or n in TRANSLUCENT:
             continue
         if check_opaque(fn()):
             bad.append(n)

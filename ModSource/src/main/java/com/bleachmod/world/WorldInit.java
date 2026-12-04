@@ -19,6 +19,7 @@ public final class WorldInit {
         WorldBlocks.register(modBus);
         WorldAttachments.register(modBus);
         WorldFeatures.register(modBus);
+        com.bleachmod.quest.MultiblockGuide.register(SenkaimonShape::guide); // handbook Structures tab
         // The Hollow tide (Design/Expansion.md 21.2): ticked from onLevelTick.
         NeoForge.EVENT_BUS.addListener(HollowTide::onServerStopped);
         NeoForge.EVENT_BUS.addListener(WorldInit::onLevelTick);

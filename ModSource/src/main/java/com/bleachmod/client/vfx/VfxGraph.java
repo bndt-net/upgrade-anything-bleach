@@ -34,7 +34,7 @@ final class VfxGraph {
             VfxParticles.RING, VfxParticles.SHARD, VfxParticles.EMBER, VfxParticles.SPARK, VfxParticles.DUST, VfxParticles.STREAK,
             VfxParticles.BUTTERFLY, VfxParticles.RIFT, VfxParticles.GLOW, VfxParticles.SHOJI, VfxParticles.SWORD, VfxParticles.SILHOUETTE,
             VfxParticles.PETAL, VfxParticles.FLAKE, VfxParticles.FLAME, VfxParticles.BOLT, VfxParticles.BURST, VfxParticles.WING,
-            VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH};
+            VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH, VfxParticles.ICEWING};
 
     // ------------------------------------------------------------------------------------------------ data
 
@@ -105,6 +105,8 @@ final class VfxGraph {
         int t0, t1 = 1, every = 1;
         float n = 1f, rate;
         boolean primary = true, reduced, noFirst, onlyFirst, fixedSize, follow, body, end, ground, face, flip, glow, bright, rollRand;
+        /** Looping effects: {@code once} plays only in the first cycle (an opening), {@code later} only after it. */
+        boolean once, later;
         int sprite = 11, fmode = FIX, fidx, fcount = 1, fticks = 4;
         int shape = POINT;
         float r0, r1, h0, h1, l0, l1, cone, twist = -1f;
@@ -128,6 +130,8 @@ final class VfxGraph {
         P reduced() { reduced = true; return this; }
         P noFirst() { noFirst = true; return this; }
         P onlyFirst() { onlyFirst = true; return this; }
+        P once() { once = true; return this; }
+        P later() { later = true; return this; }
         /** Sizes are not multiplied by the instance scale (when scale means a radius, e.g. the petal storm). */
         P fixedSize() { fixedSize = true; return this; }
         P spr(int s, int mode, int idx, int count, int ticks) { sprite = s; fmode = mode; fidx = idx; fcount = count; fticks = ticks; return this; }
@@ -286,7 +290,8 @@ final class VfxGraph {
             if (age < p.t0 || age >= p.t1 || ((age - p.t0) % p.every) != 0 || (!p.primary && !e.secondary)) {
                 continue;
             }
-            if ((p.reduced && VfxConfig.reducedMotion()) || (p.noFirst && e.firstPerson) || (p.onlyFirst && !e.firstPerson)) {
+            if ((p.reduced && VfxConfig.reducedMotion()) || (p.noFirst && e.firstPerson) || (p.onlyFirst && !e.firstPerson)
+                    || (p.once && e.cycle > 0) || (p.later && e.cycle == 0)) {
                 continue;
             }
             int k = p.rate > 0f ? e.take(p.rate * p.every) : e.n(p.n);

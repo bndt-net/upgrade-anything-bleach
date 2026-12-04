@@ -12,19 +12,23 @@ import com.bleachmod.quest.QuestState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
 
 /**
  * The Soul Reaper's Handbook: chapters on the left, the chapter's quests in the middle, the selected quest on the right
  * (story, objectives with progress, rewards, Claim and Pin). Drawn on a 400 x 232 canvas scaled to fit any GUI size.
- * Shows only what the server synced; Claim and Pin are requests the server checks.
+ * Shows only what the server synced; Claim and Pin are requests the server checks. Two more tabs in the header:
+ * Lore (the history books) and Index (structures, beings, dimensions, items, with search), see {@link HandbookPages}.
  */
 public class QuestScreen extends Screen {
     private static final float W = 400f, H = 232f;
@@ -37,19 +41,39 @@ public class QuestScreen extends Screen {
     private static final float TOP = HEADER + 6f, BOTTOM = H - 6f;
     private static final float BTN_H = 14f;
 
+    private static final float TAB_W = 42f, TAB_H = 12f, TAB_X = 196f, TAB_Y = 4f;
+    /** Backspace as {@code EditBox.keyPressed} reads it ({@code KeyEvent.shortcutKey()}). */
+    private static final int KEY_BACKSPACE = 8;
+    private static final String[] TABS = {"tab.quests", "tab.lore", "tab.index"};
+
     // remembered while the game runs
+    private static int tab;
     private static int chapter = 1;
     private static String selected = "";
 
     private float k = 1f, ox, oy, mx, my;
     private float chapterScroll, listScroll, detailScroll, detailContent;
     private final List<ItemHover> hovers = new ArrayList<>();
+    private HandbookPages lore, index;
 
     private record ItemHover(ItemStack stack, float x, float y) {
     }
 
     public QuestScreen() {
         super(Component.translatable("screen.bleachmod.quests"));
+    }
+
+    /** The Lore or Index pages, built on first use (they read generated assets and the registries). */
+    private HandbookPages pages() {
+        if (tab == 0) {
+            return null;
+        }
+        if (lore == null) {
+            HandbookData handbook = HandbookData.load();
+            lore = new HandbookPages(HandbookPages.Mode.LORE, TOP, BOTTOM, handbook);
+            index = new HandbookPages(HandbookPages.Mode.INDEX, TOP, BOTTOM, handbook);
+        }
+        return tab == 1 ? lore : index;
     }
 
     @Override
@@ -113,9 +137,19 @@ public class QuestScreen extends Screen {
 
         QuestDraw.panel(g, 0, 0, W, H);
         drawHeader(g, data);
-        drawChapters(g, data);
-        drawList(g, data);
-        drawDetail(g, data);
+        HandbookPages pages = pages();
+        if (pages == null) {
+            drawChapters(g, data);
+            drawList(g, data);
+            drawDetail(g, data);
+        } else {
+            pages.draw(g, font, mx, my);
+            for (HandbookPages.Hover h : pages.hovers()) {
+                if (!h.stack().isEmpty() && mx >= h.x() && mx < h.x() + h.size() && my >= h.y() && my < h.y() + h.size()) {
+                    hovers.add(new ItemHover(h.stack(), h.x(), h.y()));
+                }
+            }
+        }
 
         pose.popMatrix();
 
@@ -137,7 +171,17 @@ public class QuestScreen extends Screen {
         }
         String honour = honour(data);
         if (!honour.isEmpty()) {
-            QuestDraw.text(g, font, QuestClient.tr("honour", honour), 12 + font.width(this.title.getString()), 7, QuestDraw.GOLD, SMALL);
+            float hx = 12 + font.width(this.title.getString());
+            QuestDraw.text(g, font, QuestDraw.fit(font, QuestClient.tr("honour", honour), TAB_X - 4 - hx, SMALL), hx, 7, QuestDraw.GOLD, SMALL);
+        }
+        for (int i = 0; i < TABS.length; i++) {
+            float tx = TAB_X + i * (TAB_W + 2);
+            boolean sel = i == tab;
+            boolean hover = inside(tx, TAB_Y, TAB_W, TAB_H);
+            QuestDraw.rect(g, tx, TAB_Y, TAB_W, TAB_H, sel ? QuestDraw.INK_HOVER : hover ? QuestDraw.INK_LIGHT : QuestDraw.INK_DEEP);
+            QuestDraw.frame(g, tx, TAB_Y, TAB_W, TAB_H, sel ? QuestDraw.RED : QuestDraw.withAlpha(QuestDraw.PAPER, 0.25f));
+            QuestDraw.textCentered(g, font, QuestDraw.fit(font, QuestClient.trGuide(TABS[i]), TAB_W - 4, SMALL), tx + TAB_W / 2f, TAB_Y + 3.5f,
+                    sel ? QuestDraw.PAPER : QuestDraw.PAPER_DIM, SMALL);
         }
         String count = claimed + " / " + QuestBook.all().size();
         QuestDraw.textRight(g, font, count, W - 8, 7, QuestDraw.PAPER_DIM, SMALL);
@@ -452,6 +496,24 @@ public class QuestScreen extends Screen {
         if (data == null) {
             return false;
         }
+        for (int i = 0; i < TABS.length; i++) {
+            if (inside(TAB_X + i * (TAB_W + 2), TAB_Y, TAB_W, TAB_H)) {
+                if (tab != i) {
+                    tab = i;
+                    click();
+                }
+                return true;
+            }
+        }
+        HandbookPages pages = pages();
+        if (pages != null) {
+            boolean[] changed = {false};
+            boolean used = pages.click(mx, my, changed);
+            if (changed[0]) {
+                click();
+            }
+            return used || super.mouseClicked(event, doubleClick);
+        }
         for (int c = 1; c <= QuestBook.CHAPTERS; c++) {
             if (my >= TOP && my < TOP + listHeight() && inside(CH_X, TOP + (c - 1) * CH_ROW - chapterScroll, CH_W, CH_ROW - 3)) {
                 if (chapter != c) {
@@ -506,6 +568,10 @@ public class QuestScreen extends Screen {
         mx = (float) x / k - ox;
         my = (float) y / k - oy;
         float step = (float) -scrollY * 12f;
+        HandbookPages pages = pages();
+        if (pages != null) {
+            return pages.scroll(mx, my, step) || super.mouseScrolled(x, y, scrollX, scrollY);
+        }
         if (inside(CH_X, TOP, CH_W, listHeight())) {
             chapterScroll += step;
             return true;
@@ -519,6 +585,24 @@ public class QuestScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        HandbookPages pages = pages();
+        if (pages != null && event.shortcutKey() == KEY_BACKSPACE && pages.backspace()) {
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        HandbookPages pages = pages();
+        if (pages != null && StringUtil.isAllowedChatCharacter(event.codepoint()) && pages.type(event.codepointAsString())) {
+            return true;
+        }
+        return super.charTyped(event);
     }
 
     private void click() {

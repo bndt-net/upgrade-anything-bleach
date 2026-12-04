@@ -83,9 +83,18 @@ public enum GintoSpell {
 
     // ------------------------------------------------------------------ shared
 
+    /**
+     * Living things a spell acts on. Players only with a known thrower whom PvP rules allow to hit them
+     * ({@link SpiritPressure#pvpAllowed}): with no thrower the damage would be ownerless magic() and skip every opt-in,
+     * and Gritz holds without dealing damage, so no hurt call could refuse it.
+     */
     private static List<LivingEntity> foes(ServerLevel level, AABB box, @Nullable ServerPlayer thrower) {
         List<LivingEntity> found = new ArrayList<>();
         for (Entity entity : level.getEntities((Entity) null, box, e -> e instanceof LivingEntity && e.isAlive())) {
+            if (entity instanceof ServerPlayer victim
+                    && (thrower == null || !SpiritPressure.pvpAllowed.test(thrower, victim))) {
+                continue;
+            }
             if (thrower == null || Techniques.isFoe(thrower, entity)) {
                 found.add((LivingEntity) entity);
             }

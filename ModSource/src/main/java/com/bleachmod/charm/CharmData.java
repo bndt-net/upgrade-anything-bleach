@@ -19,8 +19,12 @@ public record CharmData(List<ItemStack> slots) {
     public static final int SIZE = 3;
     public static final CharmData EMPTY = new CharmData(List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY));
 
-    public static final MapCodec<CharmData> CODEC = ItemStack.OPTIONAL_CODEC.listOf().fieldOf("slots")
-            .xmap(CharmData::of, CharmData::slots);
+    /**
+     * Lenient on read: a slot whose stack can no longer be read (its item or one of its components was removed with a
+     * mod) becomes empty and the other slots are kept, instead of the whole attachment failing and all three being lost.
+     */
+    public static final MapCodec<CharmData> CODEC = ItemStack.OPTIONAL_CODEC.orElse(ItemStack.EMPTY).listOf()
+            .optionalFieldOf("slots", List.of()).xmap(CharmData::of, CharmData::slots);
     public static final StreamCodec<RegistryFriendlyByteBuf, CharmData> STREAM_CODEC =
             ItemStack.OPTIONAL_LIST_STREAM_CODEC.map(CharmData::of, CharmData::slots);
 

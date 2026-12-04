@@ -288,7 +288,7 @@ public final class Progression {
         if (!data.isAwakened() || amount <= 0 || data.level() >= MAX_LEVEL) {
             return;
         }
-        amount = Math.round(amount * xpMultiplier(player));
+        amount = Math.round(amount * xpMultiplier(player) * com.bleachmod.core.Balance.spiritXp());
         int level = data.level();
         int xp = data.xp() + amount;
         while (level < MAX_LEVEL && xp >= xpToNext(level)) {

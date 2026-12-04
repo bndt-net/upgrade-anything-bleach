@@ -25,11 +25,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -42,7 +44,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Hollow Bait: a lump of Hollow bone and rotten flesh. Placed, it arms on its first scheduled tick; 20 to 60 seconds
  * later one ordinary-class Hollow (a random type from {@code #bleachmod:hollow_tier_1}) comes out of a small Garganta
  * nearby and the bait is used up. Only one bait within 32 blocks works at a time (the others wait their turn). Never
- * works in Soul Society.
+ * works in Soul Society. Like the class baits it cannot be placed on Peaceful (an armed one drops back if the
+ * difficulty changes) and placing one starts the player's bait cooldown ({@code GoodsStats.KEYED_BAIT_COOLDOWN}).
  */
 public class HollowBaitBlock extends Block {
     private static final VoxelShape SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 5.0, 12.0);
@@ -69,10 +72,35 @@ public class HollowBaitBlock extends Block {
         }
     }
 
+    /** Refused on Peaceful and while the placer's bait cooldown runs (same rules as {@link BaitItem}). */
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        Level level = context.getLevel();
+        Player player = context.getPlayer();
+        String refusal = null;
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            refusal = "message.bleachmod.bait.peaceful";
+        } else if (player != null && player.getCooldowns().isOnCooldown(context.getItemInHand())) {
+            refusal = "message.bleachmod.bait.cooldown";
+        }
+        if (refusal != null) {
+            if (player != null && !level.isClientSide()) {
+                player.sendOverlayMessage(Component.translatable(refusal).withStyle(ChatFormatting.GRAY));
+            }
+            return null;
+        }
+        return super.getStateForPlacement(context);
+    }
+
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack stack) {
         if (!level.isClientSide() && by instanceof Player player) {
-            player.sendOverlayMessage(Component.translatable(inSoulSociety(level) ? "message.bleachmod.hollow_bait.soul_society"
+            boolean inert = inSoulSociety(level);
+            if (!inert) {
+                // The plain bait calls one random ordinary Hollow, like an unkeyed keyed bait: same cooldown.
+                player.getCooldowns().addCooldown(stack, GoodsStats.KEYED_BAIT_COOLDOWN);
+            }
+            player.sendOverlayMessage(Component.translatable(inert ? "message.bleachmod.hollow_bait.soul_society"
                     : "message.bleachmod.hollow_bait.placed").withStyle(ChatFormatting.GRAY));
         }
     }
@@ -88,6 +116,16 @@ public class HollowBaitBlock extends Block {
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (inSoulSociety(level)) {
+            return;
+        }
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            // Nothing will come (difficulty changed after placing): give the bait back.
+            Set<Long> armed = ARMED.get(level.dimension());
+            if (armed != null) {
+                armed.remove(pos.asLong());
+            }
+            level.removeBlock(pos, false);
+            popResource(level, pos, new ItemStack(this));
             return;
         }
         Set<Long> set = ARMED.computeIfAbsent(level.dimension(), k -> new HashSet<>());

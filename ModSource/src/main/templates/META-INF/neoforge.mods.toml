@@ -92,3 +92,13 @@ Become a Soul Reaper: train your Reiatsu, awaken your Zanpakuto through Shikai a
     versionRange="[5.5.7,)"
     ordering="AFTER"
     side="BOTH"
+
+# Upgrade Arsenal (the pack's own mod): optional. When present, com.bleachmod.compat.arsenal mirrors the quest book into
+# its quest screen. AFTER so its quest system is set up before ours registers into it.
+[[dependencies.${mod_id}]]
+    modId="upgradearsenal"
+    type="optional"
+    reason="Soul Reaper quests in Upgrade Arsenal's quest screen"
+    versionRange="[1.4.1,)"
+    ordering="AFTER"
+    side="BOTH"

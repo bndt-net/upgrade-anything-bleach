@@ -13,7 +13,10 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -24,7 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * <li>keeps one continuous form effect running while a form is active: the aura (tinted by the held sword's
  * {@code bleachmod:spirit}), Ryujin Jakka's Bankai heat, a Quincy's Vollstandig wings (release 2) or a Fullbringer's
  * clad (release 1 or 2);</li>
- * <li>keeps the ice wings on whoever holds {@code bleachmod:daiguren_hyorinmaru};</li>
+ * <li>keeps the ice wings on whoever holds {@code bleachmod:daiguren_hyorinmaru}, and attaches server-called ice wings
+ * to the nearest living entity (Captain Hitsugaya), extending them while the server keeps calling;</li>
  * <li>and, for the local player only, the Koryu drift while in {@code bleachmod:dangai}.</li>
  * </ul>
  * A player first seen (login, coming into view, respawn) is silent for {@link VfxTune#WATCH_GRACE_TICKS} so that a form
@@ -36,6 +40,8 @@ final class VfxWatch {
     private static final Identifier DANGAI_ID = Identifier.fromNamespaceAndPath("bleachmod", "dangai");
     /** Continuous effects are refreshed every tick and end this many ticks after their reason goes away. */
     private static final int KEEP = 3;
+    /** A server-called ICE_WINGS attaches to the nearest living entity within this many blocks of its position. */
+    private static final double WINGS_ATTACH_RANGE = 2.0;
 
     private static final class Watch {
         int release;
@@ -49,6 +55,8 @@ final class VfxWatch {
     }
 
     private static final Int2ObjectOpenHashMap<Watch> WATCHED = new Int2ObjectOpenHashMap<>();
+    /** Server-called ice wings by entity id. */
+    private static final Int2ObjectOpenHashMap<VfxInstance> CALLED = new Int2ObjectOpenHashMap<>();
     private static int clock;
     private static VfxInstance koryu;
     private static DataComponentType<?> spiritType;
@@ -145,7 +153,10 @@ final class VfxWatch {
             // --- Daiguren Hyorinmaru's ice wings, on whoever holds it
             if (visible && isItem(player.getMainHandItem(), DAIGUREN_ID)) {
                 if (!VfxTimeline.running(w.wings)) {
-                    w.wings = VfxTimeline.play(VfxKind.ICE_WINGS, player.getX(), player.getY(), player.getZ(), 0f, 0f, 0f, 1f, -1, player);
+                    // take over server-called wings already open on this player rather than opening a second pair
+                    VfxInstance called = CALLED.remove(player.getId());
+                    w.wings = VfxTimeline.running(called) ? called
+                            : VfxTimeline.play(VfxKind.ICE_WINGS, player.getX(), player.getY(), player.getZ(), 0f, 0f, 0f, 1f, -1, player);
                 }
                 if (w.wings != null) {
                     VfxTimeline.keep(w.wings, KEEP);
@@ -160,6 +171,14 @@ final class VfxWatch {
                 it.remove();
             }
         }
+        if (!CALLED.isEmpty()) {
+            ObjectIterator<Int2ObjectMap.Entry<VfxInstance>> called = CALLED.int2ObjectEntrySet().fastIterator();
+            while (called.hasNext()) {
+                if (!VfxTimeline.running(called.next().getValue())) {
+                    called.remove();
+                }
+            }
+        }
         // --- the Restrictive Current around the local player in the Dangai (fixed flow along -Z)
         if (mc.player != null && level.dimension().identifier().equals(DANGAI_ID)) {
             if (!VfxTimeline.running(koryu)) {
@@ -172,6 +191,51 @@ final class VfxWatch {
         } else {
             koryu = null;
         }
+    }
+
+    /**
+     * A server call of {@link VfxKind#ICE_WINGS}: attaches the wings to the nearest living entity within
+     * {@link #WINGS_ATTACH_RANGE} of the position for {@link VfxTune#CONTINUOUS_PREVIEW_LENGTH} ticks. A call while they
+     * are still open on it only extends them (no second opening). Returns false when nothing is there to wear them.
+     */
+    static boolean serverWings(double x, double y, double z, float scale, int color) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (level == null) {
+            return false;
+        }
+        double r = WINGS_ATTACH_RANGE;
+        LivingEntity best = null;
+        double bestD = r * r;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(x - r, y - r, z - r, x + r, y + r, z + r))) {
+            double d = e.distanceToSqr(x, y, z);
+            if (e.isAlive() && d <= bestD) {
+                best = e;
+                bestD = d;
+            }
+        }
+        if (best == null) {
+            return false;
+        }
+        if (best instanceof Player) {
+            Watch w = WATCHED.get(best.getId());
+            if (w != null && VfxTimeline.running(w.wings)) {
+                return true;      // already wearing them (holding Daiguren): the watcher keeps them
+            }
+        }
+        if (mc.player != null && best != mc.player && best.isInvisibleTo(mc.player)) {
+            return true;
+        }
+        VfxInstance e = CALLED.get(best.getId());
+        if (VfxTimeline.running(e)) {
+            VfxTimeline.keep(e, VfxTune.CONTINUOUS_PREVIEW_LENGTH);
+            return true;
+        }
+        e = VfxTimeline.play(VfxKind.ICE_WINGS, best.getX(), best.getY(), best.getZ(), 0f, 0f, 0f, scale, color, best);
+        if (e != null) {
+            CALLED.put(best.getId(), e);
+        }
+        return true;
     }
 
     /** Ichigo's Bankai (or a sword without a spirit) is black with a crimson edge; other Bankai take the spirit's colour. */
@@ -201,6 +265,7 @@ final class VfxWatch {
 
     static void clear() {
         WATCHED.clear();
+        CALLED.clear();
         koryu = null;
     }
 

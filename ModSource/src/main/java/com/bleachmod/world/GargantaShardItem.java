@@ -15,7 +15,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Used up to tear a Garganta two blocks ahead for 20 seconds. Never craftable. */
+/**
+ * Used up to tear a Garganta two blocks ahead for 20 seconds. Never craftable. Refused in a sealed world (an Upgrade
+ * Arsenal arc, {@link Travel#sealed}) and where protection refuses the player the blocks.
+ */
 public class GargantaShardItem extends Item {
     public GargantaShardItem(Item.Properties properties) {
         super(properties);
@@ -26,9 +29,13 @@ public class GargantaShardItem extends Item {
         if (!(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.SUCCESS;
         }
+        if (Travel.sealed(serverLevel)) {
+            serverPlayer.sendOverlayMessage(Component.translatable("message.bleachmod.garganta_sealed"));
+            return InteractionResult.FAIL;
+        }
         Direction facing = player.getDirection();
         BlockPos ahead = player.blockPosition().relative(facing, WorldRules.RIFT_DISTANCE);
-        if (!Rifts.openRift(serverLevel, ahead, facing.getClockWise().getAxis(), WorldRules.SHARD_RIFT_TICKS)) {
+        if (!Rifts.openRift(serverLevel, ahead, facing.getClockWise().getAxis(), WorldRules.SHARD_RIFT_TICKS, player)) {
             serverPlayer.sendOverlayMessage(Component.translatable("message.bleachmod.garganta_no_room"));
             return InteractionResult.FAIL;
         }

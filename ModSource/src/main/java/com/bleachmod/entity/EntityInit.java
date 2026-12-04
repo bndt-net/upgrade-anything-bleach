@@ -110,14 +110,16 @@ public final class EntityInit {
     public static final Supplier<AttachmentType<Grudges.Data>> GRUDGE = ATTACHMENTS.register("grudge",
             () -> AttachmentType.builder(() -> Grudges.Data.EMPTY).serialize(Grudges.Data.CODEC).copyOnDeath().build());
 
-    /** First encounters: Hollow kinds met and killed. Saved, kept through death, not synced. */
+    /** First encounters: Hollow kinds met and killed. Saved, kept through death, synced to its own player (handbook). */
     public static final Supplier<AttachmentType<Bestiary>> BESTIARY = ATTACHMENTS.register("bestiary",
-            () -> AttachmentType.builder(() -> Bestiary.EMPTY).serialize(Bestiary.CODEC).copyOnDeath().build());
+            () -> AttachmentType.builder(() -> Bestiary.EMPTY).serialize(Bestiary.CODEC)
+                    .sync((holder, to) -> holder == to, Bestiary.STREAM_CODEC).copyOnDeath().build());
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
+        com.bleachmod.quest.HandbookHooks.met = Bestiary::visibleInHandbook; // handbook Index, beings
         BossDrops.init(modBus);
         ExpansionInit.init(modBus);
         modBus.addListener(EntityInit::onAttributes);

@@ -79,10 +79,12 @@ final class PathTechniques {
     static boolean refuseSuppressed(ServerPlayer player) {
         if (CombatHooks.bound(player)) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.bound"));
+            Vfx.play(player.level(), player.position(), VfxKind.SEKKISEKI_FIZZLE);
             return true;
         }
         if (SpiritPressure.suppressed(player)) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.sekkiseki_suppressed"));
+            Vfx.play(player.level(), player.position(), VfxKind.SEKKISEKI_FIZZLE);
             return true;
         }
         return false;

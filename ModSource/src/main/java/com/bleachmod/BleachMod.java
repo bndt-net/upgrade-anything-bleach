@@ -36,6 +36,7 @@ public class BleachMod {
         ModTab.REGISTER.register(modBus);
         modBus.addListener(Net::register);
         Charms.init(modBus);
+        com.bleachmod.core.Balance.init(container);
 
         NeoForge.EVENT_BUS.addListener(Progression::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(BleachCommands::register);
@@ -72,7 +73,8 @@ public class BleachMod {
             }
         };
         com.bleachmod.entity.EntityHooks.kanMultiplier =
-                (player, hollow) -> com.bleachmod.world.WorldHooks.tideActive(player.level()) ? 2.0 : 1.0;
+                (player, hollow) -> (com.bleachmod.world.WorldHooks.tideActive(player.level()) ? 2.0 : 1.0)
+                        * com.bleachmod.core.Balance.kan();
         com.bleachmod.entity.EntityHooks.xpMultiplier =
                 (player, hollow) -> com.bleachmod.world.WorldHooks.hollowXpMultiplier(player);
     }

@@ -29,7 +29,7 @@
   "tooltip.bleachmod.unbound": "Unbound: use it to bind it to you",
   "tooltip.bleachmod.jinzen_hint": "Sneak + hold use while still: Jinzen. At a Reforging Pool or a ring of 4 Spirit Lanterns: the Ritual of Surrender",
   "tooltip.bleachmod.jinzen_time": "Jinzen: %s/%s seconds",
-  "tooltip.bleachmod.release_hint": "Release (Z): cycle sealed, Shikai, Bankai",
+  "tooltip.bleachmod.release_hint": "Release key: cycle sealed, Shikai, Bankai",
   "tooltip.bleachmod.catalyst": "Use with your Asauchi in the other hand: +%s Imprint",
   "tooltip.bleachmod.spirit_thread": "Use: 5 minutes of Resonance (double Imprint gains)",
   "tooltip.bleachmod.tenshintai": "Use at spirit level %s+: learn Bankai. Takes all Reiatsu and weakens you for 5 minutes",
@@ -150,7 +150,7 @@
   "item.bleachmod.hikotsu_taiho": "Hikotsu Taiho",
   "item.bleachmod.raikoben_missile": "Raikoben Missile",
   "effect.bleachmod.frozen": "Frozen",
-  "tooltip.bleachmod.special": "Special (X): %s",
+  "tooltip.bleachmod.special": "Special key: %s",
   "tooltip.bleachmod.sneak_special": "Sneak + X: %s",
   "tooltip.bleachmod.name_slip": "Use with your Asauchi in the other hand: it will take this name",
   "tooltip.bleachmod.name_slip_blank": "The ink has not settled. Use it to read the name",
@@ -231,7 +231,7 @@
   "message.bleachmod.not_soul_reaper": "Only a Soul Reaper can do that",
   "message.bleachmod.quincy.bound": "The cross answers. You are a Quincy.",
   "message.bleachmod.quincy.need_cross": "You need your Quincy Cross",
-  "message.bleachmod.quincy.need_bow": "Draw your bow first (Z)",
+  "message.bleachmod.quincy.need_bow": "Draw your bow first (Release key)",
   "message.bleachmod.quincy.need_ginrei": "Your bow is not yet Ginrei Kojaku",
   "message.bleachmod.quincy.hands_full": "No room to draw your bow",
   "message.bleachmod.quincy.bow_fades": "The Reishi bow scatters",
@@ -415,5 +415,6 @@
   "effect.bleachmod.negacion": "Negacion",
   "message.bleachmod.negacion.trapped": "%s is sealed in the Caja Negacion.",
   "message.bleachmod.negacion.player": "The Caja will not hold a person.",
-  "message.bleachmod.negacion.boss": "That one is too strong for the box."
+  "message.bleachmod.negacion.boss": "That one is too strong for the box.",
+  "message.bleachmod.surrender.ring_incomplete": "Ritual of Surrender: the ring is incomplete (%s of %s quarters around you hold a Spirit Lantern; they must stand within %s blocks). Meditating instead."
 }

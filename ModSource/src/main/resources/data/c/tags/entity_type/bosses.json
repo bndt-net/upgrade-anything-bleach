@@ -1,0 +1,145 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "upgradearsenal:storm_titan",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:colossus",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:void_reaper",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:awakened_void_reaper",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:sukuna_vessel",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:sukuna_awakened",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:sukuna_heian",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:toji",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:jogo",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:hanami",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:dagon",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:mahito",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:mahito_spirit",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:mahoraga",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:choso",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:kenjaku",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:uraume",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:naoya_spirit",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:naoya_skull",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:shifter_attack",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:shifter_female",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:shifter_armored",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:shifter_beast",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:shifter_jaw",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:shifter_cart",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:shifter_war_hammer",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:shifter_colossal",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:shifter_founding",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:hxh_hisoka",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:hxh_illumi",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:hxh_uvogin",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:hxh_chrollo",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:hxh_genthru",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:hxh_neferpitou",
+      "required": false
+    },
+    {
+      "id": "upgradearsenal:hxh_meruem",
+      "required": false
+    }
+  ]
+}

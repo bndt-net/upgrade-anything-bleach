@@ -69,6 +69,8 @@ SETUP = {
     "GARGANTA_OPEN": dict(at=(0, 2, 0)), "GARGANTA_DRIFT": dict(at=(0, 2, 0)),
     "DANGAI_KORYU": dict(dir=(0, 0, 1)),
     "KOTOTSU_APPROACH": dict(dir=(0, 0, -1), at=(0, 0, 4)),
+    "BONE_SPEAR_TRAIL": dict(dir=(0, 0, 1.6), at=(0, 1.2, -7)),
+    "SHUNKO_BURST": dict(dir=(0, 0, 1)),
 }
 # extra strips: same effect, another colour (black energy, other spirits)
 EXTRA = [("GETSUGA_TRAIL", "GETSUGA_TRAIL_black", dict(dir=(0, 0, 1.2), at=(0, 1.2, -6), color="BANKAI_BLACK", scale=1.3)),
@@ -245,7 +247,7 @@ def rng_range(r, v):
 class Particle:
     __slots__ = ("pos", "old", "vel", "life", "age", "spr", "frames", "fmode", "fidx", "fticks", "s0", "s1", "ease",
                  "c0", "c1", "alpha", "fin", "fout", "glow", "drag", "grav", "curl", "phase", "attract", "ak",
-                 "orbit", "orbit_spd", "oc", "orad", "orv", "oang", "orise", "roll", "spin", "facing", "dir", "flip")
+                 "orbit", "orbit_spd", "oc", "orad", "orv", "oang", "orise", "roll", "spin", "facing", "dir", "flip", "byaw")
 
 
 class Sim:
@@ -274,6 +276,7 @@ class Sim:
         self.flash = []
         self.press = []
         self.clock = 0
+        self.cycle = 0      # restarts of a looping effect (VfxInstance.cycle): "once" layers play in cycle 0 only
 
     def has_dir(self):
         return self.dirlen > 1e-4
@@ -305,6 +308,8 @@ class Sim:
             t0, t1 = p.get("t", (0, 1))
             every = p.get("every", 1)
             if age < t0 or age >= t1 or (age - t0) % every or p.get("onlyFirst"):
+                continue
+            if (p.get("once") and self.cycle > 0) or (p.get("later") and self.cycle == 0):
                 continue
             if "rate" in p:
                 a = self.acc.get(li, 0.0) + p["rate"] * every
@@ -432,6 +437,7 @@ class Sim:
         pt.facing = "body" if "body" in p else p.get("fc", "camera")
         pt.dir = F
         pt.flip = bool(p.get("flip"))
+        pt.byaw = float(p.get("body", 0))
         self.parts.append(pt)
 
     # ---------------------------------------------------------------- meshes (VfxGraph.mesh2)
@@ -587,8 +593,11 @@ def draw_particle(cv, cam, p, partial=0.0):
             rot += math.degrees(math.atan2(-(q[0] - x), -(q[1] - y)))
     elif p.facing == "flat":
         sy = px * 0.42
-    elif p.facing in ("plane", "body"):
-        fwd = p.dir if p.facing == "plane" else vec(0, 0, 1)
+    elif p.facing == "body":
+        draw_body_quad(cv, cam, p, img, size, rot, t, a)
+        return
+    elif p.facing == "plane":
+        fwd = p.dir
         sx = px * max(0.25, abs(float(np.dot(np.cross(fwd, [0, 1, 0]), cam.right))))
     w, h = max(1, int(sx)), max(1, int(sy))
     im = img.resize((w, h), Image.BILINEAR)
@@ -607,6 +616,51 @@ def draw_particle(cv, cam, p, partial=0.0):
         cv.glow(x - tile.shape[1] / 2, y - tile.shape[0] / 2, tile)
     else:
         cv.blend(x - tile.shape[1] / 2, y - tile.shape[0] / 2, tile)
+
+
+def _homography(src, dst):
+    """Coefficients for PIL's PERSPECTIVE transform mapping output points `src` to input points `dst` (4 each)."""
+    m, b = [], []
+    for (x, y), (u, v) in zip(src, dst):
+        m.append([x, y, 1, 0, 0, 0, -u * x, -u * y])
+        m.append([0, 0, 0, x, y, 1, -v * x, -v * y])
+        b += [u, v]
+    return np.linalg.solve(np.array(m, np.float64), np.array(b, np.float64)).tolist()
+
+
+def draw_body_quad(cv, cam, p, img, size, roll, t, a):
+    """A FACE_BODY quad as the game builds it (BleachParticle.extract): rotationY(-(bodyYaw + yaw)) then rotateZ(roll),
+    with the preview body facing +Z (yaw 0). Local +X of the quad is then the body's left; u0 is at local -X."""
+    phi = -math.radians(p.byaw)
+    ax = vec(math.cos(phi), 0, -math.sin(phi))
+    ay = vec(0, 1, 0)
+    r = math.radians(roll)
+    corners = []
+    for lx, ly in ((-1, 1), (1, 1), (1, -1), (-1, -1)):          # u0v0, u1v0, u1v1, u0v1
+        rx, ry = lx * math.cos(r) - ly * math.sin(r), lx * math.sin(r) + ly * math.cos(r)
+        q = cam.project(p.pos + (ax * rx + ay * ry) * size)
+        if q is None:
+            return
+        corners.append((q[0], q[1]))
+    xs, ys = [c[0] for c in corners], [c[1] for c in corners]
+    x0, y0 = math.floor(min(xs)), math.floor(min(ys))
+    w, h = math.ceil(max(xs)) - x0 + 1, math.ceil(max(ys)) - y0 + 1
+    if w < 2 or h < 2 or w * h > 4 * (W * SS) ** 2:
+        return
+    src = img.transpose(Image.FLIP_LEFT_RIGHT) if p.flip else img
+    sw, sh = src.size
+    try:
+        coeffs = _homography([(cx - x0, cy - y0) for cx, cy in corners], [(0, 0), (sw, 0), (sw, sh), (0, sh)])
+    except np.linalg.LinAlgError:
+        return                                                    # edge-on
+    im = src.transform((w, h), Image.PERSPECTIVE, coeffs, resample=Image.BILINEAR)
+    tile = np.asarray(im, np.float32) / 255.0
+    c0 = rgb(p.c0 if p.c0 is not None else 0xFFFFFF)
+    c1 = rgb(p.c1 if p.c1 is not None else 0xFFFFFF)
+    tile = tile.copy()
+    tile[..., :3] *= c0 + (c1 - c0) * t
+    tile[..., 3] *= a
+    (cv.glow if p.glow else cv.blend)(x0, y0, tile)
 
 
 def poly_bbox(pts):
@@ -848,6 +902,7 @@ def render(eff, palette, frames, setup, name):
         if tick < (2 * length if loop else length):
             if loop and age == 0:
                 sim.spawned = 0
+                sim.cycle = tick // length
             sim.step(age)
             sim.feed()
         if tick in snaps:

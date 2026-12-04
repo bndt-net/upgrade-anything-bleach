@@ -62,6 +62,22 @@ public final class Quests {
         update(player, type, (o, current) -> advance(o, current, t, amount));
     }
 
+    /**
+     * Told after a player's quest progress changed (objectives advanced, quests completed). Server thread. For optional
+     * integrations (compat/) that show this progress elsewhere; they only read {@link QuestData}, never change it.
+     */
+    @FunctionalInterface
+    public interface ProgressListener {
+        void progressChanged(ServerPlayer player);
+    }
+
+    private static final List<ProgressListener> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Adds a {@link ProgressListener}. Call once, at setup. */
+    public static void addListener(ProgressListener listener) {
+        LISTENERS.add(listener);
+    }
+
     /** New progress of one objective, given its current progress. */
     @FunctionalInterface
     interface Step {
@@ -118,6 +134,9 @@ public final class Quests {
         }
         if (changed) {
             sync(player);
+            for (ProgressListener l : LISTENERS) {
+                l.progressChanged(player);
+            }
         }
         for (QuestBook.Quest q : finished) {
             PacketDistributor.sendToPlayer(player, new QuestNet.Completed(q.id()));
@@ -257,6 +276,9 @@ public final class Quests {
             int left = reward.count();
             while (left > 0) {
                 ItemStack stack = new ItemStack(item, Math.min(left, item.getDefaultMaxStackSize()));
+                if (stack.isEmpty()) {
+                    break; // an item that makes no stack (air) would never count down
+                }
                 left -= stack.getCount();
                 give(player, stack);
             }

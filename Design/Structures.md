@@ -62,6 +62,19 @@ The three Privaron numbers craft the `exile_key`, which opens the Las Noches vau
 - **Loot added to the older chests** (`loot_table/chests/`): `urahara_shop` gained Candy Jar (60%), Gigai Charm (15%), Onmitsukido set pieces (10%), Mod Soul Pill (5%), Kan 5-12; `seireitei_barracks` Sake Gourd (30%), Onmitsukido (35%), Kenpachi's Bells (8%); `roadside_shrine` and `torii_shrine` Omamori (15% and 30%); `hollow_den` Bone Charm (15%); `abandoned_clinic` Kon Plush (50%), daikon (30%); `rukongai_village` rice, Amanatto, Water Jug, persimmon sapling, daikon, azuki and soybeans; `quincy_ruins` the spell tubes Ginto Heizen, Gritz and Wolke 2-4 each, Reishi Ward (25%) and the `random_quincy` books; `royal_palace_hooden` an Asauchi, Tempering Stone, Kan 16-32; `menos_pit`, `las_noches_outpost` Kan 6-14.
 - Chest loot from `Balance.md` section 10 applied 2026-12-03: roadside shrine Asauchi 12% to 5% and Reishi Crystal 1-3 always to 1-2 at 60%; Urahara Shop Tenshintai 5% to 2% and a new Hell Butterfly 15%; Las Noches outpost Tenshintai 20% to 8%.
 
+## Player-built structures
+
+Multiblocks the player builds. Each lane checks its own pattern and also hands the same pattern data to the handbook (Index tab, "Structures: build it yourself") through `quest/MultiblockGuide.register` in its init, so the diagram cannot drift from the check. Every part is craftable (recipes in `data/bleachmod/recipe`) and drops itself when mined.
+
+| Name | Parts | What it does | Feedback when wrong | Code |
+| --- | --- | --- | --- | --- |
+| Senkaimon | Threshold row, Pillar column each side, Lintel row (inside 2-5 wide, 3-5 tall), Shoji Doors filling the inside, 2 Spirit Lanterns within 3 blocks; optional Reishi Converter on the lintel | Lit with a Hell Butterfly: gate to Soul Society (Dangai without a butterfly) | Names the first missing part (threshold, pillar, lintel, size, doors, lanterns, second lantern) | `world/SenkaimonShape.java`, `world/HellButterflyItem.java` |
+| Summoning circle | Summoning Brazier, 8 bone blocks round it, 4 Spirit Lanterns on the corners of the 5x5 (pattern `Summoning.CIRCLE`) | Offerings call Hollows, Plus souls or Hooleer | Empty-hand use: how many bone blocks and lanterns are missing | `combat/Summoning.java`, `combat/SummoningBrazierBlock.java` |
+| Ring of Surrender | 4 Spirit Lanterns, one in each quarter round the player, within 4 blocks (or a Reforging Pool) | Ritual of Surrender: sword back to a blank Asauchi | New: sneak-use near lanterns that do not make a ring says how many quarters are lit (chat, at most every 30 s), then meditates as before | `combat/Surrender.java`, `combat/BladeItem.java` |
+| Great Forge | Forge Heart, 48 Forge Brick floor, Soul Forge, Bellows, Forge Anvil, Quench Trough, 4 brick pillars (3 high) with Spirit Lanterns, 3-brick chimney with an empty fire gap | Kindled forge: temper plates, fittings, Asauchi billets | Empty-hand use on the Heart: count of faults, first fault named with coordinates, particle outline for 10 s | `forge/GreatForge.java`, `forge/ForgeHeartBlock*.java` |
+
+Not multiblocks (single blocks or items): Kakaku Cannon (found in the Shiba House), Reforging Pool (Royal Palace), Garganta (a shard tears a rift), Ginto Sprenger (five placed tubes, item logic).
+
 ## History books
 
 Readable books of in-world history, found in the structures above (and in the Academy Dojo and Urahara Shop). They are ordinary written books made by loot tables under `data/bleachmod/loot_table/books/<id>.json`, generated from text files in `ModSource/tools/books/`; chest loot tables pull them in by reference. The texts are our own writing about the world's history. Titles:
@@ -77,3 +90,21 @@ Rules:
 - Structures never overwrite player builds: they only generate in new chunks.
 - Give each structure a `/locate structure bleachmod:<id>` entry (free if registered properly) so they can be found for testing.
 - Items referenced here belong to other lanes; refer to them by id in the loot tables (`bleachmod:asauchi`), never by Java class.
+
+## Asauchi rates (owner rulings 2026-12-03: boosted twice)
+
+This replaces the Asauchi numbers in the tables above and in `Balance.md` section 10.
+
+| Chest | Asauchi chance |
+| --- | --- |
+| `academy_dojo`, `urahara_shop_training`, `royal_palace_hooden` | guaranteed |
+| `torii_shrine` | 80% (first 35%) |
+| `visored_warehouse` | 50% |
+| `seireitei_barracks` | 40% |
+| `roadside_shrine` | 35% (first 5%) |
+| `soul_burial_ground` | 35% |
+| `abandoned_clinic` | 30% |
+| `hollow_den` | 25% |
+| `rukongai_village` | 20% |
+
+A worn-out sword awakens at Bond / 4 percent, at most 90% (first Bond / 10, at most 60%; `CombatStats.BOND_CHANCE_*`).

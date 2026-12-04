@@ -15,7 +15,7 @@ The World lane's building blocks (`world/BuildingBlocks.java`, `Expansion.md` 19
 
 - **Black pine**: `pine_log`, `stripped_pine_log`, `pine_wood`, `stripped_pine_wood`, `pine_planks`, stairs, slab, fence, fence gate, door, trapdoor, `pine_sapling`, `pine_leaves`. Black pines generate in Soul Society as forking-trunk trees 5 to 9 blocks tall with flat acacia-style crowns: groves of 0 to 2 per chunk in the hills, about one chunk in four on the plains.
 - **Rooms and roofs**: `shoji_screen` (pane-like paper wall), `fusuma_door` (sliding door), `blue_kawara_tiles` and `orange_kawara_tiles` (each full, stairs and slab: blue-grey for the common houses, Seireitei orange for the Gotei), `engawa_planks` (veranda boards).
-- **Garden and furniture**: `stone_lantern`, `bonsai`, `koi_pond_basin`, `tea_table`, `zabuton` (decoration only: you cannot sit on it).
+- **Garden and furniture**: `stone_lantern`, `bonsai`, `koi_pond_basin`, `tea_table`, `zabuton` (use it with an empty hand to sit; sneak to stand).
 - Sakura is the vanilla cherry; the set adds only what is missing.
 - Hollows do not spawn here. Plus souls do.
 
@@ -74,7 +74,7 @@ The gate is built from parts, lit with a Hell Butterfly, and opens like sliding 
 | `senkaimon_threshold` (block) | Stone sill | the whole bottom row | 3 smooth stone + Reishi Dust → 3 |
 | `shoji_door` (block) | Closed paper door panel, thin like a glass pane | fills the whole inside before lighting | 4 sticks + 2 Spirit Paper → 4 |
 | `spirit_lantern` (block) | Standing paper lantern, gives light | two of them, within 3 blocks of the gate | 4 iron nuggets + Spirit Paper + torch + Reishi Dust → 1 |
-| `reishi_converter` (block) | Urahara's Spirit Particle Converter | optional: on top of the lintel, at its middle | Converter Core (found, not craftable) + 4 iron ingots + 2 redstone + 2 Reishi Crystal |
+| `reishi_converter` (block) | Urahara's Spirit Particle Converter | optional: anywhere on top of the lintel row (the code accepts any spot on it) | Converter Core (found, not craftable) + 4 iron ingots + 2 redstone + 2 Reishi Crystal |
 | `converter_core` (item) | The part of the converter nobody else can make | crafting only | never craftable: Urahara Shop loot |
 
 **Building and opening**
@@ -137,7 +137,7 @@ The Soul King Palace floats far above Soul Society. No gate leads there. The onl
 ### Rules for both
 
 - Portals never go to the Nether or End. From any other dimension they lead to the Overworld.
-- Arrival always finds safe ground (solid block, two air blocks above), searching upward and outward.
+- Arrival always finds safe ground (solid block, two air blocks above), searching upward and outward. A Garganta arrival within 24 blocks of a Las Noches footprint is moved straight out past that margin first. No gate leads out of Upgrade Arsenal's instanced arcs (`upgradearsenal:arcs`), and no Garganta Shard opens there. Return gates and fallback platforms skip building where block protection refuses the traveller.
 - 4 seconds of portal cooldown after arriving so you don't bounce straight back.
 
 ## Blocks the World lane registers

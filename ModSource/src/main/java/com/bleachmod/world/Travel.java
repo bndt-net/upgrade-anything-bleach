@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -13,9 +14,15 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.EventHooks;
 
+import com.bleachmod.BleachMod;
 import com.bleachmod.core.ModKeys;
 
 /**
@@ -25,8 +32,27 @@ import com.bleachmod.core.ModKeys;
  * other mods' worlds) leads back to the Overworld. Arrival is the same X/Z on safe ground.
  */
 public final class Travel {
-    /** The level a portal of the given kind leads to from {@code current}, or null if it is not loaded. */
+    /**
+     * Upgrade Arsenal's instanced arc dimension (by id, so no pack class is imported). Gates never lead out of it: leaving
+     * an arc is the arc's own business.
+     */
+    public static final String ARCS_DIMENSION = "upgradearsenal:arcs";
+    /** Las Noches, looked up by its data id (no structure-lane class is imported). */
+    private static final ResourceKey<Structure> LAS_NOCHES = ResourceKey.create(Registries.STRUCTURE, BleachMod.id("las_noches"));
+
+    /** True in a world no gate may lead out of (Upgrade Arsenal arcs). */
+    public static boolean sealed(Level level) {
+        return ARCS_DIMENSION.equals(level.dimension().identifier().toString());
+    }
+
+    /**
+     * The level a portal of the given kind leads to from {@code current}, or null if it is not loaded or {@code current}
+     * is sealed ({@link #sealed}).
+     */
     public static @Nullable ServerLevel destination(ServerLevel current, ResourceKey<Level> portalWorld) {
+        if (sealed(current)) {
+            return null;
+        }
         ResourceKey<Level> target = current.dimension() == Level.OVERWORLD ? portalWorld : Level.OVERWORLD;
         return current.getServer().getLevel(target);
     }
@@ -41,22 +67,67 @@ public final class Travel {
         BlockPos gate = findGate(target, approx);
         BlockPos arrival;
         if (gate != null) {
-            arrival = findSafeSpot(target, gate);
+            arrival = findSafeSpot(target, gate, entity);
         } else {
-            arrival = findSafeSpot(target, approx);
-            buildGate(target, arrival);
+            arrival = findSafeSpot(target, approx, entity);
+            buildGate(target, arrival, entity);
         }
         return transition(target, arrival, entity);
     }
 
-    /** Garganta: arrive on safe ground at the same X/Z. */
+    /**
+     * Garganta: arrive on safe ground at the same X/Z, but never inside or right beside Las Noches (one sits at Hueco
+     * Mundo's 0,0): an arrival within {@link WorldRules#FORTRESS_ARRIVAL_MARGIN} of its footprint is moved straight out
+     * past that margin.
+     */
     public static @Nullable TeleportTransition garganta(ServerLevel current, Entity entity) {
         ServerLevel target = destination(current, ModKeys.HUECO_MUNDO);
         if (target == null) {
             return null;
         }
         BlockPos approx = target.getWorldBorder().clampToBounds(entity.getX(), entity.getY(), entity.getZ());
-        return transition(target, findSafeSpot(target, approx), entity);
+        approx = clearOfFortress(target, approx);
+        return transition(target, findSafeSpot(target, approx, entity), entity);
+    }
+
+    /** {@code pos}, moved out of every Las Noches footprint (plus margin) it falls in. Unchanged if there is none. */
+    private static BlockPos clearOfFortress(ServerLevel level, BlockPos pos) {
+        Structure fortress = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(LAS_NOCHES);
+        if (fortress == null) {
+            return pos;
+        }
+        int margin = WorldRules.FORTRESS_ARRIVAL_MARGIN;
+        int reach = SectionPos.blockToSectionCoord(margin) + 1;
+        for (int pass = 0; pass < 4; pass++) {
+            BoundingBox hit = null;
+            int cx = SectionPos.blockToSectionCoord(pos.getX());
+            int cz = SectionPos.blockToSectionCoord(pos.getZ());
+            search:
+            for (int dx = -reach; dx <= reach; dx++) {
+                for (int dz = -reach; dz <= reach; dz++) {
+                    for (StructureStart start : level.structureManager().startsForStructure(cx + dx, cz + dz, fortress)) {
+                        BoundingBox box = start.getBoundingBox().inflatedBy(margin, 0, margin);
+                        if (pos.getX() >= box.minX() && pos.getX() <= box.maxX() && pos.getZ() >= box.minZ() && pos.getZ() <= box.maxZ()) {
+                            hit = box;
+                            break search;
+                        }
+                    }
+                }
+            }
+            if (hit == null) {
+                return pos;
+            }
+            // Leave by the nearest side.
+            int west = pos.getX() - hit.minX() + 1;
+            int east = hit.maxX() - pos.getX() + 1;
+            int north = pos.getZ() - hit.minZ() + 1;
+            int south = hit.maxZ() - pos.getZ() + 1;
+            int best = Math.min(Math.min(west, east), Math.min(north, south));
+            BlockPos moved = best == west ? pos.offset(-west, 0, 0) : best == east ? pos.offset(east, 0, 0)
+                    : best == north ? pos.offset(0, 0, -north) : pos.offset(0, 0, south);
+            pos = level.getWorldBorder().clampToBounds(moved.getX(), moved.getY(), moved.getZ());
+        }
+        return pos;
     }
 
     private static TeleportTransition transition(ServerLevel target, BlockPos arrival, Entity entity) {
@@ -69,6 +140,11 @@ public final class Travel {
      * column in rings around {@code near}. If nothing is found a small platform is built at the surface.
      */
     public static BlockPos findSafeSpot(ServerLevel level, BlockPos near) {
+        return findSafeSpot(level, near, null);
+    }
+
+    /** As {@link #findSafeSpot(ServerLevel, BlockPos)}; a platform skips blocks protection refuses to {@code by}. */
+    public static BlockPos findSafeSpot(ServerLevel level, BlockPos near, @Nullable Entity by) {
         for (int r = 0; r <= WorldRules.SAFE_SEARCH_RADIUS; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
@@ -82,7 +158,7 @@ public final class Travel {
                 }
             }
         }
-        return buildPlatform(level, near);
+        return buildPlatform(level, near, by);
     }
 
     /** The surface spot of one column, searching upward from the heightmap. */
@@ -114,8 +190,8 @@ public final class Travel {
                 && !state.is(Blocks.FIRE) && !state.is(Blocks.SOUL_FIRE);
     }
 
-    /** Last resort: a 3x3 floor at the surface with room to stand. */
-    private static BlockPos buildPlatform(ServerLevel level, BlockPos near) {
+    /** Last resort: a 3x3 floor at the surface with room to stand (blocks protection refuses are left as they are). */
+    private static BlockPos buildPlatform(ServerLevel level, BlockPos near, @Nullable Entity by) {
         level.getChunk(SectionPos.blockToSectionCoord(near.getX()), SectionPos.blockToSectionCoord(near.getZ()));
         int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.getX(), near.getZ());
         int y = Math.clamp(Math.max(surface, level.getSeaLevel() + 1), level.getMinY() + 1, level.getMinY() + level.getLogicalHeight() - 3);
@@ -123,12 +199,26 @@ public final class Travel {
         BlockState floor = platformBlock(level);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                level.setBlock(feet.offset(dx, -1, dz), floor, Block.UPDATE_ALL);
-                level.setBlock(feet.offset(dx, 0, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                level.setBlock(feet.offset(dx, 1, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos pos = feet.offset(dx, dy, dz);
+                    if (mayPlace(level, pos, by)) {
+                        level.setBlock(pos, dy < 0 ? floor : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                }
             }
         }
         return feet;
+    }
+
+    /**
+     * Whether protection lets {@code by} change the block at {@code pos}: fires NeoForge's normal place event (claims
+     * and arenas listen to it) and refuses unbreakable blocks. True with no entity, as before.
+     */
+    static boolean mayPlace(ServerLevel level, BlockPos pos, @Nullable Entity by) {
+        if (level.getBlockState(pos).getDestroySpeed(level, pos) < 0) {
+            return false;
+        }
+        return by == null || !EventHooks.onBlockPlace(by, BlockSnapshot.create(level.dimension(), level, pos), Direction.UP);
     }
 
     private static BlockState platformBlock(ServerLevel level) {
@@ -184,7 +274,14 @@ public final class Travel {
      * Builds a complete, lit return gate (inside 2 wide x 3 tall) two blocks north of {@code feet}, facing the traveller:
      * Threshold row, Pillars, Lintel row, two Spirit Lanterns in front of the Pillars. Clears the step between.
      */
-    private static void buildGate(ServerLevel level, BlockPos feet) {
+    private static void buildGate(ServerLevel level, BlockPos feet, @Nullable Entity by) {
+        // Protection: build all of it or none of it (the traveller still arrives, just without a return gate).
+        BlockPos corner = feet.north(2);
+        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-2, -1, 0), feet.offset(1, 3, -1))) {
+            if (!mayPlace(level, pos, by)) {
+                return;
+            }
+        }
         BlockState pillar = WorldBlocks.SENKAIMON_FRAME.get().defaultBlockState();
         BlockState threshold = WorldBlocks.SENKAIMON_THRESHOLD.get().defaultBlockState();
         BlockState lintel = WorldBlocks.SENKAIMON_LINTEL.get().defaultBlockState().setValue(SenkaimonLintelBlock.FACING, Direction.SOUTH);

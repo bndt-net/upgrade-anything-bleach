@@ -19,6 +19,8 @@ public final class CombatInit {
         CombatEffects.REGISTER.register(modBus);
         CombatEntities.REGISTER.register(modBus);
         CombatAttachments.REGISTER.register(modBus);
+        com.bleachmod.quest.MultiblockGuide.register(Summoning::guide); // handbook Structures tab
+        com.bleachmod.quest.MultiblockGuide.register(Surrender::guide);
         modBus.addListener(HollowSense::registerPayloads);
         modBus.addListener(CombatEntities::onAttributes);
 

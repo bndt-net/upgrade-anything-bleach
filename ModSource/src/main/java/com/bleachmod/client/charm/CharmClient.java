@@ -23,14 +23,13 @@ import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Client side of the charm slots: the screen and its key (default Shift + C, in the mod's key category; rebindable).
- * Shift + C does not also fire the plain C key (Hollow Mask): NeoForge picks the binding with the held modifier.
+ * Client side of the charm slots: the screen and its key (in the mod's key category; unbound by default like every key
+ * of this mod, owner ruling 2026-12-03).
  * Also wires the worn-charm rendering ({@link CharmLayer}): standalone worn models, the render-state modifier and the
  * layer on both player renderers (wide and slim).
  */
 public final class CharmClient {
-    public static final KeyMapping OPEN = new KeyMapping("key.bleachmod.charms", KeyConflictContext.IN_GAME, KeyModifier.SHIFT,
-            InputConstants.Type.KEYBOARD, InputConstants.KEY_C, AbilityKeys.CATEGORY);
+    public static final KeyMapping OPEN = AbilityKeys.key("charms");
 
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(OPEN));

@@ -58,6 +58,31 @@ public final class HudStyle {
     public static final int XP_FILL = 0xE8C860;
     public static final int XP_TRACK_ARGB = 0x90000000;
 
+    // ---------------------------------------------------------------- side icons (GUI units)
+    /** Technique pips: a row starting this far right of the bar's right edge, top aligned with the bar block. */
+    public static final int PIPS_OFFSET_X = 4;
+    public static final int PIPS_OFFSET_Y = 0;
+    /** Pressure icons: a row ending this far left of the bar's left edge. */
+    public static final int PRESSURE_OFFSET_X = 4;
+    public static final int PRESSURE_OFFSET_Y = 0;
+    /** One icon box (frame included) and the space between boxes. The label row sits under the box. */
+    public static final int ICON = 9;
+    public static final int ICON_GAP = 2;
+    /** The white flash on a pip when its cooldown ends (seconds). */
+    public static final float READY_FLASH = 0.35f;
+
+    public static final int ICON_READY = 0xDCEAF6;
+    public static final int ICON_COOLING = 0x5E6E7E;
+    public static final int COOL_SHADE_ARGB = 0xB0000000;
+    public static final int KEY_TEXT = 0xFFE08A;
+    /** Felt pressure by band 1..3, pressing on others, Sekkiseki suppression. */
+    public static final int[] FELT = {0xE8C860, 0xE07A3A, 0xE0303A};
+    public static final int PRESSING = 0x9CD8FF;
+    public static final int SUPPRESSED = 0x9A9FA6;
+    public static final int SUPPRESSED_FRAME_ARGB = 0xE0262A30;
+    /** Client mirror of the "pressing on weaker beings" scan: every this many ticks. */
+    public static final int PRESSING_SCAN_TICKS = 20;
+
     // ---------------------------------------------------------------- screen effects
     public static final float PULSE_SECONDS = 0.75f;
     public static final float PULSE_RISE = 0.08f;

@@ -16,6 +16,10 @@ Verified against References/ModdingDocs/minecraft-sources-26.3:
   data/minecraft/loot_table/equipment/trial_chamber.json (set_components example;
       entries use "modifier", not "functions", in 26.x)
 
+Also writes the same texts for the Soul Reaper's Handbook (Lore section): lang keys
+lore.bleachmod.<id>.title / .author / .page<n> into tools/lang/books.json (merge with
+build_lang.py) and assets/bleachmod/handbook/lore.json (book ids, group, page count).
+
 Fails loudly when a title is over 32 chars, a page over PAGE_LIMIT chars, or a
 book has fewer than 6 or more than 12 pages.
 """
@@ -31,6 +35,23 @@ PAGE_LIMIT = 240    # our own limit: ~14 lines x ~19 chars in the book screen
 MIN_PAGES, MAX_PAGES = 6, 12
 
 QUINCY_FULLBRING = {"the_quincy_and_the_great_purge", "fullbring_the_soul_of_things"}
+# Handbook Lore section: the same texts, as lang keys (tools/lang/books.json, merged by build_lang.py) and an index
+# asset the handbook reads (assets/bleachmod/handbook/lore.json). Group of each book; unlisted books go to "other".
+LANG_OUT = HERE.parent / "lang" / "books.json"
+LORE_INDEX = HERE.parent.parent / "src/main/resources/assets/bleachmod/handbook/lore.json"
+GROUP_ORDER = ["souls", "soul_society", "hueco_mundo", "quincy", "other", "expedition"]
+GROUPS = {
+    "on_souls_and_hollows": "souls", "the_balance_of_souls": "souls", "the_menos_classes": "souls",
+    "asauchi_and_the_naming_of_swords": "souls", "shikai_and_bankai": "souls",
+    "founding_of_the_gotei_13": "soul_society", "the_thirteen_divisions": "soul_society",
+    "kido_the_demon_arts": "soul_society", "the_royal_guard": "soul_society", "the_soul_king": "soul_society",
+    "the_shiba_clan_and_the_cannon": "soul_society", "the_dangai": "soul_society",
+    "hueco_mundo_and_las_noches": "hueco_mundo", "the_arrancar_and_the_espada": "hueco_mundo",
+    "the_quincy_and_the_great_purge": "quincy",
+    "the_visored": "other", "fullbring_the_soul_of_things": "other", "urahara_field_notes": "other",
+    "expedition_journal_1": "expedition", "expedition_journal_2": "expedition", "expedition_journal_3": "expedition",
+}
+
 QUINCY_POOL = ["the_quincy_and_the_great_purge", "the_balance_of_souls", "on_souls_and_hollows"]
 
 
@@ -108,11 +129,24 @@ def write(name, obj):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     ids = []
+    lang = {}
+    index = []
     for md in sorted(HERE.glob("*.md")):
         title, author, pages = parse(md)
         write(md.stem, item_table(title, author, pages))
         ids.append(md.stem)
+        key = f"lore.{NS}.{md.stem}"
+        lang[key + ".title"] = title
+        lang[key + ".author"] = author
+        for n, page in enumerate(pages):
+            lang[f"{key}.page{n}"] = page
+        index.append({"id": md.stem, "group": GROUPS.get(md.stem, "other"), "pages": len(pages)})
         print(f"{md.stem}: '{title}' by {author}, {len(pages)} pages")
+    index.sort(key=lambda e: (GROUP_ORDER.index(e["group"]), e["id"]))
+    LANG_OUT.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    LORE_INDEX.parent.mkdir(parents=True, exist_ok=True)
+    LORE_INDEX.write_text(json.dumps({"groups": GROUP_ORDER, "books": index}, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {len(lang)} handbook lang keys to {LANG_OUT.name} and {LORE_INDEX.name}")
     write("random", pick_table([(i, 1 if i in QUINCY_FULLBRING else 4) for i in ids if not i.startswith("expedition_journal_")]))  # journals are found only at the Lost Expedition camp
     for i in QUINCY_POOL:
         if i not in ids:

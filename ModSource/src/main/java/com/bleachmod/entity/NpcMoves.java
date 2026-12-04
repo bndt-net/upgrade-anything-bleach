@@ -70,6 +70,10 @@ final class NpcMoves {
         tickHazards(npc, level);
         NpcKind k = npc.kind();
         LivingEntity target = npc.getTarget();
+        if (k == NpcKind.CAPTAIN_HITSUGAYA && npc.phase() >= 2 && npc.tickCount % 20 == 0) {
+            // Daiguren Hyorinmaru: the ice wings stay attached while the call repeats.
+            Vfx.play(level, npc.position(), VfxKind.ICE_WINGS, Vec3.ZERO, npc.getBbHeight() / 1.8f, Vfx.DEFAULT_COLOR);
+        }
         if (k == NpcKind.CAPTAIN_YAMAMOTO && target != null && npc.tickCount % 10 == 0) {
             flameRing(npc, level);
             if (npc.phase() >= 2) zankaNoTachi(npc, level);

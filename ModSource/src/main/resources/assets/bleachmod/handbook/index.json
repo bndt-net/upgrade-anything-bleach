@@ -1,0 +1,1039 @@
+{
+ "obtain": {
+  "bleachmod:academy_hakama": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:academy_kosode": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:acidwire_gland": [
+   "drop"
+  ],
+  "bleachmod:acidwire_mask": [
+   "drop"
+  ],
+  "bleachmod:adjuchas_apacci_mask": [
+   "drop"
+  ],
+  "bleachmod:adjuchas_bait": [
+   "craft"
+  ],
+  "bleachmod:adjuchas_claws": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:adjuchas_fang": [
+   "chest",
+   "drop"
+  ],
+  "bleachmod:adjuchas_grimmjow_mask": [
+   "drop"
+  ],
+  "bleachmod:adjuchas_horn": [
+   "chest",
+   "drop"
+  ],
+  "bleachmod:adjuchas_leggings": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:adjuchas_mantle": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:adjuchas_mask": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:adjuchas_pelt": [
+   "drop"
+  ],
+  "bleachmod:adjuchas_shawlong_mask": [
+   "drop"
+  ],
+  "bleachmod:adjuchas_sung_sun_mask": [
+   "drop"
+  ],
+  "bleachmod:adjuchas_yylfordt_mask": [
+   "drop"
+  ],
+  "bleachmod:amanatto": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:anko": [
+   "craft"
+  ],
+  "bleachmod:antidote": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:arrancar_hakama": [
+   "chest"
+  ],
+  "bleachmod:arrancar_jacket": [
+   "chest"
+  ],
+  "bleachmod:asauchi": [
+   "chest"
+  ],
+  "bleachmod:asauchi_billet": [
+   "craft"
+  ],
+  "bleachmod:azuki_beans": [
+   "chest",
+   "harvest"
+  ],
+  "bleachmod:bandage": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:bellows": [
+   "craft"
+  ],
+  "bleachmod:bento": [
+   "craft"
+  ],
+  "bleachmod:bento_box": [
+   "craft"
+  ],
+  "bleachmod:blue_kawara_tile_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:blue_kawara_tile_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:blue_kawara_tiles": [
+   "craft"
+  ],
+  "bleachmod:bokken": [
+   "craft"
+  ],
+  "bleachmod:bone_axe": [
+   "craft"
+  ],
+  "bleachmod:bone_charm": [
+   "chest"
+  ],
+  "bleachmod:bone_cuirass": [
+   "craft"
+  ],
+  "bleachmod:bone_greaves": [
+   "craft"
+  ],
+  "bleachmod:bone_helm": [
+   "craft"
+  ],
+  "bleachmod:bone_knife": [
+   "craft"
+  ],
+  "bleachmod:bone_pickaxe": [
+   "craft"
+  ],
+  "bleachmod:bone_sabatons": [
+   "craft"
+  ],
+  "bleachmod:bone_shovel": [
+   "craft"
+  ],
+  "bleachmod:bone_spear": [
+   "craft"
+  ],
+  "bleachmod:bonsai": [
+   "craft"
+  ],
+  "bleachmod:caja_negacion": [
+   "craft"
+  ],
+  "bleachmod:candy_jar": [
+   "chest"
+  ],
+  "bleachmod:chappy_keychain": [
+   "craft"
+  ],
+  "bleachmod:condensed_reishi": [
+   "craft"
+  ],
+  "bleachmod:converter_core": [
+   "chest"
+  ],
+  "bleachmod:cooked_rice": [
+   "smelt"
+  ],
+  "bleachmod:crown_of_hueco_mundo": [
+   "craft"
+  ],
+  "bleachmod:daifuku": [
+   "craft"
+  ],
+  "bleachmod:daikon": [
+   "chest",
+   "harvest"
+  ],
+  "bleachmod:dango": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:denreishinki": [
+   "craft"
+  ],
+  "bleachmod:division_banner": [
+   "craft"
+  ],
+  "bleachmod:dried_persimmon": [
+   "chest"
+  ],
+  "bleachmod:dried_tea": [
+   "smelt"
+  ],
+  "bleachmod:drying_rack": [
+   "craft"
+  ],
+  "bleachmod:engawa_planks": [
+   "craft"
+  ],
+  "bleachmod:evolving_gillian_mask": [
+   "drop"
+  ],
+  "bleachmod:exile_key": [
+   "craft"
+  ],
+  "bleachmod:fang_necklace": [
+   "craft"
+  ],
+  "bleachmod:fang_whetstone": [
+   "craft"
+  ],
+  "bleachmod:fishbone_d_mask": [
+   "drop"
+  ],
+  "bleachmod:forest_gillian_mask": [
+   "drop"
+  ],
+  "bleachmod:forge_anvil": [
+   "craft"
+  ],
+  "bleachmod:forge_brick": [
+   "craft"
+  ],
+  "bleachmod:forge_heart": [
+   "craft"
+  ],
+  "bleachmod:forge_tongs": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:fusuma_door": [
+   "craft"
+  ],
+  "bleachmod:garganta_shard": [
+   "chest",
+   "drop"
+  ],
+  "bleachmod:gigai_charm": [
+   "chest"
+  ],
+  "bleachmod:gillian_bait": [
+   "craft"
+  ],
+  "bleachmod:gillian_mask": [
+   "drop"
+  ],
+  "bleachmod:gillian_mask_plate": [
+   "drop"
+  ],
+  "bleachmod:ginto": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:ginto_gritz": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:ginto_heizen": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:ginto_sprenger": [
+   "craft"
+  ],
+  "bleachmod:ginto_wolke": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:grand_fisher_lure": [
+   "drop"
+  ],
+  "bleachmod:grand_fisher_mask": [
+   "drop"
+  ],
+  "bleachmod:green_tea": [
+   "craft"
+  ],
+  "bleachmod:healing_herb": [
+   "chest",
+   "harvest"
+  ],
+  "bleachmod:healing_salve": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:hell_butterfly": [
+   "chest"
+  ],
+  "bleachmod:hexapodus_mask": [
+   "drop"
+  ],
+  "bleachmod:hide_bedroll": [
+   "craft"
+  ],
+  "bleachmod:hierro_cuirass": [
+   "craft"
+  ],
+  "bleachmod:hierro_greaves": [
+   "craft"
+  ],
+  "bleachmod:hierro_helm": [
+   "craft"
+  ],
+  "bleachmod:hierro_plate": [
+   "smelt"
+  ],
+  "bleachmod:hierro_sabatons": [
+   "craft"
+  ],
+  "bleachmod:hilt_wrap_blank": [
+   "craft"
+  ],
+  "bleachmod:hogyoku": [
+   "chest"
+  ],
+  "bleachmod:hollow_bait": [
+   "craft"
+  ],
+  "bleachmod:hollow_fragment": [
+   "chest",
+   "drop"
+  ],
+  "bleachmod:hollow_mask": [
+   "drop"
+  ],
+  "bleachmod:hollow_mask_shard": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:hooleer_eye": [
+   "drop"
+  ],
+  "bleachmod:hooleer_mask": [
+   "drop"
+  ],
+  "bleachmod:hooleer_watcher": [
+   "craft"
+  ],
+  "bleachmod:hueco_sandstone": [
+   "craft"
+  ],
+  "bleachmod:iron_kettle": [
+   "craft"
+  ],
+  "bleachmod:kaido_field_kit": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:kan_coin": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:kan_ingot": [
+   "craft"
+  ],
+  "bleachmod:kan_string": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:kenpachi_bells": [
+   "chest"
+  ],
+  "bleachmod:keyed_hollow_bait": [
+   "craft"
+  ],
+  "bleachmod:kido_hood": [
+   "chest"
+  ],
+  "bleachmod:kido_robe": [
+   "chest"
+  ],
+  "bleachmod:kido_sash": [
+   "chest"
+  ],
+  "bleachmod:kikanshinki": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:koi_pond_basin": [
+   "craft"
+  ],
+  "bleachmod:kon_plush": [
+   "chest"
+  ],
+  "bleachmod:las_noches_stone": [
+   "craft"
+  ],
+  "bleachmod:limiter_seal": [
+   "craft"
+  ],
+  "bleachmod:lunar_tea": [
+   "craft"
+  ],
+  "bleachmod:lunar_tea_leaves": [
+   "craft"
+  ],
+  "bleachmod:mask_fragment_charm": [
+   "craft"
+  ],
+  "bleachmod:meditation_mat": [
+   "craft"
+  ],
+  "bleachmod:memento": [
+   "chest"
+  ],
+  "bleachmod:menos_cloak": [
+   "craft"
+  ],
+  "bleachmod:menos_hide_bundle": [
+   "craft"
+  ],
+  "bleachmod:menos_shard": [
+   "chest",
+   "drop"
+  ],
+  "bleachmod:menuki_blank": [
+   "craft"
+  ],
+  "bleachmod:miso_soup": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:mochi": [
+   "craft"
+  ],
+  "bleachmod:mod_soul_pill": [
+   "chest"
+  ],
+  "bleachmod:moon_salve": [
+   "craft"
+  ],
+  "bleachmod:name_slip": [
+   "chest"
+  ],
+  "bleachmod:negacion_crystal": [
+   "craft",
+   "harvest",
+   "smelt"
+  ],
+  "bleachmod:negacion_crystal_block": [
+   "craft"
+  ],
+  "bleachmod:negacion_lamp": [
+   "craft"
+  ],
+  "bleachmod:ohagi": [
+   "craft"
+  ],
+  "bleachmod:omamori": [
+   "chest"
+  ],
+  "bleachmod:onigiri": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:onmitsu_garb": [
+   "chest"
+  ],
+  "bleachmod:onmitsu_hood": [
+   "chest"
+  ],
+  "bleachmod:onmitsu_leggings": [
+   "chest"
+  ],
+  "bleachmod:onmitsu_tabi": [
+   "chest"
+  ],
+  "bleachmod:orange_kawara_tile_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:orange_kawara_tile_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:orange_kawara_tiles": [
+   "craft"
+  ],
+  "bleachmod:paper_lantern": [
+   "craft"
+  ],
+  "bleachmod:persimmon": [
+   "harvest"
+  ],
+  "bleachmod:persimmon_sapling": [
+   "chest",
+   "harvest"
+  ],
+  "bleachmod:pine_door": [
+   "craft"
+  ],
+  "bleachmod:pine_fence": [
+   "craft"
+  ],
+  "bleachmod:pine_fence_gate": [
+   "craft"
+  ],
+  "bleachmod:pine_planks": [
+   "craft"
+  ],
+  "bleachmod:pine_sapling": [
+   "harvest"
+  ],
+  "bleachmod:pine_slab": [
+   "craft"
+  ],
+  "bleachmod:pine_stairs": [
+   "craft"
+  ],
+  "bleachmod:pine_trapdoor": [
+   "craft"
+  ],
+  "bleachmod:pine_wood": [
+   "craft"
+  ],
+  "bleachmod:pure_reishi_core": [
+   "chest",
+   "harvest"
+  ],
+  "bleachmod:quench_trough": [
+   "craft"
+  ],
+  "bleachmod:quincy_cross": [
+   "chest"
+  ],
+  "bleachmod:quincy_mantle": [
+   "craft"
+  ],
+  "bleachmod:quincy_trousers": [
+   "craft"
+  ],
+  "bleachmod:quincy_tunic": [
+   "craft"
+  ],
+  "bleachmod:raw_hierro": [
+   "harvest"
+  ],
+  "bleachmod:raw_sekkiseki": [
+   "harvest"
+  ],
+  "bleachmod:raw_soul_silver": [
+   "craft",
+   "harvest"
+  ],
+  "bleachmod:raw_soul_silver_block": [
+   "craft"
+  ],
+  "bleachmod:raw_spirit_steel": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:recall_talisman": [
+   "craft"
+  ],
+  "bleachmod:reiatsu_weights": [
+   "craft"
+  ],
+  "bleachmod:reiraku_compass": [
+   "craft"
+  ],
+  "bleachmod:reishi_converter": [
+   "craft"
+  ],
+  "bleachmod:reishi_crystal": [
+   "chest",
+   "craft",
+   "drop",
+   "harvest",
+   "smelt"
+  ],
+  "bleachmod:reishi_crystal_block": [
+   "craft"
+  ],
+  "bleachmod:reishi_dust": [
+   "craft"
+  ],
+  "bleachmod:reishi_lamp": [
+   "craft"
+  ],
+  "bleachmod:reishi_ward": [
+   "chest"
+  ],
+  "bleachmod:reishukaku": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:rice": [
+   "chest",
+   "harvest"
+  ],
+  "bleachmod:roasted_tea": [
+   "smelt"
+  ],
+  "bleachmod:royal_feast": [
+   "chest"
+  ],
+  "bleachmod:royal_guard_hakama": [
+   "chest"
+  ],
+  "bleachmod:royal_guard_robe": [
+   "chest"
+  ],
+  "bleachmod:royal_guard_zori": [
+   "chest"
+  ],
+  "bleachmod:rukon_planks": [
+   "craft"
+  ],
+  "bleachmod:runuganga_heart": [
+   "drop"
+  ],
+  "bleachmod:runuganga_mask": [
+   "drop"
+  ],
+  "bleachmod:sake_gourd": [
+   "chest"
+  ],
+  "bleachmod:seele_schneider": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:seireitei_floor": [
+   "craft"
+  ],
+  "bleachmod:seireitei_roof": [
+   "craft"
+  ],
+  "bleachmod:seireitei_wall": [
+   "craft"
+  ],
+  "bleachmod:sekkiseki": [
+   "craft"
+  ],
+  "bleachmod:sekkiseki_bars": [
+   "craft"
+  ],
+  "bleachmod:sekkiseki_bricks": [
+   "craft"
+  ],
+  "bleachmod:sekkiseki_buckler": [
+   "craft"
+  ],
+  "bleachmod:sekkiseki_cuffs": [
+   "craft"
+  ],
+  "bleachmod:sekkiseki_dagger": [
+   "craft"
+  ],
+  "bleachmod:sekkiseki_pendant": [
+   "craft"
+  ],
+  "bleachmod:sekkiseki_shard": [
+   "craft",
+   "smelt"
+  ],
+  "bleachmod:senkaimon_frame": [
+   "craft"
+  ],
+  "bleachmod:senkaimon_lintel": [
+   "craft"
+  ],
+  "bleachmod:senkaimon_threshold": [
+   "craft"
+  ],
+  "bleachmod:sewing_kit": [
+   "craft"
+  ],
+  "bleachmod:shihakusho": [
+   "chest"
+  ],
+  "bleachmod:shihakusho_hakama": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:shihakusho_kosode": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:shihakusho_waraji": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:shoji_door": [
+   "craft"
+  ],
+  "bleachmod:shoji_screen": [
+   "craft"
+  ],
+  "bleachmod:shrieker_leech": [
+   "craft",
+   "drop"
+  ],
+  "bleachmod:shrieker_mask": [
+   "drop"
+  ],
+  "bleachmod:shunko_wraps": [
+   "craft"
+  ],
+  "bleachmod:soul_candy": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:soul_chain_link": [
+   "chest"
+  ],
+  "bleachmod:soul_forge": [
+   "craft"
+  ],
+  "bleachmod:soul_forge_hammer": [
+   "craft"
+  ],
+  "bleachmod:soul_glove": [
+   "craft"
+  ],
+  "bleachmod:soul_handbook": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:soul_silver_block": [
+   "craft"
+  ],
+  "bleachmod:soul_silver_ingot": [
+   "craft",
+   "smelt"
+  ],
+  "bleachmod:soybeans": [
+   "chest",
+   "harvest"
+  ],
+  "bleachmod:spirit_arrow_quiver": [
+   "craft"
+  ],
+  "bleachmod:spirit_lantern": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:spirit_paper": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:spirit_steel_axe_blank": [
+   "craft"
+  ],
+  "bleachmod:spirit_steel_block": [
+   "craft"
+  ],
+  "bleachmod:spirit_steel_hoe_blank": [
+   "craft"
+  ],
+  "bleachmod:spirit_steel_ingot": [
+   "chest",
+   "craft",
+   "smelt"
+  ],
+  "bleachmod:spirit_steel_pickaxe_blank": [
+   "craft"
+  ],
+  "bleachmod:spirit_steel_shovel_blank": [
+   "craft"
+  ],
+  "bleachmod:spirit_thread": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:squad_four_satchel": [
+   "craft"
+  ],
+  "bleachmod:stone_lantern": [
+   "craft"
+  ],
+  "bleachmod:stripped_pine_wood": [
+   "craft"
+  ],
+  "bleachmod:substitute_badge": [
+   "chest"
+  ],
+  "bleachmod:summoning_brazier": [
+   "craft"
+  ],
+  "bleachmod:taiyaki": [
+   "craft"
+  ],
+  "bleachmod:takuan": [
+   "chest",
+   "craft"
+  ],
+  "bleachmod:tatami": [
+   "craft"
+  ],
+  "bleachmod:tea_cup": [
+   "smelt"
+  ],
+  "bleachmod:tea_leaves": [
+   "harvest"
+  ],
+  "bleachmod:tea_table": [
+   "craft"
+  ],
+  "bleachmod:teapot": [
+   "smelt"
+  ],
+  "bleachmod:temper_billet_1": [
+   "craft"
+  ],
+  "bleachmod:temper_billet_2": [
+   "craft"
+  ],
+  "bleachmod:temper_billet_3": [
+   "craft"
+  ],
+  "bleachmod:temper_billet_4": [
+   "craft"
+  ],
+  "bleachmod:temper_billet_5": [
+   "craft"
+  ],
+  "bleachmod:tempering_stone": [
+   "chest"
+  ],
+  "bleachmod:tenshintai": [
+   "chest"
+  ],
+  "bleachmod:tentoken": [
+   "craft"
+  ],
+  "bleachmod:tofu": [
+   "craft"
+  ],
+  "bleachmod:training_dummy": [
+   "craft"
+  ],
+  "bleachmod:tsuba_blank": [
+   "craft"
+  ],
+  "bleachmod:unfired_tea_cup": [
+   "craft"
+  ],
+  "bleachmod:unfired_teapot": [
+   "craft"
+  ],
+  "bleachmod:vasto_baraggan_mask": [
+   "drop"
+  ],
+  "bleachmod:vasto_core": [
+   "chest",
+   "drop"
+  ],
+  "bleachmod:vasto_crown_shard": [
+   "chest",
+   "drop"
+  ],
+  "bleachmod:vasto_harribel_mask": [
+   "drop"
+  ],
+  "bleachmod:vasto_horn": [
+   "drop"
+  ],
+  "bleachmod:vasto_horned_mask": [
+   "drop"
+  ],
+  "bleachmod:vasto_pale_mask": [
+   "drop"
+  ],
+  "bleachmod:vasto_shark_tooth": [
+   "drop"
+  ],
+  "bleachmod:vasto_ulquiorra_mask": [
+   "drop"
+  ],
+  "bleachmod:vasto_white_mask": [
+   "drop"
+  ],
+  "bleachmod:vasto_wing_bone": [
+   "drop"
+  ],
+  "bleachmod:water_jug": [
+   "chest"
+  ],
+  "bleachmod:zabuton": [
+   "craft"
+  ],
+  "bleachmod:zanpakuto_stand": [
+   "craft"
+  ]
+ },
+ "drops": {
+  "bleachmod:acidwire": [
+   "bleachmod:hollow_fragment",
+   "bleachmod:reishi_crystal",
+   "bleachmod:garganta_shard",
+   "bleachmod:acidwire_mask",
+   "bleachmod:acidwire_gland"
+  ],
+  "bleachmod:adjuchas_apacci": [
+   "bleachmod:adjuchas_fang",
+   "bleachmod:garganta_shard",
+   "bleachmod:adjuchas_apacci_mask",
+   "bleachmod:adjuchas_horn",
+   "bleachmod:adjuchas_pelt"
+  ],
+  "bleachmod:adjuchas_grimmjow": [
+   "bleachmod:adjuchas_fang",
+   "bleachmod:garganta_shard",
+   "bleachmod:adjuchas_grimmjow_mask",
+   "bleachmod:adjuchas_horn",
+   "bleachmod:adjuchas_pelt"
+  ],
+  "bleachmod:adjuchas_shawlong": [
+   "bleachmod:adjuchas_fang",
+   "bleachmod:garganta_shard",
+   "bleachmod:adjuchas_shawlong_mask",
+   "bleachmod:adjuchas_horn",
+   "bleachmod:adjuchas_pelt"
+  ],
+  "bleachmod:adjuchas_sung_sun": [
+   "bleachmod:adjuchas_fang",
+   "bleachmod:garganta_shard",
+   "bleachmod:adjuchas_sung_sun_mask",
+   "bleachmod:adjuchas_horn",
+   "bleachmod:adjuchas_pelt"
+  ],
+  "bleachmod:adjuchas_yylfordt": [
+   "bleachmod:adjuchas_fang",
+   "bleachmod:garganta_shard",
+   "bleachmod:adjuchas_yylfordt_mask",
+   "bleachmod:adjuchas_horn",
+   "bleachmod:adjuchas_pelt"
+  ],
+  "bleachmod:arrancar": [],
+  "bleachmod:bawabawa": [],
+  "bleachmod:captain_byakuya": [],
+  "bleachmod:captain_hitsugaya": [],
+  "bleachmod:captain_kenpachi": [],
+  "bleachmod:captain_soi_fon": [],
+  "bleachmod:captain_yamamoto": [],
+  "bleachmod:espada_grimmjow": [],
+  "bleachmod:espada_nnoitra": [],
+  "bleachmod:espada_starrk": [],
+  "bleachmod:espada_ulquiorra": [],
+  "bleachmod:evolving_gillian": [
+   "bleachmod:menos_shard",
+   "bleachmod:garganta_shard",
+   "bleachmod:evolving_gillian_mask",
+   "bleachmod:gillian_mask_plate"
+  ],
+  "bleachmod:exile_caparazon": [],
+  "bleachmod:exile_chispa": [],
+  "bleachmod:exile_pinto": [],
+  "bleachmod:expedition_survivor": [],
+  "bleachmod:fishbone_d": [
+   "bleachmod:hollow_fragment",
+   "bleachmod:reishi_crystal",
+   "bleachmod:garganta_shard",
+   "bleachmod:fishbone_d_mask"
+  ],
+  "bleachmod:forest_gillian": [
+   "bleachmod:menos_shard",
+   "bleachmod:garganta_shard",
+   "bleachmod:forest_gillian_mask",
+   "bleachmod:gillian_mask_plate"
+  ],
+  "bleachmod:gillian": [
+   "bleachmod:menos_shard",
+   "bleachmod:garganta_shard",
+   "bleachmod:gillian_mask",
+   "bleachmod:gillian_mask_plate"
+  ],
+  "bleachmod:grand_fisher": [
+   "bleachmod:hollow_fragment",
+   "bleachmod:reishi_crystal",
+   "bleachmod:garganta_shard",
+   "bleachmod:grand_fisher_mask",
+   "bleachmod:grand_fisher_lure"
+  ],
+  "bleachmod:hexapodus": [
+   "bleachmod:hollow_fragment",
+   "bleachmod:reishi_crystal",
+   "bleachmod:garganta_shard",
+   "bleachmod:hexapodus_mask"
+  ],
+  "bleachmod:hooleer": [
+   "bleachmod:menos_shard",
+   "bleachmod:garganta_shard",
+   "bleachmod:hooleer_mask",
+   "bleachmod:hooleer_eye"
+  ],
+  "bleachmod:jidanbo": [],
+  "bleachmod:kototsu": [],
+  "bleachmod:mod_soul": [],
+  "bleachmod:privaron_cirucci": [],
+  "bleachmod:privaron_dordoni": [],
+  "bleachmod:privaron_gantenbainne": [],
+  "bleachmod:rukongai_merchant": [],
+  "bleachmod:runuganga": [
+   "bleachmod:menos_shard",
+   "bleachmod:garganta_shard",
+   "bleachmod:runuganga_mask",
+   "bleachmod:runuganga_heart"
+  ],
+  "bleachmod:shrieker": [
+   "bleachmod:hollow_fragment",
+   "bleachmod:reishi_crystal",
+   "bleachmod:garganta_shard",
+   "bleachmod:shrieker_mask",
+   "bleachmod:shrieker_leech"
+  ],
+  "bleachmod:soul_reaper": [],
+  "bleachmod:vasto_baraggan": [
+   "bleachmod:vasto_core",
+   "bleachmod:garganta_shard",
+   "bleachmod:vasto_baraggan_mask",
+   "bleachmod:vasto_crown_shard"
+  ],
+  "bleachmod:vasto_harribel": [
+   "bleachmod:vasto_core",
+   "bleachmod:garganta_shard",
+   "bleachmod:vasto_harribel_mask",
+   "bleachmod:vasto_shark_tooth"
+  ],
+  "bleachmod:vasto_horned": [
+   "bleachmod:vasto_core",
+   "bleachmod:hollow_mask",
+   "bleachmod:garganta_shard",
+   "bleachmod:vasto_horned_mask",
+   "bleachmod:vasto_horn"
+  ],
+  "bleachmod:vasto_ulquiorra": [
+   "bleachmod:vasto_core",
+   "bleachmod:garganta_shard",
+   "bleachmod:vasto_ulquiorra_mask",
+   "bleachmod:vasto_wing_bone"
+  ],
+  "bleachmod:vasto_white": [
+   "bleachmod:vasto_core",
+   "bleachmod:garganta_shard",
+   "bleachmod:vasto_white_mask",
+   "bleachmod:vasto_pale_mask"
+  ]
+ }
+}

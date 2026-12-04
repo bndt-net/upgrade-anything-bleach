@@ -56,6 +56,8 @@ SETS = {
     "menos_cloak": ("menos_cloak", [("menos_cloak", "chest")]),
     "tentoken": ("tentoken", [("tentoken", "chest")]),
     "crown_of_hueco_mundo": ("crown_of_hueco_mundo", [("crown_of_hueco_mundo", "head")]),
+    "hierro": ("hierro", [("hierro_helm", "head"), ("hierro_cuirass", "chest"), ("hierro_greaves", "legs"),
+                          ("hierro_sabatons", "feet")]),
 }
 
 # ----------------------------------------------------------------------------- the Java table

@@ -388,6 +388,19 @@
         "type": "minecraft:random_chance",
         "chance": 0.3
       }
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:asauchi"
+        }
+      ]
     }
   ],
   "random_sequence": "bleachmod:chests/rukongai_village"

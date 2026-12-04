@@ -16,6 +16,7 @@ public final class ForgeInit {
         ForgeBlocks.BLOCKS.register(modBus);
         ForgeBlocks.BLOCK_ENTITIES.register(modBus);
         ForgeItems.ITEMS.register(modBus);
+        com.bleachmod.quest.MultiblockGuide.register(GreatForge::guide); // handbook Structures tab
 
         NeoForge.EVENT_BUS.addListener(ForgeEvents::onLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(ForgeEvents::onItemAttributes);

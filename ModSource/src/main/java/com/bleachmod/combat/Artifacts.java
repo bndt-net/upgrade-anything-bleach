@@ -106,10 +106,7 @@ final class Artifacts {
                 Techniques.push(target, target.getDeltaMovement().add(push.scale(CombatStats.SHUNKO_BURST_KNOCKBACK)).add(0, 0.3, 0));
             }
         }
-        for (int i = 1; i <= 4; i++) {
-            Vec3 at = eye.add(look.scale(i));
-            level.sendParticles(ParticleTypes.GUST, at.x, at.y, at.z, 1, 0.2 * i, 0.2 * i, 0.2 * i, 0.0);
-        }
+        com.bleachmod.vfx.Vfx.play(level, player.position(), com.bleachmod.vfx.VfxKind.SHUNKO_BURST, look, 1f, com.bleachmod.vfx.Vfx.DEFAULT_COLOR);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST, SoundSource.PLAYERS, 1f, 1.1f);
         Quests.trigger(player, QuestEvent.ABILITY, "shunko", 1);
         return CombatStats.SHUNKO_BURST_COOLDOWN;

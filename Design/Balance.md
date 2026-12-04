@@ -470,3 +470,112 @@ Applied to `loot_table/chests/` on 2026-12-03 (all five rows).
 4. **A use for Hollow drops.** Hollow Fragments, Menos Shards and Adjuchas Fangs do nothing for a Soul Reaper or Quincy. No recommendation: it needs a design (a trade at the Urahara Shop is the obvious one).
 5. **Fullbringer after level 40.** `Paths.md` ends Fullbring at stage 3 while the other paths gain +50% damage. Suggested if a step is wanted: at level 40 the Completed bonus goes from +4 to +7 melee damage. Not in the table.
 6. **Hollows at night for everyone.** Doubling the Overworld weights makes Hollows about one night monster in eight for every player in the pack, including those who never touch this mod. The alternative that keeps the first evening on target is to leave the weights and raise ordinary Hollow XP to 40.
+
+## 13. Against the Upgrade Anything pack
+
+Balanced against **Upgrade Anything 2.5.0 = Upgrade Arsenal 1.5.0** (owner ruling), read from `References/UpgradeAnything/ua-50-source`, and Upgrader 1.3.1 (jar). The stat tables of mobs, bosses, weapons, armour and pacts are the same files in 1.4.1 and 1.5.0 (no changed lines in `DisasterKinds`, `CreatureKinds`, `ShifterKinds`, `Curses`, `Elites`, `ModItems`, `Metals`, `Gear`, `Armory`, `LairGear`, `Fingers`); what 1.5.0 changes is marked **[1.5]**. Nothing here was play-tested. Other pack mods (Naturalist, Friends and Foes, Additional Additions, Terralith) were not inspected and are assumed not to move the curve.
+
+### 13.1 The pack's power curve
+
+Stages are Upgrade Arsenal levels **[1.5]**: 30 levels, level n costs 30 × n² renown (27,000 for level 30); its own mobs pay max health ÷ 3 (bosses × 3), every other mod's mobs pay 1 or 2.
+
+Vanilla armour: `taken = hit × (1 − clamp(armour − hit ÷ (2 + toughness ÷ 4), armour × 0.2, 20) ÷ 25)`, then Protection IV on four pieces × 0.36.
+
+| Stage | Melee, damage per hit @ swings per second | Technique power **[1.5]** | Armour / toughness, health |
+| --- | --- | --- | --- |
+| Early, level 0 to 5 | bronze or iron sword 6.5 to 7 @ 1.6 = 10 to 11 a second | 1.0 to 1.1; Dismantle 9 a second | bronze 16 / 2, 20 health |
+| Mid, level 10 to 15 | mythril or netherite with Sharpness III to V 9.5 to 11 @ 1.6 to 1.9 = 15 to 18; Mjolnir 14 + 6 lightning @ 1.0 | (1 + 0.025 × level) × 1.25 Potency = 1.6 to 1.7 | mythril 20 / 10, Protection III, 20 to 40 |
+| Late, level 16 to 24 | voidite 11.5 @ 1.6 = 18; Awakened Scythe with the Cannon pact (15 + 10 + 3) × 1.25 = 35 @ 1.2 = 42 | (1.4 to 1.6) × 1.25 = 1.75 to 2.0; with artifacts +30 to 60% = 2.3 to 3.2 | voidite 23 / 14 or King 26 / 18, Protection IV, 30 to 50 |
+| Endgame, level 30, five-star artifacts and relics | (15 + 4 beads + 3 relic + 10 + 3) × (1 + 0.25 + 0.70 from two Attack % artifacts) = 68 @ 1.2 = **82**; 97 with three | 1.75 × 1.25 × (1 + 0.10 + 0.30 + 0.35 + 0.35 to 0.70) = **4.6 to 5.4**; × 1.63 with 20 fingers; crits on top | armour to the cap of 30, 40 to 70 health |
+
+Techniques are magic and ignore armour. Sustained technique damage at endgame is limited by energy: roughly 55 a second, 90 in a burst (estimate; more with fingers). Hollow Purple is (70 to 91) × power + **30% of the target's max health**; a Shrine world slash 14 × power + 15% (4% on the pack's own bosses).
+
+What the pack throws at that player **[1.5]**: every hostile mob is buffed once from the nearest player's strength S = level + gear (0 to 10): health +5% × S (cap +150%), attack +3% × S (cap +90%), armour + S ÷ 10 (cap 4). Its bosses instead scale per player by g (0.6 at level 0, 1.0 at S 15, 1.83 at level 30 in netherite; up to 3.0 in New Game Plus): they hit g times as hard and take 1 ÷ g of that player's damage.
+
+| Stage (S, g) | Ordinary pack mobs as met | Pack bosses as met (effective health, attack) |
+| --- | --- | --- |
+| Early (6, 0.76) | Grade 4 and 3 curses 16 to 42 health, 2 to 5 attack; 4 m Titans 39 | none |
+| Mid (18, 1.1) | Grade 2 curses 115 to 170 / 9; Grade 1 285 to 315 / 8 to 14; elites 85 to 340 | lair bosses 385 to 550 / 11 to 15 |
+| Late (31, 1.53) | Grade 1 375 to 410 / 10 to 17; Special Grade 750 to 800 / 21 to 23 | Disasters 640 to 1,070 / 15 to 23 |
+| Endgame (40, 1.83) | the same (caps reached) | Sukuna (Heian) 1,830 / 33, moves up to × 2.8; Colossal Titan 1,610 / 40 |
+
+### 13.2 Where this mod sits
+
+Neither rule touches our mobs: every bleachmod mob carries the tag `upgradearsenal.scaled` from its constructor (`HollowEntity`, `NpcEntity`), which skips the generic buff, and none carries `upgradearsenal.boss`, so the per-player boss factor never applies. Finding 8 is closed that way. So our mobs are the same for everyone, while the pack's own mobs grow up to 2.5 times with the player.
+
+| Bleach stage | Player (this file, section 4) | Our enemies | Against the pack |
+| --- | --- | --- | --- |
+| Asauchi, sealed | 5 and 7 @ 1.6 = 8 and 11 a second | ordinary Hollows 30 to 80 health, 5 to 9 attack | in line with early pack weapons and Grade 3 curses |
+| Shikai, level 20 | about 18 a second | Gillians 180 to 500 / 13 to 20 | in line with the pack's mid stage (15 to 18 a second; Grade 1 curses, lair bosses) |
+| Bankai, level 40 | 34 raw, about 23 after armour | Adjuchas 260 to 340 / 13 to 18, Vasto Lordes 700 to 1,200 / 20 to 24 | in line with the late stage (18 to 42); Vasto Lordes equal Special Grade curses as a level 24 player meets them |
+| Bankai and mask, level 50 | 36 raw, 54 masked (23 and 44 on 18 armour) | Espada 2,000 to 3,000 / 24 to 26, Yamamoto 2,800 / 26 | below the pack's endgame damage (82 melee, 55 to 90 magic); bosses above its top boss in health, below in attack |
+
+Time to kill an Espada (3,000 health, 18 armour), seconds:
+
+| Who | × 1.0 | × 1.25 (pack value) |
+| --- | --- | --- |
+| Bleach only, level 50 Bankai, no mask (23 a second) | 130 | 163 (Bankai lasts 175 to 188 s) |
+| Pack sorcerer, level 30 (55 to 90 a second) | 33 to 55 | 42 to 68 |
+| Pack melee stack (68 per hit @ 1.2) | 43 | 54 |
+| The same player against Sukuna (Heian), 1,830 effective | 20 to 33 | |
+
+Damage taken from one Espada blow (26, or 32.5 at × 1.25), Protection IV:
+
+| Armour | 26 | 32.5 | Hits to kill 30 health at 32.5 |
+| --- | --- | --- | --- |
+| Netherite 20 / 12 (what section 4 was tuned on) | 3.8 | 5.4 | 5.6 |
+| Voidite 23 / 14 | 2.5 | 3.7 | 8.1 |
+| King 26 / 18, or any armour 30 | 1.9 | 2.3 | 13 |
+
+Sukuna (Heian) at level 30: 18 × 1.83 = 33, so 3.8 through voidite. With × 1.25 our Espada hit like the pack's last boss does.
+
+**PvP [1.5].** Players hurt each other only when both ran `/pvp on`; Upgrade Arsenal then multiplies every player-on-player hit by 0.35 (ours included: it reads the attacker, not the weapon) and caps one hit at 40% of the victim's max health. On a 20 health target in voidite with Protection IV: Bankai and mask 18 × 0.35 × 1.5 = 9.45 → 0.68 a hit, 1.4 a second; unmasked 0.9 a second; pack techniques hit the cap (8) and ignore armour: 2.9 a second; pack melee at the cap 0.7 a second. Bleach swords are not the dominant PvP weapon. Level 50 adds 10 health, which raises the cap on hits against a Bleach player from 8 to 12.
+
+**Titans.** The nape rule treats a Zanpakuto like any other blade (× 0.5 to 0.6 off the nape, × 5 on it). No one-shot beyond what pack weapons do.
+
+### 13.3 Findings, worst first
+
+| # | Severity | Finding | What was done or who decides |
+| --- | --- | --- | --- |
+| P1 | High | **The Upgrader still sells progression.** `Pack/overrides/config/upgrader-common.toml` blacklists 115 ids, but these have no recipe, so the wheel prices them by rarity (common 3, uncommon 150, rare 600, epic 2,500; a diamond is 400): Tenshintai 2,500 (6 diamonds for the Bankai shortcut), Tempering Stone 600 (1.5 diamonds for 400 Imprint or 300 spirit XP; level 50 is 583 stones), and also unpriced or cheap: Name Slip, Converter Core, Pure Reishi Core, Kenpachi's eyepatch and bells, Captain's Haori, Lieutenant's Badge, the Royal Guard items, Royal Feast, Reforging Pool, Healing Spring, Kakaku Cannon, Temper Plates 1 to 5, Mod Soul Pill, Gigai Charm. Hollow Fragment 3, Menos Shard 150 and Adjuchas Fang 600 are far above pack mob drops (cursed residue 8) and can be fed to the wheel. | Pack-fit lane: blacklist the earned items; `valueOverrides` for the drops (suggested 4, 16, 50). Not this lane's file. |
+| P2 | High | **Bankai multiplies the pack's attack bonuses.** Pacts, relics and artifacts add flat and percent attack to the player, and Bankai swings 2.0 times a second: (18 + 4 + 3 + 10 + 3) × 1.95 = 74 a hit, **148 a second, 222 masked**, against 82 for the same bonuses on the pack's best weapon. No multiplier fixes this without halving the Bleach-only player. | Owner: accept it (Bankai is timed and takes about 11 hours to earn), or have Combat count only the sword's own damage at Bankai speed. |
+| P3 | High | **Pack armour halves our bosses.** Voidite takes 2.5 from an Espada blow where netherite took 3.8; at the armour cap 1.9. | `npcDamage` 1.25: 3.7 through voidite, the 8 hits the fight was designed for. |
+| P4 | High | **Pack damage skips our boss fights, and its own bosses resist it where ours do not.** A level 30 pack player kills an Espada in 33 to 55 s (a Bleach player 130 s), and Hollow Purple takes 30% of an Espada's health per cast. The pack answers its own damage with the per-player factor g; our bosses have no such factor. | `npcHealth` 1.25, the most a Bleach-only player can absorb inside one Bankai. The full fix is owner decision 7 below. |
+| P5 | Medium | **Hollows do not grow, pack mobs do.** For a level 30 pack player a Special Grade curse is 750 to 800 health and 21 to 23 attack: a Vasto Lorde. Our Adjuchas and Gillians are a class softer than the pack mobs that player meets. For a Bleach-only player the tables of section 4 hold. | Left at 1.0: Hollows are the Bleach ladder's XP source and a flat multiplier would slow it for everyone. Owner decision 1 is the other choice. |
+| P6 | Medium | **Bleach power is invisible to pack bosses.** g reads the Upgrade Arsenal level and gear only. A level 50 Bankai player who never took an Upgrade Arsenal path meets Sukuna (Heian) at g 0.87: 870 effective health, dead in 38 s unmasked, 20 s masked. A level 30 pack player needs 20 to 33 s for the same boss, so it is not out of line, but it costs no pack progress. | Reported to the compat lane; no change here. |
+| P7 | Low | **First-encounter scaling meets pack veterans at full strength.** A pack player with no Bleach level has pressure rating 0, so the first Adjuchas or Vasto Lorde is "Overwhelming" (+100% health, +40% damage). With pack armour and damage that is the right direction; noted, not changed. | None. |
+| P8 | Low | **Bleach levels raise the pack's mob buff a little.** +10 max health at level 50 is +2.5 strength: pack mobs +12.5% health, +7.5% attack near that player. | None. |
+
+In line and unchanged: classes 1 to 3 against the pack's curses and elites at the same stage; Zanpakuto damage without pack bonuses; PvP; the length of the ladder (level 50 is about 250,000 health of Hollow kills; Upgrade Arsenal level 30 is 81,000 health of its own mobs **[1.5]**, so ours is about 3 times longer, not 17 as against 1.4.1); renown (our mobs pay 1 or 2 a kill **[1.5]**, where 1.4.1 paid 500 to 750 for an Espada); Kan (closed off from the Upgrader by the blacklist).
+
+### 13.4 The config and the pack values
+
+One mechanism: `core/Balance.java`, a synced server config in `config/bleachmod-balance.toml` (a world may override it from `serverconfig/`). Every value multiplies the lanes' own tables, defaults to 1.0 (standalone balance, section 10) and ranges 0.1 to 10. Mob health and mob damage are applied in `Balance`; the other lanes call `Balance.playerDamage`, `spiritXp` and `kan`. The pack's file is `Pack/overrides/config/bleachmod-balance.toml`.
+
+| Option | Scales | Pack | Why |
+| --- | --- | --- | --- |
+| `hollowHealth` | max health of every Hollow, classes 1 to 4 | 1.0 | P5 |
+| `hollowDamage` | all damage Hollows deal | 1.0 | Cero 34 already takes 4.0 through voidite; classes 1 to 3 are in line |
+| `npcHealth` | captains, Jidanbo, Arrancar, Espada, Privaron | **1.25** | P4. Starrk 3,750: 163 s for level 50, 170 s at level 45 against 175 s of Bankai. 1.5 does not fit |
+| `npcDamage` | all damage those deal | **1.25** | P3. 32.5 a blow, equal to Sukuna (Heian) at level 30 (33) |
+| `zanpakutoDamage` | sword blows with an Asauchi or Zanpakuto | 1.0 | 36 to 54 a second sits between the pack's late (42) and endgame (82) melee |
+| `techniqueDamage` | sword techniques, Cero, arrows, Ginto, Fullbring blasts | 1.0 | through armour, below pack techniques at every stage |
+| `pvpDamage` | a further factor on the two above against players | 1.0 | Upgrade Arsenal 1.5.0 already applies × 0.35 and the cap. Without it (pack 2.4.1) use 0.35 |
+| `spiritXp` | all spirit XP | 1.0 | ladder length is in line with 1.5.0 |
+| `kan` | Kan from Hollows and the Proving Pit | 1.0 | Kan cannot leave through the Upgrader |
+
+No stats constant was changed: nothing was found wrong for a vanilla world.
+
+Not covered by the options: Fullbringer blows with an ordinary weapon, the Soul Reaper guard, quest Kan and trade change.
+
+### 13.5 Decision for the owner
+
+7. **Our bosses as pack bosses.** Tagging captains, Espada, Privaron and Vasto Lordes `upgradearsenal.boss` (compat lane) would give them the pack's per-player factor: a level 30 pack player meets them at × 1.83 health and damage, a Bleach-only player in netherite at × 0.87, and the techniques that spare bosses (the Shrine slash share, the Cleave cap) spare them too. It closes P4 and P6 properly. If it is done, set `npcHealth` and `npcDamage` back toward 1.15 (1.15 × 0.87 = 1.0 for the Bleach-only player). Not done here: it is another lane's file and changes every boss fight.
+
+### 13.6 Not determined
+
+- Whether a Zanpakuto can be swung in an Upgrade Arsenal Titan form (300 to 600 health, +20 to +50 attack); if it can, P2 gets worse.
+- Technique damage per second at endgame is an estimate from costs and regeneration; only Shrine and Limitless were read in detail, Nen not at all.
+- How long Upgrade Arsenal level 30 takes in hours, so the two ladders are compared by health killed, not time.
+- Whether the pack's shifter bosses all carry the boss tag (assumed).
+- New Game Plus (g up to 3.0, mob caps +50% per tier) is beyond the table; our mobs do not follow it.

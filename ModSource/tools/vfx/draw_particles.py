@@ -791,7 +791,12 @@ def burst(frame, frames=5):
 
 def wing(frame):
     """A right wing, root at the left edge middle. 0: Quincy Vollständig, fanned blades of light.
-    1: Daiguren Hyorinmaru, a crystalline ice wing with spines and a jagged trailing edge."""
+    1: Daiguren Hyorinmaru, a crystalline ice wing with spines and a jagged trailing edge (pass 2; the ice wings now use
+    the icewing family). 2: Daiguren's ice tail, root at the top centre. 3: one of Daiguren's ice flowers (16 px)."""
+    if frame == 2:
+        return ice_tail()
+    if frame == 3:
+        return ice_flower()
     s = 32
     img = new(s)
     if frame == 0:
@@ -828,6 +833,126 @@ def wing(frame):
                     if abs(v - math.tan(ang) * u * 0.9 + 0.05) < 0.03 + 0.03 * (1 - u):
                         a = 0.95
                 put(img, x, y, grey(0.82 + 0.18 * a), quant(a, 6))
+    return img
+
+
+def _blade(img, root, ang, length, width, edge_v=1.0, body_a=0.5, facet=True):
+    """One ice blade (a long pointed leaf) from `root` at `ang` (radians, 0 = right, + = up), drawn over `img` keeping
+    the brighter of old and new: bright 1 px rim, a faceted translucent body and a bright central spine."""
+    s = img.width
+    rx, ry = root
+    dx, dy = math.cos(ang), -math.sin(ang)
+    px = img.load()
+    for y in range(s):
+        for x in range(s):
+            ox, oy = x + 0.5 - rx, y + 0.5 - ry
+            u = ox * dx + oy * dy                     # along the blade
+            v = -ox * dy + oy * dx                    # across it
+            if u < -0.5 or u > length:
+                continue
+            t = clamp(u / length)
+            w = width * math.sin(math.pi * min(1.0, 0.12 + t * 1.05)) ** 0.55 * (1 - t) ** 0.35 + 0.35
+            d = abs(v)
+            if d > w:
+                continue
+            if w - d < 1.0:
+                a, g = 1.0, edge_v
+            elif d < 0.55:
+                a, g = 0.9, 0.97
+            else:
+                # crystal facets: the two halves of the blade catch the light differently, banded along its length
+                band = int(u / 3.5) % 2
+                a = body_a + (0.12 if (v > 0) != bool(band) else 0.0) if facet else body_a
+                g = 0.8 + (0.1 if v > 0 else 0.0)
+            old = px[x, y]
+            na = quant(a, 6)
+            if na > old[3] or (na == old[3] and grey(g)[0] > old[0]):
+                px[x, y] = (*grey(g), na)
+
+
+def icewing(frame, frames=4):
+    """Daiguren Hyorinmaru's right ice wing unfolding (0 folded up behind the back .. 3 fully spread). Root at the left
+    edge middle like `wing`. A thick leading spar with long ice feathers hanging from it, fanning open frame by frame."""
+    s = 32
+    img = new(s)
+    f = (0.22, 0.5, 0.78, 1.0)[frame]
+    root = (1.5, 16.5)
+    spar_full, spar_folded = math.radians(30), math.radians(78)
+    spar = spar_folded + (spar_full - spar_folded) * f
+    spar_len = 29 * (0.62 + 0.38 * f)
+    # feathers: (distance along the spar, full-spread angle, length, width)
+    feathers = [(2.0, -62, 13, 2.2), (5.5, -42, 16, 2.4), (9.5, -24, 18, 2.4), (14.0, -9, 17, 2.2), (18.5, 4, 13, 2.0)]
+    for dist, a_full, length, width in reversed(feathers):
+        d = dist * (0.55 + 0.45 * f)
+        fr = (root[0] + math.cos(spar) * d, root[1] - math.sin(spar) * d)
+        ang = spar + (math.radians(a_full) - spar) * f   # folded: lying along the spar
+        _blade(img, fr, ang, length * (0.6 + 0.4 * f), width, edge_v=0.95, body_a=0.42)
+    _blade(img, root, spar, spar_len, 2.8, edge_v=1.0, body_a=0.62)
+    if frame == 0:
+        # a frost glint at the root as the ice forms
+        for (x, y, a) in ((2, 16, 1.0), (3, 16, 0.8), (2, 15, 0.8), (2, 17, 0.8), (1, 16, 0.6), (4, 16, 0.5)):
+            put(img, x, y, WHITE, quant(a))
+    return img
+
+
+def ice_tail():
+    """Daiguren's ice tail, hanging from the top centre: tapering segments with a bright rim, a spine down the middle
+    and small spikes jutting out and down at every joint; a sharp tip."""
+    s = 32
+    img = new(s)
+    seg = 4.2
+    for y in range(s):
+        t = y / 30.0
+        if t > 1:
+            continue
+        w = 5.2 * (1 - t) ** 0.85 + 0.45
+        cx = 15.5 + math.sin(t * 2.4) * 1.2 * t          # a slight sway toward the tip
+        k = (y % seg) / seg
+        for x in range(s):
+            d = abs(x + 0.5 - cx)
+            a = 0.0
+            g = 0.82
+            # the joint pinches in a little at the top of each segment
+            ww = w * (0.82 + 0.18 * smooth(k * 2.5))
+            if d < ww:
+                if ww - d < 1.0 or k < 0.18:
+                    a, g = 1.0, 1.0 if ww - d < 1.0 else 0.92
+                elif d < 0.6:
+                    a, g = 0.9, 0.97
+                else:
+                    a, g = 0.48 + (0.1 if x + 0.5 > cx else 0.0), 0.82 + (0.08 if x + 0.5 > cx else 0.0)
+            # joint spikes: a short triangle on each side, pointing out and down
+            if a == 0 and t < 0.85:
+                j = y % int(seg)
+                spike_len = 3.2 * (1 - t) + 0.8
+                if j <= 2 and ww <= d < ww + spike_len * (1 - j / 3.0):
+                    a, g = 0.85, 0.95
+            if a > 0:
+                put(img, x, y, grey(g), quant(a, 6))
+    return img
+
+
+def ice_flower():
+    """One of Daiguren's three ice flowers: four diamond petals around a small centre (drawn grey; tinted violet)."""
+    s = 16
+    img = new(s)
+    c = 7.5
+    for y in range(s):
+        for x in range(s):
+            dx, dy = x - c, y - c
+            a, g = 0.0, 0.85
+            for k in range(4):
+                u, v = rot(dx, dy, -k * math.pi / 2)
+                # diamond centred 3.6 px out along u: |u - 3.6| / 3.4 + |v| / 2.2 <= 1
+                m = abs(u - 3.7) / 3.5 + abs(v) / 2.3
+                if m <= 1:
+                    rim = m > 0.72
+                    a = max(a, 1.0 if rim else 0.62)
+                    g = 1.0 if rim else 0.82 + (0.1 if v > 0 else 0.0)
+            if math.hypot(dx, dy) < 1.6:
+                a, g = 1.0, 1.0
+            if a:
+                put(img, x, y, grey(g), quant(a, 6))
     return img
 
 
@@ -958,11 +1083,12 @@ PARTICLES = {
     "flame": [flame(i) for i in range(6)],
     "bolt": [bolt(i) for i in range(3)],
     "burst": [burst(i) for i in range(5)],
-    "wing": [wing(i) for i in range(2)],
+    "wing": [wing(i) for i in range(4)],
     "crest": [crest()],
     "paper": [paper(i) for i in range(5)],
     "vein": [vein(i) for i in range(2)],
     "stitch": [stitch(i) for i in range(2)],
+    "icewing": [icewing(i) for i in range(4)],
 }
 
 

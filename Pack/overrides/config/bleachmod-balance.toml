@@ -1,0 +1,25 @@
+# Bleach: Soul Reaper balance for the Upgrade Anything pack (2.5.0, Upgrade Arsenal 1.5.0).
+# Each value multiplies the mod's own numbers; 1.0 is the standalone balance.
+# Why these values: Design/Balance.md section 13. A world can override this file from its serverconfig folder.
+
+# Health of every Hollow, from the ordinary ones to the Vasto Lordes.
+hollowHealth = 1.0
+# Damage dealt by every Hollow: claws, Cero and their other moves.
+hollowDamage = 1.0
+# Health of the captains, Jidanbo, Arrancar, Espada and Privaron Espada.
+# 1.25: pack weapons, artifacts and techniques shorten these fights; more than 1.25 no longer fits inside one Bankai.
+npcHealth = 1.25
+# Damage dealt by the captains, Jidanbo, Arrancar, Espada and Privaron Espada.
+# 1.25: voidite armour takes a third less than the netherite these fights were tuned for.
+npcDamage = 1.25
+# Damage of a player's sword blows with an Asauchi or a Zanpakuto in any form.
+zanpakutoDamage = 1.0
+# Damage of a player's techniques: sword techniques, Cero, Quincy arrows, Fullbring blasts.
+techniqueDamage = 1.0
+# A further factor on zanpakutoDamage and techniqueDamage when the target is another player.
+# 1.0: Upgrade Arsenal 1.5.0 already multiplies every player-on-player hit by 0.35 and caps it at 40% of max health.
+pvpDamage = 1.0
+# Spirit XP from every source.
+spiritXp = 1.0
+# Kan dropped by Hollows and paid out by the Proving Pit.
+kan = 1.0

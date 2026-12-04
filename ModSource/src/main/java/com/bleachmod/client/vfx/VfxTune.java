@@ -74,6 +74,14 @@ public final class VfxTune {
     public static final int KOTOTSU_LIGHT = 0xF0E8FF;
     // Royal Palace: steam of the hot spring.
     public static final int STEAM = 0xE4EEF2;
+    // Pass 3. Daiguren Hyorinmaru's ice flowers: purple diamond petals.
+    public static final int ICE_LOTUS = 0xA07CE8;
+    // Shunko: white lightning and wind, a cold blue edge.
+    public static final int SHUNKO_WHITE = 0xF4F7FF;
+    public static final int SHUNKO_BLUE = 0xA6C2FF;
+    // Sekkiseki: dull grey-violet, Reiatsu going dead (no glow colour; never white-hot).
+    public static final int SEKKI_GREY = 0x7E7888;
+    public static final int SEKKI_VIOLET = 0x67548C;
     /** Screen: the pressure vignette colour, and the strongest a full-screen flash may be. */
     public static final int PRESSURE_VIGNETTE = 0x0A0206;
     public static final float FLASH_MAX_ALPHA = 0.85f;

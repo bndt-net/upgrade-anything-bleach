@@ -1,4 +1,4 @@
-"""The 22 worn charm designs (see generate_worn.py for output, wornkit.py for the helpers).
+"""The 34 worn charm designs (see generate_worn.py for output, wornkit.py for the helpers).
 
 Each builder takes icon=False/True. icon=True gives the same object without the parts that only make
 sense on a body (the cord round the neck, the head strap ...) so tools/textures/charms.py can render
@@ -805,6 +805,308 @@ def kenpachi_bells(icon=False):
     return m
 
 
+# ============================================================================= later charms (goods, relics, Privaron)
+SQ4_BLUE = ramp("e6f2ff", "a8d0ff", "6aa6f4", "3a7ad8", "2456b0", "163a84")
+SAND = ramp("fff6dc", "f6e6bc", "e8d09c", "d6b67c", "bc9a60", "9a7a48", "765a34")
+LURE = ramp("ffffe8", "fff6b0", "ffe070", "f8bc3c", "d89424", "a86c18", "784a10")
+FLESH = ramp("d8a07a", "b87c58", "98603e", "784628", "5a3018", "3c1e0c")
+HORN = ramp("8c889c", "626074", "46445a", "323042", "222030", "161420", "0c0a12")
+LEAD = ramp("dce4ec", "b4c0cc", "8c9aa8", "6c7a8a", "525e6e", "3c4654", "2a323e")
+RUNE = ramp("ffffff", "d8f8ff", "9ae6ff", "54c8ff", "2a9cf0")
+WING = ramp("4a5a50", "34423a", "24302a", "18201c", "0e1410", "060a08")
+EYE_Y = ramp("fffcc0", "fff070", "f0cc30", "c89a18")
+
+
+def squad_four_satchel(icon=False):
+    """Squad Four medical satchel: a brown leather bag with a deep front flap carrying the blue
+    rindo (gentian) crest, a cream canvas front pocket, a dark-gold buckle; worn at the left hip on a
+    broad strap that crosses the chest to the right shoulder and comes back down across the back."""
+    m = WornModel("squad_four_satchel")
+    rindo = union(*[circle(0.2 * math.cos(math.radians(90 + 72 * k)), 0.5 + 0.2 * math.sin(math.radians(90 + 72 * k)), 0.13)
+                    for k in range(5)])
+    leather = Mat("leather", LEATHER, tone=1.4, noise=0.15, hl=1.1, rim=1.0, pattern=grain(3.4, 0.35))
+    flap = Mat("flap", LEATHER, tone=1.1, noise=0.12, hl=1.4, rim=1.1,
+               pattern=combine(ink(rindo, 1), ink(stroke([(-1.5, -0.02), (1.5, -0.02)], 0.06), 2)),
+               alts=[SQ4_BLUE[1:], LEATHER[4:]])
+    canvas = Mat("canvas", CLOTH, tone=2.6, noise=0.1, hl=0.9, rim=0.9, pattern=stripes(0.3, 0.2, 0.5, "u"))
+    buckle = Mat("buckle", DKGOLD, tone=1.6, noise=0.1, hl=1.7, rim=0.9)
+    strap = Mat("strap", LEATHER, tone=2.4, noise=0.12, hl=0.9, rim=0.6, pattern=along_el(0.55, 0.12, 0.7))
+    # bag body, canvas pocket, flap with a rolled top edge
+    vbox(m, (-1.6, -1.4, -1.25), (1.6, 1.0, -0.05), leather, name="bag")
+    vbox(m, (-1.4, -1.3, -1.38), (1.4, -0.2, -1.25), canvas, name="pocket")
+    vbox(m, (-1.66, -0.12, -1.48), (1.66, 1.06, -1.25), flap, name="flap")
+    vbox(m, (-1.66, 1.0, -1.48), (1.66, 1.16, -0.05), flap.variant("lid", pattern=None, tone=1.6), name="lid")
+    vbox(m, (-0.22, -0.42, -1.56), (0.22, -0.02, -1.4), buckle, name="buckle")
+    vbox(m, (-0.08, -0.3, -1.62), (0.08, -0.12, -1.56), buckle.variant("tongue", tone=3.0), name="tongue")
+    for s in (-1, 1):
+        vbox(m, (s * 1.6 - 0.12, -0.6, -0.9), (s * 1.6 + 0.12, 0.85, -0.4), buckle, name="ring")
+    if not icon:
+        side_f = (1, 0, 0)
+        a = (-1.72, 0.7, -0.65)
+        pts = [a, (-5.1, 10.2, -0.1), (-5.1, 10.38, 0.2), (-5.1, 10.38, 3.8), (-5.1, 10.2, 4.1),
+               (1.3, 1.0, 4.1), (1.48, 1.0, 3.8), (1.48, 0.9, 0.2), (1.72, 0.7, -0.65)]
+        sides = [side_f, (1, 0, 0), side_f, (1, 0, 0), side_f, (0, 1, 0), (0, 1, 0), (0, 1, 0)]
+        for (p, q), sd in zip(zip(pts[:-1], pts[1:]), sides):
+            rod(m, p, q, 0.85, strap, side=sd, tz=0.14, ext=0.08)
+    else:
+        cord(m, bez((-1.2, 1.1, -0.65), (0, 3.0, -0.65), (1.2, 1.1, -0.65), 6), 0.26, strap)
+    return m
+
+
+def grand_fisher_lure(icon=False):
+    """Grand Fisher's lure: the fleshy angler stalk he dangles from his head, clipped to the sash at the
+    right hip; it arcs up and outward and dangles a glowing gold bulb with a small dark figure inside."""
+    m = WornModel("grand_fisher_lure")
+    stalk = Mat("stalk", FLESH, tone=1.8, noise=0.15, hl=1.0, rim=0.9, pattern=along_el(0.45, 0.25, 0.7))
+    clip = Mat("clip", BLACK, tone=2.4, noise=0.1, hl=1.4, rim=0.7)
+    # worn: clipped at the outer edge of the right hip, the bulb hangs out past the hip in front of the arm
+    oc = np.array((-1.9, -0.9, -0.9)) if not icon else np.array((1.4, -1.2, 0.0))
+    figure = union(circle(oc[0], oc[1] + 0.22, 0.12), poly([(oc[0] - 0.16, oc[1] + 0.08), (oc[0] + 0.16, oc[1] + 0.08),
+                                                             (oc[0] + 0.24, oc[1] - 0.34), (oc[0] - 0.24, oc[1] - 0.34)]))
+    bulb = Mat("bulb", LURE, tone=1.6, noise=0.08, hl=1.6, rim=0.7, light=0.25,
+               pattern=combine(ink(figure, 1, lim=-0.3), glow(oc[0] - 0.2, oc[1] + 0.2, oc[2] - 0.6, 0.9, 1.6)),
+               alts=[ramp("6a3a18", "4a2610", "301808")])
+    base = np.array((0, 1.0, -0.35)) if not icon else np.array((-1.6, -1.9, 0.0))
+    if not icon:
+        vbox(m, (-0.3, 0.7, -0.45), (0.3, 1.4, -0.05), clip, name="clip")
+    path = bez(base, base + ((-0.1, 2.6, -0.3) if not icon else (0.1, 3.4, 0)), (oc[0], base[1] + 1.6, oc[2]), 6)
+    for k, (p, q) in enumerate(zip(path[:-1], path[1:])):
+        rod(m, p, q, 0.34 - 0.03 * k, stalk, ext=0.06)
+    rod(m, path[-1], oc + (0, 0.62, 0), 0.12, stalk)
+    # bulb: three crossed blocks round, a bright cap and a drip under it
+    for ang in (0, 45):
+        cube(m, oc, (0.52, 0.42, 0.52), bulb, vf(oc, ry=ang) @ vf(-oc), "bulb")
+    cube(m, oc, (0.36, 0.6, 0.36), bulb, name="bulb")
+    cube(m, oc + (0, 0.62, 0), (0.18, 0.08, 0.18), stalk, name="cap")
+    cube(m, oc + (0, -0.7, 0), (0.1, 0.12, 0.1), bulb.variant("drip", pattern=None, tone=2.4), name="drip")
+    return m
+
+
+def runuganga_heart(icon=False):
+    """Runuganga's heart: a lumpy heart of packed Hueco Mundo sand with a gold glyph burning in it and
+    sand trickling from its point, bound with rough cord and hung round the neck."""
+    m = WornModel("runuganga_heart")
+    cy = -4.3 if not icon else 0.0
+    f = vf((0, cy, -0.5))
+    glyph = union(stroke([(-0.45, 0.35), (0.45, -0.45)], 0.09), stroke([(0.45, 0.35), (-0.45, -0.45)], 0.09),
+                  stroke([(-0.45, 0.35), (-0.45, -0.1)], 0.08), stroke([(0.45, 0.35), (0.45, -0.1)], 0.08),
+                  stroke([(-0.2, -0.75), (0.2, -0.75)], 0.08))
+    sand = Mat("sand", SAND, tone=2.0, noise=0.35, hl=1.1, rim=1.2, ao=0.7,
+               pattern=combine(ink(xform2(glyph, 0, cy), 1), wk.spots(3.0, 0.8, 2)), alts=[GOLD[:4], SAND[4:]])
+    sand2 = sand.variant("sand2", tone=1.6)
+    rope = Mat("rope", PLANK, tone=3.4, noise=0.15, hl=0.8, rim=0.7, pattern=along_el(0.22, 0.45, 0.9))
+    heart = union(circle(-0.5, 0.35, 0.62), circle(0.5, 0.35, 0.62), poly([(-1.08, 0.2), (1.08, 0.2), (0.0, -1.45)]))
+    B = (-1.2, -1.5, 1.2, 1.05)
+    slab(m, heart, B, 0.1, -0.3, 0.3, sand, f, "heart")
+    slab(m, offset(heart, -0.22), B, 0.1, -0.48, -0.3, sand2, f, "heart2")
+    slab(m, offset(heart, -0.5), B, 0.1, -0.6, -0.48, sand2, f, "heart3")
+    for p, r in (((0.05, -1.7, -0.1), 0.1), ((-0.05, -2.0, -0.05), 0.08), ((0.08, -2.3, -0.1), 0.06)):
+        cube(m, p, r, sand.variant("grain", pattern=None, tone=3.0), f, "trickle")
+    # rope binding across the top and the bail
+    rod(m, (-1.0, 0.55, -0.42), (1.0, 0.55, -0.42), 0.16, rope, f)
+    link(m, (0, 1.25, 0), (0, 1, 0), (0, 0, 1), 0.6, 0.4, 0.12, rope, f)
+    if not icon:
+        for s in (-1, 1):
+            cord(m, [(0, cy + 1.45, -0.5), (s * 1.3, cy + 2.6, -0.12), (s * 2.6, -0.05, -0.1)], 0.15, rope)
+            cord(m, [(s * 2.6, -0.05, -0.1), (s * 2.6, -0.05, 4.1), (s * 1.0, -0.45, 4.12), (0, -0.5, 4.12)], 0.15, rope)
+    return m
+
+
+def vasto_crown_shard(icon=False):
+    """Baraggan's crown shard: a broken arc of his gold crown, three spikes (the right one snapped),
+    a red jewel at the front, worn tilted on top of the head."""
+    m = WornModel("vasto_crown_shard")
+    gold = Mat("gold", GOLD, tone=2.2, noise=0.12, hl=1.8, rim=1.1)
+    dk = Mat("band", DKGOLD, tone=2.2, noise=0.12, hl=1.5, rim=1.0,
+             pattern=ink(union(*[circle(-1.1 + 0.55 * k, 0.22, 0.08) for k in range(5)]), 1), alts=[DKGOLD[4:]])
+    gem = Mat("gem", CRIMSON, tone=2.0, noise=0.08, hl=1.9, rim=0.6, light=0.3)
+    f = vf((1.0, 4.15, -1.6), rz=-10) if not icon else vf((0, -1.0, 0))
+    spikes = union(poly([(-1.5, 0.7), (-0.8, 0.7), (-1.25, 1.9)]), poly([(-0.55, 0.7), (0.55, 0.7), (0.0, 2.6)]),
+                   poly([(0.75, 0.7), (1.45, 0.7), (1.3, 1.25), (1.05, 1.15), (0.95, 1.5)]))
+    band = poly([(-1.6, 0.0), (1.35, 0.0), (1.55, 0.35), (1.3, 0.55), (1.5, 0.78), (-1.6, 0.78)])
+    B = (-1.7, -0.05, 1.7, 2.7)
+    for ang, (u0, u1) in ((14, (-1.7, -0.5)), (0, (-0.5, 0.65)), (-14, (0.65, 1.7))):
+        piece = inter(union(spikes, band), rect(u0, -0.1, u1, 2.8))
+        g = f @ vf(((u0 + u1) / 2, 0, 0), ry=ang) @ vf((-(u0 + u1) / 2, 0, 0))
+        slab(m, piece, B, 0.1, -0.15, 0.15, gold, g, "crown")
+        slab(m, inter(band, rect(u0, -0.1, u1, 0.6)), B, 0.1, -0.25, -0.15, dk, g, "band")
+    cube(m, (0, 1.05, -0.2), (0.22, 0.26, 0.12), gem, f, "gem")
+    cube(m, (0, 1.05, -0.3), (0.12, 0.16, 0.06), gem.variant("gem2", tone=1.2), f, "gem")
+    return m
+
+
+def vasto_shark_tooth(icon=False):
+    """Harribel's shark tooth: one big serrated white tooth with a dark root, worn as an earring from
+    the left ear on a small silver ring."""
+    m = WornModel("vasto_shark_tooth")
+    serr = union(*[circle(s * (0.5 - 0.1 * k), 0.75 - 0.35 * k, 0.07) for k in range(5) for s in (-1, 1)])
+    ivory = Mat("tooth", BONE, tone=1.8, noise=0.15, hl=1.6, rim=1.2,
+                alts=[BONE[4:]])
+    root = Mat("root", BLACK, tone=2.2, noise=0.15, hl=0.9, rim=0.6, pattern=along_el(0.25, 0.4, 0.8))
+    silver = Mat("silver", SILVER, tone=2.4, noise=0.1, hl=1.7, rim=1.0)
+    tooth = poly([(-0.6, 0.95), (0.6, 0.95), (0.42, 0.3), (0.06, -1.3), (-0.05, -1.3), (-0.48, 0.2)])
+    if not icon:
+        f = vf((4.45, -2.55, 0.5), ry=-90)      # clear of the hat layer (head + 0.25)
+    else:
+        f = vf((0, -0.3, 0))
+    ivory.pattern = wk.local_ink(serr, f, 1)
+    B = (-0.65, -1.35, 0.65, 1.0)
+    slab(m, tooth, B, 0.08, -0.16, 0.16, ivory, f, "tooth")
+    slab(m, offset(tooth, -0.18), B, 0.08, -0.24, 0.24, ivory.variant("ridge", tone=1.4), f, "ridge")
+    vbox(m, (-0.62, 0.9, -0.2), (0.62, 1.2, 0.2), root, f, "root")
+    link(m, (0, 1.55, 0), (0, 1, 0), (0, 0, 1), 0.7, 0.5, 0.1, silver, f)
+    return m
+
+
+def vasto_horn(icon=False):
+    """The Horned Hollow's horn: a black curved horn with a pale band round its broken base, lashed
+    across the back of the left hip under the sash with red cord, tip curling up."""
+    m = WornModel("vasto_horn")
+    horn = Mat("horn", HORN, tone=1.8, noise=0.15, hl=1.5, rim=0.9, pattern=along_el(0.5, 0.15, 0.6))
+    base = Mat("base", BONE, tone=3.0, noise=0.2, hl=1.2, rim=1.0, pattern=wk.spots(2.5, 0.75, 1),
+               alts=[ramp("a8a090", "8c8474", "6c6456")])
+    cordm = Mat("cord", RED_CORD, tone=2.4, noise=0.12, hl=0.8, pattern=along_el(0.25, 0.4, 0.9))
+    w = -0.6 if not icon else 0.0
+    pts = bez((-1.9, -0.2, w), (0.9, -1.4, w), (1.9, 1.4, w), 7)
+    widths = (0.95, 0.85, 0.74, 0.62, 0.5, 0.38, 0.26)
+    for k, (p, q) in enumerate(zip(pts[:-1], pts[1:])):
+        rod(m, p, q, widths[k], horn if k else base, side=(0, 0, 1), ext=0.08)
+    d = hk.vnorm(pts[-1] - pts[-2])
+    rod(m, pts[-1], pts[-1] + d * 0.45, 0.14, horn)
+    vbox(m, (-2.0, -0.75, w - 0.55), (-1.88, 0.35, w + 0.55), base.variant("break", tone=4.0), name="break")
+    # lashing: two wraps on the horn, cords up to a knot on the sash
+    for k in (2, 4):
+        d_ = hk.vnorm(pts[k + 1] - pts[k])
+        rod(m, pts[k] - d_ * 0.08, pts[k] + d_ * 0.08, widths[k] + 0.14, cordm, side=(0, 0, 1), name="wrap")
+    if not icon:
+        cord(m, [pts[2] + (0, widths[2] / 2, 0), (-0.3, 1.0, -0.2)], 0.1, cordm)
+        cord(m, [pts[4] + (0, widths[4] / 2, 0), (0.1, 1.0, -0.2)], 0.1, cordm)
+        cube(m, (-0.1, 1.05, -0.2), (0.3, 0.16, 0.12), cordm, name="sash_knot")
+    return m
+
+
+def vasto_pale_mask(icon=False):
+    """The White's pale mask: a smooth white Hollow mask with a single red stripe falling through its
+    left eye, black eye slits with a yellow iris and a carved grin; tied on at the right side of the
+    head like a festival mask, its black cord running over the crown and round the back."""
+    m = WornModel("vasto_pale_mask")
+    eyes = union(poly([(-1.25, 0.55), (-0.3, 0.25), (-0.35, -0.05), (-1.15, 0.15)]),
+                 poly([(1.25, 0.55), (0.3, 0.25), (0.35, -0.05), (1.15, 0.15)]))
+    iris = circle(-0.7, 0.25, 0.1)
+    stripe = union(stroke([(-0.75, 2.05), (-0.75, 0.6)], 0.26), stroke([(-0.75, -0.15), (-0.75, -2.0)], 0.26))
+    teeth = union(*[rect(-0.9 + k * 0.26, -1.35, -0.8 + k * 0.26, -1.0) for k in range(8)])
+    grin = rect(-0.95, -1.2, 1.05, -1.14)
+    bone = Mat("mask", BONE, tone=1.6, noise=0.12, hl=1.3, rim=1.2, ao=0.6,
+               pattern=combine(ink(stripe, 1), ink(union(teeth, grin), 2)), alts=[pl.MASK_RED, VOID])
+    void = Mat("void", VOID, tone=2.4, noise=0.1, hl=0.2, rim=0.2, pattern=ink(iris, 1, lim=-0.3), alts=[EYE_Y])
+    strap = Mat("strap", BLACK, tone=3.2, noise=0.12, hl=0.8, rim=0.5, pattern=along_el(0.6, 0.12, 0.8))
+    f = vf((-4.2, -0.2, 0.3), ry=90) if not icon else wk.ID
+    face = union(ellipse(0, 0.35, 1.7, 1.75), poly([(-1.55, -0.2), (1.55, -0.2), (1.0, -1.7), (0.4, -2.05), (-0.4, -2.05),
+                                                     (-1.0, -1.7)]))
+    B = (-1.8, -2.1, 1.8, 2.15)
+    slab(m, face, B, 0.1, -0.04, 0.1, void, f, "back")
+    slab(m, diff(face, offset(eyes, 0.04)), B, 0.1, -0.3, -0.04, bone, f, "mask")
+    slab(m, diff(offset(face, -0.3), offset(eyes, 0.2)), B, 0.1, -0.45, -0.3, bone, f, "mask2")
+    slab(m, diff(offset(face, -0.85), offset(eyes, 0.35), rect(-2, -2.2, 2, -0.9)), B, 0.1, -0.55, -0.45,
+         bone.variant("brow", tone=1.3), f, "mask3")
+    if not icon:
+        for a_, b_ in zip([(-4.08, 1.3, -1.2), (-4.08, 4.08, -0.8), (4.08, 4.08, -0.8), (4.08, 0.6, 1.2), (4.08, 0.6, 4.08),
+                           (-4.08, 0.6, 4.08)],
+                          [(-4.08, 4.08, -0.8), (4.08, 4.08, -0.8), (4.08, 0.6, 1.2), (4.08, 0.6, 4.08), (-4.08, 0.6, 4.08),
+                           (-4.08, 0.6, 1.9)]):
+            rod(m, a_, b_, 0.36, strap, side=(0, 1, 0) if abs(a_[1] - b_[1]) < 0.5 else (1, 0, 0), tz=0.14, ext=0.07)
+    return m
+
+
+def vasto_wing_bone(icon=False):
+    """Ulquiorra's wing bone: the black arm-bone of his bat wing with three finger spurs and a ragged
+    dark membrane between them, growing from the right shoulder blade."""
+    m = WornModel("vasto_wing_bone")
+    bone = Mat("bone", HORN, tone=2.4, noise=0.15, hl=1.6, rim=0.9)
+    web = Mat("web", WING, tone=1.6, noise=0.15, hl=0.6, rim=0.6, ao=0.4,
+              pattern=stripes(0.5, 0.12, 0.8, "u"))
+    # worn on the back (the viewer stands behind the wearer): the wing reaches out to the wearer's right,
+    # which is the viewer's LEFT there, so u is flipped; the icon keeps it reaching right
+    s = -1.0 if not icon else 1.0
+    S = np.array((s, 1.0, 1.0))
+    root = np.array((0.0, 0.0, -0.5))
+    elbow = np.array((1.8, 2.2, -0.7)) * S
+    wrist = np.array((3.1, 3.5, -0.8)) * S
+    tips = [np.array(p) * S for p in ((4.0, 0.6, -0.75), (2.7, 0.2, -0.7), (1.45, 0.7, -0.65))]
+    rod(m, root, elbow, 0.5, bone, ext=0.1)
+    rod(m, elbow, wrist, 0.4, bone, ext=0.08)
+    cube(m, elbow, 0.33, bone.variant("joint", tone=1.8), name="joint")
+    cube(m, wrist, 0.28, bone.variant("joint", tone=1.8), name="joint")
+    rod(m, wrist, wrist + (0.25 * s, 0.6, 0), 0.22, bone)
+    for t in tips:
+        rod(m, wrist, t, 0.2, bone, ext=0.05)
+    # membrane: scalloped between the spurs, a thin sheet just behind the bones
+    outline = [(s * u, v) for u, v in ((0.2, 0.25), (1.8, 2.2), (3.1, 3.5), (4.0, 0.6), (3.4, 1.0), (2.7, 0.2),
+                                       (2.1, 0.95), (1.45, 0.7), (0.9, 1.0))]
+    slab(m, poly(outline), (min(0.0, 4.2 * s), 0.0, max(0.0, 4.2 * s), 3.7), 0.12, -0.62, -0.5, web, name="web")
+    cube(m, root + (0, 0, 0.2), (0.55, 0.55, 0.3), bone.variant("socket", tone=3.2), name="socket")
+    return m
+
+
+def reiatsu_weights(icon=False):
+    """Reiatsu training weights: a padded band round the ankle hung with four lead plates, each cut
+    with a glowing blue seal line, and a silver buckle at the front. One model per leg."""
+    m = WornModel("reiatsu_weights")
+    band = Mat("band", BLACK, tone=2.4, noise=0.12, hl=0.9, rim=0.6, pattern=stripes(0.35, 0.18, 0.6, "v"))
+    rune = union(stroke([(-0.45, 0.35), (0.45, 0.35)], 0.1), stroke([(0, 0.35), (0, -0.35)], 0.1),
+                 stroke([(-0.35, -0.35), (0.35, -0.35)], 0.1))
+    lead = Mat("lead", LEAD, tone=2.6, noise=0.2, hl=1.5, rim=1.1, ao=0.6,
+               pattern=wk.local_ink(rune, vf((0, 0, 0)), 1), alts=[RUNE])
+    buckle = Mat("buckle", SILVER, tone=2.0, noise=0.1, hl=1.8, rim=1.0)
+    a, b = 2.3, 2.02
+    vbox(m, (-a, -0.7, -a), (a, 0.7, -b), band, name="band")
+    vbox(m, (-a, -0.7, b), (a, 0.7, a), band, name="band")
+    vbox(m, (-a, -0.7, -b), (-b, 0.7, b), band, name="band")
+    vbox(m, (b, -0.7, -b), (a, 0.7, b), band, name="band")
+    # plates: front pair either side of the buckle, one on each side, one at the back
+    plates = [vf((-1.2, 0, -a), ry=0), vf((1.2, 0, -a), ry=0), vf((-a, 0, 0), ry=90), vf((a, 0, 0), ry=-90),
+              vf((0, 0, a), ry=180)]
+    for pf in plates:
+        lead_p = lead.variant("lead", pattern=wk.local_ink(rune, pf @ vf((0, 0, -0.42)), 1))
+        vbox(m, (-0.75, -0.85, -0.42), (0.75, 0.85, 0.0), lead_p, pf, "plate")
+    vbox(m, (-0.3, -0.45, -a - 0.2), (0.3, 0.45, -a), buckle, name="buckle")
+    vbox(m, (-0.15, -0.3, -a - 0.28), (0.15, 0.3, -a - 0.2), buckle.variant("pin", tone=3.2), name="pin")
+    return m
+
+
+DIGITS = {
+    "0": ["###", "#.#", "#.#", "#.#", "###"],
+    "1": ["##.", ".#.", ".#.", ".#.", "###"],
+    "3": ["###", "..#", ".##", "..#", "###"],
+    "5": ["###", "#..", "###", "..#", "###"],
+    "7": ["###", "..#", ".#.", ".#.", ".#."],
+}
+
+
+def privaron_number(n, icon=False):
+    """Privaron Espada number: a rough, chipped plate of Hollow bone with its three-digit number cut
+    deep into a black recess, cracks in the bone; pinned to the right breast with two black pins."""
+    m = WornModel("privaron_number_" + n)
+    rows = [".".join(DIGITS[c][r] for c in n) for r in range(5)]
+    px = 0.2
+    glyph = bitmap_sdf(rows, -5.5 * px, 2.5 * px, px)
+    plate = poly([(-1.75, 0.85), (-1.2, 1.05), (-0.3, 0.95), (0.4, 1.06), (1.3, 0.92), (1.75, 1.0), (1.68, 0.2),
+                  (1.78, -0.55), (1.55, -1.02), (0.6, -0.92), (-0.2, -1.05), (-1.1, -0.94), (-1.72, -1.0), (-1.62, -0.2)])
+    crack = union(stroke([(-1.6, 0.8), (-1.35, 0.7)], 0.07), stroke([(1.4, -0.95), (1.2, -0.75), (1.3, -0.68)], 0.07))
+    bone = Mat("bone", BONE, tone=2.4, noise=0.2, hl=1.3, rim=1.3, pattern=combine(ink(crack, 1), wk.spots(2.4, 0.8, 1)),
+               alts=[ramp("a89c86", "8c806a", "6c604e")])
+    recess = Mat("recess", VOID, tone=1.4, noise=0.1, hl=0.3, rim=0.2)
+    pin = Mat("pin", BLACK, tone=2.0, noise=0.1, hl=1.6, rim=0.6)
+    B = (-1.8, -1.1, 1.8, 1.1)
+    slab(m, plate, B, 0.1, -0.1, 0.12, recess, name="core")
+    slab(m, diff(plate, glyph), B, 0.1, -0.36, -0.1, bone, name="face")
+    slab(m, diff(offset(plate, -0.12), offset(plate, -0.36)), B, 0.1, -0.44, -0.36,
+         bone.variant("edge", tone=2.0), name="edge")
+    for u in (-1.45, 1.45):
+        cube(m, (u, 0.72, -0.42), (0.12, 0.12, 0.08), pin, name="pin")
+    return m
+
+
 BUILDERS = {
     "substitute_badge": substitute_badge,
     "lieutenants_badge": lieutenants_badge,
@@ -828,4 +1130,16 @@ BUILDERS = {
     "mask_fragment_charm": mask_fragment_charm,
     "omamori": omamori,
     "kenpachi_bells": kenpachi_bells,
+    "squad_four_satchel": squad_four_satchel,
+    "grand_fisher_lure": grand_fisher_lure,
+    "runuganga_heart": runuganga_heart,
+    "vasto_crown_shard": vasto_crown_shard,
+    "vasto_shark_tooth": vasto_shark_tooth,
+    "vasto_wing_bone": vasto_wing_bone,
+    "vasto_horn": vasto_horn,
+    "vasto_pale_mask": vasto_pale_mask,
+    "reiatsu_weights": reiatsu_weights,
+    "privaron_number_103": lambda icon=False: privaron_number("103", icon),
+    "privaron_number_105": lambda icon=False: privaron_number("105", icon),
+    "privaron_number_107": lambda icon=False: privaron_number("107", icon),
 }

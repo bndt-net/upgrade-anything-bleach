@@ -71,6 +71,11 @@ public final class QuestClient {
         return Component.translatable("quest.bleachmod.ui." + key, args).getString();
     }
 
+    /** Handbook Lore and Index text under {@code guide.bleachmod.ui.<key>}. */
+    public static String trGuide(String key, Object... args) {
+        return Component.translatable("guide.bleachmod.ui." + key, args).getString();
+    }
+
     private QuestClient() {
     }
 }

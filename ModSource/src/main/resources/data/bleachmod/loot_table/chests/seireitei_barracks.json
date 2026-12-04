@@ -369,6 +369,19 @@
         "type": "minecraft:random_chance",
         "chance": 0.08
       }
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:asauchi"
+        }
+      ]
     }
   ],
   "random_sequence": "bleachmod:chests/seireitei_barracks"

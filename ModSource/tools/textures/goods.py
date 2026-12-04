@@ -551,42 +551,69 @@ def gigai_charm():
 
 
 def soul_glove():
-    """A red glove with a white flaming-skull emblem on the back of the hand."""
+    """Rukia's soul glove: a red glove seen from the back of the hand, fingers up and the thumb out to the
+    side, a turned-down cuff, and on the back of the hand the white skull with flames rising round it."""
     s = Sprite(32)
-    red = ramp("ff7a6a", "d83a30", "a02220", "681212")
-    palm = ellipse_set(15, 18, 8, 7.5)
+    red = ramp("ff8a76", "e8483a", "c42a26", "8e1a1c", "5a0e12")
+    # fingers: four rounded columns with a dark crease between each
     fingers = set()
-    for i, fx in enumerate([9, 13, 17, 21]):
-        top = 6 if i in (1, 2) else 8
-        for y in range(top, 15):
-            for x in range(fx, fx + 3):
-                fingers.add((x, y))
-    thumb = poly_set([(6, 15), (3, 10), (5, 9), (9, 15)])
-    cuff = {(x, y) for x in range(9, 23) for y in range(24, 30)}
-    hand = palm | fingers | thumb
-    fill_dome(s, hand, red, 12, 12, 11, 12)
-    for fx in (12, 16, 20):
-        for y in range(9, 15):
-            s.put(fx, y, red[3])
+    for i, (fx, top) in enumerate(((8, 7), (12, 4), (16, 3), (20, 6))):
+        col = {(x, y) for x in range(fx, fx + 4) for y in range(top, 15)}
+        col -= {(fx, top), (fx + 3, top)}                     # rounded tips
+        fingers |= col
+    back = poly_set([(8, 13), (23, 13), (23, 22), (21, 25), (10, 25), (8, 22)])
+    thumb = poly_set([(8, 15), (3, 11), (2, 13), (5, 18), (8, 22)])
+    hand = fingers | back | thumb
+    for (x, y) in hand:
+        k = max(1, min(2, dome(x, y, 15, 16, 11, 13)))
+        if (x + 1, y) not in hand or (x, y + 1) not in hand:
+            k = max(k, 3)
+        elif (x - 1, y) not in hand or (x, y - 1) not in hand:
+            k = max(0, k - 1)
+        s.put(x, y, red[k + (1 if k == 3 else 0)])
+    for fx, top in ((11, 8), (15, 5), (19, 7)):
+        for y in range(top, 14):
+            s.put(fx, y, red[4])                             # creases between the fingers
+    for (x, y) in ((4, 13), (5, 14), (6, 15), (7, 16)):
+        s.put(x, y, red[3])                                  # thumb crease
+    for fx in (9, 13, 17, 21):
+        s.put(fx, 13, red[3])                                # knuckle line
+    # turned-down cuff, a darker red band with a white trim
+    cuff = {(x, y) for x in range(7, 25) for y in range(25, 30)}
     for (x, y) in cuff:
-        s.put(x, y, C("2a2a30") if y > 24 else C("4a4a52"))
-        if x == 22 or y == 29:
-            s.put(x, y, C("18181c"))
-    # skull emblem
-    w = C("ffffff")
-    skull = ellipse_set(15.5, 17, 3.4, 3.0)
+        k = 2 if x < 16 else 3
+        if y == 25:
+            k = 1
+        if x == 24 or y == 29:
+            k = 4
+        s.put(x, y, red[k])
+    for x in range(7, 25):
+        s.put(x, 26, C("f4efe8") if x < 20 else C("cfc8c0"))
+    # emblem: a white skull, black eyes and teeth, white flames licking up round its crown
+    w, ws = C("ffffff"), C("d4d0d8")
+    flame = [".f.....f.f.", ".ff..f.ff..", "fff.ff.fff.", "ffffffffff.", ".ffffffff..", ]
+    fl = {(10 + i, 9 + j) for j, row in enumerate(flame) for i, ch in enumerate(row) if ch == "f"}
+    for (x, y) in fl:                                         # dark edge so the flames stand off the red
+        for dx, dy in N4:
+            q = (x + dx, y + dy)
+            if q not in fl and s.has(*q):
+                s.put(*q, red[4])
+    for (x, y) in fl:
+        s.put(x, y, C("ffffff") if y < 12 else C("ffe9a8"))
+    skull = ellipse_set(15.0, 16.0, 4.0, 3.4) | {(x, y) for x in range(13, 18) for y in (19, 20)}
     for (x, y) in skull:
-        s.put(x, y, w)
-    for x in range(13, 19):
-        s.put(x, 20, w if x % 2 else C("d8d8d8"))
-    for p in [(14, 17), (17, 17), (14, 16), (17, 16)]:
-        s.put(*p, INK)
-    s.put(15, 19, INK)
-    s.put(16, 19, INK)
-    # blue flame above the skull
-    for (x, y) in [(14, 13), (15, 12), (16, 12), (17, 13), (15, 11), (16, 10)]:
-        s.put(x, y, C("6ad8ff"))
-    s.outline(C("2a0808"))
+        for dx, dy in N4:
+            q = (x + dx, y + dy)
+            if q not in skull and q not in fl and s.has(*q):
+                s.put(*q, red[4])
+    for (x, y) in skull:
+        s.put(x, y, w if x + y < 32 else ws)
+    for p in ((12, 16), (13, 16), (16, 16), (17, 16), (13, 17), (16, 17)):
+        s.put(*p, INK)                                       # eye sockets
+    s.put(15, 18, INK)                                       # nose
+    s.put(14, 20, INK)
+    s.put(16, 20, INK)                                       # teeth
+    s.outline(C("2a0608"))
     return s
 
 
@@ -665,7 +692,6 @@ def paper_lantern_item():
     return s
 
 
-KON_Y = ramp("fff2a0", "f8d040", "d8a020", "a8740c")
 KON_TAN = ramp("f4c27e", "e0a256", "bc7e38", "8a5622")     # the plush item icon: orange-tan, as mod_soul_kon
 
 
@@ -993,33 +1019,46 @@ def zanpakuto_stand():
 
 def kon_plush_block():
     """Atlas for the Kon plush model: face (0..8 x 0..7), fur (8..16 x 0..8), belly (0..6 x 8..14),
-    paws (6..8 x 8..13), mane / ear insides / tail tuft (8..16 x 8..16)."""
+    paws (6..8 x 8..13), mane / ear insides / tail tuft (8..16 x 8..16). Orange-tan fur and a dark brown
+    mane, the same palette as the plush item icon and the mod_soul_kon model."""
     s = Sprite(16)
-    mane = ramp("f8c060", "e09a2a", "b0721a", "7a4c0e")
+    fur = KON_TAN
+    mane = ramp("9c6638", "7c4a24", "5c3416", "3a200a")
+    cream = C("fff6d0")
+    for y in range(16):
+        for x in range(16):
+            s.put(x, y, fur[1])                              # the unused corner too, so the tile is opaque
     for y in range(8):
         for x in range(8, 16):
-            s.put(x, y, KON_Y[1] if (x + y) % 4 else KON_Y[2])
+            k = 1 if (x + y * 3) % 5 else 2                  # short plush fur: a soft two-tone nap
+            if (x * 7 + y * 3) % 11 == 0:
+                k = 0
+            s.put(x, y, fur[k])
     for y in range(8, 16):
         for x in range(8, 16):
             s.put(x, y, mane[1] if (x * 2 + y) % 3 else mane[2])
+            if (x + y * 2) % 7 == 0:
+                s.put(x, y, mane[0])
     for y in range(8, 14):
         for x in range(0, 6):
-            s.put(x, y, C("fff8d8") if 1 <= x <= 4 and y >= 9 else KON_Y[1])
-    s.put(2, 12, C("a87a2a"))
+            s.put(x, y, cream if 1 <= x <= 4 and y >= 9 else fur[1])
+    s.put(2, 12, fur[3])                                     # belly-button stitch
+    s.put(3, 12, fur[3])
     for y in range(8, 13):
         for x in range(6, 8):
-            s.put(x, y, KON_Y[2] if y < 11 else C("e8a8a0"))
+            s.put(x, y, fur[2] if y < 11 else C("e8a8a0"))   # paw, pink pad
     # face (8 wide x 7 tall)
     face = [
         "yyyyyyyy",
         "yKwyyKwy",
         "yKKyyKKy",
-        "yymmmmyy",
-        "ymnnnnmy",
+        "yymnnmyy",
+        "ymddddmy",
         "yymrrmyy",
-        "yyyyyyyy",
+        "zzzzzzzz",
     ]
-    pal = {"y": KON_Y[1], "K": INK, "w": C("ffffff"), "m": C("fff6d0"), "n": C("6a1a1a"), "r": C("c03a3a")}
+    pal = {"y": fur[1], "z": fur[2], "K": INK, "w": C("ffffff"), "m": cream, "n": C("8a4a2a"), "d": C("6a1a1a"),
+           "r": C("c03a3a")}
     s.stamp(face, pal, 0, 0)
     return s
 

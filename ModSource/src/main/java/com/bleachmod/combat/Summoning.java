@@ -292,12 +292,8 @@ final class Summoning {
     private static void column(ServerLevel level, BlockPos pos) {
         Vec3 base = Vec3.atBottomCenterOf(pos).add(0, 1, 0);
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 0.6f);
-        Vfx.play(level, base, VfxKind.AURA, new Vec3(0, 1, 0), 1.5f, COLUMN_COLOR);
-        Delayed.repeat(0, 4, CombatStats.SUMMON_DELAY_TICKS / 4, i -> {
-            double height = 1 + i * 0.4;
-            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, base.x, base.y + height / 2, base.z, 12, 0.25, height / 2, 0.25, 0.01);
-            level.sendParticles(ParticleTypes.END_ROD, base.x, base.y + height, base.z, 4, 0.2, 0.1, 0.2, 0.02);
-        });
+        // Runs 60 ticks (SUMMON_DELAY_TICKS) and bursts just before the summons arrive.
+        Vfx.play(level, base, VfxKind.SUMMON_COLUMN, Vec3.ZERO, 1f, COLUMN_COLOR);
     }
 
     private static void spawn(ServerLevel level, BlockPos centre, EntityType<?> type, ServerPlayer summoner, boolean hostile) {

@@ -189,7 +189,8 @@ public final class CombatItems {
     public static final DeferredItem<ReishiBowItem> GINREI_KOJAKU = REGISTER.registerItem("ginrei_kojaku", ReishiBowItem::new,
             p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<SeeleSchneiderItem> SEELE_SCHNEIDER = tab(REGISTER.registerItem("seele_schneider",
-            SeeleSchneiderItem::new, p -> sword(p, PathStats.SEELE_SCHNEIDER_DAMAGE, PathStats.SEELE_SCHNEIDER_SPEED).rarity(Rarity.RARE)));
+            SeeleSchneiderItem::new, p -> sword(p, PathStats.SEELE_SCHNEIDER_DAMAGE, PathStats.SEELE_SCHNEIDER_SPEED)
+                    .durability(PathStats.SEELE_SCHNEIDER_DURABILITY).rarity(Rarity.RARE)));
     /** The empty base tube the four spell tubes are crafted from (Design/Expansion.md section 14). */
     public static final DeferredItem<GintoItem> GINTO = tab(REGISTER.registerItem("ginto", p -> new GintoItem(p, null),
             p -> p.stacksTo(16).rarity(Rarity.UNCOMMON)));

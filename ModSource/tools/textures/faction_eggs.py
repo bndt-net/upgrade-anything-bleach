@@ -78,9 +78,79 @@ def faction_egg(body, spot, motif, hair, accent, second):
     return s
 
 
+def _inside(x, y):
+    return 1 <= y <= 14 and abs(x + 0.5 - 8) <= eggs.EGG_HW[y - 1] - 0.5
+
+
+def soul_reaper_egg():
+    """A Soul Reaper: black shihakusho egg; a face under black hair, the white kosode collar crossing in a V
+    under the black robe, and the hilt of a zanpakuto at the left hip."""
+    s = eggs.egg("1c1c22", "2c2c34", "none", "ffffff")
+    rows = [
+        "...kKKk...",
+        "..kKkkKk..",
+        "..kSSSSk..",
+        "..SkSSkS..",
+        "...SssS...",
+        ".W.....W..",
+        "..W...W...",
+        "...W.W....",
+        "....W.....",
+    ]
+    pal = {"k": C("121014"), "K": C("3e3d48"), "S": C("e8c4a0"), "s": C("c99c78"), "W": C("f2f0ea")}
+    m = Sprite(16)
+    m.stamp(rows, pal, 3, 2)
+    for (x, y), c in m.px.items():
+        if _inside(x, y):
+            s.put(x, y, c)
+    hilt = (((2, 9), C("f2f0ea")), ((3, 10), C("4a3060")), ((3, 9), C("6a4a8a")), ((4, 10), C("f2f0ea")),
+            ((4, 11), C("6a4a8a")), ((5, 11), C("4a3060")), ((5, 12), C("e8c040")), ((6, 11), C("e8c040")),
+            ((6, 12), C("8a6a3a")))
+    for (x, y), c in hilt:                                # zanpakuto hilt at the hip: wrapped grip, gold guard
+        if _inside(x, y):
+            s.put(x, y, c)
+    return s
+
+
+def kototsu_egg():
+    """The Kototsu, the Dangai's Cleaner: a black, train-like mass filling the egg, ridged across like the
+    front of a locomotive, with its single headlight glaring out of the middle."""
+    s = eggs.egg("141418", "2c2c34", "none", "ffffff")
+    body = ramp("4a4a58", "34343e", "24242c", "16161c", "0c0c10")
+    for y in range(1, 15):
+        for x in range(16):
+            if not _inside(x, y):
+                continue
+            dx, dy = (x + 0.5 - 8) / 6.0, (y - 8.0) / 7.0
+            d = -0.6 * dx - 0.7 * dy                      # rounded front, lit from the top left
+            k = 1 if d > 0.35 else 2 if d > -0.25 else 3
+            if y == 11:
+                k = 0                                     # lit top edge of the bumper ridge
+            elif y == 12:
+                k = 4                                     # its shadow
+            s.put(x, y, body[k])
+    for (x, y) in ellipse_set(7.5, 7.5, 3.2, 3.2):
+        if _inside(x, y):
+            s.put(x, y, C("5a5230"))                      # faint glare round the lamp
+    glow = [(6, 7), (7, 6), (8, 6), (9, 7), (9, 8), (8, 9), (7, 9), (6, 8)]
+    for p in glow:
+        s.put(*p, C("d8b840"))                            # halo
+    for p in ((7, 7), (8, 7), (7, 8), (8, 8)):
+        s.put(*p, C("fff07a"))                            # the one light
+    s.put(7, 7, C("ffffff"))
+    for x in range(4, 12):
+        if _inside(x, 13):
+            s.put(x, 13, body[0] if x % 2 else body[3])   # a grille at the bottom, like a cowcatcher
+    return s
+
+
+EGG_DRAW = {"soul_reaper": soul_reaper_egg, "kototsu": kototsu_egg}   # eggs drawn whole instead of from a motif
+
+
 def main():
     for mob, args in MOBS.items():
-        faction_egg(*args).save(os.path.join(ITEM_DIR, mob + "_spawn_egg.png"))
+        spr = EGG_DRAW[mob]() if mob in EGG_DRAW else faction_egg(*args)
+        spr.save(os.path.join(ITEM_DIR, mob + "_spawn_egg.png"))
 
 
 if __name__ == "__main__":

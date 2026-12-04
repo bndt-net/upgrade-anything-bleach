@@ -340,7 +340,8 @@ public final class ProvingPit {
         if (daily) Ledger.set(starter, Ledger.get(starter).withPitDay(run.tier, today));
         int t = run.tier - 1;
         Vec3 at = run.centre.add(0, 1.2, 0);
-        Kan.drop(run.level, at, PitStats.REWARD_KAN[t] * (daily ? PitStats.DAILY_KAN_MULTIPLIER : 1));
+        int kan = PitStats.REWARD_KAN[t] * (daily ? PitStats.DAILY_KAN_MULTIPLIER : 1);
+        Kan.drop(run.level, at, (int) Math.round(kan * com.bleachmod.core.Balance.kan()));
         RandomSource random = run.level.getRandom();
         if (daily || random.nextFloat() < PitStats.RELIC_CHANCE[t]) dropItem(run, at, relicRoll(run.tier, random));
         if (run.tier == PitStats.TIERS) {

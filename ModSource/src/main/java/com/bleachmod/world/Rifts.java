@@ -5,6 +5,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 import com.bleachmod.BleachMod;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -14,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -66,7 +69,18 @@ public final class Rifts extends SavedData {
 
     /** As {@link #openRift(ServerLevel, BlockPos, int)}, with the axis the rift's plane runs along. */
     public static boolean openRift(ServerLevel level, BlockPos near, Direction.Axis axis, int durationTicks) {
-        Optional<BlockPos> bottom = findRoom(level, near);
+        return openRift(level, near, axis, durationTicks, null);
+    }
+
+    /**
+     * As above, opened by {@code by} (a player using a Garganta Shard): spots where protection refuses {@code by} a
+     * block (NeoForge's place event) count as no room. No rift opens in a sealed world ({@link Travel#sealed}).
+     */
+    public static boolean openRift(ServerLevel level, BlockPos near, Direction.Axis axis, int durationTicks, @Nullable Entity by) {
+        if (Travel.sealed(level)) {
+            return false;
+        }
+        Optional<BlockPos> bottom = findRoom(level, near, by);
         if (bottom.isEmpty()) {
             return false;
         }
@@ -82,14 +96,15 @@ public final class Rifts extends SavedData {
         return true;
     }
 
-    private static Optional<BlockPos> findRoom(ServerLevel level, BlockPos near) {
+    private static Optional<BlockPos> findRoom(ServerLevel level, BlockPos near, @Nullable Entity by) {
         for (int dy : new int[] {0, 1, -1, 2, -2}) {
             BlockPos bottom = near.above(dy);
             boolean free = true;
             for (int i = 0; i < WorldRules.RIFT_HEIGHT && free; i++) {
                 BlockPos pos = bottom.above(i);
                 BlockState state = level.getBlockState(pos);
-                free = level.isInWorldBounds(pos) && (state.isAir() || state.canBeReplaced()) && state.getFluidState().isEmpty();
+                free = level.isInWorldBounds(pos) && (state.isAir() || state.canBeReplaced()) && state.getFluidState().isEmpty()
+                        && Travel.mayPlace(level, pos, by);
             }
             if (free) {
                 return Optional.of(bottom);

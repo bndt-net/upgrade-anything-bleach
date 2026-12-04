@@ -51,6 +51,11 @@ public final class CombatHooks {
         return alwaysNoticed(player) ? CombatStats.BELLS_NOTICE_MULTIPLIER : 1f;
     }
 
+    /** Technique ready times (game time) of a player, read-only; null when none. Used by the cooldown HUD sync. */
+    public static java.util.Map<Technique, Long> techniqueReadyTimes(java.util.UUID player) {
+        return Techniques.readyTimes(player);
+    }
+
     private CombatHooks() {
     }
 }

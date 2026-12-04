@@ -39,6 +39,11 @@ public final class WorldRules {
 
     /** How far (horizontally) arrival looks for safe ground before building a platform. */
     public static final int SAFE_SEARCH_RADIUS = 16;
+    /**
+     * A Garganta arrival this close (horizontally) to Las Noches' footprint is moved out past it. Larger than
+     * {@link #SAFE_SEARCH_RADIUS}, so the safe-ground search cannot drift back against the walls.
+     */
+    public static final int FORTRESS_ARRIVAL_MARGIN = 24;
     /** How far around the arrival point a Senkaimon looks for an existing gate before building one. */
     public static final int GATE_SEARCH_RADIUS = 12;
 

@@ -546,8 +546,8 @@ public final class CombatStats {
     /** Bond at which the tooltip gains its line. */
     public static final int BOND_TOOLTIP = 150;
     /** Awakening chance on break: Bond / this percent, capped at the max. */
-    public static final int BOND_CHANCE_DIVISOR = 10;
-    public static final int BOND_CHANCE_MAX_PERCENT = 60;
+    public static final int BOND_CHANCE_DIVISOR = 4;
+    public static final int BOND_CHANCE_MAX_PERCENT = 90;
     /** The awakened Asauchi starts at min(cap, Bond / divisor) Imprint. */
     public static final int BOND_IMPRINT_DIVISOR = 2;
     public static final int BOND_IMPRINT_CAP = 300;

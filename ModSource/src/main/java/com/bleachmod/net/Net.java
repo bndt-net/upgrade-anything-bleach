@@ -17,6 +17,7 @@ public final class Net {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(AbilityKeyPayload.TYPE, AbilityKeyPayload.STREAM_CODEC, Net::onAbilityKey);
         registrar.playToServer(OpenCharmsPayload.TYPE, OpenCharmsPayload.STREAM_CODEC, Net::onOpenCharms);
+        registrar.playToClient(CooldownSyncPayload.TYPE, CooldownSyncPayload.STREAM_CODEC); // handler: client.HudClient
     }
 
     private static void onAbilityKey(AbilityKeyPayload payload, IPayloadContext context) {

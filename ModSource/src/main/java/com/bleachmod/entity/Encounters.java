@@ -19,6 +19,8 @@ import com.bleachmod.vfx.VfxKind;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -49,7 +51,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * (unless the Hollow is "beneath you") a boss bar shown only to the encounter's players. The Hollow is scaled by the
  * pressure gap with transient attribute modifiers (gone when it unloads or the encounter ends). A Hollow is one
  * encounter at a time; every first-timer who joins it sees the card and the bar, the highest gap sets the scaling, and
- * every first-timer who dealt damage gets the first-kill reward. In memory only; all server side.
+ * every first-timer who dealt damage gets the first-kill reward. All server side. The running encounter is in memory;
+ * the minimum to resume it (gap, enraged, first-timers, damagers) is also kept in the Hollow's own NeoForge persistent
+ * data ({@link #SAVE_KEY}), so after a restart or chunk reload the bar, scaling and helper list come back the first time
+ * the Hollow targets or is hurt by a player, and the first-kill reward still reaches every helper.
  *
  * <p>Not for: Hollows the player cannot notice, /test showcase mobs, Gillians called by a Hooleer (they never give
  * rewards), creative or spectator players. Summoning-circle Hollows do count.
@@ -58,6 +63,8 @@ public final class Encounters {
     private static final Identifier HEALTH_ID = BleachMod.id("encounter_health");
     private static final Identifier DAMAGE_ID = BleachMod.id("encounter_damage");
     private static final Identifier SPEED_ID = BleachMod.id("encounter_enrage");
+    /** Key in the Hollow's persistent data holding a running encounter. */
+    private static final String SAVE_KEY = "bleachmod_encounter";
 
     private static final class Encounter {
         final HollowEntity hollow;
@@ -96,8 +103,8 @@ public final class Encounters {
 
     private static void engage(HollowEntity hollow, ServerPlayer player, boolean dealtDamage) {
         if (!(hollow.level() instanceof ServerLevel level) || player.isCreative() || player.isSpectator()) return;
-        Encounter e = ACTIVE.get(hollow.getUUID());
-        if (e != null && dealtDamage) e.damagers.add(player.getUUID());
+        Encounter e = active(hollow, true);
+        if (e != null && dealtDamage && e.damagers.add(player.getUUID())) persist(e);
         if (!eligible(hollow) || !SpiritSense.senses(hollow, player)) return;
         HollowKind kind = hollow.kind();
         if (Bestiary.get(player).hasKilled(kind)) return;
@@ -123,6 +130,7 @@ public final class Encounters {
         }
         e.firstTimers.add(player.getUUID());
         if (dealtDamage) e.damagers.add(player.getUUID());
+        persist(e);
 
         card(player, hollow, g);
         if (g != Gap.BENEATH_YOU) {
@@ -130,6 +138,50 @@ public final class Encounters {
             if (fresh) hollow.roar(level, false);
         }
         syncBar(e, level.getServer());
+    }
+
+    // ------------------------------------------------------------------ saving with the Hollow
+
+    /**
+     * The running encounter of this Hollow: in memory, or resumed from its persistent data after a reload. With
+     * {@code resume} false (the Hollow is dying) only the lists are read back, nothing is re-applied to the Hollow.
+     */
+    private static Encounter active(HollowEntity hollow, boolean resume) {
+        Encounter e = ACTIVE.get(hollow.getUUID());
+        if (e != null || !hollow.getPersistentData().contains(SAVE_KEY)) return e;
+        CompoundTag tag = hollow.getPersistentData().getCompoundOrEmpty(SAVE_KEY);
+        e = new Encounter(hollow);
+        e.gap = tag.getIntOr("gap", 0);
+        e.scale = Gap.of(e.gap);
+        tag.read("first", UUIDUtil.CODEC_LINKED_SET).ifPresent(e.firstTimers::addAll);
+        tag.read("damagers", UUIDUtil.CODEC_SET).ifPresent(e.damagers::addAll);
+        if (!resume) return e;
+        if (!eligible(hollow)) {
+            forget(hollow);
+            return null;
+        }
+        ACTIVE.put(hollow.getUUID(), e);
+        // Transient modifiers were lost with the unload: put them back, keeping the saved health share.
+        scale(hollow, e.scale, false);
+        if (tag.getBooleanOr("enraged", false)) {
+            e.enraged = true;
+            modifier(hollow, Attributes.MOVEMENT_SPEED, SPEED_ID, EncounterStats.ENRAGE_SPEED);
+            modifier(hollow, Attributes.FLYING_SPEED, SPEED_ID, EncounterStats.ENRAGE_SPEED);
+        }
+        return e;
+    }
+
+    private static void persist(Encounter e) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("gap", e.gap);
+        tag.putBoolean("enraged", e.enraged);
+        tag.store("first", UUIDUtil.CODEC_LINKED_SET, e.firstTimers);
+        tag.store("damagers", UUIDUtil.CODEC_SET, e.damagers);
+        e.hollow.getPersistentData().put(SAVE_KEY, tag);
+    }
+
+    private static void forget(HollowEntity hollow) {
+        hollow.getPersistentData().remove(SAVE_KEY);
     }
 
     /** Health and damage bonuses for the band; heals to full at the start, keeps the health share on a rescale. */
@@ -215,6 +267,7 @@ public final class Encounters {
                 modifier(h, Attributes.MOVEMENT_SPEED, SPEED_ID, EncounterStats.ENRAGE_SPEED);
                 modifier(h, Attributes.FLYING_SPEED, SPEED_ID, EncounterStats.ENRAGE_SPEED);
                 h.roar(level, true);
+                persist(e);
                 for (UUID id : e.firstTimers) {
                     ServerPlayer p = server.getPlayerList().getPlayer(id);
                     if (p != null && p.level() == level) {
@@ -242,6 +295,7 @@ public final class Encounters {
         modifier(h, Attributes.MOVEMENT_SPEED, SPEED_ID, 0);
         modifier(h, Attributes.FLYING_SPEED, SPEED_ID, 0);
         if (h.getHealth() > h.getMaxHealth()) h.setHealth(h.getMaxHealth());
+        forget(h);
     }
 
     static void onServerStopping(ServerStoppingEvent event) {
@@ -278,7 +332,9 @@ public final class Encounters {
      */
     static void onHollowDeath(HollowEntity hollow, ServerPlayer killer) {
         if (!(hollow.level() instanceof ServerLevel level)) return;
-        Encounter e = ACTIVE.remove(hollow.getUUID());
+        Encounter e = active(hollow, false);
+        ACTIVE.remove(hollow.getUUID());
+        forget(hollow);
         if (e != null && e.bar != null) {
             e.bar.setProgress(0f);
             e.bar.removeAllPlayers();

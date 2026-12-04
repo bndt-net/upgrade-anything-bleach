@@ -119,6 +119,12 @@ public final class CharmLayer extends RenderLayer<AvatarRenderState, PlayerModel
                 }
                 int index = groups.merge(anchor.group(), 1, Integer::sum) - 1;
                 out.add(new Worn(anchor, index, quads, fallback, stack.hasFoil()));
+                if (quads != null && CharmAnchors.paired(id)) {
+                    // a pair (weights on both ankles): the same model again on the opposite limb
+                    CharmAnchors.Anchor twin = CharmAnchors.mirror(anchor);
+                    int twinIndex = groups.merge(twin.group(), 1, Integer::sum) - 1;
+                    out.add(new Worn(twin, twinIndex, quads, null, stack.hasFoil()));
+                }
             }
             if (!out.isEmpty()) {
                 state.setRenderData(WORN, out);
@@ -143,6 +149,8 @@ public final class CharmLayer extends RenderLayer<AvatarRenderState, PlayerModel
                 case BODY -> model.body;
                 case RIGHT_ARM -> model.rightArm;
                 case LEFT_ARM -> model.leftArm;
+                case RIGHT_LEG -> model.rightLeg;
+                case LEFT_LEG -> model.leftLeg;
             };
             if (!part.visible) {
                 continue;

@@ -27,6 +27,8 @@ final class VfxInstance {
     /** ... and the camera is in first person (keep things out of the player's face). */
     boolean firstPerson;
     int age;
+    /** How many times a looping or held instance has restarted at age 0 (0 during the first run). */
+    int cycle;
     /** Looping instances stop when the clock passes this (the driver refreshes it every tick). */
     int keepUntil;
     /** Secondary layers allowed (near enough and particle setting above Minimal). */

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import com.bleachmod.BleachMod;
+import com.bleachmod.quest.MultiblockGuide;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -122,6 +123,19 @@ public final class GreatForge {
     /** The name of what belongs at a fault: the block, or "empty space" for the chimney gap. */
     public static Component describe(Fault fault) {
         return fault.expected() == Blocks.AIR ? Component.translatable("message.bleachmod.forge.empty_space") : fault.expected().getName();
+    }
+
+    /** The handbook page, drawn from {@link #PARTS} in rotation 0 (hearth to the north), the Heart at the centre. */
+    public static MultiblockGuide guide() {
+        List<MultiblockGuide.Cell> cells = new ArrayList<>();
+        cells.add(new MultiblockGuide.Cell(0, 0, 0, MultiblockGuide.block(BuiltInRegistries.BLOCK.getKey(ForgeBlocks.FORGE_HEART.get()).toString())));
+        for (Part part : PARTS) {
+            Block block = part.block().get();
+            MultiblockGuide.Key key = block == Blocks.AIR ? MultiblockGuide.KEEP_EMPTY
+                    : MultiblockGuide.block(BuiltInRegistries.BLOCK.getKey(block).toString());
+            cells.add(new MultiblockGuide.Cell(part.dx(), part.dy(), part.dz(), key));
+        }
+        return MultiblockGuide.of("great_forge", BleachMod.id("forge_heart").toString(), 40, cells);
     }
 
     private GreatForge() {

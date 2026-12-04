@@ -1,12 +1,15 @@
 package com.bleachmod.client;
 
+import com.bleachmod.world.BuildingBlocks;
 import com.bleachmod.world.HollowTide;
 import com.bleachmod.world.WorldRules;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.util.Mth;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -28,6 +31,9 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class WorldClient {
     public static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(WorldClient::onFogColor);
+        // The zabuton's seat entity is invisible, but every entity type needs a renderer or the client crashes.
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+                event.registerEntityRenderer(BuildingBlocks.SEAT.get(), NoopRenderer::new));
     }
 
     private static void onFogColor(ViewportEvent.ComputeFogColor event) {

@@ -39,7 +39,11 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * The Soul Society building set (Design/Expansion.md 19). Sakura is vanilla cherry: nothing is added for it.
@@ -133,10 +137,16 @@ public final class BuildingBlocks {
             p -> new DecorBlock(Shapes.or(Block.column(14.0, 6.0, 8.0), Block.box(2, 0, 2, 4, 6, 4), Block.box(12, 0, 2, 14, 6, 4),
                     Block.box(2, 0, 12, 4, 6, 14), Block.box(12, 0, 12, 14, 6, 14)), p),
             p -> pineWood(p).noOcclusion(), BuildingBlocks::woodFuel);
-    /** A floor cushion. Decorative: the mod has no seat entity yet, so it cannot be sat on. */
-    public static final DeferredBlock<DecorBlock> ZABUTON = block("zabuton", p -> new DecorBlock(Block.column(14.0, 0.0, 3.0), p),
+    /** A floor cushion; use it with an empty hand to sit ({@link SeatEntity}). */
+    public static final DeferredBlock<ZabutonBlock> ZABUTON = block("zabuton", ZabutonBlock::new,
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(0.2f).sound(SoundType.WOOL).ignitedByLava().noOcclusion(),
             p -> p.cookingFuel(ContextIntProviders.COOKING_TIME_WOOL_CARPETS));
+
+    // ---- Seat (the zabuton's invisible rider anchor) ----
+    static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(BleachMod.MODID);
+    /** No renderer of its own: the client registers a {@code NoopRenderer} for it. Never saved to the chunk. */
+    public static final DeferredHolder<EntityType<?>, EntityType<SeatEntity>> SEAT = ENTITIES.registerEntityType("seat",
+            SeatEntity::new, MobCategory.MISC, b -> b.sized(0.4f, 0.2f).passengerAttachments(0f).noSummon().clientTrackingRange(8));
 
     private static DeferredBlock<RotatedPillarBlock> log(String name, MapColor top, MapColor side) {
         return block(name, RotatedPillarBlock::new,

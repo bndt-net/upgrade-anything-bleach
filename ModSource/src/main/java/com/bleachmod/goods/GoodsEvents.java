@@ -74,11 +74,6 @@ public final class GoodsEvents {
     private static final Map<UUID, TeaRegen> TEA_REGEN = new HashMap<>();
     /** Hojicha: game time until which each player cannot freeze. */
     private static final Map<UUID, Long> WARM_UNTIL = new HashMap<>();
-    /** Gigai Charm: what each dead player keeps until they respawn. */
-    private static final Map<UUID, Kept> KEPT = new HashMap<>();
-
-    private record Kept(List<ItemStack> inventory, CharmData charms) {
-    }
 
     private record TeaRegen(long until, float bonus) {
     }
@@ -317,15 +312,19 @@ public final class GoodsEvents {
         }
         inventory.clearContent();
         player.setData(ModAttachments.CHARMS, CharmData.EMPTY);
-        KEPT.put(player.getUUID(), new Kept(items, CharmData.of(charms)));
+        // On the dead player, so it is saved with them: a logout or a server stop on the death screen loses nothing.
+        player.setData(GoodsAttachments.KEPT_ON_DEATH, new GoodsAttachments.Kept(List.copyOf(items), CharmData.of(charms)));
         level.playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1f, 0.8f);
         player.sendSystemMessage(Component.translatable("message.bleachmod.gigai_charm.used").withStyle(ChatFormatting.AQUA));
     }
 
     /** Low priority, so it runs after NeoForge copies the attachments: the kept charms overwrite the empty copy. */
     static void onClone(PlayerEvent.Clone event) {
-        Kept kept = KEPT.remove(event.getOriginal().getUUID());
-        if (kept == null || !event.isWasDeath()) {
+        if (!event.isWasDeath()) {
+            return;
+        }
+        GoodsAttachments.Kept kept = event.getOriginal().getExistingDataOrNull(GoodsAttachments.KEPT_ON_DEATH);
+        if (kept == null || kept.isEmpty()) {
             return;
         }
         Player player = event.getEntity();
@@ -335,6 +334,7 @@ public final class GoodsEvents {
             if (stack.isEmpty()) {
                 continue;
             }
+            stack = stack.copy();
             if (inventory.getItem(slot).isEmpty()) {
                 inventory.setItem(slot, stack);
             } else if (!inventory.add(stack)) {
@@ -402,7 +402,6 @@ public final class GoodsEvents {
         TAKUAN_UNTIL.clear();
         TEA_REGEN.clear();
         WARM_UNTIL.clear();
-        KEPT.clear();
         ReishiLampBlockEntity.clearAll();
         HollowBaitBlock.clearAll();
     }

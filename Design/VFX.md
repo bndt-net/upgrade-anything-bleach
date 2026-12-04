@@ -86,7 +86,7 @@ The spec for the VFX lane. The goal: every signature moment from the anime reads
 | `BLOOD_MIST_SHIELD`, `RESTRUCTURE`, `BLUT_VENE`, `PRESSURE_CRUSH` | target's feet | - | size / colour | `PRESSURE_CRUSH` also pulses the vignette for a nearby local player |
 | `HOMONKA_MARK` | mark point | - | size | |
 | `RAIKOBEN_EXPLOSION` | centre | - | size | big moment: gold sphere, white-out |
-| `ICE_WINGS` | - | - | - | client-driven while `bleachmod:daiguren_hyorinmaru` is held |
+| `ICE_WINGS` | wearer's feet | - | size / colour | client-driven while `bleachmod:daiguren_hyorinmaru` is held; a server call attaches to the nearest living entity within 2 blocks (see pass 3) |
 | `NAME_SLIP` | hand | - | colour = the spirit's | |
 | `DANGAI_KORYU` | - | flow axis | - | client-driven in `bleachmod:dangai` |
 | `KOTOTSU_APPROACH` | front of the Cleaner | its travel | size | call every 40 ticks |
@@ -99,6 +99,18 @@ The spec for the VFX lane. The goal: every signature moment from the anime reads
 | `BRINGER_BLAST` | caster's feet | wave direction | size | |
 | `RESURRECCION` | boss's feet | - | size / boss colour | big moment pillar |
 | `DUEL_START`, `DUEL_END` | arena centre | - | size / colour | |
+
+## New kinds (pass 3): requests from other lanes
+
+| Kind | When | pos | direction | scale / color | Primary read and layers |
+| --- | --- | --- | --- | --- | --- |
+| `SUMMON_COLUMN` | a summoning brazier accepts an offering (3 s before the summons arrive) | top of the brazier | - | size / Reishi colour (default `SHIKAI_BLUE`) | Slow-rising Reishi column over a glowing sigil; motes spiral in from the 5 x 5 circle, streaks climb it, the base glow swells; at 2.85 s a flash, the column flares and a ring rolls out as the summons appear |
+| `SHUNKO_BURST` | Shunko Wraps' wind burst | caster's feet | look (the cone) | size | White lightning crawling over the shoulders and back (primary), wind streaks whipping round the body, two gust arcs and streaks ahead to about 4 blocks, dust kicked along the ground |
+| `SEKKISEKI_FIZZLE` | a technique refused by Sekkiseki (suppressed or cuffed) | the player's feet | - | size | Dull grey-violet sparks thrown out then pulled inward and dead within 0.5 s, a weak flare, a grey wisp; alpha-blended, never white-hot |
+| `BONE_SPEAR_TRAIL` | while a thrown Bone Spear flies | segment start | travel per tick | size | Faint pale whoosh ribbon and bone grit shed behind; client attaches it to `ProjectileKind.BONE_SPEAR` itself |
+| `ICE_WINGS` (reworked) | Daiguren Hyorinmaru (player holding it; Captain Hitsugaya in phase 2 by server call) | wearer's feet | - | size / colour | Two crystalline ice wings unfold from the back over 0.4 s (`icewing` flipbook), then hold; an ice tail from the small of the back to the ground (crossed planes), three purple ice flowers over the shoulders, frost drifting off; a server call every 20 to 40 ticks extends it without re-opening |
+
+Looping effects may mark particle layers `once` (first cycle only: an opening) or `later` (every cycle after it). Body-attached planes (`body=`): the quad's local +X is the body's left and the wing sprites are right wings with the root at the texture's left, so the right wing is `flip=True` with a positive yaw and the left one plain with a negative yaw.
 
 Big moments also play for `RELEASE_BANKAI`, `CERO_IMPACT` when the colour is black (Cero Oscuras), `SENKAIMON_OPEN` and `GARGANTA_OPEN`. `VfxClient.pressure(int level)` (0 to 3) sets the persistent pressure vignette on the local player's screen.
 

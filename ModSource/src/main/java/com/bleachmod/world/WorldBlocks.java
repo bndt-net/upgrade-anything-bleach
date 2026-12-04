@@ -140,6 +140,7 @@ public final class WorldBlocks {
         BuildingBlocks.init();
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        BuildingBlocks.ENTITIES.register(modBus);
     }
 
     private WorldBlocks() {

@@ -129,8 +129,16 @@ final class CombatEvents {
             return;
         }
         DamageSource source = event.getSource();
-        if (source.getEntity() instanceof Player player && Progression.get(player).masked() && maskApplies(player, source)) {
-            event.setAmount(event.getAmount() * CombatStats.MASK_DAMAGE_MULTIPLIER);
+        if (source.getEntity() instanceof Player player && maskApplies(player, source)) {
+            // The server's balance factors for sword blows and techniques (core/Balance, 1.0 unless a pack sets them).
+            boolean technique = Techniques.dealing || source.getDirectEntity() instanceof BleachProjectile;
+            float factor = com.bleachmod.core.Balance.playerDamage(technique, event.getEntity() instanceof Player);
+            if (Progression.get(player).masked()) {
+                factor *= CombatStats.MASK_DAMAGE_MULTIPLIER;
+            }
+            if (factor != 1f) {
+                event.setAmount(event.getAmount() * factor);
+            }
         }
         CharmEffects.onIncomingDamage(event);
         if (!event.isCanceled()) {

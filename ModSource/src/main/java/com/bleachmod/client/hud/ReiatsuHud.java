@@ -43,14 +43,10 @@ public final class ReiatsuHud {
             return;
         }
         SoulData data = Progression.get(player);
-        if (!data.isSoulReaper()) {
+        if (!data.isAwakened()) {
             primed = false;
             return;
         }
-        float max = Math.max(1f, Progression.maxReiatsu(player, data));
-        float target = Math.clamp(data.reiatsu(), 0f, max);
-        animate(data, target);
-
         Font font = mc.font;
         Hud hud = mc.gui.hud;
         int gw = g.guiWidth();
@@ -64,6 +60,16 @@ public final class ReiatsuHud {
         int bottom = Math.min(gh - stackH + 9, gh - MIN_BOTTOM_GAP) + OFFSET_Y;
         int top = bottom - blockH;
         int x0 = gw / 2 - WIDTH / 2 + OFFSET_X;
+
+        // Pressure and technique icons sit beside the bar; Quincy and Fullbringers (no bar here) still get them.
+        SideHud.render(g, font, player, data, x0, x0 + WIDTH, top, s);
+        if (!data.isSoulReaper()) {
+            primed = false;
+            return;
+        }
+        float max = Math.max(1f, Progression.maxReiatsu(player, data));
+        float target = Math.clamp(data.reiatsu(), 0f, max);
+        animate(data, target);
 
         int accent = accent();
         float frac = shown / max;

@@ -1,0 +1,955 @@
+{
+ "chapters": [
+  {
+   "id": "bleach_start",
+   "title": "Bleach: Soul Reaper",
+   "icon": "bleachmod:soul_handbook",
+   "color": 6273256,
+   "text": "Start here: awakening, the three paths and your keys."
+  },
+  {
+   "id": "bleach_paths",
+   "title": "Zanpakuto and paths",
+   "icon": "bleachmod:zangetsu",
+   "color": 8366335,
+   "text": "The nine swords, the Quincy, the Fullbringer and the mask."
+  },
+  {
+   "id": "bleach_hollows",
+   "title": "Hollows and souls",
+   "icon": "bleachmod:hollow_mask",
+   "color": 15263968,
+   "text": "Every Hollow, the Plus souls and who else walks there."
+  },
+  {
+   "id": "bleach_worlds",
+   "title": "Worlds and places",
+   "icon": "bleachmod:senkaimon_lintel",
+   "color": 10473594,
+   "text": "Soul Society, Hueco Mundo, the Dangai, gates and structures."
+  },
+  {
+   "id": "bleach_items",
+   "title": "Soul Reaper goods",
+   "icon": "bleachmod:asauchi_billet",
+   "color": 14263135,
+   "text": "Every other bleachmod item, and how to get it."
+  }
+ ],
+ "topics": [
+  {
+   "id": "bleach_welcome",
+   "chapter": "bleach_start",
+   "group": "Start here",
+   "icon": "bleachmod:soul_handbook",
+   "title": "What this mod is",
+   "text": [
+    "Bleach: Soul Reaper is an unofficial fan mod. You start as a human who can see the restless dead, and grow into a Soul Reaper, a Quincy or a Fullbringer.",
+    "Hollows hunt the living world at night. Soul Society and Hueco Mundo wait beyond the gates.",
+    "- These chapters are the short version. The Soul Reaper's Handbook is the full reference: quests, lore, every structure and multiblock, and an index of every item.",
+    "- Every key of this mod starts unbound. Set them before anything else (see Keys).",
+    "@link topic:bleach_awakening|Awakening",
+    "@link topic:bleach_keys|Keys",
+    "@items bleachmod:soul_handbook"
+   ]
+  },
+  {
+   "id": "bleach_awakening",
+   "chapter": "bleach_start",
+   "group": "Start here",
+   "icon": "bleachmod:reishi_crystal",
+   "title": "Awakening",
+   "text": [
+    "Everyone carries a little latent Reiatsu, spiritual power. It grows as you live near the spirit world:",
+    "- One point for each minute spent within 8 blocks of a Plus soul or inside a bleachmod structure.",
+    "- One point for every 10 hostile mobs you kill.",
+    "- 3 points the first time you open the Soul Reaper's Handbook.",
+    "- Carrying an Asauchi, a Quincy Cross, a Memento or a Substitute Badge fills it at once.",
+    "At 5 you see spirit beings clearly, and Hollows can see you. From then on, choose a path.",
+    "@link topic:bleach_paths|The three paths"
+   ]
+  },
+  {
+   "id": "bleach_paths",
+   "chapter": "bleach_start",
+   "group": "Start here",
+   "icon": "bleachmod:zanpakuto_sealed",
+   "title": "The three paths",
+   "text": [
+    "A player walks one path. The first item you bind decides it, and another path's item will not answer you after that.",
+    "- Soul Reaper: bind an Asauchi. Grow it into your own Zanpakuto, then Shikai, Bankai and the Hollow mask. Fights best up close.",
+    "- Quincy: bind a Quincy Cross (Quincy Ruins). A bow of Reishi that needs no arrows. Fights best at range.",
+    "- Fullbringer: use a Memento (XCUTION Hideout, Abandoned Clinic) with 8 Hollow Fragments in your inventory. Speed and tricks.",
+    "Every path has four stages. The second needs spirit level 10, the third level 30, the fourth level 40, and each also asks a deed.",
+    "@link topic:bleach_soul_reaper|Soul Reaper",
+    "@link topic:bleach_quincy|Quincy",
+    "@link topic:bleach_fullbringer|Fullbringer",
+    "@items bleachmod:asauchi bleachmod:quincy_cross bleachmod:memento"
+   ]
+  },
+  {
+   "id": "bleach_asauchi",
+   "chapter": "bleach_start",
+   "group": "Start here",
+   "icon": "bleachmod:asauchi",
+   "title": "Getting an Asauchi",
+   "text": [
+    "The Asauchi is the nameless sword every Soul Reaper starts with. It is never crafted. There are three ways to get one:",
+    "- Loot and quests: shrines, the Academy Dojo, the Urahara Shop training room, the Royal Palace, and the first Handbook quest, \"Something in the Dark\".",
+    "- A worn-out sword: an ordinary sword keeps count of its kills. When it breaks in the hands of an awakened player with no sword of their own, it may return as an Asauchi (up to a 90% chance for a well-used blade).",
+    "- The Great Forge: once you have reached Bankai, strike an Asauchi Billet at a kindled Great Forge.",
+    "You hold one sword at a time. To change it, perform the Ritual of Surrender.",
+    "@link topic:bleach_build_great_forge|The Great Forge",
+    "@link topic:bleach_build_surrender_ring|Ritual of Surrender",
+    "@items bleachmod:asauchi bleachmod:asauchi_billet"
+   ]
+  },
+  {
+   "id": "bleach_reiatsu",
+   "chapter": "bleach_start",
+   "group": "Start here",
+   "icon": "bleachmod:condensed_reishi",
+   "title": "Reiatsu and spiritual pressure",
+   "text": [
+    "Reiatsu is the blue bar: releases, techniques, Shunpo and the mask spend it, and it refills over time. Spirit levels raise it; spirit XP comes from Hollows, quests and Jinzen.",
+    "Every spirit being has a pressure rating. When something is far stronger than you, its pressure slows and weakens you, and much weaker mobs will not start a fight with you or even flee.",
+    "- Sneak to rein your own pressure in, so you can walk through a village without everything running.",
+    "- Bosses are never pressed; they only press.",
+    "- Sekkiseki seals spirit power within 4 blocks: no release, techniques or Shunpo there."
+   ]
+  },
+  {
+   "id": "bleach_keys",
+   "chapter": "bleach_start",
+   "group": "Keys",
+   "icon": "bleachmod:zangetsu",
+   "title": "Keys",
+   "text": [
+    "Every key of this mod starts unbound, so it never clashes with another mod. Set them in Options > Controls > Key Binds > \"Bleach: Soul Reaper\".",
+    "- Release (cycle form): sealed, Shikai, Bankai. A Quincy draws the bow; a Fullbringer takes form.",
+    "- Special technique (Sneak + key: second technique).",
+    "- Shunpo / Hirenkyaku / Bringer Light: the flash step of your path.",
+    "- Hollow Mask / Blut Vene.",
+    "- Charm slots: the mod's own charm slots."
+   ]
+  },
+  {
+   "id": "bleach_handbook",
+   "chapter": "bleach_start",
+   "group": "The Handbook",
+   "icon": "bleachmod:soul_handbook",
+   "title": "The Soul Reaper's Handbook",
+   "text": [
+    "Every player gets the Soul Reaper's Handbook on first join; craft another from a book and a bone.",
+    "- Quests: the path from your first Hollow to the mask, with rewards.",
+    "- Lore: the history books you find in chests.",
+    "- Index: every item, block and being, with how to get it. A being's page fills in once you have met it.",
+    "- Structures: where each one stands, and every multiblock layer by layer.",
+    "The Handbook's quests also show in the quest path of this pack, as the Soul Reaper tab.",
+    "@items bleachmod:soul_handbook"
+   ]
+  },
+  {
+   "id": "bleach_soul_reaper",
+   "chapter": "bleach_paths",
+   "group": "Soul Reaper",
+   "icon": "bleachmod:zanpakuto_sealed",
+   "title": "The Soul Reaper path",
+   "text": [
+    "- Soul Reaper: use an Asauchi for the first time. It binds to you.",
+    "- Your own Zanpakuto: grow the Asauchi's Imprint to 1000.",
+    "- Shikai: spirit level 10 and 60 seconds of Jinzen with the sealed Zanpakuto.",
+    "- Bankai: spirit level 30 and the kill of a Vasto Lorde, or a Tenshintai used at level 33.",
+    "- Visored: spirit level 40 and the kill of the Horned Hollow. Its Hollow Mask lets you wear the mask and fire Cero.",
+    "@link topic:bleach_imprint|Imprint",
+    "@link topic:bleach_affinity|Which sword you get",
+    "@link topic:bleach_release|Release",
+    "@link topic:bleach_mask|The Hollow Mask"
+   ]
+  },
+  {
+   "id": "bleach_imprint",
+   "chapter": "bleach_paths",
+   "group": "Soul Reaper",
+   "icon": "bleachmod:asauchi",
+   "title": "Imprint",
+   "text": [
+    "An Asauchi grows toward your soul. At 1000 Imprint it becomes your sealed Zanpakuto. Only the owner's deeds count.",
+    "- Hit a hostile mob: +1 (at most 6 hits per target). Kill one: +3.",
+    "- Kill a Hollow, Gillian, Adjuchas or Vasto Lorde: +15, +60, +150 or +400.",
+    "- Carry it on your hotbar: +1 a minute.",
+    "- Jinzen: sneak and hold use, standing still. +1 a second for 5 Reiatsu a second. It counts three times in the Dangai.",
+    "- Konso: use the hilt on a Plus soul to send it on.",
+    "- A Reishi Crystal used with the Asauchi in the other hand: +50. A Tempering Stone: +400.",
+    "- Spirit Thread: Resonance for 5 minutes, which doubles every gain.",
+    "@items bleachmod:asauchi bleachmod:reishi_crystal bleachmod:tempering_stone bleachmod:spirit_thread bleachmod:meditation_mat"
+   ]
+  },
+  {
+   "id": "bleach_affinity",
+   "chapter": "bleach_paths",
+   "group": "Soul Reaper",
+   "icon": "bleachmod:name_slip",
+   "title": "Which sword you get",
+   "text": [
+    "While the Imprint grows, the Asauchi keeps a tally for each of nine spirits. The one with the highest tally becomes your sword.",
+    "- Zangetsu: hits and kills at night under open sky, and Jinzen.",
+    "- Hyorinmaru: hits and kills in the cold, in rain or snow.",
+    "- Sode no Shirayuki: Konso, sending souls on.",
+    "- Senbonzakura: hits landed at full health.",
+    "- Zabimaru: hits landed below half health.",
+    "- Ryujin Jakka: hits on burning targets, or while you burn or stand in a hot biome.",
+    "- Shinso: hits on a target that is not after you.",
+    "- Benihime: Imprint from items.",
+    "- Suzumebachi: hits right after a Shunpo.",
+    "From half way, the tooltip hints at the leading spirit, never its name.",
+    "A Name Slip used with your Asauchi in the other hand fixes the outcome to the name on the slip.",
+    "@items bleachmod:name_slip"
+   ]
+  },
+  {
+   "id": "bleach_release",
+   "chapter": "bleach_paths",
+   "group": "Soul Reaper",
+   "icon": "bleachmod:zangetsu",
+   "title": "Release: Shikai and Bankai",
+   "text": [
+    "The release key turns the sword in your hand from sealed to Shikai to Bankai and back. Each form drains Reiatsu while it lasts; Bankai stops your Reiatsu from refilling.",
+    "The special key fires your sword's technique; sneak and press it for a second technique where the sword has one.",
+    "When your Reiatsu runs out, every form drops.",
+    "@link topic:bleach_keys|Keys"
+   ]
+  },
+  {
+   "id": "bleach_mask",
+   "chapter": "bleach_paths",
+   "group": "Soul Reaper",
+   "icon": "bleachmod:hollow_mask",
+   "title": "The Hollow Mask",
+   "text": [
+    "Defeat the Horned Hollow at spirit level 40 to become Visored. It drops the Hollow Mask, its only source.",
+    "With the mask in your inventory, the mask key puts it on: stronger blows, and the special key fires Cero. It drains Reiatsu and breaks away when you run dry.",
+    "Mask mastery: every 10 Hollows you kill wearing the mask in Hueco Mundo, and only there, the mask holds one second longer (up to 60 seconds).",
+    "@link mob:bleachmod:vasto_horned|The Horned Hollow",
+    "@items bleachmod:hollow_mask bleachmod:mask_fragment_charm"
+   ]
+  },
+  {
+   "id": "bleach_surrender",
+   "chapter": "bleach_paths",
+   "group": "Soul Reaper",
+   "icon": "bleachmod:spirit_lantern",
+   "title": "Ritual of Surrender",
+   "text": [
+    "The Ritual of Surrender gives up your sword for a blank Asauchi. Stand among four Spirit Lanterns, one in each quarter around you and no more than 4 blocks away (or kneel on a Reforging Pool). Sneak, hold your sword and hold use for 10 seconds. Imprint, Soul Affinity and that sword's Shikai and Bankai are lost; your level stays. It costs all your Reiatsu and leaves you weak for 5 minutes.",
+    "@link topic:bleach_build_surrender_ring|The ring, layer by layer"
+   ]
+  },
+  {
+   "id": "bleach_sword_zangetsu",
+   "chapter": "bleach_paths",
+   "group": "The nine swords",
+   "icon": "bleachmod:zangetsu",
+   "title": "Zangetsu",
+   "text": [
+    "\"Zangetsu!\"",
+    "- Shikai: Zangetsu. Techniques: Getsuga Tensho.",
+    "- Bankai: Tensa Zangetsu. Techniques: Getsuga Tensho (Black).",
+    "- It hums like wind under a black moon...",
+    "@items bleachmod:zanpakuto_sealed bleachmod:zangetsu bleachmod:tensa_zangetsu"
+   ]
+  },
+  {
+   "id": "bleach_sword_hyorinmaru",
+   "chapter": "bleach_paths",
+   "group": "The nine swords",
+   "icon": "bleachmod:hyorinmaru",
+   "title": "Hyorinmaru",
+   "text": [
+    "\"Sit upon the frozen heavens, Hyorinmaru!\"",
+    "- Shikai: Hyorinmaru. Techniques: Ice Dragon.",
+    "- Bankai: Daiguren Hyorinmaru. Techniques: Ryusenka.",
+    "- It hums like cold wind...",
+    "@items bleachmod:hyorinmaru_sealed bleachmod:hyorinmaru bleachmod:daiguren_hyorinmaru"
+   ]
+  },
+  {
+   "id": "bleach_sword_sode_no_shirayuki",
+   "chapter": "bleach_paths",
+   "group": "The nine swords",
+   "icon": "bleachmod:sode_no_shirayuki",
+   "title": "Sode no Shirayuki",
+   "text": [
+    "\"Dance, Sode no Shirayuki.\"",
+    "- Shikai: Sode no Shirayuki. Techniques: Some no Mai: Tsukishiro, Tsugi no Mai: Hakuren.",
+    "- Bankai: Hakka no Togame. Techniques: Hakka no Togame.",
+    "- It is cold and still, like fresh snow under the moon...",
+    "@items bleachmod:sode_no_shirayuki_sealed bleachmod:sode_no_shirayuki bleachmod:hakka_no_togame"
+   ]
+  },
+  {
+   "id": "bleach_sword_senbonzakura",
+   "chapter": "bleach_paths",
+   "group": "The nine swords",
+   "icon": "bleachmod:senbonzakura",
+   "title": "Senbonzakura",
+   "text": [
+    "\"Scatter, Senbonzakura.\"",
+    "- Shikai: Senbonzakura. Techniques: Scatter.",
+    "- Bankai: Senbonzakura Kageyoshi. Techniques: Senbonzakura Kageyoshi, Senkei.",
+    "- It whispers like a thousand falling petals...",
+    "@items bleachmod:senbonzakura_sealed bleachmod:senbonzakura bleachmod:senbonzakura_kageyoshi"
+   ]
+  },
+  {
+   "id": "bleach_sword_zabimaru",
+   "chapter": "bleach_paths",
+   "group": "The nine swords",
+   "icon": "bleachmod:zabimaru",
+   "title": "Zabimaru",
+   "text": [
+    "\"Howl, Zabimaru!\"",
+    "- Shikai: Zabimaru. Techniques: Howl.",
+    "- Bankai: Hihio Zabimaru. Techniques: Hikotsu Taiho.",
+    "- It growls like a restless beast...",
+    "@items bleachmod:zabimaru_sealed bleachmod:zabimaru bleachmod:hihio_zabimaru"
+   ]
+  },
+  {
+   "id": "bleach_sword_ryujin_jakka",
+   "chapter": "bleach_paths",
+   "group": "The nine swords",
+   "icon": "bleachmod:ryujin_jakka",
+   "title": "Ryujin Jakka",
+   "text": [
+    "\"Reduce all creation to ash, Ryujin Jakka!\"",
+    "- Shikai: Ryujin Jakka. Techniques: Flame Wave.",
+    "- Bankai: Zanka no Tachi. Techniques: Kyokujitsujin.",
+    "- It is warm to the touch, like banked embers...",
+    "@items bleachmod:ryujin_jakka_sealed bleachmod:ryujin_jakka bleachmod:zanka_no_tachi"
+   ]
+  },
+  {
+   "id": "bleach_sword_shinso",
+   "chapter": "bleach_paths",
+   "group": "The nine swords",
+   "icon": "bleachmod:shinso",
+   "title": "Shinso",
+   "text": [
+    "\"Shoot to kill, Shinso.\"",
+    "- Shikai: Shinso. Techniques: Shoot to Kill.",
+    "- Bankai: Kamishini no Yari. Techniques: Kamishini no Yari, Buto.",
+    "- It feels longer than it looks, and it is smiling...",
+    "@items bleachmod:shinso_sealed bleachmod:shinso bleachmod:kamishini_no_yari"
+   ]
+  },
+  {
+   "id": "bleach_sword_benihime",
+   "chapter": "bleach_paths",
+   "group": "The nine swords",
+   "icon": "bleachmod:benihime",
+   "title": "Benihime",
+   "text": [
+    "\"Awaken, Benihime.\"",
+    "- Shikai: Benihime. Techniques: Nake, Benihime, Chikasumi no Tate.",
+    "- Bankai: Benihime Aratame. Techniques: Restructure.",
+    "- It murmurs like a playful princess...",
+    "@items bleachmod:benihime_sealed bleachmod:benihime bleachmod:benihime_aratame"
+   ]
+  },
+  {
+   "id": "bleach_sword_suzumebachi",
+   "chapter": "bleach_paths",
+   "group": "The nine swords",
+   "icon": "bleachmod:suzumebachi",
+   "title": "Suzumebachi",
+   "text": [
+    "\"Sting all enemies to death, Suzumebachi.\"",
+    "- Shikai: Suzumebachi. Techniques: Flash Sting.",
+    "- Bankai: Jakuho Raikoben. Techniques: Jakuho Raikoben.",
+    "- It buzzes like an angry hornet...",
+    "@items bleachmod:suzumebachi_sealed bleachmod:suzumebachi bleachmod:jakuho_raikoben"
+   ]
+  },
+  {
+   "id": "bleach_quincy",
+   "chapter": "bleach_paths",
+   "group": "Quincy",
+   "icon": "bleachmod:quincy_cross",
+   "title": "The Quincy path",
+   "text": [
+    "Use a Quincy Cross to become a Quincy. Press the release key to draw Kojaku, a bow of Reishi: each shot costs Reiatsu instead of arrows.",
+    "- Ginrei Kojaku (level 10): the wide bow and Licht Regen, a volley of arrows.",
+    "- Vollständig (level 30): wings of light, piercing arrows.",
+    "- Letzt Stil (level 40): Sklaverei draws Reishi from the world for a while.",
+    "- Hirenkyaku is the Quincy flash step; Blut Vene (mask key) halves damage taken but stops your shots.",
+    "- Ginto: fill empty tubes at a water source, then craft them into spells. Anyone can throw them; a Quincy gets the full effect.",
+    "A Quincy destroys Hollows instead of purifying them: more spirit XP, but no Konso, and killing too many tips the balance of souls.",
+    "@items bleachmod:quincy_cross bleachmod:seele_schneider bleachmod:ginto bleachmod:ginto_heizen bleachmod:ginto_gritz bleachmod:ginto_wolke bleachmod:ginto_sprenger"
+   ]
+  },
+  {
+   "id": "bleach_fullbringer",
+   "chapter": "bleach_paths",
+   "group": "Fullbringer",
+   "icon": "bleachmod:memento",
+   "title": "The Fullbringer path",
+   "text": [
+    "Use a Memento with 8 Hollow Fragments in your inventory. It becomes your Fullbring Focus, kept on death.",
+    "- From the start: Bringer Light (flash step, chains in the air) and Bringer Blast (special key). Short falls do not hurt and you mine faster.",
+    "- Clad Fullbring (level 10): absorb 50 Hollow Fragments into the Focus. The release key puts on a clad form.",
+    "- Completed Fullbring (level 30): absorb a Vasto Core. The full bone suit.",
+    "- Soul Pull (sneak + special): pull the block you look at and throw it.",
+    "@items bleachmod:memento bleachmod:fullbring_focus"
+   ]
+  },
+  {
+   "id": "bleach_hollow_classes",
+   "chapter": "bleach_hollows",
+   "group": "About Hollows",
+   "icon": "bleachmod:hollow_fragment",
+   "title": "Hollows and their classes",
+   "text": [
+    "A Hollow is a lost soul with a white mask and a hole where its heart was. Five kinds in each of four classes:",
+    "- Hollow: the living world at night and the dunes of Hueco Mundo. They drop Hollow Fragments.",
+    "- Menos: Gillian class: towering Menos of Hueco Mundo; they fire Cero. Menos Shards, often a Garganta Shard.",
+    "- Menos: Adjuchas class: smaller, smarter Menos. Adjuchas Fangs.",
+    "- Menos: Vasto Lorde class: rare bosses of Hueco Mundo. A Vasto Core and a Garganta Shard, always.",
+    "Hollows drop Kan too. Every kind has a mask trophy; some have a relic.",
+    "@items bleachmod:hollow_fragment bleachmod:menos_shard bleachmod:adjuchas_fang bleachmod:vasto_core bleachmod:garganta_shard"
+   ]
+  },
+  {
+   "id": "bleach_first_encounters",
+   "chapter": "bleach_hollows",
+   "group": "About Hollows",
+   "icon": "bleachmod:fishbone_d_mask",
+   "title": "First encounters",
+   "text": [
+    "The first time a kind of Hollow you have never killed comes for you, it is an Encounter: a name card, a roar and a boss bar.",
+    "How hard it fights depends on the pressure gap between you at the start:",
+    "- Beneath you (you are 15 or more above it): only the name card.",
+    "- Worthy: a boss bar and more health.",
+    "- Dangerous: much more health and damage, and it enrages when hurt.",
+    "- Overwhelming: twice the health and enraged. Run.",
+    "The first kill of a kind pays 3 times the spirit XP and Kan, its mask trophy for sure, and its relic if it has one."
+   ]
+  },
+  {
+   "id": "bleach_konso",
+   "chapter": "bleach_hollows",
+   "group": "About Hollows",
+   "icon": "bleachmod:soul_candy",
+   "title": "Plus souls and Konso",
+   "text": [
+    "A wandering soul, chain on its chest. Perform Konso to send it on before a Hollow finds it.",
+    "Use your sword's hilt on a Plus to send it on. It grows your Asauchi and gives spirit XP, but nothing in Soul Society: the soul has already crossed over.",
+    "@link mob:bleachmod:plus|The Plus"
+   ]
+  },
+  {
+   "id": "bleach_world_soul_society",
+   "chapter": "bleach_worlds",
+   "group": "Worlds",
+   "icon": "bleachmod:rukon_planks",
+   "title": "Soul Society",
+   "text": [
+    "The afterlife: the poor districts of the Rukongai, and at their heart the walled Seireitei of the Gotei 13. Hollows do not come here on their own.",
+    "# How to get there",
+    "Build a Senkaimon and light it with a Hell Butterfly (see the Senkaimon page). You arrive at the same place on the surface, and a return gate is built for you. Carry the Hell Butterfly when you pass, or fall into the Dangai."
+   ]
+  },
+  {
+   "id": "bleach_world_hueco_mundo",
+   "chapter": "bleach_worlds",
+   "group": "Worlds",
+   "icon": "bleachmod:hueco_sand",
+   "title": "Hueco Mundo",
+   "text": [
+    "The endless night desert of the Hollows: white sand, quartz trees, the Menos Forest below, and Las Noches. Reishi lies thick in the air.",
+    "# How to get there",
+    "Use a Garganta Shard: it tears a rift for 20 seconds. Use another to come back. A Hollow killed in the living world sometimes leaves a rift open. Anyone can enter, the living too."
+   ]
+  },
+  {
+   "id": "bleach_world_dangai",
+   "chapter": "bleach_worlds",
+   "group": "Worlds",
+   "icon": "bleachmod:hell_butterfly",
+   "title": "The Dangai",
+   "text": [
+    "The Precipice World between worlds: one long tunnel of Restrictive Current. Stand still or touch a wall and it drags at you. Time runs differently here: meditation counts three times over.",
+    "# How to get there",
+    "Walk through a Senkaimon without a Hell Butterfly. Run east to the bright exit, about 220 blocks. The Cleaner, Kototsu, comes 15 seconds after you and cannot be hurt."
+   ]
+  },
+  {
+   "id": "bleach_world_royal_palace",
+   "chapter": "bleach_worlds",
+   "group": "Worlds",
+   "icon": "bleachmod:reishukaku",
+   "title": "The Royal Palace",
+   "text": [
+    "Squad Zero's floating discs, high above Soul Society. The Reforging Pool, the White Bone Hell spring and the sealed palace door are here.",
+    "# How to get there",
+    "No gate leads up. Find the Shiba House, stand on the Kakaku Cannon holding a Reishukaku and use it (level 20, 50 Reiatsu). Falling off brings you safely down above the cannon."
+   ]
+  },
+  {
+   "id": "bleach_build_senkaimon",
+   "chapter": "bleach_worlds",
+   "group": "Built by hand",
+   "icon": "bleachmod:senkaimon_lintel",
+   "title": "Senkaimon",
+   "text": [
+    "The gate to Soul Society. Build an upright frame: Senkaimon Threshold along the bottom, a Senkaimon Pillar column up each side, Senkaimon Lintel across the top. The inside may be 2 to 5 wide and 3 to 5 tall; fill it all with Shoji Doors. Stand two Spirit Lanterns within 3 blocks of the gate, then use a Hell Butterfly on a door. A Reishi Converter on the lintel lets the living pass. Walk through without a Hell Butterfly and you fall into the Dangai.",
+    "# Layer by layer: the smallest gate, 4 wide and 5 tall, facing south",
+    "- Bottom layer: a Senkaimon Pillar at each end with 2 Senkaimon Thresholds between them. One block in front of each pillar, a Spirit Lantern.",
+    "- Layers 2 to 4: a Pillar at each end with 2 Shoji Doors between them.",
+    "- Top layer: a Pillar at each end with 2 Senkaimon Lintels between them.",
+    "The inside may be 2 to 5 wide and 3 to 5 tall; fill all of it with Shoji Doors.",
+    "@items bleachmod:senkaimon_frame bleachmod:senkaimon_threshold bleachmod:shoji_door bleachmod:senkaimon_lintel bleachmod:spirit_lantern bleachmod:hell_butterfly bleachmod:reishi_converter"
+   ]
+  },
+  {
+   "id": "bleach_build_summoning_circle",
+   "chapter": "bleach_worlds",
+   "group": "Built by hand",
+   "icon": "bleachmod:summoning_brazier",
+   "title": "Summoning Circle",
+   "text": [
+    "Calls Hollows to fight, or souls to send on. A Summoning Brazier in the middle, the eight blocks around it bone blocks, a Spirit Lantern on each corner of the 5 by 5. The brazier burns pale when the circle is whole; use it empty-handed to hear what is missing. Then offer: 4 Hollow Fragments, 4 Menos Shards, 2 Adjuchas Fangs, 1 Vasto Core, 8 Reishi Crystals at night, 1 Soul Candy or 1 Hollow Bait. One call a minute. The Seireitei barrier and the Dangai refuse it.",
+    "# One layer, 5 by 5",
+    "- The Summoning Brazier in the middle.",
+    "- Bone blocks on the 8 blocks around it.",
+    "- A Spirit Lantern on each of the 4 corners.",
+    "- The blocks between may be anything.",
+    "@items bleachmod:summoning_brazier minecraft:bone_block bleachmod:spirit_lantern"
+   ]
+  },
+  {
+   "id": "bleach_build_surrender_ring",
+   "chapter": "bleach_worlds",
+   "group": "Built by hand",
+   "icon": "bleachmod:spirit_lantern",
+   "title": "Ring of Surrender",
+   "text": [
+    "The Ritual of Surrender gives up your sword for a blank Asauchi. Stand among four Spirit Lanterns, one in each quarter around you and no more than 4 blocks away (or kneel on a Reforging Pool). Sneak, hold your sword and hold use for 10 seconds. Imprint, Soul Affinity and that sword's Shikai and Bankai are lost; your level stays. It costs all your Reiatsu and leaves you weak for 5 minutes.",
+    "# One layer",
+    "- You kneel in the middle.",
+    "- 4 Spirit Lanterns, one in each quarter around you, each no more than 4 blocks away. The ring in the Handbook puts them 2 blocks out on each diagonal.",
+    "- Or kneel on a Reforging Pool instead.",
+    "@items bleachmod:spirit_lantern bleachmod:reforging_pool"
+   ]
+  },
+  {
+   "id": "bleach_build_great_forge",
+   "chapter": "bleach_worlds",
+   "group": "Built by hand",
+   "icon": "bleachmod:forge_heart",
+   "title": "Great Forge",
+   "text": [
+    "The endgame smithy: temper plates, fittings and Asauchi billets need it kindled. A 7 by 7 floor of Forge Brick with the Forge Heart sunk in the centre. On the floor: the Soul Forge two blocks north of the Heart with the Bellows beside it, the Forge Anvil right above the Heart, the Quench Trough two blocks south. A Forge Brick pillar 3 high on each corner, topped with a Spirit Lantern. A chimney of 3 Forge Bricks over the hearth, with one empty block for the fire. Use the Heart empty-handed: it outlines what is missing and names the first fault. It kindles by itself when whole and goes cold if a part breaks.",
+    "# Layer by layer, hearth to the north",
+    "- Layer 1: a 7 by 7 floor of Forge Brick with the Forge Heart in the centre.",
+    "- Layer 2: the Forge Anvil on the Heart. The Soul Forge two blocks north of the anvil, the Bellows just west of the Soul Forge. The Quench Trough two blocks south of the anvil. A Forge Brick on each corner.",
+    "- Layer 3: a Forge Brick on each corner. The block above the Soul Forge stays empty for the fire.",
+    "- Layer 4: a Forge Brick on each corner, and one above the empty block: the chimney starts.",
+    "- Layer 5: a Spirit Lantern on each corner pillar, and the chimney.",
+    "- Layer 6: the top of the chimney.",
+    "Use the Heart empty-handed to see what is missing.",
+    "@items bleachmod:forge_heart bleachmod:forge_brick bleachmod:soul_forge bleachmod:bellows bleachmod:forge_anvil bleachmod:quench_trough bleachmod:spirit_lantern"
+   ]
+  },
+  {
+   "id": "bleach_site_roadside_shrine",
+   "chapter": "bleach_worlds",
+   "group": "The living world",
+   "icon": "bleachmod:reishi_crystal",
+   "title": "Roadside Shrine",
+   "text": [
+    "A tiny stone hokora by the road: a shrine box under a little roof, a stone lantern and an offering box.",
+    "# How rare",
+    "Common, on land almost anywhere.",
+    "# Who guards it",
+    "Nobody; a Plus soul often lingers nearby.",
+    "# What lies there",
+    "Reishi Crystals, Spirit Paper, Soul Candy; now and then an Asauchi, a Name Slip, an Omamori or a history book.",
+    "@items bleachmod:reishi_crystal bleachmod:asauchi bleachmod:spirit_paper bleachmod:soul_candy bleachmod:name_slip bleachmod:kan_coin bleachmod:omamori"
+   ]
+  },
+  {
+   "id": "bleach_site_hollow_den",
+   "chapter": "bleach_worlds",
+   "group": "The living world",
+   "icon": "bleachmod:hollow_fragment",
+   "title": "Hollow Den",
+   "text": [
+    "A rough hollow in a cave or hillside: bone blocks, cobwebs, soul sand, and a rift scar on the back wall.",
+    "# How rare",
+    "Common, underground or in hillsides.",
+    "# Who guards it",
+    "Two or three ordinary Hollows.",
+    "# What lies there",
+    "Hollow Fragments, often a Garganta Shard, Reishi Crystals, sometimes a Bone Charm.",
+    "@items bleachmod:hollow_fragment bleachmod:garganta_shard bleachmod:reishi_crystal bleachmod:bone_charm bleachmod:kan_coin bleachmod:asauchi"
+   ]
+  },
+  {
+   "id": "bleach_site_urahara_shop",
+   "chapter": "bleach_worlds",
+   "group": "The living world",
+   "icon": "bleachmod:converter_core",
+   "title": "Urahara Shop",
+   "text": [
+    "An old sweet shop with a sliding-door front. A trapdoor leads down to a vast bare training room.",
+    "# How rare",
+    "Uncommon, in plains, forests and village country.",
+    "# Who guards it",
+    "None; Kisuke Urahara keeps the shop.",
+    "# What lies there",
+    "An Asauchi in the training room chest; Converter Core, Name Slip, Hell Butterfly, Soul Candy and other shop goods by chance.",
+    "@items bleachmod:soul_handbook bleachmod:reishi_crystal bleachmod:spirit_thread bleachmod:shihakusho_kosode bleachmod:shihakusho_hakama bleachmod:shihakusho_waraji bleachmod:tenshintai bleachmod:hell_butterfly bleachmod:converter_core bleachmod:name_slip bleachmod:soul_candy bleachmod:candy_jar bleachmod:gigai_charm bleachmod:onmitsu_hood bleachmod:onmitsu_garb bleachmod:onmitsu_leggings bleachmod:onmitsu_tabi bleachmod:kan_coin"
+   ]
+  },
+  {
+   "id": "bleach_site_torii_shrine",
+   "chapter": "bleach_worlds",
+   "group": "The living world",
+   "icon": "bleachmod:spirit_lantern",
+   "title": "Torii Shrine",
+   "text": [
+    "Stairs under three red torii gates up to a wooden hall with a bell rope, guardian statues and a sacred tree.",
+    "# How rare",
+    "Uncommon, in hills, mountains, cherry groves and forests.",
+    "# Who guards it",
+    "Plus souls by day; at night a Hollow stalks them.",
+    "# What lies there",
+    "Two Spirit Lanterns and a history book; often an Asauchi, sometimes a Hell Butterfly, Name Slip or Omamori.",
+    "@items bleachmod:spirit_lantern bleachmod:asauchi bleachmod:hell_butterfly bleachmod:name_slip bleachmod:tempering_stone bleachmod:reishi_crystal bleachmod:kan_coin bleachmod:omamori"
+   ]
+  },
+  {
+   "id": "bleach_site_soul_burial_ground",
+   "chapter": "bleach_worlds",
+   "group": "The living world",
+   "icon": "bleachmod:soul_candy",
+   "title": "Soul Burial Ground",
+   "text": [
+    "An old graveyard: stone markers, wooden sotoba boards, a dead tree and a caretaker's hut.",
+    "# How rare",
+    "Uncommon, in plains, taiga and swamps.",
+    "# Who guards it",
+    "Several Plus souls, and one Hollow in a den below.",
+    "# What lies there",
+    "Reishi Crystals, Spirit Thread, Soul Candy, often a history book.",
+    "@items bleachmod:reishi_crystal bleachmod:spirit_thread bleachmod:soul_candy bleachmod:kan_coin bleachmod:asauchi"
+   ]
+  },
+  {
+   "id": "bleach_site_abandoned_clinic",
+   "chapter": "bleach_worlds",
+   "group": "The living world",
+   "icon": "bleachmod:substitute_badge",
+   "title": "Abandoned Clinic",
+   "text": [
+    "A two-storey town house with a clinic on the ground floor and a family kitchen upstairs.",
+    "# How rare",
+    "Uncommon, in plains and village country.",
+    "# Who guards it",
+    "None.",
+    "# What lies there",
+    "Soul Candy and healing potions; maybe a Substitute Badge, a Memento, a Kikanshinki or a Kon plush.",
+    "@items bleachmod:soul_candy bleachmod:substitute_badge bleachmod:memento bleachmod:kikanshinki bleachmod:kon_plush bleachmod:kan_coin bleachmod:daikon bleachmod:asauchi"
+   ]
+  },
+  {
+   "id": "bleach_site_visored_warehouse",
+   "chapter": "bleach_worlds",
+   "group": "The living world",
+   "icon": "bleachmod:tempering_stone",
+   "title": "Visored Warehouse",
+   "text": [
+    "A rusted warehouse. Stairs lead down to a huge training cavern with rock spires and a painted sky.",
+    "# How rare",
+    "Rare, in plains, savanna and badlands.",
+    "# Who guards it",
+    "None: nothing spawns inside.",
+    "# What lies there",
+    "A Tempering Stone; maybe a Tenshintai, a Name Slip and history books.",
+    "@items bleachmod:tempering_stone bleachmod:tenshintai bleachmod:hollow_mask_shard bleachmod:name_slip bleachmod:soul_chain_link bleachmod:kan_coin bleachmod:asauchi"
+   ]
+  },
+  {
+   "id": "bleach_site_quincy_ruins",
+   "chapter": "bleach_worlds",
+   "group": "The living world",
+   "icon": "bleachmod:quincy_cross",
+   "title": "Quincy Ruins",
+   "text": [
+    "Broken white walls round a pentagon courtyard inlaid with a blue cross; a half-buried archive.",
+    "# How rare",
+    "Rare, in snowy lands, mountains and old forests.",
+    "# Who guards it",
+    "None.",
+    "# What lies there",
+    "The Quincy Cross and Ginto; Seele Schneider and spell tubes by chance, and Quincy history books.",
+    "@items bleachmod:quincy_cross bleachmod:ginto bleachmod:ginto_heizen bleachmod:ginto_gritz bleachmod:ginto_wolke bleachmod:seele_schneider bleachmod:reishi_ward bleachmod:kan_coin"
+   ]
+  },
+  {
+   "id": "bleach_site_xcution_hideout",
+   "chapter": "bleach_worlds",
+   "group": "The living world",
+   "icon": "bleachmod:memento",
+   "title": "XCUTION Hideout",
+   "text": [
+    "A plain concrete block on the surface hides a stylish lounge below: sofa pit, bar, a training room.",
+    "# How rare",
+    "Rare, on land almost anywhere.",
+    "# Who guards it",
+    "None.",
+    "# What lies there",
+    "A Memento and Hollow Fragments; Soul Candy and a history book by chance.",
+    "@items bleachmod:memento bleachmod:hollow_fragment bleachmod:soul_candy bleachmod:kan_coin"
+   ]
+  },
+  {
+   "id": "bleach_site_rukongai_village",
+   "chapter": "bleach_worlds",
+   "group": "Soul Society",
+   "icon": "bleachmod:spirit_paper",
+   "title": "Rukongai Village",
+   "text": [
+    "Poor wooden houses on dirt paths round a well, and a merchant's stall by the main path.",
+    "# How rare",
+    "Common, away from the Seireitei.",
+    "# Who guards it",
+    "Residents and the Rukongai Merchant.",
+    "# What lies there",
+    "Food, rice and seeds, Spirit Paper, sometimes a history book; the merchant trades for Kan.",
+    "@items bleachmod:spirit_paper bleachmod:rice bleachmod:amanatto bleachmod:water_jug bleachmod:kan_coin bleachmod:persimmon_sapling bleachmod:daikon bleachmod:azuki_beans bleachmod:soybeans bleachmod:asauchi"
+   ]
+  },
+  {
+   "id": "bleach_site_academy_dojo",
+   "chapter": "bleach_worlds",
+   "group": "Soul Society",
+   "icon": "bleachmod:asauchi",
+   "title": "Soul Reaper Academy Dojo",
+   "text": [
+    "The Shin'o Academy training hall: white walls, orange roof, weapon racks and practice dummies.",
+    "# How rare",
+    "Uncommon.",
+    "# Who guards it",
+    "None.",
+    "# What lies there",
+    "An Asauchi and a Shihakusho; often a Tempering Stone or Name Slip, sometimes a Hell Butterfly.",
+    "@items bleachmod:asauchi bleachmod:shihakusho_kosode bleachmod:shihakusho_hakama bleachmod:shihakusho_waraji bleachmod:tempering_stone bleachmod:hell_butterfly bleachmod:reishi_crystal bleachmod:name_slip bleachmod:kido_hood bleachmod:kido_robe bleachmod:kido_sash bleachmod:academy_kosode bleachmod:academy_hakama bleachmod:kan_coin bleachmod:azuki_beans bleachmod:forge_tongs"
+   ]
+  },
+  {
+   "id": "bleach_site_senkaimon_shrine",
+   "chapter": "bleach_worlds",
+   "group": "Soul Society",
+   "icon": "bleachmod:hell_butterfly",
+   "title": "Senkaimon Shrine",
+   "text": [
+    "A stone platform with a complete Senkaimon and two Spirit Lanterns. It only needs a Hell Butterfly.",
+    "# How rare",
+    "Rare.",
+    "# Who guards it",
+    "None.",
+    "# What lies there",
+    "A Hell Butterfly; maybe a Name Slip, a Tempering Stone and Spirit Thread.",
+    "@items bleachmod:hell_butterfly bleachmod:tempering_stone bleachmod:spirit_thread bleachmod:name_slip bleachmod:kan_coin"
+   ]
+  },
+  {
+   "id": "bleach_site_seireitei",
+   "chapter": "bleach_worlds",
+   "group": "Soul Society",
+   "icon": "bleachmod:senkaimon_lintel",
+   "title": "Seireitei",
+   "text": [
+    "The walled court of the Gotei 13: the White Road Gate, five division barracks with their captains, an Academy annex and Sokyoku Hill.",
+    "# How rare",
+    "Very rare; one is always near the centre of Soul Society.",
+    "# Who guards it",
+    "Jidanbo at the gate, captains and Soul Reapers in the barracks.",
+    "# What lies there",
+    "Barracks chests, the annex archive of history books, captain duels.",
+    "@items bleachmod:kan_coin bleachmod:reishi_crystal bleachmod:spirit_thread bleachmod:shihakusho_kosode bleachmod:shihakusho_hakama bleachmod:shihakusho_waraji bleachmod:tempering_stone bleachmod:soul_candy bleachmod:name_slip bleachmod:sake_gourd bleachmod:onmitsu_hood bleachmod:onmitsu_garb bleachmod:onmitsu_leggings bleachmod:onmitsu_tabi bleachmod:kenpachi_bells bleachmod:asauchi bleachmod:hell_butterfly"
+   ]
+  },
+  {
+   "id": "bleach_site_shiba_house",
+   "chapter": "bleach_worlds",
+   "group": "Soul Society",
+   "icon": "bleachmod:reishukaku",
+   "title": "Shiba House",
+   "text": [
+    "Kukaku Shiba's house: two stone arms hold a banner, the cannon barrel behind. The Kakaku Cannon waits in the cellar.",
+    "# How rare",
+    "Rare; one within 600 blocks of the Seireitei.",
+    "# Who guards it",
+    "None.",
+    "# What lies there",
+    "A Reishukaku and fireworks. The cannon fires you up to the Royal Palace.",
+    "@items bleachmod:reishukaku bleachmod:kan_coin"
+   ]
+  },
+  {
+   "id": "bleach_site_royal_palace",
+   "chapter": "bleach_worlds",
+   "group": "Soul Society",
+   "icon": "bleachmod:reforging_pool",
+   "title": "Royal Palace",
+   "text": [
+    "Six floating discs of Squad Zero, high in the Soul Society sky.",
+    "# How rare",
+    "One, above the Shiba House country. Reached only by the Kakaku Cannon.",
+    "# Who guards it",
+    "Squad Zero keep their stations.",
+    "# What lies there",
+    "The Reforging Pool, an Asauchi rack, the White Bone Hell spring, Tempering Stones and Kan.",
+    "@items bleachmod:royal_feast bleachmod:kan_coin bleachmod:asauchi bleachmod:tempering_stone bleachmod:royal_guard_robe bleachmod:royal_guard_hakama bleachmod:royal_guard_zori"
+   ]
+  },
+  {
+   "id": "bleach_site_las_noches_outpost",
+   "chapter": "bleach_worlds",
+   "group": "Hueco Mundo",
+   "icon": "bleachmod:garganta_shard",
+   "title": "Las Noches Outpost",
+   "text": [
+    "Broken white pillars and a half-buried domed chamber in the sand.",
+    "# How rare",
+    "Uncommon.",
+    "# Who guards it",
+    "Two Adjuchas.",
+    "# What lies there",
+    "Menos Shards and Garganta Shards; Adjuchas Fangs, a Vasto Core or a Tenshintai by chance.",
+    "@items bleachmod:menos_shard bleachmod:garganta_shard bleachmod:tenshintai bleachmod:adjuchas_fang bleachmod:vasto_core bleachmod:hollow_fragment bleachmod:kan_coin"
+   ]
+  },
+  {
+   "id": "bleach_site_menos_pit",
+   "chapter": "bleach_worlds",
+   "group": "Hueco Mundo",
+   "icon": "bleachmod:menos_shard",
+   "title": "Menos Pit",
+   "text": [
+    "A ring of dead quartz trees round a pit, with a chest on a ledge.",
+    "# How rare",
+    "Uncommon, in the caverns.",
+    "# Who guards it",
+    "Two Gillians.",
+    "# What lies there",
+    "Menos Shards; Garganta Shards and a Tempering Stone by chance.",
+    "@items bleachmod:menos_shard bleachmod:garganta_shard bleachmod:tempering_stone bleachmod:hollow_fragment bleachmod:kan_coin"
+   ]
+  },
+  {
+   "id": "bleach_site_lost_expedition_camp",
+   "chapter": "bleach_worlds",
+   "group": "Hueco Mundo",
+   "icon": "bleachmod:hell_butterfly",
+   "title": "Lost Expedition Camp",
+   "text": [
+    "Torn white tents half-buried round a dead campfire, supply crates, a planted banner and a lectern.",
+    "# How rare",
+    "Uncommon.",
+    "# Who guards it",
+    "Half the camps still hold a surviving Soul Reaper who trades.",
+    "# What lies there",
+    "Food, Squad 4 medicine, bandages, Spirit Paper, Kan; a field kit or a Hell Butterfly by chance; the expedition's journals.",
+    "@items bleachmod:onigiri bleachmod:rice bleachmod:dango bleachmod:dried_persimmon bleachmod:takuan bleachmod:miso_soup bleachmod:healing_salve bleachmod:healing_herb bleachmod:antidote bleachmod:kaido_field_kit bleachmod:bandage bleachmod:spirit_paper bleachmod:water_jug bleachmod:hell_butterfly bleachmod:kan_coin"
+   ]
+  },
+  {
+   "id": "bleach_site_proving_pit",
+   "chapter": "bleach_worlds",
+   "group": "Hueco Mundo",
+   "icon": "bleachmod:pure_reishi_core",
+   "title": "The Proving Pit",
+   "text": [
+    "A sunken bone-white arena with spectator tiers and the Pit Gong on a dais. Ring it with Kan to start a run.",
+    "# How rare",
+    "Uncommon.",
+    "# Who guards it",
+    "Five waves per tier, the fifth a named champion. No leaving once it starts.",
+    "# What lies there",
+    "No chest: Kan by tier, a relic roll, and at tier V a Pure Reishi Core."
+   ]
+  },
+  {
+   "id": "bleach_site_privaron_tower_dordoni",
+   "chapter": "bleach_worlds",
+   "group": "Hueco Mundo",
+   "icon": "bleachmod:privaron_number_103",
+   "title": "Dordoni's Tower",
+   "text": [
+    "A broken white tower outside Las Noches with a boss room at the top.",
+    "# How rare",
+    "Rare; the three towers share one placement.",
+    "# Who guards it",
+    "Dordoni, Privaron Espada 103.",
+    "# What lies there",
+    "Kan, Menos Shards, a history book; Adjuchas parts, Garganta Shards, forge materials; his Privaron number.",
+    "@items bleachmod:kan_coin bleachmod:menos_shard bleachmod:adjuchas_fang bleachmod:adjuchas_horn bleachmod:vasto_core bleachmod:garganta_shard bleachmod:raw_spirit_steel bleachmod:spirit_steel_ingot bleachmod:tempering_stone"
+   ]
+  },
+  {
+   "id": "bleach_site_privaron_tower_cirucci",
+   "chapter": "bleach_worlds",
+   "group": "Hueco Mundo",
+   "icon": "bleachmod:privaron_number_105",
+   "title": "Cirucci's Tower",
+   "text": [
+    "A broken white tower outside Las Noches. Cirucci flies and throws winged blades.",
+    "# How rare",
+    "Rare.",
+    "# Who guards it",
+    "Cirucci, Privaron Espada 105.",
+    "# What lies there",
+    "As the other towers; her Privaron number.",
+    "@items bleachmod:kan_coin bleachmod:menos_shard bleachmod:adjuchas_fang bleachmod:adjuchas_horn bleachmod:vasto_core bleachmod:garganta_shard bleachmod:raw_spirit_steel bleachmod:spirit_steel_ingot bleachmod:tempering_stone"
+   ]
+  },
+  {
+   "id": "bleach_site_privaron_tower_gantenbainne",
+   "chapter": "bleach_worlds",
+   "group": "Hueco Mundo",
+   "icon": "bleachmod:privaron_number_107",
+   "title": "Gantenbainne's Tower",
+   "text": [
+    "A broken white tower outside Las Noches. Gantenbainne fights with fast fists.",
+    "# How rare",
+    "Rare.",
+    "# Who guards it",
+    "Gantenbainne, Privaron Espada 107.",
+    "# What lies there",
+    "As the other towers; his Privaron number. Three numbers make the Exile Key.",
+    "@items bleachmod:kan_coin bleachmod:menos_shard bleachmod:adjuchas_fang bleachmod:adjuchas_horn bleachmod:vasto_core bleachmod:garganta_shard bleachmod:raw_spirit_steel bleachmod:spirit_steel_ingot bleachmod:tempering_stone"
+   ]
+  },
+  {
+   "id": "bleach_site_las_noches",
+   "chapter": "bleach_worlds",
+   "group": "Hueco Mundo",
+   "icon": "bleachmod:exile_key",
+   "title": "Las Noches",
+   "text": [
+    "The domed fortress of the Espada: pillared corridors, four Espada halls, the throne room and the sealed vault beneath it.",
+    "# How rare",
+    "Very rare; one is always near the centre of Hueco Mundo.",
+    "# Who guards it",
+    "Arrancar patrols and four Espada, each in a hall.",
+    "# What lies there",
+    "Hall and throne chests; the vault (opened by the Exile Key) holds the Hogyoku and a Pure Reishi Core.",
+    "@items bleachmod:menos_shard bleachmod:adjuchas_fang bleachmod:garganta_shard bleachmod:tempering_stone bleachmod:adjuchas_mask bleachmod:adjuchas_mantle bleachmod:adjuchas_leggings bleachmod:adjuchas_claws bleachmod:hollow_fragment bleachmod:kan_coin bleachmod:kan_string bleachmod:spirit_steel_ingot bleachmod:vasto_core bleachmod:tenshintai bleachmod:arrancar_jacket bleachmod:arrancar_hakama bleachmod:hogyoku bleachmod:pure_reishi_core"
+   ]
+  }
+ ]
+}

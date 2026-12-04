@@ -11,9 +11,13 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from pixlib import ITEM_DIR, BLOCK_DIR, PREVIEW_DIR, contact_sheet  # noqa: E402
 
+# Order matters where two scripts draw the same id: the later one wins. charms.py renders every charm in
+# tools/models/items/worn_designs.py; combat_new, boss_drops, batch5 and goods run after it, so their own
+# sprites stay the committed icons for the charms they also draw (reiatsu_weights, the boss drops, the
+# Privaron numbers, gigai_charm, squad_four_satchel).
 MODULES = ["weapons", "items", "projectiles", "eggs", "blocks", "armor",
            "faction_items", "faction_eggs", "armor_sets", "preview_new", "charms",
-           "forge_items", "combat_new", "boss_drops", "preview_batch3", "world_new", "batch5", "batch6"]
+           "forge_items", "combat_new", "boss_drops", "preview_batch3", "world_new", "batch5", "batch6", "goods"]
 
 
 def main(mods):

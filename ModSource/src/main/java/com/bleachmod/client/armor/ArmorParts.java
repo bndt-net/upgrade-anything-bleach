@@ -169,6 +169,19 @@ public final class ArmorParts {
         row("tentoken",            "tentoken_collar",               Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f);
         // ---- crown_of_hueco_mundo
         row("crown_of_hueco_mundo", "crown_of_hueco_mundo",          Bone.HEAD,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f);
+        // ---- hierro
+        row("hierro_helm",         "hierro_helm",                   Bone.HEAD,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f);
+        row("hierro_cuirass",      "hierro_breastplate",            Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f);
+        row("hierro_cuirass",      "hierro_arm_r",                  Bone.RIGHT_ARM, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0.5f);
+        row("hierro_cuirass",      "hierro_arm_l",                  Bone.LEFT_ARM,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    -0.5f);
+        row("hierro_cuirass",      "hierro_coat_tails",             Bone.BODY,      0f,     12.2f,  3.45f,  Sway.BACK,        0.95f, 0f,    0f);
+        row("hierro_greaves",      "hierro_belt",                   Bone.BODY,      0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f);
+        row("hierro_greaves",      "hierro_tasset_r",               Bone.BODY,      -5.1f,  10.6f,  0f,     Sway.SIDE_RIGHT,  1f,    0f,    0f);
+        row("hierro_greaves",      "hierro_greave_r",               Bone.RIGHT_LEG, 0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f);
+        row("hierro_greaves",      "hierro_tasset_l",               Bone.BODY,      5.1f,   10.6f,  0f,     Sway.SIDE_LEFT,   1f,    0f,    0f);
+        row("hierro_greaves",      "hierro_greave_l",               Bone.LEFT_LEG,  0f,     0f,     0f,     Sway.NONE,        0f,    0f,    0f);
+        row("hierro_sabatons",     "hierro_sabaton_r",              Bone.RIGHT_LEG, 0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f);
+        row("hierro_sabatons",     "hierro_sabaton_l",              Bone.LEFT_LEG,  0f,     12f,    0f,     Sway.NONE,        0f,    0f,    0f);
     }
 
     private static void row(String item, String model, Bone bone, float x, float y, float z, Sway sway, float gain,

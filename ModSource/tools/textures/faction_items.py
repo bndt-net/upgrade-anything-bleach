@@ -101,37 +101,43 @@ def kojaku():
 
 
 def ginrei_kojaku():
-    """Ginrei Kojaku: a great bow whose web of reishi strands fans from the string to the limb."""
+    """Ginrei Kojaku: the small Quincy bow of silver light. The grip is the Quincy cross itself, a five-pointed
+    star in a ring; two short limbs of silver-white reishi sweep out of it to the tips, a straight string of
+    light joins them, and a faint blue glow rims the whole bow."""
     s = Sprite(32)
-    p0, p1, p2 = (2.5, 29.5), (1.0, 1.0), (29.5, 2.5)
-    limb, curve = bezier_bow(p0, p1, p2, 4.2, 1.4)
-    cols = [SILVER[1], QB[0], QB[1], QB[2], QB[4]]
-    # web first: radial strands from the middle of the string to the limb, plus two cross threads
-    mid = (16, 16)
-    web = set()
-    for k in range(1, 8):
-        cx_, cy_ = curve[int(len(curve) * k / 8)]
-        web.update(line_pts(mid[0], mid[1], round(cx_), round(cy_)))
-    for f in (0.45, 0.75):
-        pts = [(mid[0] + (cx_ - mid[0]) * f, mid[1] + (cy_ - mid[1]) * f) for (cx_, cy_) in curve[::40]]
-        for a, b in zip(pts, pts[1:]):
-            web.update(line_pts(round(a[0]), round(a[1]), round(b[0]), round(b[1])))
-    for p in web:
-        s.put(*p, C("9ad8ff", 210))
+    p0, p1, p2 = (26.5, 4.5), (5.0, 5.0), (4.5, 26.5)
+    limb, curve = bezier_bow(p0, p1, p2, 3.4, 1.2)
+    cols = [QB[0], SILVER[0], SILVER[1], SILVER[2], QB[3]]   # outer (lit) edge -> inner edge
     for p, (t, across) in limb.items():
         k = int((across + 1) / 2.0 * (len(cols) - 0.01))
         s.put(*p, cols[k])
-    for p in line_pts(4, 28, 28, 4):
+    for p in line_pts(26, 5, 5, 26):                          # the string of light
         if p not in limb:
-            s.put(*p, C("f0faff", 240))
-    # pentacle boss at the grip
-    cx, cy = 8.5, 8.5
-    for (x, y) in ellipse_set(cx, cy, 2.6, 2.6):
-        s.put(x, y, SILVER[0] if lit(x, y, cx, cy, 2.6) > 0 else SILVER[2])
-    s.put(8, 8, QB[3])
-    s.put(9, 9, QB[4])
-    s.outline(C("10408a"), only=set(limb) | {(x, y) for (x, y) in ellipse_set(cx, cy, 2.6, 2.6)})
-    s.outline(C("6ac8ff", 80))
+            s.put(*p, C("f0faff"))
+    # the Quincy cross at the grip: a silver ring round a dark blue field with a solid five-pointed star
+    cx, cy, R = 10.5, 10.5, 6.6
+    disc = ellipse_set(cx, cy, R, R)
+    for (x, y) in disc:
+        r = math.hypot(x - cx, y - cy)
+        l = lit(x, y, cx, cy, R)
+        if r > R - 1.4:
+            s.put(x, y, SILVER[0] if l > 0.35 else SILVER[1] if l > -0.25 else SILVER[3])
+        else:
+            s.put(x, y, QB[4] if l > -0.1 else QB[5])
+    star_pts = []
+    for k in range(10):
+        rr = (R - 1.5) if k % 2 == 0 else (R - 1.5) * 0.45
+        a = math.radians(-90 + 36 * k)
+        star_pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    star = poly_set(star_pts) & disc
+    for (x, y) in star:
+        l = lit(x, y, cx, cy, R * 0.6)
+        s.put(x, y, C("ffffff") if l > 0.2 else QB[0] if l > -0.4 else QB[1])
+    # sparks of reishi gathering at the tips
+    for (x, y) in ((28, 3), (29, 2), (3, 28), (2, 29)):
+        s.put(x, y, QB[1])
+    s.outline(C("10408a"), only=set(limb) | disc)
+    s.outline(C("6ac8ff", 90))
     return s
 
 

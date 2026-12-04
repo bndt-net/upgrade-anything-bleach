@@ -1,0 +1,411 @@
+From 595b3ca62f3b988c74de98a3462bfde48bb0e403 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 22:28:01 -0800
+Subject: [PATCH] Grand Compendium: GuideAddons, pages of other mods'
+ namespaces
+
+GuideAddons.register(namespace, sources, topics) takes another mod's guide data in
+the schema of guide/sources.json and topics.json. Its items are listed like ours,
+its chapters come after ours (its own group order), its topics are added, and its
+"mobs" become pages "mob:<namespace>:<path>". GuideData and GuideBook read the
+item's own namespace instead of assuming upgradearsenal (place, note, never,
+hidden, written sources, Upgrader defaults); type() and need() accept namespaced
+ids; an addon page never falls into one of our chapters. The item screen names the
+addon's mod. GuideTest checks addon links and creatures too.
+
+With no addon registered the book is unchanged: same chapters, same page keys.
+
+Co-Authored-By: Claude Opus <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ClientGuideUses.java   |  2 +-
+ .../java/com/upgradearsenal/GuideAddons.java  | 71 +++++++++++++++++++
+ .../java/com/upgradearsenal/GuideBook.java    | 54 ++++++++++----
+ .../java/com/upgradearsenal/GuideData.java    | 32 ++++++---
+ .../java/com/upgradearsenal/GuideTest.java    | 51 +++++++------
+ 5 files changed, 164 insertions(+), 46 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/GuideAddons.java
+
+diff --git a/src/main/java/com/upgradearsenal/ClientGuideUses.java b/src/main/java/com/upgradearsenal/ClientGuideUses.java
+index 3282625..aa11908 100644
+--- a/src/main/java/com/upgradearsenal/ClientGuideUses.java
++++ b/src/main/java/com/upgradearsenal/ClientGuideUses.java
+@@ -136,7 +136,7 @@ public class ClientGuideUses extends ClientGuideBase {
+         ClientUiDraw.text(g, this.font, ClientUiDraw.fit(this.font, s.getHoverName().getString(), w - 180f, 1f), hx + 34f, y + 10f, argb(1f, col), 1f, true);
+         GuideIndex ix = ClientGuide.index();
+         int nu = ix == null ? 0 : ix.uses(item).size(), nm = ix == null ? 0 : ix.makes(item).size();
+-        ClientUiDraw.text(g, this.font, GuideData.ours(item) ? "Upgrade Arsenal" : "Minecraft".equals(nsName()) ? "Minecraft" : nsName(),
++        ClientUiDraw.text(g, this.font, GuideData.ours(item) ? GuideAddons.name(GuideData.id(item).getNamespace()) : "Minecraft".equals(nsName()) ? "Minecraft" : nsName(),
+                 hx + 34f, y + 21f, argb(1f, ClientUiTheme.TEXT_FAINT), S, false);
+ 
+         boolean book = GuideBook.entry(GuideBook.key(item)) != null;
+diff --git a/src/main/java/com/upgradearsenal/GuideAddons.java b/src/main/java/com/upgradearsenal/GuideAddons.java
+new file mode 100644
+index 0000000..4a5e230
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/GuideAddons.java
+@@ -0,0 +1,71 @@
++package com.upgradearsenal;
++
++import com.google.gson.JsonElement;
++import com.google.gson.JsonObject;
++import java.util.ArrayList;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++
++/**
++ * Other mods' pages in the Grand Compendium. An addon hands over its own sources.json and topics.json (the same schema as
++ * the arsenal's) under its namespace: its items are listed like ours, its chapters come after ours, its "mobs" keys are
++ * entity paths of its namespace (pages "mob:namespace:path"; "next" likewise; optional "sub" and "color"). Item ids and
++ * links in its data carry their namespace; its pages never fall into a chapter of ours; "name" in its sources names the
++ * mod. Call during mod construction or common setup, on both sides. COMMON class.
++ */
++public final class GuideAddons {
++    record Addon(String namespace, JsonObject sources, JsonObject topics) {}
++
++    private static final Map<String, Addon> ADDONS = new LinkedHashMap<>();
++
++    private GuideAddons() {}
++
++    public static void register(String namespace, JsonObject sources, JsonObject topics) {
++        if (namespace == null || namespace.isEmpty() || namespace.equals(UpgradeArsenal.MODID)) return;
++        synchronized (GuideAddons.class) {
++            ADDONS.put(namespace, new Addon(namespace, sources != null ? sources : new JsonObject(), topics != null ? topics : new JsonObject()));
++        }
++        UpgradeArsenal.LOG.info("Guide: pages of {} added", namespace);
++        GuideBook.forget();
++    }
++
++    static synchronized List<Addon> all() {
++        return List.copyOf(ADDONS.values());
++    }
++
++    /** The sources object of a namespace: ours, an addon's, or null when the book does not list it. */
++    static synchronized JsonObject sources(String namespace) {
++        if (namespace.equals(UpgradeArsenal.MODID)) return GuideData.sources;
++        Addon a = ADDONS.get(namespace);
++        return a == null ? null : a.sources();
++    }
++
++    /** The chapter ids an addon writes, in order. */
++    static List<String> chapters(Addon a) {
++        List<String> out = new ArrayList<>();
++        for (JsonElement e : GuideData.arr(a.topics(), "chapters")) out.add(GuideData.str(e.getAsJsonObject(), "id", "?"));
++        return out;
++    }
++
++    /** Where an addon's page goes when it names no chapter, or one that is not its own: never one of ours. */
++    static String chapter(String namespace, String wanted) {
++        Addon a;
++        synchronized (GuideAddons.class) {
++            a = ADDONS.get(namespace);
++        }
++        if (a == null) return wanted;
++        List<String> own = chapters(a);
++        if (own.contains(wanted)) return wanted;
++        String fb = GuideData.str(GuideData.obj(a.sources(), "fallback"), "chapter", "");
++        return own.contains(fb) ? fb : own.isEmpty() ? wanted : own.get(0);
++    }
++
++    /** The name shown for a namespace's items: the addon's "name" in its sources. */
++    static String name(String namespace) {
++        if (namespace.equals(UpgradeArsenal.MODID)) return "Upgrade Arsenal";
++        JsonObject s = sources(namespace);
++        String fb = namespace.isEmpty() ? namespace : Character.toUpperCase(namespace.charAt(0)) + namespace.substring(1);
++        return s == null ? fb : GuideData.str(s, "name", fb);
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/GuideBook.java b/src/main/java/com/upgradearsenal/GuideBook.java
+index ad970ff..4f114a5 100644
+--- a/src/main/java/com/upgradearsenal/GuideBook.java
++++ b/src/main/java/com/upgradearsenal/GuideBook.java
+@@ -108,11 +108,9 @@ public final class GuideBook {
+         PROBLEMS.clear();
+         Map<String, List<Entry>> found = new LinkedHashMap<>();
+         Map<String, JsonObject> heads = new LinkedHashMap<>();
+-        for (JsonElement e : GuideData.arr(GuideData.topics, "chapters")) {
+-            JsonObject c = e.getAsJsonObject();
+-            heads.put(GuideData.str(c, "id", "?"), c);
+-            found.put(GuideData.str(c, "id", "?"), new ArrayList<>());
+-        }
++        Map<String, JsonObject> groups = new HashMap<>();
++        head(GuideData.topics, GuideData.sources, found, heads, groups);
++        for (GuideAddons.Addon a : GuideAddons.all()) head(a.topics(), a.sources(), found, heads, groups);
+         List<Entry> all = new ArrayList<>();
+         step("topics", all, GuideBook::topics);
+         step("techniques", all, GuideBook::arts);
+@@ -131,7 +129,7 @@ public final class GuideBook {
+         for (Map.Entry<String, List<Entry>> e : found.entrySet()) {
+             if (e.getValue().isEmpty()) continue;
+             JsonObject c = heads.get(e.getKey());
+-            List<String> order = GuideData.strings(GuideData.obj(GuideData.sources, "groups"), e.getKey());
++            List<String> order = GuideData.strings(GuideData.obj(groups.get(e.getKey()), "groups"), e.getKey());
+             e.getValue().sort(Comparator.comparingInt(x -> {
+                 int i = order.indexOf(x.group());
+                 return i < 0 ? order.size() : i;
+@@ -143,6 +141,17 @@ public final class GuideBook {
+         chapters = List.copyOf(out);
+     }
+ 
++    /** The chapters a topics file writes; the first to write an id keeps it. */
++    private static void head(JsonObject topics, JsonObject sources, Map<String, List<Entry>> found, Map<String, JsonObject> heads, Map<String, JsonObject> groups) {
++        for (JsonElement e : GuideData.arr(topics, "chapters")) {
++            JsonObject c = e.getAsJsonObject();
++            String id = GuideData.str(c, "id", "?");
++            if (heads.putIfAbsent(id, c) != null) continue;
++            groups.put(id, sources);
++            found.put(id, new ArrayList<>());
++        }
++    }
++
+     /** One part of the book failing (a module missing or changed) must not take the rest with it. */
+     private static void step(String what, List<Entry> all, Consumer<List<Entry>> body) {
+         List<Entry> part = new ArrayList<>();
+@@ -165,10 +174,11 @@ public final class GuideBook {
+         return switch (what) {
+             case "item" -> GuideData.item(id) != null;
+             case "entity" -> type(id) != null;
+-            case "structure" -> GuideBook.class.getResource("/data/upgradearsenal/worldgen/structure/" + id + ".json") != null;
++            case "structure" -> id.indexOf(':') < 0 ? GuideBook.class.getResource("/data/upgradearsenal/worldgen/structure/" + id + ".json") != null
++                    : GuideBook.class.getClassLoader().getResource("data/" + id.substring(0, id.indexOf(':')) + "/worldgen/structure/" + id.substring(id.indexOf(':') + 1) + ".json") != null;
+             case "class" -> {
+                 try {
+-                    Class.forName("com.upgradearsenal." + id, false, GuideBook.class.getClassLoader());
++                    Class.forName(id.indexOf('.') < 0 ? "com.upgradearsenal." + id : id, false, GuideBook.class.getClassLoader());
+                     yield true;
+                 } catch (ClassNotFoundException | LinkageError e) {
+                     yield false;
+@@ -179,11 +189,16 @@ public final class GuideBook {
+     }
+ 
+     private static void topics(List<Entry> out) {
+-        for (JsonElement e : GuideData.arr(GuideData.topics, "topics")) {
++        topics(out, GuideData.topics, UpgradeArsenal.MODID);
++        for (GuideAddons.Addon a : GuideAddons.all()) topics(out, a.topics(), a.namespace());
++    }
++
++    private static void topics(List<Entry> out, JsonObject topics, String ns) {
++        for (JsonElement e : GuideData.arr(topics, "topics")) {
+             JsonObject t = e.getAsJsonObject();
+             if (!need(GuideData.str(t, "needs", ""))) continue;
+             String id = GuideData.str(t, "id", "?");
+-            out.add(new Entry("topic:" + id, Kind.TOPIC, GuideData.str(t, "chapter", "start"), GuideData.str(t, "group", "Guide"),
++            out.add(new Entry("topic:" + id, Kind.TOPIC, GuideAddons.chapter(ns, GuideData.str(t, "chapter", "start")), GuideData.str(t, "group", "Guide"),
+                     GuideData.str(t, "title", id), "", icon(GuideData.str(t, "icon", "minecraft:book")), 0, new Topic(id, GuideData.strings(t, "text"))));
+         }
+     }
+@@ -218,8 +233,9 @@ public final class GuideBook {
+         return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.1f", v);
+     }
+ 
++    /** An entity type by id; ids without a namespace are ours. */
+     static EntityType<?> type(String id) {
+-        Identifier rl = Identifier.tryParse(UpgradeArsenal.MODID + ":" + id);
++        Identifier rl = Identifier.tryParse(id.indexOf(':') < 0 ? UpgradeArsenal.MODID + ":" + id : id);
+         return rl != null && BuiltInRegistries.ENTITY_TYPE.containsKey(rl) ? BuiltInRegistries.ENTITY_TYPE.getValue(rl) : null;
+     }
+ 
+@@ -250,6 +266,13 @@ public final class GuideBook {
+                 if (done.add(id) && type(id) != null) mob(out, id, GuideData.obj(listed, id), chapter, group);
+             }
+         }
++        for (GuideAddons.Addon a : GuideAddons.all()) {
++            for (Map.Entry<String, JsonElement> e : GuideData.obj(a.sources(), "mobs").entrySet()) {
++                String id = e.getKey().indexOf(':') < 0 ? a.namespace() + ":" + e.getKey() : e.getKey();
++                JsonObject m = e.getValue().getAsJsonObject();
++                if (type(id) != null) mob(out, id, m, GuideAddons.chapter(a.namespace(), GuideData.str(m, "chapter", "")), GuideData.str(m, "group", "Creatures"));
++            }
++        }
+     }
+ 
+     /** Grade 4 first, Special Grade last. */
+@@ -272,9 +295,14 @@ public final class GuideBook {
+         String sub = hp > 0 ? num(hp) + " health" : "";
+         if (def != null && !def.grade.isEmpty()) sub = def.grade;
+         else if (def != null && def.family == CreatureDef.Family.ELITE) sub = tier(def.tier.name());
+-        out.add(new Entry("mob:" + id, Kind.MOB, chapter, group, name, sub, ItemStack.EMPTY, def != null ? def.rgb : 0xFF8A6A,
++        // An addon's "next" names a creature of its own namespace.
++        String next = GuideData.str(m, "next", "");
++        int ns = id.indexOf(':');
++        if (ns > 0 && !next.isEmpty() && next.indexOf(':') < 0) next = id.substring(0, ns + 1) + next;
++        out.add(new Entry("mob:" + id, Kind.MOB, chapter, group, name, GuideData.str(m, "sub", sub), ItemStack.EMPTY,
++                m.has("color") ? m.get("color").getAsInt() : def != null ? def.rgb : 0xFF8A6A,
+                 new Mob(id, type, def, GuideData.str(m, "where", ""), GuideData.str(m, "text", ""), GuideData.strings(m, "items"),
+-                        GuideData.str(m, "next", ""), hp, dmg, arm, w, h)));
++                        next, hp, dmg, arm, w, h)));
+     }
+ 
+     @SuppressWarnings("unchecked")
+diff --git a/src/main/java/com/upgradearsenal/GuideData.java b/src/main/java/com/upgradearsenal/GuideData.java
+index 3fcbdc0..688d0b1 100644
+--- a/src/main/java/com/upgradearsenal/GuideData.java
++++ b/src/main/java/com/upgradearsenal/GuideData.java
+@@ -92,13 +92,21 @@ public final class GuideData {
+         return BuiltInRegistries.ITEM.getKey(item);
+     }
+ 
++    /** Items of this mod or of a GuideAddons namespace. */
+     static boolean ours(Item item) {
+-        return id(item).getNamespace().equals(UpgradeArsenal.MODID);
++        return GuideAddons.sources(id(item).getNamespace()) != null;
++    }
++
++    /** The sources object an item is read from: its addon's, else ours. */
++    static JsonObject of(Item item) {
++        load();
++        JsonObject s = GuideAddons.sources(id(item).getNamespace());
++        return s != null ? s : sources;
+     }
+ 
+     /** Where in the book an item of this mod belongs. */
+     public static Place place(Item item) {
+-        load();
++        JsonObject sources = of(item);
+         String path = id(item).getPath();
+         JsonObject own = obj(obj(sources, "items"), path);
+         String chapter = str(own, "chapter", "");
+@@ -114,30 +122,27 @@ public final class GuideData {
+         JsonObject fb = obj(sources, "fallback");
+         if (chapter.isEmpty()) chapter = str(fb, "chapter", "tools");
+         if (group.isEmpty()) group = str(fb, "group", "Useful");
+-        return new Place(chapter, group, named);
++        return new Place(GuideAddons.chapter(id(item).getNamespace(), chapter), group, named);
+     }
+ 
+     public static String note(Item item) {
+-        load();
+-        return ours(item) ? str(obj(obj(sources, "items"), id(item).getPath()), "note", "") : "";
++        return ours(item) ? str(obj(obj(of(item), "items"), id(item).getPath()), "note", "") : "";
+     }
+ 
+     /** True for items the Upgrader refuses to hand out (the arsenal's own list; the live catalog knows the rest). */
+     public static boolean never(Item item) {
+-        load();
+-        return ours(item) && strings(sources, "upgrader_never").contains(id(item).getPath());
++        return ours(item) && strings(of(item), "upgrader_never").contains(id(item).getPath());
+     }
+ 
+     /** Why an item has no page, or "" when it has one. */
+     public static String hidden(Item item) {
+-        load();
+-        return str(obj(sources, "hidden"), id(item).getPath(), "");
++        return str(obj(of(item), "hidden"), id(item).getPath(), "");
+     }
+ 
+     /** The "from" lines written for an item, by its own id first, else by the first pattern that has any. */
+     static List<String> written(Item item) {
+-        load();
+         if (!ours(item)) return List.of();
++        JsonObject sources = of(item);
+         String path = id(item).getPath();
+         List<String> own = strings(obj(obj(sources, "items"), path), "from");
+         if (!own.isEmpty()) return own;
+@@ -150,6 +155,7 @@ public final class GuideData {
+ 
+     /** Every way to get an item that is not a recipe, best first. upgrader = the Upgrader can hand it out. */
+     public static List<Source> sourcesOf(Item item, boolean craftable, boolean upgrader) {
++        JsonObject sources = of(item);
+         List<String> raw = new ArrayList<>(written(item));
+         if (upgrader && !never(item)) {
+             for (String d : strings(sources, "default")) if (!raw.contains(d)) raw.add(d);
+@@ -158,7 +164,7 @@ public final class GuideData {
+         }
+         List<Source> out = new ArrayList<>();
+         for (String r : raw) {
+-            Source s = source(r);
++            Source s = source(sources, r);
+             // A creature, ore or place of a module that is not installed is not a source here.
+             if (s.link().isEmpty() || GuideBook.exists(s.link())) out.add(s);
+         }
+@@ -166,6 +172,10 @@ public final class GuideData {
+     }
+ 
+     static Source source(String raw) {
++        return source(sources, raw);
++    }
++
++    static Source source(JsonObject sources, String raw) {
+         String full = raw.indexOf(' ') < 0 ? str(obj(sources, "sources"), raw, raw) : raw;
+         String[] parts = full.split("\\|", -1);
+         Item icon = parts.length > 1 ? item(parts[1]) : null;
+diff --git a/src/main/java/com/upgradearsenal/GuideTest.java b/src/main/java/com/upgradearsenal/GuideTest.java
+index 398194a..055b04d 100644
+--- a/src/main/java/com/upgradearsenal/GuideTest.java
++++ b/src/main/java/com/upgradearsenal/GuideTest.java
+@@ -103,6 +103,7 @@ final class GuideTest {
+         List<String> spoilers = new ArrayList<>();
+         Set<String> known = new HashSet<>(GuideData.obj(GuideData.sources, "mobs").keySet());
+         for (CreatureDef.Family f : CreatureDef.Family.values()) known.addAll(Creatures.ids(f));
++        for (GuideAddons.Addon a : GuideAddons.all()) for (String id : GuideData.obj(a.sources(), "mobs").keySet()) known.add(a.namespace() + ":" + id);
+         for (GuideBook.Chapter c : chapters) {
+             for (GuideBook.Entry e : c.entries()) {
+                 if (e.kind() == GuideBook.Kind.MOB && !known.contains(e.key().substring(4))) spoilers.add(e.key());
+@@ -118,10 +119,15 @@ final class GuideTest {
+ 
+     /** Every page, item and creature named in the data files exists, or belongs to a module that is not in this build. */
+     private static void links() {
++        List<GuideAddons.Addon> files = new ArrayList<>(List.of(new GuideAddons.Addon("", GuideData.sources, GuideData.topics)));
++        files.addAll(GuideAddons.all());
+         Set<String> written = new HashSet<>();
+-        for (JsonElement e : GuideData.arr(GuideData.topics, "topics")) written.add("topic:" + GuideData.str(e.getAsJsonObject(), "id", ""));
+-        for (JsonElement e : GuideData.arr(GuideData.topics, "chapters")) written.add("chapter:" + GuideData.str(e.getAsJsonObject(), "id", ""));
+-        for (String id : GuideData.obj(GuideData.sources, "mobs").keySet()) written.add("mob:" + id);
++        for (GuideAddons.Addon a : files) {
++            String ns = a.namespace().isEmpty() ? "" : a.namespace() + ":";
++            for (JsonElement e : GuideData.arr(a.topics(), "topics")) written.add("topic:" + GuideData.str(e.getAsJsonObject(), "id", ""));
++            for (JsonElement e : GuideData.arr(a.topics(), "chapters")) written.add("chapter:" + GuideData.str(e.getAsJsonObject(), "id", ""));
++            for (String id : GuideData.obj(a.sources(), "mobs").keySet()) written.add("mob:" + ns + id);
++        }
+         for (CreatureDef.Family f : CreatureDef.Family.values()) for (String id : Creatures.ids(f)) written.add("mob:" + id);
+ 
+         List<String> bad = new ArrayList<>();
+@@ -129,25 +135,28 @@ final class GuideTest {
+         int links = 0;
+         List<String> targets = new ArrayList<>();
+         List<String> items = new ArrayList<>();
+-        for (JsonElement e : GuideData.arr(GuideData.topics, "topics")) {
+-            for (String line : GuideData.strings(e.getAsJsonObject(), "text")) {
+-                if (line.startsWith("@link ")) targets.add(line.substring(6).split("\\|")[0]);
+-                if (line.startsWith("@items ")) items.addAll(List.of(line.substring(7).split(" ")));
++        for (GuideAddons.Addon a : files) {
++            String ns = a.namespace().isEmpty() ? "" : a.namespace() + ":";
++            for (JsonElement e : GuideData.arr(a.topics(), "topics")) {
++                for (String line : GuideData.strings(e.getAsJsonObject(), "text")) {
++                    if (line.startsWith("@link ")) targets.add(line.substring(6).split("\\|")[0]);
++                    if (line.startsWith("@items ")) items.addAll(List.of(line.substring(7).split(" ")));
++                }
++            }
++            for (Map.Entry<String, JsonElement> e : GuideData.obj(a.sources(), "mobs").entrySet()) {
++                items.addAll(GuideData.strings(e.getValue().getAsJsonObject(), "items"));
++                String next = GuideData.str(e.getValue().getAsJsonObject(), "next", "");
++                if (!next.isEmpty()) targets.add("mob:" + (next.indexOf(':') < 0 ? ns : "") + next);
++            }
++            List<String> from = new ArrayList<>();
++            JsonObject own = GuideData.obj(a.sources(), "items");
++            for (String id : own.keySet()) from.addAll(GuideData.strings(GuideData.obj(own, id), "from"));
++            for (JsonElement e : GuideData.arr(a.sources(), "patterns")) from.addAll(GuideData.strings(e.getAsJsonObject(), "from"));
++            for (String f : from) {
++                GuideData.Source s = GuideData.source(a.sources(), f);
++                if (s.text().equals(f) && f.indexOf(' ') < 0) bad.add("source " + f);
++                if (!s.link().isEmpty()) targets.add(s.link());
+             }
+-        }
+-        for (Map.Entry<String, JsonElement> e : GuideData.obj(GuideData.sources, "mobs").entrySet()) {
+-            items.addAll(GuideData.strings(e.getValue().getAsJsonObject(), "items"));
+-            String next = GuideData.str(e.getValue().getAsJsonObject(), "next", "");
+-            if (!next.isEmpty()) targets.add("mob:" + next);
+-        }
+-        List<String> from = new ArrayList<>();
+-        JsonObject own = GuideData.obj(GuideData.sources, "items");
+-        for (String id : own.keySet()) from.addAll(GuideData.strings(GuideData.obj(own, id), "from"));
+-        for (JsonElement e : GuideData.arr(GuideData.sources, "patterns")) from.addAll(GuideData.strings(e.getAsJsonObject(), "from"));
+-        for (String f : from) {
+-            GuideData.Source s = GuideData.source(f);
+-            if (s.text().equals(f) && f.indexOf(' ') < 0) bad.add("source " + f);
+-            if (!s.link().isEmpty()) targets.add(s.link());
+         }
+         for (String t : targets) {
+             links++;
+-- 
+2.49.0.windows.1
+

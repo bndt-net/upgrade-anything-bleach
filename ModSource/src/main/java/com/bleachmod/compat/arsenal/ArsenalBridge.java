@@ -1,0 +1,227 @@
+package com.bleachmod.compat.arsenal;
+
+import java.util.List;
+import java.util.Set;
+
+import com.bleachmod.BleachMod;
+import com.bleachmod.progression.Progression;
+import com.bleachmod.progression.SoulData;
+import com.bleachmod.quest.QuestBook;
+import com.bleachmod.quest.QuestData;
+import com.bleachmod.quest.StructureGuide;
+import com.upgradearsenal.QuestPath;
+import com.upgradearsenal.Quests;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+
+/**
+ * Shows bleachmod's quest book inside Upgrade Arsenal's quest screen (the pack's own quest system), as one extra path.
+ * The ONLY package allowed to import Upgrade Arsenal (approved exception); {@code compat.PackCompat} calls {@link #init}
+ * only when Upgrade Arsenal is loaded, so no class here is ever loaded without it.
+ *
+ * <p>The path is generated from {@link QuestBook} at setup, on both sides, so it can never drift from the handbook: one
+ * chapter per handbook chapter, one step per quest, one goal per objective, using the handbook's own text keys. bleachmod
+ * stays the source of truth: each goal is an Upgrade Arsenal {@code Goal.value} that reads the player's bleachmod
+ * progress live on the server, and every step is optional and opens when the quests it needs are done, exactly like the
+ * handbook. The steps carry no rewards (bleachmod already pays them; a step without rewards is claimed automatically), so
+ * nothing is paid twice. Upgrade Arsenal only re-reads goals on its own updates, so the bridge pokes it (a zero
+ * {@code Quests.count}) whenever bleachmod progress changes and at login.
+ *
+ * <p>Two extra chapters exist only here: "Places of the Soul" (stand inside each bleachmod structure, Upgrade Arsenal's own
+ * {@code visited} goal) and "Two Worlds" (crossover steps between the two mods, paid in Kan by Upgrade Arsenal's claim).
+ */
+public final class ArsenalBridge {
+    /** Path id: step ids are "bleachmod/&lt;quest id&gt;". */
+    public static final String PATH = "bleachmod";
+    /** Tab colour (Reiatsu blue) and sort order (after the pack's own paths, so its tracker keeps following those). */
+    static final int COLOR = 0x5FB8E8;
+    static final int ORDER = 900;
+    static final String ICON = "bleachmod:soul_handbook";
+    /** Lang keys of this lane (tools/lang/compat.json). */
+    static final String KEY = "quest.bleachmod.arsenal.";
+    /** Counter poked to make Upgrade Arsenal re-read the goals; it never counts anything. */
+    static final String SYNC = "bleachmod.sync";
+
+    // Crossover counters (Quests.count ids) and their tunable inputs.
+    static final String TITAN_RELEASED = "bleachmod.titan_released";
+    static final String CURSE_AWAKENED = "bleachmod.curse_awakened";
+    static final String KING_MASKED = "bleachmod.king_masked";
+    static final String PACK_BRED = "bleachmod.pack_bred";
+    /** Entity id prefixes (path part, Upgrade Arsenal namespace) of the Titans that count; not a player's own Titan form. */
+    static final List<String> TITAN_PREFIXES = List.of("titan_", "shifter_");
+    static final String PLAYER_TITAN_FORM = "titan_form_";
+    static final Set<String> CURSE_BOSSES = Set.of("jogo", "hanami", "dagon", "mahito", "mahito_spirit",
+            "sukuna_vessel", "sukuna_awakened", "sukuna_heian");
+    static final Set<String> KING = Set.of("sukuna_vessel", "sukuna_awakened", "sukuna_heian");
+    /** Upgrade Arsenal 1.5.0 (Hunter x Hunter): Meruem; killing him in Bankai counts. Absent in 1.4.1. */
+    static final String ANT_KING_ID = "upgradearsenal:hxh_meruem";
+    static final String KING_ANT_BANKAI = "bleachmod.king_ant_bankai";
+    /** Mods whose animals count for "breed a pack animal". */
+    static final Set<String> PACK_ANIMAL_MODS = Set.of("naturalist", "ecologics", "friendsandfoes", "untitledduckmod", "upgradearsenal");
+
+    private static boolean started;
+
+    private ArsenalBridge() {
+    }
+
+    /** Builds and registers the path, and hooks progress. Both sides; once. */
+    public static synchronized void init() {
+        if (started) {
+            return;
+        }
+        started = true;
+        Quests.register(build());
+        // Grand Compendium chapters: only a patched Upgrade Arsenal (Pack/upgradearsenal/*.patch) has GuideAddons.
+        try {
+            Class.forName("com.upgradearsenal.GuideAddons", false, ArsenalBridge.class.getClassLoader());
+            CompendiumBridge.init();
+        } catch (ClassNotFoundException | LinkageError e) {
+            BleachMod.LOGGER.info("Upgrade Arsenal has no GuideAddons (stock build): no Bleach chapters in its Grand Compendium");
+        }
+        // PvP opt-in for side effects that deal no damage: Upgrade Arsenal 1.5.0 has Pvp, 1.4.1 does not.
+        try {
+            Class.forName("com.upgradearsenal.Pvp", false, ArsenalBridge.class.getClassLoader());
+            PvpBridge.init();
+        } catch (ClassNotFoundException | LinkageError e) {
+            BleachMod.LOGGER.info("Upgrade Arsenal has no PvP opt-in (before 1.5.0): spiritual pressure follows the pvp game rule");
+        }
+        com.bleachmod.quest.Quests.addListener(ArsenalBridge::poke);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ArsenalBridge::onLogin);
+        NeoForge.EVENT_BUS.addListener(ArsenalBridge::onDeath);
+        NeoForge.EVENT_BUS.addListener(ArsenalBridge::onBreed);
+        BleachMod.LOGGER.info("Upgrade Arsenal bridge: {} handbook quests mirrored into its quest screen", QuestBook.all().size());
+    }
+
+    // ------------------------------------------------------------------ the path
+
+    static QuestPath build() {
+        QuestPath path = new QuestPath(PATH, COLOR, ORDER, ICON).title(KEY + "path");
+        for (int c = 1; c <= QuestBook.CHAPTERS; c++) {
+            List<QuestBook.Quest> quests = QuestBook.chapter(c);
+            if (quests.isEmpty()) {
+                continue;
+            }
+            QuestPath.Chapter chapter = path.chapter("chapter_" + c).title(QuestBook.chapterKey(c));
+            for (QuestBook.Quest q : quests) {
+                QuestPath.Step step = chapter.step(q.id()).text(q.key("title"), q.key("desc")).icon(q.icon()).optional();
+                for (String need : q.requires()) {
+                    step.opens(QuestPath.Goal.step(PATH + "/" + need));
+                }
+                for (int i = 0; i < q.objectives().size(); i++) {
+                    final int index = i;
+                    step.goal(QuestPath.Goal.value(q.key("obj" + i), q.objectives().get(i).count(), p -> progress(p, q, index)));
+                }
+            }
+        }
+
+        QuestPath.Chapter places = path.chapter("places").title(KEY + "places");
+        for (StructureGuide.Site site : StructureGuide.SITES) {
+            places.step("visit_" + site.id()).text(site.nameKey(), KEY + "place.desc").icon(site.icon()).optional()
+                    .goal(QuestPath.Goal.visited(BleachMod.MODID + ":" + site.id(), site.nameKey()));
+        }
+
+        QuestPath.Chapter two = path.chapter("two_worlds").title(KEY + "two_worlds");
+        crossover(two, "two_kinds_of_silver", QuestBook.Pay.EASY,
+                QuestPath.Goal.own("upgradearsenal:silver_ingot", 1), QuestPath.Goal.own("bleachmod:soul_silver_ingot", 1));
+        crossover(two, "ruins_and_shrines", QuestBook.Pay.EASY,
+                QuestPath.Goal.visited("upgradearsenal:wayside_ruin", KEY + "ruins_and_shrines.goal0"),
+                QuestPath.Goal.visited("bleachmod:roadside_shrine", KEY + "ruins_and_shrines.goal1"));
+        crossover(two, "tend_the_wild", QuestBook.Pay.EASY,
+                QuestPath.Goal.count(PACK_BRED, 1, KEY + "tend_the_wild.goal0"));
+        crossover(two, "a_lair_of_curses", QuestBook.Pay.MODEST,
+                QuestPath.Goal.any(KEY + "a_lair_of_curses.goal0",
+                        lair("lair_jogo"), lair("lair_hanami"), lair("lair_dagon"), lair("lair_mahito"), lair("lair_toji")));
+        crossover(two, "blade_against_a_giant", QuestBook.Pay.FAIR,
+                QuestPath.Goal.count(TITAN_RELEASED, 1, KEY + "blade_against_a_giant.goal0"));
+        crossover(two, "curse_and_hollow", QuestBook.Pay.HARD,
+                QuestPath.Goal.count(CURSE_AWAKENED, 1, KEY + "curse_and_hollow.goal0"));
+        crossover(two, "mask_against_the_king", QuestBook.Pay.LEGEND,
+                QuestPath.Goal.count(KING_MASKED, 1, KEY + "mask_against_the_king.goal0"));
+        // Upgrade Arsenal 1.5.0 content only: same goal kinds as above, added only when the pack has the mobs.
+        if (BuiltInRegistries.ENTITY_TYPE.containsKey(Identifier.parse(ANT_KING_ID))) {
+            crossover(two, "two_academies", QuestBook.Pay.MODEST,
+                    QuestPath.Goal.visited("upgradearsenal:jujutsu_high", KEY + "two_academies.goal0"),
+                    QuestPath.Goal.visited("bleachmod:academy_dojo", KEY + "two_academies.goal1"));
+            crossover(two, "pressure_of_a_king", QuestBook.Pay.HARD,
+                    QuestPath.Goal.count(KING_ANT_BANKAI, 1, KEY + "pressure_of_a_king.goal0"));
+        }
+        return path;
+    }
+
+    private static void crossover(QuestPath.Chapter chapter, String id, int kan, QuestPath.Goal... goals) {
+        chapter.step(id).text(KEY + id, KEY + id + ".desc").icon("bleachmod:kan_coin").optional()
+                .goal(goals).item("bleachmod:kan_coin", kan);
+    }
+
+    private static QuestPath.Goal lair(String structure) {
+        return QuestPath.Goal.visited("upgradearsenal:" + structure, KEY + "a_lair_of_curses.goal0");
+    }
+
+    /** One objective's progress in bleachmod's own data; full once the quest is complete. Server only. */
+    static int progress(ServerPlayer player, QuestBook.Quest quest, int objective) {
+        QuestData data = QuestData.get(player);
+        return data.isCompleted(quest.id()) ? quest.objectives().get(objective).count() : data.progress(quest.id(), objective);
+    }
+
+    // ------------------------------------------------------------------ keeping Upgrade Arsenal up to date
+
+    /** Makes Upgrade Arsenal re-read the goals now (Quests.count updates and syncs the player). */
+    static void poke(ServerPlayer player) {
+        Quests.count(player, SYNC, 0);
+    }
+
+    /** Players who finished handbook quests before (or while Upgrade Arsenal was absent) see them done on login. */
+    private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            poke(player);
+        }
+    }
+
+    private static void onDeath(LivingDeathEvent event) {
+        Entity killer = event.getSource().getEntity();
+        if (!(killer instanceof ServerPlayer player) || event.getEntity().level().isClientSide()) {
+            return;
+        }
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType());
+        if (id == null || !"upgradearsenal".equals(id.getNamespace())) {
+            return;
+        }
+        SoulData soul = Progression.get(player);
+        if (!soul.isAwakened()) {
+            return;
+        }
+        String path = id.getPath();
+        if (soul.release() > 0 && TITAN_PREFIXES.stream().anyMatch(path::startsWith) && !path.startsWith(PLAYER_TITAN_FORM)) {
+            Quests.count(player, TITAN_RELEASED, 1);
+        }
+        if (CURSE_BOSSES.contains(path)) {
+            Quests.count(player, CURSE_AWAKENED, 1);
+        }
+        if (soul.masked() && KING.contains(path)) {
+            Quests.count(player, KING_MASKED, 1);
+        }
+        if (soul.release() == 2 && id.toString().equals(ANT_KING_ID)) {
+            Quests.count(player, KING_ANT_BANKAI, 1);
+        }
+    }
+
+    private static void onBreed(BabyEntitySpawnEvent event) {
+        Player by = event.getCausedByPlayer();
+        if (!(by instanceof ServerPlayer player)) {
+            return;
+        }
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(event.getParentA().getType());
+        if (id != null && PACK_ANIMAL_MODS.contains(id.getNamespace())) {
+            Quests.count(player, PACK_BRED, 1);
+        }
+    }
+}

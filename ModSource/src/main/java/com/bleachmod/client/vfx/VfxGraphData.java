@@ -80,6 +80,10 @@ final class VfxGraphData {
         BY_KIND[VfxKind.RESURRECCION.ordinal()] = eResurreccion();
         BY_KIND[VfxKind.DUEL_START.ordinal()] = eDuelStart();
         BY_KIND[VfxKind.DUEL_END.ordinal()] = eDuelEnd();
+        BY_KIND[VfxKind.SUMMON_COLUMN.ordinal()] = eSummonColumn();
+        BY_KIND[VfxKind.SHUNKO_BURST.ordinal()] = eShunkoBurst();
+        BY_KIND[VfxKind.SEKKISEKI_FIZZLE.ordinal()] = eSekkisekiFizzle();
+        BY_KIND[VfxKind.BONE_SPEAR_TRAIL.ordinal()] = eBoneSpearTrail();
     }
 
     static VfxGraph.Effect forKind(VfxKind kind) {
@@ -597,14 +601,28 @@ final class VfxGraphData {
                         m(VfxGraph.MDECAL).t(2).life(160).r(3.0f, 3.0f).alpha(0.75f).col(VfxTune.BANKAI_BLACK, VfxGraph.NONE, VfxGraph.NONE).decal(VfxMesh.DECAL_CRACK).blend().sec());
     }
 
-    /** Daiguren's ice wings (and a frosty tail of flakes) */
+    /** Daiguren Hyorinmaru: two ice wings unfold from the back, an ice tail hangs behind, three ice flowers float over the shoulders; frost drifts off them */
     private static VfxGraph.Effect eIceWings() {
         return fx("ICE_WINGS", 20, VfxTune.BUDGET_MEDIUM, VfxTune.ICE_CYAN).loop()
-                .layers(p().t(0, 1).spr(20, VfxGraph.FIX, 1, 2, 4).at(0.6f, 1.45f, -0.35f).life(22, 22).size(0.95f, 0.95f, VfxTune.LINEAR).col(VfxTune.ICE_CYAN, VfxTune.ICE_WHITE).a(0.6f, 0.08f, 0.08f).body(-28.0f).noFirst().glow(),
-                        p().t(0, 1).spr(20, VfxGraph.FIX, 1, 2, 4).at(-0.6f, 1.45f, -0.35f).life(22, 22).size(0.95f, 0.95f, VfxTune.LINEAR).col(VfxTune.ICE_CYAN, VfxTune.ICE_WHITE).a(0.6f, 0.08f, 0.08f).body(28.0f).noFirst().flip().glow(),
-                        p().t(0, 1).spr(20, VfxGraph.FIX, 1, 2, 4).at(0.62f, 1.45f, -0.37f).life(22, 22).size(1.02f, 1.02f, VfxTune.LINEAR).col(VfxTune.ICE_DEEP, Integer.MIN_VALUE).a(0.3f, 0.08f, 0.08f).body(-28.0f).sec().noFirst(),
-                        p().t(0, 1).spr(20, VfxGraph.FIX, 1, 2, 4).at(-0.62f, 1.45f, -0.37f).life(22, 22).size(1.02f, 1.02f, VfxTune.LINEAR).col(VfxTune.ICE_DEEP, Integer.MIN_VALUE).a(0.3f, 0.08f, 0.08f).body(28.0f).sec().noFirst().flip(),
-                        p().t(0, 20).rate(0.35f).spr(16, VfxGraph.RANDF, 0, 4, 4).shape(VfxGraph.BOX, 0.3f, 1.3f).h(0.9f, 1.9f).l(-0.6f, -0.2f).drag(0.95f).grav(0.006f).life(16, 24).size(0.07f, 0.04f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxTune.ICE_CYAN).a(0.9f, 0.1f, 0.5f).roll(true, 0.0f, 0.2f).sec().glow())
+                .layers(p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).at(0.0f, 1.4f, -0.3f).life(6, 6).size(0.35f, 0.7f, VfxTune.OUT_CUBIC).col(VfxTune.ICE_WHITE, Integer.MIN_VALUE).a(0.8f, 0.0f, 0.6f).reduced().noFirst().glow().once(),
+                        p().t(0, 2).n(4.0f).spr(16, VfxGraph.RANDF, 0, 4, 4).shape(VfxGraph.BOX, 0.1f, 0.55f).h(1.1f, 1.8f).l(-0.45f, -0.2f).v(0.08f, 0.16f).vu(0.02f, 0.06f).drag(0.9f).grav(0.01f).life(14, 20).size(0.08f, 0.04f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxTune.ICE_CYAN).a(1.0f, 0.0f, 0.5f).roll(true, 0.0f, 0.2f).sec().noFirst().glow().once(),
+                        p().t(0, 1).spr(25, VfxGraph.OPEN, 0, 4, 8).at(0.6f, 1.45f, -0.35f).life(22, 22).size(0.95f, 0.95f, VfxTune.LINEAR).col(VfxTune.ICE_WHITE, VfxTune.ICE_CYAN).a(0.7f, 0.04f, 0.08f).body(28.0f).noFirst().flip().glow().once(),
+                        p().t(0, 1).spr(25, VfxGraph.OPEN, 0, 4, 8).at(-0.6f, 1.45f, -0.35f).life(22, 22).size(0.95f, 0.95f, VfxTune.LINEAR).col(VfxTune.ICE_WHITE, VfxTune.ICE_CYAN).a(0.7f, 0.04f, 0.08f).body(-28.0f).noFirst().glow().once(),
+                        p().t(0, 1).spr(25, VfxGraph.OPEN, 0, 4, 8).at(0.62f, 1.45f, -0.37f).life(22, 22).size(1.02f, 1.02f, VfxTune.LINEAR).col(VfxTune.ICE_DEEP, Integer.MIN_VALUE).a(0.3f, 0.04f, 0.08f).body(28.0f).sec().noFirst().flip().once(),
+                        p().t(0, 1).spr(25, VfxGraph.OPEN, 0, 4, 8).at(-0.62f, 1.45f, -0.37f).life(22, 22).size(1.02f, 1.02f, VfxTune.LINEAR).col(VfxTune.ICE_DEEP, Integer.MIN_VALUE).a(0.3f, 0.04f, 0.08f).body(-28.0f).sec().noFirst().once(),
+                        p().t(0, 1).spr(25, VfxGraph.FIX, 3, 4, 4).at(0.6f, 1.45f, -0.35f).life(22, 22).size(0.95f, 0.95f, VfxTune.LINEAR).col(VfxTune.ICE_CYAN, Integer.MIN_VALUE).a(0.7f, 0.08f, 0.08f).body(28.0f).noFirst().flip().glow().later(),
+                        p().t(0, 1).spr(25, VfxGraph.FIX, 3, 4, 4).at(-0.6f, 1.45f, -0.35f).life(22, 22).size(0.95f, 0.95f, VfxTune.LINEAR).col(VfxTune.ICE_CYAN, Integer.MIN_VALUE).a(0.7f, 0.08f, 0.08f).body(-28.0f).noFirst().glow().later(),
+                        p().t(0, 1).spr(25, VfxGraph.FIX, 3, 4, 4).at(0.62f, 1.45f, -0.37f).life(22, 22).size(1.02f, 1.02f, VfxTune.LINEAR).col(VfxTune.ICE_DEEP, Integer.MIN_VALUE).a(0.3f, 0.08f, 0.08f).body(28.0f).sec().noFirst().flip().later(),
+                        p().t(0, 1).spr(25, VfxGraph.FIX, 3, 4, 4).at(-0.62f, 1.45f, -0.37f).life(22, 22).size(1.02f, 1.02f, VfxTune.LINEAR).col(VfxTune.ICE_DEEP, Integer.MIN_VALUE).a(0.3f, 0.08f, 0.08f).body(-28.0f).sec().noFirst().later(),
+                        p().t(0, 1).spr(20, VfxGraph.FIX, 2, 4, 4).at(0.0f, 0.54f, -0.71f).life(22, 22).size(0.65f, 0.65f, VfxTune.LINEAR).col(VfxTune.ICE_WHITE, VfxTune.ICE_CYAN).a(0.7f, 0.35f, 0.08f).roll(false, -45.0f, 0.0f).body(90.0f).noFirst().glow().once(),
+                        p().t(0, 1).spr(20, VfxGraph.FIX, 2, 4, 4).at(0.0f, 0.54f, -0.5f).life(22, 22).size(0.46f, 0.46f, VfxTune.LINEAR).col(VfxTune.ICE_WHITE, VfxTune.ICE_CYAN).a(0.7f, 0.35f, 0.08f).body(0.0f).noFirst().glow().once(),
+                        p().t(0, 1).spr(20, VfxGraph.FIX, 2, 4, 4).at(0.0f, 0.54f, -0.71f).life(22, 22).size(0.65f, 0.65f, VfxTune.LINEAR).col(VfxTune.ICE_CYAN, Integer.MIN_VALUE).a(0.7f, 0.08f, 0.08f).roll(false, -45.0f, 0.0f).body(90.0f).noFirst().glow().later(),
+                        p().t(0, 1).spr(20, VfxGraph.FIX, 2, 4, 4).at(0.0f, 0.54f, -0.5f).life(22, 22).size(0.46f, 0.46f, VfxTune.LINEAR).col(VfxTune.ICE_CYAN, Integer.MIN_VALUE).a(0.7f, 0.08f, 0.08f).body(0.0f).noFirst().glow().later(),
+                        p().t(0, 1).spr(20, VfxGraph.FIX, 3, 4, 4).at(0.42f, 1.98f, -0.55f).life(22, 22).size(0.13f, 0.13f, VfxTune.LINEAR).col(VfxTune.ICE_LOTUS, Integer.MIN_VALUE).a(0.85f, 0.08f, 0.08f).body(0.0f).sec().noFirst().glow(),
+                        p().t(0, 1).spr(20, VfxGraph.FIX, 3, 4, 4).at(0.0f, 2.14f, -0.6f).life(22, 22).size(0.13f, 0.13f, VfxTune.LINEAR).col(VfxTune.ICE_LOTUS, Integer.MIN_VALUE).a(0.85f, 0.08f, 0.08f).body(0.0f).sec().noFirst().glow(),
+                        p().t(0, 1).spr(20, VfxGraph.FIX, 3, 4, 4).at(-0.42f, 1.98f, -0.55f).life(22, 22).size(0.13f, 0.13f, VfxTune.LINEAR).col(VfxTune.ICE_LOTUS, Integer.MIN_VALUE).a(0.85f, 0.08f, 0.08f).body(0.0f).sec().noFirst().glow(),
+                        p().t(0, 20).rate(0.35f).spr(16, VfxGraph.RANDF, 0, 4, 4).shape(VfxGraph.BOX, 0.3f, 1.3f).h(0.9f, 1.9f).l(-0.6f, -0.2f).drag(0.95f).grav(0.006f).life(16, 24).size(0.07f, 0.04f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxTune.ICE_CYAN).a(0.9f, 0.1f, 0.5f).roll(true, 0.0f, 0.2f).sec().glow(),
+                        p().t(0, 20).rate(0.15f).spr(1, VfxGraph.FIX, 2, 3, 4).shape(VfxGraph.BOX, 0.0f, 0.15f).h(0.1f, 0.9f).l(-1.0f, -0.4f).vu(0.004f, 0.004f).drag(0.95f).life(14, 20).size(0.05f, 0.02f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxTune.ICE_CYAN).a(0.85f, 0.1f, 0.5f).sec().glow())
                 .meshes();
     }
 
@@ -720,8 +738,8 @@ final class VfxGraphData {
     /** wings of light and a halo */
     private static VfxGraph.Effect eVollstandigWings() {
         return fx("VOLLSTANDIG_WINGS", 20, VfxTune.BUDGET_MEDIUM, VfxTune.QUINCY_WHITE).loop()
-                .layers(p().t(0, 1).spr(20, VfxGraph.FIX, 0, 2, 4).at(0.65f, 1.5f, -0.3f).life(22, 22).size(1.15f, 1.15f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.QUINCY_BLUE).a(0.7f, 0.08f, 0.08f).body(-22.0f).noFirst().glow(),
-                        p().t(0, 1).spr(20, VfxGraph.FIX, 0, 2, 4).at(-0.65f, 1.5f, -0.3f).life(22, 22).size(1.15f, 1.15f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.QUINCY_BLUE).a(0.7f, 0.08f, 0.08f).body(22.0f).noFirst().flip().glow(),
+                .layers(p().t(0, 1).spr(20, VfxGraph.FIX, 0, 4, 4).at(0.65f, 1.5f, -0.3f).life(22, 22).size(1.15f, 1.15f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.QUINCY_BLUE).a(0.7f, 0.08f, 0.08f).body(22.0f).noFirst().flip().glow(),
+                        p().t(0, 1).spr(20, VfxGraph.FIX, 0, 4, 4).at(-0.65f, 1.5f, -0.3f).life(22, 22).size(1.15f, 1.15f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.QUINCY_BLUE).a(0.7f, 0.08f, 0.08f).body(-22.0f).noFirst().glow(),
                         p().t(0, 1).spr(3, VfxGraph.FIX, 1, 4, 4).at(0.0f, 2.25f, 0.0f).life(22, 22).size(0.4f, 0.4f, VfxTune.LINEAR).col(VfxGraph.C, Integer.MIN_VALUE).a(0.9f, 0.08f, 0.08f).facing(BleachParticle.FACE_FLAT).noFirst().follow().glow(),
                         p().t(0, 20).rate(0.4f).spr(1, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.BOX, 0.4f, 1.6f).h(0.8f, 2.2f).l(-0.6f, -0.2f).vu(-0.02f, -0.005f).life(14, 22).size(0.06f, 0.03f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(0.9f, 0.1f, 0.5f).sec().glow())
                 .meshes();
@@ -820,6 +838,64 @@ final class VfxGraphData {
                         p().t(16, 17).spr(11, VfxGraph.FIX, 1, 2, 4).at(0.0f, 0.3f, 0.0f).life(10, 10).size(0.4f, 0.066f, VfxTune.OUT_CUBIC).col(VfxGraph.C_CORE, Integer.MIN_VALUE).a(1.0f, 0.05f, 0.4f).sec().glow())
                 .meshes(m(VfxGraph.MRING).t(0).life(18).r(4.0f, 0.3f).ease(VfxTune.IN_CUBIC).w(0.3f).alpha(0.8f).col(VfxGraph.C, VfxGraph.NONE, VfxGraph.NONE).ground(),
                         m(VfxGraph.MDECAL).t(0).life(24).r(3.0f, 3.0f).alpha(0.6f).col(VfxGraph.C, VfxGraph.NONE, VfxGraph.NONE).decal(VfxMesh.DECAL_SIGIL));
+    }
+
+    /** the summoning circle: Reishi spirals in and rises as a column of light (3 s), bursting as the summons arrive */
+    private static VfxGraph.Effect eSummonColumn() {
+        return fx("SUMMON_COLUMN", 60, VfxTune.BUDGET_LARGE, VfxTune.SHIKAI_BLUE)
+                .layers(p().t(0, 48).rate(1.3f).spr(1, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.RING, 2.4f, 2.9f).orbit(0.16f, -0.075f, 0.05f).life(26, 34).size(0.09f, 0.03f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(0.95f, 0.15f, 0.4f).ground().glow(),
+                        p().t(4, 50).every(2).n(2.0f).spr(8, VfxGraph.FIX, 0, 2, 4).shape(VfxGraph.RING, 0.45f, 0.6f).even(37.0f).at(0.0f, 0.1f, 0.0f).vu(0.3f, 0.42f).drag(0.94f).life(14, 18).size(0.3f, 0.14f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, VfxGraph.C).a(0.75f, 0.1f, 0.5f).facing(BleachParticle.FACE_AXIS_Y).glow(),
+                        p().t(0, 1).spr(11, VfxGraph.FIX, 0, 2, 4).at(0.0f, 0.6f, 0.0f).life(58, 58).size(0.17f, 1.7f, VfxTune.IN_CUBIC).col(VfxGraph.C_DARK, Integer.MIN_VALUE).a(0.275f, 0.1f, 0.5f),
+                        p().t(0, 1).spr(11, VfxGraph.FIX, 0, 2, 4).at(0.0f, 0.6f, 0.0f).life(58, 58).size(0.1f, 1.0f, VfxTune.IN_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.5225f, 0.1f, 0.4f).glow(),
+                        p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).at(0.0f, 0.6f, 0.0f).life(58, 58).size(0.05f, 0.55f, VfxTune.IN_CUBIC).col(VfxGraph.C_CORE, Integer.MIN_VALUE).a(0.55f, 0.05f, 0.4f).glow(),
+                        p().t(57, 58).spr(11, VfxGraph.FIX, 1, 2, 4).at(0.0f, 1.2f, 0.0f).life(2, 2).size(2.0f, 2.5f, VfxTune.OUT_CUBIC).col(VfxGraph.C_LIGHT, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.7f).reduced().glow(),
+                        p().t(57, 58).spr(19, VfxGraph.AGE, 0, 5, 4).at(0.0f, 1.2f, 0.0f).life(7, 7).size(1.2f, 2.1f, VfxTune.OUT_CUBIC).col(VfxGraph.C_LIGHT, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.45f).roll(true, 0.0f, 0.0f).glow(),
+                        p().t(57, 58).n(12.0f).spr(1, VfxGraph.FIX, 2, 3, 4).shape(VfxGraph.RING, 0.4f, 0.6f).at(0.0f, 0.3f, 0.0f).v(0.15f, 0.3f).vu(0.05f, 0.2f).drag(0.9f).life(14, 22).size(0.08f, 0.03f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.05f, 0.5f).sec().glow())
+                .meshes(m(VfxGraph.MDECAL).t(0).life(72).r(2.6f, 2.6f).alpha(0.7f).col(VfxGraph.C, VfxGraph.NONE, VfxGraph.NONE).decal(VfxMesh.DECAL_SIGIL),
+                        m(VfxGraph.MRING).t(0).life(18).r(3.2f, 0.8f).ease(VfxTune.IN_CUBIC).w(0.3f).alpha(0.8f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxGraph.C_DEEP).ground(),
+                        m(VfxGraph.MRING).t(24).life(18).r(3.0f, 0.8f).ease(VfxTune.IN_CUBIC).w(0.22f).alpha(0.55f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxGraph.NONE).ground().sec(),
+                        m(VfxGraph.MBEAM).t(2).life(56).w(0.7f).len(10.0f).alpha(0.75f).scroll(-1.2f).grow(14).col(VfxGraph.C, VfxTune.WHITE, VfxGraph.NONE).band(VfxMesh.BAND_NOISE).vertical(),
+                        m(VfxGraph.MBEAM).t(6).life(50).w(1.0f).len(12.0f).alpha(0.3f).scroll(-2.0f).grow(16).col(VfxGraph.C_DEEP, VfxGraph.C, VfxGraph.NONE).band(VfxMesh.BAND_SOFT).vertical().sec(),
+                        m(VfxGraph.MBEAM).t(57).life(10).w(1.1f).len(14.0f).alpha(0.9f).scroll(-3.0f).grow(2).col(VfxGraph.C_LIGHT, VfxTune.WHITE, VfxGraph.NONE).band(VfxMesh.BAND_NOISE).vertical(),
+                        m(VfxGraph.MRING).t(57).life(14).r(0.6f, 5.0f).ease(VfxTune.OUT_CUBIC).w(0.6f).alpha(0.9f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxGraph.C_DEEP).ground());
+    }
+
+    /** Shunko: white lightning and wind bursting off the shoulders and back, a gust in a cone ahead */
+    private static VfxGraph.Effect eShunkoBurst() {
+        return fx("SHUNKO_BURST", 18, VfxTune.BUDGET_MEDIUM, VfxTune.SHUNKO_WHITE).shake(0.35f, 6.0f, 6, false)
+                .layers(p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).at(0.0f, 1.4f, -0.2f).life(2, 2).size(0.9f, 1.125f, VfxTune.OUT_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.7f).reduced().glow(),
+                        p().t(0, 1).spr(19, VfxGraph.AGE, 0, 5, 4).at(0.0f, 1.4f, -0.2f).life(7, 7).size(0.54f, 0.9450000000000001f, VfxTune.OUT_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.45f).roll(true, 0.0f, 0.0f).glow(),
+                        p().t(0, 1).spr(11, VfxGraph.FIX, 0, 2, 4).at(0.0f, 1.4f, -0.15f).life(8, 8).size(0.85f, 0.1275f, VfxTune.OUT_CUBIC).col(VfxGraph.C_DARK, Integer.MIN_VALUE).a(0.5f, 0.1f, 0.5f),
+                        p().t(0, 1).spr(11, VfxGraph.FIX, 0, 2, 4).at(0.0f, 1.4f, -0.15f).life(8, 8).size(0.5f, 0.075f, VfxTune.OUT_CUBIC).col(VfxTune.SHUNKO_BLUE, Integer.MIN_VALUE).a(0.95f, 0.1f, 0.4f).glow(),
+                        p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).at(0.0f, 1.4f, -0.15f).life(8, 8).size(0.25f, 0.04125f, VfxTune.OUT_CUBIC).col(VfxGraph.C_CORE, Integer.MIN_VALUE).a(1.0f, 0.05f, 0.4f).glow(),
+                        p().t(0, 10).n(2.0f).spr(18, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.BOX, 0.18f, 0.42f).h(1.15f, 1.65f).l(-0.35f, -0.05f).life(2, 4).size(0.22f, 0.18f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(0.9f, 0.0f, 0.4f).roll(true, 0.0f, 0.0f).glow(),
+                        p().t(0, 8).every(2).n(2.0f).spr(18, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.BOX, 0.3f, 0.7f).h(1.3f, 2.0f).l(-0.6f, -0.2f).life(2, 3).size(0.3f, 0.24f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.SHUNKO_BLUE).a(0.8f, 0.0f, 0.4f).roll(true, 0.0f, 0.0f).sec().glow(),
+                        p().t(0, 2).n(3.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.BOX, 0.2f, 0.4f).h(1.3f, 1.5f).l(-0.2f, 0.0f).v(0.08f, 0.16f).vu(0.12f, 0.25f).vf(-0.18f, -0.08f).drag(0.88f).grav(0.02f).life(6, 10).size(0.12f, 0.04f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).sec().glow(),
+                        p().t(0, 6).n(3.0f).spr(8, VfxGraph.FIX, 1, 2, 4).shape(VfxGraph.RING, 0.55f, 0.7f).h(0.4f, 1.7f).orbit(0.45f, 0.06f, 0.02f).life(7, 10).size(0.35f, 0.15f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.SHUNKO_BLUE).a(0.7f, 0.1f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
+                        p().t(1, 4).n(4.0f).spr(8, VfxGraph.FIX, 1, 2, 4).shape(VfxGraph.CONE, 0.3f, 0.8f).cone(30.0f).at(0.0f, 1.2f, 0.0f).vf(0.55f, 0.85f).drag(0.86f).life(6, 9).size(0.45f, 0.2f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(0.8f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
+                        p().t(1, 4).n(2.0f).spr(7, VfxGraph.AGE, 0, 4, 4).shape(VfxGraph.CONE, 0.8f, 2.2f).cone(35.0f).vf(0.25f, 0.4f).drag(0.9f).life(14, 20).size(0.35f, 0.8f, VfxTune.OUT_CUBIC).col(VfxTune.DUST, Integer.MIN_VALUE).a(0.35f, 0.05f, 0.6f).sec().ground())
+                .meshes(m(VfxGraph.MARC).t(1).life(9).r(1.8f, 1.8f).w(0.45f).alpha(0.7f).span(110.0f).sweep(2).col(VfxGraph.C, VfxTune.WHITE, VfxGraph.NONE).at(0.0f, 1.2f, 0.4f),
+                        m(VfxGraph.MARC).t(2).life(10).r(3.4f, 3.4f).w(0.3f).alpha(0.5f).span(90.0f).sweep(3).col(VfxTune.SHUNKO_BLUE, VfxTune.WHITE, VfxGraph.NONE).at(0.0f, 1.2f, 0.4f).sec(),
+                        m(VfxGraph.MRING).t(0).life(9).r(0.3f, 2.2f).ease(VfxTune.OUT_CUBIC).w(0.3f).alpha(0.6f).col(VfxGraph.C, VfxGraph.NONE, VfxGraph.NONE).ground().sec());
+    }
+
+    /** Sekkiseki snuffs a technique: dull grey-violet sparks collapse inward and die in a wisp of grey */
+    private static VfxGraph.Effect eSekkisekiFizzle() {
+        return fx("SEKKISEKI_FIZZLE", 14, VfxTune.BUDGET_SMALL, VfxTune.SEKKI_VIOLET)
+                .layers(p().t(0, 1).spr(11, VfxGraph.FIX, 0, 2, 4).at(0.0f, 1.1f, 0.0f).life(5, 5).size(0.55f, 0.3f, VfxTune.IN_CUBIC).col(VfxTune.SEKKI_GREY, VfxGraph.C).a(0.45f, 0.1f, 0.6f).bright(),
+                        p().t(0, 1).n(8.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.SPHERE, 0.75f, 1.0f).at(0.0f, 1.1f, 0.0f).drag(0.72f).attract(0.11f).life(7, 9).size(0.17f, 0.04f, VfxTune.IN_CUBIC).col(VfxGraph.C_LIGHT, VfxTune.SEKKI_GREY).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).bright(),
+                        p().t(2, 3).n(4.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.SPHERE, 0.55f, 0.7f).at(0.0f, 1.1f, 0.0f).drag(0.7f).attract(0.13f).life(5, 7).size(0.13f, 0.03f, VfxTune.IN_CUBIC).col(VfxGraph.C, VfxTune.SEKKI_GREY).a(0.9f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).sec().bright(),
+                        p().t(1, 4).n(1.0f).spr(1, VfxGraph.FIX, 1, 3, 4).shape(VfxGraph.SPHERE, 0.8f, 0.9f).at(0.0f, 1.1f, 0.0f).drag(0.75f).attract(0.09f).life(6, 8).size(0.06f, 0.02f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.SEKKI_GREY).a(0.8f, 0.1f, 0.4f).sec().glow(),
+                        p().t(8, 9).n(2.0f).spr(7, VfxGraph.AGE, 0, 4, 4).shape(VfxGraph.SPHERE, 0.0f, 0.1f).at(0.0f, 1.1f, 0.0f).vu(0.015f, 0.03f).vj(0.01f).drag(0.95f).life(14, 18).size(0.15f, 0.4f, VfxTune.OUT_CUBIC).col(VfxTune.SEKKI_GREY, Integer.MIN_VALUE).a(0.4f, 0.1f, 0.6f).sec())
+                .meshes(m(VfxGraph.MRING).t(0).life(8).r(0.95f, 0.1f).ease(VfxTune.IN_CUBIC).w(0.08f).alpha(0.35f).col(VfxGraph.C, VfxGraph.NONE, VfxTune.SEKKI_GREY).at(0.0f, 1.1f, 0.0f).sec());
+    }
+
+    /** a thrown bone spear: a faint pale whoosh and bone grit shed behind it */
+    private static VfxGraph.Effect eBoneSpearTrail() {
+        return fx("BONE_SPEAR_TRAIL", 12, VfxTune.BUDGET_MEDIUM, VfxTune.HOLLOW_BONE).moving()
+                .layers(p().t(0, 12).rate(0.25f).spr(4, VfxGraph.FIX, 0, 4, 4).shape(VfxGraph.SPHERE, 0.0f, 0.08f).vj(0.02f).drag(0.96f).grav(0.03f).life(10, 16).size(0.04f, 0.03f, VfxTune.LINEAR).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.4f).roll(true, 0.0f, 0.3f),
+                        p().t(0, 12).rate(0.3f).spr(7, VfxGraph.AGE, 0, 4, 4).shape(VfxGraph.SPHERE, 0.0f, 0.1f).vj(0.01f).drag(0.92f).life(10, 14).size(0.08f, 0.22f, VfxTune.OUT_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.3f, 0.05f, 0.6f).roll(true, 0.0f, 0.02f).sec())
+                .meshes(m(VfxGraph.MRIBBON).t(0).w(0.09f).alpha(0.45f).scroll(0.0f).points(5.0f).col(VfxGraph.C, VfxTune.WHITE, VfxGraph.NONE).band(VfxMesh.BAND_SOFT));
     }
 
     private VfxGraphData() {

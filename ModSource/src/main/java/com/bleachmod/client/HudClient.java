@@ -2,15 +2,20 @@ package com.bleachmod.client;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.client.hud.AbilityKeys;
+import com.bleachmod.client.hud.Cooldowns;
 import com.bleachmod.client.hud.ReiatsuHud;
+import com.bleachmod.client.hud.SideHud;
 import com.bleachmod.client.hud.SoulFx;
 import com.bleachmod.client.hud.SoulWatch;
+import com.bleachmod.net.CooldownSyncPayload;
 
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Reiatsu HUD, screen effects and ability key bindings. Client only. */
@@ -26,6 +31,19 @@ public final class HudClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             SoulWatch.tick();
             AbilityKeys.tick();
+            SideHud.tick();
+        });
+        // Cooldowns for the technique pips: sent by the server to this player only, when one changes.
+        modBus.addListener((RegisterClientPayloadHandlersEvent event) ->
+                event.register(CooldownSyncPayload.TYPE, (payload, context) -> Cooldowns.receive(payload)));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> {
+            Cooldowns.clear();
+            SideHud.clear();
+            AbilityKeys.hintIfUnbound(event.getPlayer());
+        });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
+            Cooldowns.clear();
+            SideHud.clear();
         });
     }
 

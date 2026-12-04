@@ -24,6 +24,8 @@
   "biome.bleachmod.menos_forest": "Forest of Menos",
   "message.bleachmod.senkaimon_denied": "Only a Soul Reaper may pass. A Reishi Converter on the gate would let you through",
   "message.bleachmod.garganta_no_room": "There is no room to tear open a Garganta here",
+  "message.bleachmod.garganta_sealed": "This place is sealed: no Garganta can be torn open here",
+  "entity.bleachmod.seat": "Seat",
   "message.bleachmod.hueco_no_sleep": "There is no morning in Hueco Mundo",
   "block.bleachmod.senkaimon_lintel": "Senkaimon Lintel",
   "block.bleachmod.senkaimon_threshold": "Senkaimon Threshold",

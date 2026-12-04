@@ -73,6 +73,13 @@ public final class PathStats {
     public static final float SEELE_SCHNEIDER_SPEED = 1.8f;
     public static final float SEELE_SCHNEIDER_STEAL = 3f;
     public static final float SEELE_SCHNEIDER_ARROW_DAMAGE = 16f;
+    /**
+     * Durability. Swings and Kojaku shots do not wear it (Weapon(0), the arrow drops back); only Sprenger does: each
+     * batch of Sprenger Ginto takes {@link #SPRENGER_BLADE_WEAR} and the blade comes back in the grid, so one blade
+     * makes five batches.
+     */
+    public static final int SEELE_SCHNEIDER_DURABILITY = 100;
+    public static final int SPRENGER_BLADE_WEAR = 20;
 
     // ------------------------------------------------------------------ Ginto (Design/Expansion.md section 14)
     public static final float GINTO_THROW_SPEED = 0.8f;

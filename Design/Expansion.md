@@ -310,7 +310,7 @@ The owner approved the new charms, asked for "all the stuff you suggested", and 
 
 - Any ordinary sword (`#minecraft:swords`, not a Zanpakuto) keeps a **Bond** count on the stack: +1 per kill, +3 per Hollow kill, +1 per 20 hits landed.
 - At Bond 150 the tooltip gains "It feels heavier than steel."
-- When the sword **breaks**, if its wielder has awakened spirit sense (noticeable) and owns no Asauchi or Zanpakuto: chance = Bond / 10 percent, capped at 60%. On success the broken sword is replaced in hand by an Asauchi with Imprint = min(300, Bond / 2), with a burst effect and "The blade refuses to die."
+- When the sword **breaks**, if its wielder has awakened spirit sense (noticeable) and owns no Asauchi or Zanpakuto: chance = Bond / 4 percent, capped at 90%. On success the broken sword is replaced in hand by an Asauchi with Imprint = min(300, Bond / 2), with a burst effect and "The blade refuses to die."
 - Repairing or enchanting the sword keeps the Bond. Combat lane.
 
 ## 13. First encounters are boss fights (Creature lane; HUD by the Client lane)
@@ -352,7 +352,7 @@ Silver tubes of stored Reishi; the existing `ginto` becomes the empty base. Fill
 | `ginto_heizen` | 2 ginto + 1 Reishi Crystal + 1 quartz | A flat blade of light 10 blocks long: 10 damage, piercing |
 | `ginto_gritz` | 2 ginto + 1 Reishi Crystal + 1 iron bars | Thrown: a five-point cage holds the first target 4 s (bosses 1.5 s) |
 | `ginto_wolke` | 2 ginto + 1 Reishi Crystal + 1 white wool | Thrown down: a cushion; no fall damage in a 4-block radius for 5 s, and breaks one incoming Cero |
-| `ginto_sprenger` | 5 ginto_heizen-tier tubes: 4 ginto + 1 Seele Schneider use + 1 gunpowder | Place five (use five times on the ground within 8 blocks); the fifth closes the pentagon: 3 s later 24 damage inside it, no block damage |
+| `ginto_sprenger` | 5 ginto_heizen-tier tubes: 4 ginto + 1 Seele Schneider (comes back worn by 20 of its 100 durability) + 1 gunpowder | Place five (use five times on the ground within 8 blocks); the fifth closes the pentagon: 3 s later 24 damage inside it, no block damage |
 
 Quincy path only (others can throw them for half effect).
 
@@ -441,7 +441,7 @@ Differences found between sections 9 to 21 and the code (Lore Keeper pass; the c
 - 13.1: 20 mask trophies, not 21 (one per Hollow kind, none for the Plus): `entity/BossDrops.java`.
 - 12.2: the Asauchi billet is `spirit_steel_block` + 2 `condensed_reishi` (8 Reishi Crystal each) + Tempering Stone + Vasto Core, not 8 ingots + 16 Crystals: `recipe/asauchi_billet.json`, `recipe/condensed_reishi.json`.
 - 12.1: the Great Forge's ghost outline is drawn with server-sent particles, not a client render: `forge/ForgeHeartBlockEntity.java`.
-- 19: the `zabuton` is decoration only; it cannot be sat on: `world/BuildingBlocks.java`, `world/DecorBlock.java`.
+- 19: the `zabuton` can be sat on through an invisible seat entity (`world/ZabutonBlock.java`, `world/SeatEntity.java`).
 - 18: the mod soul does not wear its owner's skin; it is a Kon-flagged player-shaped mob that takes the owner's name and max health: `entity/ModSoulEntity.java`.
 - 21.2: the Hollow tide period is 72000 ticks (three day-lengths of game time) and the tide is the last 6000 ticks: `world/WorldRules.java`.
 - 21.2: a tide also fades the fog toward red and pays double Kan (as specified), through `EntityHooks.kanMultiplier`: `BleachMod.java`, `world/HollowTide.java`.
@@ -505,7 +505,7 @@ Checked first: Reishi Crystal had no ore (loot, geodes, Hollows, Urahara only); 
 
 ### 23.3 Hollow bait variants (Goods lane, which owns `hollow_bait`)
 
-The plain `hollow_bait` (one random ordinary Hollow, 20–60 s, not in Soul Society), its lure recipe and the summoning-circle offering are unchanged. New placeable baits:
+The plain `hollow_bait` (one random ordinary Hollow, 20–60 s, not in Soul Society; like the keyed bait it cannot be placed on Peaceful and starts the keyed bait's 2-minute cooldown), its lure recipe and the summoning-circle offering are unchanged. New placeable baits:
 
 | Bait (id) | Recipe | Draws | Where it works | Delay | Distance | Cooldown (per player, per bait type) |
 |---|---|---|---|---|---|---|

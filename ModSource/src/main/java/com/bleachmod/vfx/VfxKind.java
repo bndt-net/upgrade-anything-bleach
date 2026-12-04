@@ -53,7 +53,11 @@ public enum VfxKind {
     HOMONKA_TRIGGER,
     RAIKOBEN_TRAIL,
     RAIKOBEN_EXPLOSION,
-    /** Client-driven while {@code bleachmod:daiguren_hyorinmaru} is held; a server call plays 2 s of it on the nearest player. */
+    /**
+     * Client-driven while {@code bleachmod:daiguren_hyorinmaru} is held. A server call attaches 2 s of it to the nearest
+     * living entity within 2 blocks of the position (e.g. Captain Hitsugaya in phase 2); calling again while it runs
+     * extends it without re-opening the wings, so call every 20 to 40 ticks to keep them.
+     */
     ICE_WINGS,
     NAME_SLIP,
     // World
@@ -79,7 +83,17 @@ public enum VfxKind {
     FULLBRING_CLAD,
     RESURRECCION,
     DUEL_START,
-    DUEL_END;
+    DUEL_END,
+
+    // ---- appended 2026-12-03 (VFX pass 3, requests from other lanes). See Design/VFX.md "New kinds (pass 3)".
+    /** The summoning circle's rising Reishi column, 3 s, bursting as the summons arrive. */
+    SUMMON_COLUMN,
+    /** Shunko: white lightning and wind off the shoulders and back, a gust ahead along the direction. */
+    SHUNKO_BURST,
+    /** A technique or Reiatsu snuffed out by Sekkiseki: dull grey-violet sparks collapsing inward. */
+    SEKKISEKI_FIZZLE,
+    /** Client-driven (attached to thrown Bone Spears); a server call plays one short trail segment along the direction. */
+    BONE_SPEAR_TRAIL;
 
     private static final VfxKind[] VALUES = values();
 

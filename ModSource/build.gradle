@@ -119,8 +119,26 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+// Upgrade Arsenal is the main mod of the Upgrade Anything pack. The target is pack 2.5.0 = Upgrade Arsenal 1.5.0.
+// Its jar is not in any Maven repository and is too big to commit (~100 MB), so it sits in libs/ (git-ignored).
+// Preferred: libs/upgradearsenal-1.5.0-bleach.jar, built from the UpgradeArsenal working copy with the addon API
+// (Pack/upgradearsenal/*.patch). Fallback: the stock libs/upgradearsenal-1.5.0-preview.jar from the 2.5.0-preview pack
+// (overrides/mods in the CurseForge zip). The quest API the bridge uses is identical in 1.4.1 and 1.5.0.
+def upgradeArsenalJar = ['upgradearsenal-1.5.0-bleach.jar', 'upgradearsenal-1.5.0-preview.jar']
+        .collect { file("libs/${it}") }.find { it.exists() }
+if (upgradeArsenalJar == null) {
+    throw new GradleException("Missing Upgrade Arsenal 1.5.0 in ModSource/libs/. Copy upgradearsenal-1.5.0-preview.jar out of " +
+            "overrides/mods in Upgrade-Anything-2.5.0-preview-CurseForge.zip (or build the UpgradeArsenal working copy and copy " +
+            "the jar there as upgradearsenal-1.5.0-bleach.jar). It is only compiled against (com.bleachmod.compat.arsenal) " +
+            "and is never bundled.")
+}
+
 dependencies {
     implementation "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+
+    // Upgrade Arsenal (the pack's own mod): compile-time only, for the optional bridge in com.bleachmod.compat.arsenal.
+    // It is never bundled and never required at run time (optional dependency in neoforge.mods.toml).
+    compileOnly files(upgradeArsenalJar)
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

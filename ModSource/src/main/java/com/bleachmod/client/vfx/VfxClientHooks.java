@@ -89,6 +89,11 @@ public final class VfxClientHooks {
         VfxCommands.register(event);
     }
 
+    /** A server-called ICE_WINGS: attach to the nearest living entity there (false if none; then play it in place). */
+    public static boolean attachWings(double x, double y, double z, float scale, int color) {
+        return VfxWatch.serverWings(x, y, z, scale, color);
+    }
+
     /** Sets the persistent spiritual-pressure vignette on the local player's screen (0 = none .. 3 = crushing). */
     public static void pressure(int level) {
         VfxScreen.pressure(level);

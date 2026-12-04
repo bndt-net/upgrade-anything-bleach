@@ -97,40 +97,46 @@ def kan_coin():
 
 
 def kan_string():
-    """A dozen coins threaded on a red cord in a slack arc, each overlapping the next like a
-    fanned roll, knotted ends and a tassel."""
+    """A string of Kan: five holed coins threaded face-on on a red cord that sags between two knotted ends,
+    each coin overlapping its neighbour, a tassel hanging from the right-hand knot."""
     s = Sprite(32)
-    curve = bezier((5.0, 26.0), (8.0, 8.0), (26.0, 5.0), 400)
-    for (x, y) in line_pts(1, 30, 5, 26) + line_pts(26, 5, 30, 1):
-        s.put(x, y, RED[2])
-    n = 12
-    idx = [int(len(curve) * (0.02 + 0.96 * k / (n - 1))) for k in range(n)]
-    for k in reversed(range(n)):                      # bottom-left coin drawn last, on top
-        cx, cy = curve[idx[k]]
+    curve = bezier((3.0, 5.0), (15.5, 38.0), (28.0, 5.0), 400)
+    for (x, y) in curve:                                 # the cord, mostly hidden behind the coins
+        s.put(round(x), round(y), RED[2])
+        s.put(round(x), round(y) + 1, RED[3])
+    R = 3.6
+    arc = [0.0]
+    for a, b in zip(curve, curve[1:]):
+        arc.append(arc[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    half = arc[-1] / 2
+    for k in (-2, 2, -1, 1, 0):                          # outer coins first, the middle one in front
+        i = min(range(len(arc)), key=lambda j: abs(arc[j] - (half + k * 7.4)))
+        cx, cy = curve[i]
         cx, cy = round(cx * 2) / 2, round(cy * 2) / 2
-        nx_, ny_ = curve[min(idx[k] + 20, len(curve) - 1)]
-        tx, ty = nx_ - cx, ny_ - cy
-        ln = math.hypot(tx, ty) or 1.0
-        tx, ty = tx / ln, ty / ln
-        disc = ellipse_set(cx, cy, 3.4, 3.4)
+        disc = ellipse_set(cx, cy, R, R)
         for (x, y) in disc:
-            l = lit(x, y, cx, cy, 3.4)
-            r = math.hypot(x - cx, y - cy)
-            fwd = (x - cx) * tx + (y - cy) * ty
-            if r > 2.5 and fwd > 0.4:
-                c = COPPER[5]                            # dark rim facing the next coin
-            elif r > 1.6 and fwd > 0.2:
-                c = COPPER[1]                            # lit raised rim
-            else:
-                c = T(COPPER, 2.4 - l * 1.2)
+            l = lit(x, y, cx, cy, R)
+            edge = any((x + dx, y + dy) not in disc for dx, dy in N4)
+            if edge:                                     # raised rim: lit top-left, dark bottom-right
+                c = COPPER[0] if l > 0.3 else COPPER[1] if l > -0.25 else COPPER[3] if l > -0.65 else COPPER[4]
+            else:                                        # flat field, a step darker than the rim
+                c = COPPER[2] if l > -0.25 else COPPER[3]
             s.put(x, y, c)
-        hx, hy = int(math.floor(cx)), int(math.floor(cy))
-        s.put(hx, hy, RED[1])                            # cord seen through the square hole
-        s.put(hx - 1, hy - 1, COPPER[0])
-    for (x, y), c in (((4, 27), RED[1]), ((3, 27), RED[2]), ((4, 28), RED[3]), ((27, 4), RED[1]), ((27, 3), RED[2])):
-        s.put(x, y, c)
-    for (x, y) in ((0, 31), (1, 31), (0, 30), (2, 31), (1, 29)):
-        s.put(x, y, RED[3])
+        hx, hy = int(round(cx - 1)), int(round(cy - 1))  # 2x2 square hole with the cord running through it
+        for (x, y) in ((hx, hy), (hx + 1, hy), (hx, hy + 1), (hx + 1, hy + 1)):
+            s.put(x, y, COPPER[5])
+        s.put(hx + 1, hy + 1, RED[3])                    # a glint of the cord through the hole
+        for (x, y) in ((hx + 2, hy), (hx + 2, hy + 1), (hx, hy + 2), (hx + 1, hy + 2)):
+            s.put(x, y, COPPER[1])                       # lit lower-right lip of the hole
+    for (cx, cy) in ((3, 5), (28, 5)):                   # knots at both ends
+        for (x, y), c in (((cx, cy - 1), RED[0]), ((cx - 1, cy), RED[1]), ((cx, cy), RED[1]), ((cx + 1, cy), RED[2]),
+                          ((cx, cy + 1), RED[3])):
+            s.put(x, y, c)
+    for (x, y) in line_pts(28, 2, 28, 0) + line_pts(3, 2, 3, 0):
+        s.put(x, y, RED[2])                              # the loop ends rising out of the knots
+    for (x, y), c in (((29, 7), RED[1]), ((29, 8), RED[2]), ((30, 9), RED[1]), ((30, 10), RED[2]), ((29, 10), RED[1]),
+                      ((31, 11), RED[2]), ((29, 11), RED[3]), ((30, 11), RED[1])):
+        s.put(x, y, c)                                   # tassel
     s.outline(OUT)
     return s
 
@@ -211,28 +217,48 @@ def privaron_tag(num):
     return s
 
 
+DIG3 = {"3": ["##.", "..#", ".#.", "..#", "##."], "5": ["###", "#..", "##.", "..#", "##."],
+        "7": ["###", "..#", ".#.", ".#.", ".#."]}
+
+
 def exile_key():
-    """Bone key: shaft and bit down to the lower right, bow of three small linked number tags."""
+    """The Exile Key: the three Privaron number plates (103, 105, 107) fused into the bow of one bone key,
+    each still showing its last digit in black, cracked seams where they join; a bone shaft runs down to
+    the lower right and ends in a stepped bit."""
     s = Sprite(32)
-    shaft = {(x, y) for x in range(32) for y in range(32) if abs((x - y)) <= 1 and 13 <= x <= 27}
-    shade_set(s, shaft, TAG, base=1.8, cx=20, cy=20, r=6)
-    for (x, y) in poly_set([(22, 26), (25, 23), (27, 25), (24, 28)]) | poly_set([(19, 23), (21, 21), (23, 23), (21, 25)]):
-        s.put(x, y, TAG[3] if (x + y) % 2 else TAG[2])
-    for k in range(15, 27, 3):
-        s.put(k, k, TAG[0])
-    tags = [(3, 3), (11, 2), (6, 10)]
-    for n, (tx, ty) in enumerate(tags):
-        rect = {(x, y) for x in range(tx, tx + 7) for y in range(ty, ty + 7)}
-        rect -= {(tx, ty), (tx + 6, ty + 6)}
-        shade_set(s, rect, TAG, base=1.4, cx=tx + 3, cy=ty + 3, r=3.5)
-        for (dx, dy) in [((2, 2), (3, 2), (4, 2), (4, 3), (3, 4), (4, 4)), ((3, 2), (3, 3), (3, 4), (2, 4), (4, 4), (2, 2)),
-                         ((2, 2), (4, 2), (3, 3), (3, 4), (2, 4), (4, 4))][n]:
-            s.put(tx + dx, ty + dy, INK)
-    # links between the tags and to the shaft
-    for (x, y) in [(10, 5), (10, 6), (9, 10), (10, 11), (14, 9), (13, 10), (12, 13), (13, 14)]:
-        s.put(x, y, C("5a5048"))
-    for (x, y) in [(10, 4), (9, 9), (14, 8), (12, 12)]:
-        s.put(x, y, C("8a8070"))
+    # the shaft and bit first, so the plates lie over its top end
+    shaft = {(x, y) for x in range(32) for y in range(32) if -1 <= x - y <= 1 and 12 <= x <= 27}
+    shade_set(s, shaft, TAG, base=1.6, cx=20, cy=20, r=6)
+    bit = {(x, y) for (x, y) in poly_set([(17, 24), (21, 20), (25, 24), (21, 28)]) if x - y < -1}
+    shade_set(s, bit, TAG, base=2.0, cx=20, cy=25, r=3)
+    for (x, y) in ((19, 25), (20, 26), (21, 27)):      # the notch cut in the bit
+        s.put(x, y, None)
+    for (x, y) in ((18, 24), (19, 26), (20, 27)):
+        if s.has(x, y):
+            s.put(x, y, TAG[4])
+    for (x, y) in ((26, 27), (27, 27), (27, 26)):      # tip
+        s.put(x, y, TAG[3])
+    # collar where the shaft leaves the bow: a black band like the plates' ink
+    for (x, y) in ((12, 14), (13, 13), (14, 12), (13, 14), (14, 13), (15, 14), (14, 15)):
+        s.put(x, y, C("2a2622"))
+    s.put(13, 12, TAG[0])
+    # the three plates, each a broken bone tablet with one big digit
+    plates = [("3", 1, 2, 9, 10), ("5", 10, 1, 9, 10), ("7", 2, 11, 9, 9)]
+    for k, (d, px, py, w, h) in enumerate(plates):
+        rect = {(x, y) for x in range(px, px + w) for y in range(py, py + h)}
+        chip = [(px, py), (px + w - 1, py + h - 1), (px + w - 1, py), (px, py + h - 1)][k]
+        rect.discard(chip)                              # one chipped corner each
+        shade_set(s, rect, TAG, base=1.5 + 0.3 * k, spread=1.2)
+        gx, gy = px + (w - 3) // 2, py + (h - 5) // 2
+        for j, row in enumerate(DIG3[d]):
+            for i, ch in enumerate(row):
+                if ch == "#":
+                    s.put(gx + i, gy + j, INK)
+                    if not (i + 1 < 3 and row[i + 1] == "#") and s.get(gx + i + 1, gy + j) not in (INK, None):
+                        s.put(gx + i + 1, gy + j, TAG[3])   # engraved: shadow to the right of each stroke
+    # cracked seams where the plates fuse
+    for (x, y) in ((10, 3), (10, 5), (10, 7), (9, 10), (8, 11), (6, 11), (4, 11), (11, 10), (11, 11)):
+        s.put(x, y, TAG[4])
     s.outline(C("2a2420"))
     return s
 
@@ -409,52 +435,61 @@ def hierro_cuirass():
 
 
 def hierro_greaves():
+    """Hierro leggings: a black cloth waist with white plated faulds and a gold-riveted belt, two legs of
+    black cloth armoured with hardened white plates (thigh, a rounded knee cop, shin), seams between."""
     s = Sprite(32)
-    for lx in (8, 17):
-        flip = lx > 16
-        leg = {(x, y) for x in range(lx, lx + 7) for y in range(4, 28)}
-        for (x, y) in leg:
-            s.put(x, y, T(CLOTH, 2.2 + (0.6 if flip else 0) + (0.8 if (x - lx) in (0, 6) else 0)))
-        off = 0.5 if flip else 0
-        thigh = {(x, y) for x in range(lx, lx + 7) for y in range(5, 13)} - {(lx, 12), (lx + 6, 12)}
-        _hshade(s, thigh, base=1.6 + off, cx=lx + 3, cy=8, r=4)
-        knee = ellipse_set(lx + 3, 15.5, 3.4, 2.6)
-        _hshade(s, knee, base=1.2 + off, cx=lx + 3, cy=15, r=3)
-        shin = {(x, y) for x in range(lx, lx + 7) for y in range(19, 27)} - {(lx, 26), (lx + 6, 26)}
-        _hshade(s, shin, base=1.8 + off, cx=lx + 3, cy=22, r=4)
-        for x in range(lx + 1, lx + 6):
-            s.put(x, 9, SEAM)
-            s.put(x, 23, SEAM)
-        rivet(s, lx + 1, 6)
-        rivet(s, lx + 5, 6)
-        rivet(s, lx + 3, 20)
-    for x in range(8, 24):
-        s.put(x, 4, T(CLOTH, 1.4 + (x % 2)))
+    for lx, off in ((7, 0.0), (17, 0.6)):
+        leg = {(x, y) for x in range(lx, lx + 8) for y in range(8, 29)}
+        for (x, y) in leg:                              # cloth underneath, visible at the edges and joints
+            s.put(x, y, T(CLOTH, 2.0 + off + (1.2 if x == lx + 7 else 0) - (0.8 if x == lx else 0)))
+        thigh = {(x, y) for x in range(lx, lx + 8) for y in range(9, 16)} - {(lx, 15), (lx + 7, 15)}
+        _hshade(s, thigh, base=1.4 + off, spread=1.3)
+        knee = ellipse_set(lx + 3.5, 18.0, 3.6, 2.6)
+        _hshade(s, knee, base=1.0 + off, spread=1.4)
+        shin = {(x, y) for x in range(lx + 1, lx + 7) for y in range(21, 28)} - {(lx + 1, 27), (lx + 6, 27)}
+        _hshade(s, shin, base=1.6 + off, spread=1.3)
+        for x in range(lx + 1, lx + 7):
+            s.put(x, 12, SEAM)                          # a seam across the thigh plate
+        rivet(s, lx + 3, 18)
+        for x in range(lx, lx + 8):
+            s.put(x, 28, T(CLOTH, 4.0))                 # cuff
+    waist = {(x, y) for x in range(7, 25) for y in range(3, 9)}
+    _hshade(s, waist, base=1.6, spread=1.0)             # faulds: three plates across the hips
+    for y in range(4, 9):
+        for x in (12, 19):
+            s.put(x, y, SEAMD)
+    for x in range(7, 25):
+        s.put(x, 3, T(CLOTH, 2.6 + (x % 2) * 0.6))     # black sash over the top
+        s.put(x, 4, T(CLOTH, 3.6))
+    for x in (9, 15, 16, 22):
+        rivet(s, x, 6)
+    for y in range(9, 29):                               # the gap between the legs
+        for x in (15, 16):
+            s.put(x, y, None)
     s.outline(C("1a1820"))
     return s
 
 
 def hierro_sabatons():
+    """Hierro boots on the shared boot silhouette: black cloth boots under white hardened plates (a shin
+    plate with a gold rivet, two instep lames, a toe cap), black soles."""
     s = Sprite(32)
-    for ox, oy, off in ((1, 14, 0.0), (11, 3, 0.4)):
-        boot = poly_set([(ox + 2, oy), (ox + 9, oy), (ox + 10, oy + 6), (ox + 17, oy + 9),
-                         (ox + 20, oy + 12), (ox + 20, oy + 13), (ox + 1, oy + 13), (ox + 1, oy + 5)])
-        _hshade(s, boot, base=1.7 + off, cx=ox + 9, cy=oy + 7, r=7)
-        # cuff, two instep lames, toe cap
-        for x in range(ox + 1, ox + 11):
-            if (x, oy + 4) in boot:
-                s.put(x, oy + 4, SEAM)
-        for (a, b) in ((10, 6), (14, 8)):
-            for (x, y) in line_pts(ox + a, oy + b, ox + a - 2, oy + 12):
-                if (x, y) in boot:
-                    s.put(x, y, SEAMD)
-                    if (x - 1, y) in boot:
-                        s.put(x - 1, y, HIERRO[1])
-        rivet(s, ox + 3, oy + 2)
-        rivet(s, ox + 8, oy + 2)
-        rivet(s, ox + 6, oy + 9)
-        for x in range(ox + 1, ox + 21):
-            s.put(x, oy + 14, T(CLOTH, 3.0))
+    for ox, oy, d in G.BOOT_PAIR:
+        p = G.boot_parts(ox, oy)
+        for (x, y) in p["all"]:
+            s.put(x, y, T(CLOTH, 2.2 + d))
+        shin = {(x, y) for (x, y) in p["shaft"] if y - oy >= 1 and x - ox <= 8}
+        _hshade(s, shin, base=1.4 + d, spread=1.2)
+        for (y0, y1, x0, x1) in ((8, 10, 2, 12), (11, 13, 2, 13)):
+            _hshade(s, {(x, y) for (x, y) in p["foot"] if y0 <= y - oy <= y1 and x0 <= x - ox <= x1},
+                    base=1.6 + d, spread=1.0)
+        _hshade(s, p["toe"] | {(x, y) for (x, y) in p["foot"] if x - ox >= 13}, base=1.0 + d, spread=1.0)
+        for x in range(ox + 2, ox + 9):
+            s.put(x, oy, T(CLOTH, 3.0 + d))             # cloth cuff above the plate
+        rivet(s, ox + 4, oy + 3)
+        rivet(s, ox + 7, oy + 9)
+        for x in range(ox, ox + 18):
+            s.put(x, oy + 14, T(CLOTH, 4.4))
     s.outline(C("1a1820"))
     return s
 
@@ -710,6 +745,34 @@ def egg5(body, spot, motif, hair, accent, second, extra):
     return s
 
 
+def chispa_egg():
+    """Chispa: a green robe egg; the child's face looks out from it: a cracked bone skull-cap with a horn
+    nub and a chip broken off over one eye, scruffy sand hair at the sides, huge green-gold eyes, a grin."""
+    s = eggs.egg("4e7a3a", "2c4c1e", "none", "ffffff")
+    rows = [
+        "....W.....",
+        "..wWWWWw..",
+        ".hWWWkWWh.",
+        "hhWwWWwWhh",
+        "hSkkSSkkSh",
+        "hSkgSSkgSh",
+        ".SSSssSSS.",
+        "..SkWkWS..",
+        "...SSSS...",
+    ]
+    pal = {"W": C("efebe0"), "w": C("c8bfa8"), "k": C("121014"), "S": C("e8c8a6"), "s": C("c8906a"),
+           "g": C("8ac04a"), "h": C("c8a46a")}
+    m = Sprite(16)
+    m.stamp(rows, pal, 3, 2)
+    for (x, y), c in m.px.items():
+        if _in_egg(x, y):
+            s.put(x, y, c)
+    return s
+
+
+EGG_DRAW = {"exile_chispa": chispa_egg}     # eggs drawn whole instead of from a motif
+
+
 ITEMS = {
     "kan_coin": kan_coin, "kan_string": kan_string, "kan_ingot": kan_ingot,
     "privaron_number_103": lambda: privaron_tag("103"),
@@ -764,7 +827,8 @@ def preview(out):
 def main():
     save_module(sys.modules[__name__])
     for mob, args in EGGS.items():
-        egg5(*args).save(os.path.join(ITEM_DIR, mob + "_spawn_egg.png"))
+        spr = EGG_DRAW[mob]() if mob in EGG_DRAW else egg5(*args)
+        spr.save(os.path.join(ITEM_DIR, mob + "_spawn_egg.png"))
     preview(os.path.join(PREVIEW_DIR, "items_batch5.png"))
 
 

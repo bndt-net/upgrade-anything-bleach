@@ -39,16 +39,24 @@ public final class VfxClient {
                     VfxParticles.RING, VfxParticles.SHARD, VfxParticles.EMBER, VfxParticles.SPARK, VfxParticles.DUST, VfxParticles.STREAK,
                     VfxParticles.BUTTERFLY, VfxParticles.RIFT, VfxParticles.GLOW, VfxParticles.SHOJI, VfxParticles.SWORD,
                     VfxParticles.SILHOUETTE, VfxParticles.PETAL, VfxParticles.FLAKE, VfxParticles.FLAME, VfxParticles.BOLT,
-                    VfxParticles.BURST, VfxParticles.WING, VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH}) {
+                    VfxParticles.BURST, VfxParticles.WING, VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH,
+                    VfxParticles.ICEWING}) {
                 event.registerSpriteSet((SimpleParticleType) type.get(), BleachParticle.Provider::new);
             }
         });
         modBus.addListener((RegisterRenderPipelinesEvent event) -> VfxClientHooks.registerPipelines(event));
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
                 BleachMod.id("vfx_screen"), VfxClientHooks::renderScreen));
-        modBus.addListener((RegisterClientPayloadHandlersEvent event) -> event.register(VfxPayload.TYPE, (payload, context) ->
-                VfxTimeline.play(VfxKind.byId(payload.kind()), payload.x(), payload.y(), payload.z(),
-                        payload.dx(), payload.dy(), payload.dz(), payload.scale(), payload.color(), null)));
+        modBus.addListener((RegisterClientPayloadHandlersEvent event) -> event.register(VfxPayload.TYPE, (payload, context) -> {
+            VfxKind kind = VfxKind.byId(payload.kind());
+            // ice wings are worn: a server call attaches them to whoever stands there (Captain Hitsugaya)
+            if (kind == VfxKind.ICE_WINGS
+                    && VfxClientHooks.attachWings(payload.x(), payload.y(), payload.z(), payload.scale(), payload.color())) {
+                return;
+            }
+            VfxTimeline.play(kind, payload.x(), payload.y(), payload.z(),
+                    payload.dx(), payload.dy(), payload.dz(), payload.scale(), payload.color(), null);
+        }));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> VfxClientHooks.tick());
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> VfxClientHooks.onJoin(event));
         NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeCameraAngles event) -> VfxClientHooks.onCameraAngles(event));
@@ -105,14 +113,14 @@ public final class VfxClient {
                 Vec3 at = eye.add(look.scale(1.2));
                 VfxTimeline.play(kind, at.x, at.y, at.z, (float) look.x, (float) look.y, (float) look.z, 1f, -1, null);
             }
-            case HAKUREN, KYOKUJITSUJIN, BRINGER_BLAST, DUEL_START, DUEL_END -> VfxTimeline.play(kind, feet.x, feet.y, feet.z,
+            case HAKUREN, KYOKUJITSUJIN, BRINGER_BLAST, DUEL_START, DUEL_END, SHUNKO_BURST -> VfxTimeline.play(kind, feet.x, feet.y, feet.z,
                     (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
-            case GETSUGA_TRAIL, CERO_TRAIL, ICE_DRAGON_TRAIL, FLAME_WAVE_TRAIL, RAIKOBEN_TRAIL, QUINCY_ARROW_TRAIL -> {
+            case GETSUGA_TRAIL, CERO_TRAIL, ICE_DRAGON_TRAIL, FLAME_WAVE_TRAIL, RAIKOBEN_TRAIL, QUINCY_ARROW_TRAIL, BONE_SPEAR_TRAIL -> {
                 Vec3 at = eye.add(look.scale(1.5));
                 Vec3 v = look.scale(1.5);
                 VfxTimeline.play(kind, at.x, at.y, at.z, (float) v.x, (float) v.y, (float) v.z, 1f, -1, null);
             }
-            case HOLLOW_PURIFY, KONSO, BOSS_ROAR, TSUKISHIRO, HEALING_SPRING, REFORGE -> {
+            case HOLLOW_PURIFY, KONSO, BOSS_ROAR, TSUKISHIRO, HEALING_SPRING, REFORGE, SUMMON_COLUMN, SEKKISEKI_FIZZLE -> {
                 Vec3 at = feet.add(flat.scale(5));
                 VfxTimeline.play(kind, at.x, at.y, at.z, (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
             }

@@ -1585,122 +1585,178 @@ def _sandal_top(s, cx, cy, top, side, tilt=0.0, weave=False):
     return shape
 
 
-def waraji_icon():
-    """Pair of straw waraji from above: woven soles, side cord loops, toe thong and ties."""
+# ---------------------------------------------------------------- footwear icons (shared side-view boot)
+# Every footwear icon is a pair of boots in side view facing right, like the vanilla boots icon: the back
+# boot up and to the right, one tone darker, the front boot below-left. Both are built on BOOT_ROWS so the
+# silhouettes line up across the sets; each set then paints its own materials and details over them.
+BOOT_ROWS = {0: (2, 8), 1: (2, 8), 2: (2, 8), 3: (2, 8), 4: (2, 8), 5: (2, 8), 6: (2, 9),
+             7: (2, 10), 8: (2, 12), 9: (1, 14), 10: (1, 15), 11: (1, 16), 12: (1, 17), 13: (1, 17)}
+BOOT_PAIR = ((12, 1, 0.7), (1, 13, 0.0))       # (ox, oy, extra shade) back boot first
+
+
+def boot_parts(ox, oy, top=0):
+    """Pixel sets of one boot at (ox, oy): shaft (leg tube), foot (ankle to toe), toe (front cap),
+    heel (back corner) and sole (one row under the foot)."""
+    shaft, foot = set(), set()
+    for y, (a, b) in BOOT_ROWS.items():
+        if y < top:
+            continue
+        for x in range(a, b + 1):
+            (shaft if y <= 6 else foot).add((ox + x, oy + y))
+    toe = {(x, y) for (x, y) in foot if x - ox >= 13}
+    heel = {(x, y) for (x, y) in foot if x - ox <= 3 and y - oy >= 11}
+    sole = {(ox + x, oy + 14) for x in range(0, 18)}
+    return {"shaft": shaft, "foot": foot, "toe": toe, "heel": heel, "sole": sole, "all": shaft | foot}
+
+
+def shade_part(s, shape, m, base, spread=1.3, rim=True):
+    """Ramp m over a pixel set: soft top-left light, lit top-left rim, dark bottom-right rim."""
+    shape = set(shape)
+    if not shape:
+        return
+    xs = [p[0] for p in shape]
+    ys = [p[1] for p in shape]
+    cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
+    r = max(2.0, (max(xs) - min(xs) + max(ys) - min(ys)) / 4.0)
+    for (x, y) in shape:
+        lvl = base + ((x - cx) + (y - cy)) / (r * 1.414) * spread
+        if rim:
+            if (x + 1, y) not in shape or (x, y + 1) not in shape:
+                lvl += 1.0
+            elif (x - 1, y) not in shape or (x, y - 1) not in shape:
+                lvl -= 1.0
+        s.put(x, y, T(m, lvl))
+
+
+def _pair(paint):
     s = Sprite(32)
-    for cx, cy, tilt in ((10.5, 16.0, -0.12), (21.5, 14.0, 0.12)):
-        shape = _sandal_top(s, cx, cy, STRAW, STRAW, tilt, weave=True)
-        tx, ty = cx + tilt * -8, cy - 8
-        # cord from the toe thong to loops at the sides, then back to the heel
-        for (ax, ay, bx, by) in ((tx, ty, cx - 4, cy - 2), (tx, ty, cx + 4, cy - 2),
-                                 (cx - 4, cy - 2, cx + 3, cy + 5), (cx + 4, cy - 2, cx - 3, cy + 5)):
-            for (x, y) in line_pts(round(ax), round(ay), round(bx), round(by)):
-                s.put(x, y, T(STRAW, 4.0))
-                s.put(x, y - 1, T(STRAW, 0.0))
-        for (x, y) in ((round(tx), round(ty)), (round(cx - 4), round(cy - 2)), (round(cx + 4), round(cy - 2))):
-            s.put(x, y, T(STRAW, 4.4))                    # knots / loops
-        s.put(round(cx + 3), round(cy + 6), T(STRAW, 4.0))
-        s.put(round(cx + 4), round(cy + 7), T(STRAW, 4.4))   # loose tie end
+    for ox, oy, d in BOOT_PAIR:
+        paint(s, ox, oy, d)
     s.outline(OUT)
     return s
+
+
+def _tabi_sock(s, ox, oy, d, top, m=WHITE, base=1.0, clasps=False):
+    """A split-toe tabi sock: the shaft to `top`, a notch between the big toe and the rest."""
+    p = boot_parts(ox, oy, top)
+    shade_part(s, p["shaft"], m, base + d)
+    shade_part(s, p["foot"], m, base + 0.4 + d)
+    for y in range(oy + 11, oy + 14):                         # the split between big toe and the rest
+        s.put(ox + 14, y, T(m, 3.6 + d))
+    s.put(ox + 15, oy + 10, T(m, 0.0 + d))
+    for y in range(top, 9):                                   # kohaze clasp line up the back of the ankle
+        if clasps and (y - top) % 2 == 1:
+            s.put(ox + 2, oy + y, T(GOLD, 1.0 + d))
+    return p
+
+
+def waraji_icon():
+    """Shihakusho waraji: white tabi socks on thick straw sandals, dark cord thong over the instep and
+    tied twice round the ankle."""
+    def paint(s, ox, oy, d):
+        p = _tabi_sock(s, ox, oy, d, top=3)
+        for x in range(ox, ox + 18):                         # woven straw sole, two rows
+            s.put(x, oy + 14, T(STRAW, 0.6 + d + (0.9 if x % 2 else 0)))
+            s.put(x, oy + 15, T(STRAW, 3.0 + d + (0.6 if x % 2 == 0 else 0)))
+        cord = T(BLACK, 3.0)
+        for (x, y) in line_pts(ox + 14, oy + 13, ox + 9, oy + 8) + line_pts(ox + 9, oy + 8, ox + 4, oy + 13):
+            s.put(x, y, cord)                                 # thong from the toes up over the instep, back to the heel
+        for x in range(ox + 1, ox + 9):
+            s.put(x, oy + 6, cord)                            # ankle ties
+            if x % 2 == 0:
+                s.put(x, oy + 7, T(BLACK, 1.6))
+        s.put(ox + 9, oy + 6, T(BLACK, 1.0))                  # knot
+        s.put(ox + 10, oy + 7, cord)
+    return _pair(paint)
 
 
 def zori_icon():
-    """Royal zori from above: white woven top on a lacquered, gold-edged platform,
-    violet hanao thong in a V."""
-    s = Sprite(32)
-    for cx, cy, tilt in ((10.5, 16.0, -0.12), (21.5, 14.0, 0.12)):
-        shape = _sole_shape(cx, cy, tilt=tilt)
-        for (x, y) in shape:
-            s.put(x, y + 3, T(LACQ, 3))
-            s.put(x, y + 2, T(LACQ, 1.6))
-            s.put(x, y + 1, T(GOLD, 1.4))
-        for (x, y) in shape:
-            edge = (x - 1, y) not in shape or (x, y - 1) not in shape
-            edge2 = (x + 1, y) not in shape or (x, y + 1) not in shape
-            s.put(x, y, T(WHITE, 1.0 + (-0.8 if edge else 0) + (1.4 if edge2 else 0) + (0.6 if y % 3 == 0 else 0)))
-        tx, ty = cx + tilt * -8, cy - 7
-        for side in (-1, 1):
-            for (x, y) in line_pts(round(tx), round(ty), round(cx + 4 * side), round(cy + 1)):
-                s.put(x, y, T(VIOL, 1.0 if side < 0 else 2.0))
-                s.put(x, y + 1, T(VIOL, 3.4))              # the thong casts a shadow
-        s.put(round(tx), round(ty), T(GOLD, 1))            # gold knot at the toe
-    s.outline(OUT)
-    return s
+    """Royal Guard zori: white tabi on a tall black-lacquer platform edged in gold, violet hanao thong."""
+    def paint(s, ox, oy, d):
+        _tabi_sock(s, ox, oy - 1, d, top=3)
+        for x in range(ox, ox + 18):
+            s.put(x, oy + 13, T(GOLD, 0.6 + d + (0.8 if x > ox + 12 else 0)))   # gold edge under the sock
+            s.put(x, oy + 14, T(LACQ, 1.0 + d))
+            s.put(x, oy + 15, T(LACQ, 2.6 + d))
+        for x in range(ox + 1, ox + 17, 4):
+            s.put(x, oy + 14, T(GOLD, 2.0 + d))               # gold studs on the lacquer
+        for (x, y) in line_pts(ox + 14, oy + 11, ox + 10, oy + 6) + line_pts(ox + 10, oy + 6, ox + 5, oy + 12):
+            s.put(x, y, T(VIOL, 1.0 + d))
+            s.put(x, y + 1, T(VIOL, 3.4 + d))
+        s.put(ox + 10, oy + 6, T(GOLD, 0.0))                  # gold knot where the thongs meet
+    return _pair(paint)
 
 
 def tabi_icon():
-    """Black jika-tabi in side view: split toe, gold kohaze clasps up the back of the
-    ankle, crossed grey binding on the shin, thin rubber sole."""
-    s = Sprite(32)
-    for ox, oy in ((2, 13), (12, 3)):
-        boot = poly_set([(ox + 2, oy), (ox + 8, oy), (ox + 8, oy + 7), (ox + 13, oy + 9),
-                         (ox + 16, oy + 11), (ox + 17, oy + 13), (ox + 17, oy + 14), (ox + 1, oy + 14), (ox + 1, oy + 7)])
-        for (x, y) in boot:
-            lvl = 2.2 + (1.0 if x <= ox + 2 else 0) - (0.9 if (x == ox + 7 and y < oy + 8) or y == oy + 9 + (x - ox - 9) // 3 else 0)
-            s.put(x, y, T(NINJA, lvl))
-        # split toe: the big toe separated by a notch
-        s.put(ox + 15, oy + 11, None)
-        s.put(ox + 14, oy + 12, T(NINJA, 5))
-        s.put(ox + 15, oy + 12, T(NINJA, 5))
-        s.put(ox + 16, oy + 12, T(NINJA, 1))
-        # crossed binding on the shin
+    """Onmitsukido jika-tabi: black split-toe boots to mid-calf, gold kohaze clasps up the back,
+    grey binding crossed over the shin, thin grey rubber sole."""
+    def paint(s, ox, oy, d):
+        p = boot_parts(ox, oy)
+        shade_part(s, p["shaft"], NINJA, 1.4 + d)
+        shade_part(s, p["foot"], NINJA, 1.8 + d)
+        for y in range(oy + 10, oy + 14):
+            s.put(ox + 14, y, T(NINJA, 5))                    # split toe
+        s.put(ox + 15, oy + 10, T(NINJA, 0))
         for (a, b) in (((ox + 2, oy + 1), (ox + 7, oy + 5)), ((ox + 7, oy + 1), (ox + 2, oy + 5))):
             for (x, y) in line_pts(*a, *b):
-                s.put(x, y, T(CORD, 2.0))
-        for y in (oy + 7, oy + 9, oy + 11):
-            s.put(ox + 2, y, T(GOLD, 1))                     # kohaze clasps
-        for x in range(ox + 1, ox + 18):
-            s.put(x, oy + 15, T(CORD, 3.4))                  # thin sole
-    s.outline(OUT)
-    return s
+                s.put(x, y, T(CORD, 1.0 + d))
+        for x in range(ox + 1, ox + 9):
+            s.put(x, oy, T(CORD, 0.6 + d))                    # binding round the top
+        for y in (oy + 2, oy + 4, oy + 6, oy + 8, oy + 10):
+            s.put(ox + 1, y, T(GOLD, 1 + d))                  # kohaze clasps
+        for x in range(ox, ox + 18):
+            s.put(x, oy + 14, T(CORD, 3.0 + d))
+    return _pair(paint)
 
 
 def sabatons_icon():
-    """Bone sabatons in side view: banded ankle cuff, then overlapping lames down the
-    foot to a claw-pointed toe; dark cloth in the gaps, a crack and a rivet."""
-    s = Sprite(32)
-    for ox, oy in ((1, 14), (11, 3)):
-        base = poly_set([(ox + 2, oy), (ox + 8, oy), (ox + 9, oy + 6), (ox + 18, oy + 11),
-                         (ox + 20, oy + 13), (ox + 1, oy + 13), (ox + 1, oy + 5)])
-        for (x, y) in base:
-            if y <= oy + 5 and x <= ox + 9:
-                k = (y - oy) % 3                          # two cuff rings
-                lvl = [0.5, 1.4, 3.6][k] + (1.0 if x >= ox + 8 else 0) + (0.6 if x <= ox + 2 else 0)
-            else:
-                a = (x - ox) * 0.85 + (y - oy) * 0.5
-                k = int(a) % 4                            # lames, each lit at its leading edge
-                lvl = [0.4, 1.0, 1.8, 4.0][k] + (0.8 if y >= oy + 12 else 0)
-            s.put(x, y, T(BONE, lvl))
-        s.put(ox + 21, oy + 13, T(BONE, 1.6))             # claw tip
-        s.put(ox + 4, oy + 1, T(BONE, 4.4))
-        s.put(ox + 5, oy + 2, T(BONE, 4.4))               # crack
-        s.put(ox + 7, oy + 1, C("ffffff"))                # rivet
-        for x in range(ox + 1, ox + 21):
-            s.put(x, oy + 14, T(UNDER, 3.6))              # dark sole
-    s.outline(OUT)
-    return s
+    """Hollow bone sabatons: a ringed bone cuff, overlapping lames down the foot to a claw-pointed toe,
+    dark cloth showing in the gaps."""
+    def paint(s, ox, oy, d):
+        p = boot_parts(ox, oy)
+        for (x, y) in p["all"]:
+            s.put(x, y, T(UNDER, 3.0 + d))                    # dark cloth: shows as the gaps between plates
+        for (y0, y1) in ((0, 1), (3, 4), (6, 7)):             # three cuff rings
+            shade_part(s, {(x, y) for (x, y) in p["all"] if y0 <= y - oy <= y1 and x - ox <= 9}, BONE,
+                       1.0 + d, spread=0.9)
+        for (y0, y1, x1) in ((9, 10, 12), (12, 13, 13)):      # two instep lames
+            shade_part(s, {(x, y) for (x, y) in p["foot"] if y0 <= y - oy <= y1 and x - ox <= x1}, BONE,
+                       1.2 + d, spread=0.9)
+        claw = poly_set([(ox + 11, oy + 8), (ox + 15, oy + 10), (ox + 19, oy + 14), (ox + 12, oy + 13)])
+        shade_part(s, claw, BONE, 0.6 + d, spread=1.0)
+        s.put(ox + 4, oy + 3, T(BONE, 4.2))                   # crack across a ring
+        s.put(ox + 5, oy + 4, T(BONE, 4.2))
+        s.put(ox + 7, oy + 0, T(BONE, 0.0))
+        for x in range(ox, ox + 18):
+            s.put(x, oy + 14, T(UNDER, 4.4))
+    return _pair(paint)
 
 
 def claws_icon():
-    """Adjuchas claws: mottled hide paw with a fur cuff and three long hooked bone claws."""
-    s = Sprite(32)
-    for ox, oy in ((1, 14), (11, 3)):
-        foot = poly_set([(ox + 2, oy + 1), (ox + 9, oy + 1), (ox + 10, oy + 6), (ox + 15, oy + 8),
-                         (ox + 15, oy + 13), (ox + 1, oy + 13), (ox + 1, oy + 5)])
-        for (x, y) in foot:
+    """Adjuchas claws: grey hide boots with a ragged fur cuff, ending in a beast's paw with three
+    long hooked bone claws."""
+    def paint(s, ox, oy, d):
+        p = boot_parts(ox, oy)
+        paw = {(x, y) for (x, y) in p["all"] if x - ox <= 13}
+        for (x, y) in paw:
             n = smooth_noise(x, y, 2.4, 11)
-            s.put(x, y, T(HIDE, 2.2 + (-0.9 if n > 0.66 else 0.9 if n < 0.3 else 0) + (0.8 if x <= ox + 2 else 0)))
-        for x in range(ox + 1, ox + 11):                       # ragged fur cuff
-            h = 2 + (x * 7 % 3)
-            for k in range(h):
-                s.put(x, oy + k - 1, T(HIDE, 0.4 + k * 0.8))
-        for (cx, cy) in ((ox + 15, oy + 8), (ox + 15, oy + 10), (ox + 14, oy + 12)):
-            for (x, y, l) in ((cx + 1, cy, 0.4), (cx + 2, cy, 1.0), (cx + 3, cy + 1, 1.6), (cx + 4, cy + 2, 2.6),
-                              (cx + 1, cy + 1, 3.0), (cx + 2, cy + 1, 2.4)):
-                s.put(x, y, T(BONE, l))
-    s.outline(OUT)
-    return s
+            s.put(x, y, T(HIDE, 1.6 + d + (-0.8 if n > 0.66 else 0.8 if n < 0.3 else 0)
+                          + (1.2 if (x + 1, y) not in paw or (x, y + 1) not in paw else 0)
+                          - (0.8 if (x - 1, y) not in paw or (x, y - 1) not in paw else 0)))
+        for x in range(ox + 1, ox + 10):                      # ragged fur cuff
+            for k in range(2 + (x * 7) % 3):
+                s.put(x, oy - 1 + k, T(HIDE, 0.0 + k * 0.9 + d))
+        for ty in (oy + 10, oy + 12):
+            s.put(ox + 12, ty, T(HIDE, 4.4))                  # knuckle gaps
+        for (cy, ln) in ((8, 6), (10, 6), (12, 5)):           # three claws: thick at the root, hooking down
+            for i in range(ln):
+                x, y = ox + 14 + i, oy + cy + (i * i) // 8
+                s.put(x, y, T(BONE, 0.2 + i * 0.35 + d))
+                if i < ln - 2:
+                    s.put(x, y + 1, T(BONE, 2.8 + d))
+        for x in range(ox + 1, ox + 13):
+            s.put(x, oy + 14, T(HIDE, 4.6))                   # dark pads
+    return _pair(paint)
 
 
 def _kido_sash_stripe(s):

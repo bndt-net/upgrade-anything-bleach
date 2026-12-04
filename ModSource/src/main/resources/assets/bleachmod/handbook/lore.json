@@ -1,0 +1,117 @@
+{
+  "groups": [
+    "souls",
+    "soul_society",
+    "hueco_mundo",
+    "quincy",
+    "other",
+    "expedition"
+  ],
+  "books": [
+    {
+      "id": "asauchi_and_the_naming_of_swords",
+      "group": "souls",
+      "pages": 8
+    },
+    {
+      "id": "on_souls_and_hollows",
+      "group": "souls",
+      "pages": 8
+    },
+    {
+      "id": "shikai_and_bankai",
+      "group": "souls",
+      "pages": 8
+    },
+    {
+      "id": "the_balance_of_souls",
+      "group": "souls",
+      "pages": 8
+    },
+    {
+      "id": "the_menos_classes",
+      "group": "souls",
+      "pages": 8
+    },
+    {
+      "id": "founding_of_the_gotei_13",
+      "group": "soul_society",
+      "pages": 8
+    },
+    {
+      "id": "kido_the_demon_arts",
+      "group": "soul_society",
+      "pages": 7
+    },
+    {
+      "id": "the_dangai",
+      "group": "soul_society",
+      "pages": 8
+    },
+    {
+      "id": "the_royal_guard",
+      "group": "soul_society",
+      "pages": 8
+    },
+    {
+      "id": "the_shiba_clan_and_the_cannon",
+      "group": "soul_society",
+      "pages": 8
+    },
+    {
+      "id": "the_soul_king",
+      "group": "soul_society",
+      "pages": 8
+    },
+    {
+      "id": "the_thirteen_divisions",
+      "group": "soul_society",
+      "pages": 8
+    },
+    {
+      "id": "hueco_mundo_and_las_noches",
+      "group": "hueco_mundo",
+      "pages": 8
+    },
+    {
+      "id": "the_arrancar_and_the_espada",
+      "group": "hueco_mundo",
+      "pages": 8
+    },
+    {
+      "id": "the_quincy_and_the_great_purge",
+      "group": "quincy",
+      "pages": 8
+    },
+    {
+      "id": "fullbring_the_soul_of_things",
+      "group": "other",
+      "pages": 8
+    },
+    {
+      "id": "the_visored",
+      "group": "other",
+      "pages": 8
+    },
+    {
+      "id": "urahara_field_notes",
+      "group": "other",
+      "pages": 8
+    },
+    {
+      "id": "expedition_journal_1",
+      "group": "expedition",
+      "pages": 7
+    },
+    {
+      "id": "expedition_journal_2",
+      "group": "expedition",
+      "pages": 7
+    },
+    {
+      "id": "expedition_journal_3",
+      "group": "expedition",
+      "pages": 6
+    }
+  ]
+}

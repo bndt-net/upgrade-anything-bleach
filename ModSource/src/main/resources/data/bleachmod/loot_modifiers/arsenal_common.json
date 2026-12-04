@@ -1,0 +1,123 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "upgradearsenal"
+    }
+  ],
+  "type": "neoforge:add_table",
+  "condition": {
+    "type": "minecraft:any_of",
+    "terms": [
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/cave_cache"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/cave_chapel"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/cave_city"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/cave_city_hall"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/cave_forge"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/cave_mine"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/cave_parts"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/cave_tomb"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/cave_workshop"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/common"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/dungeon_grade_1"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/dungeon_grade_3"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/dungeon_site"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/dungeon_special"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/sunken"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/titan_armory"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/titan_supply"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/titan_town_camp"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/titan_town_house"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/titan_town_tower"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_chimera_nest"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_exam_site"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_greed_island"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_heavens_arena"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_hunter_hq"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_meteor_city"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "upgradearsenal:chests/hxh_whale_island"
+      }
+    ]
+  },
+  "table": "bleachmod:compat/arsenal_common"
+}

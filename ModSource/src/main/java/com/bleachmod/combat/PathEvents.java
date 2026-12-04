@@ -1,11 +1,8 @@
 package com.bleachmod.combat;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.charm.Charms;
@@ -50,8 +47,6 @@ final class PathEvents {
     }
 
     private static final List<Cushion> CUSHIONS = new ArrayList<>();
-    /** Fullbring Focus stacks held back from a death's drops until the player respawns. */
-    private static final Map<UUID, List<ItemStack>> KEPT = new HashMap<>();
 
     // ------------------------------------------------------------------ ticks
 
@@ -178,21 +173,26 @@ final class PathEvents {
             if (isBow(stack)) {
                 it.remove();
             } else if (isFocus(stack)) {
-                KEPT.computeIfAbsent(player.getUUID(), id -> new ArrayList<>()).add(stack.copy());
+                List<ItemStack> kept = new ArrayList<>(player.getData(CombatAttachments.KEPT_FOCUS));
+                kept.add(stack.copy());
+                player.setData(CombatAttachments.KEPT_FOCUS, List.copyOf(kept));
                 it.remove();
             }
         }
     }
 
     static void onClone(PlayerEvent.Clone event) {
-        List<ItemStack> kept = KEPT.remove(event.getOriginal().getUUID());
-        if (kept == null || !event.isWasDeath()) {
+        if (!event.isWasDeath()) {
+            return;
+        }
+        List<ItemStack> kept = event.getOriginal().getExistingDataOrNull(CombatAttachments.KEPT_FOCUS);
+        if (kept == null) {
             return;
         }
         Player player = event.getEntity();
         for (ItemStack focus : kept) {
-            if (!Paths.carries(player, focus.getItem())) {
-                player.getInventory().add(focus);
+            if (!focus.isEmpty() && !Paths.carries(player, focus.getItem())) {
+                player.getInventory().add(focus.copy());
             }
         }
     }
