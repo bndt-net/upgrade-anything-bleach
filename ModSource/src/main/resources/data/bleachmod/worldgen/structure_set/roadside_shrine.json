@@ -1,6 +1,6 @@
 {
   "placement": {
-    "type": "minecraft:random_spread",
+    "type": "bleachmod:apart",
     "salt": 1149537101,
     "separation": 7,
     "spacing": 18,

@@ -45,6 +45,7 @@ public final class StructureInit {
         TYPES.register(modBus);
         ATTACHMENTS.register(modBus);
         PIECES.register(modBus);
+        SiteApart.init(modBus);
         StructureBlocks.init(modBus);
     }
 

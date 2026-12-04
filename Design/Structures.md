@@ -103,6 +103,7 @@ Three more, not in the random pool, belong to the Lost Expedition camp: `expedit
 Rules:
 
 - Chests use loot tables under `data/bleachmod/loot_table/chests/<structure id>.json`, so pack makers can retune them.
+- Loot stays per mod (owner rule 2026-12-04): a Bleach chest holds only `bleachmod:` and `minecraft:` items (no item tags, no tables from another namespace), and `bleachmod:` items are found only in Bleach structures, never added to vanilla or Upgrade Arsenal chests. The two loot modifiers that put Reishi Crystal, Spirit Thread, Soul Candy, Tempering Stone, Name Slip, books and the Asauchi into Upgrade Arsenal chests (`loot_modifiers/arsenal_common`, `arsenal_rare`, tables `compat/arsenal_*`) were removed; every one of those items already comes from Bleach chests listed above. `python ModSource/tools/check_loot_ids.py` fails on any break of this rule.
 - Guards are spawned once when the structure generates and do not respawn.
 - Structures never overwrite player builds: they only generate in new chunks.
 - Give each structure a `/locate structure bleachmod:<id>` entry (free if registered properly) so they can be found for testing.
@@ -127,6 +128,8 @@ This replaces the Asauchi numbers in the tables above and in `Balance.md` sectio
 A worn-out sword awakens at Bond / 4 percent, at most 90% (first Bond / 10, at most 60%; `CombatStats.BOND_CHANCE_*`).
 
 ## Spacing (owner ruling 2026-12-03: about 40% fewer structures, more spread out)
+
+**Changed 2026-12-04 (see "Keeping sites apart" below):** the nine Overworld sets now use the placement `bleachmod:apart` with the spacing and separation in this table, and four of the zones in the last column are gone: `soul_burial_ground`, `torii_shrine`, `visored_warehouse` and `quincy_ruins` no longer have one. The rest of the table still holds.
 
 Spacing went up by about 1.29 (1/1.29 squared is about 0.6 of the structures per area). Separation is now at least 40% of the new spacing, always below it. Salts are unchanged. Each set may have one `exclusion_zone`; the rarer of two sets that could land side by side excludes the commoner, and overworld sets keep off vanilla villages. A zone rejects a candidate chunk near any *potential* start of the other set (placement only, no biome check), so each zone removes a few more candidates: about 7% for the village zones, about 8% for the 2-chunk shrine zones, about 5% for outpost against camp.
 
@@ -164,3 +167,31 @@ The Las Noches outpost and the Proving Pit used their one zone to keep 9 chunks 
 - Weathered where the story wants ruin (`Detail.weather`, `Detail.vines`), planted (`Detail.garden`, `Detail.blackPine`, `Detail.roundTree`).
 - Frequent sites vary by seed (`b.random` at the top of the layout): the roadside shrine has three kinds, the torii shrine two or three gates and a copper or kawara roof, the burial ground two gates.
 - Check every change in the offline preview: `python tools/preview/structures/render_structures.py <id>` (see its README), on flat and `--terrain slope`, and with two or three seeds.
+
+## Keeping sites apart (2026-12-04)
+
+The nine Overworld sets each roll their own `random_spread` grid, so sites of different sets could stand within a few chunks of each other. They now use the placement `bleachmod:apart` (`structure/ApartPlacement.java`, rule and table in `structure/SiteApart.java`): the same fields, grid, salts, spacing, separation and frequency as `random_spread`, plus one rule.
+
+**Rule.** Each set has a rank (its line in the table, highest first) and a half size in blocks. A site builds only if no site of a higher-ranked set that actually builds (passes its own placement, this rule included, and finds a valid spot: biome, dry and level ground) has its middle within `max(LEAST, halfA + halfB + GAP)` blocks. Questions only go up the table, so there are no loops; answers depend only on seed and terrain noise (not on generation order) and are remembered per world. `/locate` asks the rule too, so it does not name a site that gave way. Only chunks generated after the change follow it.
+
+**Constants.** `LEAST` = 96 blocks, `GAP` = 48 blocks.
+
+| Rank | Set | Half (blocks) | `Site.reach` |
+|---|---|---|---|
+| 1 | `visored_warehouse` | 24 | 23 |
+| 2 | `quincy_ruins` | 20 | 19 |
+| 3 | `urahara_shop` | 16 | 16 |
+| 4 | `xcution_hideout` | 14 | 13 |
+| 5 | `soul_burial_ground` | 14 | 13 |
+| 6 | `abandoned_clinic` | 12 | 10 |
+| 7 | `torii_shrine` | 18 | 17 |
+| 8 | `hollow_den` | 26 | 26 |
+| 9 | `roadside_shrine` | 8 | 6 |
+
+Ranked by rarity and importance, rarest first: rare and progression sites never give way to common filler, so only the dense `hollow_den` and `roadside_shrine` yield much. (A first order that put `hollow_den` third cost Urahara's Shop half its sites in the tests: 8 -> 4 over three seeds.)
+
+The pack's own mod (Upgrade Arsenal) uses the same rule for its sets and ranks these nine above its own. It only asks each Bleach placement whether it builds, so it does not depend on the order among them. Bleach does not depend on it.
+
+**Exclusion zones removed** (each points from a higher-ranked set at a lower one in the table above too, so the rule would ask itself; the rule now covers them): `quincy_ruins` -> `torii_shrine` 5, `visored_warehouse` -> `urahara_shop` 6, `torii_shrine` -> `roadside_shrine` 2, `soul_burial_ground` -> `roadside_shrine` 2. The zones against `minecraft:villages` stay. Soul Society and Hueco Mundo sets are unchanged.
+
+**Tests** (`structure/ApartTest.java`, `data/bleachmod/test_instance/apart/`): `registered`, `table` (covers every Overworld Bleach set, no loops, halves >= reach), `spacing` (seed 20261204, 4096 x 4096 blocks, no pair closer than the table allows), `every_set_places` (three seeds).

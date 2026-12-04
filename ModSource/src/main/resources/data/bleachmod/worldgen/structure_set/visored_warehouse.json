@@ -1,13 +1,9 @@
 {
   "placement": {
-    "type": "minecraft:random_spread",
+    "type": "bleachmod:apart",
     "salt": 1149537105,
     "separation": 29,
-    "spacing": 72,
-    "exclusion_zone": {
-      "other_set": "bleachmod:urahara_shop",
-      "chunk_count": 6
-    }
+    "spacing": 72
   },
   "structures": [
     {
