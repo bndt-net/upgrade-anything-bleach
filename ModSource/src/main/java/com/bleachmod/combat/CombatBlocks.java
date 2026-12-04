@@ -39,6 +39,17 @@ public final class CombatBlocks {
     public static final DeferredBlock<CarpetBlock> MEDITATION_MAT = block("meditation_mat", CarpetBlock::new,
             p -> p.mapColor(MapColor.COLOR_LIGHT_GREEN).strength(0.1f).sound(SoundType.WOOL).ignitedByLava());
 
+    /**
+     * Ice raised by techniques (spikes, pillars, ridges): packed ice to look at, no drops, no item, shatters by itself
+     * ({@link SpiritIceBlock}, {@link WorldDamage}).
+     */
+    public static final DeferredBlock<SpiritIceBlock> SPIRIT_ICE = REGISTER.registerBlock("spirit_ice", SpiritIceBlock::new,
+            p -> p.mapColor(MapColor.ICE).instrument(NoteBlockInstrument.CHIME).friction(0.98f).strength(0.5f).sound(SoundType.GLASS)
+                    .noLootTable().randomTicks());
+    /** Hyorinmaru's walking frost: a thin white film that melts by itself ({@link SpiritFrostBlock}). No drops, no item. */
+    public static final DeferredBlock<SpiritFrostBlock> SPIRIT_FROST = REGISTER.registerBlock("spirit_frost", SpiritFrostBlock::new,
+            p -> p.mapColor(MapColor.SNOW).strength(0.1f).sound(SoundType.SNOW).noLootTable().randomTicks().replaceable());
+
     /** Called from {@link CombatInit} before the registers are hooked up, so this class loads in time. */
     static void init() {
     }

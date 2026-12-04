@@ -19,6 +19,7 @@ public final class CombatInit {
         CombatEffects.REGISTER.register(modBus);
         CombatEntities.REGISTER.register(modBus);
         CombatAttachments.REGISTER.register(modBus);
+        WorldDamage.GAME_RULES.register(modBus); // bleachmod:zanpakuto_terrain
         com.bleachmod.quest.MultiblockGuide.register(Summoning::guide); // handbook Structures tab
         com.bleachmod.quest.MultiblockGuide.register(Surrender::guide);
         modBus.addListener(HollowSense::registerPayloads);
@@ -78,5 +79,6 @@ public final class CombatInit {
         Delayed.clear();
         Binding.clear();
         Unbound.clear();
+        WorldDamage.clear();
     }
 }

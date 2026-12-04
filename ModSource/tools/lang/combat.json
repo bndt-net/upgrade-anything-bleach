@@ -434,5 +434,10 @@
   "tooltip.bleachmod.set_bonus.adjuchas": "Full set: +%s attack damage, and spiritual pressure cannot slow you",
   "tooltip.bleachmod.set_bonus.hierro": "Full set: melee blows deal %s%% less damage to you",
   "tooltip.bleachmod.set_bonus.urahara": "Full set: Hollows notice you from %s%% less far",
-  "message.bleachmod.surrender.ring_incomplete": "Ritual of Surrender: the ring is incomplete (%s of %s quarters around you hold a Spirit Lantern; they must stand within %s blocks). Meditating instead."
+  "message.bleachmod.surrender.ring_incomplete": "Ritual of Surrender: the ring is incomplete (%s of %s quarters around you hold a Spirit Lantern; they must stand within %s blocks). Meditating instead.",
+  "gamerule.bleachmod.zanpakuto_terrain": "Zanpakuto techniques change terrain",
+  "block.bleachmod.spirit_ice": "Spirit Ice",
+  "block.bleachmod.spirit_frost": "Spirit Frost",
+  "test_instance.type.bleachmod.terrain": "Bleach terrain rules",
+  "test_instance.description.bleachmod.terrain": "Check: %s"
 }

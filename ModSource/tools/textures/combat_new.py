@@ -159,6 +159,10 @@ def sekkiseki_dagger():
             if abs(v) <= w:
                 if v == -w:
                     return SK[0]
+                if v < 0 and 31 <= u <= 52 and (u - v) % 10 in (0, 1):
+                    return SK[4] if v > -3 else SK[3]     # darker facet marks on the chipped face
+                if v > 0 and v < w and 34 <= u <= 50 and (u + v) % 12 == 0:
+                    return SK[5]                          # facet on the shaded face
                 if v < 0:
                     return SK[1] if (u + v) % 9 else SK[0]
                 if v == 0:
@@ -570,6 +574,9 @@ def bokken():
             if abs(vv) <= w:
                 if vv == -w:
                     return LIGHTWOOD[0]
+                # a few long, darker grain lines running down the blade
+                if (vv == -1 and 27 <= u <= 45) or (vv == 1 and 36 <= u <= 55) or (vv == 0 and 24 <= u <= 31):
+                    return LIGHTWOOD[3] if vv < 1 else LIGHTWOOD[4]
                 return LIGHTWOOD[1] if vv < 0 else LIGHTWOOD[2] if vv < 2 else LIGHTWOOD[3]
         if 19 <= u <= 21 and abs(v) <= 5:                 # simple black guard
             return MENOS[1] if v < 0 else MENOS[3]

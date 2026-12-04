@@ -35,7 +35,9 @@ public class QuincyCrossItem extends Item {
         if (!Paths.mayChoose(serverPlayer, SoulData.PATH_QUINCY)) {
             return InteractionResult.FAIL;
         }
-        Paths.choosePath(serverPlayer, SoulData.PATH_QUINCY);
+        if (!Paths.choosePath(serverPlayer, SoulData.PATH_QUINCY)) {
+            return InteractionResult.FAIL; // refused (the pack's awakening gate has said why): no "You are a Quincy"
+        }
         player.sendSystemMessage(Component.translatable("message.bleachmod.quincy.bound").withStyle(ChatFormatting.AQUA));
         level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, player.getSoundSource(), 1f, 1.4f);
         return InteractionResult.SUCCESS;

@@ -370,6 +370,33 @@ Every Cero carves a crater where it bursts (`combat/WorldDamage.java`, constants
 
 Never broken: block entities, unbreakable blocks, the `bleachmod:cero_proof` tag (Sekkiseki, gates and portals, forge and altar parts, structure keys, mask trophies), pieces of this mod's generated structures. A player's Cero breaks only where that player could (no Adventure or Spectator, spawn protection); a mob's only under mob griefing. None in Upgrade Arsenal's arcs; with Upgrade Arsenal 1.5.0 its `blockDamage` switch and protected regions apply too. Config: `ceroCraters` (on) and `craterSize` (1.0), section 13.4.
 
+#### Technique marks
+
+Techniques change the world where the anime does (`combat/TerrainMarks.java` for the shapes, `combat/WorldDamage.java` for the rules, constants in `CombatStats`, "Technique marks"). Shikai marks are small; Bankai marks are the ones a player remembers. Switch: game rule `bleachmod:zanpakuto_terrain` (on); Ceros keep `ceroCraters`. The protected list, permission checks and Upgrade Arsenal rules above apply to every mark; a mob's or NPC boss's mark also needs mob griefing. Technique marks drop nothing. Raised ice is spirit ice (no drops, no item) that shatters by itself through a saved scheduled tick; ground conversion lasts.
+
+| Attack | Mark | Constants | Value |
+| --- | --- | --- | --- |
+| all | per-mark plan cap; queue limit; changes per tick (shared with Ceros) | `MARK_MAX_BLOCKS`, `MARK_QUEUE_MAX`, `CRATER_BLOCKS_PER_TICK` | 1,200; 6,000; 200 |
+| all | never removed: hardness above / blast resistance at or above | `CRATER_MAX_HARDNESS`, `MARK_MAX_BLAST_RESISTANCE` | 20; 600 (obsidian 1,200 survives, Bankai included) |
+| flying techniques | no trail in the first blocks of flight | `TRAIL_START` | 2.5 |
+| Getsuga Tensho | gouge 1 wide x 1 deep along the ground, 24 long, at most 80 blocks; wall slot 2 deep x 3 tall | `GETSUGA_GOUGE_*`, `GETSUGA_IMPACT_*` | half width 0.5, below 2.2, above 0.8 |
+| Black Getsuga (Tensa) | gouge 3 wide x 2 deep, 40 long, at most 400; wall slot 4 deep x 5 tall | `GETSUGA_BLACK_GOUGE_*`, `GETSUGA_BLACK_IMPACT_*` | half width 1.3, below 3.2, above 1.2 |
+| Hikotsu Taiho | crater (Cero bowl, no drops) | `HIKOTSU_CRATER` | 4 |
+| Jakuho Raikoben | crater, the largest in the mod | `RAIKOBEN_CRATER` | 7 |
+| Ryujin Jakka flame wave | scorch band under its path (3 wide, 20 long, max 160), scorch ball where it lands; grass to dirt (coarse in the core), leaves and plants burn away, snow and ice melt, sand to glass in the core, fire on 15% of open core spots | `FLAME_TRAIL_*`, `FLAME_IMPACT_RADIUS`, `SCORCH_CORE`, `SCORCH_FIRE_CHANCE` | 1.5 / 3 / 20 / 160; 3.5; 0.5; 0.15 |
+| Kyokujitsujin | slit 1 wide, 3 deep, 2 up, 8 long from 1.5 ahead; walls and floor scorched, 40% of their stone to magma, no fire | `KYOKUJITSUJIN_CUT_*`, `KYOKUJITSUJIN_MAGMA_CHANCE` | 0.5 / 3 / 2 / 8 / 1.5; 0.4 |
+| Ice dragon (Hyorinmaru) | frozen band under its path (2 wide, 20 long, max 120); where it lands: ground frozen over (radius 4: water to ice, soil and sand to snow blocks, stone to packed ice, snow layers, fire out) and 5 leaning spikes, the middle one 5 tall; spikes last 30 s | `ICE_DRAGON_TRAIL_*`, `ICE_DRAGON_FREEZE_RADIUS`, `ICE_DRAGON_SPIKE*`, `ICE_DRAGON_ICE_TICKS` | 4; 5 spikes, 5 tall, spread 2.5, base 1; 600 ticks |
+| Hyorinmaru released (walking) | every 4 ticks: water under and round the feet to frosted ice (melts as frost walker's), 35% of open ground to a frost film that melts in 8 s; radius 2 (Shikai), 3.5 (Bankai) | `FROST_STEP_*`, `FROST_FILM_*` | 4; 2 / 3.5; 0.35; 160 ticks |
+| Ryusenka (Daiguren) | frozen band (4 wide, 36 long, max 400); a field of ice radius 8; a pillar radius 1.6, 7 tall round the struck spot (around, never inside, the target) that shatters after 6 s; 9 spikes, the middle one 10 tall, base 1.6, spread 5.5, last 60 s | `RYUSENKA_*` | as listed |
+| Tsukishiro | circle frozen over (radius 3); a round column radius 2.5, 9 tall rises from it and shatters after 3 s | `TSUKISHIRO_FREEZE_RADIUS`, `TSUKISHIRO_PILLAR_*` | 3; 9; 60 ticks |
+| Hakuren | cone frozen over; ridges of ice every 2 blocks along the wave, up to 3 tall, leaning with it, 25 s | `HAKUREN_RIDGE_*`, `HAKUREN_ICE_TICKS`, `HAKUREN_CRYSTAL_CHANCE` | 2; 3; 500 ticks; 0.03 |
+| Hakka no Togame | everything within 10 (4 down, 4 up) frosts white: snow on all open ground, water iced, fire out, 10% spirit-ice crystals | `HAKKA_FREEZE_*`, `HAKKA_SNOW_CHANCE`, `HAKKA_CRYSTAL_CHANCE` | 10 / 4 / 4; 1.0; 0.1 |
+| Senbonzakura | shreds `#bleachmod:petal_shreddable` only (leaves, plants, flowers, wool, carpets, glass): Scatter in its 9-block cone, Kageyoshi radius 7, Senkei radius 8; then pink petals on 12% of open ground | `*_SHRED_*`, `PETAL_CHANCE` | 9; 7; 8; 0.12 |
+| Zabimaru whip (Howl) | chips a line of 3 blocks across the face it strikes | `HOWL_CHIP_LENGTH` | 3 |
+| Shinso | a clean 1-block bore through the first wall, only if it is at most 2 (Shikai) / 5 (Kamishini no Yari, Buto) thick | `*_BORE_THICKNESS` | 2; 5 |
+| Raised ice, all | rises one layer a tick; each block shatters after its lifetime plus up to 30 ticks; fallback shatter on 1 random tick in 4 | `SPIKE_RISE_TICKS`, `SPIRIT_ICE_JITTER_TICKS`, `SPIRIT_ICE_RANDOM_SHATTER`, `SPIKE_LEAN` | 1; 30; 4; 0.35 |
+| No mark | Nake, Chikasumi no Tate, Restructure, Flash Sting, Heilig Pfeil, Seele Schneider, Ginto, Fullbring shots, Bala | | |
+
 ### Creature Engineer
 
 Hollows (`HollowKind`; health unchanged everywhere):
@@ -651,7 +678,7 @@ The Asauchi stays as ruled (2026-12-03): one sword per player is enforced (`comb
 
 Kept on purpose: the Las Noches vault (Hogyoku, Pure Reishi Core, Vasto Cores, 50% Tenshintai) behind the exile key and three Privaron bosses; the Royal Guard robes in the Senjuden (`Dimensions.md`); Las Noches throne (Vasto Core 35%, Tenshintai 15%) and outpost (10% / 8%), guarded; every Hell Butterfly and Garganta Shard chest listed in `Structures.md`, `Balance.md` section 9 and the Seireitei; Special Grade cursed tools at 5 to 6% in the Special Grade clear and the Malevolent Shrine; the Six Eyes ingredients (Upgrade Arsenal's own design: useless without the rest of the recipe).
 
-Not applied (other lanes' files): `compat/arsenal_common` and `arsenal_rare` (Asauchi 8% and 20% in every Upgrade Arsenal chest, 74% a site in a 16-chest underground city), being changed by the owner of those files. Upgrade Arsenal Java pools were left as they are: none puts a T2 item into an ordinary chest above 2%.
+Removed (2026-12-04, owner's loot rule: Bleach items only in Bleach structures): the loot modifiers `compat/arsenal_common` and `arsenal_rare`, which put an Asauchi in every Upgrade Arsenal chest (8% and 20%). No Bleach item is added to another theme's chest any more; `tools/check_loot_ids.py` enforces it. Upgrade Arsenal Java pools were left as they are: none puts a T2 item into an ordinary chest above 2%.
 
 ## 15. Scaling with the player
 

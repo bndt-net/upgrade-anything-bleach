@@ -56,6 +56,11 @@ final class Abilities {
             com.bleachmod.net.CooldownSyncPayload.sync(player, ready); // HUD pips
             return;
         }
+        // Awakened with no discipline yet: the keys belong to a discipline, so they only say so (Creative keeps Unbound's rule).
+        if (data.isUndecided() && !Unbound.active(player)) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.paths.undecided"));
+            return;
+        }
         // One set of keys, routed by path: Quincy and Fullbringer have their own; everyone else gets the Soul Reaper's.
         // In Creative a held Zanpakuto takes the keys on every path (Unbound).
         boolean sword = Unbound.wields(player);
@@ -175,7 +180,7 @@ final class Abilities {
 
     private static int shunpo(ServerPlayer player) {
         SoulData data = Progression.get(player);
-        boolean earned = data.isAwakened();
+        boolean earned = data.isAwakened() && !data.isUndecided(); // no discipline yet: no flash step of any path
         if (!earned && !Unbound.active(player)) {
             return 0;
         }

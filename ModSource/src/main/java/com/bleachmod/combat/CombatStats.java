@@ -671,6 +671,149 @@ public final class CombatStats {
     /** A crater queue not pumped for this many ticks belongs to a stopped world and is dropped. */
     public static final int CRATER_STALE_TICKS = 40;
 
+    // ------------------------------------------------------------------ World damage: technique marks (Balance.md 10, "Technique marks")
+    // Shapes in TerrainMarks, rules and the queue in WorldDamage. Lengths, widths and depths are in blocks. Shikai marks
+    // are small; Bankai marks are the ones a player remembers. None of them drops items.
+    /** No block survives with an explosion resistance at or above this (obsidian 1200), whatever its hardness. */
+    public static final float MARK_MAX_BLAST_RESISTANCE = 600f;
+    /** Changes waiting in the queue across all marks and craters; a new mark beyond this is skipped, not queued. */
+    public static final int MARK_QUEUE_MAX = 6000;
+    /** Most changes one mark (one impact, one tick of a trail, one area) may plan. */
+    public static final int MARK_MAX_BLOCKS = 1200;
+    /** A flying technique leaves no trail in its first this many blocks, so the caster's own footing stays. */
+    public static final double TRAIL_START = 2.5;
+
+    /** Getsuga Tensho (Shikai): a 1-wide, 1-deep gouge where the crescent meets ground, for at most 24 blocks. */
+    public static final double GETSUGA_GOUGE_HALF_WIDTH = 0.5;
+    /** How far below / above the crescent's centre it cuts (fired from the eyes: 2.2 reaches one block under the feet). */
+    public static final double GETSUGA_GOUGE_BELOW = 2.2;
+    public static final double GETSUGA_GOUGE_ABOVE = 0.8;
+    public static final double GETSUGA_GOUGE_LENGTH = 24;
+    public static final int GETSUGA_GOUGE_MAX_BLOCKS = 80;
+    /** Where a Shikai Getsuga strikes a wall: a slot this deep, the crescent's width, 3 tall. */
+    public static final double GETSUGA_IMPACT_DEPTH = 2;
+    public static final double GETSUGA_IMPACT_HALF_HEIGHT = 1.5;
+    /** Tensa Zangetsu's black Getsuga: 3 wide, 2 deep, 40 long; a 4-deep, 5-tall slot in a wall. */
+    public static final double GETSUGA_BLACK_GOUGE_HALF_WIDTH = 1.3;
+    public static final double GETSUGA_BLACK_GOUGE_BELOW = 3.2;
+    public static final double GETSUGA_BLACK_GOUGE_ABOVE = 1.2;
+    public static final double GETSUGA_BLACK_GOUGE_LENGTH = 40;
+    public static final int GETSUGA_BLACK_GOUGE_MAX_BLOCKS = 400;
+    public static final double GETSUGA_BLACK_IMPACT_DEPTH = 4;
+    public static final double GETSUGA_BLACK_IMPACT_HALF_HEIGHT = 2.5;
+
+    /** Hikotsu Taiho (Hihio Zabimaru): a crater, the size of a black Cero's. */
+    public static final float HIKOTSU_CRATER = 4f;
+    /** Jakuho Raikoben (Suzumebachi): the largest crater in the mod. */
+    public static final float RAIKOBEN_CRATER = 7f;
+
+    /** Ryujin Jakka's flame wave: scorches a band under its path and a ball where it lands. */
+    public static final double FLAME_TRAIL_HALF_WIDTH = 1.5;
+    public static final double FLAME_TRAIL_BELOW = 3.0;
+    public static final double FLAME_TRAIL_LENGTH = 20;
+    public static final int FLAME_TRAIL_MAX_BLOCKS = 160;
+    public static final double FLAME_IMPACT_RADIUS = 3.5;
+    /** Inside this share of a scorch's size: sand turns to glass, grass to coarse dirt (outside: plain dirt), fire may start. */
+    public static final double SCORCH_CORE = 0.5;
+    /** Chance that an open spot in a scorch's core catches fire (only where fire can stand). */
+    public static final float SCORCH_FIRE_CHANCE = 0.15f;
+    /** Zanka no Tachi, East (Kyokujitsujin): a clean slit 1 wide, 3 deep, 2 up, 8 long, edges scorched, no flames. */
+    public static final double KYOKUJITSUJIN_CUT_HALF_WIDTH = 0.5;
+    public static final double KYOKUJITSUJIN_CUT_BELOW = 3.0;
+    public static final double KYOKUJITSUJIN_CUT_ABOVE = 2.0;
+    public static final double KYOKUJITSUJIN_CUT_LENGTH = 8;
+    /** The cut starts this far in front of the wielder's feet. */
+    public static final double KYOKUJITSUJIN_CUT_START = 1.5;
+
+    /** Freezing: water sources turn to ice, fire goes out, snow settles; ice crystals (packed ice, 1 to 3 tall) at this chance. */
+    public static final float FREEZE_SNOW_CHANCE = 0.85f;
+    public static final int FREEZE_CRYSTAL_MAX_HEIGHT = 3;
+    /** Hyorinmaru's ice dragon: a frozen band under its path, a frozen ball where it lands. */
+    public static final double ICE_DRAGON_TRAIL_HALF_WIDTH = 1.0;
+    public static final double ICE_DRAGON_TRAIL_BELOW = 3.0;
+    public static final double ICE_DRAGON_TRAIL_LENGTH = 20;
+    public static final int ICE_DRAGON_TRAIL_MAX_BLOCKS = 120;
+    public static final double ICE_DRAGON_FREEZE_RADIUS = 4;
+    public static final float ICE_DRAGON_CRYSTAL_CHANCE = 0.02f;
+    /** Daiguren Hyorinmaru's Ryusenka. */
+    public static final double RYUSENKA_TRAIL_HALF_WIDTH = 2.0;
+    public static final double RYUSENKA_TRAIL_LENGTH = 36;
+    public static final int RYUSENKA_TRAIL_MAX_BLOCKS = 400;
+    public static final float RYUSENKA_CRYSTAL_CHANCE = 0.08f;
+    /** Sode no Shirayuki: Tsukishiro freezes its circle; Hakuren its cone; Hakka no Togame a wide disc round the wielder. */
+    public static final double TSUKISHIRO_FREEZE_RADIUS = 3;
+    public static final float TSUKISHIRO_CRYSTAL_CHANCE = 0.06f;
+    public static final float HAKUREN_CRYSTAL_CHANCE = 0.03f;
+    public static final double HAKKA_FREEZE_RADIUS = 10;
+    /** Hakka no Togame's disc reaches this far below and above the wielder's feet. */
+    public static final double HAKKA_FREEZE_BELOW = 4;
+    public static final double HAKKA_FREEZE_ABOVE = 4;
+    public static final float HAKKA_CRYSTAL_CHANCE = 0.1f;
+
+    /** Every freeze puts out fire, ices still water and settles snow; Hakka no Togame whitens all open ground. */
+    public static final float HAKKA_SNOW_CHANCE = 1f;
+
+    // Raised ice (spirit ice: shatters by itself, drops nothing). Lifetimes count from the tick each block rises.
+    /** Ticks between the layers of a rising spike or pillar (1 = one layer a tick). */
+    public static final int SPIKE_RISE_TICKS = 1;
+    /** Up to this many extra ticks on each block's lifetime, so a cluster crumbles rather than vanishing at once. */
+    public static final int SPIRIT_ICE_JITTER_TICKS = 30;
+    /** Fallback for spirit ice with no scheduled tick: shatters on 1 random tick in this many. */
+    public static final int SPIRIT_ICE_RANDOM_SHATTER = 4;
+    /** Most ICE_SHATTER effects played in one tick (the rest of the ice breaks the vanilla way). */
+    public static final int ICE_SHATTER_PER_TICK = 3;
+    /** No ICE_SHATTER effect closer than this many blocks to one already played this tick: about one per spike or pillar. */
+    public static final double ICE_SHATTER_SPACING = 4;
+    /** How far each block of a spike leans outward per block of height. */
+    public static final double SPIKE_LEAN = 0.35;
+    /** Ice dragon (Shikai): a cluster of spikes where it lands, the ground frozen over round it; 30 s. */
+    public static final int ICE_DRAGON_SPIKES = 5;
+    public static final int ICE_DRAGON_SPIKE_HEIGHT = 5;
+    public static final double ICE_DRAGON_SPIKE_SPREAD = 2.5;
+    public static final double ICE_DRAGON_SPIKE_BASE = 1.0;
+    public static final int ICE_DRAGON_ICE_TICKS = 30 * 20;
+    /** Ryusenka (Bankai): a wide field of ice, big spikes, and a tall pillar round the struck spot that shatters first. */
+    public static final double RYUSENKA_FIELD_RADIUS = 8;
+    public static final int RYUSENKA_SPIKES = 9;
+    public static final int RYUSENKA_SPIKE_HEIGHT = 10;
+    public static final double RYUSENKA_SPIKE_SPREAD = 5.5;
+    public static final double RYUSENKA_SPIKE_BASE = 1.6;
+    public static final int RYUSENKA_ICE_TICKS = 60 * 20;
+    public static final double RYUSENKA_PILLAR_RADIUS = 1.6;
+    public static final int RYUSENKA_PILLAR_HEIGHT = 7;
+    public static final int RYUSENKA_PILLAR_TICKS = 6 * 20;
+    /** Tsukishiro: a round column of ice rising from the circle (the "white moon"), shattering after 3 s. */
+    public static final int TSUKISHIRO_PILLAR_HEIGHT = 9;
+    public static final int TSUKISHIRO_PILLAR_TICKS = 3 * 20;
+    /** Hakuren: ice ridges along the wave every this many blocks, up to this tall, 25 s. */
+    public static final double HAKUREN_RIDGE_STEP = 2;
+    public static final int HAKUREN_RIDGE_HEIGHT = 3;
+    public static final int HAKUREN_ICE_TICKS = 25 * 20;
+    /** Crystals scattered by Sode no Shirayuki's freezes last as long as Hakuren's ridges. */
+    public static final int SHIRAYUKI_CRYSTAL_TICKS = 25 * 20;
+    /** Hyorinmaru released: the ground freezes round the wielder as he walks (frosted ice on water, a melting film on land). */
+    public static final int FROST_STEP_INTERVAL = 4;
+    public static final double FROST_STEP_RADIUS_SHIKAI = 2;
+    public static final double FROST_STEP_RADIUS_BANKAI = 3.5;
+    public static final float FROST_FILM_CHANCE = 0.35f;
+    public static final int FROST_FILM_TICKS = 8 * 20;
+    /** Kyokujitsujin: share of the stone in the cut's walls and floor left glowing (magma). */
+    public static final float KYOKUJITSUJIN_MAGMA_CHANCE = 0.4f;
+    /** Senbonzakura: pink petals left on open ground where the blades passed, this share of the spots, this many ticks after. */
+    public static final float PETAL_CHANCE = 0.12f;
+    public static final int PETAL_DELAY_TICKS = 6;
+
+    /** Senbonzakura: petals shred only soft blocks (#bleachmod:petal_shreddable): leaves, plants, flowers, wool, glass. */
+    public static final double SCATTER_SHRED_RANGE = 9;
+    public static final double KAGEYOSHI_SHRED_RADIUS = 7;
+    public static final double SENKEI_SHRED_RADIUS = 8;
+
+    /** Zabimaru's whip: a line of this many blocks chipped from the face it lands on. Hihio Zabimaru does not whip. */
+    public static final int HOWL_CHIP_LENGTH = 3;
+    /** Shinso: bores a 1-block hole through a wall no thicker than this (Shikai / Bankai); a thicker wall keeps its face. */
+    public static final int SHOOT_TO_KILL_BORE_THICKNESS = 2;
+    public static final int KAMISHINI_BORE_THICKNESS = 5;
+
     private CombatStats() {
     }
 }

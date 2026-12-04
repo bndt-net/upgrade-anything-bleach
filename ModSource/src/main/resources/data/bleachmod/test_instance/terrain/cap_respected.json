@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:terrain",
+  "check": "cap_respected",
+  "environment": "minecraft:default",
+  "structure": "bleachmod:combat_test/terrain_box",
+  "max_ticks": 100,
+  "required": true
+}

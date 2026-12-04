@@ -44,14 +44,14 @@ public enum ProjectileKind {
     /** Daiguren Hyorinmaru's Ryusenka: a larger dragon that flies through everything. */
     RYUSENKA(() -> CombatItems.RYUSENKA.get(), 0, true, 1.6, 0, 50, ParticleTypes.SNOWFLAKE, 1f, false,
             target -> ProjectileKind.freeze(target, CombatStats.RYUSENKA_FREEZE_TICKS)),
-    /** Ryujin Jakka: a crescent of fire. Burns what it cuts; never lights blocks. */
+    /** Ryujin Jakka: a crescent of fire. Burns what it cuts; scorches the ground it passes ({@link TerrainMarks}). */
     FLAME_WAVE(() -> CombatItems.FLAME_WAVE.get(), 0, true, 1.0, 0, 35, ParticleTypes.FLAME, 1f, false,
             target -> target.igniteForSeconds(CombatStats.FLAME_WAVE_BURN_SECONDS)),
     /** Benihime: a crimson blast. Burst radius is set per shot ({@link BleachProjectile#setBlast}). */
     NAKE(() -> CombatItems.NAKE.get(), 0, false, 0.3, 2, 40, new DustParticleOptions(0xD0103A, 1.6f), 1f, true, null),
     /** Zabimaru Bankai: Hikotsu Taiho, a red beam that bursts on impact. */
     HIKOTSU_TAIHO(() -> CombatItems.HIKOTSU_TAIHO.get(), 0, false, 0.6, 4, 40, new DustParticleOptions(0xE0201A, 2f), 1f, true, null),
-    /** Suzumebachi Bankai: Jakuho Raikoben's missile. Huge burst, no block damage. */
+    /** Suzumebachi Bankai: Jakuho Raikoben's missile. Huge burst and the largest crater in the mod ({@link TerrainMarks}). */
     RAIKOBEN_MISSILE(() -> CombatItems.RAIKOBEN_MISSILE.get(), 0, false, 0.4, 6, 60, ParticleTypes.ELECTRIC_SPARK, 1f, true, null),
     /** Quincy: Heilig Pfeil, a blue-white arrow of Reishi. Flies straight for 40 blocks, then dissolves. */
     HEILIG_PFEIL(() -> CombatItems.HEILIG_PFEIL.get(), 0, false, 0.2, 0, PathStats.HEILIG_LIFETIME, new DustParticleOptions(0xBFE8FF, 0.8f), null, 0),
@@ -163,12 +163,14 @@ public enum ProjectileKind {
 
     /**
      * True if the VFX lane draws this kind's trail on the client (client/vfx/VfxTrails), so the server sends no
-     * particles of its own for it.
+     * particles of its own for it. Since VFX pass 2 every kind has one (its own *_TRAIL, or the Quincy arrow, Getsuga or
+     * Cero trail tinted); a kind added later without a case in VfxTrails gets the default trail there too.
      */
     public boolean clientTrail() {
         return switch (this) {
-            case GETSUGA, GETSUGA_BLACK, CERO, CERO_GREEN, CERO_BLACK, ACID_SPIT, LEECH_BOMB -> true;
-            default -> false;
+            case GETSUGA, GETSUGA_BLACK, CERO, CERO_GREEN, CERO_BLACK, ACID_SPIT, LEECH_BOMB, ICE_DRAGON, RYUSENKA, FLAME_WAVE, NAKE,
+                    HIKOTSU_TAIHO, RAIKOBEN_MISSILE, HEILIG_PFEIL, SEELE_SCHNEIDER, GINTO, BRINGER_BLAST, BRINGER_BLADE, SOUL_PULL, BALA,
+                    LUZ_DE_LA_LUNA, BONE_SPEAR -> true;
         };
     }
 
@@ -178,6 +180,11 @@ public enum ProjectileKind {
             case GETSUGA -> VfxKind.GETSUGA_IMPACT;
             case GETSUGA_BLACK -> VfxKind.GETSUGA_BLACK_IMPACT;
             case CERO, CERO_GREEN, CERO_BLACK -> VfxKind.CERO_IMPACT;
+            case ICE_DRAGON, RYUSENKA -> VfxKind.ICE_IMPACT;
+            case FLAME_WAVE -> VfxKind.FLAME_IMPACT;
+            case NAKE -> VfxKind.NAKE_IMPACT;
+            case HIKOTSU_TAIHO -> VfxKind.HIKOTSU_IMPACT;
+            case RAIKOBEN_MISSILE -> VfxKind.RAIKOBEN_EXPLOSION;
             default -> null;
         };
     }

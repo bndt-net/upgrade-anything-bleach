@@ -25,11 +25,14 @@ public final class Paths {
     private static final String[] PATH_KEYS = {"soul_reaper", "soul_reaper", "quincy", "fullbringer"};
 
     /**
-     * Binds a first item: true if the player may take {@code path} now (a Human with no path yet). Otherwise tells
-     * them why not. Does not change anything.
+     * Binds a first item: true if the player may take {@code path} now (a Human with no path yet, or a player whose
+     * Reiatsu is awake with no discipline taken yet). Otherwise tells them why not. Does not change anything.
      */
     static boolean mayChoose(ServerPlayer player, int path) {
         SoulData data = Progression.get(player);
+        if (data.isUndecided()) {
+            return true;
+        }
         if (data.isAwakened() || (data.path() != SoulData.PATH_NONE && data.path() != path)) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.path_taken"));
             return false;
@@ -37,9 +40,26 @@ public final class Paths {
         return true;
     }
 
-    /** Makes a Human awakened on {@code path} with a full Reiatsu bar (the Systems lane's rule). */
-    static void choosePath(ServerPlayer player, int path) {
-        Progression.choosePath(player, path);
+    /**
+     * Makes a Human awakened on {@code path} with a full Reiatsu bar, or gives an awakened player with no discipline
+     * this one (the Systems lane's rule). Returns false when it was refused (another path, or the pack's awakening gate,
+     * which has already told the player why): the caller must then change nothing.
+     */
+    static boolean choosePath(ServerPlayer player, int path) {
+        return Progression.choosePath(player, path);
+    }
+
+    /** How many of {@code item} the player carries in the main inventory, armour and offhand. */
+    static int count(Player player, Item item) {
+        Inventory inventory = player.getInventory();
+        int have = 0;
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.is(item)) {
+                have += stack.getCount();
+            }
+        }
+        return have;
     }
 
     /**
@@ -113,17 +133,10 @@ public final class Paths {
 
     /** Removes {@code count} of {@code item} from the inventory if there are that many; false (nothing taken) otherwise. */
     static boolean take(Player player, Item item, int count) {
-        Inventory inventory = player.getInventory();
-        int have = 0;
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            if (stack.is(item)) {
-                have += stack.getCount();
-            }
-        }
-        if (have < count) {
+        if (count(player, item) < count) {
             return false;
         }
+        Inventory inventory = player.getInventory();
         int left = count;
         for (int slot = 0; slot < inventory.getContainerSize() && left > 0; slot++) {
             ItemStack stack = inventory.getItem(slot);

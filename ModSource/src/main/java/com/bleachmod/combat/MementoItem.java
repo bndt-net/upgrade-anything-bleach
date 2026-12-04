@@ -31,13 +31,17 @@ public class MementoItem extends Item {
         if (!Paths.mayChoose(serverPlayer, SoulData.PATH_FULLBRINGER) || Progression.get(serverPlayer).isFullbringer()) {
             return InteractionResult.FAIL;
         }
-        if (!Paths.take(serverPlayer, CombatItems.HOLLOW_FRAGMENT.get(), PathStats.MEMENTO_FRAGMENTS)) {
+        if (Paths.count(serverPlayer, CombatItems.HOLLOW_FRAGMENT.get()) < PathStats.MEMENTO_FRAGMENTS) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.need_fragments", PathStats.MEMENTO_FRAGMENTS));
             return InteractionResult.FAIL;
         }
+        // The path first: if the pack's awakening gate refuses, the fragments and the memento stay as they were.
+        if (!Paths.choosePath(serverPlayer, SoulData.PATH_FULLBRINGER)) {
+            return InteractionResult.FAIL;
+        }
+        Paths.take(serverPlayer, CombatItems.HOLLOW_FRAGMENT.get(), PathStats.MEMENTO_FRAGMENTS);
         ItemStack memento = player.getItemInHand(hand);
         player.setItemInHand(hand, memento.transmuteCopy(CombatItems.FULLBRING_FOCUS.get(), 1));
-        Paths.choosePath(serverPlayer, SoulData.PATH_FULLBRINGER);
         player.sendSystemMessage(Component.translatable("message.bleachmod.fullbring.bound").withStyle(ChatFormatting.GREEN));
         level.playSound(null, player.blockPosition(), SoundEvents.SCULK_CATALYST_BLOOM, player.getSoundSource(), 1f, 0.8f);
         return InteractionResult.SUCCESS;

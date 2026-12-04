@@ -42,8 +42,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What each {@link Technique} does, and the shared rules: cooldowns, quest triggers, who may be hit.
- * Everything runs on the server. Nothing here breaks or lights blocks; the wielder, their allies and their tamed
- * animals are never hit.
+ * Everything runs on the server. Marks on the world go through {@link TerrainMarks} (rules in {@link WorldDamage}); the
+ * wielder, their allies and their tamed animals are never hit.
  */
 final class Techniques {
     private static final int PETAL_COLOR = 0xFFB7D5;
@@ -130,8 +130,8 @@ final class Techniques {
 
     static void tsukishiro(ServerPlayer player, ServerLevel level) {
         Vec3 spot = lookSpot(player, CombatStats.TSUKISHIRO_RANGE);
-        ring(level, ParticleTypes.SNOWFLAKE, spot.add(0, 0.1, 0), CombatStats.TSUKISHIRO_RADIUS, 40);
-        sound(level, spot, SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.6f);
+        // The circle, and the pillar at 0.5 s (TSUKISHIRO_DELAY), with its own sounds.
+        Vfx.play(level, spot, VfxKind.TSUKISHIRO, Vec3.ZERO, 1f, ZanpakutoSpirit.SODE_NO_SHIRAYUKI.color());
         Delayed.after(CombatStats.TSUKISHIRO_DELAY, () -> {
             if (!stillThere(player, level)) {
                 return;
@@ -143,11 +143,7 @@ final class Techniques {
                 push(target, target.getDeltaMovement().add(0, CombatStats.TSUKISHIRO_LAUNCH, 0));
                 freeze(player, target, CombatStats.TSUKISHIRO_FREEZE_TICKS);
             }
-            for (int i = 0; i < 6; i++) {
-                level.sendParticles(ParticleTypes.SNOWFLAKE, spot.x, spot.y + i * 0.6, spot.z, 12, 0.6, 0.2, 0.6, 0.02);
-            }
-            level.sendParticles(ParticleTypes.ITEM_SNOWBALL, spot.x, spot.y + 1, spot.z, 30, 1.0, 1.2, 1.0, 0.1);
-            sound(level, spot, SoundEvents.GLASS_BREAK, 1f, 0.7f);
+            TerrainMarks.tsukishiro(player, level, spot);
         });
     }
 
@@ -158,9 +154,8 @@ final class Techniques {
             }
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CombatStats.HAKUREN_SLOW_TICKS, CombatStats.HAKUREN_SLOW_AMPLIFIER), player);
         }
-        coneParticles(level, player, ParticleTypes.SNOWFLAKE, CombatStats.HAKUREN_RANGE, CombatStats.HAKUREN_HALF_ANGLE);
-        sound(level, player, SoundEvents.POWDER_SNOW_BREAK, 1f, 0.6f);
-        sound(level, player, SoundEvents.PLAYER_HURT_FREEZE, 0.8f, 0.8f);
+        TerrainMarks.hakuren(player, level);
+        Vfx.play(level, player.position(), VfxKind.HAKUREN, flatLook(player), 1f, ZanpakutoSpirit.SODE_NO_SHIRAYUKI.color());
     }
 
     static void hakkaNoTogame(ServerPlayer player, ServerLevel level) {
@@ -171,16 +166,13 @@ final class Techniques {
             }
         }
         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CombatStats.HAKKA_SELF_SLOW_TICKS, CombatStats.HAKKA_SELF_SLOW_AMPLIFIER), player);
-        ring(level, ParticleTypes.SNOWFLAKE, player.position().add(0, 0.2, 0), CombatStats.HAKKA_RADIUS, 80);
-        level.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y, center.z, 150, 3.5, 1.5, 3.5, 0.02);
-        sound(level, player, SoundEvents.GLASS_BREAK, 1f, 0.4f);
-        sound(level, player, SoundEvents.PLAYER_HURT_FREEZE, 1f, 0.5f);
+        TerrainMarks.hakka(player, level);
+        Vfx.play(level, player.position(), VfxKind.HAKKA_NO_TOGAME, Vec3.ZERO, 1f, ZanpakutoSpirit.SODE_NO_SHIRAYUKI.color());
     }
 
     // ================================================================== Senbonzakura
 
     static void scatter(ServerPlayer player, ServerLevel level) {
-        sound(level, player, SoundEvents.CHERRY_LEAVES_BREAK, 1f, 0.8f);
         Delayed.repeat(0, CombatStats.SCATTER_INTERVAL, CombatStats.SCATTER_HITS, i -> {
             if (!stillThere(player, level)) {
                 return;
@@ -188,14 +180,16 @@ final class Techniques {
             for (LivingEntity target : inCone(player, CombatStats.SCATTER_RANGE, CombatStats.SCATTER_HALF_ANGLE)) {
                 hurtPetals(player, target, CombatStats.SCATTER_DAMAGE);
             }
-            coneParticles(level, player, ParticleTypes.CHERRY_LEAVES, CombatStats.SCATTER_RANGE, CombatStats.SCATTER_HALF_ANGLE);
-            coneParticles(level, player, new DustParticleOptions(PETAL_COLOR, 0.8f), CombatStats.SCATTER_RANGE, CombatStats.SCATTER_HALF_ANGLE);
+            if (i == 0) {
+                TerrainMarks.scatter(player, level);
+                // One cone for the whole stream (26 ticks, the stream lasts 20).
+                Vfx.play(level, player.getEyePosition(), VfxKind.PETAL_CONE, player.getLookAngle(), 1f, ZanpakutoSpirit.SENBONZAKURA.color());
+            }
         });
     }
 
     static void kageyoshi(ServerPlayer player, ServerLevel level) {
         Vec3 spot = lookSpot(player, CombatStats.KAGEYOSHI_RANGE);
-        sound(level, spot, SoundEvents.CHERRY_LEAVES_BREAK, 1f, 0.5f);
         Delayed.repeat(0, CombatStats.KAGEYOSHI_INTERVAL, CombatStats.KAGEYOSHI_HITS, i -> {
             if (!stillThere(player, level)) {
                 return;
@@ -204,18 +198,18 @@ final class Techniques {
             for (LivingEntity target : around(player, spot, r)) {
                 hurtPetals(player, target, CombatStats.KAGEYOSHI_DAMAGE);
             }
-            level.sendParticles(ParticleTypes.CHERRY_LEAVES, spot.x, spot.y + 1, spot.z, 50, r / 2, 1.2, r / 2, 0.05);
-            level.sendParticles(new DustParticleOptions(PETAL_COLOR, 1f), spot.x, spot.y + 1, spot.z, 30, r / 2, 1.2, r / 2, 0.0);
-            if (i % 3 == 0) {
-                sound(level, spot, SoundEvents.CHERRY_LEAVES_BREAK, 0.7f, 1.2f);
+            if (i == 0) {
+                TerrainMarks.kageyoshi(player, level, spot);
+                // One storm for the whole technique (60 ticks, as long as the hits).
+                Vfx.play(level, spot, VfxKind.PETAL_STORM, Vec3.ZERO, (float) r, ZanpakutoSpirit.SENBONZAKURA.color());
             }
         });
     }
 
     static void senkei(ServerPlayer player, ServerLevel level) {
         FormEffects.startSenkei(player);
-        ring(level, ParticleTypes.CHERRY_LEAVES, player.position().add(0, 0.5, 0), 3, 60);
-        sound(level, player, SoundEvents.BELL_BLOCK, 0.8f, 0.6f);
+        TerrainMarks.senkei(player, level);
+        Vfx.play(level, player.position(), VfxKind.SENKEI_CAST, Vec3.ZERO, 1f, ZanpakutoSpirit.SENBONZAKURA.color());
     }
 
     // ================================================================== Zabimaru
@@ -236,14 +230,12 @@ final class Techniques {
                 push(first, pull.normalize().scale(CombatStats.HOWL_PULL).add(0, 0.25, 0));
             }
         }
-        line(level, ParticleTypes.CRIT, from.add(0, -0.2, 0), to, 0.4);
-        line(level, new DustParticleOptions(0xC8463A, 1.2f), from.add(0, -0.2, 0), to, 0.5);
-        sound(level, player, SoundEvents.CHAIN_HIT, 1f, 0.7f);
+        TerrainMarks.howl(player, level);
+        Vfx.play(level, from, VfxKind.ZABIMARU_LASH, to.subtract(from), 1f, ZanpakutoSpirit.ZABIMARU.color());
     }
 
     static void hikotsuTaiho(ServerPlayer player, ServerLevel level) {
-        level.sendParticles(new DustParticleOptions(RED_BEAM_COLOR, 2f), player.getX(), player.getEyeY(), player.getZ(), 40, 0.8, 0.8, 0.8, 0.0);
-        sound(level, player, SoundEvents.WARDEN_SONIC_CHARGE, 1f, 1.2f);
+        Vfx.play(level, player.getEyePosition(), VfxKind.HIKOTSU_TAIHO_CHARGE, player.getLookAngle(), 1f, ZanpakutoSpirit.ZABIMARU.color());
         Delayed.after(CombatStats.HIKOTSU_CHARGE_TICKS, () -> {
             if (!stillThere(player, level)) {
                 return;
@@ -270,11 +262,8 @@ final class Techniques {
             }
             target.igniteForSeconds(CombatStats.KYOKUJITSUJIN_BURN_SECONDS);
         }
-        coneParticles(level, player, ParticleTypes.FLAME, CombatStats.KYOKUJITSUJIN_RANGE, CombatStats.KYOKUJITSUJIN_HALF_ANGLE);
-        coneParticles(level, player, ParticleTypes.LARGE_SMOKE, CombatStats.KYOKUJITSUJIN_RANGE, CombatStats.KYOKUJITSUJIN_HALF_ANGLE);
-        Vfx.play(level, player.getEyePosition(), VfxKind.SLASH, player.getLookAngle(), 3f, ZanpakutoSpirit.RYUJIN_JAKKA.color());
-        sound(level, player, SoundEvents.FIRECHARGE_USE, 1f, 0.5f);
-        sound(level, player, SoundEvents.BLAZE_SHOOT, 1f, 0.4f);
+        TerrainMarks.kyokujitsujin(player, level);
+        Vfx.play(level, player.position(), VfxKind.KYOKUJITSUJIN, flatLook(player), 1f, ZanpakutoSpirit.RYUJIN_JAKKA.color());
     }
 
     // ================================================================== Shinso
@@ -312,8 +301,9 @@ final class Techniques {
                         look.z * CombatStats.SHOOT_TO_KILL_KNOCKBACK));
             }
         }
-        line(level, ParticleTypes.END_ROD, from.add(0, -0.15, 0), to, 0.5);
-        sound(level, player, SoundEvents.TRIDENT_THROW.value(), 1f, bankai ? 0.6f : 1.3f);
+        TerrainMarks.thrust(player, level, range, bankai);
+        Vfx.play(level, from, bankai ? VfxKind.KAMISHINI_EXTEND : VfxKind.SHINSO_EXTEND, to.subtract(from), 1f,
+                ZanpakutoSpirit.SHINSO.color());
     }
 
     // ================================================================== Benihime
@@ -337,8 +327,7 @@ final class Techniques {
     static void chikasumiNoTate(ServerPlayer player, ServerLevel level) {
         player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, CombatStats.CHIKASUMI_TICKS, CombatStats.CHIKASUMI_ABSORPTION_AMPLIFIER), player);
         FormEffects.startShield(player);
-        level.sendParticles(new DustParticleOptions(BLOOD_COLOR, 1.5f), player.getX(), player.getY() + 1, player.getZ(), 60, 0.9, 1.0, 0.9, 0.0);
-        sound(level, player, SoundEvents.BREWING_STAND_BREW, 1f, 0.8f);
+        Vfx.play(level, player.position(), VfxKind.BLOOD_MIST_SHIELD, Vec3.ZERO, 1f, ZanpakutoSpirit.BENIHIME.color());
     }
 
     static void restructure(ServerPlayer player, ServerLevel level) {
@@ -351,10 +340,8 @@ final class Techniques {
                     other.removeEffect(effect.getEffect());
                 }
             }
-            level.sendParticles(ParticleTypes.HEART, other.getX(), other.getY() + 1.8, other.getZ(), 4, 0.4, 0.3, 0.4, 0.0);
         }
-        ring(level, new DustParticleOptions(BLOOD_COLOR, 1.2f), player.position().add(0, 0.2, 0), r, 60);
-        sound(level, player, SoundEvents.ZOMBIE_VILLAGER_CURE, 0.6f, 1.6f);
+        Vfx.play(level, player.position(), VfxKind.RESTRUCTURE, Vec3.ZERO, (float) (r / CombatStats.RESTRUCTURE_RADIUS), ZanpakutoSpirit.BENIHIME.color());
     }
 
     // ================================================================== Suzumebachi
@@ -383,22 +370,18 @@ final class Techniques {
         }
         double distance = Math.min(CombatStats.FLASH_STING_RANGE, player.distanceTo(target) + CombatStats.FLASH_STING_OVERSHOOT);
         Vec3 offset = Abilities.clearPath(player, dir, distance);
-        Vfx.play(level, player.position().add(0, 1, 0), VfxKind.SHUNPO, offset, 1f, STING_COLOR);
+        Vfx.play(level, player.position().add(0, 1, 0), VfxKind.FLASH_STING, offset, 1f, STING_COLOR);
         player.teleportTo(player.getX() + offset.x, player.getY() + offset.y, player.getZ() + offset.z);
         player.resetFallDistance();
         float damage = FormEffects.homonka(player, target, (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE));
         hurt(player, target, damage);
-        level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY(0.5), target.getZ(), 15, 0.3, 0.4, 0.3, 0.2);
-        sound(level, player, SoundEvents.BEE_STING, 1f, 0.7f);
     }
 
     static void jakuhoRaikoben(ServerPlayer player, ServerLevel level) {
         Projectiles.shoot(player, ProjectileKind.RAIKOBEN_MISSILE, CombatStats.RAIKOBEN_DAMAGE, CombatStats.RAIKOBEN_SPEED);
         Vec3 look = player.getLookAngle();
         launch(player, new Vec3(-look.x * CombatStats.RAIKOBEN_RECOIL, 0.35, -look.z * CombatStats.RAIKOBEN_RECOIL));
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 1, player.getZ(), 30, 0.6, 0.6, 0.6, 0.05);
-        sound(level, player, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1f, 0.5f);
-        sound(level, player, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.4f);
+        Vfx.play(level, player.getEyePosition(), VfxKind.RAIKOBEN_LAUNCH, look, 1f, ZanpakutoSpirit.SUZUMEBACHI.color());
     }
 
     // ================================================================== shared rules
@@ -438,7 +421,8 @@ final class Techniques {
             return;
         }
         applyFreeze(target, ticks, player);
-        player.level().sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY(0.5), target.getZ(), 20, 0.4, 0.6, 0.4, 0.02);
+        Vfx.play(player.level(), new Vec3(target.getX(), target.getY(0.5), target.getZ()), VfxKind.FREEZE_ENCASE, Vec3.ZERO,
+                target.getBbHeight() / 2f, ZanpakutoSpirit.HYORINMARU.color());
     }
 
     /**
@@ -528,6 +512,12 @@ final class Techniques {
             }
         }
         return found;
+    }
+
+    /** The look direction laid flat (the facing along the ground), or the look itself when looking straight up or down. */
+    static Vec3 flatLook(ServerPlayer player) {
+        Vec3 h = player.getLookAngle().multiply(1, 0, 1);
+        return h.lengthSqr() < 1.0E-4 ? player.getLookAngle() : h.normalize();
     }
 
     // ------------------------------------------------------------------ particles and sounds

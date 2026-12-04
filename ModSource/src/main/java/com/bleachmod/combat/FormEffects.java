@@ -10,6 +10,8 @@ import org.jspecify.annotations.Nullable;
 import com.bleachmod.BleachMod;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
+import com.bleachmod.vfx.Vfx;
+import com.bleachmod.vfx.VfxKind;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -95,14 +97,13 @@ final class FormEffects {
         if (form == null) {
             return;
         }
+        TerrainMarks.frostStep(player, ZanpakutoItem.formOf(player.getMainHandItem())); // Hyorinmaru: the ground freezes as he walks
         if (form.has(ZanpakutoSpirit.Trait.ICE_WINGS)) {
             player.resetFallDistance();
             if (player.tickCount % ICE_WINGS_REFRESH == 0) {
                 // Short and refreshed: it runs out by itself within a second of putting the sword away.
                 player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, ICE_WINGS_TICKS, 0, true, false, false), player);
-                Vec3 back = player.getLookAngle().multiply(1, 0, 1).normalize().scale(-0.5);
-                player.level().sendParticles(ParticleTypes.SNOWFLAKE, player.getX() + back.x, player.getY() + 1.4, player.getZ() + back.z,
-                        4, 0.6, 0.3, 0.6, 0.0);
+                // The wings themselves are drawn by the client (ICE_WINGS, while Daiguren Hyorinmaru is held).
             }
         }
         if (form.has(ZanpakutoSpirit.Trait.EXTRA_DRAIN) && player.tickCount % 20 == 0 && !player.isCreative()) {
@@ -159,9 +160,9 @@ final class FormEffects {
         MarkKey key = new MarkKey(target.getUUID(), player.getUUID());
         Long until = MARKS.remove(key);
         if (until != null && now < until) {
-            level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY(0.5), target.getZ(), 25, 0.3, 0.5, 0.3, 0.3);
-            level.sendParticles(new DustParticleOptions(HOMONKA_COLOR, 1.5f), target.getX(), target.getY(0.5), target.getZ(), 20, 0.3, 0.5, 0.3, 0.0);
-            level.playSound(null, target.blockPosition(), SoundEvents.BEE_STING, player.getSoundSource(), 1f, 0.5f);
+            // The effect cues its own sound on the client.
+            Vfx.play(level, new Vec3(target.getX(), target.getY(0.5), target.getZ()), VfxKind.HOMONKA_TRIGGER, Vec3.ZERO, 1f,
+                    ZanpakutoSpirit.SUZUMEBACHI.color());
             return amount * CombatStats.HOMONKA_MULTIPLIER;
         }
         if (MARKS.size() > MARK_MEMORY) {
@@ -172,8 +173,8 @@ final class FormEffects {
             }
         }
         MARKS.put(key, now + CombatStats.HOMONKA_TICKS);
-        level.sendParticles(new DustParticleOptions(HOMONKA_COLOR, 1f), target.getX(), target.getY(0.6), target.getZ(), 12, 0.2, 0.2, 0.2, 0.0);
-        level.sendParticles(new DustParticleOptions(0x111111, 1f), target.getX(), target.getY(0.6), target.getZ(), 8, 0.2, 0.2, 0.2, 0.0);
+        Vfx.play(level, new Vec3(target.getX(), target.getY(0.6), target.getZ()), VfxKind.HOMONKA_MARK, Vec3.ZERO, 1f,
+                ZanpakutoSpirit.SUZUMEBACHI.color());
         return amount;
     }
 

@@ -68,8 +68,8 @@ public final class Unbound {
         }
         // The client draws the release burst by watching SoulData.release, which a borrowed release leaves alone.
         ZanpakutoSpirit spirit = ZanpakutoItem.spiritOf(player.getMainHandItem());
-        VfxKind kind = form == ZanpakutoItem.BANKAI ? VfxKind.RELEASE_BANKAI : form == ZanpakutoItem.SHIKAI ? VfxKind.RELEASE_SHIKAI
-                : VfxKind.RELEASE_SEAL;
+        VfxKind kind = form == ZanpakutoItem.SEALED ? VfxKind.RELEASE_SEAL
+                : VfxKind.forRelease(spirit != null ? spirit.id() : null, form == ZanpakutoItem.BANKAI);
         Vfx.play(player.level(), player.position(), kind, player.getLookAngle(), 1f, spirit != null ? spirit.color() : Vfx.DEFAULT_COLOR);
     }
 

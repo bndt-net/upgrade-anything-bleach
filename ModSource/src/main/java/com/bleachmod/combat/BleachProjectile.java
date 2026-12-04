@@ -38,8 +38,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The one projectile entity of the mod: Getsuga Tensho, Cero, acid spit, leech bombs. Spawn it through {@link Projectiles}.
- * Only Ceros break blocks: each carves a crater where it bursts ({@link WorldDamage}). Hollows' projectiles do not hurt
- * other Hollows.
+ * Ceros carve a crater where they burst ({@link WorldDamage}); some techniques mark the ground they fly over and what
+ * they strike ({@link TerrainMarks}). Hollows' projectiles do not hurt other Hollows.
  */
 public class BleachProjectile extends ThrowableItemProjectile {
     /** Upward part of a knockback push, so targets leave the ground. */
@@ -55,6 +55,10 @@ public class BleachProjectile extends ThrowableItemProjectile {
     private double knockback;
     /** Crater radius for this shot; negative = the kind's own (Cero only, see {@link WorldDamage#ceroRadius}). */
     private float crater = -1;
+    /** Terrain trail ({@link TerrainMarks#trail}): where the shot started, where it was last tick, changes planned so far. */
+    private Vec3 trailStart;
+    private Vec3 trailLast;
+    private int trailUsed;
 
     public BleachProjectile(EntityType<? extends BleachProjectile> type, Level level) {
         super(type, level);
@@ -142,6 +146,9 @@ public class BleachProjectile extends ThrowableItemProjectile {
         if (!kind.clientTrail()) {
             particles(server, kind.trail, 3, 0.15, 0.0);
         }
+        if (TerrainMarks.hasTrail(kind)) {
+            markTrail(server, kind);
+        }
         if (kind.sweep > 0) {
             for (Entity entity : server.getEntities(this, getBoundingBox().inflate(kind.sweep), this::canHitEntity)) {
                 strike(server, entity);
@@ -154,6 +161,18 @@ public class BleachProjectile extends ThrowableItemProjectile {
             burst(server);
             discard();
         }
+    }
+
+    /** The ground this tick's flight passed over takes the technique's mark (gouge, scorch, frost). */
+    private void markTrail(ServerLevel server, ProjectileKind kind) {
+        Vec3 now = position();
+        if (trailStart == null) {
+            trailStart = now;
+            trailLast = now;
+            return;
+        }
+        trailUsed += TerrainMarks.trail(server, getOwner(), kind, trailLast, now, now.distanceTo(trailStart), trailUsed);
+        trailLast = now;
     }
 
     @Override
@@ -299,7 +318,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
             if (impact == null) {
                 particles(server, kind.trail, 40, radius / 2, 0.05);
             }
-            if (kind.loud) {
+            if (kind.loud && impact == null) { // an impact effect brings its own boom and sound
                 particles(server, ParticleTypes.EXPLOSION, (int) Math.ceil(radius), radius / 3, 0.0);
                 sound(server, SoundEvents.GENERIC_EXPLODE, (float) Math.min(4, radius / 2), 1.1f);
             }
@@ -310,13 +329,16 @@ public class BleachProjectile extends ThrowableItemProjectile {
         } else if (impact == null) {
             particles(server, kind.trail, 12, 0.3, 0.02);
         }
+        // Marks are centred half a block into what it struck, so a wall or the ground takes the bite.
+        Vec3 motion = getDeltaMovement();
+        Vec3 centre = motion.lengthSqr() > 1.0E-6 ? position().add(motion.normalize().scale(0.5)) : position();
         float craterRadius = crater >= 0 ? crater : WorldDamage.ceroRadius(kind, getOwner());
-        if (craterRadius > 0) {
-            // Centred half a block into what it struck, so a wall or the ground takes the bite.
-            Vec3 motion = getDeltaMovement();
-            Vec3 centre = motion.lengthSqr() > 1.0E-6 ? position().add(motion.normalize().scale(0.5)) : position();
-            WorldDamage.crater(server, getOwner(), centre, craterRadius);
+        if (craterRadius > 0 && WorldDamage.crater(server, getOwner(), centre, craterRadius) > 0) {
+            // One effect for the whole crater, never per block, and only when the ground actually broke.
+            Vfx.play(server, centre, VfxKind.TERRAIN_DEBRIS, Vec3.ZERO, craterRadius / 2, kind.vfxColor(), this::seenBy);
+            Vfx.play(server, centre, VfxKind.TERRAIN_DUST, Vec3.ZERO, craterRadius / 2, kind.vfxColor(), this::seenBy);
         }
+        TerrainMarks.impact(server, getOwner(), kind, centre, motion);
         if (kind.dropsItem()) {
             // The blade or spear is real: it falls where the shot ends, ready to be picked up.
             ItemEntity blade = new ItemEntity(server, getX(), getY(), getZ(), getItem().copyWithCount(1), 0, 0, 0);
