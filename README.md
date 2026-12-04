@@ -1,10 +1,13 @@
 # Bleach Mod Project
 
-Everything for the Bleach: Soul Reaper mod (Minecraft 26.3, NeoForge) lives in this folder.
+Everything for the mod Shonen Awakening: Bleach (mod id `bleachmod`, formerly "Bleach: Soul Reaper"; Minecraft 26.3,
+NeoForge) lives in this folder.
 
 | Folder | What's in it | Who changes it |
 | --- | --- | --- |
 | `UsableMod/` | The finished, working mod jar. Copy it into a `mods` folder to play. Refreshed by every successful build. | The build only |
+| `UsableModpack/` | The finished pack files (CurseForge zip and `.mrpack`) for a fresh install. Not in the repository (over 100 MB); also attached to the GitHub release. | `Pack/tools/build_packs.py` only |
+| `ToTest/` | What to try in the game. `README.md` is the list to follow; `Results.md` records what was seen. | Every session, its own file in `parts/` |
 | `ModSource/` | The mod's source: code and game assets in `src/`, texture and model generators in `tools/`, build files. | Agents, by role (see `CLAUDE.md`) |
 | `Design/` | What the mod should do: progression, items, Hollow roster, dimensions, quests. | Lore Keeper + whoever owns the feature |
 | `Research/` | What we learned and where from. Start with `ResearchLibrary.md`. | Anyone, when a finding shapes a decision |

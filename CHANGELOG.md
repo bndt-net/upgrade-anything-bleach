@@ -10,11 +10,172 @@ changes as patches).
 
 | Release | Date | Pack | Bleach mod | Upgrade Arsenal | Minecraft / NeoForge |
 |---|---|---|---|---|---|
+| `v0.1.0-preview4` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` (22 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview3` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview2` | 2026-12-03 | Upgrade Anything 2.5.0-preview | 0.1.0 | 1.5.0 + Compendium patch | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview1` | 2026-12-03 | Upgrade Anything 2.4.1 (PvP) | 0.1.0 | 1.4.1 (stock) | 26.3 / 26.3.0.118 |
 
 The Bleach mod's version number stays 0.1.0 through the previews; the release name tells builds apart.
+
+---
+
+## v0.1.0-preview4 (2026-12-04)
+
+A Bleach player now gets a role by roll, the Hollow is a fourth role, and every power in the pack shares one set of
+keys. The Bleach mod's display name is now **Shonen Awakening: Bleach** (mod id `bleachmod` and version 0.1.0 are
+unchanged). What to try in the game is in `ToTest/README.md`; the finished pack files are also in `UsableModpack/`.
+
+### Shonen Awakening: Bleach
+
+**Roles**
+- Picking the Reiatsu card on the pack's Awaken screen rolls a role: Soul Reaper, Fullbringer, Quincy or Hollow. The
+  names spin and land on one, and the player gets that role's item (bound Asauchi, Fullbring Focus, Quincy Cross or
+  Bound Mask) and one Fate Die. A Fate Die rerolls to a different role and keeps spirit level and XP.
+- `/arsenal reset` clears a Bleach role and its items; `/bleach reset`, `/bleach path` and `/bleach stage` keep the
+  pack's card and HUD in step.
+- **Hollow role (new).** Three stages (Hollow, Adjuchas, Arrancar) and Resurreccion: claws, Rend, Lunge, Cero, Bala,
+  Sonido, Descorrer, Hierro, Gran Rey Cero. Killing Hollows and eating Plus souls feeds the next stage. Items: Bound
+  Mask, Sealed Blade, Broken Chain (the way in for a Survival Human, found in Bleach chests). Its own skill branch
+  (nine nodes), 14 effect kinds, HUD names and a side chapter of 11 quests, "The Hollow Road". Lesser Hollows ignore
+  a grown Hollow, Plus souls flee, Soul Reaper NPCs attack on sight, and a Senkaimon always drops a Hollow into the
+  Dangai.
+
+**Keys and combat**
+- In the pack, Bleach uses the pack's keys and lists none of its own: Z release, V technique, B step, N mask, M cast
+  the marked move, H and Y pick the move, Left Alt the move wheel, K skill tree. Bleach no longer changes any key
+  binding by itself. Without the pack it has nine unbound keys of its own.
+- Three toggles for Reiatsu users: Empowered Hits (R), guard (`[`; Blut Vene for a Quincy) and Reikaku, the spirit
+  sense (J). Each shows a tag under the crosshair and spends Reiatsu.
+- Empowered hits have a small effect of their own per power (Soul Reaper, masked, Quincy, Fullbringer, Hollow).
+- Big moments: Bankai, Hollowfication, Vollstandig and a boss-tier Cero get a build-up, a hit and an aftermath.
+- In Creative every attack of every role is usable for free, picked by the held item; nothing from it counts for
+  quests.
+- The Hollow Mask is a fitted model on the face, in the head slot and while Hollowfication is on.
+- Spiritual pressure no longer presses the pack's friendly NPCs, the player's own summons or pets.
+
+**Skill tree**
+- The Bleach skill tree looks like the pack's: a common tree and one branch for the player's role.
+
+**Blocks**
+- Decoration set: 96 blocks with 181 recipes (crafting, stonecutter, smelting). Seven banners (the Gotei 13 banner
+  steps through the division numerals), hanging scroll, shop signboard, noren curtain, andon lamp, tansu, shelves,
+  barrels and jars, lattice and bamboo blind, and stairs, slabs, walls, fences, pillars and tiles for the Seireitei,
+  Las Noches, Hueco rock, bone, Quincy, thatch, plaster and Rukon families.
+
+**Structures**
+- Bleach's Overworld sites keep further apart and now give way to villages, other vanilla surface structures and
+  other mods' structures, not only to each other: a common site keeps about 128 blocks clear and a rare one about
+  80. Six rare sets have a tighter grid so they stay findable. Only newly generated chunks follow it.
+- `/test structures` builds every site through a Test Instance Block.
+- The Menos Rift, a new Overworld site, is in the source but does not generate in this version: it ships with the
+  three other planned sites.
+
+**Tooltips and tabs**
+- Bleach items read "Shonen Awakening: Bleach" on their last tooltip line.
+
+### Upgrade Arsenal 1.5.0, branch `bleach-addons` (patches `0016` to `0022`, tip `38e28f9`)
+
+- **NPC skins:** every player-shaped NPC (Scouts, Kin residents, the arc characters, the Jujutsu NPCs) wears its own
+  skin on one shared model. Compendium previews stand upright and centred.
+- **Hooks for other mods' paths:** reset, release, reroll and reveal, so `/arsenal reset` and the Fate Die reach a
+  Bleach role.
+- **Power keys for every power:** the key group is "Shonen Awakening" with keys named "Power: Move 1" and so on.
+  Empowered Hits work for Nen (a flare in the Nen type's colour and a ring) and Heaven's Pact (a dust burst and a
+  short shake on a charged swing only); another mod's path gets the move wheel and the marked move.
+- **Creative tabs and tooltip label by series:** "Shonen Awakening: JJK", "HxH", "AOT" and "Arsenal" replace the
+  single tab.
+- **Boss drops:** another mod's bosses scale and give renown but no guaranteed Greed Island card or Void Shards.
+- **Giant groves:** small groves of 10 to 20 giant trees, none taller than 40 blocks, in Overworld forests and
+  taigas. The Forest of Giant Trees is unchanged.
+- **Structures further apart:** 128 and 80 blocks instead of 96 and 64; vanilla surface structures count; deep
+  underground places of other mods do not; cavern surface buildings keep clear of other places.
+
+### Pack
+
+- **Key defaults.** A new client mod, Default Options 26.3.0.1, ships key defaults so that no other mod's action sits
+  on a power key: JourneyMap's full map on 0, minimap on Ctrl+0, new waypoint on F7; Traveler's Backpack on `]`;
+  voice chat on F9; Minecraft's Friends key, Jacaranda, Punchy!'s inspect keys and Spatial GUI's keys unbound. They
+  apply on a fresh install; an existing profile keeps its keys.
+- **Cristel Lib** is told not to manage the structure grids of `bleachmod` and `upgradearsenal`
+  (`config/cristellib/auto_config_settings.json5`); otherwise it freezes the old grids on first launch.
+- The extra mod set is 101 files (Default Options added).
+- `Pack/tools/build_packs.py` also copies the two pack files to `UsableModpack/`.
+
+### Modpack files changed since preview 3
+
+| File (under `Pack/` unless noted) | Change |
+|---|---|
+| `tools/build_packs.py` | Copies the finished pack files to `UsableModpack/` and removes older ones there |
+| `tools/extra_mods.json` | New entry `default-options` 26.3.0.1 (client only): 101 files |
+| `overrides/config/defaultoptions/keybindings.txt`, `options.txt` | New: the pack's key defaults |
+| `overrides/config/punchy/triggerable-keybindings.json` | New: Punchy!'s inspect keys unbound |
+| `overrides/config/cristellib/auto_config_settings.json5` | New: Cristel Lib leaves the two mods' structure grids alone |
+| `overrides/Player-Guide.md`, `overrides/Owner-Notes.md` | Key table, key clashes removed, places keeping apart |
+| `upgradearsenal/0016` to `0022-*.patch`, `bleach-addons.bundle`, `README.md` | Seven new patches, tip `38e28f9`; `0001` to `0015` changed only in their "n/22" count line |
+| `README.md` | Cristel Lib note |
+| `UsableMod/bleachmod-0.1.0.jar` (repo root) | Rebuilt from this release's sources (26.2 MB, sha1 `5903bbf5…`) |
+| `UsableModpack/README.md` (repo root) | New: where the finished pack files are |
+| `ToTest/` (repo root) | New: what to try in game, one part per session, and a results log |
+| Inside the pack file: `overrides/mods/upgradearsenal-1.5.0-bleach.jar` | Rebuilt from `bleach-addons` at `38e28f9` |
+| Release files | `Shonen-Awakening-2.5.0-CurseForge.zip`, `Shonen-Awakening-2.5.0.mrpack`, `bleachmod-0.1.0.jar` |
+
+### Tested
+
+All of this is automated; see "Known issues" for what nobody has looked at.
+
+- **Built from the commit, not from the working folder.** Both jars were built in clean checkouts of the committed
+  code (Bleach at `9cf3202`, Upgrade Arsenal at `38e28f9`), so other sessions' unfinished work is not in them.
+- **Bleach game tests** (`gradlew runGameTestServer`, beside the new Upgrade Arsenal jar and the 12 other pack jars):
+  all 60 pass. All four optional hooks into the pack are linked (look, reveal and spinning, reroll, release), none
+  missing. 124 pressure ratings, 122 quests mirrored. Site spacing on seed 20261204: 98 Bleach sites without the rule
+  (37 pairs too close to something), 69 with it, 0 pairs too close; 45 places of 17 sets of vanilla and other mods
+  were in the way. Every Bleach set still places on each of three seeds.
+- **Errors in that log:** 21 lines "could not record (or release) the Reiatsu path", each from "Payload
+  upgradearsenal:sync may not be sent to the client". The tests' stand-in players have no connection that knows the
+  pack's channel; a real client has one. The tests pass because Bleach catches it. Step 4 of "Start here" in
+  `ToTest/README.md` shows whether it happens to a real player.
+- **Upgrade Arsenal self-test** (`gradlew runSelfTest`): in a clean checkout of the tip `38e28f9`, 3,348 checks pass and
+  92 fail (preview 3: 3,343 and 87). Every `apart` check passes: 0 pairs of places too near on three seeds, 520
+  without the rules; the mod's own places are 10.4 per square kilometre with the rules and 16.9 without (a world
+  with no other structure mods). All 89 `caves` checks pass. Largest failing groups, as before: titans 15, loot 13,
+  quests 6, scout_npc 5.
+- **Five checks fail that passed at preview 3.** Three failed in both runs made on this tip:
+  `wildspawn natural spawn paradis_boar` (no boar spawned by any of five ways), `horror burrowers can be killed` and
+  `ice_icefall` (nothing frozen). Two failed in one run and passed in the other: `shifter trials` (known to vary)
+  and `ice_frost_calm`. None is in code the spacing patch touches; nobody has looked into the three steady ones.
+- **Data checks:** `check_loot_ids.py` 742 files, 0 problems; `check_missing.py --all` 0 missing textures;
+  `build_lang.py` 2,901 keys, the committed language file is up to date; `build_packs.py --check` resolves 101 extra
+  files, all with CurseForge ids.
+- **Pack files:** both archives open cleanly and hold the tested jars (bleachmod 26,201,651 bytes, sha1
+  `5903bbf589bfd0d0e27b46fa0edbd05671bc224c`; Upgrade Arsenal 111,319,051 bytes, sha1
+  `601d35ccd9ac4f916ccf83da42b075ef5ebbb95b`), 114 files by reference, 3 bundled jars and 15 other override files,
+  138 MB each.
+- **Not repeated for this build:** the client run through every effect (preview 3). No game client was started on
+  these jars.
+
+### Known issues
+
+- **Nobody has played this build**, or any build before it. `ToTest/README.md` lists what to try, starting with
+  whether the pack starts at all.
+- **Default Options has never been loaded in this pack.** If the pack fails to start because of it, delete its entry
+  in `Pack/tools/extra_mods.json` and rebuild.
+- **The pack files were not installed through a launcher.**
+- **Hollow role:** Hierro has no HUD mark; the Sealed Blade has no 3D held model; a Bound Mask kept in a charm slot
+  keeps its whole-mask look at stage 3 until it is moved once; technique cooldowns do not show on the move slots.
+- **A place of another mod deep underground** (24 blocks or more below ground) blocks nothing; caverns and a
+  flooded cavern's daylight holes still take no part in spacing.
+- **Any role** can still finish the Soul Reaper quest "Substitute". `Design/Paths.md` and `Design/Dimensions.md`
+  disagree on who passes a Senkaimon.
+- **Spacing applies to new chunks only**, and common Bleach sites are about a third as frequent as before in the
+  full pack. Structures of two other mods can still stand close together.
+- **Upgrade Arsenal: three self-test checks went from pass to fail** since preview 3 and are not explained: no
+  Paradis boar spawns naturally, burrowing horrors are left alive, and Icefall freezes nothing. In play: look for
+  boars on Paradis, and use the ice technique Icefall on a mob.
+- **Giant groves** were not tried in a Terralith world or in the game client.
+- **Notes that are out of date:** `Pack/README.md` and a printed note in `build_packs.py` say a pack's `options.txt`
+  is ignored on update; the Modrinth App overwrites the player's file.
+- **Audit findings not fixed** (owner: not now) are listed in `ToTest/parts/audit.md` as things to confirm in play.
+- Everything under "Known issues" of preview 3 still stands unless named above.
 
 ---
 

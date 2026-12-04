@@ -42,7 +42,7 @@ These decide whether anything else can be tested. Stop and report at the first f
 
 | # | Area | File in `parts/` | Features |
 |---|---|---|---|
-| 1 | Roles, role roll, Fate Die, resets, skill tree, Creative attacks, big moments, Hollow Mask on the face | `create-style-multiblock.md` | 20 |
+| 1 | Roles, role roll, Fate Die, resets, skill tree, Creative attacks, big moments, Hollow Mask on the face, the Hollow role (20 to 24) | `create-style-multiblock.md` | 24 |
 | 2 | Power keys: Empowered Hits, guard, spirit sense, move wheel, key names | `key-wiring.md` | 9 |
 | 3 | Other mods' keys moved off the power keys | `key-conflicts.md` | 8 |
 | 4 | Senkaimon gate, Garganta rift, the six reshaped Hollows | `mob-models-and-portals.md` | 3 |
@@ -58,14 +58,21 @@ These decide whether anything else can be tested. Stop and report at the first f
 | 14 | Chunks Fade In, the extra mod set, the effects switched off | `chunks-fade-in.md` | 4 |
 | 15 | `/test` gallery on a server, Gigai Charm after quitting on the death screen | `mod-files-error-check.md` | 2 |
 | 16 | Suspected defects found by reading the code; playing confirms or clears each | `audit.md` | 15 |
-| 17 | New structure: the Menos Rift (after `v0.1.0-preview4`) | `new-structures.md` | 2 |
+| 17 | Structures further apart, and still enough of them (needs a new world) | `structure-spacing.md` | 4 |
+| 18 | Pack integration (quests, HUD, charm slots), terrain marks, far terrain wait, held weapons, sounds, boss bars, loot rule | `main.md` | 12 |
 
-`hxh-contents.md` has nothing to test.
+Not in this version: `new-structures.md` (the Menos Rift) is for the release after `v0.1.0-preview4`. `hxh-contents.md`
+has nothing to test.
 
 ## Known before you start
 
-- **Hollow role.** A player can be given the Hollow path, but its attacks, items, effects and quests are not
-  finished. See `create-style-multiblock.md` 20 for what works.
+- **Hollow role.** Finished at 11:05 and the newest thing here: sections 20 to 24 of `create-style-multiblock.md`.
+  Known gaps: no HUD mark for Hierro, no 3D held model for the Sealed Blade, cooldowns not shown on the move slots.
+- **Far terrain.** Distant Horizons needs about three minutes of standing still before far terrain shows
+  (`main.md` 1). That wait is not a failure.
+- **Structure spacing** shows only in chunks generated with this build: use a new world.
+- **Awakening in the log.** The automated tests logged "could not record the Reiatsu path" for their stand-in
+  players. If step 4 above gives no role, no item or no HUD, say so and keep `logs/latest.log`.
 - **Existing profile.** The moved keys of JourneyMap, Traveler's Backpack and voice chat show up only on a fresh
   install, or after pressing Reset on each entry.
 - **Needs two players or a server:** `audit.md` 15, `mod-files-error-check.md` 1.

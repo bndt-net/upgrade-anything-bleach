@@ -1,8 +1,59 @@
 # Handoff: Bleach: Soul Reaper (`bleachmod`)
 
-Updated 2026-12-04, 04:40. Read `CLAUDE.md` first: it has the project facts, lanes, roles, model-per-task table, disciplines and shared hooks. This file only says where the work stands.
+Updated 2026-12-04, 11:25. Read `CLAUDE.md` first: it has the project facts, lanes, roles, model-per-task table, disciplines and shared hooks. This file only says where the work stands.
 
-## Checkpoint 2026-12-04, 04:40: release `v0.1.0-preview3` (read this first; the sections below are older)
+## Checkpoint 2026-12-04, 11:25: release `v0.1.0-preview4` (read this first; the sections below are older)
+
+`CHANGELOG.md` says what changed, what was tested and what is known to be wrong. `ToTest/README.md` is what the owner
+should try in the game; **nobody has played any build yet**, so that list is the next step, not more features.
+
+**State.** Release commit on `main`, pushed, tagged `v0.1.0-preview4`. The display name of the mod is now "Shonen
+Awakening: Bleach" (id `bleachmod`, version 0.1.0 unchanged). Built at 11:14 from a clean checkout of the sources commit
+`9cf3202`: `UsableMod/bleachmod-0.1.0.jar` (26.2 MB, sha1 `5903bbf5…`). Upgrade Arsenal jar
+`ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (11:13, sha1 `601d35cc…`), built from a clean checkout of
+`bleach-addons` at `38e28f9` (22 commits on `a3592df`; `Pack/upgradearsenal/` has them as patches and a bundle). Pack
+files: `UsableModpack/` (new; written by `Pack/tools/build_packs.py`, git-ignored) and `Pack/out/`, attached to the
+GitHub release with the mod jar.
+
+**Tested (automated only):** all 60 game tests beside the pack jars, the data checks, and both pack files opened and
+checked for the tested jars. The game test log has 21 caught errors from stand-in players that have no pack channel
+(changelog, "Tested"). Upgrade Arsenal's `runSelfTest` on the clean tip: 3,348 pass, 92 fail; three checks that passed
+at preview 3 fail steadily and are not looked into (`wildspawn natural spawn paradis_boar`, `horror burrowers can be
+killed`, `ice_icefall`; `Pack/upgradearsenal/README.md`). No game client was started on these jars.
+
+**New since preview 3** (details in the changelog):
+- **Roles by roll:** the Reiatsu card rolls Soul Reaper, Fullbringer, Quincy or Hollow; Fate Die rerolls
+  (`compat/arsenal/PathBridge`, Upgrade Arsenal `AwakenPaths` hooks: look, reveal, reroll, release).
+- **Hollow role:** three stages and Resurreccion, its skill branch, effects, HUD names and 11 quests.
+- **One set of keys:** in the pack Bleach lists no keys of its own; Empowered Hits, guard and spirit sense are
+  toggles. The pack ships key defaults through the mod Default Options (`Pack/overrides/config/defaultoptions/`).
+- **Decoration set:** 96 blocks, 181 recipes, seven banners. Giant groves in Upgrade Arsenal.
+- **Structure spacing:** 128 / 80 blocks, giving way to vanilla and other mods' structures (`structure/SiteApart`,
+  Upgrade Arsenal `StructureApart`); Cristel Lib is told to leave both mods' grids alone.
+- **`ToTest/`:** each session keeps `ToTest/parts/<name>.md`; `README.md` is the owner's list, `Results.md` the log of
+  what the owner reported.
+
+**Left out on purpose, still in the working folder uncommitted.** The Menos Rift does not generate in preview 4 (owner:
+it ships with the three other planned sites). Its generating lines belong to the structures session and were not
+committed: the `menos_rift` row in `structure/SiteApart.java`, `worldgen/structure_set/menos_rift.json`, its line in
+`tags/worldgen/structure/sites.json`, its line in `quest/StructureGuide.java`, and its row in `Design/Structures.md`.
+The table row and the set file go in together or not at all (the `table` game test fails with only one). The Upgrade
+Arsenal clone's working tree likewise holds that session's unfinished sites; they are not in `38e28f9`.
+
+**How this release was built, so it can be repeated.** Other sessions edit the working folders all the time, so the
+jars came from two throwaway git worktrees of the committed tips (`git worktree add --detach`), with `ModSource/libs`
+and `References` linked in and `ModSource/run/mods` holding the new Upgrade Arsenal jar. `build_lang.py` rewrites the
+language file even when nothing changed, which makes `build_packs.py` call the jar stale: run it before the build.
+Stage release commits by explicit path; never `git add -A` here.
+
+**Open with the owner:** another session was told to fold `UpgradeArsenal/` into this repository with its history and
+is asking whether that replaces the older rule that the clone is never pushed. Applying the new key defaults to the
+owner's existing Modrinth profile waits for a yes in the key-conflicts session.
+
+**Next:** the owner plays `ToTest/README.md` from the top; results go into `ToTest/Results.md` and failures to the
+session that owns the feature.
+
+## Checkpoint 2026-12-04, 04:40: release `v0.1.0-preview3` (older)
 
 `CHANGELOG.md` at the repo root says what changed in this release, what was tested and what is known to be wrong. Keep it
 up to date: one section per GitHub release, ending with the modpack files that changed.

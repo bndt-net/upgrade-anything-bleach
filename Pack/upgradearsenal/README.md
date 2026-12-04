@@ -1,12 +1,12 @@
 # Upgrade Arsenal: bleach-addons
 
-Twenty-one patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `98dcd0b`,
+Twenty-two patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `38e28f9`,
 2026-12-04). Some are additive hooks that Bleach: Soul Reaper uses (with nothing registered, Upgrade Arsenal behaves as
 before); the rest change the pack's own look, quests, structures and creatures. The patches carry their textures and
 models, so they are large (about 21 MB together; `bleach-addons.bundle` is 11 MB).
 
 The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 111 MB, built 2026-12-04
-11:05, sha1 `cad1c1718cf717752f77ee5fb0f46c5b5a849a2b`). `Pack/tools/build_packs.py` puts it in both pack files.
+11:13 from a clean checkout of the tip, sha1 `601d35ccd9ac4f916ccf83da42b075ef5ebbb95b`). `Pack/tools/build_packs.py` puts it in both pack files.
 
 | Patch | What it does |
 |---|---|
@@ -31,11 +31,23 @@ The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (
 | `0019` | Creative tabs and the tooltip label by series (JJK, HxH, AOT, Arsenal), from `series.json` (`Series`, `ClientSeriesLabel`, `tools/series_report.py`) |
 | `0020` | Boss drops: another mod's bosses scale and give renown but no guaranteed Greed Island card or Void Shards |
 | `0021` | Giant groves: small groves of giant trees (40 blocks at most) in Overworld forest biomes (`GiantGroveFeature`, biome modifier `giant_groves`); the Forest of Giant Trees is unchanged |
+| `0022` | Structures further apart: 128 / 80 blocks instead of 96 / 64; vanilla surface structures count; deep places of other mods do not; cavern surface buildings keep clear of other places (`StructureApart`, `StructureApartTest`, `CavernStructure`) |
 
-Patches 0016 to 0021 were committed on 2026-12-04 between 10:40 and 11:03 from the working tree of several sessions. They compile
-and the jar builds; the self-test below is from before them.
+Patches 0016 to 0022 were committed on 2026-12-04 between 10:40 and 11:10 from the working tree of several sessions.
 
-## Self-test (2026-12-04, tip `cf1dfcd`)
+## Self-test (2026-12-04, tip `38e28f9`, clean checkout)
+
+`gradlew runSelfTest`: **3,348 pass, 92 fail** (`SELFTEST DONE pass=3348 fail=92`).
+
+- Every `apart` check passes (20 checks; 0 pairs too near on three seeds, 520 without the rules) and all 89 `caves`
+  checks.
+- Failing now and passing at `cf1dfcd`, in both runs made on this tip: `wildspawn natural spawn paradis_boar`
+  (worldgen 0, chunkgen 0, tick day 0, tick night 0, creature cycle 0), `horror burrowers can be killed` (2 or 3
+  left) and `ice_icefall` (spikes hit, frozen 0). Not looked into. In one run of the two: `shifter trials` (the
+  Colossal trial not won) and `ice_frost_calm`.
+- The other failures are the ones listed below for `cf1dfcd`.
+
+## Self-test before patches 0016 to 0022 (2026-12-04, tip `cf1dfcd`)
 
 `gradlew runSelfTest`: **3,343 pass, 87 fail** (`SELFTEST DONE pass=3343 fail=87`). Before patches 0009 to 0015 the
 same run gave 3,250 pass and 90 fail.
