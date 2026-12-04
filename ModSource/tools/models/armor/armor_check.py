@@ -38,7 +38,8 @@ Z_EPS = 0.04        # planes closer than this fight
 Z_AREA = 0.12       # px^2 of visible shared surface before it is reported
 Z_PEEK = 0.07       # how far off the plane the "can it be seen" probe looks
 S_TOL = 0.8         # a boot shell reaches 0.7 into the other leg, a sleeve 0.6 into the chest
-M_TOL = 0.4
+M_TOL = 1.0         # armour on a limb against armour elsewhere (vanilla sleeves sit 2 px in the chest)
+M_TOL_BODY = 0.5    # hanging cloth against the wearer's own body
 VANILLA_GROW = 1.0  # the shell two bare armour pieces would have
 
 BONES = ("HEAD", "BODY", "RIGHT_ARM", "LEFT_ARM", "RIGHT_LEG", "LEFT_LEG")
@@ -269,7 +270,7 @@ def z_fights(w, C, A, Ms):
                 seen = ~inside_any(w, C, A, Pv + Z_PEEK * na) | ~inside_any(w, C, A, Pv - Z_PEEK * na)
                 area = seen.sum() * (la * lb) / (nu * nv)
                 if area >= Z_AREA:
-                    found.append((ia, ib, area))
+                    found.append((ia, ib, area, "%s|%s n=(%.2f %.2f %.2f) at %.2f" % (fa, fb, *na, da)))
     return found
 
 
@@ -305,11 +306,11 @@ def check(outfit, items, verbose=False):
 
     for name, p, st, slim in ps:
         C, A, Ms = w.placed(rows, K, p, st, slim)
-        for a, b, area in z_fights(w, C, A, Ms):
+        for a, b, area, where in z_fights(w, C, A, Ms):
             key = tuple(sorted((w.label(a), w.label(b))))
             old = Z.get(key)
             if old is None or area > old[0]:
-                Z[key] = (area, name)
+                Z[key] = (area, name + ("; " + where if verbose else ""))
         if name == name0:
             continue
         if slim:
@@ -329,7 +330,8 @@ def check(outfit, items, verbose=False):
                               - sat_depth(R0c[bi], R0a[bi], w.ref_half[bi], R0c[bj], R0a[bj], w.ref_half[bj]))
         more = now - rest - inherent
         for a, b, m, dn in zip(i, j, more, now):
-            if m <= M_TOL or is_fold(w.chains[a], w.chains[b]):
+            cloth_on_body = (w.kind[a] == "skin" and len(w.chains[b][1]) > 0) or (w.kind[b] == "skin" and len(w.chains[a][1]) > 0)
+            if m <= (M_TOL_BODY if cloth_on_body else M_TOL) or is_fold(w.chains[a], w.chains[b]):
                 continue
             key = tuple(sorted((w.label(a), w.label(b))))
             old = Mv.get(key)

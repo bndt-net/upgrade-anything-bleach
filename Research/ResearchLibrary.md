@@ -742,3 +742,13 @@ Behind `Design/HollowRoster.md` "Passive creatures" and `Pack/docs/Wildlife.md`.
 | `Style.font` is just a font id (`bleachmod:lore` -> `assets/bleachmod/font/lore.json`); the `minecraft:item_model` component names an `assets/<ns>/items/<path>.json` definition, so a vanilla written book can carry its own icon without a registered item. | `FontDescription.CODEC`, `ItemModelResolver`, `ClientItemInfoLoader` | V |
 | A `custom_name` is drawn italic by default (the stack wraps it in ITALIC); `"italic": false` on the name component overrides it. A custom name also wins over the written book's title. | `ItemStack.getStyledHoverName`, `ItemStack.getCustomName` | V |
 | With "Force Unicode Font" on, the default font skips `include/default` (filter `uniform: false`), so ASCII is drawn by unifont with other widths; page layouts made for the bitmap font may wrap differently. | `font/default.json` | V |
+
+## High-detail mob textures on unchanged models (Modeler, 2026-12-04)
+
+| Finding | Source | Mark |
+|---|---|---|
+| GeckoLib divides every UV by the `texture_width` / `texture_height` written in the `.geo.json`, not by the size of the PNG. A texture 2 or 3 times larger with the same layout fits the model file unchanged. | `GeometryCube.bakeQuads` (geckolib-source-26.3) | V |
+| A glow mask is a second texture found by name (`<name>_glowmask.png`) and drawn by `AutoGlowingGeoLayer`; nothing reads its pixels at load. It only has to match its texture's layout, so it grows with it. | `RenderUtil.getEmissiveResource`, `AutoGlowingGeoLayer` (GeckoLib 5.5.7) | V |
+| The pack's detailed "cursed" mobs (Upgrade Arsenal `curse_*`) have about the same cube count as our Hollows (median 165 against 169) but about 18 texture pixels per model pixel of surface against our 1.1, and thousands of colours against 43. The difference the user saw was texture, not geometry. | measured from `References/UpgradeAnything/ua-50-source` | M |
+| What reads as detail at that size is hard-edged: plates with dark seams, cracks with a lit lip, tones snapped to a few steps and dithered. Smooth gradients and soft noise read as blur (the user's verdict on the first attempt: "they somehow lost detail"). | `tools/models/hd_paint.py`, user review 2026-12-04 | M |
+| Patterns sized in model pixels turn to speckle on a colossus, where one model pixel has under two texels. They have to be enlarged until a plate is about four texels across (`PATTERN_TEXELS`). | Runuganga and the Gillians, `hd_paint.py` | M |

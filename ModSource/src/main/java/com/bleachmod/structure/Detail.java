@@ -137,6 +137,120 @@ final class Detail {
         return SiteBlocks.of("bleachmod:bonsai", Blocks.POTTED_AZALEA);
     }
 
+    // ---- the mod's furnishings and stone (other lanes' blocks, by id; states set by name, see their blockstates)
+
+    /** A block facing {@code facing} (local), by id; the fallback keeps its own state when it has no such property. */
+    static BlockState facing(String id, Block fallback, Direction facing) {
+        return SiteBlocks.with(of(id, fallback), "facing", facing.getSerializedName());
+    }
+
+    static BlockState pineWood(Direction.Axis a) {
+        return axis(of("bleachmod:pine_wood", Blocks.DARK_OAK_WOOD), a);
+    }
+
+    static BlockState persimmonPlanks() {
+        return of("bleachmod:persimmon_planks", Blocks.BIRCH_PLANKS);
+    }
+
+    static BlockState rukonPlanks() {
+        return SiteBlocks.rukonPlanks();
+    }
+
+    /** A sliding fusuma door half; {@code facing} is the side it opens towards, as for a vanilla door. */
+    static BlockState fusuma(Direction facing, boolean upper) {
+        BlockState st = facing("bleachmod:fusuma_door", Blocks.BIRCH_DOOR, facing);
+        return SiteBlocks.with(st, "half", upper ? "upper" : "lower");
+    }
+
+    static BlockState spiritLantern() {
+        return SiteBlocks.spiritLantern();
+    }
+
+    /** A Reishi lamp (light 15; keeps Hollows from spawning near it). */
+    static BlockState reishiLamp() {
+        return of("bleachmod:reishi_lamp", Blocks.SEA_LANTERN);
+    }
+
+    static BlockState meditationMat() {
+        return SiteBlocks.of("bleachmod:meditation_mat", SiteBlocks.mc("white_carpet").getBlock());
+    }
+
+    static BlockState teaCup() {
+        return of("bleachmod:tea_cup", Blocks.FLOWER_POT);
+    }
+
+    static BlockState teapot(Direction facing) {
+        return facing("bleachmod:teapot", Blocks.DECORATED_POT, facing);
+    }
+
+    /** An empty, cold iron kettle (tetsubin). */
+    static BlockState kettle(Direction facing) {
+        return facing("bleachmod:iron_kettle", Blocks.DECORATED_POT, facing);
+    }
+
+    static BlockState konPlush(Direction facing) {
+        return facing("bleachmod:kon_plush", SiteBlocks.mc("yellow_wool").getBlock(), facing);
+    }
+
+    /** An empty katana rack facing {@code facing}: on the floor, or hung on the wall behind it when {@code wall}. */
+    static BlockState swordStand(Direction facing, boolean wall) {
+        return SiteBlocks.with(facing("bleachmod:zanpakuto_stand", Blocks.SPRUCE_FENCE, facing), "wall", Boolean.toString(wall));
+    }
+
+    /** A Gotei division banner (1 to 13) facing {@code facing}. */
+    static BlockState divisionBanner(Direction facing, int division) {
+        return SiteBlocks.with(facing("bleachmod:division_banner", SiteBlocks.mc("white_wall_banner").getBlock(), facing), "division", Integer.toString(division));
+    }
+
+    static BlockState dryingRack(Direction facing) {
+        return facing("bleachmod:drying_rack", Blocks.SPRUCE_FENCE, facing);
+    }
+
+    static BlockState koiBasin() {
+        return of("bleachmod:koi_pond_basin", Blocks.WATER_CAULDRON);
+    }
+
+    /** A Hollow's mask trophy facing {@code facing}: on its stand, or hung on the wall behind it when {@code wall}. */
+    static BlockState mask(String id, Direction facing, boolean wall) {
+        return SiteBlocks.with(facing("bleachmod:" + id, Blocks.SKELETON_SKULL, facing), "wall", Boolean.toString(wall));
+    }
+
+    /*
+     * Stone and metal. Only blocks that are building material in their own right: raw sekkiseki and the storage
+     * blocks (soul silver, spirit steel, Reishi and Negacion crystal) break down into 4 or 9 of a material, so a site
+     * uses them one at a time, as a keystone or an inlay, never by the wall.
+     */
+
+    /** Dressed spirit stone (pale lavender white). */
+    static BlockState sekkisekiBricks() {
+        return of("bleachmod:sekkiseki_bricks", Blocks.POLISHED_DIORITE);
+    }
+
+    /** Spirit-stone bars (join like iron bars). */
+    static BlockState sekkisekiBars() {
+        return of("bleachmod:sekkiseki_bars", Blocks.IRON_BARS);
+    }
+
+    /** One soul silver block: a keystone or a boss in an inlay. */
+    static BlockState soulSilver() {
+        return of("bleachmod:soul_silver_block", Blocks.IRON_BLOCK);
+    }
+
+    /** One pale blue Reishi crystal block (light 6): the heart of an inlay. */
+    static BlockState reishiCrystal() {
+        return of("bleachmod:reishi_crystal_block", SiteBlocks.mc("light_blue_stained_glass").getBlock());
+    }
+
+    /**
+     * A two-block bed-like piece (a bed, the hide bedroll): the foot at (x, y, z), the head one block towards
+     * {@code facing} (local).
+     */
+    static void twoPart(Builder b, int x, int y, int z, Direction facing, BlockState st) {
+        BlockState f = SiteBlocks.with(st, "facing", facing.getSerializedName());
+        b.set(x, y, z, SiteBlocks.with(f, "part", "foot"));
+        b.set(x + facing.getStepX(), y, z + facing.getStepZ(), SiteBlocks.with(f, "part", "head"));
+    }
+
     static BlockState lightBlock(int level) {
         return SiteBlocks.with(s(Blocks.LIGHT), "level", Integer.toString(level));
     }

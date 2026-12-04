@@ -76,12 +76,14 @@ final class Layouts {
                     b.set(x, floor + 1, z, (b.chance(x, floor, z, 0.5) ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState());
                 }
             }
-        // the camp by the ladder's foot: a mat, a lantern on a crate, the chest
-        b.fill(-2, floor + 1, 12, 2, floor + 1, 14, SiteBlocks.mc("red_carpet"));
+        // the camp by the ladder's foot: meditation mats, a spirit lantern on a crate, a sword rack, the chest
+        b.fill(-2, floor + 1, 12, 2, floor + 1, 14, Detail.meditationMat());
         b.chest(0, floor + 1, 15, NORTH, "urahara_shop_training");
         b.set(2, floor + 1, 15, Blocks.BARREL.defaultBlockState());
-        b.set(2, floor + 2, 15, Detail.paperLantern(false));
+        b.set(2, floor + 2, 15, Detail.spiritLantern());
         b.set(-2, floor + 1, 15, Blocks.BARREL.defaultBlockState());
+        b.set(-2, floor + 2, 15, Detail.kettle(NORTH));
+        b.set(-3, floor + 1, 13, Detail.swordStand(EAST, false));
 
         // ---- the shaft under the hatch, a ladder down the whole way on a stone column
         b.fill(2, ceil, 0, 4, -1, 2, stone);
@@ -161,13 +163,15 @@ final class Layouts {
             b.set(5, 2, z, z == -2 ? Blocks.DECORATED_POT.defaultBlockState() : SiteBlocks.mc(z == -3 ? "pink_candle" : "lime_candle"));
             b.set(5, 3, z, SiteBlocks.slab(Detail.pineSlab(), true));
         }
-        b.set(5, 4, -2, Blocks.FLOWER_POT.defaultBlockState());
+        b.set(5, 4, -2, Detail.konPlush(WEST)); // Kon, left on the top shelf
         b.set(-5, 4, -2, Blocks.DECORATED_POT.defaultBlockState());
-        // the counter (upside-down stairs as a top), what stands on it
+        // the counter (upside-down stairs as a top), what stands on it: a lamp, the shopkeeper's tea, a candle
         b.fill(-5, 1, 0, 0, 1, 0, SiteBlocks.stair(Detail.pineStairs(), SOUTH, true));
         b.set(-4, 2, 0, Detail.paperLantern(false));
-        b.set(-1, 2, 0, Blocks.FLOWER_POT.defaultBlockState());
+        b.set(-1, 2, 0, Detail.teapot(NORTH));
+        b.set(0, 2, 0, Detail.teaCup());
         b.set(-2, 2, 0, SiteBlocks.mc("brown_candle"));
+        b.set(2, 2, 3, Detail.swordStand(NORTH, true)); // a rack hung on the back wall
         // the back room: the tatami nook with a low table and cushions, the shop chest, stock barrels
         b.fill(-5, 1, 2, -3, 1, 3, Detail.tatami());
         b.set(-4, 1, 3, Detail.teaTable());
@@ -195,6 +199,9 @@ final class Layouts {
     }
 
     // ================================================================ Hollow den (Overworld)
+
+    /** Ordinary Hollow masks (decor blocks) that lie among the den's bones. */
+    private static final String[] DEN_MASKS = {"fishbone_d_mask", "hexapodus_mask", "acidwire_mask", "shrieker_mask"};
 
     /**
      * A rough pocket dug into the rock, its floor strewn with bone and soul sand, cobwebs in the roof, a black cracked
@@ -229,7 +236,10 @@ final class Layouts {
                 double e = (x * x) / (rx * rx) + ((z - cz) * (z - cz)) / (rz * rz);
                 if (e > 1.0) continue;
                 double n = b.noise(x, 0, z);
-                BlockState s = n < 0.25 ? Blocks.SOUL_SAND.defaultBlockState()
+                // Hueco Mundo bleeds through round the foot of the rift: white sand and its grey rock
+                double rift = Math.sqrt(x * x + (z - cz - 4) * (z - cz - 4)) + n * 1.5;
+                BlockState s = rift < 3.0 ? (n < 0.3 ? SiteBlocks.huecoRock() : SiteBlocks.huecoSand())
+                        : n < 0.25 ? Blocks.SOUL_SAND.defaultBlockState()
                         : n < 0.42 ? Blocks.BONE_BLOCK.defaultBlockState()
                         : n < 0.55 ? Blocks.SOUL_SOIL.defaultBlockState()
                         : n < 0.7 ? Blocks.COARSE_DIRT.defaultBlockState() : rock;
@@ -250,8 +260,22 @@ final class Layouts {
                 }
                 if (b.inChunk(x, 1, z) && b.open(x, 1, z) && b.chance(x, 1, z, 0.04)) {
                     b.set(x, 1, z, (b.chance(x, 2, z, 0.5) ? Blocks.SKELETON_SKULL : Blocks.BONE_BLOCK).defaultBlockState());
+                } else if (b.inChunk(x, 1, z) && b.open(x, 1, z) && !b.open(x, 0, z) && b.chance(x, 3, z, 0.03)) {
+                    // the masks of Hollows that did not come back out, fallen face up among the bones
+                    int pick = (int) (b.noise(x, 5, z) * DEN_MASKS.length) % DEN_MASKS.length;
+                    Direction face = Direction.from2DDataValue((int) (b.noise(x, 6, z) * 4) & 3);
+                    b.set(x, 1, z, Detail.mask(DEN_MASKS[pick], face, false));
                 }
             }
+
+        // the rock round the scar has turned to Hueco Mundo's grey rock
+        for (int x = -3; x <= 3; x++)
+            for (int y = 1; y <= 7; y++)
+                for (int z = cz + 3; z <= cz + 9; z++) {
+                    if (!b.inChunk(x, y, z) || b.open(x, y, z)) continue;
+                    if (b.chance(x, y, z, 0.6 - Math.abs(x) * 0.12)) b.set(x, y, z, SiteBlocks.huecoRock());
+                    break;
+                }
 
         // the rift scar: a jagged black crack up the back wall, glowing purple at its heart
         int[] zig = {0, 1, 1, 0, -1, -1, 0};
@@ -268,6 +292,7 @@ final class Layouts {
 
         b.chest(0, 1, cz + 4, NORTH, "hollow_den");
         b.set(-2, 1, cz + 4, SiteBlocks.lantern(Blocks.SOUL_LANTERN, false));
+        b.set(2, 1, cz + 4, Detail.mask("fishbone_d_mask", NORTH, false)); // the den's last tenant, by its hoard
 
         int guards = 2 + b.random.nextInt(2);
         int[][] spots = {{-3, 1}, {3, 2}, {0, -2}};

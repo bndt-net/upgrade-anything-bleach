@@ -138,11 +138,21 @@ SKIN = {"HEAD": ((-4, -8, -4), (4, 0, 4)), "BODY": ((-4, 0, -2), (4, 12, 2)),
         "RIGHT_LEG": ((-2, 0, -2), (2, 12, 2)), "LEFT_LEG": ((-2, 0, -2), (2, 12, 2))}
 # A limb's inner side faces the body or the other leg: (sign of x, furthest x a shell may reach, a part).
 # Past it armour would be cut by the neighbouring body part whenever the limb moves.
-INNER = {"RIGHT_ARM": (1.0, 1.6, 1.6), "LEFT_ARM": (-1.0, 1.6, 1.6), "RIGHT_LEG": (1.0, 2.5, 2.44),
-         "LEFT_LEG": (-1.0, 2.5, 2.44)}
+# The numbers are spaced so that no two of these walls share a plane: shells 1.46 / 1.48 on the arm and
+# 2.31 / 2.40 / 2.56 on the leg, fixed parts 1.6 and 2.47, hanging parts (TRIM further in) 1.54 and 2.355.
+INNER = {"RIGHT_ARM": (1.0, 1.48, 1.6), "LEFT_ARM": (-1.0, 1.48, 1.6), "RIGHT_LEG": (1.0, 2.56, 2.47),
+         "LEFT_LEG": (-1.0, 2.56, 2.47)}
+TRIM = {"ARM": 0.06, "LEG": 0.115}
 # The two legs' armour overlaps down the middle. Set the left leg's a hair lower and deeper so the two
 # never lie in one plane (which flickers).
 LEFT_LEG_OFFSET = 0.06
+# How far a part on the body may stand up into the head's box (and a part on the head hang into the chest's):
+# the head turns, and whatever is inside it then pokes out through the face.
+PROUD = 0.045       # how far a part stands off the shell surface it was drawn flush with
+NECK = 0.66
+# How far out from the body's middle a part on the body may reach where the forearm hangs (the arm's skin
+# starts at 4): further out it would be inside the arm.
+BESIDE = 4.75
 FIT = None          # the fit of the set being built; None = as designed (vanilla shell)
 
 
@@ -159,7 +169,7 @@ def _stretch(d, pairs):
     return np.interp(d, xs, ys)
 
 
-def fit_points(fit, bone, P, shell=False, back=False):
+def fit_points(fit, bone, P, shell=False, back=False, trim=0.0):
     """Design points (N, 3; bone space) where the fit puts them. back=True undoes it (for patterns, which
     are written in design coordinates)."""
     P = np.array(P, float)
@@ -169,36 +179,47 @@ def fit_points(fit, bone, P, shell=False, back=False):
     lo, hi = SKIN[bone]
     left_leg = bone == "LEFT_LEG"
     if back and left_leg:
-        P[:, 1] -= LEFT_LEG_OFFSET
+        P[:, 1] -= LEFT_LEG_OFFSET * np.clip((P[:, 1] - 4.0) / 4.0, 0, 1)
         P[:, 2] -= LEFT_LEG_OFFSET * np.clip(P[:, 2] / (1.0 + LEFT_LEG_OFFSET), -1, 1)
+    proud = 0.0 if shell else PROUD
     for a in range(3):
         pairs = spec[a] if spec and isinstance(spec[0], list) else spec
+        v = P[:, a]
         if back:
             pairs = [(n, o) for o, n in pairs]
-        v = P[:, a]
-        P[:, a] = np.where(v > hi[a], hi[a] + _stretch(v - hi[a], pairs),
-                           np.where(v < lo[a], lo[a] - _stretch(lo[a] - v, pairs), v))
+            P[:, a] = np.where(v > hi[a] + proud, hi[a] + _stretch(v - hi[a] - proud, pairs),
+                               np.where(v < lo[a] - proud, lo[a] - _stretch(lo[a] - v - proud, pairs),
+                                        np.clip(v, lo[a], hi[a])))
+        else:
+            P[:, a] = np.where(v > hi[a], hi[a] + _stretch(v - hi[a], pairs) + proud,
+                               np.where(v < lo[a], lo[a] - _stretch(lo[a] - v, pairs) - proud, v))
     if back:
         return P
+    if not shell and bone == "BODY":
+        inside = (np.abs(P[:, 0]) < 4.4) & (np.abs(P[:, 2]) < 4.4) & (P[:, 1] < -NECK)
+        P[:, 1] = np.where(inside, -NECK, P[:, 1])
+    if not shell and bone == "HEAD":
+        inside = (np.abs(P[:, 0]) < 4.0) & (np.abs(P[:, 2]) < 2.0) & (P[:, 1] > NECK)
+        P[:, 1] = np.where(inside, NECK, P[:, 1])
     if bone in INNER:
         s, shell_max, part_max = INNER[bone]
-        lim = shell_max if shell else part_max
+        lim = shell_max if shell else part_max - trim
         P[:, 0] = np.where(s * P[:, 0] > lim, s * lim, P[:, 0])
     if left_leg:
-        P[:, 1] += LEFT_LEG_OFFSET
+        P[:, 1] += LEFT_LEG_OFFSET * np.clip((P[:, 1] - 4.0) / 4.0, 0, 1)
         P[:, 2] += LEFT_LEG_OFFSET * np.clip(P[:, 2], -1, 1)
     return P
 
 
-def fit_point(fit, bone, p, shell=False, back=False):
-    return fit_points(fit, bone, np.asarray(p, float)[None], shell, back)[0]
+def fit_point(fit, bone, p, shell=False, back=False, trim=0.0):
+    return fit_points(fit, bone, np.asarray(p, float)[None], shell, back, trim)[0]
 
 
 def inner_room(bone, p, need):
     """Pulls a point of a limb part in from the limb's inner side so `need` px of cloth still fit."""
     if bone in INNER:
         s, _, part_max = INNER[bone]
-        if s * p[0] > part_max - need:
+        if s * p[0] > part_max - need + 1e-9:
             p = p.copy()
             p[0] = s * (part_max - need)
     return p
@@ -210,11 +231,16 @@ class ArmorModel(hk.HeldModel):
         super().__init__(name, 64)
         self.bone = bone
         self.fit = FIT
+        # a part that hangs from its own anchor stays a hair further inside a limb's inner limit than the
+        # fixed parts, so its wall never shares their plane; walls pressed on the limit stack inward
+        self.trim = TRIM.get(_fit_kind(bone), 0.0) if np.abs(np.asarray(anchor, float)).max() > 1e-9 else 0.0
+        self.wall = 0.0
         self.anchor = self.fp(anchor)
         # the ArmorParts.java row this part needs (printed by generate_armor.py --rows)
         self.item = None
         self.sway, self.gain, self.cape = "NONE", 0.0, 0.0
-        self.slim = {"RIGHT_ARM": 0.5, "LEFT_ARM": -0.5}.get(bone, 0.0)
+        self.slim = 0.0     # no shift on slim arms: vanilla armour does not move either, and a shift
+                            # pushes the sleeve into the chest
 
     def row(self, item, sway="NONE", gain=0.0, cape=0.0):
         self.item, self.sway, self.gain, self.cape = item, sway, gain, cape
@@ -224,18 +250,54 @@ class ArmorModel(hk.HeldModel):
 
     def fp(self, p):
         """A design point, where this model's fit puts it."""
-        return fit_point(self.fit, self.bone, p)
+        return fit_point(self.fit, self.bone, p, trim=self.trim)
 
     # ---- geometry (bone space). The public builders take DESIGN coordinates and fit them; the _raw ones
     # take fitted coordinates.
     def bb(self, lo, hi, mat, f=None, name=""):
         if f is None or f is ID:
-            return self._bb(self.fp(lo), self.fp(hi), mat, None, name)
+            lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+            a, b = self.fp(lo), self.fp(hi)
+            if self.fit is not None:
+                was, now = np.abs(hi - lo), np.abs(b - a)
+                if self.bone in INNER and now[0] < min(was[0], 0.3) - 1e-9:
+                    # pressed flat against the limb's inner limit: keep its thickness, inside the limit
+                    s, _, lim = INNER[self.bone]
+                    lim -= self.trim
+                    a[0], b[0] = s * lim, s * (lim - min(was[0], 0.45))
+                if self.bone == "BODY" and max(a[1], b[1]) > 4.5 and (a[1] + b[1]) / 2 > 4.5                         and min(a[2], b[2]) < 2.0 and max(a[2], b[2]) > -2.0:
+                    # level with the forearm and in line with it: the garment's side lies under the arm
+                    for q, r in ((a, b), (b, a)):
+                        if abs(q[0]) > BESIDE - 0.25 and abs(q[0]) >= abs(r[0]):
+                            sx = math.copysign(1.0, q[0])
+                            # squeezed into the last quarter pixel, further-out boards staying further out
+                            q[0] = sx * (BESIDE - 0.25 + 0.25 * math.tanh((abs(q[0]) - BESIDE + 0.25) / 1.5))
+                            if sx * r[0] > abs(q[0]) - min(was[0], 0.3):
+                                r[0] = sx * (abs(q[0]) - min(was[0], 0.45))
+                            for ax in (1, 2):           # and clear of the front, back, top and bottom boards
+                                lo_, hi_ = (a, b) if a[ax] < b[ax] else (b, a)
+                                lo_[ax] += 0.06
+                                hi_[ax] -= 0.06
+                if self.bone == "BODY":
+                    for q in (a, b):
+                        if q[1] == -NECK:
+                            q[1] -= 0.045 * (len(self.els) % 3)
+                    now = np.abs(b - a)
+                if np.any((now < 0.02) & (was >= 0.02) & (np.arange(3) != 0)):
+                    return None                 # pressed flat at the neck: nothing left to draw
+            return self._bb(a, b, mat, None, name)
         return self._bb(lo, hi, mat, BF(f.R, self.fp(f.t)), name)       # a turned box keeps its size
 
     def _bb(self, lo, hi, mat, f=None, name=""):
         f = f or ID
         lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+        if self.fit is not None and self.bone in INNER and f is not ID:
+            # a turned box that crosses the limb's inner limit moves out as a whole
+            s, _, lim = INNER[self.bone]
+            lim -= self.trim
+            over = max(s * f.p((x, y, z))[0] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])) - lim
+            if over > 1e-6:
+                f = BF(f.R, f.t - np.array([s * over, 0.0, 0.0]))
         lm, hm = MIRROR @ lo, MIRROR @ hi
         Rm = MIRROR @ f.R @ MIRROR
         tm = 8.0 + MIRROR @ (f.t - self.anchor)
@@ -266,22 +328,26 @@ class ArmorModel(hk.HeldModel):
              skip=(), outward=None):
         """Strips between matching poly-lines top[i] -> bot[i]. Strip k spans points k..k+1.
         Outward = away from `centre` (default: the centroid of top), horizontally."""
-        need = t + pleat
-        top = [inner_room(self.bone, self.fp(p), need) for p in top]
-        bot = [inner_room(self.bone, self.fp(p), need) for p in bot]
+        top = [self.fp(p) for p in top]
+        bot = [self.fp(p) for p in bot]
+        if self.fit is not None and self.bone in INNER:
+            # points past the limb's inner limit line up on it: a flat wall, the next loft inside the last
+            need = self.trim + self.wall + t
+            moved = [inner_room(self.bone, p, need) for p in top + bot]
+            if any(q is not p for q, p in zip(moved, top + bot)):
+                self.wall += t + 0.05
+            top, bot = moved[:len(top)], moved[len(top):]
         if centre is None:
             centre = np.mean(top, 0)
         else:
             centre = self.fp(centre)
-        els = []
+        closed = np.linalg.norm(top[0] - top[-1]) < 1e-6 and np.linalg.norm(bot[0] - bot[-1]) < 1e-6
+        strips = []
         for k in range(len(top) - 1):
-            if k in skip:
-                continue
             ta, tb, ba, bb_ = top[k], top[k + 1], bot[k], bot[k + 1]
             a = (ta + tb) / 2
             b = (ba + bb_) / 2
             side = (tb - ta) + (bb_ - ba)
-            w = max(np.linalg.norm(tb - ta), np.linalg.norm(bb_ - ba)) + overlap
             o = a - np.asarray(centre, float)
             o[1] = 0
             if outward is not None:
@@ -289,8 +355,49 @@ class ArmorModel(hk.HeldModel):
             if np.linalg.norm(o) < 1e-6:
                 o = np.array([0, 0, -1.0])
             push = pleat if (pleat and k % 2 == 1) else 0.0
+            nrm = np.cross(b - a, side)
+            ln = np.linalg.norm(nrm)
+            nrm = nrm / ln if ln > 1e-9 else np.zeros(3)
+            span = max(np.linalg.norm(tb - ta), np.linalg.norm(bb_ - ba))
+            strips.append((k, a, b, side, o, push, nrm, span))
+
+        def joins(i, j):
+            """Does strip i overlap strip j without lying in its plane? (In one plane the overlap flickers.)"""
+            if j < 0 or j >= len(strips):
+                if not closed:
+                    return False                      # an open end: nothing to overlap
+                j %= len(strips)
+            same_plane = abs(float(strips[i][6] @ strips[j][6])) > 0.9995 and strips[i][5] == strips[j][5]
+            return not same_plane
+
+        def same(i, j):
+            return abs(float(strips[i][6] @ strips[j][6])) > 0.9995 and strips[i][5] == strips[j][5]                 and strips[i][0] not in skip and strips[j][0] not in skip
+
+        # strips that lie in one plane (a flat panel, a wall pressed on a limb's inner limit) are drawn as one:
+        # side by side they overlap wherever the panel flares, and an overlap inside one plane flickers
+        runs, i = [], 0
+        while i < len(strips):
+            j = i
+            while j + 1 < len(strips) and same(j, j + 1):
+                j += 1
+            runs.append((i, j))
+            i = j + 1
+        els = []
+        for i, j in runs:
+            k, a, b, side, o, push, nrm, span = strips[i]
+            if k in skip:
+                continue
+            if j > i:
+                ta, tb, ba, bb_ = top[strips[i][0]], top[strips[j][0] + 1], bot[strips[i][0]], bot[strips[j][0] + 1]
+                a, b, side = (ta + tb) / 2, (ba + bb_) / 2, (tb - ta) + (bb_ - ba)
+                span = max(np.linalg.norm(tb - ta), np.linalg.norm(bb_ - ba))
+                o = strips[(i + j) // 2][4]
+            e0 = overlap / 2 if joins(i, i - 1) else 0.0
+            e1 = overlap / 2 if joins(j, j + 1) else 0.0
+            u = side / max(np.linalg.norm(side), 1e-9)
+            sh = u * (e1 - e0) / 2
             m = (pleat_mat or mat) if push else mat
-            els.append(self._strip(a, b, w, t, m, out=o, side=side, off=push, name=name))
+            els.append(self._strip(a + sh, b + sh, span + e0 + e1, t, m, out=o, side=side, off=push, name=name))
         return els
 
     def rod(self, a, b, t, mat, tz=None, side=(1, 0, 0), ext=0.0, name="rod"):

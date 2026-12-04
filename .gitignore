@@ -18,5 +18,8 @@ GeckoBenchTrial/
 # Optional-compat jars compiled against, never committed (Upgrade Arsenal is ~100 MB): see ModSource/build.gradle
 ModSource/libs/
 
+# Upgrade Arsenal jars built by other sessions (never committed here)
+/upgradearsenal-*.jar
+
 # Working copy of the Upgrade Arsenal source (its own repo; changes travel as Pack/upgradearsenal/*.patch)
 /UpgradeArsenal/

@@ -65,6 +65,69 @@ final class HuecoDetail {
         return SiteBlocks.with(s(Blocks.LIGHT), "level", Integer.toString(level));
     }
 
+    /** The Arrancar's lamp: a gold Negacion crystal in a frame (light 15), a froglight if it is missing. */
+    static BlockState negacionLamp() {
+        return SiteBlocks.of("bleachmod:negacion_lamp", Blocks.PEARLESCENT_FROGLIGHT);
+    }
+
+    /** Raw Negacion crystal (light 8): the gold of a Negacion beam, set as an inlay. */
+    static BlockState negacionCrystal() {
+        return SiteBlocks.of("bleachmod:negacion_crystal_block", Blocks.GLOWSTONE);
+    }
+
+    /**
+     * Dressed spirit stone (pale lavender white) for courses, plinths and bases. The bricks, never raw sekkiseki: raw
+     * blocks break down into Sekkiseki shards, and a ruin must not be a quarry of them.
+     */
+    static BlockState sekkisekiBricks() {
+        return Detail.sekkisekiBricks();
+    }
+
+    static BlockState hierroOre() {
+        return SiteBlocks.of("bleachmod:hierro_ore", Blocks.TUFF);
+    }
+
+    /**
+     * A full-grown Moon Lily (light 5) on the open ground of the column, only where the top block is Hueco sand (the
+     * only ground it lives on) and the spot above it is free. Outdoors only: it withers under a roof.
+     */
+    static void moonLily(Builder b, int x, int z) {
+        if (!b.columnHere(x, z)) return;
+        int g = b.surface(x, z);
+        if (!b.inChunk(x, g + 1, z) || !b.get(x, g, z).is(sand().getBlock()) || !b.open(x, g + 1, z)) return;
+        BlockState lily = SiteBlocks.of("bleachmod:moon_lily", Blocks.AIR);
+        if (lily.isAir()) return;
+        b.set(x, g + 1, z, SiteBlocks.with(lily, "age", "2"));
+    }
+
+    /** Moon Lilies scattered over a share {@code p} of the open sand columns of the rectangle. */
+    static void lilies(Builder b, int x1, int z1, int x2, int z2, double p, int salt) {
+        b.columns(x1, z1, x2, z2, (x, z) -> {
+            if (b.chance(x, 640 + salt, z, p)) moonLily(b, x, z);
+        });
+    }
+
+    /**
+     * Grades cuts in the dunes: every column of the rectangle whose ground stands higher than {@code allowed} says is cut
+     * down to that height, and the new top is laid in Hueco sand, so a levelled plot meets higher ground in a 45 degree
+     * sand slope instead of a cliff. {@code allowed} returns the highest local y the ground may keep there (or a large
+     * number to leave the column alone). Reads each column's own ground only.
+     */
+    interface Height {
+        int at(int x, int z);
+    }
+
+    static void gradeCuts(Builder b, int x1, int z1, int x2, int z2, Height allowed) {
+        BlockState sand = sand();
+        b.columns(x1, z1, x2, z2, (x, z) -> {
+            int top = allowed.at(x, z);
+            int g = b.surface(x, z);
+            if (g <= top) return;
+            for (int y = top + 1; y <= g; y++) if (b.inChunk(x, y, z)) b.set(x, y, z, Builder.AIR);
+            if (b.inChunk(x, top, z) && !b.open(x, top, z)) b.set(x, top, z, sand);
+        });
+    }
+
     /** A dark slit: tinted glass reads black from the outside and keeps the wall solid. */
     static BlockState slit() {
         return s(Blocks.TINTED_GLASS);

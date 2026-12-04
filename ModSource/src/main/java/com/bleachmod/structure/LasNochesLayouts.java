@@ -147,7 +147,7 @@ final class LasNochesLayouts {
                         b.fill(cx + d.getStepX() * CORNER_R, y, cz + d.getStepZ() * CORNER_R, cx + d.getStepX() * CORNER_R, y + 3,
                                 cz + d.getStepZ() * CORNER_R, HuecoDetail.slit());
                 b.set(cx, CORNER_H + 1, cz, s(Blocks.CHISELED_QUARTZ_BLOCK));
-                b.set(cx, CORNER_H + 2, cz, HuecoDetail.soulLantern(false));
+                b.set(cx, CORNER_H + 2, cz, HuecoDetail.negacionLamp());
             }
 
         // the main gate in the north wall: two tall gate towers with a setback crown, a deep opening, a heavy lintel
@@ -159,7 +159,7 @@ final class LasNochesLayouts {
             HuecoDetail.cornice(b, Math.min(sx * 8, sx * 12), -WALL - 3, Math.max(sx * 8, sx * 12), -in + 1, gateTop - 5, false);
             HuecoDetail.merlons(b, Math.min(sx * 8, sx * 12), -WALL - 3, Math.max(sx * 8, sx * 12), -in + 1, 0, gateTop + 1, white);
             b.fill(sx * 10, 8, -WALL - 4, sx * 10, gateTop - 8, -WALL - 4, HuecoDetail.slit());
-            for (int y = 2; y <= 7; y += 5) b.set(sx * 10, y, -WALL - 5, s(Blocks.SOUL_LANTERN));
+            for (int y = 2; y <= 7; y += 5) b.set(sx * 10, y, -WALL - 5, HuecoDetail.negacionLamp());
         }
         b.air(-6, 1, -WALL - 4, 6, 13, -in);
         b.fill(-6, 14, -WALL - 4, 6, 17, -in + 2, white);
@@ -277,7 +277,7 @@ final class LasNochesLayouts {
         BlockState pillar = s(Blocks.QUARTZ_PILLAR);
         for (Run r : RUNS) {
             b.fill(r.ax(), 0, r.az(), r.bx(), CORRIDOR_H + 1, r.bz(), white);
-            b.fill(r.ax(), 4, r.az(), r.bx(), 4, r.bz(), sandstone);
+            b.fill(r.ax(), 4, r.az(), r.bx(), 4, r.bz(), HuecoDetail.sekkisekiBricks());
             b.fill(r.ax(), CORRIDOR_H - 2, r.az(), r.bx(), CORRIDOR_H - 2, r.bz(), sandstone);
             b.fill(r.ax(), CORRIDOR_H + 2, r.az(), r.bx(), CORRIDOR_H + 2, r.bz(), SiteBlocks.slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
             // a raised clerestory ridge down the middle of the roof and a corbelled cornice along both sides
@@ -313,7 +313,7 @@ final class LasNochesLayouts {
                         arch = false;
                         continue;
                     }
-                    b.set(x, 1, z, s(Blocks.CHISELED_QUARTZ_BLOCK));
+                    b.set(x, 1, z, HuecoDetail.sekkisekiBricks());
                     b.pillar(x, z, 2, CORRIDOR_H - 2, pillar);
                     b.set(x, CORRIDOR_H - 1, z, s(Blocks.CHISELED_QUARTZ_BLOCK));
                 }
@@ -330,10 +330,10 @@ final class LasNochesLayouts {
                         b.set(r.x1() + w, CORRIDOR_H - 1, t, HuecoDetail.stair(EAST, true));
                     }
                 }
-                // a sea lantern set in the ceiling between each pair
+                // a Negacion lamp set in the ceiling between each pair
                 int lx = r.alongX() ? t + 3 : r.x1();
                 int lz = r.alongX() ? r.z1() : t + 3;
-                if (lx <= Math.max(r.x1(), r.x2()) && lz <= Math.max(r.z1(), r.z2())) b.set(lx, CORRIDOR_H + 1, lz, s(Blocks.SEA_LANTERN));
+                if (lx <= Math.max(r.x1(), r.x2()) && lz <= Math.max(r.z1(), r.z2())) b.set(lx, CORRIDOR_H + 1, lz, HuecoDetail.negacionLamp());
             }
         }
 
@@ -455,7 +455,8 @@ final class LasNochesLayouts {
             double d = Math.hypot(x, z);
             boolean cross = (Math.abs(x) <= 2 || Math.abs(z) <= 2) && d > 7;
             boolean ring = d >= 17.5 && d <= 20.5;
-            if (cross || ring) b.set(x, 0, z, pick(b, x, 0, z, 0.08, sand, 0, white, white));
+            if (cross) b.set(x, 0, z, pick(b, x, 0, z, 0.08, sand, 0, white, white));
+            else if (ring) b.set(x, 0, z, pick(b, x, 0, z, 0.08, sand, 0, white, HuecoDetail.sekkisekiBricks()));
         });
 
         // the raised plaza in the middle with the great dead tree
@@ -480,7 +481,7 @@ final class LasNochesLayouts {
             int x = (int) Math.round(Math.sin(a) * (DOME_R - 12));
             int z = (int) Math.round(Math.cos(a) * (DOME_R - 12));
             int top = b.random.nextInt(4) == 0 ? 4 + b.random.nextInt(5) : 13;
-            b.pillar(x, z, 1, 1, s(Blocks.CHISELED_QUARTZ_BLOCK));
+            b.pillar(x, z, 1, 1, HuecoDetail.sekkisekiBricks());
             b.pillar(x, z, 2, top, s(Blocks.QUARTZ_PILLAR));
             if (top == 13) b.set(x, 14, z, s(Blocks.CHISELED_QUARTZ_BLOCK));
             else b.set(x + 1, 1, z, white);
@@ -607,6 +608,8 @@ final class LasNochesLayouts {
         }
         b.set(-half + 2, 3, 0, SiteBlocks.lantern(Blocks.SOUL_LANTERN, false));
         b.set(half - 2, 3, 0, SiteBlocks.lantern(Blocks.SOUL_LANTERN, false));
+        // the mask he wore as an Adjuchas, hung on the back wall over the chest
+        b.set(0, 8, half - 2, Detail.mask("adjuchas_grimmjow_mask", NORTH, true));
         espada(b, half, "espada_grimmjow");
     }
 
@@ -729,6 +732,9 @@ final class LasNochesLayouts {
                 b.fill(cx + sx * 2, 16, cz, cx + sx * 2, top + 2, cz, s(Blocks.TINTED_GLASS));
                 b.fill(cx, 16, cz + sz * 2, cx, top + 2, cz + sz * 2, s(Blocks.TINTED_GLASS));
             }
+        // his Vasto Lorde mask on the back wall, between two Negacion lamps
+        b.set(0, 8, half - 2, Detail.mask("vasto_ulquiorra_mask", NORTH, true));
+        for (int x : new int[] {-3, 3}) b.set(x, 8, half - 1, HuecoDetail.negacionLamp());
         espada(b, half, "espada_ulquiorra");
     }
 
@@ -742,11 +748,11 @@ final class LasNochesLayouts {
         int half = GRAND;
         int top = 20;
         hallShell(b, half, top, lining, floor, false, 15);
-        // a gold band studded along the lining, a stepped cornice under the ceiling
+        // a band of gold Negacion lamps studded along the lining, a stepped cornice under the ceiling
         for (int k = -half + 2; k <= half - 2; k += 3) {
-            b.set(k, 10, half - 1, s(Blocks.GOLD_BLOCK));
-            b.set(-half + 1, 10, k, s(Blocks.GOLD_BLOCK));
-            b.set(half - 1, 10, k, s(Blocks.GOLD_BLOCK));
+            b.set(k, 10, half - 1, HuecoDetail.negacionLamp());
+            b.set(-half + 1, 10, k, HuecoDetail.negacionLamp());
+            b.set(half - 1, 10, k, HuecoDetail.negacionLamp());
         }
         b.walls(-half + 2, top - 1, -half + 2, half - 2, top - 1, half - 2, SiteBlocks.stair(Blocks.QUARTZ_STAIRS, NORTH, true));
         b.fill(-half + 2, top - 1, -half + 2, half - 2, top - 1, -half + 2, SiteBlocks.stair(Blocks.QUARTZ_STAIRS, SOUTH, true));
@@ -765,7 +771,7 @@ final class LasNochesLayouts {
             for (int z = -16; z <= 16; z += 8) {
                 b.set(x, 1, z, s(Blocks.CHISELED_QUARTZ_BLOCK));
                 b.pillar(x, z, 2, top - 3, s(Blocks.QUARTZ_PILLAR));
-                b.set(x, top - 2, z, s(Blocks.GOLD_BLOCK));
+                b.set(x, top - 2, z, HuecoDetail.negacionLamp());
                 b.set(x, top - 1, z, s(Blocks.CHISELED_QUARTZ_BLOCK));
             }
 
@@ -790,7 +796,7 @@ final class LasNochesLayouts {
         // chandeliers
         for (int[] p : new int[][] {{-8, -8}, {8, -8}, {-8, 8}, {8, 8}, {0, 0}}) {
             b.fill(p[0], top - 4, p[1], p[0], top, p[1], s(Blocks.IRON_CHAIN));
-            b.set(p[0], top - 5, p[1], s(Blocks.GOLD_BLOCK));
+            b.set(p[0], top - 5, p[1], HuecoDetail.negacionLamp());
             for (Direction d : new Direction[] {NORTH, SOUTH, EAST, WEST}) {
                 b.set(p[0] + d.getStepX(), top - 5, p[1] + d.getStepZ(), SiteBlocks.lantern(Blocks.LANTERN, false));
             }
@@ -803,7 +809,7 @@ final class LasNochesLayouts {
         b.fill(-a2, top + 5, -a2, a2, top + 7, a2, white);
         HuecoDetail.cornice(b, -a2, -a2, a2, a2, top + 7, true);
         b.set(0, top + 8, 0, s(Blocks.CHISELED_QUARTZ_BLOCK));
-        b.set(0, top + 9, 0, s(Blocks.GOLD_BLOCK));
+        b.set(0, top + 9, 0, HuecoDetail.negacionLamp());
         espada(b, half, "espada_starrk");
     }
 
@@ -876,13 +882,15 @@ final class LasNochesLayouts {
         b.pillar(-1, tz + 1, ty, ty + 3, white);
         b.pillar(1, tz + 1, ty, ty + 3, white);
         b.set(0, ty + 6, tz + 1, s(Blocks.CHISELED_QUARTZ_BLOCK));
-        b.set(-1, ty + 4, tz + 1, s(Blocks.GOLD_BLOCK));
-        b.set(1, ty + 4, tz + 1, s(Blocks.GOLD_BLOCK));
+        b.set(-1, ty + 4, tz + 1, HuecoDetail.negacionLamp());
+        b.set(1, ty + 4, tz + 1, HuecoDetail.negacionLamp());
         b.chest(0, ty, tz + 2, NORTH, "las_noches_throne");
         for (int x : new int[] {-4, 4}) {
             b.set(x, ty, tz - 2, s(Blocks.QUARTZ_PILLAR));
-            b.set(x, ty + 1, tz - 2, SiteBlocks.lantern(Blocks.SOUL_LANTERN, false));
+            b.set(x, ty + 1, tz - 2, HuecoDetail.negacionLamp());
         }
+        // the skull mask of the king Aizen threw down, hung on the throne's high back
+        b.set(0, ty + 3, tz, Detail.mask("vasto_baraggan_mask", NORTH, true));
 
         // the fifth tower, rising over the dais
         b.fill(-6, top + 1, 12, 6, top + 14, 22, white);

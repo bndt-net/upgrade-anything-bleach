@@ -198,17 +198,17 @@ def haori_parts():
         m = ArmorModel("captains_haori_front_" + side, "BODY", (0, Y0, -Z0))
         m.row(item, "FRONT_RIGHT" if side == "r" else "FRONT_LEFT", 1.0)
         top = [np.array([s * 1.3, Y0, -Z0]), np.array([s * 3.5, Y0, -Z0]), np.array([s * X0, Y0, -Z0]),
-               np.array([s * X0, Y0, -1.9]), np.array([s * X0, Y0, -0.2])]
+               np.array([s * X0, Y0, -1.9]), np.array([s * X0, Y0, -0.9])]
         bot = [np.array([s * 1.1, Y1, -4.9]), np.array([s * 3.8, Y1, -4.95]), np.array([s * 6.6, Y1, -4.8]),
-               np.array([s * 6.95, Y1, -2.4]), np.array([s * 6.95, Y1, -0.3])]
+               np.array([s * 6.95, Y1, -2.4]), np.array([s * 6.95, Y1, -1.0])]
         m.loft(top, bot, 0.45, skirt_mat(m), centre=np.array([0, Y0, 0]), overlap=0.25)
         out.append(m)
     m = ArmorModel("captains_haori_back", "BODY", (0, Y0, Z0)).row(item, "BACK", 1.0)
     xs = [-X0, -3.8, -1.9, 0, 1.9, 3.8, X0]
     top = [np.array([-X0, Y0, -0.1]), np.array([-X0, Y0, 1.9])] + \
           [np.array([x, Y0, Z0]) for x in xs] + [np.array([X0, Y0, 1.9]), np.array([X0, Y0, -0.1])]
-    bot = [np.array([-6.95, Y1, -0.2]), np.array([-6.95, Y1, 2.1])] + \
-          [np.array([x * 1.15, Y1, 4.95]) for x in xs] + [np.array([6.95, Y1, 2.1]), np.array([6.95, Y1, -0.2])]
+    bot = [np.array([-6.95, Y1, -0.1]), np.array([-6.95, Y1, 2.1])] + \
+          [np.array([x * 1.15, Y1, 4.95]) for x in xs] + [np.array([6.95, Y1, 2.1]), np.array([6.95, Y1, -0.1])]
     m.loft(top, bot, 0.45, skirt_mat(m), centre=np.array([0, Y0, 0]), overlap=0.25)
     out.append(m)
     for side in "rl":

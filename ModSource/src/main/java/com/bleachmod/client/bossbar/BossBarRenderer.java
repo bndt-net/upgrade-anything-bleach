@@ -11,15 +11,19 @@ import net.minecraft.resources.Identifier;
  * Draws one boss bar from a {@link BarView}: style in, pixels out. Nothing in here knows which mod or boss it draws,
  * so the class (with {@link BarSkin}, {@link BarStyle}, {@link BarView}) can be copied into another mod as is.
  *
+ * <p>The bar is a long, plain, heavy one: a wide track in a thin bevelled frame, the name above, the rank or phase
+ * label under it. The health is a flat fill in four bands (a light top row, the fill colour, a middle tone, a dark
+ * foot), and a paler chunk of "recent damage" stays behind it for a moment and then drains ({@link BarView#ghost()}).
+ *
  * <p>Every boss has one atlas texture: {@link #ATLAS_ROWS} rows, each a full {@link #FRAME_W} x {@link #FRAME_H}
- * picture of the frame drawn by {@code tools/textures/bossbars.py}. Rows: {@link #ROW_BACK} (shadow, body, the track's
- * bed; under the fill), {@link #ROW_FRONT} (everything that sits over the fill: rims, teeth, crest, end caps),
- * {@link #ROW_GLOW} (drawn with a pulsing alpha), the same three again from {@link #ROW_RELEASED} for phase 2 and
- * later, {@link #ROW_PATTERN} and {@link #ROW_PATTERN_RELEASED} (a texture laid over the fill, periodic every
- * {@link #PATTERN_PERIOD} pixels so it can scroll; the released one changes the fill itself: charred, iced, veined),
- * {@link #DAMAGE_STAGES} damage rows from {@link #ROW_DAMAGE} (then as many for the released frame) and
- * {@link #ANIM_FRAMES} motif animation frames from {@link #ROW_ANIM} (then as many from {@link #ROW_ANIM_RELEASED}).
- * Animation is only ever picking a row, sliding a texture window or changing an alpha: no per-pixel work at draw time.
+ * picture of the frame drawn by {@code tools/textures/bossbars.py}. Rows: {@link #ROW_BACK} (shadow and the track's
+ * bed; under the fill), {@link #ROW_FRONT} (the frame: rails, end pieces, crest), {@link #ROW_GLOW} (lit inlay, drawn
+ * with a pulsing alpha), the same three again from {@link #ROW_RELEASED} for phase 2 and later, {@link #ROW_PATTERN}
+ * and {@link #ROW_PATTERN_RELEASED} (a texture laid over the fill, periodic every {@link #PATTERN_PERIOD} pixels so it
+ * can scroll; the released one changes the fill itself: charred, iced, veined), {@link #DAMAGE_STAGES} damage rows
+ * from {@link #ROW_DAMAGE} (then as many for the released frame) and {@link #ANIM_FRAMES} animation frames from
+ * {@link #ROW_ANIM} (then as many from {@link #ROW_ANIM_RELEASED}). Animation is only ever picking a row, sliding a
+ * texture window or changing an alpha: no per-pixel work at draw time.
  *
  * <p>Layout, relative to the {@code y} the vanilla overlay gives a bar (all GUI units): the frame from
  * {@link #FRAME_DY}, centred on the screen (so it stays within {@code FRAME_W / 2} of the centre); its track
@@ -27,9 +31,8 @@ import net.minecraft.resources.Identifier;
  * outlined, centred over the track from {@link #NAME_DY}; the title line (or phase label) from {@link #TITLE_DY}, phase
  * pips at its right, the context badge ({@link #BADGE_X}, {@link #BADGE_Y}) at its left; both lines outlined. Both
  * text lines sit inside the frame: over the track's width the art keeps the name rows (frame rows 0 to 9) and the
- * title rows (36 on) empty, rows 10 and 35 dark only, so ornament never covers the text; past the track's ends it may
- * fill the whole height (wings, horns, flames). The frame is exactly {@link #INCREMENT} tall, so stacked bars touch
- * but never overlap.
+ * title rows (36 on) empty, rows 10 and 35 dark only, so the frame never covers the text; its small end pieces sit
+ * past the track's ends. The frame is exactly {@link #INCREMENT} tall, so stacked bars touch but never overlap.
  *
  * <p>The texture generator reads these constants from this file and mirrors {@link #draw} for its preview.
  */
@@ -37,24 +40,30 @@ public final class BossBarRenderer {
     // ---------------------------------------------------------------- geometry (GUI units; the preview script parses these)
     public static final int FRAME_W = 256;
     public static final int FRAME_H = 46;
-    public static final int TRACK_X = 46;
+    public static final int TRACK_X = 18;
     public static final int TRACK_Y = 20;
-    public static final int TRACK_W = 164;
-    public static final int TRACK_H = 7;
+    public static final int TRACK_W = 220;
+    public static final int TRACK_H = 8;
     public static final int FRAME_DY = -11;
     public static final int NAME_DY = -10;
     public static final int TITLE_DY = 25;
     /** Rows a bar takes; given to the vanilla overlay so stacked bars (ours or not) never overlap. Equals FRAME_H. */
     public static final int INCREMENT = 46;
-    public static final int BADGE = 16;
-    public static final int BADGE_X = 46;
-    public static final int BADGE_Y = 30;
+    public static final int BADGE = 10;
+    public static final int BADGE_X = 18;
+    public static final int BADGE_Y = 35;
     public static final int PIP = 5;
     public static final int PIP_GAP = 2;
+    /** Segment ticks over the track: one every 1 / TICKS of it (0 for none). */
+    public static final int TICKS = 4;
     /** Width of the sheen's bright core, pixels. */
     public static final int SHEEN_W = 3;
     /** Share of white mixed into the fill's top row. */
     public static final float SHEEN = 0.35f;
+    /** Where the fill's middle band sits between its top and bottom colours. */
+    public static final float FILL_MID = 0.5f;
+    /** Share of black over the foot of the recent-damage chunk (its bottom quarter). */
+    public static final float GHOST_SHADE = 0.25f;
     /** Share of each sheen period the sweep takes; the rest of the period the fill rests. */
     public static final float SHEEN_SWEEP = 0.4f;
     /** Released glow breathes this much faster. */
@@ -97,17 +106,19 @@ public final class BossBarRenderer {
 
         row(g, atlas, fx, fy, ROW_BACK + rowOff, -1);
 
-        // Ghost and fill (a vertical gradient), then the scrolling fill pattern, the sheen and the leading edge.
+        // The recent-damage chunk and the fill (flat bands, no gradient), then the fill pattern, the sheen and the
+        // leading edge.
         float progress = Math.clamp(v.progress(), 0f, 1f);
         int fillW = Math.round(progress * TRACK_W);
         if (progress > 0f && fillW == 0) fillW = 1;
         int ghostW = Math.round(Math.clamp(Math.max(v.ghost(), progress), 0f, 1f) * TRACK_W);
-        if (ghostW > fillW) g.fill(tx + fillW, ty, tx + ghostW, ty + TRACK_H, st.ghostArgb() != 0 ? st.ghostArgb() : sk.ghostArgb());
+        if (ghostW > fillW) {
+            g.fill(tx + fillW, ty, tx + ghostW, ty + TRACK_H, st.ghostArgb() != 0 ? st.ghostArgb() : sk.ghostArgb());
+            g.fill(tx + fillW, ty + TRACK_H - TRACK_H / 4, tx + ghostW, ty + TRACK_H, argb(GHOST_SHADE, 0x000000));
+        }
         if (fillW > 0) {
             for (int r = 0; r < TRACK_H; r++) {
-                int c = lerpRgb(st.fillTop(), st.fillBottom(), r / (float) (TRACK_H - 1));
-                if (r == 0) c = lerpRgb(c, 0xFFFFFF, SHEEN);
-                g.fill(tx, ty + r, tx + fillW, ty + r + 1, 0xFF000000 | c);
+                g.fill(tx, ty + r, tx + fillW, ty + r + 1, 0xFF000000 | bandRgb(st, r));
             }
             float speed = rel ? sk.patternScrollReleased() : sk.patternScroll();
             int off = Math.floorMod((int) Math.floor(t * speed), PATTERN_PERIOD);
@@ -116,12 +127,11 @@ public final class BossBarRenderer {
             sheen(g, sk, t, tx, ty, fillW);
             if (fillW < TRACK_W) {
                 g.fill(tx + fillW - 1, ty, tx + fillW, ty + TRACK_H, 0xFF000000 | lerpRgb(st.fillTop(), 0xFFFFFF, 0.7f));
-                if (fillW > 1) g.fill(tx + fillW - 2, ty, tx + fillW - 1, ty + TRACK_H, argb(0.45f, lerpRgb(st.fillTop(), 0xFFFFFF, 0.4f)));
             }
         }
-        for (int i = 1; i < 10; i++) {
-            int x = tx + i * TRACK_W / 10;
-            g.fill(x, ty + 1, x + 1, ty + TRACK_H - 1, sk.tickArgb());
+        for (int i = 1; i < TICKS; i++) {
+            int x = tx + i * TRACK_W / TICKS;
+            g.fill(x, ty, x + 1, ty + TRACK_H, sk.tickArgb());
         }
         if (v.flash() > 0f) g.fill(tx, ty, tx + TRACK_W, ty + TRACK_H, argb(v.flash() * 0.85f, 0xFFFFFF));
 
@@ -167,6 +177,17 @@ public final class BossBarRenderer {
         int titleRgb = v.titleIsPhase() ? lerpRgb(st.accent(), 0xFFFFFF, 0.25f + 0.5f * v.flash()) : sk.titleRgb();
         int room = TRACK_W - 2 * (Math.max(pipsW, v.badge() != null ? BADGE : 0) + 4);
         outlined(g, font, v.title(), textX, y + TITLE_DY, titleRgb, sk.outlineRgb(), room);
+    }
+
+    /**
+     * The fill's colour on track row {@code r}: a light top row, then the top colour, a middle tone and the bottom
+     * colour in flat bands (three, three and two eighths of the height), the way vanilla shades its own bars.
+     */
+    public static int bandRgb(BarStyle st, int r) {
+        if (r == 0) return lerpRgb(st.fillTop(), 0xFFFFFF, SHEEN);
+        if (r * 8 < TRACK_H * 3) return st.fillTop();
+        if (r * 8 < TRACK_H * 6) return lerpRgb(st.fillTop(), st.fillBottom(), FILL_MID);
+        return st.fillBottom();
     }
 
     /** One full-frame atlas row at the frame's place. */

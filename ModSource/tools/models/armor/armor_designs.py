@@ -132,7 +132,7 @@ def bow(m, c, mat, size=1.0, tails=4.0, knot_mat=None, face=-1.0, droop=12.0):
     km = knot_mat or mat
     m.bb(c + (-0.7 * s, -0.7 * s, -0.5), c + (0.7 * s, 0.7 * s, 0.5) + (0, 0, 0.3 * face), km)
     for sx in (-1, 1):
-        f = bf(c + (sx * 0.6 * s, 0, face * 0.25), rz=sx * -18)
+        f = bf(c + (sx * 0.6 * s, 0, face * 0.25 + sx * 0.03), rz=sx * -18)
         m.bb((min(0, sx * 2.4 * s), -0.95 * s, -0.35), (max(0, sx * 2.4 * s), 0.95 * s, 0.35), mat, f)
         # tails
         a = c + (sx * 0.5 * s, 0.4 * s, face * 0.3)
@@ -193,7 +193,7 @@ def crossed_collar(m, outer, inner, y_cross=6.2, z=-3.05, w=1.3, iw=0.6):
         bi = b + np.array([sx * 0.4, -1.4, 0])
         m.strip(ai, bi, iw, 0.3, inner, out=(0, 0, -1), off=-layer - 0.2)
     # round the back of the neck, standing a little
-    m.bb((-2.6, -1.9, 2.4), (2.6, -0.8, 3.4), outer)
+    m.bb((-2.0, -1.9, 2.4), (2.0, -0.8, 3.4), outer)
     for sx in (-1, 1):
         m.bb((min(sx * 2.0, sx * 2.9), -1.9, -3.4), (max(sx * 2.0, sx * 2.9), -0.8, 3.4), outer)
 
@@ -201,7 +201,7 @@ def crossed_collar(m, outer, inner, y_cross=6.2, z=-3.05, w=1.3, iw=0.6):
 def sandal(name, side, sole, strap, tabi=None, toe=3.7, heel=2.7, hx=2.7, y=11.5, t=0.9, thong=True):
     """Waraji / zori: a sole under the foot reaching past the toes, thong and ankle straps."""
     m = ArmorModel(name, "RIGHT_LEG" if side == "r" else "LEFT_LEG", (0, 12, 0))
-    m.bb((-hx, y + 0.35, -toe), (hx, y + t + 0.35, heel), sole)
+    m.bb((-hx, y + 0.35, -toe), (hx, y + t + 0.6, heel), sole)
     m.bb((-hx + 0.4, y + 0.1, -toe + 0.4), (hx - 0.4, y + 0.4, heel - 0.4), sole)
     if thong:
         tp = np.array([0.0, y + 0.3, -toe + 0.9])

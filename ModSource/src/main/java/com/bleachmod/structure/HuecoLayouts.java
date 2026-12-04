@@ -92,7 +92,8 @@ final class HuecoLayouts {
         BlockState sand = SiteBlocks.huecoSand();
         BlockState bone = s(Blocks.BONE_BLOCK);
         BlockState calcite = s(Blocks.CALCITE);
-        BlockState quartz = s(Blocks.SMOOTH_QUARTZ);
+        BlockState quartz = HuecoDetail.white();
+        BlockState lip = HuecoDetail.sekkisekiBricks();
         int rim = PIT_R + 2;
 
         // the bowl, its tiers and the rim
@@ -111,13 +112,13 @@ final class HuecoLayouts {
                 } else {
                     // each tier: a quartz-brick lip on its front edge, calcite seating behind, sand blown into the backs
                     double into = (d - PIT_FLOOR_R) % PIT_TIER;
-                    top = into < 1.0 ? s(Blocks.QUARTZ_BRICKS) : b.chance(x, floor, z, 0.12) ? sand : calcite;
+                    top = into < 1.0 ? lip : b.chance(x, floor, z, 0.12) ? sand : calcite;
                 }
                 b.set(x, floor, z, top);
                 if (floor < 0) b.air(x, floor + 1, z, x, 0, z);
             } else {
                 b.foundation(x, z, x, z, -1, 8, sandstone);
-                b.set(x, 0, z, d <= PIT_R + 1.5 ? s(Blocks.QUARTZ_BRICKS) : calcite);
+                b.set(x, 0, z, d <= PIT_R + 1.5 ? lip : calcite);
                 // a low parapet of bone teeth and slabs on the rim
                 if (d <= PIT_R + 1.5) {
                     boolean tooth = HuecoDetail.nearAngle(angle(x, z), 0, 15, 2.5);
@@ -178,10 +179,10 @@ final class HuecoLayouts {
         int f = -PIT_DEPTH;
         b.columns(-4, -4, 4, 4, (x, z) -> {
             double d = Math.hypot(x, z);
-            if (d <= 3.5) b.set(x, f + 1, z, quartz);
-            if (d <= 2.5) b.set(x, f + 2, z, d <= 1.5 ? s(Blocks.SMOOTH_QUARTZ) : s(Blocks.QUARTZ_BRICKS));
+            if (d <= 3.5) b.set(x, f + 1, z, HuecoDetail.sekkisekiBricks());
+            if (d <= 2.5) b.set(x, f + 2, z, d <= 1.5 ? quartz : lip);
         });
-        b.set(0, f + 2, -2, s(Blocks.CHISELED_QUARTZ_BLOCK)); // under the reward spot
+        b.set(0, f + 2, -2, HuecoDetail.negacionCrystal()); // the gold mark under the reward spot
         b.set(0, GONG_Y, 0, StructureBlocks.PIT_GONG.get().defaultBlockState());
         for (int x : new int[] {-1, 1}) b.pillar(x, 0, GONG_Y, GONG_Y + 2, bone);
         b.fill(-2, GONG_Y + 3, 0, 2, GONG_Y + 3, 0, log(Blocks.BONE_BLOCK, Direction.Axis.X));
@@ -191,7 +192,28 @@ final class HuecoLayouts {
         // hidden lights over the floor (Hueco Mundo is always night)
         for (int x = -6; x <= 6; x += 6)
             for (int z = -6; z <= 6; z += 6) if (x != 0 || z != 0) b.set(x, f + 4, z, light(13));
+
+        // Negacion lamps on spirit-stone posts either side of each ramp's head
+        for (Direction out : outs)
+            for (int w = -2; w <= 2; w += 4) {
+                int x = out.getStepX() * (PIT_R + 1) + (out.getStepX() == 0 ? w : 0);
+                int z = out.getStepZ() * (PIT_R + 1) + (out.getStepZ() == 0 ? w : 0);
+                b.set(x, 1, z, HuecoDetail.sekkisekiBricks());
+                b.set(x, 2, z, HuecoDetail.negacionLamp());
+            }
+        // the masks of past champions on the rim between the tusks, looking down into the bowl
+        for (int k = 0; k < 4; k++) {
+            double a = Math.toRadians(45 + k * 90);
+            int x = (int) Math.round((PIT_R + 1) * Math.cos(a));
+            int z = (int) Math.round((PIT_R + 1) * Math.sin(a));
+            Direction in = Math.abs(x) >= Math.abs(z) ? (x > 0 ? WEST : EAST) : (z > 0 ? NORTH : SOUTH);
+            b.set(x, 1, z, HuecoDetail.sekkisekiBricks());
+            b.set(x, 2, z, Detail.mask(PIT_TROPHIES[k], in, false));
+        }
     }
+
+    /** The champions' masks on the Proving Pit's rim (Entity lane's mask blocks). */
+    static final String[] PIT_TROPHIES = {"grand_fisher_mask", "runuganga_mask", "hooleer_mask", "adjuchas_grimmjow_mask"};
 
     // ================================================================ Privaron towers
 
@@ -247,16 +269,18 @@ final class HuecoLayouts {
         // the doorway
         b.air(-1, 1, -r - 1, 1, 4, -r + 2);
         b.fill(-2, 5, -r, 2, 5, -r, s(Blocks.CHISELED_QUARTZ_BLOCK));
+        b.set(0, 5, -r, HuecoDetail.negacionCrystal()); // the keystone: gold, where the tower's number once hung
+        b.fill(-1, 0, -r - 1, 1, 0, -r + 1, HuecoDetail.sekkisekiBricks()); // a worn spirit-stone threshold
     }
 
-    /** Pearlescent froglight lamps set into the inner face of a round wall at the given heights. */
+    /** Negacion lamps set into the inner face of a round wall at the given heights. */
     private static void wallLamps(Builder b, int r, int... ys) {
         for (int y : ys)
             for (int k = 0; k < 4; k++) {
                 double a = Math.toRadians(k * 90 + 45 + y * 7);
                 int x = (int) Math.round((r - 1) * Math.cos(a));
                 int z = (int) Math.round((r - 1) * Math.sin(a));
-                b.set(x, y, z, s(Blocks.PEARLESCENT_FROGLIGHT));
+                b.set(x, y, z, HuecoDetail.negacionLamp());
             }
     }
 
@@ -518,7 +542,7 @@ final class HuecoLayouts {
         b.fill(-4, 6, -hw - GANT_TALUS, 4, 7, -hw, white);
         b.fill(-3, 6, -hw - GANT_TALUS, 3, 6, -hw - GANT_TALUS, rivet);
         b.fill(-4, 8, -hw - GANT_TALUS, 4, 8, -hw - GANT_TALUS, HuecoDetail.slab(false));
-        b.fill(-2, 4, -hw - 1, 2, 5, -hw - 1, s(Blocks.IRON_BARS));
+        b.fill(-2, 4, -hw - 1, 2, 5, -hw - 1, Detail.sekkisekiBars());
         b.columns(-2, -hw - GANT_TALUS, 2, -hw - 1, (x, z) -> b.set(x, 0, z, white));
         // two broken storeys over the hall
         int in = hw - 2;
@@ -531,7 +555,7 @@ final class HuecoLayouts {
         // pillars round the ring
         BlockState pillar = s(Blocks.QUARTZ_PILLAR);
         for (int[] p : new int[][] {{-6, -6}, {6, -6}, {-6, 6}, {6, 6}, {-6, 0}, {6, 0}}) {
-            b.set(p[0], 1, p[1], s(Blocks.CHISELED_QUARTZ_BLOCK));
+            b.set(p[0], 1, p[1], HuecoDetail.sekkisekiBricks());
             b.pillar(p[0], p[1], 2, 11, pillar);
             b.set(p[0], 12, p[1], s(Blocks.CHISELED_QUARTZ_BLOCK));
         }
@@ -571,6 +595,9 @@ final class HuecoLayouts {
     static final int CHAMBER_FLOOR = -2;
     /** Height of the outpost wall where a stretch still stands whole. */
     static final int WALL_FULL = 8;
+    /** Mask trophies the outpost's garrison keeps (Adjuchas kinds; Entity lane's mask blocks). */
+    static final String[] OUTPOST_MASKS = {"adjuchas_grimmjow_mask", "adjuchas_shawlong_mask", "adjuchas_yylfordt_mask",
+            "adjuchas_apacci_mask", "adjuchas_sung_sun_mask"};
 
     /**
      * A ruined Arrancar outpost (Design/Structures.md): a square circuit of white walls two thick, broken into ragged
@@ -584,16 +611,17 @@ final class HuecoLayouts {
         BlockState sand = HuecoDetail.sand();
         BlockState sandstone = HuecoDetail.sandstone();
         BlockState trim = HuecoDetail.trim();
+        BlockState course = HuecoDetail.sekkisekiBricks();
         int w = OUTPOST_WALL;
         int in = w - 2;
 
-        // the courtyard: levelled, paved in patches, partly drifted over
+        // the courtyard: levelled, paved in patches, partly drifted over; the way to the chamber in dressed spirit stone
         b.clearAbove(-in, -in, in, in, 1);
         b.foundation(-w - 1, -w - 1, w + 1, w + 1, -1, 8, sandstone);
         b.columns(-in, -in, in, in, (x, z) -> {
             boolean path = Math.abs(x) <= 1 && z < CHAMBER_Z - 4;
             double n = b.noise(x, 0, z);
-            BlockState top = path ? (n < 0.15 ? sand : n < 0.75 ? trim : white) : n < 0.35 ? sand : n < 0.55 ? sandstone : n < 0.85 ? white : trim;
+            BlockState top = path ? (n < 0.15 ? sand : n < 0.75 ? course : white) : n < 0.35 ? sand : n < 0.55 ? sandstone : n < 0.85 ? white : trim;
             b.set(x, 0, z, top);
         });
 
@@ -612,7 +640,7 @@ final class HuecoLayouts {
             int h = full ? WALL_FULL : sn < 0.85 ? 3 + (int) ((sn - 0.45) * 10) : 1;
             if (!full) h -= (int) Math.round(b.noise(along, 41, side) * 1.6); // ragged top
             b.foundation(x, z, x, z, -4, 8, sandstone);
-            for (int y = -3; y <= h; y++) b.set(x, y, z, y == 3 ? sandstone : b.chance(x, y, z, 0.06) ? sandstone : white);
+            for (int y = -3; y <= h; y++) b.set(x, y, z, y == 3 ? course : b.chance(x, y, z, 0.06) ? sandstone : white);
             if (full && m == w) {
                 if (Math.floorMod(along, 2) == 0) b.set(x, h + 1, z, white);
                 if (Math.floorMod(along, 5) == 2) b.set(x, 5, z, HuecoDetail.slit());
@@ -634,7 +662,7 @@ final class HuecoLayouts {
                 b.columns(cx - 2, cz - 2, cx + 2, cz + 2, (x, z) -> {
                     int top = h - (int) Math.round(b.noise(x, h, z) * 3);
                     b.foundation(x, z, x, z, -4, 8, sandstone);
-                    for (int y = -3; y <= top; y++) b.set(x, y, z, y == 3 || y == 8 ? sandstone : white);
+                    for (int y = -3; y <= top; y++) b.set(x, y, z, y == 3 || y == 8 ? course : white);
                 });
                 b.set(cx, 5, cz - 2 * sz, HuecoDetail.slit());
                 b.set(cx - 2 * sx, 5, cz, HuecoDetail.slit());
@@ -644,11 +672,11 @@ final class HuecoLayouts {
         for (int sx : new int[] {-1, 1}) {
             int px = sx * 4;
             b.fill(px - 1, -3, -w - 1, px + 1, 9, -w + 1, white);
-            b.fill(px - 1, 3, -w - 1, px + 1, 3, -w + 1, sandstone);
-            HuecoDetail.plinth(b, px - 1, -w - 1, px + 1, -w + 1, -3, 0, sandstone);
+            b.fill(px - 1, 3, -w - 1, px + 1, 3, -w + 1, course);
+            HuecoDetail.plinth(b, px - 1, -w - 1, px + 1, -w + 1, -3, 0, HuecoDetail.sekkisekiBricks());
             HuecoDetail.cornice(b, px - 1, -w - 1, px + 1, -w + 1, 9, true);
             b.set(px, 10, -w, s(Blocks.CHISELED_QUARTZ_BLOCK));
-            b.set(px, 11, -w, HuecoDetail.soulLantern(false));
+            b.set(px, 11, -w, HuecoDetail.negacionLamp());
             b.set(px, 6, -w - 1, HuecoDetail.slit());
         }
         // the broken lintel: a stub on the left pier, its other half lying in the sand
@@ -667,7 +695,7 @@ final class HuecoLayouts {
             if (side == 2 && Math.abs(x) <= 3) continue;
             boolean whole = b.random.nextInt(4) == 0;
             int top = whole ? 6 : 1 + b.random.nextInt(5);
-            HuecoDetail.column(b, x, z, 0, top, 6, white);
+            HuecoDetail.column(b, x, z, 0, top, 6, HuecoDetail.sekkisekiBricks());
             if (!whole && b.random.nextBoolean()) HuecoDetail.fallenDrum(b, x + 2, z, b.random.nextBoolean() ? Direction.EAST : Direction.SOUTH, 2 + b.random.nextInt(2));
         }
 
@@ -679,7 +707,8 @@ final class HuecoLayouts {
             double dh = Math.hypot(x, z - cz);
             if (dh > rh + 0.5) return;
             b.foundation(x, z, x, z, f - 1, 6, sandstone);
-            b.set(x, f, z, dh < 1.5 ? s(Blocks.CHISELED_QUARTZ_BLOCK) : white);
+            // a gold Negacion seal set in the floor under the crown
+            b.set(x, f, z, dh < 0.5 ? HuecoDetail.negacionCrystal() : dh < 1.5 ? s(Blocks.CHISELED_QUARTZ_BLOCK) : white);
             for (int y = f + 1; y <= f + 8; y++) {
                 double e = Math.hypot(dh / rh, (y - f) / rv);
                 double ei = Math.hypot(dh / (rh - 1.2), (y - f) / (rv - 1.2));
@@ -715,6 +744,11 @@ final class HuecoLayouts {
         b.set(2, f + 1, cz + 2, HuecoDetail.soulLantern(false));
         b.pillar(-3, cz, f + 1, f + 2, s(Blocks.QUARTZ_PILLAR));
         b.chest(0, f + 1, cz + 4, NORTH, "las_noches_outpost");
+        // the garrison's trophies either side of the chest: two Adjuchas masks on their stands, looking at the door
+        for (int sx : new int[] {-1, 1}) {
+            String mask = OUTPOST_MASKS[(int) (b.noise(sx, f, cz) * OUTPOST_MASKS.length) % OUTPOST_MASKS.length];
+            b.set(sx * 2, f + 1, cz + 4, Detail.mask(mask, NORTH, false));
+        }
 
         // sand: drifts against the walls outside, in the courtyard corners, and over the chamber's flanks
         HuecoDetail.drift(b, -w - 6, -w - 6, w + 6, w + 6, 3, (x, z) -> {
@@ -731,6 +765,7 @@ final class HuecoLayouts {
             return m >= in ? 0.9 : m >= in - 1 ? 0.4 : 0;
         });
         HuecoDetail.rubble(b, 0, 0, w + 5, 0.05, 1, white, sandstone);
+        HuecoDetail.lilies(b, -w - 6, -w - 6, w + 6, w + 6, 0.03, 1);
 
         // two Adjuchas hold the courtyard
         b.guard(-4, 1, -4, Site.ADJUCHAS);
@@ -776,7 +811,11 @@ final class HuecoLayouts {
             double d = Math.hypot(x, z);
             if (d > 6.0) return;
             if (d > 4.5) {
-                for (int y = depth; y <= -1; y++) b.set(x, y, z, b.chance(x, y + 70, z, 0.05) ? ember : rock);
+                // ember seams, and the grey Hierro ore the Menos' bones grow from
+                for (int y = depth; y <= -1; y++) {
+                    double n = b.noise(x, y + 70, z);
+                    b.set(x, y, z, n < 0.05 ? ember : n < 0.13 ? HuecoDetail.hierroOre() : rock);
+                }
             } else {
                 b.set(x, depth - 1, z, rock);
                 double n = b.noise(x, depth, z);
@@ -808,6 +847,8 @@ final class HuecoLayouts {
         b.set(-3, -7, 2, HuecoDetail.stair(Direction.WEST, true));
         b.chest(-6, -5, 2, EAST, "menos_pit");
         for (int y = depth + 1; y <= 0; y++) b.set(-4, y, 0, SiteBlocks.ladder(EAST));
+        // what the pit is for: a Gillian's cast-off mask propped up in the bone bed, staring up at the ladder
+        b.set(2, depth + 1, 1, Detail.mask("gillian_mask", WEST, false));
 
         // four giant ribs curving up out of the floor and in towards the pit
         for (int i = 0; i < 4; i++) {
@@ -870,7 +911,6 @@ final class HuecoLayouts {
     static void lostExpeditionCamp(Builder b) {
         BlockState sand = SiteBlocks.huecoSand();
         BlockState sandstone = SiteBlocks.huecoSandstone();
-        BlockState wood = s(Blocks.STRIPPED_SPRUCE_LOG);
         int n = 3 + b.random.nextInt(3);
         int[] order = {0, 1, 2, 3, 4, 5};
         for (int i = order.length - 1; i > 0; i--) {
@@ -879,22 +919,42 @@ final class HuecoLayouts {
             order[i] = order[j];
             order[j] = t;
         }
+        // where the tents stand (drawn first, in the old order, so the grading below knows every plot)
+        int[][] tents = new int[n][];
+        for (int k = 0; k < n; k++) {
+            int slot = order[k];
+            double a = Math.toRadians(slot * 60 + 15);
+            int sunk = b.random.nextInt(2);
+            b.random.nextInt(4); // kept: the old layout drew a turn here
+            tents[k] = new int[] {slot, (int) Math.round(CAMP_RING * Math.cos(a)), (int) Math.round(CAMP_RING * Math.sin(a)), sunk};
+        }
+        // on a slope the dunes above the camp are cut back in a sand slope, one block up per block out from the nearest
+        // levelled plot (fire ring, awning, crates, tents), never a cliff of bare rock
+        List<int[]> plots = new java.util.ArrayList<>();
+        plots.add(new int[] {-5, -5, 5, 5});
+        plots.add(new int[] {-2, 3, 2, 5});
+        plots.add(new int[] {3, -2, 5, 0});
+        plots.add(new int[] {-5, 0, -3, 2});
+        for (int[] t : tents) plots.add(new int[] {t[1] - TENT_HALF_W - 1, t[2] - TENT_HALF_LEN - 1, t[1] + TENT_HALF_W + 1, t[2] + TENT_HALF_LEN + 1});
+        HuecoDetail.gradeCuts(b, -14, -14, 14, 14, (x, z) -> {
+            int best = Integer.MAX_VALUE;
+            for (int[] p : plots) {
+                int d = Math.max(Math.max(p[0] - x, x - p[2]), Math.max(p[1] - z, z - p[3]));
+                best = Math.min(best, Math.max(0, d));
+            }
+            return best;
+        });
+
         // the camp ground: the dunes cut back and filled to one level round the fire
         b.clearAbove(-5, -5, 5, 5, 1);
         b.foundation(-5, -5, 5, 5, 0, 5, sand);
 
         // tents round the fire, their doors facing it
-        for (int k = 0; k < n; k++) {
-            int slot = order[k];
-            double a = Math.toRadians(slot * 60 + 15);
-            int tx = (int) Math.round(CAMP_RING * Math.cos(a));
-            int tz = (int) Math.round(CAMP_RING * Math.sin(a));
-            int sunk = b.random.nextInt(2);
+        for (int[] t : tents) {
+            double a = Math.toRadians(t[0] * 60 + 15);
             // the tent's -z door turned to face the fire: the quarter nearest to the inward direction
             int q = Math.floorMod((int) Math.round((Math.toDegrees(a) - 90) / 90.0), 4);
-            Rotation turn = TURNS[q];
-            b.random.nextInt(4); // kept: the old layout drew a turn here
-            tent(b.sub(tx, -sunk, tz, turn, 400 + slot));
+            tent(b.sub(t[1], -t[3], t[2], TURNS[q], 400 + t[0]));
         }
 
         // the dead campfire: a ring of stones, a cold fire, three log seats
@@ -904,15 +964,18 @@ final class HuecoLayouts {
             else if (d < 1.2) b.set(x, 0, z, s(Blocks.SOUL_SOIL));
         });
         b.set(0, 1, 0, SiteBlocks.with(s(Blocks.CAMPFIRE), "lit", "false"));
-        b.fill(-1, 1, -4, 1, 1, -4, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X));
-        b.fill(3, 1, 1, 3, 1, 2, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
-        b.set(-3, 1, -2, SiteBlocks.slab(Blocks.SPRUCE_SLAB, false));
+        b.fill(-1, 1, -4, 1, 1, -4, Detail.strippedPine(Direction.Axis.X));
+        b.fill(3, 1, 1, 3, 1, 2, Detail.strippedPine(Direction.Axis.Z));
+        b.set(-3, 1, -2, SiteBlocks.slab(Detail.pineSlab(), false));
+        // the last tea: a cold kettle by the ring, a cup left on a seat
+        b.set(2, 1, -2, Detail.kettle(WEST));
+        b.set(3, 2, 2, Detail.teaCup());
 
         // the awning over the chest: four poles, a torn canvas roof, the chest and a lectern under it
         b.foundation(-2, 3, 2, 5, 0, 5, sand);
         b.clearAbove(-2, 3, 2, 5, 1);
         for (int x : new int[] {-2, 2})
-            for (int z : new int[] {3, 5}) b.pillar(x, z, 1, z == 5 ? 3 : 2, s(Blocks.SPRUCE_FENCE));
+            for (int z : new int[] {3, 5}) b.pillar(x, z, 1, z == 5 ? 3 : 2, Detail.pineFence());
         b.columns(-2, 3, 2, 5, (x, z) -> {
             if (b.noise(Math.floorDiv(x + 8, 2), 70, z) < 0.25) return; // torn
             b.set(x, z == 5 ? 4 : 3, z, z == 4 ? SiteBlocks.whiteWool() : SiteBlocks.mc("white_carpet"));
@@ -921,14 +984,15 @@ final class HuecoLayouts {
         b.chest(-1, 1, 4, NORTH, "lost_expedition");
         b.set(1, 1, 4, SiteBlocks.with(s(Blocks.LECTERN), "facing", "north"));
         b.set(-1, 1, 5, s(Blocks.BARREL));
-        b.set(1, 1, 5, SiteBlocks.with(s(Blocks.SPRUCE_TRAPDOOR), "half", "bottom"));
+        b.set(-1, 2, 5, Detail.spiritLantern()); // the expedition's lantern, still burning
+        b.set(1, 1, 5, SiteBlocks.with(Detail.pineTrapdoor().defaultBlockState(), "half", "bottom"));
 
-        // the banner of the expedition: a tall pole with a crossbar, the white banner hung from it
+        // the banner of the expedition: the Fourth Division's banner (the relief squad) planted by a tall pole, and
+        // beside it an empty sword rack: someone's Zanpakuto did not come back
         b.foundation(-4, -4, -4, -4, 0, 5, sandstone);
-        b.pillar(-4, -4, 1, 5, wood);
-        b.set(-4, 5, -5, SiteBlocks.with(s(Blocks.SPRUCE_FENCE), "south", "true"));
-        b.set(-4, 4, -5, SiteBlocks.with(SiteBlocks.of("minecraft:white_wall_banner", Blocks.BONE_BLOCK), "facing", "north"));
-        b.set(-3, 1, -4, SiteBlocks.slab(Blocks.SMOOTH_SANDSTONE_SLAB, false));
+        b.pillar(-4, -4, 1, 5, Detail.strippedPine(Direction.Axis.Y));
+        b.set(-4, 1, -5, Detail.divisionBanner(NORTH, 4));
+        b.set(-3, 1, -4, Detail.swordStand(NORTH, false));
 
         // supply crates, half swallowed by the dunes
         crates(b, 4, -1, 3);
@@ -955,6 +1019,8 @@ final class HuecoLayouts {
             int h = 4 + b.random.nextInt(3);
             HuecoDetail.deadTreeOnGround(b, (int) Math.round(12 * Math.cos(a)), (int) Math.round(12 * Math.sin(a)), h, 90 + i * 20);
         }
+        // Moon Lilies opening on the open sand round the camp
+        HuecoDetail.lilies(b, -14, -14, 14, 14, 0.035, 3);
 
         boolean survivor = b.random.nextDouble() < SURVIVOR_CHANCE;
         if (survivor) b.resident(1, 1, -2, SURVIVOR, SOUTH, 8);
@@ -969,9 +1035,9 @@ final class HuecoLayouts {
         for (int i = 0; i < Math.min(size + 1, spots.length); i++) {
             int cx = x + spots[i][0], cz = z + spots[i][1];
             boolean barrel = b.chance(cx, 61, cz, 0.45);
-            b.set(cx, 1, cz, barrel ? s(Blocks.BARREL) : s(Blocks.SPRUCE_PLANKS));
-            if (i == 0) b.set(cx, 2, cz, s(Blocks.SPRUCE_PLANKS));
-            if (i == 0 && size > 2) b.set(cx, 3, cz, SiteBlocks.with(s(Blocks.SPRUCE_TRAPDOOR), "half", "bottom"));
+            b.set(cx, 1, cz, barrel ? s(Blocks.BARREL) : Detail.pinePlanks());
+            if (i == 0) b.set(cx, 2, cz, Detail.pinePlanks());
+            if (i == 0 && size > 2) b.set(cx, 3, cz, SiteBlocks.with(Detail.pineTrapdoor().defaultBlockState(), "half", "bottom"));
         }
         // the sand heaped against the low side
         for (int[] p : new int[][] {{-1, -1}, {0, -1}, {1, -1}, {-1, 1}}) b.setIfOpen(x + p[0], 1, z + p[1], SiteBlocks.slab(Blocks.SANDSTONE_SLAB, false));
@@ -992,11 +1058,11 @@ final class HuecoLayouts {
         // the ridge pole along z, on two posts
         for (int z = -l; z <= l; z++) {
             int top = TENT_RIDGE - (slumped && z == l ? 1 : 0);
-            b.set(0, top, z, log(Blocks.STRIPPED_BIRCH_LOG, Direction.Axis.Z));
+            b.set(0, top, z, Detail.strippedPine(Direction.Axis.Z));
         }
         b.set(0, TENT_RIDGE - 1, 0, light(TENT_LIGHT)); // the last glow of a spirit lamp: the inside is never pitch dark
-        b.pillar(0, -l, 1, TENT_RIDGE - 1, s(Blocks.SPRUCE_FENCE));
-        if (!slumped) b.pillar(0, l, 1, TENT_RIDGE - 1, s(Blocks.SPRUCE_FENCE));
+        b.pillar(0, -l, 1, TENT_RIDGE - 1, Detail.pineFence());
+        if (!slumped) b.pillar(0, l, 1, TENT_RIDGE - 1, Detail.pineFence());
         // the canvas: down each side in steps, the door end open, torn in patches
         for (int z = -l; z <= l; z++)
             for (int x = -w; x <= w; x++) {
@@ -1015,8 +1081,10 @@ final class HuecoLayouts {
                 int depth = (int) Math.round((z + l) / (2.0 * l) * 2.2 + b.noise(x, 82, z) * 0.8 - 0.6);
                 for (int y = 1; y <= Math.min(depth, TENT_RIDGE - 1 - Math.abs(x)); y++) b.set(x, y, z, sand);
             }
-        b.set(-1, 1, -l + 1, SiteBlocks.mc("red_carpet"));
-        b.set(-1, 1, -l + 2, SiteBlocks.mc("red_carpet"));
+        // a sleeping mat, and in half the tents an empty sword rack beside it
+        b.set(-1, 1, -l + 1, Detail.meditationMat());
+        b.set(-1, 1, -l + 2, Detail.meditationMat());
+        if (b.chance(0, 83, 0, 0.5)) b.set(1, 1, -l + 1, Detail.swordStand(WEST, false));
         // sand drifted up the windward (+x) side and round the back
         for (int z = -l - 1; z <= l + 1; z++) {
             b.setIfOpen(w + 1, 1, z, sand);

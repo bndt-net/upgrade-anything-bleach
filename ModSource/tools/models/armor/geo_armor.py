@@ -111,7 +111,7 @@ for _s, _v in SETS.items():
 
 # what is worn together in the preview and the overlap check (a set may borrow pieces of another)
 OUTFITS = dict({s: [i for i, _ in v[1]] for s, v in SETS.items()},
-               captains_haori=["captains_haori", "shihakusho_kosode", "shihakusho_hakama", "shihakusho_waraji"])
+               captains_haori=["captains_haori", "shihakusho_hakama", "shihakusho_waraji"])
 
 ITEMS = {}      # item -> (asset, slot)
 for _asset, _items in SETS.values():
@@ -181,8 +181,45 @@ def designs():
         try:
             for m in ad.BUILDERS[s]():
                 out.setdefault(m.item, []).append(m)
+                out[m.item] += onto_arms(m)
         finally:
             ak.FIT = None
+    return out
+
+
+ARM_PIVOT = {"r": np.array([-5.0, 2.0, 0.0]), "l": np.array([5.0, 2.0, 0.0])}
+
+
+def onto_arms(m):
+    """A fixed part on the body that covers an arm (a mantle over the shoulder, the side of a cloak) is cut
+    by that arm every time it swings. Its boxes that lie wholly beside the chest, round the upper arm, are
+    taken off the body and hung on the arm instead, as <part>_arm_r / _arm_l: shoulder caps that turn with the arm.
+    The boxes keep their place and their paint (the new part's anchor is chosen so nothing moves)."""
+    if m.bone != "BODY" or m.sway != "NONE":
+        return []
+    moved = {"r": [], "l": []}
+    keep = []
+    for el in m.els:
+        C = ak.to_bone(m, el.to_model(np.array(box_corners(el.lo, el.hi))))
+        lo, hi = C.min(0), C.max(0)
+        side = "l" if lo[0] > 0 else "r" if hi[0] < 0 else None
+        near = min(abs(lo[0]), abs(hi[0]))
+        # beside the chest (not on its front or back), level with the arm, and touching the arm's own space
+        if side and near >= 4.3 and hi[1] > -1.0 and hi[1] <= 6.5 and (lo[1] + hi[1]) / 2 <= 4.5 and lo[2] < 2.4 and hi[2] > -2.4:
+            moved[side].append(el)
+        else:
+            keep.append(el)
+    out = []
+    for side, els in moved.items():
+        if not els:
+            continue
+        a = ak.ArmorModel("%s_arm_%s" % (m.id, side), "RIGHT_ARM" if side == "r" else "LEFT_ARM", (0, 0, 0))
+        a.fit = None
+        a.anchor = m.anchor - ARM_PIVOT[side]
+        a.els = els
+        a.row(m.item)
+        out.append(a)
+    m.els = keep
     return out
 
 

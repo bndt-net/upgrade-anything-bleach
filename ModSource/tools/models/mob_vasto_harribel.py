@@ -22,7 +22,7 @@ from parts import hole, cero_marker
 from registry import mob
 from sculpt import blob, limb, spike, rseg, oseg, smat, plate, curve, lerp, vadd, vsub, vmul, vnorm
 from anims2 import track, put, clip, wave
-from kit_hollow import vasto_set, ramp, eye_socket
+from kit_hollow import vasto_set, ramp, eye_socket, scale_model
 
 GREEN = "#3ee08e"
 
@@ -35,6 +35,7 @@ KNEE = (2.05, 7.5, -0.3)
 ANKLE = (1.95, 1.7, 0.3)
 HEAD_C = (0.0, 27.1, 0.05)      # skull centre
 HEAD_R = (2.45, 2.75, 2.55)     # skull radii (about 1.2 x realistic)
+SCALE = 1.06                    # uniform scale applied after building (feet stay on the ground)
 
 
 def mx(p, sx):
@@ -45,16 +46,17 @@ def mx(p, sx):
 @mob("vasto_harribel")
 def vasto_harribel():
     m = Model("vasto_harribel", density=3.0, tex_max=512, rig="biped")
-    skin = smat(m, "skin", "#b27a4f", light="#ca966a", dark="#8f5e3b", edge="#5a381f", style="soft", ao=0.12,
+    skin = smat(m, "skin", "#c48d5e", light="#d9a777", dark="#a06c43", edge="#6a4326", style="soft", ao=0.12,
                 hgrad=0.05)
-    arm = smat(m, "armour", "#eeeae0", light="#fdfcf8", dark="#cdc6b6", edge="#8a8273", style="ivory", ao=0.1)
-    armd = smat(m, "armour_dk", "#d8d1c1", light="#ebe6da", dark="#b7ae9c", edge="#776f61", style="ivory", ao=0.06)
-    teeth = smat(m, "teeth", "#f8f5ec", light="#ffffff", dark="#d6d0c1", edge="#958d7f", style="ivory", ao=0.0)
-    steel = smat(m, "blade", "#e6e5df", light="#f8f8f4", dark="#bebcb2", edge="#7a7768", style="ivory", ao=0.0,
+    arm = smat(m, "armour", "#eeeae0", light="#fdfcf8", dark="#cdc6b6", edge="#8a8273", style="soft", ao=0.1, noise=0.02)
+    armd = smat(m, "armour_dk", "#d8d1c1", light="#ebe6da", dark="#b7ae9c", edge="#776f61", style="soft", ao=0.06, noise=0.02)
+    teeth = smat(m, "teeth", "#f8f5ec", light="#ffffff", dark="#d6d0c1", edge="#958d7f", style="soft", ao=0.0)
+    steel = smat(m, "blade", "#d6d6d0", light="#ebebe6", dark="#b2b1a8", edge="#6f6d61", style="soft", ao=0.0, noise=0.015,
                  hgrad=0.02)
-    edge = smat(m, "edge", "#f6f8f8", light="#ffffff", dark="#cfd6da", edge="#8e989e", style="soft", ao=0.0,
+    edge = smat(m, "edge", "#f7fcff", light="#ffffff", dark="#d8e6ee", edge="#9fb4c2", style="soft", ao=0.0,
                 noise=0.01, hgrad=0.0)
     hair = smat(m, "hair", "#e8c55c", light="#f8de86", dark="#c69e3a", edge="#7d5f1b", style="shag")
+    gum = smat(m, "gum", "#3a1c1e", light="#55292a", dark="#261113", edge="#120708", style="soft", ao=0.0, hgrad=0.0)
     hdk = smat(m, "hair_dk", "#d3ad46", light="#e9c868", dark="#ad8630", edge="#6a4f15", style="shag")
 
     # ================================================================== legs
@@ -71,8 +73,8 @@ def vasto_harribel():
         g0, g1, g2 = (x, 6.6, -0.75), (sx * 2.0, 4.6, -0.5), (sx * 1.95, 1.9, -0.05)
         limb(low, [g0, g1, g2], [3.25, 3.4, 2.55], arm, heights=[2.6, 2.9, 2.15])
         oseg(low, (x, 6.5, -2.15), (sx * 1.95, 2.5, -1.25), 0.7, 0.55, armd)                         # front ridge
-        blob(low, (x, 7.7, -1.05), (1.35, 1.1, 0.75), arm, layers=2, ring=2)                            # kneecap
-        spike(low, (x, 8.2, -1.4), (x, 9.7, -2.1), 0.95, arm, n=2)                                      # knee spike
+        blob(low, (x, 6.95, -1.45), (1.1, 0.8, 0.65), arm, layers=2, ring=2)                            # kneecap
+        blob(low, (x, 6.55, -0.6), (1.75, 0.35, 1.6), armd, layers=1, ring=2)                           # greave rim
         blob(low, (sx * 1.95, 1.75, 0.15), (1.4, 0.5, 1.45), armd, layers=1, ring=3)                    # ankle ring
         # sabaton: pointed bone foot
         limb(low, [(sx * 1.95, 1.15, 0.25), (sx * 1.95, 0.7, -2.4)], [2.3, 1.8], arm, heights=[1.6, 1.1])
@@ -104,12 +106,15 @@ def vasto_harribel():
     hole(body, (0, 16.35, -1.72), (1.3, 1.4), "north", rim_mat=arm, rim=0.3, depth=0.3)
     # belt, loin plates, tassets
     blob(body, (0, 15.2, 0.2), (4.15, 0.55, 2.65), armd, layers=1, ring=3)
-    plate(body, (0, 12.95, -2.55), 3.2, 3.0, 0.8, arm, layers=3, bulge=0.3)
-    plate(body, (0, 13.05, 2.85), 3.6, 3.2, 0.8, arm, layers=3, bulge=0.3, rot=(0, 180, 0))
+    for i, (w, y) in enumerate(((3.4, 14.1), (2.6, 13.0), (1.6, 11.95), (0.8, 11.0))):           # front loin plate
+        body.cube((w, 1.15, 0.75 + 0.05 * (i % 2)), c=(0, y, -2.55 - 0.08 * i), mat=arm if i % 2 == 0 else armd)
+    for i, (w, y) in enumerate(((3.6, 14.1), (2.6, 13.0), (1.4, 12.0))):                         # back loin plate
+        body.cube((w, 1.15, 0.75 + 0.05 * (i % 2)), c=(0, y, 2.85 + 0.08 * i), mat=arm if i % 2 == 0 else armd)
     for sx in (-1, 1):
-        c1, c2 = (sx * 4.25, 13.6, 0.0), (sx * 4.8, 11.6, -0.1)
-        body.cube((1.0, 3.8, 4.4), c=c1, mat=arm, rot=(0, 0, -sx * 14), piv=c1)
-        body.cube((0.9, 2.6, 3.8), c=c2, mat=armd, rot=(0, 0, -sx * 17), piv=c2)
+        c1, c2, c3 = (sx * 4.2, 13.7, -0.1), (sx * 4.6, 12.1, -0.2), (sx * 4.95, 10.7, -0.3)
+        body.cube((0.8, 2.6, 3.6), c=c1, mat=arm, rot=(0, 0, -sx * 16), piv=c1)
+        body.cube((0.7, 2.2, 3.1), c=c2, mat=armd, rot=(0, 0, -sx * 19), piv=c2)
+        body.cube((0.6, 1.8, 2.5), c=c3, mat=arm, rot=(0, 0, -sx * 22), piv=c3)
 
     # ================================================================== arms
     for side, sx in (("left", 1), ("right", -1)):
@@ -118,11 +123,11 @@ def vasto_harribel():
         limb(a, [sh, lerp(sh, el, 0.4), el], [2.5, 2.35, 2.0], skin, heights=[2.6, 2.4, 2.0])          # bare upper arm
         # shark-fin pauldron: domed shell, a stepped lower rim, a swept dorsal fin
         blob(a, (sx * 5.65, 22.5, 0.1), (1.95, 1.35, 2.15), arm, layers=2, ring=3, ylim=(-0.3, 1.0))
-        blob(a, (sx * 5.9, 21.35, 0.1), (1.85, 0.45, 2.0), armd, layers=1, ring=2)
-        top = 28.2 if sx < 0 else 26.6
+        blob(a, (sx * 5.85, 21.4, 0.1), (1.7, 0.45, 1.9), armd, layers=1, ring=2)
+        top = 29.2 if sx < 0 else 27.6
         pts = curve((sx * 5.95, 23.2, 0.5), (sx * 6.1, 24.8, 0.9), (sx * 6.2, top - 1.4, 2.2), (sx * 6.35, top, 3.8), 4)
         for i in range(4):
-            chord = lerp(3.6, 1.1, i / 3)
+            chord = lerp(4.4, 1.3, i / 3)
             oseg(a, pts[i], pts[i + 1], 0.55 + 0.04 * (i % 2), chord, arm, overlap=0.35)
         spike(a, pts[4], vadd(pts[4], (sx * 0.1, 0.8, 1.2)), 0.5, arm, n=1, h0=0.9)
         low = m.bone("arm_%s_lower" % side, "arm_" + side, el)
@@ -155,35 +160,34 @@ def vasto_harribel():
     hc, hr = HEAD_C, HEAD_R
     limb(head, [(0, 22.4, 0.3), (0, 25.0, 0.1)], [2.2, 2.0], skin)                               # neck
     blob(head, hc, hr, skin, layers=4, dens=1.3)                                                 # skull
-    oseg(head, (-1.75, 28.3, -2.5), (1.75, 28.3, -2.5), 0.55, 0.45, skin, dens=1.5)              # brow
-    head.cube((0.55, 0.95, 0.5), c=(0, 27.0, -2.7), mat=skin, dens=2.0)                           # nose bridge
+    oseg(head, (-1.75, 28.5, -2.5), (1.75, 28.5, -2.5), 0.55, 0.45, skin, dens=1.5)              # brow
+    head.cube((0.55, 0.9, 0.5), c=(0, 27.15, -2.7), mat=skin, dens=2.0)                           # nose bridge
     for sx in (-1, 1):
-        eye_socket(head, (sx * 0.95, 27.55, -2.5), (1.15, 0.8), GREEN, iris_frac=0.55, depth=0.3, dark="#160d10",
+        eye_socket(head, (sx * 0.95, 27.75, -2.5), (1.15, 0.8), GREEN, iris_frac=0.55, depth=0.3, dark="#160d10",
                    dens=3.0)
 
     # mask: lower face and neck, a high collar with a row of teeth on top
     jaw = m.bone("jaw", "head", (0, 26.4, 0.6))
-    front = plate(jaw, (0, 25.0, -1.95), 5.2, 3.4, 1.4, arm, layers=4, bulge=0.55, round_=0.45, dens=1.5)
+    front = plate(jaw, (0, 24.9, -1.95), 4.9, 3.2, 1.4, arm, layers=4, bulge=0.6, round_=0.7, dens=1.5)
 
     def seams(fc):
         fc.fline(0.5, 0.0, 0.5, 1.0, 1)
-    for c in front[1:]:
+    for c in front[2:]:
         c.decal("north", seams)
-
-    def jawline(fc):
-        fc.fline(0.04, 0.55, 0.3, 0.35, 0)
-        fc.fline(0.96, 0.55, 0.7, 0.35, 0)
-    front[1].decal("north", jawline)
+    jaw.cube((4.0, 0.6, 0.4), c=(0, 26.45, -2.6), mat=gum, dens=2.0)                             # gum behind the teeth
     for sx in (-1, 1):
-        oseg(jaw, (sx * 2.3, 26.6, -1.75), (sx * 2.45, 23.6, -1.0), 0.8, 2.6, arm, dens=1.5)       # cheek guard
+        cg = oseg(jaw, (sx * 2.2, 26.4, -1.75), (sx * 2.45, 23.6, -1.0), 0.8, 2.6, arm, dens=2.0)  # cheek guard
+
+        def gills(fc):
+            for k in range(3):
+                fc.fline(0.25 + 0.2 * k, 0.25, 0.38 + 0.2 * k, 0.75, 0)
+        cg.decal("west" if sx > 0 else "east", gills)
         oseg(jaw, (sx * 2.55, 26.3, -0.6), (sx * 2.7, 24.0, 0.3), 0.6, 1.6, armd, dens=1.5)        # ear plate
     for i in range(8):
-        x = -1.9 + 3.8 * i / 7
-        L = 0.7 if i % 2 == 0 else 0.5
-        spike(jaw, (x, 26.45, -2.75), (x * 0.97, 26.45 + L, -2.8), 0.42, teeth, n=1, w1=0.12, dens=2.5)
+        x = -1.75 + 3.5 * i / 7
+        L = 0.85 if i in (0, 3, 4, 7) else 0.6
+        spike(jaw, (x, 26.2, -2.85), (x * 0.97, 26.2 + L, -2.9), 0.5, teeth, n=1, w1=0.12, dens=2.5)
     blob(head, (0, 23.9, 0.4), (2.95, 1.05, 2.75), arm, layers=2, ring=3, dens=1.2)              # collar ring
-    for x in (-1.3, 0.0, 1.3):                                                                    # collar spines
-        spike(head, (x, 24.4, 2.6), (x * 1.25, 25.9, 3.7), 0.7, armd, n=1)
 
     # hair: cap, back mass, fringe, side locks, layered back locks, three long locks (bones braid_1..3)
     blob(head, (0, 27.85, 0.45), (2.8, 2.55, 2.75), hair, layers=3, ylim=(0.1, 1.0), dens=1.2)
@@ -197,19 +201,22 @@ def vasto_harribel():
         oseg(head, (sx * 2.75, 28.6, -0.9), (sx * 2.95, 24.4, -0.6), 0.9, 1.7, hair)
         spike(head, (sx * 2.95, 24.5, -0.6), (sx * 3.0, 22.9, -0.4), 0.9, hair, n=1, h0=1.7)
     for x, dz in ((-1.0, 0.2), (0.0, -0.1), (1.0, 0.3)):                                       # top tufts
-        spike(head, (x, 29.9, dz), (x * 1.3, 30.75, dz + 1.7), 1.3, hair, n=1)
+        spike(head, (x, 30.0, dz - 0.6), (x * 1.3, 30.35, dz + 1.8), 1.3, hair, n=1, h0=0.8)
     for x, yb in ((-2.15, 23.0), (-0.75, 22.4), (0.75, 22.6), (2.15, 23.2)):                  # layered back locks
         spike(head, (x, 26.6, 2.95), (x * 1.08, yb, 3.4), 1.35, hair, n=2, h0=0.85)
-    for k, (x, yb) in enumerate(((-1.4, 17.6), (0.0, 16.2), (1.4, 17.9))):
-        p0 = (x, 25.8, 3.1)
-        p1 = (x * 1.08, 21.6, 3.55)
-        p2 = (x * 1.14, lerp(21.6, yb, 0.6), 3.5)
+    for sx in (-1, 1):                                                                           # outer long locks
+        spike(head, (sx * 2.45, 25.6, 2.5), (sx * 3.0, 20.2, 3.0), 1.5, hdk, n=2, h0=0.9, bend=(sx * 0.3, 0, 0.3))
+    for k, (x, yb) in enumerate(((-1.55, 17.4), (0.0, 16.0), (1.55, 17.8))):
+        p0 = (x, 25.8, 3.15)
+        p1 = (x * 1.1, 21.6, 3.6)
+        p2 = (x * 1.18, lerp(21.6, yb, 0.6), 3.55)
         b = m.bone("braid_%d" % (k + 1), "head", p0)
-        oseg(b, p0, p1, 1.6, 0.9, hair if k != 1 else hdk, overlap=0.3)
-        oseg(b, p1, p2, 1.35, 0.8, hair, overlap=0.3)
-        spike(b, p2, (x * 1.18, yb, 3.35), 1.1, hair, n=2, h0=0.7)
+        oseg(b, p0, p1, 2.0, 0.95, hair if k != 1 else hdk, overlap=0.3)
+        oseg(b, p1, p2, 1.7, 0.85, hair, overlap=0.3)
+        spike(b, p2, (x * 1.25, yb, 3.4), 1.4, hair, n=2, h0=0.75)
 
-    m.params.update(anims=harribel_anims, hs=0.9)
+    scale_model(m, SCALE)                   # built at 30.5 px to the crown; shown at about 32.3 px
+    m.params.update(anims=harribel_anims, hs=0.9 * SCALE)
     return m
 
 
@@ -218,27 +225,26 @@ def blade(m, wr, steel, edge, trim):
     Spine straight along D, the cutting edge curving from broad near the gauntlet to the tip; the flat is turned
     30 degrees toward the front so it reads from the front as well as the side."""
     bl = m.bone("blade", "arm_right_lower", wr)
-    head = math.radians(30)
+    head = math.radians(35)
     hvec = (-math.sin(head), 0.0, -math.cos(head))          # forward and outward (mob's right is -X)
     D = vnorm(vadd((0, -1.0, 0), vmul(hvec, 0.16)))
     hd = sum(hvec[i] * D[i] for i in range(3))
     W = vnorm(vsub(hvec, vmul(D, hd)))                      # across the blade, toward the edge
-    Lb = 11.0
-    S0 = vadd(vadd(wr, (0, 1.2, 0)), vmul(W, -1.0))
+    Lb = 14.0
+    S0 = vadd(vadd(wr, (0, 2.2, 0)), vmul(W, -1.0))
 
     def S(u):
         return vadd(S0, vmul(D, Lb * u))
 
     def width(u):                                           # shark-fin profile
-        pts = [(0.0, 3.4), (0.22, 4.3), (0.45, 3.9), (0.68, 2.9), (0.86, 1.7), (1.0, 0.0)]
+        pts = [(0.0, 2.3), (0.16, 3.3), (0.5, 3.1), (0.76, 2.7), (0.9, 1.5), (1.0, 0.0)]
         for (u0, w0), (u1, w1) in zip(pts, pts[1:]):
             if u <= u1:
                 f = (u - u0) / (u1 - u0)
-                f = f * f * (3 - 2 * f)
                 return lerp(w0, w1, f)
         return 0.0
 
-    us = [0.0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.84]
+    us = [0.0, 0.16, 0.32, 0.48, 0.64, 0.78, 0.9]
     for i in range(len(us) - 1):
         u0, u1 = us[i], us[i + 1]
         wmax = max(width(u0), width(u1)) - 0.1
@@ -248,14 +254,14 @@ def blade(m, wr, steel, edge, trim):
         # bevelled edge: a thinner, brighter strip along the curved edge
         e0 = vadd(S(u0), vmul(W, width(u0) + 0.12))
         e1 = vadd(S(u1), vmul(W, width(u1) + 0.12))
-        oseg(bl, e0, e1, 0.32, 0.55, edge, overlap=0.15, dens=1.5)
+        oseg(bl, e0, e1, 0.34, 0.7, edge, overlap=0.15, dens=1.5)
     # the tip
     u = us[-1]
     spike(bl, vadd(S(u), vmul(W, width(u) / 2)), vadd(S(1.0), vmul(W, 0.15)), 0.62, steel, h0=width(u), w1=0.2, n=2)
     spike(bl, vadd(S(u), vmul(W, width(u) + 0.12)), vadd(S(1.0), vmul(W, 0.25)), 0.32, edge, h0=0.5, w1=0.12, n=1)
     # raised spine along the back and a ridge down the middle of the flat
     for u0, u1 in ((0.0, 0.32), (0.32, 0.64), (0.64, 0.92)):
-        oseg(bl, vadd(S(u0), vmul(W, 0.3)), vadd(S(u1), vmul(W, 0.3)), 1.0 - 0.1 * u0, 0.75, trim, overlap=0.1)
+        oseg(bl, vadd(S(u0), vmul(W, 0.3)), vadd(S(u1), vmul(W, 0.3)), 1.15 - 0.15 * u0, 0.8, trim, overlap=0.1)
     for u0, u1 in ((0.04, 0.36), (0.36, 0.7)):
         a = vadd(S(u0), vmul(W, width(u0) * 0.5))
         b = vadd(S(u1), vmul(W, width(u1) * 0.5))

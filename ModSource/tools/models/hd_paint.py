@@ -391,15 +391,15 @@ def marks_default(P, N, bone, mat, along):
 def marks_runuganga(P, N, bone, mat, along):
     """Sand laid down in layers: dark bedding lines with a pale band under each, on the upright faces."""
     if mat in ("sand", "sand2") and abs(N[1]) < 0.7:
-        ph = np.mod(P[..., 1] + 1.1 * vnoise(P * (1.0, 0.0, 1.0), 1 / 6.0, 901), 2.8)
-        return -0.15 * (ph < 0.28) + 0.06 * ((ph >= 0.28) & (ph < 0.75))
+        ph = np.mod(P[..., 1] + 2.4 * vnoise(P * (1.0, 0.0, 1.0), 1 / 14.0, 901), 6.5)
+        return -0.15 * (ph < 0.8) + 0.06 * ((ph >= 0.8) & (ph < 2.2))
     return 0.0
 
 
 def marks_hooleer(P, N, bone, mat, along):
     """Tar: wet lit runs down the sides and dull patches between them."""
     if mat in ("tar", "tar2") and abs(N[1]) < 0.7:
-        Q = P * (1.0, 0.14, 1.0)
+        Q = P * (0.36, 0.05, 0.36)
         run = line(vnoise(Q, 1 / 1.5, 77), 0.07)
         return 0.20 * run - 0.09 * (vnoise(Q, 1 / 2.6, 78) > 0.3) * (1.0 - run)
     return 0.0
@@ -519,6 +519,9 @@ def paint_hd(m, K=4):
     model_h = max(1.0, hi[1])
     names = {id(v): k for k, v in m.mats.items()}
     opts = OPTS.get(m.id, DEFAULT_OPTS)
+    # A colossus has few texels per model pixel; patterns sized in model pixels would fall between its texels
+    # and read as noise. They are enlarged until a plate or a crack is a few texels across again.
+    grain = min(1.0, m.used_density * K / PATTERN_TEXELS)
     limbs = limb_table(m, mats, cubes, boxes)
     sockets = [i for i, c in enumerate(cubes) if c.mat.style == "flat" and sum(c.mat.base[:3]) < 180]
     img = np.zeros((m.tex_h * K, m.tex_w * K, 4), dtype=np.uint8)
@@ -543,6 +546,7 @@ def paint_hd(m, K=4):
             W, H = w * K, h * K
             P, N = face_points(boxes[ci], face, W, H)
             ao = occlusion(P, N, boxes, ci, centres, radii)
+            Pd = P * grain          # where the surface patterns are looked up
             if mat.style == "hole":
                 rgb = np.asarray(Image.fromarray(base.rgba, "RGBA").resize((W, H), Image.BILINEAR))[..., :3].astype(float)
             elif mat.style == "flat":
@@ -567,8 +571,8 @@ def paint_hd(m, K=4):
                         val -= EDGE_DARK * np.clip(1.0 - (span - dist) / EDGE_WIDTH, 0.0, 1.0)[:, None]
                 punch = opts.get("punch", 1.0)
                 val -= AO_STRENGTH * (0.7 + 0.3 * punch) * (0.6 + 0.4 * min(1.0, getattr(mat, "ao", 0.14) / 0.14)) * ao
-                val += BLOTCH * fbm(P, 1 / 5.0, seed + 31)
-                val += punch * detail(mat.style, P, seed, mat)
+                val += BLOTCH * fbm(Pd, 1 / 5.0, seed + 31)
+                val += punch * detail(mat.style, Pd, seed, mat)
                 ys, xs = np.mgrid[0:H, 0:W]
                 along = None
                 limb = limbs.get(c.bone.name)
@@ -596,7 +600,7 @@ def paint_hd(m, K=4):
                 rgb = ramp_colour(mat.ramp, val)
                 hue = opts.get("hue", {})
                 swing = HUE_SWING * hue.get(key, hue.get("*", 1.0)) * STYLE_HUE.get(mat.style, 1.0)
-                turn = swing * (vnoise(P, 1 / 4.5, seed + 55) + 0.5 * chunk[ys // 2, xs // 2] - 0.5 * ao)
+                turn = swing * (vnoise(Pd, 1 / 4.5, seed + 55) + 0.5 * chunk[ys // 2, xs // 2] - 0.5 * ao)
                 rgb = hue_turn(rgb, turn)
                 shade = np.clip((0.6 - val) / 0.45, 0.0, 1.0)[..., None]
                 shine = np.clip((val - 0.7) / 0.3, 0.0, 1.0)[..., None]
@@ -663,6 +667,7 @@ HD_MOBS = {
     "vasto_harribel", "vasto_baraggan", "vasto_ulquiorra", "vasto_white", "vasto_horned",
     "bawabawa",
 }
+PATTERN_TEXELS = 4.0      # the patterns are drawn for at least this many texels per model pixel
 TARGET_DENSITY = 6.0      # texels per model pixel aimed for
 MAX_SIDE = 1536           # largest texture side written
 

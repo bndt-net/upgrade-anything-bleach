@@ -27,8 +27,8 @@ IRIS = "#ff8a1a"
 IRIS2 = "#ffcf4a"
 VEIN = "#9c2a24"
 
-E = (0.0, 76.0, -32.0)          # centre of the eyeball
-ER = (20.0, 16.0, 13.0)         # its radii
+E = (0.0, 77.5, -33.0)          # centre of the eyeball
+ER = (25.0, 20.0, 14.5)         # its radii
 
 
 def mz(x):
@@ -46,15 +46,20 @@ def ring_pt(lam, rx, rz, y, cz):
     return (math.sin(a) * rx, y, cz - math.cos(a) * rz)
 
 
-def roll(bone, y, rx, rz, cz, mats, lams, size, seed):
-    """A roll of flesh round the mass: blobs laid along an ellipse, long side along it, each sagging a little."""
-    out = []
-    for i, lam in enumerate(lams):
+def roll(bone, y, rx, rz, cz, lam0, lam1, n, w, h, mats, seed, sag=2.5):
+    """A roll of flesh round the mass: a thick rounded band along an ellipse arc (lam in degrees, 0 = front,
+    90 = the left flank), bulging out and sagging a little between the points."""
+    pts, ws, hs = [], [], []
+    for i in range(n + 1):
+        lam = lam0 + (lam1 - lam0) * i / n
         j = h01(seed, i)
-        p = ring_pt(lam, rx, rz, y - 2.0 * j, cz)
-        r = (size[0] * (0.85 + 0.3 * j), size[1] * (0.9 + 0.25 * h01(seed, i, 1)), size[2])
-        out.append((p, r))
-        blob(bone, p, r, mats[i % len(mats)], layers=2, ring=3 if i % 2 else 2, rot=(0, round(-lam, 2), 0))
+        pts.append(ring_pt(lam, rx * (1 + 0.04 * j), rz * (1 + 0.04 * j), y - sag * j, cz))
+        ws.append(w * (0.85 + 0.3 * j))
+        hs.append(h * (0.85 + 0.3 * h01(seed, i, 1)))
+    out = []
+    for i in range(n):
+        out += rseg(bone, pts[i], pts[i + 1], (ws[i] + ws[i + 1]) / 2, (hs[i] + hs[i + 1]) / 2,
+                    mats[i % len(mats)], k=0.7, overlap=2.4)
     return out
 
 
@@ -87,8 +92,8 @@ def veins(seed, n=6):
 @mob("hooleer")
 def hooleer():
     m = Model("hooleer", density=0.42, tex_max=512, rig="blob")
-    tar = smat(m, "tar", "#1d1a22", light="#3a3542", dark="#121016", edge="#060508", style="hide", mottle=0.08,
-               hgrad=0.12)
+    tar = smat(m, "tar", "#1c1921", light="#3e3848", dark="#110f15", edge="#060508", style="soft", mottle=0.05,
+               hgrad=0.12, hl=0.16)
     tar2 = smat(m, "tar2", "#24202a", light="#423c4c", dark="#16131a", edge="#08070a", style="hide", mottle=0.08)
     lid = smat(m, "lid", "#2a2430", light="#4a4254", dark="#19151d", edge="#09080b", style="soft", ao=0.22,
                hl=0.14)
@@ -104,200 +109,195 @@ def hooleer():
 
     # ------------------------------------------------------------------ the mass
     body = m.bone("body", "root", (0, 20.0, 0))
-    blob(body, (0, 33.0, 4.0), (54.0, 25.0, 48.0), tar, layers=5)                 # heavy bottom bulk
-    blob(body, (0, 65.0, 6.0), (46.0, 27.0, 40.0), tar, layers=5)                 # middle bulk (the face)
-    blob(body, (0, 95.0, 10.0), (36.0, 21.0, 31.0), tar2, layers=4)               # upper bulk
-    blob(body, (0, 116.0, 13.0), (22.0, 11.0, 19.0), tar, layers=2)               # crown
-    # rolls of flesh where one bulk sags over the next (the face side is left smooth)
-    side = [55, 75, 95, 115, 135, 155, 180, 205, 225, 245, 265, 285, 305]
-    roll(body, 59.0, 49.0, 43.0, 5.0, (tar2, tar), side, (13.0, 7.0, 9.0), "r1")
-    roll(body, 87.0, 40.0, 34.0, 9.0, (tar, tar2), [60, 85, 110, 135, 160, 200, 225, 250, 275, 300],
-         (12.0, 6.0, 8.0), "r2")
-    roll(body, 108.0, 30.0, 26.0, 12.0, (tar2,), [50, 90, 130, 180, 230, 270, 310], (10.0, 5.0, 7.0), "r3")
-    hole(body, (47.5, 74.0, 16.0), (11.0, 11.0), "west", rim_mat=tar2, rim=2.4, depth=2.5)
+    blob(body, (0, 27.0, 5.0), (58.0, 25.0, 51.0), tar, layers=4)                 # heavy bottom bulk
+    blob(body, (0, 67.0, 6.0), (47.0, 30.0, 41.0), tar, layers=5)                 # middle bulk (the face)
+    blob(body, (0, 99.0, 12.0), (37.0, 28.0, 31.0), tar2, layers=6, ylim=(-0.75, 1.0))  # upper bulk, domed
+    blob(body, (2.0, 125.5, 14.0), (17.0, 4.0, 14.0), tar, layers=1, ring=3)            # rounded crown
+    # sagging swellings on the back and flanks, so it is not the same all round
+    blob(body, (16.0, 66.0, 40.0), (24.0, 22.0, 14.0), tar2, layers=2, rot=(0, -20, 0))
+    blob(body, (-18.0, 36.0, 42.0), (30.0, 21.0, 14.0), tar, layers=2, rot=(0, 18, 0))
+    blob(body, (-40.0, 88.0, 18.0), (12.0, 14.0, 16.0), tar, layers=2, ring=3)
+    # rolls of flesh where one bulk sags over the next; at the front they become the brow, cheeks and chin
+    roll(body, 16.0, 61.0, 54.0, 5.0, -180, 180, 10, 12.0, 12.0, (tar2, tar), "r0", sag=4.0)
+    roll(body, 55.0, 52.0, 46.0, 5.0, 58, 302, 7, 10.0, 11.0, (tar, tar2), "r1", sag=6.0)
+    roll(body, 90.0, 40.0, 35.0, 10.0, 48, 312, 7, 9.0, 10.0, (tar2, tar), "r2", sag=5.0)
+    hole(body, (47.0, 76.0, 16.0), (11.0, 11.0), "west", rim_mat=tar2, rim=2.4, depth=2.5)
 
     # tar running off the overhangs
-    for k, (lam, y, L, rx, rz, cz) in enumerate(((65, 53, 16, 54, 48, 5), (100, 52, 22, 55, 48, 5),
-                                                 (150, 53, 18, 54, 47, 5), (200, 52, 24, 54, 47, 5),
-                                                 (250, 53, 14, 55, 48, 5), (290, 52, 20, 54, 48, 5),
-                                                 (120, 82, 14, 45, 39, 9), (215, 82, 18, 45, 39, 9),
-                                                 (290, 82, 12, 45, 39, 9), (165, 104, 10, 34, 30, 12))):
+    for k, (lam, y, L, rx, rz, cz) in enumerate(((140, 47, 20, 55, 48, 5), (268, 47, 14, 55, 49, 5),
+                                                 (120, 83, 14, 45, 39, 10), (230, 83, 18, 45, 39, 10))):
         p = ring_pt(lam, rx, rz, y, cz)
-        drip(body, p, L, 3.6 - 0.04 * L, tar2 if k % 2 else tar,
+        drip(body, p, L, 3.8 - 0.04 * L, tar2 if k % 2 else tar,
              lean=(math.sin(math.radians(lam)) * 1.5, -math.cos(math.radians(lam)) * 1.5))
 
-    # the face around the eye: brow hood, bags, creases; the mask's seat
-    limb(body, [(-34.0, 86.0, -24.0), (-19.0, 95.0, -33.0), (0.0, 97.0, -36.0), (19.0, 95.0, -33.0),
-                (34.0, 86.0, -24.0)], [9.0, 11.0, 11.0, 9.0, 9.0], tar2, heights=[8.0, 9.0, 9.0, 8.0, 8.0])
-    limb(body, [(-29.0, 64.0, -31.0), (-15.0, 59.5, -39.0), (0.0, 58.5, -40.5), (15.0, 59.5, -39.0),
-                (29.0, 64.0, -31.0)], [6.0, 7.0, 7.0, 6.0, 6.0], tar, heights=[5.0, 6.0, 6.0, 5.0, 5.0])
+    # the face round the eye: a hooded brow (it carries roll r2 across the front), bags, creases, cheek folds
+    limb(body, [(-40.0, 88.0, -20.0), (-25.0, 99.0, -32.0), (0.0, 102.0, -37.0), (25.0, 99.0, -32.0),
+                (40.0, 88.0, -20.0)], [10.0, 12.0, 12.0, 10.0, 10.0], tar2, heights=[9.0, 10.0, 10.0, 9.0, 9.0])
+    limb(body, [(-31.0, 62.0, -32.0), (-16.0, 57.0, -41.0), (16.0, 57.0, -41.0), (31.0, 62.0, -32.0)],
+         [6.0, 7.0, 7.0, 6.0], tar, heights=[5.0, 6.0, 6.0, 5.0])
     for sgn in (-1, 1):
-        for (dy, L) in ((7.0, 13.0), (0.0, 15.0), (-7.0, 12.0)):
-            a = (sgn * 27.0, 76.0 + dy * 0.4, -31.0)
-            b = (sgn * (27.0 + L * 0.85), 76.0 + dy * 1.6, -24.5 + 0.1 * abs(dy))
-            oseg(body, a, b, 2.6, 2.6, tar2, overlap=0.5)
-        # cheek folds running from the nose of the mass down past the mouth corners
-        limb(body, [(sgn * 30.0, 62.0, -31.0), (sgn * 39.0, 50.0, -30.0), (sgn * 41.0, 38.0, -33.0)],
-             [6.0, 7.0, 6.0], tar2, heights=[6.0, 7.0, 6.0])
-    limb(body, [(-15.0, 103.0, -19.0), (0.0, 101.5, -24.0), (15.0, 103.0, -19.0)], [6.0, 6.0, 6.0], tar,
-         heights=[5.0, 5.0, 5.0])
+        for (dy, L) in ((8.0, 12.0), (-1.0, 14.0)):
+            a = (sgn * 33.0, 78.0 + dy * 0.4, -30.0)
+            b = (sgn * (33.0 + L * 0.8), 78.0 + dy * 1.5, -22.5)
+            oseg(body, a, b, 3.0, 3.0, tar2, overlap=0.5)
+        limb(body, [(sgn * 33.0, 61.0, -31.0), (sgn * 42.0, 49.0, -31.0), (sgn * 43.0, 36.0, -36.0)],
+             [7.0, 8.0, 7.0], tar2, heights=[6.0, 7.0, 6.0])
+    limb(body, [(-14.0, 112.0, -14.0), (0.0, 110.0, -20.0), (14.0, 112.0, -14.0)], [6.0, 6.0, 6.0], tar,
+         heights=[5.0, 5.0, 5.0])                                                # the mask's seat
 
     # flanks: shoulder swellings the arms grow out of
     for side_, sgn in (("left", 1), ("right", -1)):
         lb = m.bone("lobe_" + side_, "body", (sgn * 40.0, 64.0, -4.0))
-        blob(lb, (sgn * 44.0, 64.0, -4.0), (13.0, 13.0, 14.0), tar2, layers=3, ring=3)
-        blob(lb, (sgn * 47.0, 54.0, -6.0), (9.0, 6.0, 10.0), tar, layers=2, ring=2)
+        blob(lb, (sgn * 45.0, 66.4, -5.0), (13.0, 13.0, 14.0), tar2, layers=3, ring=3)
+        blob(lb, (sgn * 49.0, 54.7, -7.0), (9.0, 6.0, 10.0), tar, layers=1, ring=2)
 
     # ------------------------------------------------------------------ the ground: lobes pooling outward
     sk = m.bone("skirt", "root", (0, 0, 0))
     blob(sk, (0, 6.0, 4.0), (60.0, 6.5, 54.0), tar2, layers=2, ring=3, ylim=(-1.0, 0.6))
-    lobes = [0, 32, 62, 96, 128, 158, 190, 222, 254, 288, 326]
-    for i, lam in enumerate(lobes):
+    for i, lam in enumerate((25, 68, 112, 158, 202, 246, 292, 335)):
         j = h01("lobe", i)
-        r = 56.0 + 5.0 * j
+        r = 57.0 + 4.0 * j
         a = math.radians(lam)
-        c = (math.sin(a) * r, 5.0 + 1.5 * j, 4.0 - math.cos(a) * r * 0.9)
-        blob(sk, c, (12.0 + 4 * j, 5.5 + 1.5 * j, 10.0), tar if i % 2 else tar2, layers=2, ring=3,
-             rot=(0, round(-lam, 2), 0))
-        c2 = (math.sin(a) * (r - 10), 14.0 + 2 * j, 4.0 - math.cos(a) * (r - 10) * 0.9)
-        blob(sk, c2, (10.0, 5.0, 8.0), tar2 if i % 2 else tar, layers=1, ring=2, rot=(0, round(-lam, 2), 0))
+        c = (math.sin(a) * r, 2.0, 4.0 - math.cos(a) * r * 0.9)
+        blob(sk, c, (14.0 + 4 * j, 8.0 + 3.0 * j, 11.0), tar if i % 2 else tar2, layers=2, ring=3,
+             rot=(0, round(-lam, 2), 0), ylim=(-0.25, 1.0))
 
     # ------------------------------------------------------------------ the eye
     eye = m.bone("eye", "body", E)
     # fleshy socket ring round the whole eye
-    ring = [(math.cos(2 * math.pi * k / 14) * 27.0, E[1] + math.sin(2 * math.pi * k / 14) * 22.0) for k in range(15)]
-    for k in range(14):
+    RA, RB = 33.0, 26.0
+    ring = [(math.cos(2 * math.pi * k / 10) * RA, E[1] + math.sin(2 * math.pi * k / 10) * RB) for k in range(11)]
+    for k in range(10):
         (x0, y0), (x1, y1) = ring[k], ring[k + 1]
-        z0 = -36.5 + 0.004 * x0 * x0
-        z1 = -36.5 + 0.004 * x1 * x1
-        rseg(eye, (x0, y0, z0), (x1, y1, z1), 7.0, 6.0, tar2 if k % 2 else lid, k=0.7, overlap=1.6)
-    eye.cube((40.0, 30.0, 2.0), c=(E[0], E[1], E[2] - 3.0), mat=pupil, dens=0.6)        # dark socket back
+        z0 = -36.0 + 0.0045 * x0 * x0
+        z1 = -36.0 + 0.0045 * x1 * x1
+        rseg(eye, (x0, y0, z0), (x1, y1, z1), 8.0, 7.0, tar2 if k % 2 else lid, k=0.7, overlap=2.0)
+    eye.cube((51.0, 41.2, 2.0), c=(E[0], E[1], E[2] - 2.0), mat=pupil, dens=0.5)        # dark socket back
 
     ball = m.bone("eyeball", "eye", E)
-    for c in blob(ball, E, ER, sclera, layers=5, ring=3):
-        c.decal(("north", "east", "west"), veins("v%d" % len(ball.cubes)))
+    for i, c in enumerate(blob(ball, E, ER, sclera, layers=5, ring=3)):
+        c.decal(("north", "east", "west"), veins("v%d" % i))
     zf = E[2] - ER[2]
-    for c in plate(ball, (E[0], E[1], zf - 0.2), 17.0, 17.0, 1.4, iris, layers=6, bulge=0.6, dens=0.9):
+    for c in plate(ball, (E[0], E[1], zf - 0.2), 23.0, 23.0, 1.4, iris, layers=6, bulge=0.6, dens=0.9):
         c.decal("north", glow_dot(IRIS, 0.55, 0.55))
-    for c in plate(ball, (E[0], E[1], zf - 1.0), 10.0, 11.0, 1.0, iris2, layers=4, bulge=0.3, dens=1.0):
+    for c in plate(ball, (E[0], E[1], zf - 1.0), 13.0, 14.0, 1.0, iris2, layers=3, bulge=0.3, dens=1.0):
         c.decal("north", glow_dot(IRIS2, 0.5, 0.5))
-    ball.cube((2.6, 14.0, 1.0), c=(E[0], E[1], zf - 1.9), mat=pupil, dens=1.0)
-    ball.cube((4.2, 8.0, 1.0), c=(E[0], E[1], zf - 1.85), mat=pupil, dens=1.0)
-    ball.cube((2.4, 2.4, 0.6), c=(E[0] - 5.0, E[1] + 4.5, zf - 1.6), mat=shine, dens=1.2)
+    ball.cube((3.0, 18.0, 1.0), c=(E[0], E[1], zf - 1.9), mat=pupil, dens=1.0)
+    ball.cube((5.0, 10.0, 1.0), c=(E[0], E[1], zf - 1.7), mat=pupil, dens=1.0)
+    ball.cube((3.0, 3.0, 0.6), c=(E[0] - 6.5, E[1] + 5.2, zf - 1.75), mat=shine, dens=1.2)
 
     # heavy upper lid: a shell over the top of the ball with a thick overhanging edge; lower lid the same, smaller
+    LU = E[1] + 0.56 * 23.0
     up = m.bone("lid_upper", "eye", E)
-    blob(up, E, (23.0, 19.5, 16.5), lid, layers=3, ring=3, ylim=(0.32, 1.0))
-    limb(up, [(-23.0, 80.5, -36.0), (-13.0, 83.0, -45.5), (0.0, 83.5, -48.0), (13.0, 83.0, -45.5),
-              (23.0, 80.5, -36.0)], [5.5, 6.5, 6.5, 5.5, 5.5], lid, heights=[5.0, 6.0, 6.0, 5.0, 5.0])
+    blob(up, E, (30.0, 25.0, 20.5), lid, layers=2, ring=3, ylim=(0.5, 1.0))
+    limb(up, [(-27.0, LU - 3.0, -37.0), (-14.0, LU, -47.0), (14.0, LU, -47.0), (27.0, LU - 3.0, -37.0)],
+         [6.0, 7.0, 7.0, 6.0], lid, heights=[5.5, 6.5, 6.5, 5.5])
+    LL = E[1] - 0.66 * 22.0
     lo_ = m.bone("lid_lower", "eye", E)
-    blob(lo_, E, (22.5, 18.5, 15.5), lid, layers=2, ring=3, ylim=(-1.0, -0.5))
-    limb(lo_, [(-22.0, 70.5, -36.0), (-12.0, 68.0, -44.0), (0.0, 67.5, -45.5), (12.0, 68.0, -44.0),
-               (22.0, 70.5, -36.0)], [4.0, 4.5, 4.5, 4.0, 4.0], lid, heights=[4.0, 4.5, 4.5, 4.0, 4.0])
+    blob(lo_, E, (29.0, 23.5, 19.5), lid, layers=1, ring=3, ylim=(-1.0, -0.62))
+    limb(lo_, [(-26.0, LL + 2.5, -37.0), (-13.0, LL, -45.0), (13.0, LL, -45.0), (26.0, LL + 2.5, -37.0)],
+         [4.5, 5.0, 5.0, 4.5], lid, heights=[4.0, 4.5, 4.5, 4.0])
 
     # ------------------------------------------------------------------ the mouth
-    xs = [-36.0 + 72.0 * i / 8 for i in range(9)]
-    for i in range(8):                                                         # dark throat behind the teeth
-        x0, x1 = xs[i], xs[i + 1]
-        oseg(body, (x0, my(x0) - 1.0, mz(x0) + 4.5), (x1, my(x1) - 1.0, mz(x1) + 4.5), 5.0, 15.0, mouth,
-             overlap=1.0, dens=0.6)
-    limb(body, [(x, my(x) + 6.5, mz(x) - 1.5) for x in xs], [9.0, 8.0, 7.0, 7.5, 7.5, 7.5, 7.0, 8.0, 9.0], tar2,
-         heights=[5.0, 6.0, 6.5, 6.5, 7.0, 6.5, 6.5, 6.0, 5.0])                # upper lip
-    for i in range(1, 7):                                                     # gum line under it
+    xs = [-38.0 + 76.0 * i / 6 for i in range(7)]
+    for i in range(4):                                                         # dark throat behind the teeth
+        x0, x1 = xs[0] + 19.0 * i, xs[0] + 19.0 * (i + 1)
+        oseg(body, (x0, my(x0) - 2.5, mz(x0) + 4.5), (x1, my(x1) - 2.5, mz(x1) + 4.5), 5.0, 19.0, mouth,
+             overlap=2.0, dens=0.6)
+    limb(body, [(x, my(x) + 6.5, mz(x) - 1.5) for x in xs], [9.0, 7.5, 7.5, 8.0, 7.5, 7.5, 9.0], tar2,
+         heights=[5.0, 6.0, 6.5, 7.0, 6.5, 6.0, 5.0])                          # upper lip
+    for i in range(1, 5):                                                     # gum line under it
         x0, x1 = xs[i], xs[i + 1]
         oseg(body, (x0, my(x0) + 3.0, mz(x0) + 0.6), (x1, my(x1) + 3.0, mz(x1) + 0.6), 3.6, 2.6, gum,
-             overlap=0.8, dens=0.8)
-    n = 15
+             overlap=2.0, dens=0.8)
+    n = 12
     for i in range(n):                                                        # upper teeth, ragged
-        x = -30.0 + 60.0 * i / (n - 1)
+        x = -32.0 + 64.0 * i / (n - 1)
         j = h01("ut", i)
-        L = 5.0 + 6.0 * j + (5.0 if i in (3, 11) else 0.0)
-        w = 2.4 + 1.4 * h01("utw", i) + (0.8 if i in (3, 11) else 0.0)
+        fang = i in (2, 9)
+        L = 5.0 + 6.0 * j + (6.0 if fang else 0.0)
+        w = 2.6 + 1.4 * h01("utw", i) + (0.8 if fang else 0.0)
         root = (x, my(x) + 3.6, mz(x) - 0.8)
         tip = (x + 1.2 * (h01("utx", i) - 0.5), root[1] - L, root[2] + 0.8)
         spike(body, root, tip, w, teeth, n=2, w1=w * 0.3, dens=0.9)
 
     jaw = m.bone("jaw", "body", (0, 44.0, -22.0))
-    jl = [(x, my(x) - 7.5, mz(x) - 1.2) for x in xs]
-    limb(jaw, jl, [9.0, 8.0, 7.5, 8.0, 8.0, 8.0, 7.5, 8.0, 9.0], tar2,
-         heights=[5.0, 6.0, 6.5, 7.0, 7.0, 7.0, 6.5, 6.0, 5.0])                 # lower lip
-    for i in range(1, 7):
+    limb(jaw, [(x, my(x) - 10.5, mz(x) - 1.2) for x in xs], [9.0, 8.0, 8.0, 8.5, 8.0, 8.0, 9.0], tar2,
+         heights=[5.0, 6.0, 7.0, 7.0, 7.0, 6.0, 5.0])                          # lower lip
+    for i in range(1, 5):
         x0, x1 = xs[i], xs[i + 1]
-        oseg(jaw, (x0, my(x0) - 4.4, mz(x0) + 0.5), (x1, my(x1) - 4.4, mz(x1) + 0.5), 3.4, 2.4, gum,
-             overlap=0.8, dens=0.8)
-    blob(jaw, (0, my(0) - 4.0, mz(0) + 5.0), (17.0, 2.4, 6.5), gum, layers=1, ring=3)           # tongue
+        oseg(jaw, (x0, my(x0) - 7.4, mz(x0) + 0.5), (x1, my(x1) - 7.4, mz(x1) + 0.5), 3.4, 2.4, gum,
+             overlap=2.0, dens=0.8)
+    blob(jaw, (0, my(0) - 7.0, mz(0) + 5.0), (18.0, 2.4, 6.5), gum, layers=1, ring=3)           # tongue
     n = 12
     for i in range(n):                                                        # lower teeth
-        x = -27.0 + 54.0 * i / (n - 1)
+        x = -28.0 + 56.0 * i / (n - 1)
         j = h01("lt", i)
         L = 3.5 + 4.5 * j
-        w = 2.2 + 1.2 * h01("ltw", i)
-        root = (x, my(x) - 5.0, mz(x) - 0.6)
+        w = 2.4 + 1.2 * h01("ltw", i)
+        root = (x, my(x) - 8.0, mz(x) - 0.6)
         tip = (x + 1.0 * (h01("ltx", i) - 0.5), root[1] + L, root[2] + 0.6)
-        spike(jaw, root, tip, w, teeth, n=2, w1=w * 0.3, dens=0.9)
-    limb(jaw, [(x, my(x) - 14.0, mz(x) + 1.5) for x in xs[1:-1]], [8.0, 9.0, 9.5, 10.0, 9.5, 9.0, 8.0], tar,
-         heights=[6.0, 7.0, 8.0, 8.0, 8.0, 7.0, 6.0])                           # sagging chin roll
+        spike(jaw, root, tip, w, teeth, n=1, w1=w * 0.35, dens=0.9)
+    limb(jaw, [(x, my(x) - 17.0, mz(x) + 1.0) for x in xs[1:-1]], [9.0, 10.0, 10.5, 10.0, 9.0], tar,
+         heights=[7.0, 8.0, 8.5, 8.0, 7.0])                                     # sagging chin roll
     cero_marker(m, "jaw", (0, 45.0, -54.0))
 
     # ------------------------------------------------------------------ the small skull mask on the crown
-    head = m.bone("head", "body", (0, 108.0, -16.0))
-    MZ = -23.0
-    plate(head, (0, 117.0, MZ), 18.0, 13.0, 4.0, mask, layers=6, bulge=1.8, dens=1.0)            # brow and forehead
-    blob(head, (0, 120.0, MZ + 5.0), (9.5, 6.0, 7.0), mask, layers=2, ring=3, ylim=(0.0, 1.0), dens=1.0)   # cranium
+    head = m.bone("head", "body", (0, 114.0, -12.0))
+    MY, MZ = 6.0, -19.0                 # lift and depth of the whole mask from its first layout
+    plate(head, (0, 117.0 + MY, MZ), 18.0, 13.0, 4.0, mask, layers=4, bulge=1.8, dens=1.0)            # forehead
+    blob(head, (0, 120.0 + MY, MZ + 5.0), (9.5, 6.0, 7.0), mask, layers=2, ring=3, ylim=(0.0, 1.0), dens=1.0)
     for sx in (-1, 1):
-        # eye holes: dark, with a pin of light deep inside
-        head.cube((4.6, 3.4, 1.0), c=(sx * 4.2, 115.2, MZ - 2.9), mat=pupil, dens=1.4)
-        head.cube((3.4, 4.6, 1.0), c=(sx * 4.2, 115.2, MZ - 2.85), mat=pupil, dens=1.4)
-        head.cube((1.0, 1.0, 0.4), c=(sx * 4.2, 115.0, MZ - 3.45), mat=iris, dens=2.0).decal("all", glow_dot(IRIS, 0.7, 0.7))
-        rseg(head, (sx * 1.2, 118.4, MZ - 3.0), (sx * 8.2, 117.4, MZ - 1.9), 2.2, 1.7, mask, k=0.8, dens=1.0)   # brow ridge
-        rseg(head, (sx * 8.0, 114.0, MZ - 1.0), (sx * 6.4, 109.5, MZ - 1.4), 2.6, 2.6, mask, k=0.8, dens=1.0)   # cheekbone
-        # horns: curving up, out and back
-        pts = curve((sx * 6.5, 121.0, MZ + 3.0), (sx * 10.0, 126.0, MZ + 3.0), (sx * 13.5, 132.0, MZ + 6.0),
-                    (sx * 12.5, 138.0, MZ + 11.0), 4)
-        for i in range(4):
-            w = lerp(3.6, 1.0, i / 3)
-            oseg(head, pts[i], pts[i + 1], w, w, mask, overlap=0.7 if i < 3 else 0.0, dens=1.0)
-    head.cube((2.0, 2.6, 1.0), c=(0, 111.8, MZ - 2.7), mat=pupil, dens=1.4)                  # nasal hole
-    head.cube((1.0, 1.2, 1.0), c=(0, 110.2, MZ - 2.65), mat=pupil, dens=1.4)
-    plate(head, (0, 108.6, MZ + 0.3), 13.0, 4.0, 3.0, mask, layers=2, bulge=0.8, dens=1.0)      # upper jaw
-    head.cube((11.0, 4.0, 2.0), c=(0, 105.3, MZ + 1.6), mat=mouth, dens=1.0)                  # gap behind teeth
-    for i in range(7):
-        x = -4.8 + 1.6 * i
-        head.cube((1.2, 1.8 + 0.6 * (i % 2), 0.9), tc=(x, 106.8, MZ - 0.8), mat=teeth, dens=1.6)
-    plate(head, (0, 102.4, MZ + 0.8), 11.0, 3.4, 3.0, mask, layers=2, bulge=0.6, dens=1.0)      # lower jaw
+        head.cube((4.6, 3.4, 1.0), c=(sx * 4.2, 115.15 + MY, MZ - 2.9), mat=pupil, dens=1.4)          # eye holes
+        head.cube((3.4, 4.6, 1.0), c=(sx * 4.2, 115.0 + MY, MZ - 2.72), mat=pupil, dens=1.4)
+        head.cube((1.0, 1.0, 0.4), c=(sx * 4.2, 115.1 + MY, MZ - 3.6), mat=iris, dens=2.0).decal(
+            "all", glow_dot(IRIS, 0.7, 0.7))
+        rseg(head, (sx * 1.2, 118.4 + MY, MZ - 3.0), (sx * 8.2, 117.4 + MY, MZ - 1.9), 2.2, 1.7, mask, k=0.8)
+        rseg(head, (sx * 8.0, 114.0 + MY, MZ - 1.0), (sx * 6.4, 109.5 + MY, MZ - 1.4), 2.6, 2.6, mask, k=0.8)
+        pts = curve((sx * 6.5, 121.0 + MY, MZ + 3.0), (sx * 10.0, 126.0 + MY, MZ + 3.0),
+                    (sx * 13.5, 131.0 + MY, MZ + 6.0), (sx * 12.5, 135.0 + MY, MZ + 11.0), 3)
+        for i in range(3):
+            w = lerp(3.6, 1.2, i / 2)
+            oseg(head, pts[i], pts[i + 1], w, w, mask, overlap=0.7 if i < 2 else 0.0)
+    head.cube((2.0, 2.6, 1.0), c=(0, 111.6 + MY, MZ - 2.7), mat=pupil, dens=1.4)             # nasal hole
+    head.cube((1.0, 1.2, 1.0), c=(0, 110.2 + MY, MZ - 2.5), mat=pupil, dens=1.4)
+    plate(head, (0, 108.6 + MY, MZ + 0.3), 13.0, 4.0, 3.0, mask, layers=2, bulge=0.8)           # upper jaw
+    head.cube((11.0, 4.0, 2.0), c=(0, 105.3 + MY, MZ + 1.6), mat=mouth)                         # gap behind teeth
     for i in range(6):
         x = -4.0 + 1.6 * i
-        head.cube((1.2, 1.5, 0.9), bc=(x, 103.9, MZ - 0.5), mat=teeth, dens=1.6)
+        head.cube((1.2, 1.8 + 0.6 * (i % 2), 0.9), tc=(x, 106.8 + MY, MZ - 0.8), mat=teeth, dens=1.6)
+    plate(head, (0, 102.4 + MY, MZ + 0.8), 11.0, 3.4, 3.0, mask, layers=2, bulge=0.6)           # lower jaw
+    for i in range(5):
+        x = -3.2 + 1.6 * i
+        head.cube((1.2, 1.5, 0.9), bc=(x, 103.9 + MY, MZ - 0.5), mat=teeth, dens=1.6)
 
     # ------------------------------------------------------------------ the arms: long, boneless, sagging
     for side_, sgn in (("left", 1), ("right", -1)):
-        P = [(sgn * 48.0, 63.0, -6.0), (sgn * 61.0, 50.0, -12.0), (sgn * 66.0, 31.0, -20.0),
-             (sgn * 62.0, 13.0, -31.0)]
-        W = [(13.0, 12.0), (11.5, 10.0), (9.5, 8.0)]
+        P = [(sgn * 49.0, 64.0, -7.0), (sgn * 60.0, 50.0, -13.0), (sgn * 63.0, 31.0, -21.0),
+             (sgn * 59.0, 13.0, -32.0)]
+        W = [(13.0, 11.5), (11.0, 9.5), (9.0, 7.5)]
         par = "body"
         for s in range(3):
             b = m.bone("arm_%s_%d" % (side_, s + 1), par, P[s])
             limb(b, [P[s], lerp(P[s], P[s + 1], 0.5), P[s + 1]], [W[s][0], (W[s][0] + W[s][1]) / 2, W[s][1]],
                  tar2 if s % 2 else tar, k=0.68, overlap=1.4)
-            # a fold of slack skin at the joint
             blob(b, lerp(P[s], P[s + 1], 0.92), (W[s][1] * 0.62, W[s][1] * 0.5, W[s][1] * 0.62), tar,
-                 layers=2, ring=2)
+                 layers=2, ring=2)                                              # a fold of slack skin
             par = b.name
         h = m.bone("hand_" + side_, par, P[3])
         wr = P[3]
-        palm = (wr[0] - sgn * 1.0, 6.0, wr[2] - 7.0)
-        oseg(h, wr, palm, 7.5, 6.0, tar2, overlap=1.0)
-        blob(h, palm, (7.5, 3.8, 6.5), tar2, layers=2, ring=3)
-        for f in range(6):
-            ang = math.radians(-55 + 22 * f) * sgn                     # fanned from the inside to the outside
+        palm = (wr[0] - sgn * 1.0, 5.5, wr[2] - 7.0)
+        oseg(h, wr, palm, 7.0, 6.0, tar2, overlap=1.0)
+        blob(h, palm, (7.5, 3.6, 6.5), tar2, layers=1, ring=3)
+        for f in range(5):
+            ang = math.radians(-66 + 25 * f) * sgn                     # fanned from the inside to the outside
             dx, dz = math.sin(ang), -math.cos(ang)
-            Lf = 15.0 + 5.0 * h01("fl", side_, f) - (3.0 if f in (0, 5) else 0.0)
-            k0 = (palm[0] + dx * 5.0, 6.0, palm[2] + dz * 5.0)
-            k1 = (palm[0] + dx * (5.0 + Lf * 0.5), 3.6, palm[2] + dz * (5.0 + Lf * 0.5))
-            k2 = (palm[0] + dx * (5.0 + Lf), 0.9, palm[2] + dz * (5.0 + Lf) - 1.0)
-            oseg(h, k0, k1, 2.4, 2.2, tar, overlap=0.8)
-            blob(h, k1, (1.5, 1.4, 1.5), tar2, layers=1, ring=2)                               # knuckle
-            spike(h, k1, k2, 2.0, tar, n=2, w1=0.6, bend=(0, 0.8, 0))
+            Lf = 15.0 + 5.0 * h01("fl", side_, f) - (3.0 if f in (0, 4) else 0.0)
+            k0 = (palm[0] + dx * 5.0, 5.5, palm[2] + dz * 5.0)
+            k1 = (palm[0] + dx * (5.0 + Lf * 0.5), 3.4, palm[2] + dz * (5.0 + Lf * 0.5))
+            k2 = (palm[0] + dx * (5.0 + Lf), 0.8, palm[2] + dz * (5.0 + Lf) - 1.0)
+            oseg(h, k0, k1, 2.4, 2.2, tar, overlap=1.2)
+            spike(h, k1, k2, 2.0, tar2, n=2, w1=0.6, bend=(0, 0.9, 0))
 
     m.params.update(anims=hooleer_anims)
     return m
@@ -379,7 +379,8 @@ def hooleer_anims(m):
         d = {}
         tr = 0.5 * math.sin(t * 40) if 1.2 < t < 1.9 else 0
         put(d, "body", rot=vadd(bod(t), (tr, 0, tr)), scl=sc(t))
-        put(d, "jaw", rot=jw(t))
+        g = (jw(t)[0] - 4) / 36.0
+        put(d, "jaw", rot=jw(t), pos=(0, -2.0 * g, -4.0 * g))         # the lower lip slides out over the belly
         k = ramp(t, 0.8, 1.1) * (1 - ramp(t, 1.9, L))
         lids(d, 0, wide=k)
         put(d, "eyeball", scl=(1 + 0.06 * k, 1 + 0.06 * k, 1 + 0.06 * k))
@@ -397,7 +398,7 @@ def hooleer_anims(m):
         put(d, "body", rot=(sh * 1.2, 0, sh), scl=(1 + 0.05 * k, 1 + 0.08 * k, 1 + 0.05 * k))
         put(d, "lobe_left", rot=(0, 0, -14 * k), scl=(1 + 0.1 * k, 1 + 0.1 * k, 1 + 0.1 * k))
         put(d, "lobe_right", rot=(0, 0, 14 * k), scl=(1 + 0.1 * k, 1 + 0.1 * k, 1 + 0.1 * k))
-        put(d, "jaw", rot=(4 + 30 * k, 0, 0))
+        put(d, "jaw", rot=(4 + 30 * k, 0, 0), pos=(0, -1.5 * k, -3.5 * k))
         put(d, "head", rot=(-15 * k, 0, 0))
         lids(d, 0.7 * k)
         for b in al:
@@ -429,7 +430,7 @@ def hooleer_anims(m):
         k = k_(t)[0]
         tr = 0.6 * math.sin(t * 40) * k
         put(d, "body", rot=(-8 * k + tr, 0, tr), scl=(1, 1 + 0.05 * k, 1))
-        put(d, "jaw", rot=(4 + 45 * k, 0, 0))
+        put(d, "jaw", rot=(4 + 45 * k, 0, 0), pos=(0, -2.5 * k, -5.0 * k))
         lids(d, 0, wide=k)
         put(d, "eyeball", scl=(1 + 0.08 * k, 1 + 0.08 * k, 1 + 0.08 * k))
         put(d, "head", rot=(-20 * k, 0, 0))

@@ -83,6 +83,7 @@ final class OverworldLayouts {
                 b.set(0, 2, 1, SiteBlocks.shutter(Detail.pineTrapdoor(), NORTH));
                 b.set(-1, 2, 1, s(Blocks.CANDLE));
                 b.set(1, 2, 1, s(Blocks.POTTED_WHITE_TULIP));
+                b.set(1, 2, 2, Detail.teaCup());
                 gableMini(b, -2, 2, 0, 4, 3, tiles, Detail.kawara(), Detail.kawaraSlab());
                 b.fill(-1, 3, 1, 1, 3, 3, Detail.pinePlanks());
                 b.set(-2, 2, 0, Detail.paperLantern(true));
@@ -105,6 +106,7 @@ final class OverworldLayouts {
                 }
                 b.set(-1, 1, 1, s(Blocks.POTTED_POPPY));
                 b.set(1, 1, 1, s(Blocks.CANDLE));
+                b.set(2, 1, 2, Detail.teaCup()); // an offering of tea between the posts
                 b.chest(0, 1, 1, NORTH, "roadside_shrine");
                 Detail.toro(b, 3, 1, -1);
                 b.set(-3, 1, -1, s(Blocks.FERN));
@@ -120,6 +122,7 @@ final class OverworldLayouts {
                 b.set(0, 4, 2, SiteBlocks.slab(Blocks.STONE_BRICK_SLAB, false));
                 b.set(-1, 2, 1, s(Blocks.CANDLE));
                 b.set(1, 2, 1, s(Blocks.POTTED_RED_TULIP));
+                b.set(-1, 2, 2, Detail.teaCup());
                 BlockState red = SiteBlocks.mc("mangrove_fence");
                 b.pillar(-1, -2, 1, 2, red);
                 b.pillar(1, -2, 1, 2, red);
@@ -175,7 +178,7 @@ final class OverworldLayouts {
         BlockState red = SiteBlocks.mc("red_concrete");
         BlockState black = s(Blocks.POLISHED_BLACKSTONE);
         BlockState bricks = s(Blocks.STONE_BRICKS);
-        BlockState planks = s(Blocks.DARK_OAK_PLANKS);
+        BlockState planks = Detail.engawa();
         BlockState wall = SiteBlocks.mc("white_terracotta");
         BlockState gravel = s(Blocks.GRAVEL);
         boolean copper = b.random.nextBoolean();
@@ -207,6 +210,11 @@ final class OverworldLayouts {
         b.fill(-1, 1, -3, 1, 1, -3, SiteBlocks.stair(Blocks.STONE_BRICK_STAIRS, SOUTH, false));
         b.fill(-1, 1, -2, 1, 1, -2, bricks);
         b.fill(-1, 2, -2, 1, 2, -2, SiteBlocks.stair(Blocks.STONE_BRICK_STAIRS, SOUTH, false));
+        // the purification basin (chozuya) by the steps: a stone basin under a little roof on four posts
+        b.set(-6, 3, 0, Detail.koiBasin());
+        for (int x : new int[] {-7, -5})
+            for (int z : new int[] {-1, 1}) b.pillar(x, z, 3, 4, Detail.pineFence());
+        gableMini(b, -7, -5, -1, 1, 5, Detail.kawaraStairs(), Detail.kawara(), Detail.kawaraSlab());
         // a low wall round the terrace with a gap for the steps
         for (int x = -11; x <= 11; x++) {
             if (Math.abs(x) > 2) b.set(x, 3, -1, s(Blocks.STONE_BRICK_WALL));
@@ -221,7 +229,7 @@ final class OverworldLayouts {
         for (int z : gates == 3 ? new int[] {-13, -9, -5} : new int[] {-12, -6}) torii(b, z, red, black);
         // stone lanterns between the gates
         for (int z : new int[] {-11, -7})
-            for (int x : new int[] {-3, 3}) toro(b, x, 1, z, SiteBlocks.lantern(Blocks.LANTERN, false));
+            for (int x : new int[] {-3, 3}) toro(b, x, 1, z, Detail.stoneLantern());
 
         // two lion-dogs guarding the top of the steps, facing the approach
         for (int x : new int[] {-3, 3}) {
@@ -234,7 +242,7 @@ final class OverworldLayouts {
         // the hall: raised plank floor with a veranda, vermilion posts, white walls, shoji panels either side of the door
         int top = 7;
         b.fill(-6, 3, 2, 6, 3, 12, planks);
-        b.fill(-1, 3, 1, 1, 3, 1, SiteBlocks.stair(Blocks.DARK_OAK_STAIRS, SOUTH, false));
+        b.fill(-1, 3, 1, 1, 3, 1, SiteBlocks.stair(Detail.pineStairs(), SOUTH, false));
         b.walls(-5, 4, 4, 5, top, 11, wall);
         for (int x : new int[] {-5, -2, 2, 5}) {
             b.pillar(x, 4, 4, top, red);
@@ -244,16 +252,18 @@ final class OverworldLayouts {
             b.pillar(-5, z, 4, top, red);
             b.pillar(5, z, 4, top, red);
         }
-        b.fill(-5, top, 4, 5, top, 4, log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X));
-        b.fill(-5, top, 11, 5, top, 11, log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X));
+        b.fill(-5, top, 4, 5, top, 4, Detail.strippedPine(Direction.Axis.X));
+        b.fill(-5, top, 11, 5, top, 11, Detail.strippedPine(Direction.Axis.X));
+        b.fill(-5, top, 5, -5, top, 10, Detail.strippedPine(Direction.Axis.Z));
+        b.fill(5, top, 5, 5, top, 10, Detail.strippedPine(Direction.Axis.Z));
         b.fill(-4, 4, 4, -3, 6, 4, SiteBlocks.shojiDoor(Direction.Axis.X));
         b.fill(3, 4, 4, 4, 6, 4, SiteBlocks.shojiDoor(Direction.Axis.X));
         b.air(-1, 4, 4, 1, 6, 4);
-        // latticed side windows
-        b.fill(-5, 5, 5, -5, 6, 6, s(Blocks.DARK_OAK_FENCE));
-        b.fill(5, 5, 5, 5, 6, 6, s(Blocks.DARK_OAK_FENCE));
-        b.fill(-5, 5, 9, -5, 6, 10, s(Blocks.DARK_OAK_FENCE));
-        b.fill(5, 5, 9, 5, 6, 10, s(Blocks.DARK_OAK_FENCE));
+        // paper-latticed side windows
+        b.fill(-5, 5, 5, -5, 6, 6, Detail.shoji());
+        b.fill(5, 5, 5, 5, 6, 6, Detail.shoji());
+        b.fill(-5, 5, 9, -5, 6, 10, Detail.shoji());
+        b.fill(5, 5, 9, 5, 6, 10, Detail.shoji());
         b.air(-4, 4, 5, 4, 13, 10);
         // the roof: a hipped roof with wide eaves on rafter ends, green weathered copper or blue kawara by the seed
         Block roofStairs = copper ? SiteBlocks.mc("waxed_oxidized_cut_copper_stairs").getBlock() : Detail.kawaraStairs();
@@ -268,17 +278,23 @@ final class OverworldLayouts {
         b.set(-4, 7, 3, Detail.paperLantern(true));
         b.set(4, 7, 3, Detail.paperLantern(true));
 
-        // inside: a straw mat floor, the altar with its mirror, candles and the shrine chest
-        b.fill(-3, 4, 6, 3, 4, 8, SiteBlocks.mc("yellow_carpet"));
-        b.fill(-3, 4, 10, 3, 4, 10, SiteBlocks.slab(Blocks.DARK_OAK_SLAB, true));
+        // inside: a tatami floor with kneeling cushions, the altar with its mirror, candles, tea offered in cups, the
+        // shrine chest
+        b.fill(-3, 4, 5, 3, 4, 8, Detail.tatami());
+        for (int x : new int[] {-2, 0, 2}) b.set(x, 4, 6, Detail.zabuton());
+        b.fill(-3, 4, 10, 3, 4, 10, SiteBlocks.slab(Detail.pineSlab(), true));
         b.set(0, 5, 10, s(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE)); // the round mirror
         b.set(-2, 5, 10, s(Blocks.CANDLE));
         b.set(2, 5, 10, s(Blocks.CANDLE));
-        b.set(-3, 5, 10, s(Blocks.POTTED_AZALEA));
-        b.set(3, 5, 10, s(Blocks.POTTED_AZALEA));
+        b.set(-1, 5, 10, Detail.teaCup());
+        b.set(1, 5, 10, Detail.teaCup());
+        b.set(-3, 5, 10, Detail.bonsai());
+        b.set(3, 5, 10, Detail.bonsai());
         b.chest(0, 4, 9, NORTH, "torii_shrine");
-        b.set(-4, 4, 9, SiteBlocks.lantern(Blocks.LANTERN, false));
-        b.set(4, 4, 9, SiteBlocks.lantern(Blocks.LANTERN, false));
+        b.set(-4, 4, 9, Detail.paperLantern(false));
+        b.set(4, 4, 9, Detail.paperLantern(false));
+        b.set(-4, 4, 5, Detail.paperLantern(false));
+        b.set(4, 4, 5, Detail.paperLantern(false));
 
         // the sacred tree: a 2 x 2 trunk with a straw rope round it, a wide crown
         int tx = -8;
@@ -314,7 +330,7 @@ final class OverworldLayouts {
             b.pillar(x, z, 2, 6, red);
         }
         b.fill(-3, 4, z, 3, 4, z, red);
-        b.set(0, 5, z, s(Blocks.DARK_OAK_PLANKS));
+        b.set(0, 5, z, Detail.pinePlanks()); // the name plaque between the beams
         b.fill(-3, 6, z, 3, 6, z, red);
         b.fill(-4, 7, z, 4, 7, z, black);
         b.set(-5, 7, z, SiteBlocks.stair(Blocks.POLISHED_BLACKSTONE_STAIRS, WEST, false));
@@ -403,9 +419,9 @@ final class OverworldLayouts {
         int hx2 = -4;
         int hz1 = 5;
         int hz2 = 9;
-        BlockState planks = s(Blocks.SPRUCE_PLANKS);
+        BlockState planks = Detail.pinePlanks();
         b.fill(hx1, 0, hz1, hx2, 0, hz2, s(Blocks.COBBLESTONE));
-        b.fill(hx1 + 1, 0, hz1 + 1, hx2 - 1, 0, hz2 - 1, planks);
+        b.fill(hx1 + 1, 0, hz1 + 1, hx2 - 1, 0, hz2 - 1, Detail.engawa());
         Detail.frameWalls(b, hx1, hz1, hx2, hz2, 1, 4, Detail.pineLog(Direction.Axis.Y), planks, s(Blocks.COBBLESTONE), 100, false);
         b.air(-6, 1, hz1, -6, 2, hz1); // the door gap, facing the graves
         b.set(-7, 2, hz1, Detail.shoji());
@@ -413,14 +429,20 @@ final class OverworldLayouts {
         b.set(hx2, 2, 7, Detail.shoji());
         b.air(hx1 + 1, 1, hz1 + 1, hx2 - 1, 4, hz2 - 1);
         Detail.hipRoof(b, hx1, hz1, hx2, hz2, 5, 1, Detail.kawaraStairs(), Detail.kawaraSlab(), Detail.kawara(), null);
-        b.set(-7, 1, 8, SiteBlocks.mc("white_carpet"));
-        b.set(-6, 1, 8, SiteBlocks.mc("white_carpet"));
+        // the caretaker's room: two tatami for a bed, a cushion, a kettle, a cup on the bench
+        b.set(-7, 1, 8, Detail.tatami());
+        b.set(-6, 1, 8, Detail.tatami());
+        b.set(-6, 1, 7, Detail.zabuton());
         b.set(-5, 1, 8, s(Blocks.BARREL));
-        b.set(-5, 2, 8, SiteBlocks.lantern(Blocks.LANTERN, false));
+        b.set(-5, 2, 8, Detail.paperLantern(false));
+        b.set(-5, 1, 6, Detail.kettle(WEST));
         b.set(-8, 1, 6, s(Blocks.CRAFTING_TABLE));
+        b.set(-8, 2, 6, Detail.teaCup());
         b.chest(-8, 1, 8, EAST, "soul_burial_ground");
         b.set(-7, 4, 7, Detail.paperLantern(true));
         b.set(-5, 1, 4, Detail.paperLantern(false));
+        // persimmons drying on a rack by the hut wall
+        b.set(-3, 1, 7, Detail.dryingRack(EAST));
         // age: cracked and mossy stone, grass and ferns grown up between the graves
         Detail.weather(b, -11, 0, -10, 11, 4, 11, 0.3, false);
         Detail.garden(b, -10, -9, 10, 10, 0.12, 5, s(Blocks.SHORT_GRASS), s(Blocks.FERN), s(Blocks.SHORT_GRASS));
@@ -472,6 +494,7 @@ final class OverworldLayouts {
         if (offer < 0.25) b.set(x, 1, z - 1, s(Blocks.POTTED_POPPY));
         else if (offer < 0.4) b.set(x, 1, z - 1, s(Blocks.CANDLE));
         else if (offer < 0.5) b.set(x, 1, z - 1, s(Blocks.POTTED_LILY_OF_THE_VALLEY));
+        else if (offer < 0.62) b.set(x, 1, z - 1, Detail.teaCup()); // tea left for the dead
     }
 
     /** A dead tree: a bare dark trunk and a few crooked bare branches. */
@@ -501,7 +524,7 @@ final class OverworldLayouts {
         BlockState white = SiteBlocks.mc("white_concrete");
         BlockState trim = SiteBlocks.mc("light_gray_concrete");
         BlockState tile = s(Blocks.POLISHED_DIORITE);
-        BlockState planks = s(Blocks.OAK_PLANKS);
+        BlockState planks = Detail.pinePlanks();
         BlockState pane = s(Blocks.GLASS_PANE);
 
         Detail.terrace(b, -8, -8, 8, 8, 8, s(Blocks.COBBLESTONE), s(Blocks.STONE_BRICKS));
@@ -551,8 +574,8 @@ final class OverworldLayouts {
         for (int x : new int[] {-3, -2, 2, 3}) b.set(x, 6, 6, b.chance(x, 6, 6, 0.25) ? Builder.AIR : pane);
 
         // ground floor, waiting room: benches along the walls, a reception counter, a potted plant
-        b.fill(-5, 1, -2, -5, 1, 0, SiteBlocks.stair(Blocks.OAK_STAIRS, WEST, false));
-        b.fill(-4, 1, 0, -2, 1, 0, SiteBlocks.stair(Blocks.OAK_STAIRS, SOUTH, false));
+        b.fill(-5, 1, -2, -5, 1, 0, SiteBlocks.stair(Detail.pineStairs(), WEST, false));
+        b.fill(-4, 1, 0, -2, 1, 0, SiteBlocks.stair(Detail.pineStairs(), SOUTH, false));
         b.set(-5, 1, -3, s(Blocks.POTTED_FERN));
         b.fill(2, 1, -1, 5, 1, -1, s(Blocks.SMOOTH_QUARTZ));
         b.fill(2, 2, -1, 5, 2, -1, SiteBlocks.slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
@@ -580,20 +603,27 @@ final class OverworldLayouts {
         b.fill(1, 5, -3, 5, 5, -3, s(Blocks.SMOOTH_STONE));
         b.set(3, 5, -3, s(Blocks.SMOKER));
         b.set(5, 5, -3, s(Blocks.CAULDRON));
+        b.set(4, 6, -3, Detail.kettle(NORTH));
+        b.set(5, 6, -2, Detail.teapot(WEST)); // on the barrel
         b.set(5, 5, -2, s(Blocks.BARREL));
         b.fill(1, 6, -3, 2, 6, -3, s(Blocks.SPRUCE_TRAPDOOR));
         b.set(2, 5, 1, s(Blocks.OAK_FENCE));
         b.set(2, 6, 1, s(Blocks.OAK_PRESSURE_PLATE));
         b.set(1, 5, 1, SiteBlocks.stair(Blocks.OAK_STAIRS, WEST, false));
         b.set(3, 5, 1, SiteBlocks.stair(Blocks.OAK_STAIRS, EAST, false));
-        b.fill(-5, 5, -3, -1, 5, 0, SiteBlocks.mc("light_blue_carpet"));
+        // the living corner: tatami, a low table and cushions; the boy's bed, and on the floor by it a stuffed lion
+        b.fill(-5, 5, -3, -1, 5, 0, Detail.tatami());
+        b.set(-3, 5, -2, Detail.teaTable());
+        b.set(-4, 5, -2, Detail.zabuton());
+        b.set(-2, 5, -2, Detail.zabuton());
         b.fill(-5, 5, 5, -2, 6, 5, s(Blocks.BOOKSHELF));
         b.set(-5, 5, 2, s(Blocks.JUKEBOX));
         b.set(-5, 6, 2, SiteBlocks.mc("orange_candle"));
         bed(b, -4, 5, 2, NORTH, "light_blue_bed");
-        b.set(0, 7, 0, SiteBlocks.lantern(Blocks.LANTERN, true));
-        b.set(0, 3, -2, SiteBlocks.lantern(Blocks.LANTERN, true));
-        b.set(0, 3, 3, SiteBlocks.lantern(Blocks.LANTERN, true));
+        b.set(-3, 5, 2, Detail.konPlush(WEST));
+        b.set(0, 7, 0, Detail.paperLantern(true));
+        b.set(0, 3, -2, Detail.paperLantern(true));
+        b.set(0, 3, 3, Detail.paperLantern(true));
 
         // neglect: weeds over the yard, a rotten ceiling, cracked and mossy stone
         Detail.garden(b, -7, -7, 7, 7, 0.35, 9, s(Blocks.SHORT_GRASS), s(Blocks.FERN), s(Blocks.SHORT_GRASS), s(Blocks.DANDELION));
@@ -648,11 +678,14 @@ final class OverworldLayouts {
                 b.set(x, CAVE_CEIL, z, light ? s(Blocks.SEA_LANTERN) : c > 0.55 ? cloud : sky);
                 b.set(x, CAVE_FLOOR, z, pick(b, x, CAVE_FLOOR, z, 0.45, s(Blocks.SAND), 0.25, s(Blocks.COARSE_DIRT), s(Blocks.GRAVEL)));
             }
-        // walls: sky above a horizon line, rock below
+        // walls: sky above a horizon line, rock below, faced with spirit-stone courses (sekkiseki smothers spiritual
+        // pressure: with Hachigen's barrier it keeps the Visored's reiatsu from being felt up top)
+        BlockState spirit = Detail.sekkisekiBricks();
         for (int k = -CAVE_R; k <= CAVE_R; k++)
             for (int y = CAVE_FLOOR + 1; y < CAVE_CEIL; y++) {
                 BlockState w = y > CAVE_FLOOR + 8 ? (b.noise(k, y, 77) < 0.12 && y > CAVE_FLOOR + 11 ? cloud : sky)
-                        : pick(b, k, y, 0, 0.25, s(Blocks.ANDESITE), 0.1, s(Blocks.TUFF), rock);
+                        : y == CAVE_FLOOR + 8 || y == CAVE_FLOOR + 1 ? spirit
+                        : pick(b, k, y, 0, 0.3, spirit, 0.15, s(Blocks.ANDESITE), rock);
                 b.set(k, y, -CAVE_R, w);
                 b.set(k, y, CAVE_R, w);
                 b.set(-CAVE_R, y, k, w);
@@ -743,7 +776,12 @@ final class OverworldLayouts {
         crates(b, 8, 5);
         b.pillar(10, 7, 1, 5, s(Blocks.SCAFFOLDING));
         b.pillar(10, 6, 1, 5, s(Blocks.SCAFFOLDING));
-        b.fill(-3, 1, 2, -1, 1, 3, SiteBlocks.slab(Blocks.SPRUCE_SLAB, false));
+        // where the Visored lounge: tatami thrown on the concrete, cushions round a low table
+        b.fill(-4, 1, 1, -1, 1, 3, Detail.tatami());
+        b.set(-3, 1, 2, Detail.teaTable());
+        b.set(-4, 1, 3, Detail.zabuton());
+        b.set(-1, 1, 1, Detail.zabuton());
+        b.set(-1, 1, 3, Detail.zabuton());
         b.set(3, 1, -2, s(Blocks.CAULDRON));
         b.set(4, 1, -2, s(Blocks.CAULDRON));
 
@@ -757,10 +795,10 @@ final class OverworldLayouts {
                 b.set(x, y, z, SiteBlocks.stair(Blocks.STONE_BRICK_STAIRS, WEST, false));
                 b.air(x, y + 1, z, x, y + 3, z);
             }
-            if (y < CAVE_CEIL) b.fill(x, CAVE_FLOOR + 1, 4, x, y - 1, 7, s(Blocks.STONE_BRICKS));
+            if (y < CAVE_CEIL) b.fill(x, CAVE_FLOOR + 1, 4, x, y - 1, 7, spirit);
             if (y < CAVE_CEIL - 1) {
-                b.set(x, y + 1, 4, s(Blocks.STONE_BRICK_WALL));
-                b.set(x, y + 1, 7, s(Blocks.STONE_BRICK_WALL));
+                b.set(x, y + 1, 4, Detail.sekkisekiBars());
+                b.set(x, y + 1, 7, Detail.sekkisekiBars());
             }
         }
         // railings round the opening in the floor, and a lantern at the top
@@ -774,11 +812,16 @@ final class OverworldLayouts {
 
         // the camp at the far end of the cavern: a mat, a lantern, the chest
         int cy = CAVE_FLOOR + 1;
-        b.fill(12, cy, -14, 15, cy, -12, SiteBlocks.mc("red_carpet"));
+        b.fill(12, cy, -14, 15, cy, -12, Detail.meditationMat());
         b.chest(14, cy, -15, NORTH, "visored_warehouse");
         b.set(12, cy, -15, s(Blocks.BARREL));
-        b.set(12, cy + 1, -15, SiteBlocks.lantern(Blocks.LANTERN, false));
+        b.set(12, cy + 1, -15, Detail.paperLantern(false));
         b.set(16, cy, -13, s(Blocks.CAMPFIRE));
+        b.set(16, cy + 1, -13, Detail.kettle(WEST));
+        // two empty sword racks, and the banner of the Fifth Division its captain never gave back
+        b.set(11, cy, -15, Detail.swordStand(SOUTH, false));
+        b.set(15, cy, -15, Detail.swordStand(SOUTH, false));
+        b.set(13, cy, -16, Detail.divisionBanner(SOUTH, 5));
         b.dummy(8, cy, -10, NORTH);
     }
 
@@ -837,6 +880,9 @@ final class OverworldLayouts {
     static void quincyRuins(Builder b) {
         BlockState white = s(Blocks.SMOOTH_QUARTZ);
         BlockState blue = SiteBlocks.mc("light_blue_concrete");
+        // dressed spirit stone: sekkiseki smothers spiritual pressure, so walls of it kept the archive hidden from the
+        // Soul Reapers' senses
+        BlockState stone = Detail.sekkisekiBricks();
 
         b.clearAbove(-12, -12, 12, 19, 2);
         b.foundation(-12, -12, 12, 19, -1, 9, s(Blocks.STONE));
@@ -863,7 +909,12 @@ final class OverworldLayouts {
             double a2 = Math.PI / 2 + (k + 2) * 2 * Math.PI / 5;
             line(b, Math.cos(a1) * r, Math.sin(a1) * r, Math.cos(a2) * r, Math.sin(a2) * r, 0, blue);
         }
-        b.set(0, 0, 0, s(Blocks.LAPIS_BLOCK));
+        b.set(0, 0, 0, Detail.soulSilver()); // a boss of soul silver at the heart of the cross
+        // a Reishi lamp standing on each point of the star
+        for (int k = 0; k < 5; k++) {
+            double a = Math.PI / 2 + k * 2 * Math.PI / 5;
+            b.set((int) Math.round(Math.cos(a) * r), 1, (int) Math.round(Math.sin(a) * r), Detail.reishiLamp());
+        }
         // the broken walls along the edges (a gap in the front edge), toppled pillars at the corners
         for (int k = 0; k < 5; k++) {
             int k2 = (k + 1) % 5;
@@ -876,7 +927,7 @@ final class OverworldLayouts {
                 if (z < -6 && Math.abs(x) <= 2) continue; // the way in
                 int h = (int) (b.noise(x, 90, z) * 5) - 1;
                 for (int y = 1; y <= h; y++)
-                    b.set(x, y, z, pick(b, x, y, z, 0.3, s(Blocks.QUARTZ_BRICKS), 0.15, s(Blocks.CALCITE), white));
+                    b.set(x, y, z, y == 1 ? stone : pick(b, x, y, z, 0.35, stone, 0.15, s(Blocks.CALCITE), white));
                 if (h >= 1 && b.chance(x, 91, z, 0.3)) b.set(x, h + 1, z, SiteBlocks.slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
             }
         }
@@ -900,13 +951,8 @@ final class OverworldLayouts {
         for (int x = -9; x <= 9; x++)
             for (int z = -9; z <= 9; z++)
                 if (insidePentagon(vx, vz, x, z) && b.chance(x, 92, z, 0.05)) b.setIfOpen(x, 1, z, SiteBlocks.slab(Blocks.QUARTZ_SLAB, false));
-        // two soul lanterns on stands at the star's side points
-        b.set(-7, 1, 2, s(Blocks.QUARTZ_PILLAR));
-        b.set(-7, 2, 2, SiteBlocks.lantern(Blocks.SOUL_LANTERN, false));
-        b.set(7, 1, 2, s(Blocks.QUARTZ_PILLAR));
-        b.set(7, 2, 2, SiteBlocks.lantern(Blocks.SOUL_LANTERN, false));
-
-        // the archive behind the courtyard: floor y -4, room y -3..0, roof y 1, walls x +-5, z 11..17
+        // the archive behind the courtyard: floor y -4, room y -3..0, roof y 1, walls x +-5, z 11..17; its walls of the
+        // spirit stone with white courses
         int f = -4;
         b.fill(-5, f, 11, 5, 1, 17, white);
         b.air(-4, f + 1, 12, 4, 0, 16);
@@ -914,7 +960,7 @@ final class OverworldLayouts {
             for (int z = 11; z <= 17; z++) {
                 boolean edge = Math.abs(x) == 5 || z == 11 || z == 17;
                 if (edge) {
-                    for (int y = f + 1; y <= 1; y++) if (b.chance(x, y, z, 0.25)) b.set(x, y, z, s(Blocks.QUARTZ_BRICKS));
+                    for (int y = f + 1; y <= 1; y++) if (Math.floorMod(y, 3) != 0 || b.chance(x, y, z, 0.25)) b.set(x, y, z, stone);
                 } else {
                     if (b.chance(x, 1, z, 0.18)) {
                         b.set(x, 1, z, Builder.AIR); // the roof has fallen in here
@@ -935,8 +981,8 @@ final class OverworldLayouts {
         b.set(-2, f + 1, 14, s(Blocks.LECTERN));
         b.set(2, f + 1, 14, s(Blocks.LECTERN));
         b.chest(0, f + 1, 16, NORTH, "quincy_ruins");
-        b.set(-2, f + 1, 16, SiteBlocks.lantern(Blocks.SOUL_LANTERN, false));
-        b.set(2, f + 1, 16, SiteBlocks.lantern(Blocks.SOUL_LANTERN, false));
+        b.set(-2, f + 1, 16, Detail.reishiLamp());
+        b.set(2, f + 1, 16, Detail.reishiLamp());
         // the sunken way in on the east side: steps down from the ground to a door in the wall
         b.fill(6, f, 12, 9, 0, 15, white);
         b.air(6, f + 1, 13, 9, 3, 14);
@@ -951,7 +997,7 @@ final class OverworldLayouts {
         BlockState pil = log(Blocks.QUARTZ_PILLAR, Direction.Axis.Y);
         for (int x : new int[] {-3, 3}) {
             boolean fallen = (x < 0) == leftFallen;
-            b.fill(x - 1, 0, -9, x + 1, 0, -7, s(Blocks.QUARTZ_BRICKS));
+            b.fill(x - 1, 0, -9, x + 1, 0, -7, stone);
             b.pillar(x, -8, 1, fallen ? 3 : 8, pil);
             b.set(x, fallen ? 4 : 9, -8, SiteBlocks.slab(Blocks.QUARTZ_SLAB, false));
         }
@@ -959,7 +1005,7 @@ final class OverworldLayouts {
         for (int x = -2; x <= 2; x++) {
             if (Integer.signum(x) == -keep) continue;
             int y = 9 + (2 - Math.abs(x)) / 1;
-            b.set(x, Math.min(y, 10), -8, x == 0 ? s(Blocks.CHISELED_QUARTZ_BLOCK) : s(Blocks.QUARTZ_BRICKS));
+            b.set(x, Math.min(y, 10), -8, x == 0 ? Detail.soulSilver() : stone);
             b.set(x, 8, -8, SiteBlocks.stair(Blocks.QUARTZ_STAIRS, x < 0 ? EAST : x > 0 ? WEST : SOUTH, true));
         }
         // the fallen pieces lie on the path's far side
@@ -1004,15 +1050,15 @@ final class OverworldLayouts {
     private static final int LOUNGE_FLOOR = -12;
 
     /**
-     * A dull grey concrete box with a steel door; inside, a stair turns twice down to a stylish lounge: dark stone and
-     * oak, red sofas round a sunken pit, a bar with stools, a jukebox, hanging lanterns; through a doorway a room with a
-     * long fish tank along its back wall.
+     * A dull grey concrete box with a steel door; inside, a stair turns twice down to a stylish lounge: dark stone, a
+     * floor of black pine and persimmon boards, red sofas round a sunken pit with a low tea table, a bar with stools and a
+     * tea service, a jukebox, paper lanterns; through a doorway a room with a long fish tank along its back wall.
      */
     static void xcutionHideout(Builder b) {
         BlockState grey = SiteBlocks.mc("gray_concrete");
         BlockState light = SiteBlocks.mc("light_gray_concrete");
         BlockState dark = s(Blocks.POLISHED_BLACKSTONE_BRICKS);
-        BlockState oak = s(Blocks.DARK_OAK_PLANKS);
+        BlockState oak = Detail.pinePlanks();
         int fl = LOUNGE_FLOOR;
 
         Detail.terrace(b, -5, -6, 5, 5, 8, s(Blocks.COBBLESTONE), s(Blocks.STONE_BRICKS));
@@ -1021,13 +1067,13 @@ final class OverworldLayouts {
         b.fill(-4, fl - 1, -11, 11, -6, 10, dark);
         b.air(-3, fl + 1, -10, 10, -7, 9);
         for (int x = -3; x <= 10; x++)
-            for (int z = -10; z <= 9; z++) b.set(x, fl, z, (x + z) % 2 == 0 ? oak : s(Blocks.SPRUCE_PLANKS));
+            for (int z = -10; z <= 9; z++) b.set(x, fl, z, Math.floorMod(x + z, 2) == 0 ? oak : Detail.persimmonPlanks());
         // the partition between lounge and tank room, with a doorway
         b.fill(-3, fl + 1, -2, 10, -7, -2, dark);
         b.air(6, fl + 1, -2, 7, fl + 3, -2);
-        // hanging lights
+        // hanging lights: paper lanterns over the lounge
         for (int x = 3; x <= 9; x += 3)
-            for (int z = 1; z <= 7; z += 3) b.set(x, -7, z, SiteBlocks.lantern(Blocks.LANTERN, true));
+            for (int z = 1; z <= 7; z += 3) b.set(x, -7, z, Detail.paperLantern(true));
 
         // the sofa pit: one block down, red sofas on three sides, a low table
         b.fill(4, fl - 1, 1, 8, fl - 1, 5, dark);
@@ -1037,23 +1083,29 @@ final class OverworldLayouts {
         b.fill(8, fl, 2, 8, fl, 5, SiteBlocks.stair(sofa, EAST, false));
         b.fill(5, fl, 5, 7, fl, 5, SiteBlocks.stair(sofa, SOUTH, false));
         b.fill(5, fl, 2, 7, fl, 4, SiteBlocks.mc("black_carpet"));
-        b.set(6, fl, 3, SiteBlocks.slab(Blocks.DARK_OAK_SLAB, false));
-        b.set(6, fl + 1, 3, s(Blocks.CANDLE));
+        b.set(6, fl, 3, Detail.teaTable());
+        b.set(5, fl, 4, Detail.zabuton());
+        b.set(7, fl, 4, Detail.zabuton());
 
-        // the bar along the back wall, stools, shelves of bottles behind
+        // the bar along the back wall, stools, shelves of bottles behind; a tea service by the chest
         b.fill(0, fl + 1, 8, 8, fl + 1, 8, dark);
         b.fill(0, fl + 2, 8, 8, fl + 2, 8, SiteBlocks.slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
-        for (int x : new int[] {1, 3, 5, 7}) b.set(x, fl + 1, 7, s(Blocks.DARK_OAK_FENCE));
+        for (int x : new int[] {1, 3, 5, 7}) b.set(x, fl + 1, 7, Detail.pineFence());
         b.fill(0, fl + 1, 9, 3, fl + 1, 9, s(Blocks.BARREL));
         b.fill(7, fl + 1, 9, 9, fl + 1, 9, s(Blocks.BARREL));
         b.set(1, fl + 2, 9, s(Blocks.BREWING_STAND));
         b.set(8, fl + 2, 9, s(Blocks.BREWING_STAND));
         b.set(3, fl + 2, 9, s(Blocks.DECORATED_POT));
+        b.set(0, fl + 2, 9, Detail.teapot(NORTH));
+        b.set(2, fl + 2, 9, Detail.teaCup());
+        b.set(9, fl + 2, 9, Detail.kettle(NORTH));
         b.chest(5, fl + 1, 9, NORTH, "xcution_hideout");
         b.set(-3, fl + 1, 9, s(Blocks.JUKEBOX));
-        b.set(-3, fl + 1, 1, s(Blocks.POTTED_BAMBOO));
+        b.set(-3, fl + 1, 1, Detail.bonsai());
         b.set(10, fl + 1, 0, s(Blocks.POTTED_FERN));
         b.fill(-3, fl + 1, 4, -3, fl + 2, 7, s(Blocks.BOOKSHELF));
+        b.set(-3, fl + 3, 6, Detail.konPlush(EAST)); // a Kon plush left on the shelf
+        b.set(-1, -7, 6, Detail.paperLantern(true));
 
         // the tank room: a long glass-fronted tank of water along the back, sand and coral in it, lights above
         b.fill(-3, fl, -10, 10, fl, -9, s(Blocks.SAND));
@@ -1126,7 +1178,7 @@ final class OverworldLayouts {
         }
         // a rail at the top of the stairwell
         b.fill(0, 1, -2, 0, 1, 0, s(Blocks.IRON_BARS));
-        b.set(0, -7, 4, SiteBlocks.lantern(Blocks.LANTERN, false));
+        b.set(0, -7, 4, Detail.paperLantern(false));
 
         // a couple of fish in the tank
         b.guard(1, fl + 3, -10, Site.TANK_FISH);

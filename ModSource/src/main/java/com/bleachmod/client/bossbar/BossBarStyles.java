@@ -28,13 +28,15 @@ public final class BossBarStyles {
         SOUL, ARRANCAR, HOLLOW
     }
 
-    // Frame families. The pictures are in each boss's atlas, every boss its own silhouette (tools/textures/bossbars.py);
-    // a skin holds the text colours and how the layers move. Soul Society: lacquer, white and gold. Arrancar: bone over
-    // black void. Hollow: mask bone and red glow. Every atlas has damage rows (cracks, chips, char, frost, drips).
+    // Frame families. The pictures are in each boss's atlas (tools/textures/bossbars.py): one long plain bar in a thin
+    // bevelled frame, told apart by the frame's material, its few pixels of end piece, its inlay and its crest. A skin
+    // holds the text colours and how the layers move. Soul Society: black steel, white and gold. Arrancar: white bone
+    // and one colour. Hollow: old mask bone, hide and black, red when enraged. Every atlas has damage rows (breaks in
+    // the rails as health falls). No sheen: the fill is flat, like vanilla's own bars.
     //                                    name      outline   title     ghost       tick        notch       pip off     anim fps    glow period min    max    pattern scroll  sheen period alpha damage
-    static final BarSkin SOUL     = skin(0xFFFFFF, 0x050507, 0xE8C860, 0xE8F2F2F2, 0x50000000, 0xFFF4D27A, 0xFF34343C, 7f, 16f,   2.6f, 0.30f, 0.75f, 0f, 0f,       3.2f, 0.55f, true);
-    static final BarSkin ARRANCAR = skin(0xFFFFFF, 0x050507, 0xEEE8D8, 0xE8FFFFFF, 0x50000000, 0xFFF2ECDC, 0xFF5E5A52, 6f, 14f,   2.2f, 0.25f, 0.80f, -6f, -20f,    4.0f, 0.35f, true);
-    static final BarSkin HOLLOW   = skin(0xF8EEEE, 0x120305, 0xF29088, 0xE8F4E2DC, 0x50000000, 0xFFE0303A, 0xFF40262A, 8f, 16f,   1.8f, 0.35f, 1.00f, 5f, 18f,      5.0f, 0.30f, true);
+    static final BarSkin SOUL     = skin(0xFFFFFF, 0x050507, 0xE8C860, 0xF0EEE8D2, 0x66000000, 0xFFF4D27A, 0xFF34343C, 7f, 10f,   2.6f, 0.30f, 0.90f, 0f, 0f,       0f, 0f, true);
+    static final BarSkin ARRANCAR = skin(0xFFFFFF, 0x050507, 0xEEE8D8, 0xF0F0EEE2, 0x66000000, 0xFFF2ECDC, 0xFF5E5A52, 6f, 10f,   2.2f, 0.30f, 0.90f, 0f, -14f,     0f, 0f, true);
+    static final BarSkin HOLLOW   = skin(0xF8EEEE, 0x120305, 0xF29088, 0xF0F0DCCC, 0x66000000, 0xFFF4E8D0, 0xFF40262A, 8f, 10f,   1.8f, 0.35f, 1.00f, 3f, 12f,      0f, 0f, true);
 
     /** One boss: family, atlas name (textures/gui/bossbar/&lt;art&gt;.png), fill top and bottom, ghost (0 = skin's). */
     public record Entry(String id, Family family, String art, int fillTop, int fillBottom, int ghostArgb) {
@@ -44,33 +46,33 @@ public final class BossBarStyles {
 
     static {
         //   id                          family             art                     fill top  fill bottom
-        // Gotei 13 captains (each a katana: division crest on the tsuba, own tassel and motif) and the West Gate's keeper.
-        add("captain_soi_fon",          Family.SOUL,       "captain_soi_fon",      0xFFE066, 0xB07A0C);
-        add("captain_byakuya",          Family.SOUL,       "captain_byakuya",      0xFFD0E2, 0xD8709C);
-        add("captain_hitsugaya",        Family.SOUL,       "captain_hitsugaya",    0xC8F4FF, 0x3A9EDC);
-        add("captain_kenpachi",         Family.SOUL,       "captain_kenpachi",     0xFAF07A, 0xB49A10);
-        add("captain_yamamoto",         Family.SOUL,       "captain_yamamoto",     0xFFB84A, 0xD4400A);
-        add("jidanbo",                  Family.SOUL,       "jidanbo",              0xE8C690, 0x8A5E2C);
-        // Espada (rank numeral plaque, own mask remnant) and the Privaron (cracked plaques, three-digit numbers).
-        add("espada_grimmjow",          Family.ARRANCAR,   "espada_grimmjow",      0x9AE6FF, 0x1C78D0);
-        add("espada_nnoitra",           Family.ARRANCAR,   "espada_nnoitra",       0xF6E27A, 0xA08414);
-        add("espada_ulquiorra",         Family.ARRANCAR,   "espada_ulquiorra",     0x62FF8C, 0x0A3018);
-        add("espada_starrk",            Family.ARRANCAR,   "espada_starrk",        0xC4D6EE, 0x566E90);
-        add("privaron_dordoni",         Family.ARRANCAR,   "privaron_103",         0xC2F4BA, 0x46964E);
-        add("privaron_cirucci",         Family.ARRANCAR,   "privaron_105",         0xDEB2FA, 0x7434B4);
-        add("privaron_gantenbainne",    Family.ARRANCAR,   "privaron_107",         0xFFAA6A, 0xBC4810);
-        // Vasto Lordes (their own masks) and the field bosses (class masks).
-        add("vasto_harribel",           Family.HOLLOW,     "vasto_harribel",       0xF6DA60, 0x23A39C);
-        add("vasto_baraggan",           Family.HOLLOW,     "vasto_baraggan",       0xC48CF0, 0x48186E);
-        add("vasto_ulquiorra",          Family.HOLLOW,     "vasto_ulquiorra",      0x62FF8C, 0x0A3018);
-        add("vasto_white",              Family.HOLLOW,     "vasto_white",          0xFFFFFF, 0xA4A4AE, 0xE8E0303A);
-        add("vasto_horned",             Family.HOLLOW,     "hollow_horned",        0xF0384A, 0x280006);
-        add("grand_fisher",             Family.HOLLOW,     "grand_fisher",         0xECE07A, 0x86761E);
-        add("hooleer",                  Family.HOLLOW,     "hooleer",              0xE07C68, 0x6A1C14);
-        add("runuganga",                Family.HOLLOW,     "runuganga",            0xEED096, 0x8A6630);
+        // Gotei 13 captains (black steel, the division number on a white plaque) and the West Gate's keeper (gate stone).
+        add("captain_soi_fon",          Family.SOUL,       "captain_soi_fon",      0xF2C230, 0x8A5E08);
+        add("captain_byakuya",          Family.SOUL,       "captain_byakuya",      0xF07AB0, 0x962858);
+        add("captain_hitsugaya",        Family.SOUL,       "captain_hitsugaya",    0x7AD4F8, 0x1E6CB0);
+        add("captain_kenpachi",         Family.SOUL,       "captain_kenpachi",     0xF0DC3C, 0x8E7408);
+        add("captain_yamamoto",         Family.SOUL,       "captain_yamamoto",     0xFF8A1E, 0xA8260A);
+        add("jidanbo",                  Family.SOUL,       "jidanbo",              0xD8A860, 0x7A4E20);
+        // Espada (white bone, the rank number on a bone plaque) and the Privaron (three-digit numbers).
+        add("espada_grimmjow",          Family.ARRANCAR,   "espada_grimmjow",      0x4CC0F4, 0x0E5CA8);
+        add("espada_nnoitra",           Family.ARRANCAR,   "espada_nnoitra",       0xE8CC4A, 0x866A0C);
+        add("espada_ulquiorra",         Family.ARRANCAR,   "espada_ulquiorra",     0x3CE070, 0x0A5A24);
+        add("espada_starrk",            Family.ARRANCAR,   "espada_starrk",        0x9CB4D8, 0x3C5480);
+        add("privaron_dordoni",         Family.ARRANCAR,   "privaron_103",         0x9CE090, 0x2E7E3A);
+        add("privaron_cirucci",         Family.ARRANCAR,   "privaron_105",         0xC084F0, 0x5A2298);
+        add("privaron_gantenbainne",    Family.ARRANCAR,   "privaron_107",         0xFF8E4A, 0xA63C0C);
+        // Vasto Lordes (the Hollow hole for a crest) and the field bosses.
+        add("vasto_harribel",           Family.HOLLOW,     "vasto_harribel",       0x3CD0C0, 0x0E6E78);
+        add("vasto_baraggan",           Family.HOLLOW,     "vasto_baraggan",       0xA866E0, 0x3C1260);
+        add("vasto_ulquiorra",          Family.HOLLOW,     "vasto_ulquiorra",      0x3CE070, 0x0A5A24);
+        add("vasto_white",              Family.HOLLOW,     "vasto_white",          0xF4F4F4, 0x9C9CA6, 0xF0E0303A);
+        add("vasto_horned",             Family.HOLLOW,     "hollow_horned",        0xE02C3C, 0x5A040C);
+        add("grand_fisher",             Family.HOLLOW,     "grand_fisher",         0xD8C850, 0x786614);
+        add("hooleer",                  Family.HOLLOW,     "hooleer",              0xE0703C, 0x6A1C10);
+        add("runuganga",                Family.HOLLOW,     "runuganga",            0xE8C484, 0x86602A);
     }
 
-    /** Atlas of a Proving Pit champion without a table line: the arena's own frame (gong, chains, shackle). */
+    /** Atlas of a Proving Pit champion without a table line: the arena's own frame (iron, bronze, shackle rings). */
     static final String PIT_ART = "pit_champion";
 
     private BossBarStyles() {
@@ -170,13 +172,13 @@ public final class BossBarStyles {
     /** Fill top and bottom for a bar's vanilla colour (used by the fallback). */
     static int[] vanillaFill(BossEvent.BossBarColor colour) {
         return switch (colour) {
-            case PINK -> new int[] {0xFFB0E0, 0xC04A96};
-            case BLUE -> new int[] {0x9CDCFF, 0x2A78C8};
-            case RED -> new int[] {0xFF6A6A, 0x8A0E18};
-            case GREEN -> new int[] {0x9AF08A, 0x2A8A30};
-            case YELLOW -> new int[] {0xFFE680, 0xB08A10};
-            case PURPLE -> new int[] {0xD0A0FF, 0x5A2A9A};
-            case WHITE -> new int[] {0xFFFFFF, 0x9A9AA4};
+            case PINK -> new int[] {0xF07AB0, 0x962858};
+            case BLUE -> new int[] {0x4CA8F0, 0x144E9C};
+            case RED -> new int[] {0xE0303A, 0x6A0A14};
+            case GREEN -> new int[] {0x5CD05A, 0x1C6A22};
+            case YELLOW -> new int[] {0xF0D050, 0x8A6A0C};
+            case PURPLE -> new int[] {0xB07CF0, 0x4A1E8A};
+            case WHITE -> new int[] {0xE8E8EE, 0x7C7C88};
         };
     }
 
