@@ -38,6 +38,7 @@ Client-only additions are downloaded by the launcher and marked client-only in t
 | `upgradearsenal-aot2.properties` | `rumbling=auto` means on in single player and on a LAN host, **off on dedicated servers**. Set `on` to allow it on the server. Also `rumblingGrief`, `rumblingTitans`, `rumblingMinutes`. |
 | `upgradearsenal-titans.properties` | `odmHookRange` 36 (the old `odmRange` is ignored), `shiftCooldownSeconds`, `allowSerumReplace`, Titan spawn rate |
 | `upgradearsenal-loot.properties` | `personalChests=true` (one roll per player), `refreshDays=0` (searched chests never refill) |
+| `BBEConfig.json` | Per player (Better Block Entities, client only). The pack ships `optimize.chest` **false**: with it on, that mod draws chests itself and the gold (not searched) and grey (searched) look of personal loot chests is lost, so every chest looks ordinary. The loot stays per player either way. Also in Video Settings under Better Block Entities. |
 | `upgradearsenal-dungeons.properties`, `-lairs`, `-hunter` | Dungeon difficulty, lair altars, Greed Island card drop rates, Chimera Ant spread (`antsEnabled`, `antMaxNests`), Heavens Arena match length |
 
 The per-player chest blacklist is not a config file. It is the item tag `upgradearsenal:personal_loot_blacklist`, filled by the Bleach mod. Items in it are removed when a personal chest of another mod rolls them. Today that means the Asauchi, Zanpakuto, Hollow Masks, Hell Butterfly, Garganta Shard and relics.

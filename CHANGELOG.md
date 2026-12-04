@@ -103,6 +103,10 @@ Compendium and boss bars instead of running beside them.
   patch, source and GPL licence in `overrides/licenses/chunksfadein/`. Client only.
 - **Three effects ship switched off:** Spatial GUI's floating inventory, Punchy!'s glow on held items, Jacaranda's
   glow on held items.
+- **Personal loot chests look gold and grey again** (added to the release files on 2026-12-04, after first
+  publication): Better Block Entities, one of the extra mods, drew chests itself, so Upgrade Arsenal's own look
+  (gold = not searched, grey = searched) was lost and every chest looked ordinary. The pack now ships that mod with
+  `optimize.chest` off. The loot was per player all along.
 - Upgrader blacklist: 153 entries (the pack's 11, three new cursed tools, 139 Bleach ids).
 
 ### Modpack files changed since preview 2
@@ -117,6 +121,7 @@ Compendium and boss bars instead of running beside them.
 | `overrides/config/spatial-gui.json5` | New: Spatial GUI off by default |
 | `overrides/config/punchy/punchy_config.json` | New: held-item glow off by default |
 | `overrides/config/jacaranda/jacaranda.json` | New: held-item glow off by default |
+| `overrides/config/BBEConfig.json` | New: Better Block Entities with `optimize.chest` off, so personal loot chests keep their gold and grey look |
 | `overrides/mods/chunksfadein-neoforge-3.0.29-26.3-dh340fix.jar` | New: patched build, client only |
 | `overrides/licenses/chunksfadein/` | New: patch, source zip, GPL-3.0 licence |
 | `overrides/Player-Guide.md`, `overrides/Owner-Notes.md` | Player guide and owner notes: the shared power keys, quests in one screen, charms, terrain marks, loot by theme, places keeping apart, ODM controls |
@@ -146,7 +151,7 @@ All of this is automated; see "Known issues" for what nobody has looked at.
 - **Data checks:** `check_loot_ids.py` 463 files, 0 problems; `check_missing.py --all` 0 missing textures;
   `build_lang.py` 2,611 keys; `build_packs.py --check` resolves 100 extra files, all with CurseForge ids.
 - **Pack files:** both archives open cleanly and hold the tested jars (bleachmod sha1 `77d5f51b…`, Upgrade Arsenal
-  sha1 `943a9039…`), 113 manifest entries each.
+  sha1 `943a9039…`), 113 manifest entries each. Rebuilt once after publication for `BBEConfig.json`; same jars.
 
 ### Known issues
 
@@ -165,6 +170,8 @@ All of this is automated; see "Known issues" for what nobody has looked at.
 - **Sound:** the release sound `technique.shikai` blooms late (about 1.5 s in); a combat sound and an effect cue can
   play together at a few moments. The enchant glint on glowing sword parts is still shaded.
 - **Terrain marks:** frosted ice melts only in light; spirit ice that misses its timer falls back to a random tick.
+- **Chest look:** the Better Block Entities setting was read from that mod's config and code; nobody has yet seen
+  the gold and grey chests come back in play.
 - **Loot:** two Seireitei chests name `bleachmod:shihakusho`, which is not an item; the pool never rolls.
 - **Audit findings not fixed (owner: not now):** Mastery of the Mask can reach 59 of 60 seconds; Quincy and
   Fullbringer players are locked out of 42 of the 111 quests; the Las Noches vault and the summoning circle can be

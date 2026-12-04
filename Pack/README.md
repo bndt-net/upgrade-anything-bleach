@@ -171,6 +171,10 @@ Rules the set follows:
   - `overrides/config/jacaranda/jacaranda.json`: in `contexts`, `firstPerson`, `particlesFirstPerson` and
     `thirdPerson` set to `false`. Jacaranda draws an outline, glow and halo on enchanted and rare items; this turns
     that off for items in the hand and leaves it on in the inventory, on armour, on dropped items and in item frames.
+  - `overrides/config/BBEConfig.json` (another session, owner report 2026-12-04): Better Block Entities' default
+    config with `optimize.chest` set to `false`. With it on, that mod draws chests itself and Upgrade Arsenal's
+    personal loot chests lose their gold (not searched) and grey (searched) look. Read from the mod's config and
+    mixin list; not yet seen in play.
   - Players can turn any of them back on in the mods' config screens. Like every file in `overrides/config`, they
     replace a player's own copy when the pack is installed or updated.
 - **Already in the pack, pack version kept:** Terralith, Tectonic (3.0.31, not the 3.1.0 beta), AppleSkin, GeckoLib,
