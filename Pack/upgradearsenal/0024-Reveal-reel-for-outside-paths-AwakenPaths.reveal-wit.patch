@@ -1,0 +1,387 @@
+From f3d08c3dbdd47a397c20ae14aefc3c2fb6f81250 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 12:26:31 -0800
+Subject: [PATCH 24/24] Reveal reel for outside paths: AwakenPaths.reveal with
+ names and icons plays the card reel
+
+An add-on's roll (the Bleach mod's Reiatsu role) used to get only the title flicker. The new overload
+reveal(player, names, icons, result, subtitle, rgb, after) sends the optional Net.Reveal payload, and
+ClientUiRevealScreen plays the same reel as for the pack's own rolls, with name plates and the add-on's icons.
+The old six-argument reveal delegates to it. Test screen: ui screen reveal_outside [0-3] [plain].
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/AwakenPaths.java  |  44 ++++++++
+ .../java/com/upgradearsenal/ClientUi.java     |   1 +
+ .../upgradearsenal/ClientUiRevealScreen.java  | 101 +++++++++++++++---
+ .../com/upgradearsenal/ClientUiShots.java     |  18 ++++
+ src/main/java/com/upgradearsenal/Net.java     |  35 ++++++
+ 5 files changed, 186 insertions(+), 13 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/AwakenPaths.java b/src/main/java/com/upgradearsenal/AwakenPaths.java
+index a2f0c49..f3e171d 100644
+--- a/src/main/java/com/upgradearsenal/AwakenPaths.java
++++ b/src/main/java/com/upgradearsenal/AwakenPaths.java
+@@ -214,15 +214,59 @@ public final class AwakenPaths {
+      */
+     public static void reveal(ServerPlayer p, List<String> names, net.minecraft.network.chat.Component result,
+                               net.minecraft.network.chat.Component subtitle, int rgb, Runnable after) {
++        reveal(p, names, List.of(), result, subtitle, rgb, after);
++    }
++
++    /**
++     * As {@link #reveal(ServerPlayer, List, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component, int, Runnable)},
++     * and the player's client also opens our gift reveal screen (the slot-machine reel) for it, landing on the entry of
++     * {@code names} whose text is {@code result}'s. {@code icons}: one texture id per name, 48x48 or larger square
++     * pixel art ("mymod:textures/gui/roles/x.png"); a missing, empty or unknown one shows that name on a plate. The
++     * reel lasts as long as the title spin, so both land together.
++     */
++    public static void reveal(ServerPlayer p, List<String> names, List<String> icons, net.minecraft.network.chat.Component result,
++                              net.minecraft.network.chat.Component subtitle, int rgb, Runnable after) {
+         Runnable then = after == null ? () -> {} : after;
+         if (!(p.level() instanceof net.minecraft.server.level.ServerLevel l) || names == null || names.isEmpty()) {
+             U.title(p, result, subtitle, 2, 70, 20);
+             then.run();
+             return;
+         }
++        try {
++            Net.reveal(p, revealPayload(names, icons, result, subtitle, rgb));
++        } catch (RuntimeException e) { // the screen is decoration: the spin below still tells the result
++            UpgradeArsenal.LOG.error("Outside reveal screen not sent", e);
++        }
+         Sorcery.spin(l, p, List.copyOf(names), result, subtitle, rgb & 0xFFFFFF, then);
+     }
+ 
++    private static Net.Reveal revealPayload(List<String> names, List<String> icons, net.minecraft.network.chat.Component result,
++                                            net.minecraft.network.chat.Component subtitle, int rgb) {
++        String won = result == null ? "" : result.getString();
++        List<String> n = new ArrayList<>();
++        List<String> ic = new ArrayList<>();
++        int at = -1;
++        for (int i = 0; i < names.size() && n.size() < Net.Reveal.MAX - 1; i++) {
++            String name = names.get(i) == null ? "" : names.get(i);
++            String icon = icons != null && i < icons.size() && icons.get(i) != null ? icons.get(i) : "";
++            if (at < 0 && name.equalsIgnoreCase(won)) at = n.size();
++            n.add(clip(name, 64));
++            ic.add(icon.length() > 256 ? "" : icon);
++        }
++        if (at < 0) { // the result is not among the names: it joins the reel as one more entry
++            at = n.size();
++            n.add(clip(won, 64));
++            ic.add("");
++        }
++        net.minecraft.network.chat.Component title = result == null ? net.minecraft.network.chat.Component.literal(won) : result;
++        net.minecraft.network.chat.Component sub = subtitle == null ? net.minecraft.network.chat.Component.empty() : subtitle;
++        return new Net.Reveal(n, ic, at, title, sub, rgb & 0xFFFFFF);
++    }
++
++    private static String clip(String s, int max) {
++        return s.length() <= max ? s : s.substring(0, max);
++    }
++
+     /** True while an awakening reveal is spinning for this player (a second roll must wait). */
+     public static boolean spinning(ServerPlayer p) {
+         return Arts.SPINNING.contains(p.getUUID());
+diff --git a/src/main/java/com/upgradearsenal/ClientUi.java b/src/main/java/com/upgradearsenal/ClientUi.java
+index 1a0dac1..675e6e1 100644
+--- a/src/main/java/com/upgradearsenal/ClientUi.java
++++ b/src/main/java/com/upgradearsenal/ClientUi.java
+@@ -47,6 +47,7 @@ public final class ClientUi {
+     private static void onPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
+         event.register(Net.Sync.TYPE, ClientUi::onSync);
+         event.register(Net.Ext.TYPE, (payload, ctx) -> ClientUiState.ext = payload);
++        event.register(Net.Reveal.TYPE, (payload, ctx) -> ClientUiRevealScreen.open(payload));
+         // NeoForge refuses to start when a clientbound payload has no client handler. The effect payloads belong to the
+         // fx module; when a build does not contain it (this module built alone), swallow them here.
+         if (!present("com.upgradearsenal.ClientFx")) {
+diff --git a/src/main/java/com/upgradearsenal/ClientUiRevealScreen.java b/src/main/java/com/upgradearsenal/ClientUiRevealScreen.java
+index fccf48b..f0ee2fe 100644
+--- a/src/main/java/com/upgradearsenal/ClientUiRevealScreen.java
++++ b/src/main/java/com/upgradearsenal/ClientUiRevealScreen.java
+@@ -19,6 +19,9 @@ import static com.upgradearsenal.ClientUiDraw.argb;
+  *
+  * The server also runs its own 86-tick spin with title text and sounds. This reel lasts the same time, so both
+  * land together; the vanilla title layer is hidden while the reveal is up so the two never overlap.
++ *
++ * An outside path's roll (AwakenPaths.reveal, Net.Reveal) plays the same reel with that mod's names and emblems; its
++ * subtitle takes the place of our rarity ribbon and blurb.
+  */
+ public class ClientUiRevealScreen extends ClientUiScreen {
+     private static final Identifier REEL_FRAME = ClientUiDraw.tex("awaken/reel_frame");
+@@ -34,7 +37,13 @@ public class ClientUiRevealScreen extends ClientUiScreen {
+ 
+     private final String path, gift, name, tier;
+     private final int reserve;
+-    private final List<String> strip = new ArrayList<>();
++    /** One emblem on the reel: its name, and its texture (null = the name is drawn on a plate instead). */
++    private record Entry(String name, Identifier icon) {}
++    private final List<Entry> strip = new ArrayList<>();
++    /** Set for an outside path's roll (Net.Reveal): its colour, and the line drawn where our ribbon and blurb are. */
++    private final boolean outside;
++    private final int outsideRgb;
++    private final String subtitle;
+     private int lastIndex = -1;
+     private boolean landed;
+ 
+@@ -42,6 +51,12 @@ public class ClientUiRevealScreen extends ClientUiScreen {
+         Minecraft.getInstance().gui.setScreen(new ClientUiRevealScreen(s.path(), s.gift(), s.giftName(), s.tier(), s.maxEnergy()));
+     }
+ 
++    /** An outside path's roll (AwakenPaths.reveal): the same reel, landing on what the server already saved. */
++    public static void open(Net.Reveal r) {
++        if (r.names().isEmpty()) return;
++        Minecraft.getInstance().gui.setScreen(new ClientUiRevealScreen(r));
++    }
++
+     public ClientUiRevealScreen(String path, String gift, String name, String tier, int reserve) {
+         super(Component.translatableWithFallback("screen.upgradearsenal.reveal", "Awakening"));
+         this.path = path;
+@@ -49,16 +64,47 @@ public class ClientUiRevealScreen extends ClientUiScreen {
+         this.name = name.isEmpty() ? pretty(gift) : name;
+         this.tier = tier;
+         this.reserve = reserve;
++        this.outside = false;
++        this.outsideRgb = 0;
++        this.subtitle = "";
+         List<String> ids = ClientUiTheme.reelIds(path);
+-        Random r = new Random(gift.hashCode() * 31L + reserve);
+-        String prev = "";
++        List<Entry> pool = new ArrayList<>();
++        for (String id : ids) pool.add(new Entry(nameOf(id), ClientUiTheme.giftIcon(path, id, true)));
++        fill(pool, ids.indexOf(gift), new Entry(nameOf(gift), ClientUiTheme.giftIcon(path, gift, true)), gift.hashCode() * 31L + reserve);
++    }
++
++    public ClientUiRevealScreen(Net.Reveal r) {
++        super(Component.translatableWithFallback("screen.upgradearsenal.reveal", "Awakening"));
++        this.path = "";
++        this.gift = "";
++        this.tier = "";
++        this.reserve = 0;
++        this.outside = true;
++        this.outsideRgb = r.rgb() & 0xFFFFFF;
++        this.subtitle = r.subtitle().getString();
++        List<Entry> pool = new ArrayList<>();
++        for (int i = 0; i < r.names().size(); i++) {
++            String icon = i < r.icons().size() ? r.icons().get(i) : "";
++            Identifier id = icon.isEmpty() ? null : Identifier.tryParse(icon);
++            pool.add(new Entry(r.names().get(i), id != null && ClientUiDraw.exists(id) ? id : null));
++        }
++        int at = Mth.clamp(r.result(), 0, pool.size() - 1);
++        String title = r.title().getString();
++        this.name = title.isEmpty() ? pool.get(at).name() : title;
++        fill(pool, at, pool.get(at), r.names().hashCode() * 31L + at);
++    }
++
++    /** The strip: ITEMS - 1 random entries of the pool (never the same twice running), then the result. */
++    private void fill(List<Entry> pool, int resultAt, Entry result, long seed) {
++        Random r = new Random(seed);
++        int prev = -1;
+         for (int i = 0; i < ITEMS - 1; i++) {
+-            String id = ids.get(r.nextInt(ids.size()));
+-            if (id.equals(prev) || (i == ITEMS - 2 && id.equals(gift))) id = ids.get((ids.indexOf(id) + 1) % ids.size());
+-            strip.add(id);
+-            prev = id;
++            int k = r.nextInt(pool.size());
++            if (k == prev || (i == ITEMS - 2 && k == resultAt)) k = (k + 1) % pool.size();
++            strip.add(pool.get(k));
++            prev = k;
+         }
+-        strip.add(gift);
++        strip.add(result);
+         hideTitlesUntil = ClientUiDraw.now() + SPIN + HOLD;
+     }
+ 
+@@ -82,8 +128,8 @@ public class ClientUiRevealScreen extends ClientUiScreen {
+         double now = ClientUiDraw.now();
+         float t = time();
+         float in = ClientUiDraw.easeOutCubic(age() / 0.3f);
+-        int col = ClientUiTheme.giftColor(path, gift, tier);
+-        int tc = ClientUiTheme.tierColor(tier);
++        int col = outside ? outsideRgb : ClientUiTheme.giftColor(path, gift, tier);
++        int tc = outside ? ClientUiDraw.lerpRgb(outsideRgb, 0xFFFFFF, 0.25f) : ClientUiTheme.tierColor(tier);
+         float cxm = vw / 2f, cym = vh / 2f - 6f;
+         dim(g, 0.80f * in, 0x030308);
+ 
+@@ -116,9 +162,13 @@ public class ClientUiRevealScreen extends ClientUiScreen {
+                 float y = cym - (i - pos) * GAP;
+                 float d = Math.abs(y - cym) / (colH / 2f);
+                 float a = reelA * clamp01(1.25f - d * d * 0.9f);
+-                Identifier icon = ClientUiTheme.giftIcon(path, strip.get(i), true);
++                Identifier icon = strip.get(i).icon();
+                 float size = 48f - 10f * clamp01(d);
+                 float blur = Math.min(22f, speed * 1.1f);
++                if (icon == null) {
++                    plate(g, strip.get(i).name(), cxm, y, size, a, blur);
++                    continue;
++                }
+                 if (blur > 4f) {
+                     ClientUiDraw.tex(g, icon, cxm - size / 2f, y - size / 2f - blur * 0.5f, size, size + blur, argb(a * 0.50f, 0xFFFFFF));
+                     ClientUiDraw.tex(g, icon, cxm - size / 2f, y - size / 2f + blur * 0.3f, size, size, argb(a * 0.40f, 0xFFFFFF));
+@@ -146,7 +196,7 @@ public class ClientUiRevealScreen extends ClientUiScreen {
+                     lastIndex = idx;
+                     ClientUi.sound(ClientUi.Sfx.REEL);
+                 }
+-                ClientUiDraw.textC(g, this.font, nameOf(strip.get(idx)), cxm, cym + colH / 2f + 6f, argb(in * 0.85f, 0x9AA2C4), 1f, true);
++                ClientUiDraw.textC(g, this.font, strip.get(idx).name(), cxm, cym + colH / 2f + 6f, argb(in * 0.85f, 0x9AA2C4), 1f, true);
+             }
+         }
+ 
+@@ -198,7 +248,14 @@ public class ClientUiRevealScreen extends ClientUiScreen {
+         ClientUiDraw.glow(g, cxm, ey, size * 0.9f, col, 0.55f);
+         ClientUiDraw.texC(g, ClientUiDraw.tex("hud/roundel"), cxm, ey, size * 1.25f, size * 1.25f, 0xFFFFFFFF);
+         ClientUiDraw.addC(g, ClientUiDraw.tex("hud/roundel_ring"), cxm, ey, size * 1.25f * 4f / 3f, size * 1.25f * 4f / 3f, argb(0.75f + 0.2f * ClientUiDraw.pulse(now, 1.4f), tc));
+-        ClientUiDraw.texC(g, ClientUiTheme.giftIcon(path, gift, true), cxm, ey, size * 0.86f, size * 0.86f, 0xFFFFFFFF);
++        Identifier won = strip.get(ITEMS - 1).icon();
++        if (won != null) {
++            ClientUiDraw.texC(g, won, cxm, ey, size * 0.86f, size * 0.86f, 0xFFFFFFFF);
++        } else { // an outside entry with no icon: the emblem of the path the player holds, else the name's initial
++            String held = ClientUiState.extValue(AwakenPaths.EXT, "");
++            if (!held.isEmpty()) ClientUiHud.pathEmblem(g, this.font, held, cxm, ey, size * 0.72f);
++            else ClientUiDraw.textC(g, this.font, name.isEmpty() ? "?" : name.substring(0, 1), cxm, ey - size * 0.17f, 0xFFFFFFFF, size / 24f, true);
++        }
+         if (land < 0.3f) ClientUiDraw.rectAdd(g, 0f, 0f, vw, vh, argb(0.75f * (1f - land / 0.3f), 0xFFFFFF));
+ 
+         // name, rarity, and what was rolled
+@@ -206,6 +263,11 @@ public class ClientUiRevealScreen extends ClientUiScreen {
+         float ty = ey + 64f + (1f - ta) * 8f;
+         ClientUiDraw.textC(g, this.font, name, cxm, ty, argb(ta, ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.35f)), 2f, true);
+         ty += 21f;
++        if (outside) { // an outside path's roll: its own line (its odds, say) where our rarity ribbon and blurb go
++            if (!subtitle.isEmpty()) ClientUiDraw.textC(g, this.font, subtitle, cxm, ty + 2f, argb(ta, ClientUiTheme.TEXT_DIM), 1f, true);
++            clickToContinue(g, land, cxm, now);
++            return;
++        }
+         ClientUiTreeScreen.ribbon(g, this.font, tier, cxm, ty, ta);
+         ty += 15f;
+         float ta2 = clamp01((land - 0.65f) / 0.35f);
+@@ -222,11 +284,24 @@ public class ClientUiRevealScreen extends ClientUiScreen {
+             if (!boon.isEmpty()) ClientUiDraw.textC(g, this.font, "Gift:  " + boon, cxm, ty, argb(ta2, ClientUiTheme.GOOD), S, true);
+             if (!bane.isEmpty()) ClientUiDraw.textC(g, this.font, "Price:  " + bane, cxm, ty + 9f, argb(ta2, ClientUiTheme.BAD), S, true);
+         }
++        clickToContinue(g, land, cxm, now);
++    }
++
++    private void clickToContinue(GuiGraphicsExtractor g, float land, float cxm, double now) {
+         if (land > 1.8f) {
+             ClientUiDraw.textC(g, this.font, "Click to continue", cxm, vh - 12f, argb(clamp01((land - 1.8f) / 0.4f) * (0.6f + 0.3f * ClientUiDraw.pulse(now, 1.6f)), ClientUiTheme.TEXT_FAINT), S, false);
+         }
+     }
+ 
++    /** An entry with no emblem: its name on a small plate, streaked like the emblems while the reel is fast. */
++    private void plate(GuiGraphicsExtractor g, String text, float cx, float y, float size, float a, float blur) {
++        float w = 64f, h = size * 0.62f;
++        ClientUiDraw.nine(g, ClientUiDraw.PANEL_INSET, cx - w / 2f, y - h / 2f - (blur > 4f ? blur * 0.5f : 0f), w, h + (blur > 4f ? blur * 0.8f : 0f), 6f, 1f / 6f, argb(a * 0.9f, 0xFFFFFF));
++        int tw = this.font.width(text);
++        float k = tw <= 0 ? 1f : Math.min(1f, (w - 8f) / tw);
++        ClientUiDraw.textC(g, this.font, text, cx, y - 4f * k, argb(a * (blur > 4f ? 0.6f : 1f), 0xE8E4FF), k, true);
++    }
++
+     /** Seconds on the reveal's own clock: any click or key during the spin jumps straight to the landing. */
+     private float skip;
+ 
+diff --git a/src/main/java/com/upgradearsenal/ClientUiShots.java b/src/main/java/com/upgradearsenal/ClientUiShots.java
+index 62ef159..6f9c060 100644
+--- a/src/main/java/com/upgradearsenal/ClientUiShots.java
++++ b/src/main/java/com/upgradearsenal/ClientUiShots.java
+@@ -13,6 +13,8 @@ import net.minecraft.client.Minecraft;
+  *                                presets: none, energy_fresh, energy_mid, energy_low, energy_max, pact, live
+  *                                gift id: any art id (energy presets) or pact id (pact preset)
+  *   ui screen tree|awaken|reveal|wheel|none
++ *   ui screen reveal_outside [result 0-3] [plain]   an outside path's roll as AwakenPaths.reveal sends it (stand-in:
++ *                                the Reiatsu roles with bleachmod's role emblems; "plain" = no icons, name plates)
+  *   ui hover <thing>             tree: a node id; wheel: 1-4; awakening: a path id (focus) | confirm | back; "none" clears
+  *   ui at <seconds>              reveal screen: jump to that moment (the reel lands at 4.25)
+  *   ui choose <path id>          awakening screen: go to the confirm step (energy, pact, nen or another mod's path)
+@@ -117,6 +119,7 @@ public final class ClientUiShots {
+                     case "reveal" -> {
+                         if (s != null) mc.gui.setScreen(new ClientUiRevealScreen(s.path(), s.gift(), s.giftName(), s.tier(), s.maxEnergy()));
+                     }
++                    case "reveal_outside" -> mc.gui.setScreen(new ClientUiRevealScreen(outsideReveal(a)));
+                     case "wheel" -> {
+                         ClientUiWheelScreen w = new ClientUiWheelScreen();
+                         w.pinned = true;
+@@ -342,6 +345,21 @@ public final class ClientUiShots {
+                 "Resonance|34|160|Strike a target from any distance through the doll", "Shared Resonance|55|900|Resonance through every linked target"});
+     }
+ 
++    /** "ui screen reveal_outside [result] [plain]": the payload AwakenPaths.reveal would send for the Reiatsu role roll. */
++    private static Net.Reveal outsideReveal(String[] a) {
++        String[] ids = {"soul_reaper", "fullbringer", "quincy", "hollow"};
++        List<String> names = List.of("Soul Reaper", "Fullbringer", "Quincy", "Hollow");
++        int[] rgb = {0x4FA8FF, 0x6BE36B, 0xCFE8FF, 0xFF2A2A};
++        int[] pct = {35, 25, 20, 20};
++        int at = a.length > 2 && a[2].matches("[0-3]") ? Integer.parseInt(a[2]) : 0;
++        boolean plain = java.util.Arrays.asList(a).contains("plain");
++        java.util.List<String> icons = new java.util.ArrayList<>();
++        for (String id : ids) icons.add(plain ? "" : "bleachmod:textures/gui/roles/" + id + ".png");
++        return new Net.Reveal(names, icons, at,
++                net.minecraft.network.chat.Component.literal(names.get(at)).withColor(rgb[at]).withStyle(net.minecraft.ChatFormatting.BOLD),
++                net.minecraft.network.chat.Component.literal(pct[at] + "% of rolls"), rgb[at]);
++    }
++
+     /** Renown values follow Progress (30 * level^2): low = level 3, mid = 8, max = 20, pact = 6; every node shown is legal there. */
+     private static Net.Sync preset(String name, String gift) {
+         return switch (name) {
+diff --git a/src/main/java/com/upgradearsenal/Net.java b/src/main/java/com/upgradearsenal/Net.java
+index 34f5d87..536c7bf 100644
+--- a/src/main/java/com/upgradearsenal/Net.java
++++ b/src/main/java/com/upgradearsenal/Net.java
+@@ -244,6 +244,32 @@ public final class Net {
+         }
+     }
+ 
++    /**
++     * An outside path's roll (AwakenPaths.reveal), shown on our gift reveal screen: the reel spins through
++     * {@code names} and lands on {@code names[result]} with {@code title} and {@code subtitle}, tinted {@code rgb}.
++     *   icons     one texture id per name ("mymod:textures/gui/x.png"), "" = that entry is shown as its name on a plate
++     * Presentation only: the server saved the result before sending this. OPTIONAL payload (added after the frozen
++     * set): a client without it still connects, and the server then only plays the title spin (see {@link #reveal}).
++     */
++    public record Reveal(List<String> names, List<String> icons, int result, net.minecraft.network.chat.Component title,
++                         net.minecraft.network.chat.Component subtitle, int rgb) implements CustomPacketPayload {
++        public static final int MAX = 32;
++        public static final Type<Reveal> TYPE = new Type<>(UpgradeArsenal.id("outside_reveal"));
++        public static final StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, Reveal> CODEC = StreamCodec.composite(
++                ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list(MAX)), Reveal::names,
++                ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(MAX)), Reveal::icons,
++                ByteBufCodecs.VAR_INT, Reveal::result,
++                net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC, Reveal::title,
++                net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC, Reveal::subtitle,
++                ByteBufCodecs.INT, Reveal::rgb,
++                Reveal::new);
++
++        @Override
++        public Type<Reveal> type() {
++            return TYPE;
++        }
++    }
++
+     // ------------------------------------------------------------------ registration
+ 
+     /** Mod-bus listener, both sides. */
+@@ -254,6 +280,8 @@ public final class Net {
+         r.playToClient(Ext.TYPE, Ext.CODEC);
+         r.playToClient(ScreenFx.TYPE, ScreenFx.CODEC);
+         r.playToClient(WorldFx.TYPE, WorldFx.CODEC);
++        // Optional, same version: an older client (or server) without it still connects; see reveal(...).
++        r.optional().playToClient(Reveal.TYPE, Reveal.CODEC);
+     }
+ 
+     // ------------------------------------------------------------------ server handlers
+@@ -324,6 +352,13 @@ public final class Net {
+         PacketDistributor.sendToPlayer(p, Ext.of(p));
+     }
+ 
++    /** Sends an outside reveal when the player's client knows the payload; false when it does not (an older client). */
++    public static boolean reveal(ServerPlayer p, Reveal r) {
++        if (p.connection == null || !p.connection.hasChannel(Reveal.TYPE)) return false;
++        PacketDistributor.sendToPlayer(p, r);
++        return true;
++    }
++
+     @SubscribeEvent
+     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+         if (event.getEntity() instanceof ServerPlayer p) sync(p);
+-- 
+2.49.0.windows.1
+

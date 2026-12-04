@@ -1,7 +1,7 @@
 From 0b97c78846b28e374b56e9535973fd90216d2138 Mon Sep 17 00:00:00 2001
 From: bndt-net <57233929+bndt-net@users.noreply.github.com>
 Date: Fri, 4 Dec 2026 01:33:34 -0800
-Subject: [PATCH 03/22] Boss bars: a designed bar per boss, drawn by
+Subject: [PATCH 03/24] Boss bars: a designed bar per boss, drawn by
  tools/gen_bossbars.py
 
 48 designs with a frame, a per-phase fill and a silhouette of their own.

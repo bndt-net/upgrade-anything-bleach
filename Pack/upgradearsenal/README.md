@@ -1,6 +1,6 @@
 # Upgrade Arsenal: bleach-addons
 
-Twenty-two patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `38e28f9`,
+Twenty-four patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `f3d08c3`,
 2026-12-04). Some are additive hooks that Bleach: Soul Reaper uses (with nothing registered, Upgrade Arsenal behaves as
 before); the rest change the pack's own look, quests, structures and creatures. The patches carry their textures and
 models, so they are large (about 21 MB together; `bleach-addons.bundle` is 11 MB).
@@ -32,8 +32,12 @@ The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (
 | `0020` | Boss drops: another mod's bosses scale and give renown but no guaranteed Greed Island card or Void Shards |
 | `0021` | Giant groves: small groves of giant trees (40 blocks at most) in Overworld forest biomes (`GiantGroveFeature`, biome modifier `giant_groves`); the Forest of Giant Trees is unchanged |
 | `0022` | Structures further apart: 128 / 80 blocks instead of 96 / 64; vanilla surface structures count; deep places of other mods do not; cavern surface buildings keep clear of other places (`StructureApart`, `StructureApartTest`, `CavernStructure`) |
+| `0023` | Three new structures: Yasohachi Bridge (Jujutsu Kaisen, a Grade 2 cursed site: `DungeonBuildBridge`, a row in `DungeonKind`), Kite's Survey Camp (Hunter x Hunter, peaceful: `HxhDesigns4`, a row in `HxhSite`) and the Cadet Corps Training Ground (Attack on Titan, a template built by `tools/cadet_ground.py`); all three in the keep-apart list, on the squad map and in the rate check |
+| `0024` | **AwakenPaths.reveal** with names and icons: an outside path's roll plays the pack's card reel (`Net.Reveal`, `ClientUiRevealScreen`); the six-argument `reveal` delegates to it. Test screen `ui screen reveal_outside [0-3] [plain]` |
 
 Patches 0016 to 0022 were committed on 2026-12-04 between 10:40 and 11:10 from the working tree of several sessions.
+Patches 0023 and 0024 were committed at 12:25 and are after `v0.1.0-preview4`; the self-test below has not been run
+on them.
 
 ## Self-test (2026-12-04, tip `38e28f9`, clean checkout)
 
@@ -68,7 +72,7 @@ same run gave 3,250 pass and 90 fail.
   way at `max(64, half + half + 24)`).
 - **Area:** a common place (from `jjk_places` down) is also not built where 4 places of the pack already stand within
   256 blocks.
-- **Other mods:** every random-spread set of another mod's namespace counts and never gives way. Bleach's nine
+- **Other mods:** every random-spread set of another mod's namespace counts and never gives way. Bleach's ten
   Overworld sets are in the table with their own widths; an unknown mod's set counts with a half width of 24.
   Terralith's two deep underground sets are ignored. Vanilla sets take no part.
 - **Caverns** (`upgradearsenal:caves`) keep plain `random_spread`: they are underground, and as the lowest line of the
@@ -86,7 +90,7 @@ same run gave 3,250 pass and 90 fail.
    Titan; its armor, tools, food, ores and forge, Hollows, bosses and places sit in the book's existing chapters, after
    Upgrade Arsenal's pages, under groups that name the series.
 2. `0002` **AwakenPaths**: another mod adds its ability path to the awakening, and a player holds one path in the pack.
-   Bleach adds "Reiatsu" (Soul Reaper, Quincy, Fullbringer) next to Cursed Energy, Heaven's Pact and Nen.
+   Bleach adds "Reiatsu" (Soul Reaper, Quincy, Fullbringer or Hollow, rolled) next to Cursed Energy, Heaven's Pact and Nen.
 3. **Scaling** (in `0005`): another mod's path counts as strength, so the mobs of the whole pack grow for its players as they do
    for Upgrade Arsenal's own, and the other mod can give its own mobs the same buff. Bleach reports a Soul Reaper's
    spirit level and stage as Upgrade Arsenal levels, buffs its Hollows from Upgrade Arsenal's numbers and marks its
@@ -210,6 +214,10 @@ AwakenPaths.look("reiatsu", emblemTexture, soundId, pitch);      // the card's a
 AwakenPaths.opener("reiatsu", () -> openMySkillScreen());        // what K opens once the player holds the path
 AwakenPaths.keys("reiatsu", key -> myAbility(key));              // -1 = cast selected (M), 0..3 = moves 1..4 (Z V B N)
 AwakenPaths.hud("reiatsu", bar, color, label, slot, slotState);  // energy bar, label and four slots in the HUD cluster
+// Server (0017, 0024): show a roll. The client plays the pack's card reel and lands on result; icons are texture ids,
+// one per name (a missing one shows the name on a plate; the six-argument form without icons shows plates only). The
+// names also flicker in the title, as before. after runs when it has landed. Save the result before calling.
+AwakenPaths.reveal(player, names, icons, result, subtitle, rgb, after);
 // Server (0009): mark steps of a registered quest path as done and already paid, paying nothing
 Quests.settle(player, stepIds);
 
