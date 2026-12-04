@@ -10,7 +10,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * The creatures' own sound events. Each is defined in {@code assets/bleachmod/sounds.json} (written by
- * {@code tools/sounds/build_sounds.py}) from vanilla sound files only, re-pitched and re-weighted, with its own subtitle.
+ * {@code tools/sounds/build_sounds.py}) with its own subtitle: the Hollow voices, Cero and the big moves use the mod's own
+ * synthesized files ({@code tools/sounds/synth_sounds.py}), utility sounds re-pitched vanilla files. The technique
+ * one-shots for the VFX and combat lanes are {@link TechniqueSoundEvents}, registered on the same register.
  * Which creature or move plays which event is {@link CreatureSounds}. Variable range: a volume above 1 carries further.
  */
 public final class CreatureSoundEvents {
@@ -21,6 +23,7 @@ public final class CreatureSoundEvents {
     public static final DeferredHolder<SoundEvent, SoundEvent> HOLLOW_HURT = event("entity.hollow.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> HOLLOW_DEATH = event("entity.hollow.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> HOLLOW_ROAR = event("entity.hollow.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOLLOW_BITE = event("entity.hollow.bite");
     public static final DeferredHolder<SoundEvent, SoundEvent> HEXAPODUS_CHITTER = event("entity.hexapodus.chitter");
     public static final DeferredHolder<SoundEvent, SoundEvent> ACIDWIRE_HISS = event("entity.acidwire.hiss");
     public static final DeferredHolder<SoundEvent, SoundEvent> SHRIEKER_SHRIEK = event("entity.shrieker.shriek");
@@ -37,6 +40,7 @@ public final class CreatureSoundEvents {
     public static final DeferredHolder<SoundEvent, SoundEvent> VASTO_BREATH = event("entity.vasto.breath");
     public static final DeferredHolder<SoundEvent, SoundEvent> VASTO_HURT = event("entity.vasto.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> VASTO_DEATH = event("entity.vasto.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VASTO_ROAR = event("entity.vasto.roar");
     public static final DeferredHolder<SoundEvent, SoundEvent> REIATSU_PRESSURE = event("entity.reiatsu.pressure");
     // Cero, Bala
     public static final DeferredHolder<SoundEvent, SoundEvent> CERO_CHARGE = event("entity.cero.charge");
@@ -71,12 +75,13 @@ public final class CreatureSoundEvents {
     private CreatureSoundEvents() {
     }
 
-    private static DeferredHolder<SoundEvent, SoundEvent> event(String id) {
+    static DeferredHolder<SoundEvent, SoundEvent> event(String id) {
         return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(BleachMod.id(id)));
     }
 
     /** Called from {@link EntityInit#init}. */
     static void init(IEventBus modBus) {
+        TechniqueSoundEvents.bootstrap();
         SOUNDS.register(modBus);
     }
 }

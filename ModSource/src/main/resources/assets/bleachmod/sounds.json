@@ -3,57 +3,16 @@
     "subtitle": "subtitles.bleachmod.entity.hollow.wail",
     "sounds": [
       {
-        "name": "minecraft:mob/ghast/moan1",
-        "pitch": 0.7
+        "name": "bleachmod:hollow/wail1"
       },
       {
-        "name": "minecraft:mob/ghast/moan2",
-        "pitch": 0.7
+        "name": "bleachmod:hollow/wail2"
       },
       {
-        "name": "minecraft:mob/ghast/moan3",
-        "pitch": 0.7
+        "name": "bleachmod:hollow/wail3"
       },
       {
-        "name": "minecraft:mob/ghast/moan4",
-        "pitch": 0.7
-      },
-      {
-        "name": "minecraft:mob/ghast/moan5",
-        "pitch": 0.7
-      },
-      {
-        "name": "minecraft:mob/ghast/moan6",
-        "pitch": 0.7
-      },
-      {
-        "name": "minecraft:mob/ghast/moan7",
-        "pitch": 0.7
-      },
-      {
-        "name": "minecraft:mob/phantom/idle1",
-        "pitch": 0.55,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:mob/phantom/idle2",
-        "pitch": 0.55,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:mob/phantom/idle3",
-        "pitch": 0.55,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:mob/phantom/idle4",
-        "pitch": 0.55,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:mob/phantom/idle5",
-        "pitch": 0.55,
-        "volume": 0.8
+        "name": "bleachmod:hollow/wail4"
       }
     ]
   },
@@ -61,37 +20,16 @@
     "subtitle": "subtitles.bleachmod.entity.hollow.hurt",
     "sounds": [
       {
-        "name": "minecraft:mob/ghast/scream1",
-        "pitch": 0.75,
-        "volume": 0.8
+        "name": "bleachmod:hollow/hurt1"
       },
       {
-        "name": "minecraft:mob/ghast/scream2",
-        "pitch": 0.75,
-        "volume": 0.8
+        "name": "bleachmod:hollow/hurt2"
       },
       {
-        "name": "minecraft:mob/ghast/scream3",
-        "pitch": 0.75,
-        "volume": 0.8
+        "name": "bleachmod:hollow/hurt3"
       },
       {
-        "name": "minecraft:mob/ghast/scream4",
-        "pitch": 0.75,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:mob/ghast/scream5",
-        "pitch": 0.75,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:mob/vex/hurt1",
-        "pitch": 0.6
-      },
-      {
-        "name": "minecraft:mob/vex/hurt2",
-        "pitch": 0.6
+        "name": "bleachmod:hollow/hurt4"
       }
     ]
   },
@@ -99,22 +37,13 @@
     "subtitle": "subtitles.bleachmod.entity.hollow.death",
     "sounds": [
       {
-        "name": "minecraft:mob/vex/death1",
-        "pitch": 0.5
+        "name": "bleachmod:hollow/death1"
       },
       {
-        "name": "minecraft:mob/vex/death2",
-        "pitch": 0.5
+        "name": "bleachmod:hollow/death2"
       },
       {
-        "name": "minecraft:mob/ghast/death",
-        "pitch": 0.6,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:mob/allay/death1",
-        "pitch": 0.5,
-        "volume": 0.6
+        "name": "bleachmod:hollow/death3"
       }
     ]
   },
@@ -122,20 +51,27 @@
     "subtitle": "subtitles.bleachmod.entity.hollow.roar",
     "sounds": [
       {
-        "name": "minecraft:mob/ravager/roar1",
-        "pitch": 0.85
+        "name": "bleachmod:hollow/roar1"
       },
       {
-        "name": "minecraft:mob/ravager/roar2",
-        "pitch": 0.85
+        "name": "bleachmod:hollow/roar2"
       },
       {
-        "name": "minecraft:mob/ravager/roar3",
-        "pitch": 0.85
+        "name": "bleachmod:hollow/roar3"
+      }
+    ]
+  },
+  "entity.hollow.bite": {
+    "subtitle": "subtitles.bleachmod.entity.hollow.bite",
+    "sounds": [
+      {
+        "name": "bleachmod:hollow/bite1"
       },
       {
-        "name": "minecraft:mob/ravager/roar4",
-        "pitch": 0.85
+        "name": "bleachmod:hollow/bite2"
+      },
+      {
+        "name": "bleachmod:hollow/bite3"
       }
     ]
   },
@@ -211,41 +147,13 @@
     "subtitle": "subtitles.bleachmod.entity.shrieker.shriek",
     "sounds": [
       {
-        "name": "minecraft:block/sculk_shrieker/shriek1",
-        "pitch": 1.2,
-        "volume": 0.7
+        "name": "bleachmod:hollow/shriek1"
       },
       {
-        "name": "minecraft:block/sculk_shrieker/shriek2",
-        "pitch": 1.2,
-        "volume": 0.7
+        "name": "bleachmod:hollow/shriek2"
       },
       {
-        "name": "minecraft:block/sculk_shrieker/shriek3",
-        "pitch": 1.2,
-        "volume": 0.7
-      },
-      {
-        "name": "minecraft:block/sculk_shrieker/shriek4",
-        "pitch": 1.2,
-        "volume": 0.7
-      },
-      {
-        "name": "minecraft:block/sculk_shrieker/shriek5",
-        "pitch": 1.2,
-        "volume": 0.7
-      },
-      {
-        "name": "minecraft:mob/vex/charge1",
-        "pitch": 0.8
-      },
-      {
-        "name": "minecraft:mob/vex/charge2",
-        "pitch": 0.8
-      },
-      {
-        "name": "minecraft:mob/vex/charge3",
-        "pitch": 0.8
+        "name": "bleachmod:hollow/shriek3"
       }
     ]
   },
@@ -298,48 +206,16 @@
     "subtitle": "subtitles.bleachmod.entity.menos.moan",
     "sounds": [
       {
-        "name": "minecraft:mob/ghast/moan1",
-        "pitch": 0.5
+        "name": "bleachmod:menos/moan1"
       },
       {
-        "name": "minecraft:mob/ghast/moan2",
-        "pitch": 0.5
+        "name": "bleachmod:menos/moan2"
       },
       {
-        "name": "minecraft:mob/ghast/moan3",
-        "pitch": 0.5
+        "name": "bleachmod:menos/moan3"
       },
       {
-        "name": "minecraft:mob/ghast/moan4",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/ghast/moan5",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/ghast/moan6",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/ghast/moan7",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/guardian/elder_idle1",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/guardian/elder_idle2",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/guardian/elder_idle3",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/guardian/elder_idle4",
-        "pitch": 0.5
+        "name": "bleachmod:menos/moan4"
       }
     ]
   },
@@ -347,45 +223,13 @@
     "subtitle": "subtitles.bleachmod.entity.menos.hurt",
     "sounds": [
       {
-        "name": "minecraft:mob/warden/hurt_1",
-        "pitch": 0.6
+        "name": "bleachmod:menos/hurt1"
       },
       {
-        "name": "minecraft:mob/warden/hurt_2",
-        "pitch": 0.6
+        "name": "bleachmod:menos/hurt2"
       },
       {
-        "name": "minecraft:mob/warden/hurt_3",
-        "pitch": 0.6
-      },
-      {
-        "name": "minecraft:mob/warden/hurt_4",
-        "pitch": 0.6
-      },
-      {
-        "name": "minecraft:mob/ghast/scream1",
-        "pitch": 0.5,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:mob/ghast/scream2",
-        "pitch": 0.5,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:mob/ghast/scream3",
-        "pitch": 0.5,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:mob/ghast/scream4",
-        "pitch": 0.5,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:mob/ghast/scream5",
-        "pitch": 0.5,
-        "volume": 0.8
+        "name": "bleachmod:menos/hurt3"
       }
     ]
   },
@@ -393,12 +237,13 @@
     "subtitle": "subtitles.bleachmod.entity.menos.death",
     "sounds": [
       {
-        "name": "minecraft:mob/guardian/elder_death",
-        "pitch": 0.5
+        "name": "bleachmod:menos/death1"
       },
       {
-        "name": "minecraft:mob/ghast/death",
-        "pitch": 0.5
+        "name": "bleachmod:menos/death2"
+      },
+      {
+        "name": "bleachmod:menos/death3"
       }
     ]
   },
@@ -406,40 +251,13 @@
     "subtitle": "subtitles.bleachmod.entity.menos.step",
     "sounds": [
       {
-        "name": "minecraft:mob/warden/step_1",
-        "pitch": 0.6
+        "name": "bleachmod:menos/step1"
       },
       {
-        "name": "minecraft:mob/warden/step_2",
-        "pitch": 0.6
+        "name": "bleachmod:menos/step2"
       },
       {
-        "name": "minecraft:mob/warden/step_3",
-        "pitch": 0.6
-      },
-      {
-        "name": "minecraft:mob/warden/step_4",
-        "pitch": 0.6
-      },
-      {
-        "name": "minecraft:mob/ravager/step1",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/ravager/step2",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/ravager/step3",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/ravager/step4",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/ravager/step5",
-        "pitch": 0.5
+        "name": "bleachmod:menos/step3"
       }
     ]
   },
@@ -447,36 +265,13 @@
     "subtitle": "subtitles.bleachmod.entity.menos.roar",
     "sounds": [
       {
-        "name": "minecraft:mob/ravager/roar1",
-        "pitch": 0.5
+        "name": "bleachmod:menos/roar1"
       },
       {
-        "name": "minecraft:mob/ravager/roar2",
-        "pitch": 0.5
+        "name": "bleachmod:menos/roar2"
       },
       {
-        "name": "minecraft:mob/ravager/roar3",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/ravager/roar4",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/enderdragon/growl1",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/enderdragon/growl2",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/enderdragon/growl3",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/enderdragon/growl4",
-        "pitch": 0.5
+        "name": "bleachmod:menos/roar3"
       }
     ]
   },
@@ -529,10 +324,16 @@
         "volume": 3.0
       },
       {
-        "name": "minecraft:mob/warden/dig",
-        "pitch": 0.6,
-        "volume": 0.7,
-        "weight": 2
+        "name": "bleachmod:menos/sand1",
+        "weight": 3
+      },
+      {
+        "name": "bleachmod:menos/sand2",
+        "weight": 3
+      },
+      {
+        "name": "bleachmod:menos/sand3",
+        "weight": 3
       }
     ]
   },
@@ -540,36 +341,16 @@
     "subtitle": "subtitles.bleachmod.entity.adjuchas.growl",
     "sounds": [
       {
-        "name": "minecraft:mob/polarbear/warning1",
-        "pitch": 0.75
+        "name": "bleachmod:adjuchas/growl1"
       },
       {
-        "name": "minecraft:mob/polarbear/warning2",
-        "pitch": 0.75
+        "name": "bleachmod:adjuchas/growl2"
       },
       {
-        "name": "minecraft:mob/polarbear/warning3",
-        "pitch": 0.75
+        "name": "bleachmod:adjuchas/growl3"
       },
       {
-        "name": "minecraft:mob/ghast/moan1",
-        "pitch": 0.9,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:mob/ghast/moan2",
-        "pitch": 0.9,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:mob/ghast/moan3",
-        "pitch": 0.9,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:mob/ghast/moan4",
-        "pitch": 0.9,
-        "volume": 0.6
+        "name": "bleachmod:adjuchas/growl4"
       }
     ]
   },
@@ -577,44 +358,13 @@
     "subtitle": "subtitles.bleachmod.entity.vasto.breath",
     "sounds": [
       {
-        "name": "minecraft:mob/breeze/idle1",
-        "pitch": 0.55,
-        "volume": 0.6
+        "name": "bleachmod:vasto/breath1"
       },
       {
-        "name": "minecraft:mob/breeze/idle2",
-        "pitch": 0.55,
-        "volume": 0.6
+        "name": "bleachmod:vasto/breath2"
       },
       {
-        "name": "minecraft:mob/breeze/idle3",
-        "pitch": 0.55,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:mob/breeze/idle4",
-        "pitch": 0.55,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:enchant/soulspeed/soulspeed1",
-        "pitch": 0.5,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:enchant/soulspeed/soulspeed2",
-        "pitch": 0.5,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:enchant/soulspeed/soulspeed3",
-        "pitch": 0.5,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:enchant/soulspeed/soulspeed4",
-        "pitch": 0.5,
-        "volume": 0.8
+        "name": "bleachmod:vasto/breath3"
       }
     ]
   },
@@ -622,16 +372,13 @@
     "subtitle": "subtitles.bleachmod.entity.vasto.hurt",
     "sounds": [
       {
-        "name": "minecraft:damage/hit1",
-        "pitch": 0.85
+        "name": "bleachmod:vasto/hurt1"
       },
       {
-        "name": "minecraft:damage/hit2",
-        "pitch": 0.85
+        "name": "bleachmod:vasto/hurt2"
       },
       {
-        "name": "minecraft:damage/hit3",
-        "pitch": 0.85
+        "name": "bleachmod:vasto/hurt3"
       }
     ]
   },
@@ -639,16 +386,21 @@
     "subtitle": "subtitles.bleachmod.entity.vasto.death",
     "sounds": [
       {
-        "name": "minecraft:block/beacon/deactivate",
-        "pitch": 0.6
+        "name": "bleachmod:vasto/death1"
       },
       {
-        "name": "minecraft:mob/vex/death1",
-        "pitch": 0.5
+        "name": "bleachmod:vasto/death2"
+      }
+    ]
+  },
+  "entity.vasto.roar": {
+    "subtitle": "subtitles.bleachmod.entity.vasto.roar",
+    "sounds": [
+      {
+        "name": "bleachmod:vasto/roar1"
       },
       {
-        "name": "minecraft:mob/vex/death2",
-        "pitch": 0.5
+        "name": "bleachmod:vasto/roar2"
       }
     ]
   },
@@ -656,21 +408,22 @@
     "subtitle": "subtitles.bleachmod.entity.reiatsu.pressure",
     "sounds": [
       {
+        "name": "bleachmod:technique/pressure_drone1",
+        "weight": 2
+      },
+      {
+        "name": "bleachmod:technique/pressure_drone2",
+        "weight": 2
+      },
+      {
         "name": "minecraft:block/respawn_anchor/charge1",
-        "pitch": 0.5
+        "pitch": 0.5,
+        "volume": 0.6
       },
       {
         "name": "minecraft:block/respawn_anchor/charge2",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:block/respawn_anchor/charge3",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/guardian/curse",
         "pitch": 0.5,
-        "volume": 0.5
+        "volume": 0.6
       }
     ]
   },
@@ -678,8 +431,10 @@
     "subtitle": "subtitles.bleachmod.entity.cero.charge",
     "sounds": [
       {
-        "name": "minecraft:block/beacon/activate",
-        "pitch": 1.4
+        "name": "bleachmod:technique/cero_charge1"
+      },
+      {
+        "name": "bleachmod:technique/cero_charge2"
       }
     ]
   },
@@ -687,20 +442,13 @@
     "subtitle": "subtitles.bleachmod.entity.cero.fire",
     "sounds": [
       {
-        "name": "minecraft:mob/warden/sonic_boom1",
-        "pitch": 0.85
+        "name": "bleachmod:technique/cero_fire1"
       },
       {
-        "name": "minecraft:mob/warden/sonic_boom2",
-        "pitch": 0.85
+        "name": "bleachmod:technique/cero_fire2"
       },
       {
-        "name": "minecraft:mob/warden/sonic_boom3",
-        "pitch": 0.85
-      },
-      {
-        "name": "minecraft:mob/warden/sonic_boom4",
-        "pitch": 0.85
+        "name": "bleachmod:technique/cero_fire3"
       }
     ]
   },
@@ -835,44 +583,16 @@
     "subtitle": "subtitles.bleachmod.entity.npc.flash_step",
     "sounds": [
       {
-        "name": "minecraft:entity/player/attack/sweep1",
-        "pitch": 1.9,
-        "volume": 0.6
+        "name": "bleachmod:technique/shunpo1"
       },
       {
-        "name": "minecraft:entity/player/attack/sweep2",
-        "pitch": 1.9,
-        "volume": 0.6
+        "name": "bleachmod:technique/shunpo2"
       },
       {
-        "name": "minecraft:entity/player/attack/sweep3",
-        "pitch": 1.9,
-        "volume": 0.6
+        "name": "bleachmod:technique/shunpo3"
       },
       {
-        "name": "minecraft:entity/player/attack/sweep4",
-        "pitch": 1.9,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:mob/phantom/swoop1",
-        "pitch": 1.6,
-        "volume": 0.5
-      },
-      {
-        "name": "minecraft:mob/phantom/swoop2",
-        "pitch": 1.6,
-        "volume": 0.5
-      },
-      {
-        "name": "minecraft:mob/phantom/swoop3",
-        "pitch": 1.6,
-        "volume": 0.5
-      },
-      {
-        "name": "minecraft:mob/phantom/swoop4",
-        "pitch": 1.6,
-        "volume": 0.5
+        "name": "bleachmod:technique/shunpo4"
       }
     ]
   },
@@ -915,39 +635,32 @@
     "subtitle": "subtitles.bleachmod.entity.release.senbonzakura",
     "sounds": [
       {
+        "name": "bleachmod:technique/petal_swarm1",
+        "weight": 2
+      },
+      {
+        "name": "bleachmod:technique/petal_swarm2",
+        "weight": 2
+      },
+      {
         "name": "minecraft:block/amethyst_cluster/break1",
         "pitch": 1.4,
-        "volume": 0.8
+        "volume": 0.5
       },
       {
         "name": "minecraft:block/amethyst_cluster/break2",
         "pitch": 1.4,
-        "volume": 0.8
+        "volume": 0.5
       },
       {
         "name": "minecraft:block/amethyst_cluster/break3",
         "pitch": 1.4,
-        "volume": 0.8
+        "volume": 0.5
       },
       {
         "name": "minecraft:block/amethyst_cluster/break4",
         "pitch": 1.4,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:random/glass1",
-        "pitch": 1.6,
-        "volume": 0.4
-      },
-      {
-        "name": "minecraft:random/glass2",
-        "pitch": 1.6,
-        "volume": 0.4
-      },
-      {
-        "name": "minecraft:random/glass3",
-        "pitch": 1.6,
-        "volume": 0.4
+        "volume": 0.5
       }
     ]
   },
@@ -955,32 +668,31 @@
     "subtitle": "subtitles.bleachmod.entity.release.hyorinmaru",
     "sounds": [
       {
+        "name": "bleachmod:technique/ice_crack1",
+        "weight": 2
+      },
+      {
+        "name": "bleachmod:technique/ice_crack2",
+        "weight": 2
+      },
+      {
+        "name": "bleachmod:technique/ice_crack3",
+        "weight": 2
+      },
+      {
         "name": "minecraft:random/glass1",
-        "pitch": 0.6
+        "pitch": 0.6,
+        "volume": 0.7
       },
       {
         "name": "minecraft:random/glass2",
-        "pitch": 0.6
+        "pitch": 0.6,
+        "volume": 0.7
       },
       {
         "name": "minecraft:random/glass3",
-        "pitch": 0.6
-      },
-      {
-        "name": "minecraft:block/powder_snow/break1",
-        "pitch": 0.6
-      },
-      {
-        "name": "minecraft:block/powder_snow/break2",
-        "pitch": 0.6
-      },
-      {
-        "name": "minecraft:block/powder_snow/break3",
-        "pitch": 0.6
-      },
-      {
-        "name": "minecraft:block/powder_snow/break4",
-        "pitch": 0.6
+        "pitch": 0.6,
+        "volume": 0.7
       }
     ]
   },
@@ -988,31 +700,50 @@
     "subtitle": "subtitles.bleachmod.entity.release.ryujin_jakka",
     "sounds": [
       {
-        "name": "minecraft:mob/ghast/fireball4",
-        "pitch": 0.5,
+        "name": "bleachmod:technique/flame_roar1",
+        "weight": 2
+      },
+      {
+        "name": "bleachmod:technique/flame_roar2",
         "weight": 2
       },
       {
         "name": "minecraft:mob/blaze/breathe1",
-        "pitch": 0.5
+        "pitch": 0.5,
+        "volume": 0.6
       },
       {
         "name": "minecraft:mob/blaze/breathe2",
-        "pitch": 0.5
+        "pitch": 0.5,
+        "volume": 0.6
       },
       {
         "name": "minecraft:mob/blaze/breathe3",
-        "pitch": 0.5
+        "pitch": 0.5,
+        "volume": 0.6
       },
       {
         "name": "minecraft:mob/blaze/breathe4",
-        "pitch": 0.5
+        "pitch": 0.5,
+        "volume": 0.6
       }
     ]
   },
   "entity.release.suzumebachi": {
     "subtitle": "subtitles.bleachmod.entity.release.suzumebachi",
     "sounds": [
+      {
+        "name": "bleachmod:technique/sting_hit1",
+        "weight": 2
+      },
+      {
+        "name": "bleachmod:technique/sting_hit2",
+        "weight": 2
+      },
+      {
+        "name": "bleachmod:technique/sting_hit3",
+        "weight": 2
+      },
       {
         "name": "minecraft:mob/bee/sting",
         "pitch": 1.6
@@ -1080,36 +811,10 @@
     "subtitle": "subtitles.bleachmod.entity.kototsu.roar",
     "sounds": [
       {
-        "name": "minecraft:mob/ravager/roar1",
-        "pitch": 0.5
+        "name": "bleachmod:menos/kototsu_roar1"
       },
       {
-        "name": "minecraft:mob/ravager/roar2",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/ravager/roar3",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/ravager/roar4",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/enderdragon/growl1",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/enderdragon/growl2",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/enderdragon/growl3",
-        "pitch": 0.5
-      },
-      {
-        "name": "minecraft:mob/enderdragon/growl4",
-        "pitch": 0.5
+        "name": "bleachmod:menos/kototsu_roar2"
       }
     ]
   },
@@ -1297,6 +1002,286 @@
         "name": "minecraft:enchant/soulspeed/soulspeed3",
         "pitch": 1.3,
         "volume": 0.8
+      }
+    ]
+  },
+  "technique.slash": {
+    "subtitle": "subtitles.bleachmod.technique.slash",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/slash1"
+      },
+      {
+        "name": "bleachmod:technique/slash2"
+      },
+      {
+        "name": "bleachmod:technique/slash3"
+      }
+    ]
+  },
+  "technique.getsuga_launch": {
+    "subtitle": "subtitles.bleachmod.technique.getsuga_launch",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/getsuga_launch1"
+      },
+      {
+        "name": "bleachmod:technique/getsuga_launch2"
+      }
+    ]
+  },
+  "technique.getsuga_impact": {
+    "subtitle": "subtitles.bleachmod.technique.getsuga_impact",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/getsuga_impact1"
+      },
+      {
+        "name": "bleachmod:technique/getsuga_impact2"
+      }
+    ]
+  },
+  "technique.ice_crack": {
+    "subtitle": "subtitles.bleachmod.technique.ice_crack",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/ice_crack1"
+      },
+      {
+        "name": "bleachmod:technique/ice_crack2"
+      },
+      {
+        "name": "bleachmod:technique/ice_crack3"
+      }
+    ]
+  },
+  "technique.ice_freeze": {
+    "subtitle": "subtitles.bleachmod.technique.ice_freeze",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/ice_freeze1"
+      },
+      {
+        "name": "bleachmod:technique/ice_freeze2"
+      }
+    ]
+  },
+  "technique.ice_shatter": {
+    "subtitle": "subtitles.bleachmod.technique.ice_shatter",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/ice_shatter1"
+      },
+      {
+        "name": "bleachmod:technique/ice_shatter2"
+      },
+      {
+        "name": "bleachmod:technique/ice_shatter3"
+      }
+    ]
+  },
+  "technique.flame_roar": {
+    "subtitle": "subtitles.bleachmod.technique.flame_roar",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/flame_roar1"
+      },
+      {
+        "name": "bleachmod:technique/flame_roar2"
+      }
+    ]
+  },
+  "technique.flame_whoosh": {
+    "subtitle": "subtitles.bleachmod.technique.flame_whoosh",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/flame_whoosh1"
+      },
+      {
+        "name": "bleachmod:technique/flame_whoosh2"
+      },
+      {
+        "name": "bleachmod:technique/flame_whoosh3"
+      }
+    ]
+  },
+  "technique.petal_swarm": {
+    "subtitle": "subtitles.bleachmod.technique.petal_swarm",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/petal_swarm1"
+      },
+      {
+        "name": "bleachmod:technique/petal_swarm2"
+      }
+    ]
+  },
+  "technique.chain_lash": {
+    "subtitle": "subtitles.bleachmod.technique.chain_lash",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/chain_lash1"
+      },
+      {
+        "name": "bleachmod:technique/chain_lash2"
+      },
+      {
+        "name": "bleachmod:technique/chain_lash3"
+      }
+    ]
+  },
+  "technique.lance_extend": {
+    "subtitle": "subtitles.bleachmod.technique.lance_extend",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/lance_extend1"
+      },
+      {
+        "name": "bleachmod:technique/lance_extend2"
+      }
+    ]
+  },
+  "technique.sting_hit": {
+    "subtitle": "subtitles.bleachmod.technique.sting_hit",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/sting_hit1"
+      },
+      {
+        "name": "bleachmod:technique/sting_hit2"
+      },
+      {
+        "name": "bleachmod:technique/sting_hit3"
+      }
+    ]
+  },
+  "technique.homonka_toll": {
+    "subtitle": "subtitles.bleachmod.technique.homonka_toll",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/homonka_toll1"
+      },
+      {
+        "name": "bleachmod:technique/homonka_toll2"
+      }
+    ]
+  },
+  "technique.missile_launch": {
+    "subtitle": "subtitles.bleachmod.technique.missile_launch",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/missile_launch1"
+      },
+      {
+        "name": "bleachmod:technique/missile_launch2"
+      }
+    ]
+  },
+  "technique.missile_blast": {
+    "subtitle": "subtitles.bleachmod.technique.missile_blast",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/missile_blast1"
+      },
+      {
+        "name": "bleachmod:technique/missile_blast2"
+      }
+    ]
+  },
+  "technique.cero_charge": {
+    "subtitle": "subtitles.bleachmod.technique.cero_charge",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/cero_charge1"
+      },
+      {
+        "name": "bleachmod:technique/cero_charge2"
+      }
+    ]
+  },
+  "technique.cero_fire": {
+    "subtitle": "subtitles.bleachmod.technique.cero_fire",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/cero_fire1"
+      },
+      {
+        "name": "bleachmod:technique/cero_fire2"
+      },
+      {
+        "name": "bleachmod:technique/cero_fire3"
+      }
+    ]
+  },
+  "technique.cero_impact": {
+    "subtitle": "subtitles.bleachmod.technique.cero_impact",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/cero_impact1"
+      },
+      {
+        "name": "bleachmod:technique/cero_impact2"
+      }
+    ]
+  },
+  "technique.shunpo": {
+    "subtitle": "subtitles.bleachmod.technique.shunpo",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/shunpo1"
+      },
+      {
+        "name": "bleachmod:technique/shunpo2"
+      },
+      {
+        "name": "bleachmod:technique/shunpo3"
+      },
+      {
+        "name": "bleachmod:technique/shunpo4"
+      }
+    ]
+  },
+  "technique.pressure_heartbeat": {
+    "subtitle": "subtitles.bleachmod.technique.pressure_heartbeat",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/pressure_heartbeat1"
+      },
+      {
+        "name": "bleachmod:technique/pressure_heartbeat2"
+      }
+    ]
+  },
+  "technique.pressure_drone": {
+    "subtitle": "subtitles.bleachmod.technique.pressure_drone",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/pressure_drone1"
+      },
+      {
+        "name": "bleachmod:technique/pressure_drone2"
+      }
+    ]
+  },
+  "technique.shikai": {
+    "subtitle": "subtitles.bleachmod.technique.shikai",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/shikai1"
+      },
+      {
+        "name": "bleachmod:technique/shikai2"
+      }
+    ]
+  },
+  "technique.bankai": {
+    "subtitle": "subtitles.bleachmod.technique.bankai",
+    "sounds": [
+      {
+        "name": "bleachmod:technique/bankai1"
+      },
+      {
+        "name": "bleachmod:technique/bankai2"
       }
     ]
   }
