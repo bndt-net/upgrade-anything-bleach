@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "T": "bleachmod:spirit_thread",
+    "M": "bleachmod:menos_shard",
+    "P": "minecraft:phantom_membrane",
+    "V": "bleachmod:vasto_core"
+  },
+  "pattern": [
+    "TMT",
+    "PVP",
+    "TMT"
+  ],
+  "result": {
+    "id": "bleachmod:tentoken"
+  }
+}

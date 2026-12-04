@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/straw_bed_head",
+  "textures": {
+    "all": "bleachmod:block/hide_bedroll",
+    "particle": "bleachmod:block/hide_bedroll"
+  }
+}

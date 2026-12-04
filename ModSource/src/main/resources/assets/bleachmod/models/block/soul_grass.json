@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "bleachmod:block/soul_grass_top",
+    "bottom": "bleachmod:block/soul_dirt",
+    "side": "bleachmod:block/soul_grass_side",
+    "particle": "bleachmod:block/soul_dirt"
+  }
+}

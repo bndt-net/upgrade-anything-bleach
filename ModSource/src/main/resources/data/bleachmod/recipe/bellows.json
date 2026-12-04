@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "L": "minecraft:leather",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "PPP",
+    "LLL",
+    " I "
+  ],
+  "result": {
+    "id": "bleachmod:bellows"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:bellows"
+    }
+  ]
+}

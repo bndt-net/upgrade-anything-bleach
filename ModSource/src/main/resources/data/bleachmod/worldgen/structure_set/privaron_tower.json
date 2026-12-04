@@ -1,0 +1,26 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1149537302,
+    "separation": 16,
+    "spacing": 44,
+    "exclusion_zone": {
+      "other_set": "bleachmod:las_noches_origin",
+      "chunk_count": 16
+    }
+  },
+  "structures": [
+    {
+      "structure": "bleachmod:privaron_tower_dordoni",
+      "weight": 1
+    },
+    {
+      "structure": "bleachmod:privaron_tower_cirucci",
+      "weight": 1
+    },
+    {
+      "structure": "bleachmod:privaron_tower_gantenbainne",
+      "weight": 1
+    }
+  ]
+}

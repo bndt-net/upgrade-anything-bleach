@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "bleachmod:block/persimmon_sapling"
+    },
+    "stage=1": {
+      "model": "bleachmod:block/persimmon_sapling"
+    }
+  }
+}

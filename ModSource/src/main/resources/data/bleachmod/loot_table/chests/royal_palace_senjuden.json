@@ -1,0 +1,122 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:registered",
+          "value": "bleachmod:royal_guard_robe"
+        }
+      ],
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:royal_guard_robe"
+        }
+      ]
+    },
+    {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:registered",
+          "value": "bleachmod:royal_guard_hakama"
+        }
+      ],
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:royal_guard_hakama"
+        }
+      ]
+    },
+    {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:registered",
+          "value": "bleachmod:royal_guard_zori"
+        }
+      ],
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:royal_guard_zori"
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:white_wool",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          },
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:string",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          },
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_nugget",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          },
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:registered",
+          "value": "bleachmod:kan_coin"
+        }
+      ],
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:kan_coin",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 16,
+              "max": 32
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "bleachmod:chests/royal_palace_senjuden"
+}

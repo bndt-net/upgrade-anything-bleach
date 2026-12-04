@@ -1,0 +1,11 @@
+{
+  "type": "bleachmod:dangai",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "bleachmod:dangai",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "bleachmod:dangai"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:soul_forge"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "bleachmod:blocks/soul_forge",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:soul_forge"
+    }
+  ]
+}

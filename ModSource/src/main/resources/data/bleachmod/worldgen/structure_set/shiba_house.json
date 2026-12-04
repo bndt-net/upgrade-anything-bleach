@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1149537113,
+    "separation": 12,
+    "spacing": 64
+  },
+  "structures": [
+    {
+      "structure": "bleachmod:shiba_house",
+      "weight": 1
+    }
+  ]
+}

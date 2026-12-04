@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:raw_soul_silver_block"
+  ],
+  "result": {
+    "id": "bleachmod:raw_soul_silver",
+    "count": 9
+  }
+}

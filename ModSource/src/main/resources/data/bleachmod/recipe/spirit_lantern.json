@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "bleachmod:reishi_dust",
+    "N": "minecraft:iron_nugget",
+    "P": "bleachmod:spirit_paper",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    " D ",
+    "NPN",
+    "NTN"
+  ],
+  "result": {
+    "id": "bleachmod:spirit_lantern"
+  }
+}

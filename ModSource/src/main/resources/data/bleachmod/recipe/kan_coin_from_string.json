@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:kan_string"
+  ],
+  "result": {
+    "id": "bleachmod:kan_coin",
+    "count": 9
+  }
+}

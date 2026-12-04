@@ -1,0 +1,36 @@
+package com.bleachmod.net;
+
+import java.util.function.BiConsumer;
+
+import com.bleachmod.charm.Charms;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+public final class Net {
+    /** Set by the combat lane: what to do when a player presses an ability key. Runs on the server thread. */
+    public static BiConsumer<ServerPlayer, Ability> abilityHandler = (player, ability) -> { };
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToServer(AbilityKeyPayload.TYPE, AbilityKeyPayload.STREAM_CODEC, Net::onAbilityKey);
+        registrar.playToServer(OpenCharmsPayload.TYPE, OpenCharmsPayload.STREAM_CODEC, Net::onOpenCharms);
+    }
+
+    private static void onAbilityKey(AbilityKeyPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()) {
+            abilityHandler.accept(player, Ability.byId(payload.ability()));
+        }
+    }
+
+    private static void onOpenCharms(OpenCharmsPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player) {
+            Charms.open(player);
+        }
+    }
+
+    private Net() {
+    }
+}

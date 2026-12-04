@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:compass",
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal",
+    "bleachmod:spirit_thread"
+  ],
+  "result": {
+    "id": "bleachmod:reiraku_compass"
+  }
+}

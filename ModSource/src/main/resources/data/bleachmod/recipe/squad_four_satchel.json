@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "T": "bleachmod:spirit_thread",
+    "H": "bleachmod:healing_herb"
+  },
+  "pattern": [
+    "LTL",
+    "LHL"
+  ],
+  "result": {
+    "id": "bleachmod:squad_four_satchel"
+  }
+}

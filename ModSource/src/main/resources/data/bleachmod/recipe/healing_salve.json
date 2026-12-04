@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:healing_herb",
+    "bleachmod:healing_herb",
+    "minecraft:honey_bottle"
+  ],
+  "result": {
+    "id": "bleachmod:healing_salve"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:clay_ball"
+  },
+  "pattern": [
+    "C C",
+    " C "
+  ],
+  "result": {
+    "id": "bleachmod:unfired_tea_cup",
+    "count": 2
+  }
+}

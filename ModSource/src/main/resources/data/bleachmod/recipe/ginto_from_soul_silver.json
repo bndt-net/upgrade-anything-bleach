@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:soul_silver_ingot",
+    "minecraft:glass_bottle",
+    "minecraft:glass_bottle",
+    "bleachmod:reishi_dust"
+  ],
+  "result": {
+    "id": "bleachmod:ginto",
+    "count": 4
+  }
+}

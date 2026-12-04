@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "kindled=false": {
+      "model": "bleachmod:block/forge_heart"
+    },
+    "kindled=true": {
+      "model": "bleachmod:block/forge_heart_kindled"
+    }
+  }
+}

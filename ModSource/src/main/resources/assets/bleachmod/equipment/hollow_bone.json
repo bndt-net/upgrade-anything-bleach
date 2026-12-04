@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "bleachmod:hollow_bone"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "bleachmod:hollow_bone"
+      }
+    ]
+  }
+}

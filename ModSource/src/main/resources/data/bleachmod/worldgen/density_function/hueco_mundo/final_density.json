@@ -1,0 +1,72 @@
+{
+  "type": "minecraft:add",
+  "left": {
+    "type": "minecraft:interpolated",
+    "cell_size_xz": 4,
+    "cell_size_y": 8,
+    "input": {
+      "type": "minecraft:min",
+      "left": {
+        "type": "minecraft:add",
+        "left": {
+          "type": "minecraft:mul",
+          "left": "minecraft:y",
+          "right": -0.03125
+        },
+        "right": {
+          "type": "minecraft:add",
+          "left": 2.25,
+          "right": {
+            "type": "minecraft:add",
+            "left": "bleachmod:hueco_mundo/surface_offset",
+            "right": {
+              "type": "minecraft:mul",
+              "left": "bleachmod:hueco_mundo/rockiness",
+              "right": {
+                "type": "minecraft:noise",
+                "noise": "bleachmod:hueco_mundo/rock",
+                "xz_scale": 1.0,
+                "y_scale": 1.0
+              }
+            }
+          }
+        }
+      },
+      "right": {
+        "type": "minecraft:add",
+        "left": {
+          "type": "minecraft:sub",
+          "left": 0.05,
+          "right": {
+            "type": "minecraft:noise",
+            "noise": "bleachmod:hueco_mundo/cavern",
+            "xz_scale": 1.0,
+            "y_scale": 0.5
+          }
+        },
+        "right": {
+          "type": "minecraft:add",
+          "left": {
+            "type": "minecraft:gradient",
+            "axis": "y",
+            "from_coordinate": -60,
+            "from_value": 1.5,
+            "to_coordinate": -44,
+            "to_value": 0.0
+          },
+          "right": {
+            "type": "minecraft:gradient",
+            "axis": "y",
+            "from_coordinate": 12,
+            "from_value": 0.0,
+            "to_coordinate": 32,
+            "to_value": 1.5
+          }
+        }
+      }
+    }
+  },
+  "right": {
+    "type": "minecraft:beardifier"
+  }
+}

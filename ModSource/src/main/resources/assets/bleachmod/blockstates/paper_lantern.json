@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "bleachmod:block/paper_lantern"
+    },
+    "hanging=true": {
+      "model": "bleachmod:block/paper_lantern_hanging"
+    }
+  }
+}

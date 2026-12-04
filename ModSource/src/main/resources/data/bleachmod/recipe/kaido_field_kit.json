@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:bandage",
+    "bleachmod:bandage",
+    "bleachmod:healing_salve",
+    "bleachmod:antidote",
+    "minecraft:leather"
+  ],
+  "result": {
+    "id": "bleachmod:kaido_field_kit"
+  }
+}

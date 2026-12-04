@@ -1,0 +1,266 @@
+package com.bleachmod.combat;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import com.bleachmod.net.Ability;
+import com.bleachmod.progression.Progression;
+import com.bleachmod.progression.SoulData;
+import com.bleachmod.progression.Stage;
+import com.bleachmod.quest.QuestEvent;
+import com.bleachmod.quest.Quests;
+import com.bleachmod.vfx.Vfx;
+import com.bleachmod.vfx.VfxKind;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** What the ability keys do. Installed as {@code Net.abilityHandler}; runs on the server thread. */
+final class Abilities {
+    private static final int SPIRIT_COLOR = 0x9FE6FF;
+    private static final int MASK_CERO_COLOR = 0xFF2A2A;
+
+    /** Game time at which each player's ability (by ordinal) is ready again. */
+    private static final Map<UUID, long[]> READY = new HashMap<>();
+    /** Air Shunpo taken since the player last stood on the ground (for Ulquiorra's wing bone). */
+    private static final Map<UUID, Integer> AIR_SHUNPO = new HashMap<>();
+
+    static void handle(ServerPlayer player, Ability ability) {
+        long now = player.level().getGameTime();
+        long[] ready = READY.computeIfAbsent(player.getUUID(), id -> new long[Ability.values().length]);
+        if (now < ready[ability.ordinal()]) {
+            return;
+        }
+        if (PathTechniques.refuseSuppressed(player)) {
+            return;
+        }
+        SoulData data = Progression.get(player);
+        // Shunko Wraps in the main hand take the special key on every path (Design/Expansion.md 9.3); a mask's Cero wins.
+        if (ability == Ability.SPECIAL && Artifacts.holdsWraps(player) && !data.masked()) {
+            int wraps = Artifacts.shunkoBurst(player);
+            if (wraps > 0) {
+                ready[ability.ordinal()] = now + wraps;
+            }
+            return;
+        }
+        // One set of keys, routed by path: Quincy and Fullbringer have their own; everyone else gets the Soul Reaper's.
+        int cooldown = data.isQuincy() ? Quincy.key(player, ability) : data.isFullbringer() ? Fullbring.key(player, ability) : switch (ability) {
+            case RELEASE -> release(player);
+            case SPECIAL -> special(player);
+            case SHUNPO -> shunpo(player);
+            case MASK -> mask(player);
+        };
+        if (cooldown > 0) {
+            ready[ability.ordinal()] = now + cooldown;
+        }
+    }
+
+    static void forget(Player player) {
+        READY.remove(player.getUUID());
+        AIR_SHUNPO.remove(player.getUUID());
+        Techniques.forget(player);
+        PathEvents.forget(player);
+    }
+
+    /** Every tick: standing on the ground resets the air Shunpo count. */
+    static void groundCheck(Player player) {
+        if (player.onGround()) {
+            AIR_SHUNPO.remove(player.getUUID());
+        }
+    }
+
+    // ------------------------------------------------------------------ Release
+
+    /** Returns the cooldown to apply, or 0 if nothing happened. */
+    private static int release(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        if (ZanpakutoItem.formOf(held) < 0) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.hold_zanpakuto"));
+            return 0;
+        }
+        if (!Imprint.mayUse(held, player)) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.not_your_blade"));
+            return 0;
+        }
+        SoulData data = Progression.get(player);
+        // Stage alone is not enough: after a Ritual of Surrender the new sword must earn its unlocks again.
+        int max = Progression.canRelease(data, ZanpakutoItem.BANKAI) ? ZanpakutoItem.BANKAI
+                : Progression.canRelease(data, ZanpakutoItem.SHIKAI) ? ZanpakutoItem.SHIKAI : ZanpakutoItem.SEALED;
+        if (max == ZanpakutoItem.SEALED) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.blade_silent"));
+            return 0;
+        }
+        int next = data.release() >= max ? ZanpakutoItem.SEALED : data.release() + 1;
+        float cost = next == ZanpakutoItem.SHIKAI ? CombatStats.COST_SHIKAI : next == ZanpakutoItem.BANKAI ? CombatStats.COST_BANKAI : 0f;
+        if (cost > 0 && !Progression.spend(player, cost)) {
+            return 0;
+        }
+        Progression.set(player, Progression.get(player).withRelease(next));
+        CombatEvents.matchHeldSword(player);
+        ZanpakutoSpirit spirit = ZanpakutoItem.spiritOf(player.getMainHandItem());
+        if (spirit == null) {
+            spirit = ZanpakutoSpirit.ZANGETSU;
+        }
+        player.sendOverlayMessage(next == ZanpakutoItem.SEALED ? Component.translatable("message.bleachmod.release.sealed")
+                : Component.translatable(spirit.releaseCallKey(next)));
+        ServerLevel level = (ServerLevel) player.level();
+        // The burst itself is drawn by the VFX lane (it watches release); only the sound is played here.
+        if (next == ZanpakutoItem.SEALED) {
+            level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 0.6f, 0.7f);
+        } else {
+            level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.5f,
+                    next == ZanpakutoItem.BANKAI ? 0.6f : 1.2f);
+        }
+        return CombatStats.COOLDOWN_RELEASE;
+    }
+
+    // ------------------------------------------------------------------ Specials / Cero
+
+    /** Special (X): Cero while masked, else the held sword's technique (Sneak + X: its second one). */
+    private static int special(ServerPlayer player) {
+        SoulData data = Progression.get(player);
+        ServerLevel level = (ServerLevel) player.level();
+        if (data.masked()) {
+            if (!Progression.spend(player, CombatStats.COST_CERO)) {
+                return 0;
+            }
+            Vfx.play(level, player.getEyePosition().add(player.getLookAngle()), VfxKind.CERO_CHARGE, player.getLookAngle(), 1f, MASK_CERO_COLOR);
+            Projectiles.shoot(player, ProjectileKind.CERO, CombatStats.PLAYER_CERO_DAMAGE, CombatStats.CERO_SPEED);
+            level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.8f, 1.4f);
+            Quests.trigger(player, QuestEvent.ABILITY, "cero", 1);
+            return CombatStats.COOLDOWN_CERO;
+        }
+        ItemStack held = player.getMainHandItem();
+        int form = ZanpakutoItem.formOf(held);
+        if (data.release() == ZanpakutoItem.SEALED || form != data.release()) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.need_shikai"));
+            return 0;
+        }
+        if (!Imprint.mayUse(held, player)) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.not_your_blade"));
+            return 0;
+        }
+        ZanpakutoSpirit spirit = ZanpakutoItem.spiritOf(held);
+        ZanpakutoSpirit.Form released = spirit == null ? null : spirit.form(form);
+        if (released == null) {
+            return 0;
+        }
+        // Each technique keeps its own cooldown (see Techniques), so the key itself has none.
+        Techniques.use(player, released.technique(player.isShiftKeyDown()), form);
+        return 0;
+    }
+
+    // ------------------------------------------------------------------ Shunpo
+
+    private static int shunpo(ServerPlayer player) {
+        SoulData data = Progression.get(player);
+        if (!data.isAwakened()) {
+            return 0;
+        }
+        double max = FormEffects.has(player, ZanpakutoSpirit.Trait.LONG_SHUNPO) ? CombatStats.SHUNPO_DISTANCE_BANKAI : CombatStats.SHUNPO_DISTANCE;
+        Vec3 offset = clearPath(player, player.getLookAngle(), max);
+        if (offset.length() < CombatStats.SHUNPO_MIN_DISTANCE) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.shunpo_blocked"));
+            return 0;
+        }
+        float cost = CombatStats.COST_SHUNPO * Progression.shunpoCostMultiplier(player) * ArmorSets.shunpoCostMultiplier(player);
+        boolean air = !player.onGround();
+        int airTaken = AIR_SHUNPO.getOrDefault(player.getUUID(), 0);
+        // Ulquiorra's wing bone: that many air Shunpo per airtime at the ground cost; after those, double as usual.
+        if (air && airTaken >= com.bleachmod.entity.RelicEffects.extraAirShunpo(player)) {
+            cost *= CombatStats.SHUNPO_AIR_COST_MULTIPLIER;
+        }
+        if (!Progression.spend(player, cost)) {
+            return 0;
+        }
+        if (air) {
+            AIR_SHUNPO.put(player.getUUID(), airTaken + 1);
+        }
+        ServerLevel level = (ServerLevel) player.level();
+        Vec3 start = player.position();
+        player.teleportTo(player.getX() + offset.x, player.getY() + offset.y, player.getZ() + offset.z);
+        player.resetFallDistance();
+        Vfx.play(level, start, VfxKind.SHUNPO, offset, 1f, SPIRIT_COLOR);
+        level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 0.5f, 1.9f);
+        SoulAffinity.onShunpo(player);
+        Quests.trigger(player, QuestEvent.ABILITY, "shunpo", 1);
+        // A menuki on the forged sword shortens the cooldown (Design/Expansion.md section 10).
+        return Math.round(CombatStats.COOLDOWN_SHUNPO * com.bleachmod.forge.ForgeHooks.shunpoCooldownMultiplier(player)
+                * com.bleachmod.entity.EntityHooks.unboundShunpoCooldownMultiplier(player));
+    }
+
+    /**
+     * The furthest offset along {@code direction}, up to {@code max} blocks, that the player's box can move to through
+     * open space only. Stops at the first block in the way, so it never ends inside or beyond a wall.
+     */
+    static Vec3 clearPath(ServerPlayer player, Vec3 direction, double max) {
+        Vec3 dir = direction.normalize();
+        AABB box = player.getBoundingBox();
+        Vec3 best = Vec3.ZERO;
+        for (double t = CombatStats.SHUNPO_STEP; t <= max + 1.0E-6; t += CombatStats.SHUNPO_STEP) {
+            Vec3 offset = dir.scale(t);
+            if (!player.level().noCollision(player, box.move(offset))) {
+                break;
+            }
+            best = offset;
+        }
+        return best;
+    }
+
+    // ------------------------------------------------------------------ Hollow Mask
+
+    private static int mask(ServerPlayer player) {
+        SoulData data = Progression.get(player);
+        if (data.masked()) {
+            Progression.set(player, data.withMasked(false));
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.mask_off"));
+            return CombatStats.COOLDOWN_MASK;
+        }
+        if (data.stage() < Stage.VISORED) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.mask_locked"));
+            return 0;
+        }
+        if (!carriesMask(player)) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.mask_missing"));
+            return 0;
+        }
+        if (!player.isCreative() && data.reiatsu() < CombatStats.MASK_MIN_REIATSU) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.no_reiatsu"));
+            return 0;
+        }
+        Progression.set(player, data.withMasked(true));
+        ServerLevel level = (ServerLevel) player.level();
+        level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.4f, 0.4f);
+        player.sendOverlayMessage(Component.translatable("message.bleachmod.mask_on"));
+        Quests.trigger(player, QuestEvent.ABILITY, "mask", 1);
+        return CombatStats.COOLDOWN_MASK;
+    }
+
+    /** A Hollow Mask worn on the head or anywhere in the inventory. */
+    static boolean carriesMask(Player player) {
+        Item mask = CombatItems.HOLLOW_MASK.get();
+        if (player.getItemBySlot(EquipmentSlot.HEAD).is(mask)) {
+            return true;
+        }
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (inventory.getItem(slot).is(mask)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Abilities() {
+    }
+}

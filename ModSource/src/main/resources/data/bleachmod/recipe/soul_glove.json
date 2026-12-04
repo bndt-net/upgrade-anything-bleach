@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:leather",
+    "bleachmod:reishi_dust"
+  ],
+  "result": {
+    "id": "bleachmod:soul_glove"
+  }
+}

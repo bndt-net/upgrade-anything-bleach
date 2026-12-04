@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1149537103,
+    "separation": 9,
+    "spacing": 30
+  },
+  "structures": [
+    {
+      "structure": "bleachmod:soul_burial_ground",
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/forge_anvil"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/forge_anvil",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/forge_anvil",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/forge_anvil",
+      "y": 270
+    }
+  }
+}

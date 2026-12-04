@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "bleachmod:spirit_steel_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "I",
+    "S",
+    "S"
+  ],
+  "result": {
+    "id": "bleachmod:spirit_steel_shovel_blank"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:spirit_steel_shovel_blank"
+    }
+  ]
+}

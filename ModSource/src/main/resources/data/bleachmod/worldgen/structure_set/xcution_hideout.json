@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1149537107,
+    "separation": 16,
+    "spacing": 52
+  },
+  "structures": [
+    {
+      "structure": "bleachmod:xcution_hideout",
+      "weight": 1
+    }
+  ]
+}

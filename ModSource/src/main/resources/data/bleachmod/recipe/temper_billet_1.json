@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:spirit_steel_ingot",
+    "bleachmod:spirit_steel_ingot",
+    "bleachmod:hollow_fragment",
+    "bleachmod:hollow_fragment",
+    "bleachmod:hollow_fragment",
+    "bleachmod:hollow_fragment"
+  ],
+  "result": {
+    "id": "bleachmod:temper_billet_1"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:temper_billet_1"
+    }
+  ]
+}

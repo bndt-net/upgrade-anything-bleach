@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "keyed_hollow_bait",
+  "ingredients": [
+    "bleachmod:hollow_bait",
+    "bleachmod:reishi_dust",
+    "minecraft:phantom_membrane"
+  ],
+  "result": {
+    "id": "bleachmod:keyed_hollow_bait",
+    "components": {
+      "minecraft:block_state": {
+        "kind": "shrieker"
+      }
+    }
+  }
+}

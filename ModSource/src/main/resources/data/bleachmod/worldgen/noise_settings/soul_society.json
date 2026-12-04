@@ -1,0 +1,23 @@
+{
+  "noise": {
+    "min_y": -64,
+    "height": 384
+  },
+  "default_block": "minecraft:stone",
+  "default_fluid": "minecraft:water",
+  "noise_router": {
+    "temperature": 0.0,
+    "vegetation": 0.0,
+    "continents": 0.0,
+    "ridges": 0.0,
+    "erosion": "bleachmod:soul_society/region",
+    "depth": 0.0,
+    "chunk_surface_level": "bleachmod:soul_society/chunk_surface_level",
+    "final_density": "bleachmod:soul_society/final_density"
+  },
+  "material_rule": "bleachmod:soul_society",
+  "spawn_target": [],
+  "sea_level": 62,
+  "disable_mob_generation": false,
+  "legacy_random_source": false
+}

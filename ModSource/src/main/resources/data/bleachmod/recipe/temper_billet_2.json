@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:spirit_steel_ingot",
+    "bleachmod:spirit_steel_ingot",
+    "bleachmod:menos_shard",
+    "bleachmod:menos_shard"
+  ],
+  "result": {
+    "id": "bleachmod:temper_billet_2"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:temper_billet_2"
+    }
+  ]
+}

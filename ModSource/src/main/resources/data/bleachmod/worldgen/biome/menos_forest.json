@@ -1,0 +1,74 @@
+{
+  "attributes": {
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [],
+          "axolotls": [],
+          "creature": [],
+          "misc": [],
+          "monster": [
+            {
+              "type": "bleachmod:gillian",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              },
+              "weight": 40
+            },
+            {
+              "type": "bleachmod:forest_gillian",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              },
+              "weight": 30
+            },
+            {
+              "type": "bleachmod:evolving_gillian",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              },
+              "weight": 10
+            }
+          ],
+          "underground_water_creature": [],
+          "water_ambient": [],
+          "water_creature": []
+        }
+      },
+      "modifier": "overlay"
+    }
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "water_color": "#9aa6b4"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "bleachmod:hierro_ore",
+      "bleachmod:negacion_ore"
+    ],
+    [],
+    [],
+    [
+      "bleachmod:menos_forest_trees",
+      "bleachmod:menos_trunks"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 1.0
+}

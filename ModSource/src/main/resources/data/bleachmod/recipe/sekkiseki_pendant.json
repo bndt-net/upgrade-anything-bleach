@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:sekkiseki_shard",
+    "bleachmod:sekkiseki_shard",
+    "bleachmod:sekkiseki_shard",
+    "bleachmod:spirit_thread"
+  ],
+  "result": {
+    "id": "bleachmod:sekkiseki_pendant"
+  }
+}

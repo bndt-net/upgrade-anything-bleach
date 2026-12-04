@@ -1,0 +1,77 @@
+package com.bleachmod.combat;
+
+import com.bleachmod.net.Net;
+import com.bleachmod.world.ReforgingPoolBlock;
+
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+
+/** Combat lane: Zanpakuto items, releases, abilities, projectiles. */
+public final class CombatInit {
+    public static void init(IEventBus modBus) {
+        CombatItems.init();
+        CombatBlocks.init();
+        CombatBlocks.REGISTER.register(modBus);
+        CombatItems.REGISTER.register(modBus);
+        CombatComponents.REGISTER.register(modBus);
+        CombatEffects.REGISTER.register(modBus);
+        CombatEntities.REGISTER.register(modBus);
+        CombatAttachments.REGISTER.register(modBus);
+        modBus.addListener(HollowSense::registerPayloads);
+        modBus.addListener(CombatEntities::onAttributes);
+
+        Net.abilityHandler = Abilities::handle;
+        ReforgingPoolBlock.reforgeHandler = Reforge::reforge;
+
+        NeoForge.EVENT_BUS.addListener(CombatEvents::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(CombatEvents::onDeath);
+        NeoForge.EVENT_BUS.addListener(MaskMastery::onDeath);
+        NeoForge.EVENT_BUS.addListener(CombatEvents::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(CombatEvents::onLogout);
+        NeoForge.EVENT_BUS.addListener(Delayed::onServerTick);
+        NeoForge.EVENT_BUS.addListener(CombatInit::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(SoulAffinity::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(KikanshinkiItem::onChangeTarget);
+        // Caja Negacion (Design/Expansion.md 23.2): a boxed mob takes no damage and neither hunts nor is hunted.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Negacion::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Negacion::onChangeTarget);
+        // One sword per player, armour-set bonuses (Design/Expansion.md sections 6 and 8).
+        NeoForge.EVENT_BUS.addListener(OneSword::onPickup);
+        NeoForge.EVENT_BUS.addListener(ArmorSets::onFall);
+        NeoForge.EVENT_BUS.addListener(ArmorSets::onEffectApplicable);
+        // Section 9 charms: Omamori double drops, Kenpachi's Bells kill XP.
+        NeoForge.EVENT_BUS.addListener(CharmEffects::onDrops);
+        NeoForge.EVENT_BUS.addListener(CharmEffects::onDeath);
+        // Section 12.3 Bond, section 16 training gear, section 17 bone craft.
+        NeoForge.EVENT_BUS.addListener(Bond::onDamaged);
+        NeoForge.EVENT_BUS.addListener(Bond::onDeath);
+        NeoForge.EVENT_BUS.addListener(Bond::onBroken);
+        NeoForge.EVENT_BUS.addListener(Bond::onTooltip); // fires on the client only
+        NeoForge.EVENT_BUS.addListener(TrainingGear::onDamagePre);
+        NeoForge.EVENT_BUS.addListener(BoneCraft::onBreakSpeed);
+        NeoForge.EVENT_BUS.addListener(BoneCraft::onDrops);
+
+        // Quincy and Fullbringer paths (Design/Paths.md).
+        NeoForge.EVENT_BUS.addListener(PathEvents::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(PathEvents::onContainerClose);
+        NeoForge.EVENT_BUS.addListener(PathEvents::onToss);
+        NeoForge.EVENT_BUS.addListener(PathEvents::onJoin);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PathEvents::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(PathEvents::onDrops);
+        NeoForge.EVENT_BUS.addListener(PathEvents::onClone);
+        NeoForge.EVENT_BUS.addListener(PathEvents::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(PathEvents::onFall);
+        NeoForge.EVENT_BUS.addListener(PathEvents::onDeath);
+    }
+
+    private CombatInit() {
+    }
+
+    /** Static combat state outlives a world in single player: clear it when the server stops. */
+    private static void onServerStopped(ServerStoppedEvent event) {
+        Delayed.clear();
+        Binding.clear();
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:ginto_filled",
+    "bleachmod:ginto_filled",
+    "bleachmod:reishi_crystal",
+    "minecraft:iron_bars"
+  ],
+  "result": {
+    "id": "bleachmod:ginto_gritz",
+    "count": 2
+  }
+}

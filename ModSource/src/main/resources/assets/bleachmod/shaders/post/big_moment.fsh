@@ -1,0 +1,223 @@
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+// Bleach: Soul Reaper - the "big moment" pass (VFX lane, written for this mod).
+// Runs once after the level is drawn, over the whole screen. For every pixel it rebuilds the camera-relative world
+// position from the depth buffer, then for each active effect (at most 4):
+//   - dims the scene toward black around the source,
+//   - sweeps thin bright shock rings across the terrain by world distance,
+//   - ray-marches one flat-coloured shape with a bright rim (pillar, sphere, crescent or portal), hidden by terrain,
+//   - optionally whites the view out, or splits colour at the screen edges on impact.
+// Dimming, white-out and colour split are off under reduced motion (Params.w).
+
+uniform sampler2D InSampler;     // copy of the scene colour
+uniform sampler2D DepthSampler;  // the scene depth
+
+layout(std140) uniform BigMoment {
+    mat4 InvViewProj;   // inverse of projection * view rotation: NDC -> camera-relative world
+    vec4 Params;        // x: active count, y: 1 if depth is 0..1 in NDC, z: time (s), w: 1 = reduced motion
+    vec4 PosAge[4];     // xyz: camera-relative source, w: age (s)
+    vec4 Body[4];       // rgb: body colour, w: shape (1 pillar, 2 sphere, 3 crescent, 4 portal)
+    vec4 Rim[4];        // rgb: rim and ring colour, w: length (s)
+    vec4 Shape[4];      // x: radius, y: height, z: yaw (rad, the effect's direction), w: flags (1 dim, 2 white-out, 4 split, 8 rings)
+};
+
+layout(location = 0) in vec2 texCoord;
+
+layout(location = 0) out vec4 fragColor;
+
+const int MAX_STEPS = 64;
+
+vec3 unproject(vec2 uv, float depth) {
+    float z = Params.y > 0.5 ? depth : depth * 2.0 - 1.0;
+    vec4 h = InvViewProj * vec4(uv * 2.0 - 1.0, z, 1.0);
+    return h.xyz / h.w;
+}
+
+float hash(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float easeOutBack(float t) {
+    t = clamp(t, 0.0, 1.0) - 1.0;
+    return 1.0 + 2.70158 * t * t * t + 1.70158 * t * t;
+}
+
+// the effect's growth (0..1, overshooting) and fade
+float sizeOf(float age, float len, float grow) {
+    return easeOutBack(age / grow) * (1.0 - smoothstep(len * 0.72, len, age));
+}
+
+// shape distance in the effect's local frame (q relative to the source; x side, y up, z forward)
+float shapeDist(int kind, vec3 q, float r, float height, float age) {
+    if (kind == 1) {
+        // pillar: a column with a slow twist in its silhouette
+        float swirl = 0.07 * r * sin(q.y * 1.1 - age * 9.0 + atan(q.z, q.x) * 3.0);
+        float side = length(q.xz) - (r + swirl);
+        float cap = abs(q.y - height * 0.5) - height * 0.5;
+        return max(side, cap);
+    }
+    if (kind == 2) {
+        float wob = 0.04 * r * sin(q.x * 2.1 + age * 7.0) * sin(q.y * 1.7 - age * 5.0);
+        return length(q) - (r + wob);
+    }
+    if (kind == 3) {
+        // crescent: a flattened torus segment in front, thickest in the middle, sharp at the tips
+        float a = atan(q.x, q.z);
+        float span = 1.25;
+        float thick = 0.16 * r * max(0.0, cos(a / span * 1.5707963));
+        float d = length(vec2(length(q.xz) - r, q.y * 1.6)) - thick;
+        return max(d, (abs(a) - span) * r * 0.5);
+    }
+    // portal: a thin disc facing forward
+    return max(length(q.xy) - r, abs(q.z) - 0.04 * r);
+}
+
+void main() {
+    int count = int(Params.x + 0.5);
+    bool reduced = Params.w > 0.5;
+    float depth = texture(DepthSampler, texCoord).r;
+    vec3 world = unproject(texCoord, depth);
+    vec3 farPoint = unproject(texCoord, Params.y > 0.5 ? 0.5 : 0.0);
+    vec3 rd = normalize(farPoint);
+    float sceneDist = length(world);
+    bool sky = depth <= 0.0000001 || sceneDist > 900.0;
+    if (sky) {
+        sceneDist = 1000.0;
+    }
+
+    // colour split at the screen edges on impact (strongest effect wins)
+    float split = 0.0;
+    for (int i = 0; i < 4; i++) {
+        if (i >= count) {
+            break;
+        }
+        int flags = int(Shape[i].w + 0.5);
+        if ((flags & 4) != 0 && !reduced) {
+            float age = PosAge[i].w;
+            split = max(split, (1.0 - smoothstep(0.0, 0.55, age)) * smoothstep(0.0, 0.04, age));
+        }
+    }
+    vec3 scene;
+    if (split > 0.0) {
+        vec2 c = texCoord - 0.5;
+        vec2 off = c * dot(c, c) * 0.09 * split;
+        scene = vec3(texture(InSampler, texCoord + off).r, texture(InSampler, texCoord).g, texture(InSampler, texCoord - off).b);
+    } else {
+        scene = texture(InSampler, texCoord).rgb;
+    }
+
+    vec3 color = scene;
+    vec3 add = vec3(0.0);
+    float white = 0.0;
+    for (int i = 0; i < 4; i++) {
+        if (i >= count) {
+            break;
+        }
+        vec3 src = PosAge[i].xyz;
+        float age = PosAge[i].w;
+        int kind = int(Body[i].w + 0.5);
+        vec3 body = Body[i].rgb;
+        vec3 rim = Rim[i].rgb;
+        float len = Rim[i].w;
+        float radius = Shape[i].x;
+        float height = Shape[i].y;
+        float yaw = Shape[i].z;
+        int flags = int(Shape[i].w + 0.5);
+        float env = smoothstep(0.0, 0.12, age) * (1.0 - smoothstep(len * 0.75, len, age));
+        if (env <= 0.0) {
+            continue;
+        }
+
+        // --- the scene darkens around the source (and slightly everywhere)
+        float srcDist = length(world - src);
+        if ((flags & 1) != 0 && !reduced) {
+            float near = 1.0 - smoothstep(radius * 4.0, radius * 4.0 + 40.0, srcDist);
+            float dim = env * (0.25 + 0.55 * near);
+            color *= 1.0 - dim;
+        }
+
+        // --- shock rings sweeping over the terrain, measured from the source along the ground
+        if ((flags & 8) != 0 && !sky) {
+            float ground = length(world.xz - src.xz);
+            float fade = 1.0 - smoothstep(0.0, len, age);
+            float speed = 14.0 + radius * 3.0;
+            float lines = 0.0;
+            for (int k = 0; k < 3; k++) {
+                float wave = (age - float(k) * 0.18) * speed;
+                if (wave > 0.0) {
+                    float d = abs(ground - wave);
+                    lines += exp(-d * 2.2) * (1.0 - float(k) * 0.3);
+                }
+            }
+            float vertical = 1.0 - smoothstep(2.0, 10.0, abs(world.y - src.y));
+            lines *= fade * vertical;
+            color *= 1.0 + lines * 0.8;
+            add += rim * lines * 0.9;
+        }
+
+        // --- the shape: ray march from the camera, stopped by the terrain
+        float cy = cos(yaw), sy = sin(yaw);
+        // forward (sin-free form of the yaw): F = (-sin, 0, cos), side S = (-cos, 0, -sin)
+        vec3 fwd = vec3(-sy, 0.0, cy);
+        vec3 side = vec3(-cy, 0.0, -sy);
+        float r = radius * sizeOf(age, len, kind == 3 ? 0.18 : 0.3);
+        if (kind == 4) {
+            r = radius * smoothstep(0.0, 0.6, age / len * 3.0) * (1.0 - smoothstep(len * 0.8, len, age));
+        }
+        if (r > 0.01) {
+            float t = 0.0;
+            float minD = 1.0e9;
+            bool hit = false;
+            vec3 q = vec3(0.0);
+            float limit = min(sceneDist, length(src) + radius * 2.0 + height + 4.0);
+            for (int s = 0; s < MAX_STEPS; s++) {
+                vec3 p = rd * t - src;
+                q = vec3(dot(p, side), p.y, dot(p, fwd));
+                float d = shapeDist(kind, q, r, height, age);
+                minD = min(minD, d);
+                if (d < 0.02 * max(1.0, t * 0.02)) {
+                    hit = true;
+                    break;
+                }
+                t += max(d * 0.85, 0.03);
+                if (t > limit) {
+                    break;
+                }
+            }
+            if (hit && t < sceneDist) {
+                // flat body with a bright rim where the surface turns away from the view
+                vec2 e = vec2(0.03 * max(1.0, r * 0.1), 0.0);
+                vec3 n = normalize(vec3(
+                    shapeDist(kind, q + e.xyy, r, height, age) - shapeDist(kind, q - e.xyy, r, height, age),
+                    shapeDist(kind, q + e.yxy, r, height, age) - shapeDist(kind, q - e.yxy, r, height, age),
+                    shapeDist(kind, q + e.yyx, r, height, age) - shapeDist(kind, q - e.yyx, r, height, age)));
+                vec3 vq = vec3(dot(rd, side), rd.y, dot(rd, fwd));
+                float edge = pow(1.0 - abs(dot(n, -vq)), 2.2);
+                if (kind == 4) {
+                    edge = smoothstep(r * 0.72, r, length(q.xy));
+                }
+                float flicker = 0.92 + 0.08 * hash(floor(q * 3.0) + floor(age * 20.0));
+                vec3 surf = mix(body, rim * 1.6, edge) * flicker;
+                color = mix(color, surf, env);
+                add *= 1.0 - env * 0.5;
+            } else {
+                // glow from distance: brightest right at the surface, no blur needed
+                float g = exp(-max(minD, 0.0) * 1.4 / max(1.0, r * 0.35));
+                add += rim * g * env * 0.55;
+            }
+        }
+
+        // --- white-out at the peak
+        if ((flags & 2) != 0 && !reduced) {
+            float w = smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(0.2, len * 0.6, age));
+            float near = 1.0 - smoothstep(radius * 3.0, radius * 3.0 + 48.0, length(src));
+            white = max(white, w * near * 0.85);
+        }
+    }
+    color += add;
+    color = mix(color, vec3(1.0), white);
+    fragColor = vec4(color, 1.0);
+}

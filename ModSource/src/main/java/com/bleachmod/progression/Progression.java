@@ -1,0 +1,441 @@
+package com.bleachmod.progression;
+
+import com.bleachmod.BleachMod;
+import com.bleachmod.charm.Charms;
+import com.bleachmod.combat.FactionGear;
+import com.bleachmod.core.ModAttachments;
+import com.bleachmod.core.SpiritPressure;
+import com.bleachmod.world.Dangai;
+import com.bleachmod.world.KakakuCannon;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/**
+ * All progression rules and numbers in one place: spirit levels, Reiatsu, stage unlocks.
+ * Everything here that changes data must run on the server.
+ */
+public final class Progression {
+    public static final int MAX_LEVEL = 50;
+
+    /** Spirit XP for killing a Hollow of tier 1..4 (Hollow, Gillian, Adjuchas, Vasto Lorde). */
+    private static final int[] XP_BY_TIER = {25, 100, 250, 1500};
+    /**
+     * Spirit XP multiplier in the Dangai. Design/Balance.md finding 21 and section 11 rule "no doubling" (the Dangai
+     * rewards Jinzen instead), so it stays 1; the hook is wired so the owner can change it in one place.
+     */
+    public static final float DANGAI_XP_MULTIPLIER = 1f;
+    /** Hell Butterfly in a charm slot: spirit XP +10% (Design/Expansion.md section 1). Looked up by id. */
+    public static final float HELL_BUTTERFLY_XP_MULTIPLIER = 1.1f;
+    private static final Identifier HELL_BUTTERFLY = BleachMod.id("hell_butterfly");
+    /** Reiatsu regeneration multiplier while standing in a White Bone Hell healing spring (Design/Dimensions.md). */
+    public static final float HEALING_SPRING_REGEN_MULTIPLIER = 3f;
+
+    /** How often (in ticks) Reiatsu regenerates or drains. Kept coarse so syncing stays cheap. */
+    private static final int UPDATE_INTERVAL = 10;
+
+    private static final float BASE_REIATSU = 100f;
+    private static final float REIATSU_PER_LEVEL = 10f;
+    private static final float BANKAI_REIATSU_BONUS = 100f;
+    private static final float VISORED_REIATSU_BONUS = 100f;
+
+    private static final float REGEN_PER_SECOND = 1.5f;
+    private static final float REGEN_PER_SECOND_PER_LEVEL = 0.15f;
+    /** Reiatsu drained per second while a form is held. */
+    private static final float SHIKAI_UPKEEP = 0.5f;
+    private static final float BANKAI_UPKEEP = 4f;
+    private static final float MASK_UPKEEP = 6f;
+
+    /** Max Reiatsu bonus by rank 0..6 (cumulative): Unseated +10, Seated +10, Lieutenant +20. Design/Factions.md, "Ranks". */
+    private static final float[] RANK_REIATSU_BONUS = {0f, 0f, 10f, 20f, 40f, 40f, 40f};
+    /** Reiatsu regeneration multiplier by rank 0..6: Captain +15%, Captain-Commander +25%. */
+    private static final float[] RANK_REGEN_MULTIPLIER = {1f, 1f, 1f, 1f, 1f, 1.15f, 1.25f};
+    /** Seated Officer and up pay this share of the Shunpo cost. */
+    private static final int SHUNPO_DISCOUNT_RANK = 3;
+    private static final float SHUNPO_DISCOUNT_MULTIPLIER = 0.75f;
+    /** Highest stage per path (Fullbring ends at stage 3). Index = PATH_ constant. */
+    private static final int[] MAX_STAGE_BY_PATH = {Stage.VISORED, Stage.VISORED, Stage.VISORED, Stage.BANKAI};
+
+    private static final double DAMAGE_PER_LEVEL = 0.1;
+    private static final double HEALTH_PER_LEVEL = 0.2;
+    private static final Identifier LEVEL_DAMAGE_ID = BleachMod.id("spirit_level_damage");
+    private static final Identifier LEVEL_HEALTH_ID = BleachMod.id("spirit_level_health");
+
+    public static SoulData get(Player player) {
+        return player.getData(ModAttachments.SOUL);
+    }
+
+    /** Stores new data. On the server this also syncs it to clients. */
+    public static void set(Player player, SoulData data) {
+        if (!data.equals(get(player))) {
+            player.setData(ModAttachments.SOUL, data);
+        }
+    }
+
+    public static int xpToNext(int level) {
+        return 20 + 10 * level + 4 * level * level;
+    }
+
+    public static int xpForTier(int tier) {
+        return XP_BY_TIER[Math.clamp(tier, 1, XP_BY_TIER.length) - 1];
+    }
+
+    /** Max Reiatsu for any awakened path (Paths.md: Reiatsu is shared), including the rank bonus. */
+    public static float maxReiatsu(SoulData data) {
+        if (!data.isAwakened()) {
+            return 0f;
+        }
+        return BASE_REIATSU + REIATSU_PER_LEVEL * data.level()
+                + (data.stage() >= Stage.BANKAI ? BANKAI_REIATSU_BONUS : 0f)
+                + (data.stage() >= Stage.VISORED ? VISORED_REIATSU_BONUS : 0f)
+                + RANK_REIATSU_BONUS[effectiveRank(data)];
+    }
+
+    /**
+     * The player's Reiatsu maximum with the gear bonuses (Hogyoku, Royal Feast and whatever else the Combat lane's
+     * {@link FactionGear} adds): {@code maxReiatsu(data) * reiatsuBonusMultiplier + reiatsuBonusFlat}. 0 if not awakened.
+     * Server-side rules use this one; {@link #maxReiatsu(SoulData)} is the bare pool.
+     */
+    public static float maxReiatsu(Player player) {
+        return maxReiatsu(player, get(player));
+    }
+
+    /** {@link #maxReiatsu(Player)} for data that is about to be stored for this player. */
+    public static float maxReiatsu(Player player, SoulData data) {
+        if (!data.isAwakened()) {
+            return 0f;
+        }
+        return maxReiatsu(data) * FactionGear.reiatsuBonusMultiplier(player) + FactionGear.reiatsuBonusFlat(player);
+    }
+
+    /**
+     * Net Reiatsu change per second for this player: {@link #reiatsuPerSecond(SoulData)} with regeneration multiplied by
+     * the gear ({@link FactionGear#regenMultiplier}) and by 3 in a healing spring. Upkeep is not multiplied.
+     */
+    public static float reiatsuPerSecond(Player player, SoulData data) {
+        if (data.release() == 2 || data.masked()) {
+            return reiatsuPerSecond(data);
+        }
+        float multiplier = FactionGear.regenMultiplier(player)
+                * (KakakuCannon.inHealingSpring(player) ? HEALING_SPRING_REGEN_MULTIPLIER : 1f)
+                * com.bleachmod.world.WorldHooks.reiatsuRegenMultiplier(player) // Reishi-dense air in Hueco Mundo
+                * com.bleachmod.entity.EntityHooks.unboundRegenMultiplier(player); // mod soul out
+        float regen = reiatsuPerSecond(data.withRelease(0));
+        return regen * multiplier - (regen - reiatsuPerSecond(data));
+    }
+
+    /**
+     * Net Reiatsu change per second from the data alone: regeneration at rest (with the rank bonus), minus the upkeep of
+     * the form in {@code release} (0.5 at 1, 4 at 2) and the mask (6); no regeneration at release 2 or masked. This is the
+     * only stage-form drain: every path's form held in {@code release} pays it here (Balance.md finding 12).
+     */
+    public static float reiatsuPerSecond(SoulData data) {
+        float upkeep = (data.release() == 1 ? SHIKAI_UPKEEP : data.release() == 2 ? BANKAI_UPKEEP : 0f)
+                + (data.masked() ? MASK_UPKEEP : 0f);
+        if (data.release() == 2 || data.masked()) {
+            return -upkeep;
+        }
+        float regen = (REGEN_PER_SECOND + REGEN_PER_SECOND_PER_LEVEL * data.level()) * RANK_REGEN_MULTIPLIER[effectiveRank(data)];
+        return regen - upkeep;
+    }
+
+    // ------------------------------------------------------------------ paths and ranks
+
+    /**
+     * The player's path, one of the SoulData.PATH_ constants. A player saved before paths existed who is already
+     * awakened reports PATH_SOUL_REAPER.
+     */
+    public static int path(Player player) {
+        return effectivePath(get(player));
+    }
+
+    public static int effectivePath(SoulData data) {
+        return data.path() == SoulData.PATH_NONE && data.isAwakened() ? SoulData.PATH_SOUL_REAPER : data.path();
+    }
+
+    /** Ranks belong to the Soul Reaper path (or a human who has not chosen yet, e.g. an Academy Student). */
+    public static boolean canHoldRank(SoulData data) {
+        int path = effectivePath(data);
+        return path == SoulData.PATH_NONE || path == SoulData.PATH_SOUL_REAPER;
+    }
+
+    /** The rank that counts for bonuses: 0 for players on another path. */
+    public static int effectiveRank(SoulData data) {
+        return canHoldRank(data) ? Math.clamp(data.rank(), 0, SoulData.MAX_RANK) : 0;
+    }
+
+    /** Gotei 13 rank 0..6 (0 for Quincy and Fullbringers). */
+    public static int rank(Player player) {
+        return effectiveRank(get(player));
+    }
+
+    /** Translation key of a rank's name, e.g. {@code rank.bleachmod.captain}. */
+    public static String rankKey(int rank) {
+        return "rank.bleachmod." + RANK_KEYS[Math.clamp(rank, 0, RANK_KEYS.length - 1)];
+    }
+
+    /** Translation key of a path's name, e.g. {@code path.bleachmod.quincy}. */
+    public static String pathKey(int path) {
+        return "path.bleachmod." + PATH_KEYS[Math.clamp(path, 0, PATH_KEYS.length - 1)];
+    }
+
+    public static final String[] RANK_KEYS = {"none", "academy_student", "unseated_officer", "seated_officer",
+            "lieutenant", "captain", "captain_commander"};
+    public static final String[] PATH_KEYS = {"none", "soul_reaper", "quincy", "fullbringer"};
+
+    /** Raises the player's rank. Returns false if the rank would not go up or the player is on another path. */
+    public static boolean setRank(ServerPlayer player, int rank) {
+        return setRank(player, rank, false);
+    }
+
+    /**
+     * Sets the rank (0..6). Without {@code force} it only raises. Refused for Quincy and Fullbringers. Max Reiatsu
+     * follows the rank; the current Reiatsu is kept (clamped if the bar shrank).
+     */
+    public static boolean setRank(ServerPlayer player, int rank, boolean force) {
+        SoulData data = get(player);
+        rank = Math.clamp(rank, 0, SoulData.MAX_RANK);
+        if (!canHoldRank(data) || rank == data.rank() || (!force && rank < data.rank())) {
+            return false;
+        }
+        boolean raised = rank > data.rank();
+        data = data.withRank(rank);
+        set(player, data.withReiatsu(Math.min(data.reiatsu(), maxReiatsu(player, data))));
+        if (raised) {
+            player.sendSystemMessage(Component.translatable("message.bleachmod.rank_reached", Component.translatable(rankKey(rank))));
+            player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, player.getSoundSource(), 0.7f, 1f);
+        }
+        return true;
+    }
+
+    /** Multiplier on Shunpo's Reiatsu cost: 0.75 from Seated Officer (rank 3) up, else 1. */
+    public static float shunpoCostMultiplier(Player player) {
+        return rank(player) >= SHUNPO_DISCOUNT_RANK ? SHUNPO_DISCOUNT_MULTIPLIER : 1f;
+    }
+
+    /**
+     * Awakens a human on {@code path} (stage 1, full Reiatsu). Fails, with the "soul already has a shape" message,
+     * if the player is on a different path; fails quietly if they are already awakened on this one.
+     */
+    public static boolean choosePath(ServerPlayer player, int path) {
+        if (path <= SoulData.PATH_NONE || path > SoulData.PATH_FULLBRINGER) {
+            return false;
+        }
+        SoulData data = get(player);
+        int current = effectivePath(data);
+        if (current != SoulData.PATH_NONE && current != path) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.path_taken"));
+            return false;
+        }
+        if (data.isAwakened() && current == path) {
+            if (data.path() != path) {
+                set(player, data.withPath(path)); // old save: store the path it already counted as
+            }
+            return false;
+        }
+        boolean wasAwakened = data.isAwakened();
+        data = data.withPath(path).withStage(Math.max(data.stage(), Stage.SOUL_REAPER));
+        if (path != SoulData.PATH_SOUL_REAPER) {
+            data = data.withRank(0);
+        }
+        if (!wasAwakened) {
+            data = data.withReiatsu(maxReiatsu(player, data));
+        }
+        set(player, data);
+        if (!wasAwakened) {
+            announceStage(player, Stage.SOUL_REAPER);
+        }
+        return true;
+    }
+
+    /** Highest stage the player's path allows (Fullbring stops at stage 3). */
+    public static int maxStage(SoulData data) {
+        return MAX_STAGE_BY_PATH[Math.clamp(effectivePath(data), 0, MAX_STAGE_BY_PATH.length - 1)];
+    }
+
+    /** Takes {@code cost} Reiatsu if the player has it. Returns false (and changes nothing) otherwise. */
+    public static boolean spend(ServerPlayer player, float cost) {
+        SoulData data = get(player);
+        if (player.isCreative()) {
+            return data.isAwakened();
+        }
+        if (!data.isAwakened() || data.reiatsu() < cost) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.no_reiatsu"));
+            return false;
+        }
+        set(player, data.withReiatsu(data.reiatsu() - cost));
+        return true;
+    }
+
+    /**
+     * Turns a human into a Soul Reaper with a full Reiatsu bar. Returns false if they already were one, or if they
+     * are on another path (they also get the "soul already has a shape" message).
+     */
+    public static boolean becomeSoulReaper(ServerPlayer player) {
+        return choosePath(player, SoulData.PATH_SOUL_REAPER);
+    }
+
+    public static void awardXp(ServerPlayer player, int amount) {
+        SoulData data = get(player);
+        if (!data.isAwakened() || amount <= 0 || data.level() >= MAX_LEVEL) {
+            return;
+        }
+        amount = Math.round(amount * xpMultiplier(player));
+        int level = data.level();
+        int xp = data.xp() + amount;
+        while (level < MAX_LEVEL && xp >= xpToNext(level)) {
+            xp -= xpToNext(level);
+            level++;
+        }
+        if (level >= MAX_LEVEL) {
+            xp = 0;
+        }
+        boolean leveled = level != data.level();
+        data = data.withLevel(level).withXp(xp);
+        if (leveled) {
+            data = data.withReiatsu(maxReiatsu(player, data));
+            player.sendSystemMessage(Component.translatable("message.bleachmod.level_up", level));
+            player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, player.getSoundSource(), 0.8f, 1.2f);
+        }
+        set(player, data);
+        if (leveled) {
+            applyAttributes(player, data);
+            checkAdvance(player);
+        }
+    }
+
+    /** Spirit XP multiplier: Hell Butterfly charm x1.1, Dangai x{@link #DANGAI_XP_MULTIPLIER}. */
+    public static float xpMultiplier(Player player) {
+        float multiplier = Dangai.isDangai(player.level()) ? DANGAI_XP_MULTIPLIER : 1f;
+        multiplier *= FactionGear.xpMultiplier(player);
+        var butterfly = BuiltInRegistries.ITEM.getOptional(HELL_BUTTERFLY);
+        if (butterfly.isPresent() && Charms.has(player, butterfly.get())) {
+            multiplier *= HELL_BUTTERFLY_XP_MULTIPLIER;
+        }
+        return multiplier;
+    }
+
+    /** Records a one-off achievement and advances the stage if that was the missing piece. */
+    public static void grantFlag(ServerPlayer player, int flag) {
+        SoulData data = get(player);
+        if (!data.isAwakened() || data.hasFlag(flag)) {
+            return;
+        }
+        set(player, data.withFlag(flag));
+        checkAdvance(player);
+    }
+
+    /**
+     * True if a Soul Reaper meets every requirement for {@code stage} (which must be the next one up). Soul Reapers only:
+     * the Quincy and Fullbringer ladders are advanced by the Combat lane ({@code Paths.advance}).
+     */
+    public static boolean canReach(SoulData data, int stage) {
+        if (!data.isSoulReaper() || stage != data.stage() + 1 || stage > maxStage(data) || data.level() < Stage.LEVEL_REQUIRED[stage]) {
+            return false;
+        }
+        return switch (stage) {
+            case Stage.SHIKAI -> data.hasFlag(SoulData.FLAG_JINZEN);
+            case Stage.BANKAI -> data.hasFlag(SoulData.FLAG_VASTO_SLAIN);
+            case Stage.VISORED -> data.hasFlag(SoulData.FLAG_INNER_HOLLOW);
+            default -> false;
+        };
+    }
+
+    /** Moves a Soul Reaper up as many stages as they now qualify for. Does nothing on the other paths. */
+    public static void checkAdvance(ServerPlayer player) {
+        SoulData data = get(player);
+        while (canReach(data, data.stage() + 1)) {
+            data = data.withStage(data.stage() + 1);
+            data = data.withReiatsu(maxReiatsu(player, data));
+            set(player, data);
+            announceStage(player, data.stage());
+        }
+    }
+
+    /**
+     * True if the player's sword may take {@code form} (1 Shikai, 2 Bankai) now: the stage is reached and the unlock flag
+     * for the current sword is held (Shikai: {@link SoulData#FLAG_JINZEN}; Bankai: also {@link SoulData#FLAG_VASTO_SLAIN}).
+     * After {@link #surrenderSword} the stage stays but the flags must be earned again with the new sword. 0 is always true.
+     */
+    public static boolean canRelease(SoulData data, int form) {
+        return switch (form) {
+            case 0 -> true;
+            case 1 -> data.stage() >= Stage.SHIKAI && data.hasFlag(SoulData.FLAG_JINZEN);
+            case 2 -> data.stage() >= Stage.BANKAI && data.hasFlag(SoulData.FLAG_JINZEN) && data.hasFlag(SoulData.FLAG_VASTO_SLAIN);
+            default -> false;
+        };
+    }
+
+    /**
+     * Ritual of Surrender support (Design/Expansion.md section 8): forgets the sword-bound unlocks so the next sword must
+     * earn Shikai and Bankai again. Clears {@link SoulData#FLAG_JINZEN} and {@link SoulData#FLAG_VASTO_SLAIN} and drops
+     * {@code release} to 0 (sealed). Keeps spirit level, XP, stage reached, path, rank, Reiatsu, the mask and
+     * {@link SoulData#FLAG_INNER_HOLLOW}. Synced. Reiatsu cost, Weakness, Imprint and Soul Affinity are the caller's.
+     */
+    public static void surrenderSword(ServerPlayer player) {
+        SoulData data = get(player);
+        set(player, data.withoutFlag(SoulData.FLAG_JINZEN | SoulData.FLAG_VASTO_SLAIN).withRelease(0));
+    }
+
+    private static void announceStage(ServerPlayer player, int stage) {
+        player.sendSystemMessage(Component.translatable("message.bleachmod.stage_reached", Component.translatable(Stage.key(stage))));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, player.getSoundSource(), 0.7f, 1f);
+    }
+
+    /** Level-based bonus damage and health. Re-applied regularly because respawning clears it. */
+    public static void applyAttributes(ServerPlayer player, SoulData data) {
+        int level = data.isAwakened() ? data.level() : 0;
+        setModifier(player.getAttribute(Attributes.ATTACK_DAMAGE), LEVEL_DAMAGE_ID, level * DAMAGE_PER_LEVEL);
+        setModifier(player.getAttribute(Attributes.MAX_HEALTH), LEVEL_HEALTH_ID, level * HEALTH_PER_LEVEL);
+    }
+
+    private static void setModifier(AttributeInstance attribute, Identifier id, double amount) {
+        if (attribute == null) {
+            return;
+        }
+        if (amount == 0) {
+            attribute.removeModifier(id);
+        } else {
+            attribute.addOrUpdateTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE));
+        }
+    }
+
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % UPDATE_INTERVAL != 0) {
+            return;
+        }
+        SoulData data = get(player);
+        applyAttributes(player, data);
+        if (!data.isAwakened()) {
+            return;
+        }
+        float max = maxReiatsu(player);
+        if (SpiritPressure.suppressed(player)) {
+            // Sekkiseki: forms drop and nothing regenerates.
+            if (data.release() != 0 || data.masked()) {
+                data = data.withRelease(0).withMasked(false);
+                player.sendOverlayMessage(Component.translatable("message.bleachmod.sealed"));
+            }
+            set(player, data.withReiatsu(Math.min(data.reiatsu(), max)));
+            return;
+        }
+        float next = Math.clamp(data.reiatsu() + reiatsuPerSecond(player, data) * UPDATE_INTERVAL / 20f, 0f, max);
+        if (next <= 0f && (data.release() != 0 || data.masked())) {
+            // Out of energy: every active form collapses.
+            data = data.withRelease(0).withMasked(false);
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.exhausted"));
+        }
+        set(player, data.withReiatsu(next));
+    }
+
+    private Progression() {
+    }
+}

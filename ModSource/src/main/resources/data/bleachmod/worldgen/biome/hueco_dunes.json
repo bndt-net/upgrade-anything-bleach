@@ -1,0 +1,58 @@
+{
+  "attributes": {
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [],
+          "axolotls": [],
+          "creature": [
+            {
+              "type": "bleachmod:bawabawa",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              },
+              "weight": 2
+            }
+          ],
+          "misc": [],
+          "monster": [],
+          "underground_water_creature": [],
+          "water_ambient": [],
+          "water_creature": []
+        }
+      },
+      "modifier": "overlay"
+    }
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "water_color": "#9aa6b4"
+  },
+  "features": [
+    [],
+    [],
+    [
+      "bleachmod:hueco_rock_outcrop_rare",
+      "bleachmod:reishi_geode"
+    ],
+    [],
+    [],
+    [],
+    [
+      "bleachmod:negacion_ore"
+    ],
+    [],
+    [],
+    [
+      "bleachmod:quartz_tree_sparse",
+      "bleachmod:moon_lily_patch"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 1.0
+}

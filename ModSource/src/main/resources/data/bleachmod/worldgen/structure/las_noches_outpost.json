@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "las_noches_outpost",
+  "biomes": "#bleachmod:has_structure/las_noches_outpost",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

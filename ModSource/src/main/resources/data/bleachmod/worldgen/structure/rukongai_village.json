@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "rukongai_village",
+  "biomes": "#bleachmod:has_structure/rukongai_village",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

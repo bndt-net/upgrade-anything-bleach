@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1149537105,
+    "separation": 18,
+    "spacing": 56
+  },
+  "structures": [
+    {
+      "structure": "bleachmod:visored_warehouse",
+      "weight": 1
+    }
+  ]
+}

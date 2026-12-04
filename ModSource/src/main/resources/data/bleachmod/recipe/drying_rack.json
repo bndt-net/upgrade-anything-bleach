@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "minecraft:stick",
+    "T": "minecraft:string"
+  },
+  "pattern": [
+    "SSS",
+    "T T"
+  ],
+  "result": {
+    "id": "bleachmod:drying_rack"
+  }
+}

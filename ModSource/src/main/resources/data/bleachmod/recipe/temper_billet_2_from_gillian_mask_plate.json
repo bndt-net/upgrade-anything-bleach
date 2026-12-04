@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:spirit_steel_ingot",
+    "bleachmod:spirit_steel_ingot",
+    "bleachmod:gillian_mask_plate"
+  ],
+  "result": {
+    "id": "bleachmod:temper_billet_2",
+    "components": {
+      "bleachmod:forge_workpiece": {
+        "sure": true
+      }
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:temper_billet_2"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:gillian_mask_plate"
+    }
+  ]
+}

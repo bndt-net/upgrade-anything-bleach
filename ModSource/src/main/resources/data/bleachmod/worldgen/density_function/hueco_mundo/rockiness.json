@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:clamp",
+    "input": {
+      "type": "minecraft:add",
+      "left": {
+        "type": "minecraft:mul",
+        "left": "bleachmod:hueco_mundo/region",
+        "right": -1.5
+      },
+      "right": -0.3
+    },
+    "min": 0.0,
+    "max": 0.6
+  }
+}

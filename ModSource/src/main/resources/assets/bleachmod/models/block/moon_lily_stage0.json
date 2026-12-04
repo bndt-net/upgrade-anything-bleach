@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "bleachmod:block/moon_lily_stage0"
+  }
+}

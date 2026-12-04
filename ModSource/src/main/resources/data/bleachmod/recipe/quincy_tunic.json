@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "minecraft:white_wool",
+    "B": "minecraft:blue_dye",
+    "T": "bleachmod:spirit_thread"
+  },
+  "pattern": [
+    "W W",
+    "WBW",
+    "WTW"
+  ],
+  "result": {
+    "id": "bleachmod:quincy_tunic"
+  }
+}

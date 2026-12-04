@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:cooked_rice",
+    "bleachmod:cooked_rice",
+    "bleachmod:cooked_rice",
+    "minecraft:sugar",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "bleachmod:dango"
+  }
+}

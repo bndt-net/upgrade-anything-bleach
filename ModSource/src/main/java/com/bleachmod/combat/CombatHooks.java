@@ -1,0 +1,56 @@
+package com.bleachmod.combat;
+
+import com.bleachmod.BleachMod;
+import com.bleachmod.charm.Charms;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+
+/**
+ * Read-only hooks the Combat lane offers other lanes for the Sekkiseki gear and the section 9 charms
+ * (Design/Expansion.md section 9). Safe to call on either side; effects are synced, charms are read through
+ * {@link Charms}.
+ */
+public final class CombatHooks {
+    /**
+     * Blocks that count as Sekkiseki: the stone, its bricks and its bars. Ability projectiles stop on them without effect;
+     * spirit suppression should look for this tag. Tag file: data/bleachmod/tags/block/sekkiseki.json.
+     */
+    public static final TagKey<Block> SEKKISEKI = TagKey.create(Registries.BLOCK, BleachMod.id("sekkiseki"));
+
+    /** Bound by Sekkiseki Cuffs: no release, techniques, Cero or Shunpo; spiritual pressure should count as 0. */
+    public static boolean bound(LivingEntity entity) {
+        return entity.hasEffect(CombatEffects.BOUND);
+    }
+
+    /** Sealed (Sekkiseki Dagger), Bound or in a Caja Negacion: a Hollow in this state cannot fire a Cero. */
+    public static boolean sealed(LivingEntity entity) {
+        return entity.hasEffect(CombatEffects.SEALED) || entity.hasEffect(CombatEffects.BOUND) || entity.hasEffect(CombatEffects.NEGACION);
+    }
+
+    /** Held in a Caja Negacion (Expansion.md 23.2): frozen, untouchable, out of every fight for 30 s. */
+    public static boolean negacion(LivingEntity entity) {
+        return entity.hasEffect(CombatEffects.NEGACION);
+    }
+
+    /** Sekkiseki Pendant in a charm slot: others' spiritual pressure is felt this many bands less (0 without it). */
+    public static int pressureBandReduction(Player player) {
+        return Charms.has(player, CombatItems.SEKKISEKI_PENDANT.get()) ? CombatStats.PENDANT_BAND_REDUCTION : 0;
+    }
+
+    /** Kenpachi's Bells in a charm slot: Hollows always notice this player, whatever the spirit sense says. */
+    public static boolean alwaysNoticed(Player player) {
+        return Charms.has(player, CombatItems.KENPACHI_BELLS.get());
+    }
+
+    /** Multiplier on the distance from which Hollows notice this player: 1.5 with Kenpachi's Bells, else 1. */
+    public static float noticeRangeMultiplier(Player player) {
+        return alwaysNoticed(player) ? CombatStats.BELLS_NOTICE_MULTIPLIER : 1f;
+    }
+
+    private CombatHooks() {
+    }
+}

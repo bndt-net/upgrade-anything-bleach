@@ -1,0 +1,37 @@
+{
+  "values": [
+    "bleachmod:hollow_fragment",
+    "bleachmod:menos_shard",
+    "bleachmod:adjuchas_fang",
+    "bleachmod:vasto_core",
+    "bleachmod:hollow_mask_shard",
+    {
+      "id": "bleachmod:adjuchas_horn",
+      "required": false
+    },
+    {
+      "id": "bleachmod:runuganga_heart",
+      "required": false
+    },
+    {
+      "id": "bleachmod:vasto_crown_shard",
+      "required": false
+    },
+    {
+      "id": "bleachmod:vasto_shark_tooth",
+      "required": false
+    },
+    {
+      "id": "bleachmod:vasto_wing_bone",
+      "required": false
+    },
+    {
+      "id": "bleachmod:vasto_horn",
+      "required": false
+    },
+    {
+      "id": "bleachmod:vasto_pale_mask",
+      "required": false
+    }
+  ]
+}

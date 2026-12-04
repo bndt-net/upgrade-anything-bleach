@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "C": "bleachmod:reishi_crystal",
+    "K": "bleachmod:converter_core"
+  },
+  "pattern": [
+    "IRI",
+    "CKC",
+    "IRI"
+  ],
+  "result": {
+    "id": "bleachmod:reishi_converter"
+  }
+}

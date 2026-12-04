@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "bleachmod:hierro_plate"
+  },
+  "pattern": [
+    "P P",
+    "P P"
+  ],
+  "result": {
+    "id": "bleachmod:hierro_sabatons"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:hierro_plate"
+    }
+  ]
+}

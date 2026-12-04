@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "bleachmod:block/blue_kawara_tiles",
+    "side": "bleachmod:block/blue_kawara_tiles",
+    "top": "bleachmod:block/blue_kawara_tiles"
+  }
+}

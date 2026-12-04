@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:dried_daikon",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "bleachmod:takuan"
+  }
+}

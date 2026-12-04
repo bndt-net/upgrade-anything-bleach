@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "shape=0": {
+      "model": "bleachmod:block/bonsai_0"
+    },
+    "shape=1": {
+      "model": "bleachmod:block/bonsai_1"
+    },
+    "shape=2": {
+      "model": "bleachmod:block/bonsai_2"
+    },
+    "shape=3": {
+      "model": "bleachmod:block/bonsai_3"
+    }
+  }
+}

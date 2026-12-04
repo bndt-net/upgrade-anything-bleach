@@ -1,0 +1,203 @@
+package com.bleachmod.client.vfx;
+
+import java.util.ArrayList;
+
+import com.bleachmod.vfx.VfxKind;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The client-side scheduler: each running effect is a {@link VfxInstance} stepping through its graph once per client
+ * tick. Distance culling, the particle setting and the instance cap are applied here when an effect starts.
+ */
+public final class VfxTimeline {
+    private static final ArrayList<VfxInstance> LIVE = new ArrayList<>();
+    /** True while the client tick runs after {@link #tick()}: effects started then must not be skipped next tick. */
+    static boolean afterTick;
+    private static int clock;
+
+    /**
+     * Starts an effect. Runs its tick-0 layers immediately ("input instant").
+     *
+     * @param follow entity the effect stays attached to (releases, mask), or null
+     * @return the running instance, or null when culled
+     */
+    public static VfxInstance play(VfxKind kind, double x, double y, double z, float dx, float dy, float dz, float scale, int color,
+                                   Entity follow) {
+        if (kind == null) {
+            return null;
+        }
+        return play(kind, VfxGraphData.forKind(kind), x, y, z, dx, dy, dz, scale, color, follow);
+    }
+
+    /** As {@link #play(VfxKind, double, double, double, float, float, float, float, int, Entity)} with an explicit graph (variants). */
+    static VfxInstance play(VfxKind kind, VfxGraph.Effect graph, double x, double y, double z, float dx, float dy, float dz, float scale,
+                            int color, Entity follow) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || graph == null) {
+            return null;
+        }
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
+        double ox = x - cam.x;
+        double oy = y - cam.y;
+        double oz = z - cam.z;
+        double dist = Math.sqrt(ox * ox + oy * oy + oz * oz);
+        if (dist > VfxTune.CULL_DISTANCE) {
+            return null;
+        }
+        VfxInstance e = new VfxInstance();
+        e.kind = kind;
+        e.graph = graph;
+        e.effectColor = e.graph.color;
+        e.x = x;
+        e.y = y;
+        e.z = z;
+        float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (Float.isFinite(len) && len > 1.0e-4f) {
+            e.dx = dx / len;
+            e.dy = dy / len;
+            e.dz = dz / len;
+            e.dirLen = len;
+        }
+        e.scale = Float.isFinite(scale) && scale > 0f ? Math.min(scale, 8f) : 1f;
+        e.color = color;
+        e.follow = follow;
+        // a followed non-living entity is a projectile: ride its middle and turn with its motion
+        e.followMid = follow != null && !(follow instanceof LivingEntity);
+        e.trackVelocity = e.followMid;
+        e.local = follow != null && follow == mc.player;
+        e.firstPerson = e.local && mc.options.getCameraType().isFirstPerson();
+        e.secondary = dist <= VfxTune.SECONDARY_DISTANCE && !VfxSpawn.minimal();
+        e.density = VfxSpawn.density();
+        e.budget = e.graph.budget;
+        e.keepUntil = clock + VfxTune.CONTINUOUS_PREVIEW_LENGTH;
+        camera(e);
+        if (LIVE.size() >= VfxTune.MAX_INSTANCES) {
+            end(LIVE.remove(0));
+        }
+        LIVE.add(e);
+        VfxBigMoment.start(e);
+        step(e);
+        // Started before this tick's tick() (e.g. from a packet): tick() must not step it again this tick.
+        e.justAdded = !afterTick;
+        return e;
+    }
+
+    /** Plays an effect attached to an entity, starting at its feet. */
+    public static VfxInstance playAt(VfxKind kind, Entity entity, int color) {
+        return play(kind, entity.getX(), entity.getY(), entity.getZ(), 0f, 0f, 0f, 1f, color, entity);
+    }
+
+    /** Camera moments from the effect data, run once when the effect starts (after distance culling). */
+    private static void camera(VfxInstance e) {
+        VfxGraph.Effect g = e.graph;
+        if (g.shake > 0f) {
+            if (g.shakeSelf) {
+                if (e.local) {
+                    VfxCamera.shakeSelf(g.shake, g.shakeTicks);
+                }
+            } else {
+                VfxCamera.shake(e.x, e.y, e.z, g.shakeRadius * Math.max(1f, e.scale), g.shake, g.shakeTicks);
+            }
+        }
+        if (g.fov > 0f && (!g.fovSelf || e.local)) {
+            VfxCamera.fovKick(g.fov, g.fovTicks);
+        }
+    }
+
+    private static void step(VfxInstance e) {
+        if (e.follow != null) {
+            if (e.follow.isRemoved()) {
+                e.follow = null;
+            } else {
+                e.x = e.follow.getX();
+                e.y = e.follow.getY() + (e.followMid ? e.follow.getBbHeight() * 0.5 : 0);
+                e.z = e.follow.getZ();
+                if (e.trackVelocity) {
+                    Vec3 v = e.follow.getDeltaMovement();
+                    float len = (float) v.length();
+                    if (len > 1.0e-3f) {
+                        e.dx = (float) v.x / len;
+                        e.dy = (float) v.y / len;
+                        e.dz = (float) v.z / len;
+                        e.dirLen = len;
+                    }
+                }
+            }
+        } else if (e.graph.moving && e.age > 0 && e.hasDir()) {
+            float speed = Mth.clamp(e.dirLen, 0.4f, 3f) * e.scale;
+            e.x += e.dx * speed;
+            e.y += e.dy * speed;
+            e.z += e.dz * speed;
+        }
+        VfxGraph.step(e);
+        VfxGraph.feedRibbon(e);
+        e.age++;
+        if ((e.graph.loop || e.hold) && e.age >= e.graph.length && clock <= e.keepUntil) {
+            e.age = 0;
+            e.spawned = 0;
+        }
+    }
+
+    private static boolean finished(VfxInstance e) {
+        if (e.graph.loop || e.hold) {
+            return clock > e.keepUntil;
+        }
+        return e.age >= e.graph.length;
+    }
+
+    private static void end(VfxInstance e) {
+        e.dead = true;
+        if (e.ribbon != null) {
+            if (e.ribbon.owner == e) {
+                e.ribbon.release();
+            }
+            e.ribbon = null;
+        }
+    }
+
+    static void tick() {
+        clock++;
+        for (int i = LIVE.size() - 1; i >= 0; i--) {
+            VfxInstance e = LIVE.get(i);
+            if (e.justAdded) {
+                e.justAdded = false;   // already stepped this tick when it was added
+            } else if (!finished(e)) {
+                step(e);
+            }
+            if (finished(e)) {
+                end(e);
+                int last = LIVE.size() - 1;
+                LIVE.set(i, LIVE.get(last));
+                LIVE.remove(last);
+            }
+        }
+    }
+
+    /** Keeps a looping instance alive for {@code ticks} more ticks. */
+    static void keep(VfxInstance e, int ticks) {
+        e.keepUntil = clock + ticks;
+    }
+
+    static boolean running(VfxInstance e) {
+        return e != null && !e.dead && !finished(e);
+    }
+
+    static void clear() {
+        for (VfxInstance e : LIVE) {
+            end(e);
+        }
+        LIVE.clear();
+    }
+
+    static int count() {
+        return LIVE.size();
+    }
+
+    private VfxTimeline() {
+    }
+}

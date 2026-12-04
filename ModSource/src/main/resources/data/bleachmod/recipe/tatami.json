@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:green_dye"
+  ],
+  "result": {
+    "id": "bleachmod:tatami",
+    "count": 3
+  }
+}

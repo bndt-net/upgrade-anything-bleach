@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left_open",
+  "textures": {
+    "bottom": "bleachmod:block/fusuma_door_bottom",
+    "top": "bleachmod:block/fusuma_door_top"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "xcution_hideout",
+  "biomes": "#bleachmod:has_structure/xcution_hideout",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

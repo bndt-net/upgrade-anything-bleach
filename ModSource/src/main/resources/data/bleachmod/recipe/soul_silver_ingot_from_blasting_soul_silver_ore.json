@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.8,
+  "group": "soul_silver_ingot",
+  "ingredient": "bleachmod:soul_silver_ore",
+  "result": {
+    "id": "bleachmod:soul_silver_ingot"
+  }
+}

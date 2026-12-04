@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:hollow_mask_shard",
+    "bleachmod:spirit_thread",
+    "bleachmod:menos_shard"
+  ],
+  "result": {
+    "id": "bleachmod:mask_fragment_charm"
+  }
+}

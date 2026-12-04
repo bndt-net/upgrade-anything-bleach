@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "F": "minecraft:feather"
+  },
+  "pattern": [
+    "WFW"
+  ],
+  "result": {
+    "id": "bleachmod:zabuton",
+    "count": 2
+  }
+}

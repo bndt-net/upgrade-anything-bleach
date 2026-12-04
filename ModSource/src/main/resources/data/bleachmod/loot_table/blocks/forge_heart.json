@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:forge_heart"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "bleachmod:blocks/forge_heart",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:forge_heart"
+    }
+  ]
+}

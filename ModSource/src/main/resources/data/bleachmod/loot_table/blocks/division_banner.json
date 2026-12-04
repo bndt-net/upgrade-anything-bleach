@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:division_banner",
+          "modifier": [
+            {
+              "type": "minecraft:copy_state",
+              "block": "bleachmod:division_banner",
+              "properties": [
+                "division"
+              ]
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "bleachmod:blocks/division_banner"
+}

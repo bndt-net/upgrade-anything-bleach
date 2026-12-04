@@ -1,0 +1,199 @@
+{
+  "variants": {
+    "division=1,facing=north": {
+      "model": "bleachmod:block/division_banner_1"
+    },
+    "division=1,facing=east": {
+      "model": "bleachmod:block/division_banner_1",
+      "y": 90
+    },
+    "division=1,facing=south": {
+      "model": "bleachmod:block/division_banner_1",
+      "y": 180
+    },
+    "division=1,facing=west": {
+      "model": "bleachmod:block/division_banner_1",
+      "y": 270
+    },
+    "division=2,facing=north": {
+      "model": "bleachmod:block/division_banner_2"
+    },
+    "division=2,facing=east": {
+      "model": "bleachmod:block/division_banner_2",
+      "y": 90
+    },
+    "division=2,facing=south": {
+      "model": "bleachmod:block/division_banner_2",
+      "y": 180
+    },
+    "division=2,facing=west": {
+      "model": "bleachmod:block/division_banner_2",
+      "y": 270
+    },
+    "division=3,facing=north": {
+      "model": "bleachmod:block/division_banner_3"
+    },
+    "division=3,facing=east": {
+      "model": "bleachmod:block/division_banner_3",
+      "y": 90
+    },
+    "division=3,facing=south": {
+      "model": "bleachmod:block/division_banner_3",
+      "y": 180
+    },
+    "division=3,facing=west": {
+      "model": "bleachmod:block/division_banner_3",
+      "y": 270
+    },
+    "division=4,facing=north": {
+      "model": "bleachmod:block/division_banner_4"
+    },
+    "division=4,facing=east": {
+      "model": "bleachmod:block/division_banner_4",
+      "y": 90
+    },
+    "division=4,facing=south": {
+      "model": "bleachmod:block/division_banner_4",
+      "y": 180
+    },
+    "division=4,facing=west": {
+      "model": "bleachmod:block/division_banner_4",
+      "y": 270
+    },
+    "division=5,facing=north": {
+      "model": "bleachmod:block/division_banner_5"
+    },
+    "division=5,facing=east": {
+      "model": "bleachmod:block/division_banner_5",
+      "y": 90
+    },
+    "division=5,facing=south": {
+      "model": "bleachmod:block/division_banner_5",
+      "y": 180
+    },
+    "division=5,facing=west": {
+      "model": "bleachmod:block/division_banner_5",
+      "y": 270
+    },
+    "division=6,facing=north": {
+      "model": "bleachmod:block/division_banner_6"
+    },
+    "division=6,facing=east": {
+      "model": "bleachmod:block/division_banner_6",
+      "y": 90
+    },
+    "division=6,facing=south": {
+      "model": "bleachmod:block/division_banner_6",
+      "y": 180
+    },
+    "division=6,facing=west": {
+      "model": "bleachmod:block/division_banner_6",
+      "y": 270
+    },
+    "division=7,facing=north": {
+      "model": "bleachmod:block/division_banner_7"
+    },
+    "division=7,facing=east": {
+      "model": "bleachmod:block/division_banner_7",
+      "y": 90
+    },
+    "division=7,facing=south": {
+      "model": "bleachmod:block/division_banner_7",
+      "y": 180
+    },
+    "division=7,facing=west": {
+      "model": "bleachmod:block/division_banner_7",
+      "y": 270
+    },
+    "division=8,facing=north": {
+      "model": "bleachmod:block/division_banner_8"
+    },
+    "division=8,facing=east": {
+      "model": "bleachmod:block/division_banner_8",
+      "y": 90
+    },
+    "division=8,facing=south": {
+      "model": "bleachmod:block/division_banner_8",
+      "y": 180
+    },
+    "division=8,facing=west": {
+      "model": "bleachmod:block/division_banner_8",
+      "y": 270
+    },
+    "division=9,facing=north": {
+      "model": "bleachmod:block/division_banner_9"
+    },
+    "division=9,facing=east": {
+      "model": "bleachmod:block/division_banner_9",
+      "y": 90
+    },
+    "division=9,facing=south": {
+      "model": "bleachmod:block/division_banner_9",
+      "y": 180
+    },
+    "division=9,facing=west": {
+      "model": "bleachmod:block/division_banner_9",
+      "y": 270
+    },
+    "division=10,facing=north": {
+      "model": "bleachmod:block/division_banner_10"
+    },
+    "division=10,facing=east": {
+      "model": "bleachmod:block/division_banner_10",
+      "y": 90
+    },
+    "division=10,facing=south": {
+      "model": "bleachmod:block/division_banner_10",
+      "y": 180
+    },
+    "division=10,facing=west": {
+      "model": "bleachmod:block/division_banner_10",
+      "y": 270
+    },
+    "division=11,facing=north": {
+      "model": "bleachmod:block/division_banner_11"
+    },
+    "division=11,facing=east": {
+      "model": "bleachmod:block/division_banner_11",
+      "y": 90
+    },
+    "division=11,facing=south": {
+      "model": "bleachmod:block/division_banner_11",
+      "y": 180
+    },
+    "division=11,facing=west": {
+      "model": "bleachmod:block/division_banner_11",
+      "y": 270
+    },
+    "division=12,facing=north": {
+      "model": "bleachmod:block/division_banner_12"
+    },
+    "division=12,facing=east": {
+      "model": "bleachmod:block/division_banner_12",
+      "y": 90
+    },
+    "division=12,facing=south": {
+      "model": "bleachmod:block/division_banner_12",
+      "y": 180
+    },
+    "division=12,facing=west": {
+      "model": "bleachmod:block/division_banner_12",
+      "y": 270
+    },
+    "division=13,facing=north": {
+      "model": "bleachmod:block/division_banner_13"
+    },
+    "division=13,facing=east": {
+      "model": "bleachmod:block/division_banner_13",
+      "y": 90
+    },
+    "division=13,facing=south": {
+      "model": "bleachmod:block/division_banner_13",
+      "y": 180
+    },
+    "division=13,facing=west": {
+      "model": "bleachmod:block/division_banner_13",
+      "y": 270
+    }
+  }
+}

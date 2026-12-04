@@ -1,0 +1,100 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/asauchi_and_the_naming_of_swords",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/founding_of_the_gotei_13",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/fullbring_the_soul_of_things",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/hueco_mundo_and_las_noches",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/kido_the_demon_arts",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/on_souls_and_hollows",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/shikai_and_bankai",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_arrancar_and_the_espada",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_balance_of_souls",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_dangai",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_menos_classes",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_quincy_and_the_great_purge",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_royal_guard",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_shiba_clan_and_the_cannon",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_soul_king",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_thirteen_divisions",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_visored",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/urahara_field_notes",
+          "weight": 4
+        }
+      ]
+    }
+  ]
+}

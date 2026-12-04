@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "W": "minecraft:water_bucket"
+  },
+  "pattern": [
+    "PWP",
+    "PPP"
+  ],
+  "result": {
+    "id": "bleachmod:quench_trough"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:quench_trough"
+    }
+  ]
+}

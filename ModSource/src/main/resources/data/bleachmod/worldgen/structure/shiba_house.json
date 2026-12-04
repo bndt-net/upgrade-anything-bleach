@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "shiba_house",
+  "biomes": "#bleachmod:has_structure/shiba_house",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "R": "bleachmod:reishi_crystal",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "LRL",
+    "LIL",
+    " R "
+  ],
+  "result": {
+    "id": "bleachmod:spirit_arrow_quiver"
+  }
+}

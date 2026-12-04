@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "bleachmod:adjuchas_fang",
+    "M": "bleachmod:menos_shard",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "GMG",
+    "L L"
+  ],
+  "result": {
+    "id": "bleachmod:adjuchas_mask"
+  }
+}

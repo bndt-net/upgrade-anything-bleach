@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": "bleachmod:adjuchas_fang",
+    "T": "bleachmod:spirit_thread",
+    "L": "minecraft:leather",
+    "S": "bleachmod:tempering_stone"
+  },
+  "pattern": [
+    "TFT",
+    "LSL",
+    " F "
+  ],
+  "result": {
+    "id": "bleachmod:shunko_wraps"
+  }
+}

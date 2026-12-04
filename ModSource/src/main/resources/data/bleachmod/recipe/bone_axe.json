@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": "bleachmod:hollow_fragment",
+    "B": "minecraft:bone"
+  },
+  "pattern": [
+    "FF",
+    "FB",
+    " B"
+  ],
+  "result": {
+    "id": "bleachmod:bone_axe"
+  }
+}

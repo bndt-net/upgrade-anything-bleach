@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:forge_brick"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "bleachmod:blocks/forge_brick",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:forge_brick"
+    }
+  ]
+}

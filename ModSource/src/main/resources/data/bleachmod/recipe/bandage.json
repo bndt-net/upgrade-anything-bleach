@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:spirit_thread",
+    "bleachmod:spirit_thread"
+  ],
+  "result": {
+    "id": "bleachmod:bandage",
+    "count": 3
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sugar",
+    "bleachmod:reishi_dust"
+  ],
+  "result": {
+    "id": "bleachmod:soul_candy",
+    "count": 2
+  }
+}

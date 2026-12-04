@@ -1,0 +1,79 @@
+# Structures
+
+The spec for the Structure lane. Structures are where the items that cannot be crafted are found. Every structure generates naturally and has at least one loot chest.
+
+How to build them: in code (a structure piece that places blocks), the way Upgrade Arsenal does it (`References/UpgradeAnything/ua-50-source`, e.g. `LairStructure.java`, `LairPiece.java`, `DungeonStructure.java`, `KinStructure.java`). No hand-saved structure files, so everything stays regenerable.
+
+| Id | Dimension | Rarity | What it looks like | Guards | Guaranteed loot | Chance loot |
+| --- | --- | --- | --- | --- | --- | --- |
+| `urahara_shop` | Overworld (plains, forest, village-type biomes) | uncommon | Small old-fashioned Japanese shop: wooden walls, tiled roof, sliding-door front, a counter. A trapdoor leads to a large bare underground training room. | none | Soul Reaper's Handbook; 1 **Asauchi** in the training room chest | Reishi Crystal 2-5, Spirit Thread, Shihakusho pieces, **Converter Core** (35%), **Name Slip** (20%, random spirit), Soul Candy 2-4, Tenshintai (2%), **Hell Butterfly** (15%) |
+| `hollow_den` | Overworld (any, underground or hillside) | common | Rough cave hollow with bone blocks, cobwebs and soul sand; a cracked rift scar on the back wall | 2-3 ordinary Hollows | Hollow Fragment 3-6 | **Garganta Shard** (40%), Reishi Crystal 1-3 |
+| `academy_dojo` | Soul Society | uncommon | Shin'o Academy training hall: white `seireitei_wall`, orange `seireitei_roof`, `rukon_planks` floor, weapon racks, practice dummies (armour stands) | none | 1 **Asauchi**, Shihakusho set | **Tempering Stone** (50%), **Hell Butterfly** (25%), **Name Slip** (50%, random spirit), Reishi Crystal 3-8 |
+| `senkaimon_shrine` | Soul Society | rare | Stone platform of `seireitei_floor` with a complete Senkaimon (threshold, pillars, lintel, closed Shoji Doors) and two Spirit Lanterns; it only needs a Hell Butterfly | none | **Hell Butterfly** | **Name Slip** (30%, random spirit), Tempering Stone (30%), Spirit Thread 1-2 |
+| `las_noches_outpost` | Hueco Mundo | uncommon | Broken white `las_noches_stone` pillars and a half-buried domed chamber in the sand | 2 Adjuchas (random kinds) | Menos Shard 2-5, **Garganta Shard** 1-3 | **Tenshintai** (8%), Adjuchas Fang 1-2, Vasto Core (10%) |
+| `menos_pit` | Hueco Mundo (caverns) | uncommon | Ring of dead quartz trees around a pit; chest on a ledge | 2 Gillians | Menos Shard 3-6 | Garganta Shard 1-2, Tempering Stone (15%) |
+
+## More Overworld structures
+
+| Id | Where | Rarity | What it looks like | Guards | Guaranteed loot | Chance loot |
+| --- | --- | --- | --- | --- | --- | --- |
+| `roadside_shrine` | any land biome, on the surface | common | A small stone hokora: a one-block wooden shrine box on a stone base under a tiny roof, a stone lantern, an offering box (the chest) | none; often a Plus soul lingering | Reishi Crystal 1-2 (60%) | **Asauchi** (5%), Spirit Paper 1-3, Soul Candy 1-2, **Name Slip** (5%), a history book (30%) |
+| `torii_shrine` | hills, mountains, cherry groves, forests | uncommon | A stair path under three red torii gates up to a wooden main hall with a bell rope, two fox or lion-dog statues, a sacred tree with a rope around it | 1-2 Plus souls by day; at night one ordinary Hollow stalks them | Spirit Lantern 2, a history book | **Asauchi** (35%), **Hell Butterfly** (10%), **Name Slip** (15%), Tempering Stone (10%), Reishi Crystal 2-6 |
+| `soul_burial_ground` | plains, taiga, swamp | uncommon | An old graveyard: rows of stone markers and wooden sotoba boards, a dead tree, a caretaker's hut | 3-5 Plus souls; 1 Hollow underground in a small den | Reishi Crystal 2-4 | Spirit Thread, Soul Candy 2-4, a history book (50%) |
+| `abandoned_clinic` | plains and village biomes | uncommon | A two-storey town house with a clinic front (the Kurosaki Clinic in spirit): waiting room, beds, a family kitchen upstairs | none | Soul Candy 2-4, healing potions | **Substitute Badge** (10%), **Memento** (25%), Kikanshinki (30%), a history book (40%) |
+| `visored_warehouse` | plains, savanna, badlands | rare | A big rusted warehouse; inside, a staircase down to a vast bare training cavern with rock spires and a painted sky | none (a barrier: mobs do not spawn inside) | Tempering Stone | **Tenshintai** (15%), a cracked Hollow Mask shard (crafting material for nothing: trophy), **Name Slip** (25%), 2 history books |
+| `quincy_ruins` | snowy and mountain biomes, old growth forests | rare | Broken white stone walls and a pentagon courtyard with a five-pointed cross inlaid in blue; a half-buried archive room | none | **Quincy Cross**, Ginto 2-4 | Seele Schneider (30%), silver-looking loot (iron), 2 history books (Quincy titles) |
+| `xcution_hideout` | any land biome, underground beneath a small plain building | rare | A stylish bar-lounge hidden under a dull concrete block: sofa pit, counter, a training fish-tank room | none | **Memento**, Hollow Fragment 4-8 | Soul Candy, a history book |
+
+## Soul Society and Hueco Mundo landmarks
+
+| Id | Dimension | Rarity | Summary (full spec in `Factions.md` and `Dimensions.md`) |
+| --- | --- | --- | --- |
+| `seireitei` | Soul Society | very rare, one near the origin | The walled court: gate with Jidanbo, five division barracks with their captains, Academy annex with an archive of history books, Sokyoku Hill |
+| `rukongai_village` | Soul Society | common | A cluster of 4-8 poor wooden houses on dirt paths with a well; Plus-like residents; a chest per two houses: food, Spirit Paper, sometimes a history book |
+| `shiba_house` | Soul Society | rare, one within 600 blocks of Seireitei | Kukaku Shiba's house: two giant stone arms holding a banner, the cannon barrel, a cellar firing chamber with the Kakaku Cannon; chest with 1 Reishukaku and fireworks |
+| `royal_palace` | Soul Society (sky, Y 260+) | one, above the Shiba House region | Six floating discs of Squad Zero with their stations |
+| `las_noches` | Hueco Mundo | very rare, one near the origin | The domed fortress of the Espada |
+
+## Hueco Mundo expansion (`Expansion.md` 21.2)
+
+| Id | Dimension | Rarity | What it looks like | Guards | Guaranteed loot | Chance loot |
+| --- | --- | --- | --- | --- | --- | --- |
+| `proving_pit` | Hueco Mundo | uncommon (spacing 36 chunks) | A sunken bone-white bowl: a flat arena floor (radius 8) 8 blocks down, four spectator tiers up to the sand, the **Pit Gong** on a dais. Ring it with a Kan offering to start a tier (I to V) of five waves; the fifth wave is a named champion. A barrier holds you in until the run ends | the waves (`entity/PitStats.java`) | no chest: Kan (35 / 80 / 170 / 360 / 800 by tier), tier V always a `pure_reishi_core` | a relic roll (10 / 15 / 20 / 30 / 40%; the first clear of a tier each real day pays double Kan and always rolls one) |
+| `privaron_tower_dordoni` | Hueco Mundo | rare (spacing 44 chunks, the three share one set) | A broken white tower outside Las Noches with a boss room; Dordoni (number 103) lives in it | Dordoni (900 health) | Kan 12-28, Menos Shard 2-5, a history book | Adjuchas Fang (60%), Adjuchas Horn (30%), Garganta Shard (40%), Vasto Core (10%), forge materials (35%); drops `privaron_number_103` |
+| `privaron_tower_cirucci` | Hueco Mundo | rare | As above; Cirucci (number 105) flies and uses winged blades | Cirucci (800 health) | as `chests/privaron_tower` | drops `privaron_number_105` |
+| `privaron_tower_gantenbainne` | Hueco Mundo | rare | As above; Gantenbainne (number 107) fights with fast fists | Gantenbainne (1000 health) | as `chests/privaron_tower` | drops `privaron_number_107` |
+| `lost_expedition_camp` | Hueco Mundo | uncommon (spacing 30 chunks) | 3 to 5 torn white tents half-buried round a dead campfire, supply crates, a planted banner, a lectern and the expedition chest | a surviving Soul Reaper (50% of camps) who trades | food, Squad 4 medicine, bandages, Spirit Paper, Kan 3-10 | Water Jug, Hell Butterfly (5%), a field kit (8%); journals once the Structure lane adds the pool (`ModSource/tools/books/expedition_journal_*.md`) |
+
+The three Privaron numbers craft the `exile_key`, which opens the Las Noches vault (`Factions.md`).
+
+## Las Noches details
+
+`las_noches` now has several chests: `las_noches_hall` (each Espada hall), `las_noches_throne` and `las_noches_vault`.
+
+- **Vault**: under the throne dais. An antechamber with five pedestals, a door of `vault_seal` (opened by the `exile_key`, or by using it while carrying all four Espada Sigils, in the inventory or a charm slot), and the Hogyoku room, lined with unbreakable `vault_stone`. `chests/las_noches_vault`: **Hogyoku**, `pure_reishi_core`, Vasto Core 1-2, Garganta Shard 2-4, spirit steel ingots 2-4, Kan String 2-4, an Arrancar jacket and hakama, Tenshintai (50%), Vasto Crown Shard (30%), a history book.
+- **Throne room** (`las_noches_throne`): Kan 24-48, Menos Shard 3-7, quartz and gold, Arrancar jacket and hakama, two history books, Vasto Core (35%), Tenshintai (15%).
+- **Espada halls** (`las_noches_hall`): Menos Shard, Adjuchas Fang, Hollow Fragment, Kan 16-32, Garganta Shard (60%), Tempering Stone (30%), spirit steel (40%), Adjuchas Hide set pieces (25%).
+
+## Other additions
+
+- **Rukongai merchant stall**: in every `rukongai_village`, by the main path: a plank floor, a counter of barrels and slabs, four posts under a cloth awning, a hanging lantern. The `rukongai_merchant` NPC stands behind it (seeds, food, Spirit Paper, bandages, building blocks, one rotating rare a real day, `KanStats`).
+- **Kan in chests**: nearly every chest now holds Kan coins, from 1-4 (hollow den, roadside shrine) up to 24-48 (Las Noches throne).
+- **Loot added to the older chests** (`loot_table/chests/`): `urahara_shop` gained Candy Jar (60%), Gigai Charm (15%), Onmitsukido set pieces (10%), Mod Soul Pill (5%), Kan 5-12; `seireitei_barracks` Sake Gourd (30%), Onmitsukido (35%), Kenpachi's Bells (8%); `roadside_shrine` and `torii_shrine` Omamori (15% and 30%); `hollow_den` Bone Charm (15%); `abandoned_clinic` Kon Plush (50%), daikon (30%); `rukongai_village` rice, Amanatto, Water Jug, persimmon sapling, daikon, azuki and soybeans; `quincy_ruins` the spell tubes Ginto Heizen, Gritz and Wolke 2-4 each, Reishi Ward (25%) and the `random_quincy` books; `royal_palace_hooden` an Asauchi, Tempering Stone, Kan 16-32; `menos_pit`, `las_noches_outpost` Kan 6-14.
+- Chest loot from `Balance.md` section 10 applied 2026-12-03: roadside shrine Asauchi 12% to 5% and Reishi Crystal 1-3 always to 1-2 at 60%; Urahara Shop Tenshintai 5% to 2% and a new Hell Butterfly 15%; Las Noches outpost Tenshintai 20% to 8%.
+
+## History books
+
+Readable books of in-world history, found in the structures above (and in the Academy Dojo and Urahara Shop). They are ordinary written books made by loot tables under `data/bleachmod/loot_table/books/<id>.json`, generated from text files in `ModSource/tools/books/`; chest loot tables pull them in by reference. The texts are our own writing about the world's history. Titles:
+
+`on_souls_and_hollows`, `the_balance_of_souls`, `founding_of_the_gotei_13`, `the_thirteen_divisions`, `asauchi_and_the_naming_of_swords`, `shikai_and_bankai`, `kido_the_demon_arts`, `the_menos_classes`, `hueco_mundo_and_las_noches`, `the_arrancar_and_the_espada`, `the_quincy_and_the_great_purge`, `the_dangai`, `the_royal_guard`, `the_soul_king`, `the_visored`, `fullbring_the_soul_of_things`, `the_shiba_clan_and_the_cannon`, `urahara_field_notes`.
+
+Three more, not in the random pool, belong to the Lost Expedition camp: `expedition_journal_1`, `expedition_journal_2`, `expedition_journal_3` (the diary of a lost Gotei 13 scouting party).
+
+Rules:
+
+- Chests use loot tables under `data/bleachmod/loot_table/chests/<structure id>.json`, so pack makers can retune them.
+- Guards are spawned once when the structure generates and do not respawn.
+- Structures never overwrite player builds: they only generate in new chunks.
+- Give each structure a `/locate structure bleachmod:<id>` entry (free if registered properly) so they can be found for testing.
+- Items referenced here belong to other lanes; refer to them by id in the loot tables (`bleachmod:asauchi`), never by Java class.

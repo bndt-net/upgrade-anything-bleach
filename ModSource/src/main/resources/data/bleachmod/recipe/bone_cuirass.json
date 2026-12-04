@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": "bleachmod:hollow_fragment",
+    "M": "bleachmod:menos_shard"
+  },
+  "pattern": [
+    "F F",
+    "FMF",
+    "FFF"
+  ],
+  "result": {
+    "id": "bleachmod:bone_cuirass"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bleachmod:item/menos_hide_bundle"
+  }
+}

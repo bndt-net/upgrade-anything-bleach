@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:azuki_beans",
+    "bleachmod:azuki_beans",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "bleachmod:anko"
+  }
+}

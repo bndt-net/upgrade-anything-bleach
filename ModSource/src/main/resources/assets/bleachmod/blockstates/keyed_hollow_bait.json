@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "kind=any": {
+      "model": "bleachmod:block/keyed_hollow_bait"
+    },
+    "kind=fishbone_d": {
+      "model": "bleachmod:block/keyed_hollow_bait"
+    },
+    "kind=hexapodus": {
+      "model": "bleachmod:block/keyed_hollow_bait"
+    },
+    "kind=acidwire": {
+      "model": "bleachmod:block/keyed_hollow_bait"
+    },
+    "kind=shrieker": {
+      "model": "bleachmod:block/keyed_hollow_bait"
+    },
+    "kind=grand_fisher": {
+      "model": "bleachmod:block/keyed_hollow_bait"
+    }
+  }
+}

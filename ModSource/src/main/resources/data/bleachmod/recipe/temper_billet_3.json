@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:spirit_steel_ingot",
+    "bleachmod:spirit_steel_ingot",
+    "bleachmod:adjuchas_fang",
+    "bleachmod:adjuchas_fang"
+  ],
+  "result": {
+    "id": "bleachmod:temper_billet_3"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:temper_billet_3"
+    }
+  ]
+}

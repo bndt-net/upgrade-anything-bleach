@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "bleachmod:block/kakaku_cannon_top",
+    "bottom": "bleachmod:block/kakaku_cannon_bottom",
+    "side": "bleachmod:block/kakaku_cannon_side"
+  }
+}

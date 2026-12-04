@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:orange_kawara_tiles",
+  "result": {
+    "id": "bleachmod:orange_kawara_tile_slab",
+    "count": 2
+  }
+}

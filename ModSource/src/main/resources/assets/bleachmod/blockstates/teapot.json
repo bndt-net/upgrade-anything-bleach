@@ -1,0 +1,379 @@
+{
+  "variants": {
+    "brew=empty,facing=north,servings=0": {
+      "model": "bleachmod:block/teapot"
+    },
+    "brew=empty,facing=north,servings=1": {
+      "model": "bleachmod:block/teapot"
+    },
+    "brew=empty,facing=north,servings=2": {
+      "model": "bleachmod:block/teapot"
+    },
+    "brew=empty,facing=north,servings=3": {
+      "model": "bleachmod:block/teapot"
+    },
+    "brew=empty,facing=north,servings=4": {
+      "model": "bleachmod:block/teapot"
+    },
+    "brew=empty,facing=east,servings=0": {
+      "model": "bleachmod:block/teapot",
+      "y": 90
+    },
+    "brew=empty,facing=east,servings=1": {
+      "model": "bleachmod:block/teapot",
+      "y": 90
+    },
+    "brew=empty,facing=east,servings=2": {
+      "model": "bleachmod:block/teapot",
+      "y": 90
+    },
+    "brew=empty,facing=east,servings=3": {
+      "model": "bleachmod:block/teapot",
+      "y": 90
+    },
+    "brew=empty,facing=east,servings=4": {
+      "model": "bleachmod:block/teapot",
+      "y": 90
+    },
+    "brew=empty,facing=south,servings=0": {
+      "model": "bleachmod:block/teapot",
+      "y": 180
+    },
+    "brew=empty,facing=south,servings=1": {
+      "model": "bleachmod:block/teapot",
+      "y": 180
+    },
+    "brew=empty,facing=south,servings=2": {
+      "model": "bleachmod:block/teapot",
+      "y": 180
+    },
+    "brew=empty,facing=south,servings=3": {
+      "model": "bleachmod:block/teapot",
+      "y": 180
+    },
+    "brew=empty,facing=south,servings=4": {
+      "model": "bleachmod:block/teapot",
+      "y": 180
+    },
+    "brew=empty,facing=west,servings=0": {
+      "model": "bleachmod:block/teapot",
+      "y": 270
+    },
+    "brew=empty,facing=west,servings=1": {
+      "model": "bleachmod:block/teapot",
+      "y": 270
+    },
+    "brew=empty,facing=west,servings=2": {
+      "model": "bleachmod:block/teapot",
+      "y": 270
+    },
+    "brew=empty,facing=west,servings=3": {
+      "model": "bleachmod:block/teapot",
+      "y": 270
+    },
+    "brew=empty,facing=west,servings=4": {
+      "model": "bleachmod:block/teapot",
+      "y": 270
+    },
+    "brew=water,facing=north,servings=0": {
+      "model": "bleachmod:block/teapot"
+    },
+    "brew=water,facing=north,servings=1": {
+      "model": "bleachmod:block/teapot"
+    },
+    "brew=water,facing=north,servings=2": {
+      "model": "bleachmod:block/teapot"
+    },
+    "brew=water,facing=north,servings=3": {
+      "model": "bleachmod:block/teapot"
+    },
+    "brew=water,facing=north,servings=4": {
+      "model": "bleachmod:block/teapot"
+    },
+    "brew=water,facing=east,servings=0": {
+      "model": "bleachmod:block/teapot",
+      "y": 90
+    },
+    "brew=water,facing=east,servings=1": {
+      "model": "bleachmod:block/teapot",
+      "y": 90
+    },
+    "brew=water,facing=east,servings=2": {
+      "model": "bleachmod:block/teapot",
+      "y": 90
+    },
+    "brew=water,facing=east,servings=3": {
+      "model": "bleachmod:block/teapot",
+      "y": 90
+    },
+    "brew=water,facing=east,servings=4": {
+      "model": "bleachmod:block/teapot",
+      "y": 90
+    },
+    "brew=water,facing=south,servings=0": {
+      "model": "bleachmod:block/teapot",
+      "y": 180
+    },
+    "brew=water,facing=south,servings=1": {
+      "model": "bleachmod:block/teapot",
+      "y": 180
+    },
+    "brew=water,facing=south,servings=2": {
+      "model": "bleachmod:block/teapot",
+      "y": 180
+    },
+    "brew=water,facing=south,servings=3": {
+      "model": "bleachmod:block/teapot",
+      "y": 180
+    },
+    "brew=water,facing=south,servings=4": {
+      "model": "bleachmod:block/teapot",
+      "y": 180
+    },
+    "brew=water,facing=west,servings=0": {
+      "model": "bleachmod:block/teapot",
+      "y": 270
+    },
+    "brew=water,facing=west,servings=1": {
+      "model": "bleachmod:block/teapot",
+      "y": 270
+    },
+    "brew=water,facing=west,servings=2": {
+      "model": "bleachmod:block/teapot",
+      "y": 270
+    },
+    "brew=water,facing=west,servings=3": {
+      "model": "bleachmod:block/teapot",
+      "y": 270
+    },
+    "brew=water,facing=west,servings=4": {
+      "model": "bleachmod:block/teapot",
+      "y": 270
+    },
+    "brew=steeping,facing=north,servings=0": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=steeping,facing=north,servings=1": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=steeping,facing=north,servings=2": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=steeping,facing=north,servings=3": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=steeping,facing=north,servings=4": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=steeping,facing=east,servings=0": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=steeping,facing=east,servings=1": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=steeping,facing=east,servings=2": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=steeping,facing=east,servings=3": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=steeping,facing=east,servings=4": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=steeping,facing=south,servings=0": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=steeping,facing=south,servings=1": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=steeping,facing=south,servings=2": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=steeping,facing=south,servings=3": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=steeping,facing=south,servings=4": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=steeping,facing=west,servings=0": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=steeping,facing=west,servings=1": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=steeping,facing=west,servings=2": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=steeping,facing=west,servings=3": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=steeping,facing=west,servings=4": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=ready,facing=north,servings=0": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=ready,facing=north,servings=1": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=ready,facing=north,servings=2": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=ready,facing=north,servings=3": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=ready,facing=north,servings=4": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=ready,facing=east,servings=0": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=ready,facing=east,servings=1": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=ready,facing=east,servings=2": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=ready,facing=east,servings=3": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=ready,facing=east,servings=4": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=ready,facing=south,servings=0": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=ready,facing=south,servings=1": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=ready,facing=south,servings=2": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=ready,facing=south,servings=3": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=ready,facing=south,servings=4": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=ready,facing=west,servings=0": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=ready,facing=west,servings=1": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=ready,facing=west,servings=2": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=ready,facing=west,servings=3": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=ready,facing=west,servings=4": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=stewed,facing=north,servings=0": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=stewed,facing=north,servings=1": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=stewed,facing=north,servings=2": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=stewed,facing=north,servings=3": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=stewed,facing=north,servings=4": {
+      "model": "bleachmod:block/teapot_brewing"
+    },
+    "brew=stewed,facing=east,servings=0": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=stewed,facing=east,servings=1": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=stewed,facing=east,servings=2": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=stewed,facing=east,servings=3": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=stewed,facing=east,servings=4": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 90
+    },
+    "brew=stewed,facing=south,servings=0": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=stewed,facing=south,servings=1": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=stewed,facing=south,servings=2": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=stewed,facing=south,servings=3": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=stewed,facing=south,servings=4": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 180
+    },
+    "brew=stewed,facing=west,servings=0": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=stewed,facing=west,servings=1": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=stewed,facing=west,servings=2": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=stewed,facing=west,servings=3": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    },
+    "brew=stewed,facing=west,servings=4": {
+      "model": "bleachmod:block/teapot_brewing",
+      "y": 270
+    }
+  }
+}

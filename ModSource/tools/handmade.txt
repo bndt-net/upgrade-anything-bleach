@@ -1,0 +1,11 @@
+# Hand-made model overrides for the Modeler's generators (tools/models/generate.py).
+#
+# A file listed here was exported by hand (e.g. Blockbench "Export GeckoLib Model / Animations",
+# texture "Save As") and must never be overwritten by a generator. One path per line, relative to
+# ModSource/, forward slashes. Lines starting with # are comments. Example:
+#
+#   src/main/resources/assets/bleachmod/geckolib/models/entity/vasto_horned.geo.json
+#   src/main/resources/assets/bleachmod/geckolib/animations/entity/vasto_horned.animation.json
+#   src/main/resources/assets/bleachmod/textures/entity/vasto_horned.png
+#
+# Note: if you replace only the .geo.json, keep the bone names the animation file uses (or replace both).

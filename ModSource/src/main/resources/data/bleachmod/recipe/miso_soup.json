@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:tofu",
+    "bleachmod:soybeans",
+    "minecraft:kelp",
+    "minecraft:bowl"
+  ],
+  "result": {
+    "id": "bleachmod:miso_soup"
+  }
+}

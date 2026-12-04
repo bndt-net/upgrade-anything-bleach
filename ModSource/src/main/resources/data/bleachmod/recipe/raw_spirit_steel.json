@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "bleachmod:reishi_dust",
+    "bleachmod:reishi_dust",
+    "bleachmod:hollow_fragment"
+  ],
+  "result": {
+    "id": "bleachmod:raw_spirit_steel"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:raw_spirit_steel"
+    }
+  ]
+}

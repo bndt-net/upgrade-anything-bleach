@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:onigiri",
+    "bleachmod:takuan",
+    "bleachmod:tofu",
+    "bleachmod:dried_persimmon",
+    "bleachmod:bento_box"
+  ],
+  "result": {
+    "id": "bleachmod:bento"
+  }
+}

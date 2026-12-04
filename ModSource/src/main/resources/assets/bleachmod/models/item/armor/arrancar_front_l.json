@@ -1,0 +1,9 @@
+{
+  "textures": {"tex": "bleachmod:item/armor/arrancar_front_l", "particle": "bleachmod:item/armor/arrancar_front_l"},
+  "elements": [
+    {"from": [4.5247, 4.7571, 8], "to": [6.9253, 8, 8.45], "rotation": {"origin": [5.725, 8, 8], "x": 170.683, "y": -0.585, "z": -179.456}, "faces": {"north": {"uv": [10.5, 0.5, 13, 3.5], "texture": "#tex"}, "south": {"uv": [0.5, 5, 3, 8], "texture": "#tex"}, "west": {"uv": [4, 5, 4.5, 8], "texture": "#tex"}, "east": {"uv": [5.5, 5, 6, 8], "texture": "#tex"}, "up": {"uv": [7, 5, 9.5, 5.5], "texture": "#tex"}, "down": {"uv": [10.5, 5, 13, 5.5], "texture": "#tex"}}},
+    {"from": [2.5747, 4.7487, 8], "to": [4.9753, 8, 8.45], "rotation": {"origin": [3.775, 8, 8], "x": 171.596, "y": -1.504, "z": 174.423}, "faces": {"north": {"uv": [0.5, 0.5, 3, 4], "texture": "#tex"}, "south": {"uv": [4, 0.5, 6.5, 4], "texture": "#tex"}, "west": {"uv": [7.5, 0.5, 8, 4], "texture": "#tex"}, "east": {"uv": [9, 0.5, 9.5, 4], "texture": "#tex"}, "up": {"uv": [0.5, 9, 3, 9.5], "texture": "#tex"}, "down": {"uv": [4, 9, 6.5, 9.5], "texture": "#tex"}}}
+  ],
+  "display": {
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "bleachmod:shihakusho"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "bleachmod:shihakusho"
+      }
+    ]
+  }
+}

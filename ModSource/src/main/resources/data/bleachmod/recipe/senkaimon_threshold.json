@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:smooth_stone",
+    "minecraft:smooth_stone",
+    "minecraft:smooth_stone",
+    "bleachmod:reishi_dust"
+  ],
+  "result": {
+    "count": 3,
+    "id": "bleachmod:senkaimon_threshold"
+  }
+}

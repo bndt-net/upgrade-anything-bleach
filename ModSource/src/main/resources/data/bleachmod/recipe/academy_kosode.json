@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "minecraft:white_wool",
+    "C": [
+      "minecraft:red_wool",
+      "minecraft:blue_wool"
+    ]
+  },
+  "pattern": [
+    "W W",
+    "WCW",
+    "WWW"
+  ],
+  "result": {
+    "id": "bleachmod:academy_kosode"
+  }
+}

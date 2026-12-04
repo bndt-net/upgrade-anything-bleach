@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "bleachmod:royal_guard_robes"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "bleachmod:royal_guard_robes"
+      }
+    ]
+  }
+}

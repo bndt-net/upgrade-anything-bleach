@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:shrieker_leech",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "id": "bleachmod:shrieker_leech",
+    "count": 4
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "senkaimon_shrine",
+  "biomes": "#bleachmod:has_structure/senkaimon_shrine",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

@@ -1,0 +1,1127 @@
+"""Draws every VFX particle sprite of the Bleach mod and writes the particle JSON files.
+
+Run from anywhere:  python ModSource/tools/vfx/draw_particles.py
+
+Output
+  src/main/resources/assets/bleachmod/textures/particle/<name>_<frame>.png
+  src/main/resources/assets/bleachmod/particles/<name>.json
+  tools/preview/vfx/<name>.png   (8x upscale, frames side by side on dark and light backgrounds)
+  tools/preview/vfx/all.png      (every sheet stacked)
+
+Conventions
+  * Tintable sprites (wisp, mote, crescent, ring, ember, spark, dust, streak, glow, shoji, sword, silhouette) are
+    drawn white/grey: the particle colour multiplies them, so one sprite serves every palette entry.
+  * Sprites with their own colours (shard, butterfly, rift) are drawn in colour and spawned with a white tint.
+  * Crisp pixel art: every pixel is placed on the grid; soft falloff is done with alpha steps, never blur.
+  * Deterministic: a fixed seed per sprite, so regenerating gives identical files.
+  * The particle type list here must match com.bleachmod.vfx.VfxParticles.
+"""
+import json
+import math
+import os
+import random
+
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "bleachmod")
+TEX_DIR = os.path.join(ASSETS, "textures", "particle")
+JSON_DIR = os.path.join(ASSETS, "particles")
+PREVIEW_DIR = os.path.join(ROOT, "tools", "preview", "vfx", "sprites")
+MESH_DIR = os.path.join(TEX_DIR, "mesh")
+
+WHITE = (255, 255, 255)
+
+
+def clamp(v, lo=0.0, hi=1.0):
+    return lo if v < lo else hi if v > hi else v
+
+
+def smooth(t):
+    t = clamp(t)
+    return t * t * (3 - 2 * t)
+
+
+def quant(a, steps=6):
+    """Alpha quantised to a few steps so the falloff stays pixel-crisp rather than mushy."""
+    a = clamp(a)
+    if a <= 0.02:
+        return 0
+    return int(round(round(a * steps) / steps * 255))
+
+
+def grey(v):
+    v = int(round(clamp(v) * 255))
+    return (v, v, v)
+
+
+def new(size):
+    return Image.new("RGBA", (size, size), (0, 0, 0, 0))
+
+
+def put(img, x, y, rgb, a):
+    if 0 <= x < img.width and 0 <= y < img.height and a > 0:
+        img.putpixel((x, y), (rgb[0], rgb[1], rgb[2], a))
+
+
+def hexc(h):
+    h = h.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+
+def lerpc(c1, c2, t):
+    t = clamp(t)
+    return tuple(int(round(c1[i] + (c2[i] - c1[i]) * t)) for i in range(3))
+
+
+# ------------------------------------------------------------------------------------------------ sprites
+
+def wisp(frame, frames=4):
+    """Reiatsu flame tongue licking upward. Frames run from a full tongue to a thin broken tail."""
+    s = 16
+    img = new(s)
+    life = frame / (frames - 1)
+    height = 15 - 4 * life                       # tongue shrinks with age
+    base_w = 5.2 - 2.0 * life
+    phase = 0.8 + frame * 1.3
+    for y in range(s):
+        t = (s - 1 - y) / height                 # 0 at the bottom, 1 at the tip
+        if t < 0 or t > 1:
+            continue
+        # bulb near the bottom, tapering to a point; sway grows toward the tip
+        w = base_w * (math.sin(math.pi * min(1.0, 0.25 + t * 0.9)) ** 0.7) * (1 - t) ** 0.55
+        cx = 7.5 + math.sin(t * math.pi * 1.6 + phase) * (0.4 + 2.3 * t)
+        if w < 0.35:
+            continue
+        for x in range(s):
+            d = abs(x - cx) / w
+            if d > 1.15:
+                continue
+            core = 1 - d
+            a = smooth(1.15 - d) * (1 - 0.55 * t)
+            # broken tail in late frames: knock holes into the upper half
+            if life > 0.5 and t > 0.55 and ((x * 7 + y * 3 + frame) % 5 == 0):
+                a *= 0.3
+            v = 0.72 + 0.28 * smooth(core * 1.6) * (1 - 0.4 * t)
+            put(img, x, y, grey(v), quant(a))
+    return img
+
+
+def mote(frame):
+    """Soft Reishi mote: big glow, medium dot, tiny twinkle cross."""
+    s = 16
+    img = new(s)
+    c = 7.5
+    if frame == 2:
+        for (dx, dy, a) in ((0, 0, 1.0), (1, 0, 1.0), (0, 1, 1.0), (1, 1, 1.0),
+                            (-1, 0, 0.5), (2, 0, 0.5), (0, -1, 0.5), (1, -1, 0.5),
+                            (-1, 1, 0.5), (2, 1, 0.5), (0, 2, 0.5), (1, 2, 0.5),
+                            (-2, 0, 0.2), (3, 1, 0.2), (1, -2, 0.2), (0, 3, 0.2)):
+            put(img, 7 + dx, 7 + dy, WHITE, quant(a))
+        return img
+    r = 6.5 if frame == 0 else 4.0
+    for y in range(s):
+        for x in range(s):
+            d = math.hypot(x - c, y - c) / r
+            if d > 1:
+                continue
+            a = (1 - d) ** 1.6
+            v = 0.8 + 0.2 * (1 - d)
+            put(img, x, y, grey(v), quant(a))
+    for (x, y) in ((7, 7), (8, 7), (7, 8), (8, 8)):
+        put(img, x, y, WHITE, 255)
+    return img
+
+
+def crescent(frame, frames=3):
+    """Getsuga / slash crescent: bulge points up (+V up), tips curl down to the sides. Thins out with age."""
+    s = 32
+    img = new(s)
+    life = frame / (frames - 1)
+    # outer disc minus a lower-offset inner disc; a smaller offset gives a thinner blade
+    cx, cy, r_out = 15.5, 23.0, 15.0
+    off = 6.0 - 2.6 * life
+    r_in = r_out - 0.4
+    rnd = random.Random(19 + frame)
+    for y in range(s):
+        for x in range(s):
+            do = math.hypot(x - cx, y - cy)
+            di = math.hypot(x - cx, y - (cy + off))
+            edge_out = r_out + 0.6 - do
+            edge_in = di - (r_in - 0.6)
+            depth = min(edge_out, edge_in)
+            if depth <= 0:
+                continue
+            ang = abs(math.atan2(x - cx, cy - y))   # 0 at the top, grows toward the tips
+            taper = clamp(1.3 - ang / 1.75)
+            if taper <= 0:
+                continue
+            a = smooth(depth / 1.8) * taper ** 0.8 * (1 - 0.35 * life)
+            if life > 0.6 and rnd.random() < 0.35 * ang:
+                a *= 0.35
+            # hot white leading edge (outer), cooler grey trailing side
+            lead = clamp(1 - edge_out / 2.2)
+            v = 0.72 + 0.28 * lead
+            put(img, x, y, grey(v), quant(min(1.0, a * 1.25), 8))
+    return img
+
+
+def ring(frame):
+    """Flat shockwave ring for ground decals: thick bright band (0) or thin fading band (1)."""
+    s = 32
+    img = new(s)
+    c = 15.5
+    radius = 13.0
+    width = 3.2 if frame == 0 else 1.6
+    for y in range(s):
+        for x in range(s):
+            d = math.hypot(x - c, y - c)
+            band = abs(d - radius) / width
+            inner_glow = 0.18 * smooth((d - 4) / (radius - 4)) if d < radius else 0
+            a = max(smooth(1 - band) * (1.0 if frame == 0 else 0.8), inner_glow)
+            if a <= 0:
+                continue
+            v = 0.75 + 0.25 * smooth(1 - band)
+            put(img, x, y, grey(v), quant(a, 8))
+    return img
+
+
+BONE = hexc("EDE6D6")
+BONE_SHADE = hexc("B9AF9F")
+BONE_LINE = hexc("6E665C")
+MASK_RED = hexc("B0181E")
+
+
+def shard(frame):
+    """Hollow-mask fragment: bone white plate, dark outline, some with a red stripe."""
+    s = 16
+    img = new(s)
+    shapes = [
+        [(3, 2), (12, 4), (9, 13)],
+        [(2, 6), (8, 2), (13, 7), (7, 13)],
+        [(4, 3), (13, 2), (11, 9), (3, 12)],
+        [(6, 2), (12, 12), (2, 10)],
+    ]
+    pts = shapes[frame]
+
+    def inside(px, py):
+        n = len(pts)
+        sign = 0
+        for i in range(n):
+            ax, ay = pts[i]
+            bx, by = pts[(i + 1) % n]
+            cr = (bx - ax) * (py - ay) - (by - ay) * (px - ax)
+            if cr != 0:
+                if sign == 0:
+                    sign = 1 if cr > 0 else -1
+                elif (cr > 0) != (sign > 0):
+                    return False
+        return True
+
+    fill = [[inside(x + 0.5, y + 0.5) for x in range(s)] for y in range(s)]
+    for y in range(s):
+        for x in range(s):
+            if not fill[y][x]:
+                continue
+            edge = any(not (0 <= x + dx < s and 0 <= y + dy < s and fill[y + dy][x + dx])
+                       for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if edge:
+                col = BONE_LINE
+            else:
+                # light from top-left
+                col = BONE if (x + y) < 14 else BONE_SHADE
+                if frame in (1, 2) and abs((x - y) - (1 if frame == 1 else 2)) <= 0:
+                    col = MASK_RED
+                if frame in (1, 2) and abs((x - y) - (2 if frame == 1 else 3)) <= 0:
+                    col = MASK_RED
+            put(img, x, y, col, 255)
+    return img
+
+
+def ember(frame):
+    """Glowing ember: 2x2 hot core with a one-pixel halo, dimmer each frame."""
+    s = 16
+    img = new(s)
+    k = [1.0, 0.75, 0.5][frame]
+    halo = [0.55, 0.35, 0.2][frame]
+    for (x, y) in ((7, 7), (8, 7), (7, 8), (8, 8)):
+        put(img, x, y, grey(k), 255)
+    for (x, y) in ((6, 7), (6, 8), (9, 7), (9, 8), (7, 6), (8, 6), (7, 9), (8, 9)):
+        put(img, x, y, grey(0.85 * k + 0.15), quant(halo + 0.2))
+    for (x, y) in ((6, 6), (9, 6), (6, 9), (9, 9)):
+        put(img, x, y, grey(0.8), quant(halo * 0.6))
+    return img
+
+
+def spark(frame):
+    """Spark streak pointing up: hot head, fading tail."""
+    s = 16
+    img = new(s)
+    length = 11 if frame == 0 else 7
+    top = 2
+    for i in range(length):
+        y = top + i
+        t = i / (length - 1)
+        a = 1 - t * 0.85
+        put(img, 7, y, grey(1 - 0.25 * t), quant(a, 8))
+        if i < 3:
+            put(img, 8, y, grey(0.9), quant(a * 0.7, 8))
+            put(img, 6, y, grey(0.85), quant(a * 0.35, 8))
+    return img
+
+
+def dust(frame, frames=4):
+    """Soft dust puff that grows and breaks up with age."""
+    s = 16
+    img = new(s)
+    rnd = random.Random(41)
+    blobs = [(rnd.uniform(-2.5, 2.5), rnd.uniform(-2.5, 2.5), rnd.uniform(2.2, 3.6)) for _ in range(6)]
+    life = frame / (frames - 1)
+    grow = 1.0 + 0.55 * life
+    for y in range(s):
+        for x in range(s):
+            a = 0.0
+            for (bx, by, br) in blobs:
+                d = math.hypot(x - 7.5 - bx * grow, y - 7.5 - by * grow) / (br * grow)
+                a = max(a, 1 - d)
+            if a <= 0:
+                continue
+            a = smooth(a * 1.4) * (0.8 - 0.5 * life)
+            if life > 0.4 and (x * 5 + y * 3 + frame) % 7 == 0:
+                a *= 0.4
+            v = 0.82 + 0.18 * clamp(1 - (x + y) / 30)   # lighter toward top-left
+            put(img, x, y, grey(v), quant(a))
+    return img
+
+
+def streak(frame):
+    """Vertical light streak. 0 tiles vertically (stack for pillars), 1 has tapered ends (single lines, ribbons)."""
+    s = 16
+    img = new(s)
+    for y in range(s):
+        if frame == 0:
+            along = 1.0
+        else:
+            t = abs(y - 7.5) / 7.5
+            along = smooth(1 - t) ** 0.6
+        for x in range(s):
+            d = abs(x - 7.5)
+            if frame == 0:
+                a = smooth(1 - d / 5.5) ** 1.3
+                v = 0.7 + 0.3 * smooth(1 - d / 2.0)
+            else:
+                a = smooth(1 - d / 2.6)
+                v = 0.8 + 0.2 * smooth(1 - d / 1.2)
+            a *= along
+            put(img, x, y, grey(v), quant(a, 7))
+    return img
+
+
+BF_WING = hexc("141118")
+BF_VEIN = hexc("3B3047")
+BF_EDGE = hexc("5A4A6E")
+BF_BODY = hexc("050407")
+
+
+def butterfly(frame):
+    """Hell Butterfly (Jigokucho): black swallowtail, faint violet veins. Frame 0 open, frame 1 wings raised."""
+    s = 16
+    img = new(s)
+    span = 1.0 if frame == 0 else 0.5
+
+    def ell(px, py, cx, cy, rx, ry, rot):
+        c, sn = math.cos(rot), math.sin(rot)
+        lx = (px - cx) * c + (py - cy) * sn
+        ly = -(px - cx) * sn + (py - cy) * c
+        return (lx / rx) ** 2 + (ly / ry) ** 2
+
+    for y in range(s):
+        for x in range(s):
+            ax = abs(x - 7.5) / span
+            if ax < 0.9:
+                continue
+            fore = ell(ax, y, 3.6, 5.0, 3.6, 2.4, -0.55)        # forewing swept up and out
+            hind = ell(ax, y, 2.6, 9.6, 2.2, 2.0, 0.4)          # rounder hindwing
+            tail = 2.4 <= ax <= 3.6 and 11 <= y <= 13 and frame == 0 or (frame == 1 and 1.5 <= ax <= 2.5 and 11 <= y <= 13)
+            if fore <= 1:
+                col = BF_EDGE if fore > 0.62 else (BF_VEIN if (int(ax * 2) + y) % 5 == 0 else BF_WING)
+            elif hind <= 1:
+                col = BF_EDGE if hind > 0.7 else BF_WING
+            elif tail:
+                col = BF_WING
+            else:
+                continue
+            put(img, x, y, col, 255)
+    for y in range(4, 12):
+        put(img, 7, y, BF_BODY, 255)
+        put(img, 8, y, BF_BODY, 255)
+    put(img, 6, 3, BF_BODY, 255)   # antennae
+    put(img, 9, 3, BF_BODY, 255)
+    put(img, 5, 2, BF_EDGE, 255)
+    put(img, 10, 2, BF_EDGE, 255)
+    return img
+
+
+RIFT_CORE = hexc("050308")
+RIFT_TEAL = hexc("2FD6C8")
+RIFT_PURPLE = hexc("7A3BD1")
+
+
+def rift(frame, frames=3):
+    """Garganta tear: black jagged slit with tooth-like edges glowing teal into purple. Wider each frame."""
+    s = 32
+    img = new(s)
+    rnd = random.Random(7)
+    jag = [rnd.uniform(-1.0, 1.0) for _ in range(s)]
+    open_ = (frame + 1) / frames
+    for y in range(s):
+        t = abs(y - 15.5) / 15.5
+        half = (1.2 + 6.5 * open_) * (1 - t ** 1.7)
+        if half <= 0.3:
+            continue
+        cx = 15.5 + jag[y] * 1.2 + math.sin(y * 0.45) * 1.5
+        # teeth: zig-zag modulation of the edge
+        tooth = 1.3 * open_ * (1 if (y // 2) % 2 == 0 else -0.6)
+        left = half + tooth
+        right = half - tooth * 0.8
+        for x in range(s):
+            dx = x - cx
+            edge = left if dx < 0 else right
+            d = abs(dx) / max(edge, 0.3)
+            if d <= 0.72:
+                put(img, x, y, RIFT_CORE, 255)
+            elif d <= 1.0:
+                put(img, x, y, lerpc(RIFT_TEAL, RIFT_PURPLE, (d - 0.72) / 0.28 * 0.5 + 0.5 * t), 255)
+            elif d <= 1.45:
+                a = smooth(1 - (d - 1.0) / 0.45) * 0.7
+                put(img, x, y, lerpc(RIFT_PURPLE, RIFT_TEAL, t), quant(a))
+    return img
+
+
+def glow():
+    """Soft round glow for orbs and flashes."""
+    s = 32
+    img = new(s)
+    c = 15.5
+    for y in range(s):
+        for x in range(s):
+            d = math.hypot(x - c, y - c) / 15.5
+            if d > 1:
+                continue
+            a = (1 - d) ** 2.0
+            v = 0.85 + 0.15 * (1 - d)
+            put(img, x, y, grey(v), quant(a, 10))
+    return img
+
+
+def shoji():
+    """Senkaimon light panel: glowing paper with a darker lattice (kumiko)."""
+    s = 32
+    img = new(s)
+    for y in range(s):
+        for x in range(s):
+            edge = min(x, y, s - 1 - x, s - 1 - y)
+            if edge < 1:
+                continue
+            frame_line = edge <= 2
+            lattice = (x - 3) % 7 == 0 or (y - 3) % 7 == 0
+            if frame_line:
+                put(img, x, y, grey(0.55), 230)
+            elif lattice:
+                put(img, x, y, grey(0.6), 200)
+            else:
+                # paper: brighter in the middle
+                d = math.hypot(x - 15.5, y - 15.5) / 22
+                put(img, x, y, grey(0.92 + 0.08 * (1 - d)), quant(0.75 + 0.2 * (1 - d), 8))
+    return img
+
+
+def sword():
+    """Zanpakuto flare: a katana silhouette, blade up, with a one-pixel glow outline."""
+    s = 32
+    img = new(s)
+    solid = set()
+    # blade with a slight curve, tip at the top
+    for y in range(3, 22):
+        t = (y - 3) / 19
+        cx = 16 + (1 - t) * 1.5 * (1 - t)
+        w = 1 if y < 6 else 2
+        for x in range(int(cx) - w + 1, int(cx) + 1):
+            solid.add((x, y))
+        solid.add((int(cx), y))
+    for x in range(12, 21):            # guard (tsuba)
+        solid.add((x, 22))
+        solid.add((x, 23))
+    for y in range(24, 30):            # hilt
+        solid.add((15, y))
+        solid.add((16, y))
+    for (x, y) in solid:
+        put(img, x, y, WHITE, 255)
+    for (x, y) in list(solid):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+            p = (x + dx, y + dy)
+            if p not in solid and img.getpixel(p)[3] == 0:
+                put(img, p[0], p[1], grey(0.8), 110)
+    return img
+
+
+def silhouette():
+    """Shunpo afterimage: soft standing figure (head, shoulders, robe flaring to the feet)."""
+    s = 32
+    img = new(s)
+    for y in range(s):
+        for x in range(s):
+            dx = x - 15.5
+            a = 0.0
+            # head
+            dh = math.hypot(dx, y - 5.5) / 2.8
+            if dh < 1:
+                a = max(a, 1 - dh * 0.6)
+            # neck + torso + robe (hakama flares)
+            if 8 <= y <= 30:
+                t = (y - 8) / 22
+                half = 4.6 + 1.6 * math.sin(min(1.0, t * 1.4) * math.pi / 2) + (1.8 * t if t > 0.55 else 0)
+                if y < 10:
+                    half = 2.0 + (y - 8) * 1.4
+                d = abs(dx) / half
+                if d < 1:
+                    a = max(a, 1 - d * 0.7)
+            # arms hanging at the sides
+            if 10 <= y <= 20 and 4.8 <= abs(dx) <= 6.6:
+                a = max(a, 0.7)
+            if a <= 0:
+                continue
+            fade = 1 - clamp((y - 22) / 10) * 0.5       # feet fade out
+            put(img, x, y, grey(0.85 + 0.15 * a), quant(a * 0.85 * fade, 6))
+    return img
+
+
+# ------------------------------------------------------------------------------------------------ pass 2 helpers
+
+def vnoise(w, h, cell, seed):
+    """Tileable value noise (period w x h), smooth-interpolated on a grid of `cell` pixels. Values 0..1."""
+    rnd = random.Random(seed)
+    gw, gh = max(1, w // cell), max(1, h // cell)
+    g = [[rnd.random() for _ in range(gw)] for _ in range(gh)]
+    out = [[0.0] * w for _ in range(h)]
+    for y in range(h):
+        fy = y / cell
+        y0 = int(fy)
+        ty = smooth(fy - y0)
+        for x in range(w):
+            fx = x / cell
+            x0 = int(fx)
+            tx = smooth(fx - x0)
+            a = g[y0 % gh][x0 % gw]
+            b = g[y0 % gh][(x0 + 1) % gw]
+            c = g[(y0 + 1) % gh][x0 % gw]
+            d = g[(y0 + 1) % gh][(x0 + 1) % gw]
+            top = a + (b - a) * tx
+            bot = c + (d - c) * tx
+            out[y][x] = top + (bot - top) * ty
+    return out
+
+
+def fbm(w, h, seed, cells=(8, 4, 2), weights=(0.55, 0.3, 0.15)):
+    layers = [vnoise(w, h, c, seed + i * 101) for i, c in enumerate(cells)]
+    return [[sum(weights[i] * layers[i][y][x] for i in range(len(cells))) for x in range(w)] for y in range(h)]
+
+
+def erode(img, amount, seed, bias=None, rim=0.12):
+    """Noise-threshold dissolve: pixels whose noise (plus bias) falls under `amount` vanish; the pixels right at the
+    dissolving front turn white-hot (the classic erosion rim). amount 0 leaves the image untouched."""
+    if amount <= 0:
+        return img
+    n = fbm(img.width, img.height, seed, cells=(4, 2, 1), weights=(0.6, 0.3, 0.1))
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            v = n[y][x] + (bias(x, y) if bias else 0.0)
+            if v < amount:
+                px[x, y] = (0, 0, 0, 0)
+            elif v < amount + rim:
+                px[x, y] = (255, 255, 255, max(a, 200))
+    return img
+
+
+def noisy_alpha(img, seed, depth=0.45, cell=(4, 2, 1)):
+    """Breaks alpha up with noise so that fading the particle erodes it: the vanilla particle shader discards
+    alpha < 0.1, so as the particle's alpha drops, the low-noise pixels drop out first."""
+    n = fbm(img.width, img.height, seed, cells=cell, weights=(0.6, 0.3, 0.1)[:len(cell)])
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            if a:
+                px[x, y] = (r, g, b, int(a * (1 - depth + depth * n[y][x])))
+    return img
+
+
+def rot(x, y, a):
+    c, s_ = math.cos(a), math.sin(a)
+    return x * c - y * s_, x * s_ + y * c
+
+
+# ------------------------------------------------------------------------------------------------ pass 2 sprites
+
+def crescent2(frame):
+    """Six frames: 0 the one-tick smear (wider, doubled, white), 1-2 the full crescent, 3-5 dissolving from the tips."""
+    s = 32
+    img = new(s)
+    smear = frame == 0
+    life = 0.0 if smear else (frame - 1) / 4
+    cx, cy, r_out = 15.5, 23.0, 15.0
+    off = (3.2 if smear else 6.0 - 2.6 * life)
+    r_in = r_out - 0.4
+    for y in range(s):
+        for x in range(s):
+            a = 0.0
+            lead = 0.0
+            for ghost, (gx, gy, ga) in enumerate(((0, 0, 1.0), (0, 2.6, 0.45)) if smear else ((0, 0, 1.0),)):
+                do = math.hypot(x - cx - gx, y - cy - gy)
+                di = math.hypot(x - cx - gx, y - (cy + gy + off))
+                edge_out = r_out + 0.6 - do
+                edge_in = di - (r_in - 0.6)
+                depth = min(edge_out, edge_in)
+                if depth <= 0:
+                    continue
+                ang = abs(math.atan2(x - cx, cy - y))
+                taper = clamp(1.3 - ang / (2.4 if smear else 1.75))
+                if taper <= 0:
+                    continue
+                aa = smooth(depth / 1.8) * taper ** 0.8 * ga
+                if aa > a:
+                    a = aa
+                    lead = clamp(1 - edge_out / 2.2)
+            if a <= 0:
+                continue
+            v = 1.0 if smear else 0.72 + 0.28 * lead
+            put(img, x, y, grey(v), quant(min(1.0, a * 1.25), 8))
+    amount = (0, 0, 0, 0.22, 0.42, 0.6)[frame]
+    return erode(img, amount, 77 + frame, bias=lambda x, y: 0.4 * clamp(1 - abs(math.atan2(x - 15.5, 23 - y)) / 1.4) - 0.2)
+
+
+def ring2(frame):
+    """0 thick, 1 thin (as before), 2-3 the same eroding (late frames of flipbook rings)."""
+    img = ring(frame % 2)
+    if frame >= 2:
+        erode(img, 0.35 if frame == 2 else 0.5, 300 + frame)
+    return img
+
+
+def glow_core():
+    """Tight hot core with a short halo: the white-hot centre of the hot-core colour ramp."""
+    s = 32
+    img = new(s)
+    c = 15.5
+    for y in range(s):
+        for x in range(s):
+            d = math.hypot(x - c, y - c) / 15.5
+            if d > 1:
+                continue
+            a = clamp(1.5 * (1 - d) ** 2.6 + (0.6 if d < 0.18 else 0))
+            put(img, x, y, WHITE, quant(a, 10))
+    return img
+
+
+def dust2(frame):
+    return noisy_alpha(dust(frame), 500 + frame, depth=0.55)
+
+
+def petal(frame):
+    """Sakura petal: rounded with the notch at the tip; four tumbling poses (rotation and foreshortening)."""
+    s = 16
+    img = new(s)
+    angle = (0.3, 1.2, 2.3, 3.6)[frame]
+    fore = (1.0, 0.62, 0.35, 0.82)[frame]
+    for y in range(s):
+        for x in range(s):
+            u, v = rot(x - 7.5, y - 7.5, -angle)
+            u /= 6.0
+            v /= 3.6 * fore
+            if abs(u) > 1:
+                continue
+            w = 0.95 * math.sin(math.pi * (u + 1) / 2) ** 0.7
+            if u > 0.55:
+                w *= 1 - (u - 0.55) * 0.9
+            d = abs(v) / max(w, 0.01)
+            if d > 1:
+                continue
+            if u > 0.72 and abs(v) < 0.22:          # the notch
+                continue
+            a = smooth((1 - d) * 3)
+            base = clamp((-u + 0.2) / 1.2)          # deeper colour at the base: darker grey (tint shows richer)
+            put(img, x, y, grey(1.0 - 0.28 * base), quant(a, 6))
+    return img
+
+
+def flake(frame):
+    """Ice: 0 six-arm snowflake, 1 hexagonal plate, 2 long splinter, 3 small diamond glint."""
+    s = 16
+    img = new(s)
+    c = 7.5
+    for y in range(s):
+        for x in range(s):
+            dx, dy = x - c, y - c
+            r = math.hypot(dx, dy)
+            a = 0.0
+            if frame == 0:
+                ang = math.atan2(dy, dx)
+                k = abs(math.sin(3 * ang))
+                arm = r < 7 and (r * k < 0.75)
+                twig = 2.5 < r < 5.5 and (abs(math.sin(3 * ang + 0.9)) * r < 0.6 or abs(math.sin(3 * ang - 0.9)) * r < 0.6)
+                a = 1.0 if arm else 0.7 if twig else 0
+                if r < 1.5:
+                    a = 1
+            elif frame == 1:
+                hexd = max(abs(dx) * 0.866 + abs(dy) * 0.5, abs(dy))
+                a = 1.0 if hexd < 4.6 else 0
+                if 3.2 < hexd < 4.6:
+                    a = 1.0
+                elif hexd < 3.2:
+                    a = 0.55 + 0.3 * clamp(1 - r / 3)
+            elif frame == 2:
+                u, v = rot(dx, dy, 0.6)
+                if abs(u) < 7 and abs(v) < 1.6 * (1 - abs(u) / 7.5):
+                    a = 0.95 - 0.3 * (abs(u) / 7)
+            else:
+                if abs(dx) + abs(dy) * 0.6 < 3.4:
+                    a = 1 - (abs(dx) + abs(dy) * 0.6) / 4
+                if (abs(dx) < 0.6 and abs(dy) < 6.5) or (abs(dy) < 0.6 and abs(dx) < 4):
+                    a = max(a, 0.6)
+            if a > 0:
+                put(img, x, y, grey(0.82 + 0.18 * a), quant(a, 6))
+    return img
+
+
+def flame(frame, frames=6):
+    """Fire tongue flipbook: forked tips that lick upward; white-hot core, ember-grey edge; the last frames dissolve."""
+    s = 16
+    img = new(s)
+    life = frame / (frames - 1)
+    height = 15 - 5 * life
+    base_w = 5.6 - 2.2 * life
+    rnd = random.Random(900 + frame)
+    phase = frame * 1.1
+    for y in range(s):
+        t = (s - 1 - y) / height
+        if t < 0 or t > 1:
+            continue
+        w = base_w * (math.sin(math.pi * min(1.0, 0.2 + t * 0.95)) ** 0.6) * (1 - t) ** 0.45
+        cx = 7.5 + math.sin(t * math.pi * 2.1 + phase) * (0.3 + 1.9 * t)
+        for x in range(s):
+            d = abs(x - cx) / max(w, 0.3)
+            fork = 0.0
+            if t > 0.55:   # split the tip into two licks
+                fork = 0.55 * clamp((t - 0.55) / 0.3) * (1 - abs(abs(x - cx) - w * 0.45) / max(w * 0.45, 0.4))
+            if d > 1.1:
+                continue
+            a = smooth(1.1 - d) * (1 - 0.5 * t)
+            if t > 0.6 and abs(x - cx) < w * 0.2:
+                a *= 1 - clamp(fork)
+            core = clamp(1 - d * 1.6) * (1 - t)
+            put(img, x, y, grey(0.7 + 0.3 * clamp(core * 1.8)), quant(a))
+    noisy_alpha(img, 950 + frame, depth=0.5)
+    return erode(img, (0, 0, 0, 0.18, 0.36, 0.55)[frame], 980 + frame, bias=lambda x, y: -0.25 * (1 - y / 15))
+
+
+def bolt(frame):
+    """Lightning: a jagged bright line top to bottom with a side branch, 1 px hot core and a soft halo."""
+    s = 16
+    img = new(s)
+    rnd = random.Random(1200 + frame)
+    pts = [(7.5 + rnd.uniform(-1, 1), 0)]
+    for i in range(1, 6):
+        pts.append((7.5 + rnd.uniform(-4.5, 4.5), i * 3))
+    branch_at = rnd.randint(1, 3)
+    bx, by = pts[branch_at]
+    branch = [(bx, by), (bx + rnd.choice((-1, 1)) * 4.5, by + 4.5)]
+
+    def seg_dist(px_, py_, a, b):
+        ax, ay = a
+        bx_, by_ = b
+        vx, vy = bx_ - ax, by_ - ay
+        t = clamp(((px_ - ax) * vx + (py_ - ay) * vy) / (vx * vx + vy * vy + 1e-6))
+        return math.hypot(px_ - ax - vx * t, py_ - ay - vy * t)
+
+    for y in range(s):
+        for x in range(s):
+            d = min(seg_dist(x, y, pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+            d = min(d, seg_dist(x, y, branch[0], branch[1]) + 0.3)
+            if d < 0.6:
+                put(img, x, y, WHITE, 255)
+            elif d < 2.2:
+                put(img, x, y, grey(0.8), quant(0.55 * (1 - (d - 0.6) / 1.6)))
+    return img
+
+
+def burst(frame, frames=5):
+    """Impact star: 0 a hot round core with short spikes, then long thin spikes, then dissolving fragments."""
+    s = 32
+    img = new(s)
+    c = 15.5
+    life = frame / (frames - 1)
+    rnd = random.Random(1300)
+    spikes = [(i * math.tau / 10 + rnd.uniform(-0.15, 0.15), rnd.uniform(0.7, 1.0)) for i in range(10)]
+    core_r = 6.0 * (1 - life) ** 1.5
+    for y in range(s):
+        for x in range(s):
+            dx, dy = x - c, y - c
+            r = math.hypot(dx, dy)
+            ang = math.atan2(dy, dx)
+            a = 0.0
+            if r < core_r:
+                a = 1.0
+            elif r < core_r + 2.5:
+                a = 0.6 * (1 - (r - core_r) / 2.5)
+            for (sa, sl) in spikes:
+                da = abs((ang - sa + math.pi) % math.tau - math.pi)
+                length = (6 + 9 * min(1.0, life * 1.8 + 0.2)) * sl
+                width = 0.11 * (1 - life * 0.5) * (1 - r / (length + 0.01))
+                if r < length and da < width:
+                    a = max(a, 0.9 * (1 - r / length) ** 0.4)
+            if a > 0:
+                put(img, x, y, grey(0.75 + 0.25 * clamp(1 - r / 10)), quant(a, 8))
+    return erode(img, (0, 0, 0.12, 0.35, 0.58)[frame], 1350 + frame)
+
+
+def wing(frame):
+    """A right wing, root at the left edge middle. 0: Quincy Vollständig, fanned blades of light.
+    1: Daiguren Hyorinmaru, a crystalline ice wing with spines and a jagged trailing edge."""
+    s = 32
+    img = new(s)
+    if frame == 0:
+        for i in range(7):
+            ang = math.radians(-50 + i * 17)
+            length = 26 - abs(i - 2) * 2.2
+            for k in range(int(length * 3)):
+                t = k / (length * 3)
+                x = 1 + math.cos(ang) * t * length
+                y = 17 - math.sin(ang) * t * length
+                w = 2.4 * (1 - t) ** 0.7 + 0.3
+                for oy in range(-3, 4):
+                    for ox in range(-3, 4):
+                        d = math.hypot(ox, oy) / w
+                        if d < 1:
+                            px, py = int(round(x + ox)), int(round(y + oy))
+                            if 0 <= px < s and 0 <= py < s:
+                                old = img.getpixel((px, py))[3] / 255
+                                a = max(old, (1 - d) * (0.55 + 0.45 * (1 - t)))
+                                put(img, px, py, grey(0.8 + 0.2 * (1 - d)), quant(a, 6))
+        return img
+    for y in range(s):
+        for x in range(s):
+            u = x / 31.0
+            v = (16 - y) / 16.0                       # up positive
+            top = 0.35 + 0.65 * math.sin(min(1.0, u * 1.2) * math.pi / 2) - 0.25 * u * u
+            bottom = -0.25 - 0.25 * u + 0.18 * abs(math.sin(u * 14))   # jagged lower edge
+            if bottom < v < top:
+                dn = min(v - bottom, top - v)
+                a = 0.45 + 0.35 * clamp(1 - dn * 6)
+                spine = any(abs(v - (top - (top - bottom) * f) * 1.0) < 0.035 + 0.02 * (1 - u) for f in (0.0,))
+                for k in range(4):                     # spines fanning from the root
+                    ang = 0.75 - k * 0.42
+                    if abs(v - math.tan(ang) * u * 0.9 + 0.05) < 0.03 + 0.03 * (1 - u):
+                        a = 0.95
+                put(img, x, y, grey(0.82 + 0.18 * a), quant(a, 6))
+    return img
+
+
+def crest():
+    """Homonka: the hornet's crest, four pointed petals on the diagonals around a hollow ring, outlined."""
+    s = 32
+    img = new(s)
+    c = 15.5
+    for y in range(s):
+        for x in range(s):
+            dx, dy = x - c, y - c
+            r = math.hypot(dx, dy)
+            a = 0.0
+            for k in range(4):
+                u, v = rot(dx, dy, -(math.pi / 4 + k * math.pi / 2))
+                if u < 3:
+                    continue
+                t = (u - 3) / 11.5
+                if t > 1:
+                    continue
+                w = 4.6 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.8 * (1 - t) ** 0.35
+                d = abs(v) / max(w, 0.01)
+                if d < 1:
+                    a = max(a, 1.0 if d > 0.72 or t > 0.9 else 0.62)
+            if 2.6 < r < 4.4:
+                a = 1.0
+            if a:
+                put(img, x, y, grey(0.8 + 0.2 * a), quant(a, 6))
+    return img
+
+
+PAPER = hexc("EFE6CF")
+INK = hexc("1C1712")
+BURN = hexc("FF9A2E")
+CHAR = hexc("3A2412")
+
+
+def paper(frame, frames=5):
+    """Name Slip: a paper strip with ink strokes burning away from the bottom up; a glowing burnt front."""
+    s = 16
+    img = new(s)
+    life = frame / (frames - 1)
+    burn_y = 15.5 - life * 17                     # everything below this is gone
+    rnd = random.Random(1500)
+    jag = [rnd.uniform(-1.2, 1.2) for _ in range(s)]
+    for y in range(1, 15):
+        for x in range(5, 11):
+            front = burn_y + jag[x]
+            if y > front + 0.5:
+                continue
+            col = PAPER
+            if x in (7, 8) and y % 3 != 0 and 3 <= y <= 12:
+                col = INK
+            if front - y < 1.2:
+                col = BURN
+            elif front - y < 2.2:
+                col = CHAR
+            put(img, x, y, col, 255)
+    return img
+
+
+def vein(frame):
+    """Blut Vene: branching veins spreading from the centre (2 seeds)."""
+    s = 32
+    img = new(s)
+    rnd = random.Random(1600 + frame)
+
+    def grow(x, y, ang, length, width, depth):
+        for k in range(int(length)):
+            x += math.cos(ang)
+            y += math.sin(ang)
+            ang += rnd.uniform(-0.35, 0.35)
+            for oy in (-1, 0, 1):
+                for ox in (-1, 0, 1):
+                    d = math.hypot(ox, oy)
+                    if d <= width:
+                        put(img, int(x) + ox, int(y) + oy, WHITE if d < 0.5 else grey(0.8), 255 if d < 0.5 else 140)
+            if depth < 3 and rnd.random() < 0.18:
+                grow(x, y, ang + rnd.choice((-0.9, 0.9)), length * 0.5, max(0.4, width - 0.4), depth + 1)
+
+    for i in range(6):
+        grow(15.5, 15.5, i * math.tau / 6 + rnd.uniform(-0.3, 0.3), 14, 1.0, 0)
+    return img
+
+
+def stitch(frame):
+    """0: an X cross stitch; 1: a straight running stitch with ticks (thread lines closing a wound)."""
+    s = 16
+    img = new(s)
+    for y in range(s):
+        for x in range(s):
+            dx, dy = x - 7.5, y - 7.5
+            a = 0
+            if frame == 0:
+                if (abs(dx - dy) < 1.0 or abs(dx + dy) < 1.0) and abs(dx) < 6:
+                    a = 1.0
+            else:
+                if abs(dy) < 0.7 and abs(dx) < 7:
+                    a = 0.8
+                if abs(dx) % 4 < 1 and abs(dy) < 3.5 and abs(dx) < 7:
+                    a = 1.0
+            if a:
+                put(img, x, y, WHITE, quant(a))
+    return img
+
+
+# ------------------------------------------------------------------------------------------------ output
+
+# name -> list of frames. The order of this dict is the order of VfxParticles.
+PARTICLES = {
+    "wisp": [noisy_alpha(wisp(i), 400 + i, depth=0.35) for i in range(4)],
+    "mote": [mote(i) for i in range(3)],
+    "crescent": [crescent2(i) for i in range(6)],
+    "ring": [ring2(i) for i in range(4)],
+    "shard": [shard(i) for i in range(4)],
+    "ember": [ember(i) for i in range(3)],
+    "spark": [spark(i) for i in range(2)],
+    "dust": [dust2(i) for i in range(4)],
+    "streak": [streak(i) for i in range(2)],
+    "butterfly": [butterfly(i) for i in range(2)],
+    "rift": [rift(i) for i in range(3)],
+    "glow": [glow(), glow_core()],
+    "shoji": [shoji()],
+    "sword": [sword()],
+    "silhouette": [silhouette()],
+    "petal": [petal(i) for i in range(4)],
+    "flake": [flake(i) for i in range(4)],
+    "flame": [flame(i) for i in range(6)],
+    "bolt": [bolt(i) for i in range(3)],
+    "burst": [burst(i) for i in range(5)],
+    "wing": [wing(i) for i in range(2)],
+    "crest": [crest()],
+    "paper": [paper(i) for i in range(5)],
+    "vein": [vein(i) for i in range(2)],
+    "stitch": [stitch(i) for i in range(2)],
+}
+
+
+# ------------------------------------------------------------------------------------------------ mesh sheet
+
+# Rows of the 256 x 256 mesh sheet (textures/particle/mesh/vfx_sheet.png). Each band is 32 px tall and tiles along U;
+# rows 2..29 of a band are used (the 2 px margins stop linear filtering bleeding between bands).
+# Must match VfxMesh.BAND_*.
+MESH_BANDS = ("soft", "noise", "edge", "flame", "electric", "decals", "decals", "arc")
+DECALS = ("scorch", "frost", "crack", "sigil")   # 64 x 64 each, y 160..223
+
+
+def write_mesh_sheet():
+    W = 256
+    img = Image.new("RGBA", (W, 256), (0, 0, 0, 0))
+    px = img.load()
+
+    def cross(v):          # v in -1..1 across the band
+        return clamp(1 - abs(v)) ** 1.4
+
+    n1 = fbm(W, 32, 2001, cells=(32, 16, 8), weights=(0.5, 0.3, 0.2))
+    n3 = fbm(W, 32, 2003, cells=(16, 8, 4), weights=(0.5, 0.3, 0.2))
+    n7 = fbm(W, 32, 2007, cells=(64, 32, 16), weights=(0.5, 0.3, 0.2))
+    rnd = random.Random(2004)
+    zig = [rnd.uniform(-0.6, 0.6) for _ in range(17)]
+    zig[16] = zig[0]
+    for band in (0, 1, 2, 3, 4, 7):
+        for row in range(2, 30):
+            y = band * 32 + row
+            v = (row - 15.5) / 13.5                      # -1 (top) .. 1 (bottom)
+            vt = (row - 2) / 27.0                        # 0 (top) .. 1 (bottom)
+            for x in range(W):
+                if band == 0:
+                    a = cross(v)
+                    c = 0.85 + 0.15 * a
+                elif band == 1:
+                    n = n1[row][x]
+                    a = cross(v) * clamp(0.15 + 1.2 * n)
+                    c = 0.8 + 0.2 * clamp(n * 1.4)
+                elif band == 2:                           # ring cross-section: hot leading edge at the top
+                    edge = clamp(1 - vt / 0.12)
+                    tail = clamp(1 - vt) ** 1.8 * (0.35 + 0.65 * n1[row][x])
+                    a = max(edge, tail * 0.8)
+                    c = 0.7 + 0.3 * edge
+                elif band == 3:                           # flame tongues rising from the bottom of the band
+                    h = 0.35 + 0.65 * n3[0][x] * (0.7 + 0.3 * n3[row][x])
+                    hgt = 1 - vt
+                    a = smooth((h - hgt) * 4) * (0.6 + 0.4 * n3[row][(x * 3) % W])
+                    c = 0.7 + 0.3 * clamp((h - hgt) * 2)
+                elif band == 4:                           # a zigzag bolt along U
+                    seg = x / 16.0
+                    i0 = int(seg)
+                    f = seg - i0
+                    cy = zig[i0] + (zig[i0 + 1] - zig[i0]) * f
+                    d = abs(v - cy)
+                    a = 1.0 if d < 0.09 else 0.5 * clamp(1 - (d - 0.09) / 0.35)
+                    c = 1.0 if d < 0.09 else 0.8
+                else:                                     # band 7: slash arc, hot outer edge, smeared trailing streaks
+                    edge = clamp(1 - vt / 0.14)
+                    streaks = clamp(n7[row][x] * 1.5 - 0.15) * clamp(1 - vt) ** 0.8
+                    a = max(edge, streaks)
+                    c = 0.72 + 0.28 * edge
+                if a > 0.003:
+                    g = int(255 * clamp(c))
+                    px[x, y] = (g, g, g, int(255 * clamp(a)))
+    # decals, 64 x 64 each at y 160
+    nd = fbm(64, 64, 2100, cells=(16, 8, 4), weights=(0.5, 0.3, 0.2))
+    for k, name in enumerate(DECALS):
+        rnd = random.Random(2200 + k)
+        cracks = [(rnd.uniform(0, math.tau), rnd.uniform(0.6, 1.0)) for _ in range(9)]
+        for y in range(2, 62):
+            for x in range(2, 62):
+                dx, dy = (x - 31.5) / 29.5, (y - 31.5) / 29.5
+                r = math.hypot(dx, dy)
+                ang = math.atan2(dy, dx)
+                n = nd[y][x]
+                a, c = 0.0, 0.5
+                if name == "scorch":
+                    edge = 0.7 + 0.35 * (n - 0.5)
+                    a = clamp((edge - r) / 0.25) * (0.55 + 0.45 * n)
+                    c = 0.25 + 0.35 * clamp(r / edge)
+                elif name == "frost":
+                    spikes = max(0.0, math.cos(ang * 6 + n * 2)) ** 8
+                    reach = 0.45 + 0.5 * spikes + 0.15 * n
+                    a = clamp((reach - r) / 0.18) * (0.5 + 0.5 * n)
+                    c = 0.85 + 0.15 * spikes
+                elif name == "crack":
+                    for (ca, cl) in cracks:
+                        da = abs((ang - ca + math.pi) % math.tau - math.pi)
+                        wob = 0.05 * math.sin(r * 23 + ca * 5)
+                        if r < cl and abs(da - wob) * r < 0.025 + 0.02 * (1 - r):
+                            a = 1.0
+                    if r < 0.18:
+                        a = max(a, 0.8 * (1 - r / 0.18))
+                    c = 0.3
+                else:   # sigil: outer ring, inner ring, a six-point star of lines
+                    if abs(r - 0.92) < 0.035 or abs(r - 0.78) < 0.02:
+                        a = 1.0
+                    for i in range(6):
+                        p1 = (math.cos(i * math.tau / 6) * 0.78, math.sin(i * math.tau / 6) * 0.78)
+                        p2 = (math.cos((i + 2) * math.tau / 6) * 0.78, math.sin((i + 2) * math.tau / 6) * 0.78)
+                        vx, vy = p2[0] - p1[0], p2[1] - p1[1]
+                        t = clamp(((dx - p1[0]) * vx + (dy - p1[1]) * vy) / (vx * vx + vy * vy))
+                        if math.hypot(dx - p1[0] - vx * t, dy - p1[1] - vy * t) < 0.018:
+                            a = 0.9
+                    if r < 0.78 and a == 0:
+                        a = 0.18 * (1 - r)
+                    c = 1.0
+                if a > 0.003:
+                    g = int(255 * clamp(c))
+                    px[k * 64 + x, 160 + y] = (g, g, g, int(255 * clamp(a)))
+    os.makedirs(MESH_DIR, exist_ok=True)
+    img.save(os.path.join(MESH_DIR, "vfx_sheet.png"))
+    big = Image.new("RGBA", (512, 512), (22, 24, 32, 255))
+    big.alpha_composite(img.resize((512, 512), Image.NEAREST))
+    big.save(os.path.join(PREVIEW_DIR, "mesh_sheet.png"))
+
+def preview(name, frames):
+    scale = 8
+    cell = max(f.width for f in frames) * scale
+    pad = 4
+    sheet = Image.new("RGBA", ((cell + pad) * len(frames) + pad, (cell + pad) * 2 + pad), (60, 60, 60, 255))
+    for row, bg in enumerate(((22, 24, 32, 255), (170, 178, 186, 255))):
+        for i, f in enumerate(frames):
+            up = f.resize((f.width * scale, f.height * scale), Image.NEAREST)
+            back = Image.new("RGBA", up.size, bg)
+            back.alpha_composite(up)
+            sheet.paste(back, (pad + i * (cell + pad), pad + row * (cell + pad)))
+    return sheet
+
+
+def main():
+    os.makedirs(TEX_DIR, exist_ok=True)
+    os.makedirs(JSON_DIR, exist_ok=True)
+    os.makedirs(PREVIEW_DIR, exist_ok=True)
+    sheets = []
+    for name, frames in PARTICLES.items():
+        textures = []
+        for i, img in enumerate(frames):
+            fname = f"{name}_{i}"
+            img.save(os.path.join(TEX_DIR, fname + ".png"))
+            textures.append(f"bleachmod:{fname}")
+        with open(os.path.join(JSON_DIR, name + ".json"), "w", encoding="utf-8") as fh:
+            json.dump({"textures": textures}, fh, indent=2)
+            fh.write("\n")
+        sheet = preview(name, frames)
+        sheet.save(os.path.join(PREVIEW_DIR, name + ".png"))
+        sheets.append(sheet)
+    width = max(s.width for s in sheets)
+    height = sum(s.height for s in sheets)
+    all_img = Image.new("RGBA", (width, height), (40, 40, 40, 255))
+    y = 0
+    for s in sheets:
+        all_img.paste(s, (0, y))
+        y += s.height
+    all_img.save(os.path.join(PREVIEW_DIR, "all.png"))
+    write_mesh_sheet()
+    print(f"{len(PARTICLES)} particle types, {sum(len(f) for f in PARTICLES.values())} sprites")
+
+
+if __name__ == "__main__":
+    main()

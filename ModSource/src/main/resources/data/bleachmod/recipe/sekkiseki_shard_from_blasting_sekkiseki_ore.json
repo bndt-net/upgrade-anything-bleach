@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "group": "sekkiseki_shard",
+  "ingredient": "bleachmod:sekkiseki_ore",
+  "result": {
+    "id": "bleachmod:sekkiseki_shard"
+  }
+}

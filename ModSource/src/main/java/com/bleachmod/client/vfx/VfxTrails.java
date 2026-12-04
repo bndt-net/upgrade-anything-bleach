@@ -1,0 +1,123 @@
+package com.bleachmod.client.vfx;
+
+import java.util.ArrayList;
+
+import com.bleachmod.combat.BleachProjectile;
+import com.bleachmod.combat.ProjectileKind;
+import com.bleachmod.vfx.VfxKind;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+
+/**
+ * Attaches a ribbon trail to every {@code bleachmod:spirit_projectile} on the client, chosen by its
+ * {@link ProjectileKind} (read from the synced display item): a held trail instance that follows the projectile's
+ * middle and turns with its motion, kept alive while the projectile exists. Also kicks the local shooter's FOV when one
+ * of their Getsugas appears.
+ */
+final class VfxTrails {
+    private static final class Tracked {
+        final BleachProjectile projectile;
+        boolean checked;
+        VfxInstance trail;
+
+        Tracked(BleachProjectile projectile) {
+            this.projectile = projectile;
+        }
+    }
+
+    private static final ArrayList<Tracked> TRACKED = new ArrayList<>();
+    /** No more than this many projectiles get trails at once; the rest still render as their item. */
+    private static final int MAX_TRACKED = 64;
+    /** A trail is refreshed every tick and ends this many ticks after its projectile goes. */
+    private static final int KEEP = 2;
+
+    static void onJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof BleachProjectile projectile && TRACKED.size() < MAX_TRACKED) {
+            TRACKED.add(new Tracked(projectile));
+        }
+    }
+
+    static void tick(Minecraft mc) {
+        if (mc.level == null) {
+            TRACKED.clear();
+            return;
+        }
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
+        for (int i = TRACKED.size() - 1; i >= 0; i--) {
+            Tracked t = TRACKED.get(i);
+            BleachProjectile p = t.projectile;
+            if (p.isRemoved() || p.level() != mc.level) {
+                int last = TRACKED.size() - 1;
+                TRACKED.set(i, TRACKED.get(last));
+                TRACKED.remove(last);
+                continue;
+            }
+            ProjectileKind kind = p.kind();
+            if (!t.checked) {
+                // the kind (display item) arrives with the entity data just after the spawn, so check on the first tick
+                t.checked = true;
+                if ((kind == ProjectileKind.GETSUGA || kind == ProjectileKind.GETSUGA_BLACK) && p.tickCount < 6
+                        && mc.player != null && p.getOwner() == mc.player) {
+                    VfxCamera.fovKick(VfxTune.FOV_GETSUGA, VfxTune.FOV_GETSUGA_TICKS);
+                }
+            }
+            if (p.distanceToSqr(cam) > VfxTune.CULL_DISTANCE * VfxTune.CULL_DISTANCE) {
+                continue;
+            }
+            if (!VfxTimeline.running(t.trail)) {
+                t.trail = start(p, kind);
+            }
+            if (t.trail != null) {
+                VfxTimeline.keep(t.trail, KEEP);
+            }
+        }
+    }
+
+    /** Starts the trail for a projectile kind: effect, colour (-1 = the effect's own) and scale. */
+    private static VfxInstance start(BleachProjectile p, ProjectileKind kind) {
+        return switch (kind) {
+            case GETSUGA -> attach(p, VfxKind.GETSUGA_TRAIL, -1, 1f);
+            case GETSUGA_BLACK -> attach(p, VfxKind.GETSUGA_TRAIL, VfxTune.BANKAI_BLACK, 1.3f);
+            case CERO -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_RED, 1f);
+            case CERO_GREEN -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_GREEN, 1f);
+            case CERO_BLACK -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_BLACK, 1.2f);
+            case ACID_SPIT -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.ACID, 1.4f);
+            case LEECH_BOMB -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.LEECH, 1.6f);
+            case ICE_DRAGON -> attach(p, VfxKind.ICE_DRAGON_TRAIL, -1, 1.4f);
+            case RYUSENKA -> attach(p, VfxKind.ICE_DRAGON_TRAIL, -1, 0.6f);
+            case FLAME_WAVE -> attach(p, VfxKind.FLAME_WAVE_TRAIL, -1, 1f);
+            case NAKE -> attach(p, VfxKind.CERO_TRAIL, VfxTune.BENI_CRIMSON, 0.8f);
+            case HIKOTSU_TAIHO -> attach(p, VfxKind.CERO_TRAIL, VfxTune.HIKOTSU_RED, 1.5f);
+            case RAIKOBEN_MISSILE -> attach(p, VfxKind.RAIKOBEN_TRAIL, -1, 1.2f);
+            case HEILIG_PFEIL -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, -1, 1f);
+            case SEELE_SCHNEIDER -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.QUINCY_WHITE, 1.3f);
+            case GINTO -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.SHINSO_WHITE, 0.8f);
+            case BRINGER_BLAST -> attach(p, VfxKind.GETSUGA_TRAIL, VfxTune.FULLBRING_GREEN, 0.9f);
+            case BRINGER_BLADE -> attach(p, VfxKind.GETSUGA_TRAIL, VfxTune.HOLLOW_BONE, 0.8f);
+            case SOUL_PULL -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.FULLBRING_GREEN, 1f);
+            case BALA -> attach(p, VfxKind.CERO_TRAIL, VfxTune.HOLLOW_RED, 0.45f);
+            case LUZ_DE_LA_LUNA -> attach(p, VfxKind.GETSUGA_TRAIL, VfxTune.CERO_GREEN, 1.1f);
+            // kinds added later by the combat lane get a plain thin trail until mapped here
+            default -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, -1, 1f);
+        };
+    }
+
+    private static VfxInstance attach(BleachProjectile p, VfxKind kind, int color, float scale) {
+        Vec3 v = p.getDeltaMovement();
+        VfxInstance e = VfxTimeline.play(kind, p.getX(), p.getY() + p.getBbHeight() * 0.5, p.getZ(), (float) v.x, (float) v.y, (float) v.z,
+                scale, color, p);
+        if (e != null) {
+            e.hold = true;     // followMid and trackVelocity are set by play() for any non-living follow target
+        }
+        return e;
+    }
+
+    static void clear() {
+        TRACKED.clear();
+    }
+
+    private VfxTrails() {
+    }
+}

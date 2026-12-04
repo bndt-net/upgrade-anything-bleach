@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:soybeans",
+    "bleachmod:soybeans",
+    "bleachmod:soybeans",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "bleachmod:tofu"
+  }
+}

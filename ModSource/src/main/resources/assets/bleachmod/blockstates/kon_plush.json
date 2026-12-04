@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/kon_plush"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/kon_plush",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/kon_plush",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/kon_plush",
+      "y": 270
+    }
+  }
+}

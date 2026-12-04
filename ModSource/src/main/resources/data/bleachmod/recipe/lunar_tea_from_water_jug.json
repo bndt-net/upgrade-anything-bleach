@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:moon_lily",
+    "bleachmod:dried_tea",
+    "bleachmod:water_jug"
+  ],
+  "result": {
+    "id": "bleachmod:lunar_tea"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:moon_lily"
+    }
+  ]
+}

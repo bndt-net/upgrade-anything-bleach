@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:redstone",
+    "bleachmod:reishi_crystal"
+  ],
+  "result": {
+    "id": "bleachmod:denreishinki"
+  }
+}

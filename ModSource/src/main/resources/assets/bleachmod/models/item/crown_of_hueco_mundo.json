@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bleachmod:item/crown_of_hueco_mundo"
+  }
+}

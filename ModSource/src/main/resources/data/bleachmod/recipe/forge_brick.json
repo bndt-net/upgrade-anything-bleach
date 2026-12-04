@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "D": "minecraft:deepslate_bricks",
+    "I": "bleachmod:spirit_steel_ingot"
+  },
+  "pattern": [
+    " D ",
+    "DID",
+    " D "
+  ],
+  "result": {
+    "count": 8,
+    "id": "bleachmod:forge_brick"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:forge_brick"
+    }
+  ]
+}

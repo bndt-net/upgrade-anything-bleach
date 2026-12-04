@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "menos_pit",
+  "biomes": "#bleachmod:has_structure/menos_pit",
+  "spawn_overrides": {},
+  "step": "underground_structures",
+  "terrain_adaptation": "none"
+}

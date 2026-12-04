@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:healing_herb",
+    "minecraft:milk_bucket",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "bleachmod:antidote",
+    "count": 3
+  }
+}

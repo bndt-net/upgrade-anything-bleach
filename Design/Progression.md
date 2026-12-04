@@ -1,0 +1,155 @@
+# Progression, Zanpakuto and items
+
+The spec for the Combat lane. Numbers here are the starting values; keep them as named constants.
+
+## The ladder
+
+| Stage | How you get there | What you gain |
+| --- | --- | --- |
+| Human | start | Can see and fight Hollows with ordinary weapons |
+| Soul Reaper | use an **Asauchi** for the first time (it binds to you) | Reiatsu bar, spirit levels, Shunpo |
+| (own Zanpakuto) | the Asauchi's **Imprint** reaches 1000 | The Asauchi becomes your sealed Zanpakuto |
+| Shikai | spirit level 10 + 60 seconds of **Jinzen** with the sealed Zanpakuto | Your sword's Shikai form and its special (see `Zanpakuto.md`) |
+| Bankai | spirit level 30 + kill a Vasto Lorde (or use a **Tenshintai**, level 33) | Your sword's Bankai form and its stronger special |
+| Visored | spirit level 40 + kill the Horned Hollow | Hollow Mask mode, Cero |
+
+Stage rules and levels exist in `progression/Progression.java` and `Stage.java` (levels 10 / 30 / 40 for stages 2 / 3 / 4; the maximum spirit level is 50). A player keeps one sword at a time (see "One sword" below).
+
+### Spirit XP and levels
+
+Numbers live in `Progression.java` (and `HollowKind.xpScale`); `Balance.md` section 10 explains them.
+
+| Thing | Value |
+| --- | --- |
+| XP to go from level L to L+1 | `20 + 10 L + 4 L²` (level 10 at 1,790 total, 20 at 12,180, 30 at 39,170, 40 at 90,760, 50 at 174,950) |
+| XP for a Hollow kill by class (Hollow / Gillian / Adjuchas / Vasto Lorde) | 25 / 100 / 250 / 1500, times a per-kind scale: Grand Fisher, Hooleer and Runuganga 3, Evolving Gillian 1.5, Horned Hollow 2 |
+| First kill of a kind | a further 3 times the normal XP (see `HollowRoster.md`, first encounters) |
+| Multipliers | Hueco Mundo kills 1.25 (hunting ground); Quincy kills +25%; Hell Butterfly in a charm slot 1.1. The Dangai gives no XP multiplier (its reward is Jinzen) |
+| Reiatsu pool | 100 + 10 per level, +100 at Bankai, +100 at Visored, plus rank bonus (+10 at rank 2, +20 at rank 3, +40 at rank 4 and above, `Factions.md`) |
+| Reiatsu regeneration | 1.5 per second + 0.15 per level, times rank (x1.15 at Captain, x1.25 at Captain-Commander) and gear; none while in Bankai or masked |
+| Level bonuses | +0.1 attack damage and +0.2 health per level |
+
+## What can and cannot be crafted
+
+Discipline 10: **no crafting for earned things.** Asauchi, Zanpakuto, Hollow Mask, Hell Butterfly, Garganta Shard and boss drops are never craftable. (Boss drops are never the *result* of a recipe; they may be an ingredient.)
+
+| Never craftable (earned) | Where it comes from |
+| --- | --- |
+| Asauchi | Three sources: **loot** (quest reward "Something in the Dark", shrines, Academy Dojo, Hooden), a **worn-out sword awakening** (an ordinary sword that breaks may return as an Asauchi, see below), and the **Great Forge** (a Bankai-stage player strikes an Asauchi billet, `Expansion.md` 12.2). Never a plain crafting recipe |
+| Zanpakuto (all nine spirits, all forms) | Only by growing an Asauchi and releasing it |
+| Name Slip, Converter Core, Substitute Badge | Structure loot; quest reward |
+| Hollow Mask | Dropped by the Horned Hollow |
+| Hell Butterfly | Quest reward ("A Blade of Your Own") |
+| Garganta Shard | Dropped by Gillian class and above; rare drop from ordinary Hollows; quest reward |
+| Tempering Stone, Tenshintai | Soul Society loot; quest rewards |
+| Hollow Fragment, Menos Shard, Adjuchas Fang, Vasto Core, Reishi Crystal | Hollow drops |
+| Mask trophies and relics | First kill of each Hollow kind and small drop chances; see `HollowRoster.md` |
+
+| Craftable | Recipe idea |
+| --- | --- |
+| Shihakusho (kosode, hakama, waraji) | black wool + white wool / string + wheat |
+| Spirit Thread | 4 Reishi Crystal + string |
+| Senkaimon gate parts, Spirit Lantern, Shoji Door, Spirit Paper | see `Dimensions.md` |
+| Reishi Dust, Soul Candy, Kikanshinki | see `Zanpakuto.md` |
+| Soul Reaper's Handbook (quest book) | book + bone (also given on first join) |
+
+## One sword and the Ritual of Surrender
+
+A player has **one Zanpakuto at a time**: the inventory (hotbar, main, off hand, charm slots, cursor) never holds more than one Asauchi-or-Zanpakuto. A second one stays where it is with "Your soul already answers to a blade." (`combat/OneSword.java`). The only way to change swords is the **Ritual of Surrender**: kneel (sneak) on a Reforging Pool or inside four Spirit Lanterns (one per quarter, within 4 blocks), hold use for 10 seconds. The sword dissolves, its Imprint, Soul Affinity and Shikai and Bankai flags are lost, spirit level and stage are kept, and the player receives a blank Asauchi. It costs all current Reiatsu and gives Weakness for 5 minutes (`combat/Surrender.java`, `CombatStats.SURRENDER_*`).
+
+### The three sources of an Asauchi
+
+1. **Loot and quests**: shrines, the Academy Dojo, the Hooden disc, the quest reward.
+2. **A worn-out sword awakening** (`combat/Bond.java`): any ordinary sword keeps a Bond count (+1 per kill, +3 per Hollow kill, +1 per 20 hits). When it breaks in the hands of someone with awakened spirit sense and no Asauchi or Zanpakuto, there is a Bond / 10 percent chance (at most 60%) that it returns as an Asauchi starting at Imprint min(300, Bond / 2). Tooltip hint at Bond 150.
+3. **The Great Forge**: a player who has reached Bankai strikes a billet (`Expansion.md` 12.2). As built, the billet is `spirit_steel_block` + 2 `condensed_reishi` (8 Reishi Crystal each) + Tempering Stone + Vasto Core; nine strikes, white heat, quench in the Reforging Pool. Result: Masterwork Asauchi at Imprint 250, sound at 100, otherwise 4 ingots back.
+
+## Asauchi → Zanpakuto (Imprint)
+
+The Asauchi is a blank sword. It stores an **Imprint** value (0 to 1000) and its owner. Only the owner's actions grow it. A bar on the item tooltip shows progress.
+
+| Source | Imprint |
+| --- | --- |
+| Hit a hostile mob with it | +1 (at most 6 hits count per target) |
+| Kill a hostile mob with it | +3 |
+| Kill a Hollow with it (Hollow / Gillian / Adjuchas / Vasto Lorde) | +15 / +60 / +150 / +400 |
+| Carry it on your hotbar | +1 per minute |
+
+Ways to speed it up:
+
+| Accelerator | Kind | Effect |
+| --- | --- | --- |
+| **Jinzen** | ritual | Sneak and hold use with the sword while standing still. +1 Imprint per second, costs 5 Reiatsu per second. In the Dangai: Jinzen counts 3 times, and each second also gives 5 + level / 2 spirit XP. |
+| **Konso** | ritual | Use the sword's hilt on a Plus (a wandering soul). Sends it on: +25 Imprint, +10 spirit XP (nothing in Soul Society: the soul has already crossed over). |
+| **Reishi Crystal** | item | Use while holding the Asauchi in the other hand: +50 Imprint. Consumed. |
+| **Spirit Thread** | item | Use: 5 minutes of Resonance, which doubles all Imprint gains. Consumed. |
+| **Tempering Stone** | item | Use while holding the Asauchi: +400 Imprint. Consumed. On a grown Zanpakuto: +300 spirit XP instead. |
+
+At 1000 the Asauchi turns into the owner's sealed Zanpakuto, keeping its enchantments. Which of the nine swords it becomes depends on how it was raised: see Soul Affinity in `Zanpakuto.md`. Jinzen keeps working on the sealed sword: 60 seconds in total sets the Jinzen flag needed for Shikai.
+
+## Forms and abilities
+
+Keys are rebindable (category "Bleach: Soul Reaper", `client/hud/AbilityKeys.java`); all work only for an awakened player of any path.
+
+| Key (default) | Ability | Needs | Cost |
+| --- | --- | --- | --- |
+| Z | Release: sealed → Shikai → Bankai → sealed. Swaps the held sword between its three forms. | stage reached | 10 to release Shikai, 40 for Bankai |
+| X | Special: the sword's own technique (Zangetsu: Getsuga Tensho). Cero while masked. | Shikai or mask | per sword, see `Zanpakuto.md`; Cero 30 |
+| Sneak + X | Second technique on swords that have one | Shikai | per sword |
+| C | Hollow Mask on/off (Blut Vene for a Quincy) | Visored + mask in inventory | mask drains 6 per second |
+| V | Shunpo: flash step about 8 blocks the way you look (12 in Bankai). Hirenkyaku for a Quincy, Bringer Light for a Fullbringer | Soul Reaper | 10, doubled when not on the ground; cooldown 1 s |
+| Sneak + C | Charm screen (`client/charm/CharmClient.java`) | any | none |
+
+| Form | Attack damage | Attack speed | Notes |
+| --- | --- | --- | --- |
+| Asauchi | 5 | 1.6 | |
+| Sealed Zanpakuto | 7 | 1.6 | |
+| Zangetsu (Shikai) | 10 | 1.2 | drains 0.5 Reiatsu per second |
+| Tensa Zangetsu (Bankai) | 13 | 2.0 | +30% move speed, drains 4 per second |
+| Hollow Mask | +50% damage dealt | | mask breaks when Reiatsu runs out |
+
+Regeneration stops while in Bankai or masked (the drain is the net rate). Running out of Reiatsu drops every form (already handled in `Progression.onPlayerTick`); the held sword must follow the `release` value.
+
+**Tenshintai**: use at spirit level 33 or higher to earn the Bankai flag without a Vasto Lorde kill. Costs all Reiatsu and applies Weakness and Slowness for 5 minutes.
+
+## Items the Combat lane registers
+
+`asauchi`, `zanpakuto_sealed`, `zangetsu`, `tensa_zangetsu`, `hollow_mask`, `shihakusho_kosode`, `shihakusho_hakama`, `shihakusho_waraji`, `reishi_crystal`, `spirit_thread`, `tempering_stone`, `tenshintai`, `hollow_fragment`, `menos_shard`, `adjuchas_fang`, `vasto_core`, and projectile display items `getsuga_tensho`, `getsuga_tensho_black`, `cero`, `cero_green`, `cero_black`, `acid_spit`, `leech_bomb` (not in the creative tab).
+
+The other eight swords, their items and the small items `name_slip`, `soul_candy`, `substitute_badge`, `kikanshinki` and `reishi_dust` are listed in `Zanpakuto.md`.
+
+## Spiritual pressure
+
+Every spirit being has a **pressure rating**. A big gap between two beings is felt by the weaker one. Hook: `SpiritPressure.rating(entity)`, `SpiritPressure.suppressed(player)`.
+
+| Being | Rating |
+| --- | --- |
+| Player | spirit level + 5 per stage reached + form in use (Shikai +10, Bankai +25, Hollow Mask +15); 0 while not awakened |
+| Vanilla hostile mob | 3 (bosses: 30) |
+| Hollow / Gillian / Adjuchas / Vasto Lorde | 8 / 22 / 36 / 52 (Horned Hollow 60) |
+| Other mobs | the number in `Factions.md` |
+
+Effects, checked once a second within 8 blocks (12 for a being in a released form):
+
+| Gap (stronger minus weaker) | Effect on the weaker one |
+| --- | --- |
+| 15 to 29 (band 1) | Slowness I |
+| 30 to 49 (band 2) | Slowness I and Weakness I |
+| 50 or more (band 3) | Slowness II, Weakness II; a weaker **mob** that is not a boss will not start a fight (it loses its target unless hit first); a weaker **player** also hears a heartbeat and sees "The air is too heavy to breathe" |
+| 70 or more | as band 3, and a weaker non-boss mob also flees (`FLEE_GAP`) |
+
+Bands {15, 30, 50} and `FLEE_GAP` 70 are `Balance.md` section 10 (finding 9), as `core/SpiritPressure.java` has them. Hollows and Arrancar take the slowness and weakness but never lose their target and never flee.
+
+Rules:
+
+- Players only press on other players when the server has PvP on, never on players in the same team, never on a player who has not awakened, and at band 1 (Slowness I) at most (`Balance.md` decision 2).
+- Sneaking reins your pressure in: your rating counts as 0 for pressing on others (you still feel theirs). This is how you walk through a village without everything fleeing.
+- Bosses (boss bar mobs, captains, Espada) are never slowed or weakened by pressure; they only press.
+- The Reiatsu HUD shows a small pressure icon when you are being pressed, with one to three bars.
+
+### Sekkiseki
+
+Within 4 blocks of a `sekkiseki` block a player is **suppressed**: no release (forms drop), no specials, no Shunpo or its path equivalents, no Reiatsu regeneration, and their pressure rating is 0. Mobs' ranged spirit attacks (Cero and the like) cannot be fired from inside the range. Used for the walls of Seireitei and for prison cells.
+
+## Paths and ranks
+
+`SoulData.path` says what kind of spirit user a player is: Soul Reaper (bind an Asauchi), Quincy or Fullbringer (see `Paths.md`). A player has one path; `/bleach reset` clears it. `SoulData.rank` is the Gotei 13 rank (see `Factions.md`). Stages 1 to 4 mean the same step of power on every path; only their names and gear differ.

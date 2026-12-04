@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": "minecraft:glass",
+    "N": "bleachmod:negacion_crystal"
+  },
+  "pattern": [
+    "GNG",
+    "N N",
+    "GNG"
+  ],
+  "result": {
+    "id": "bleachmod:negacion_lamp"
+  }
+}

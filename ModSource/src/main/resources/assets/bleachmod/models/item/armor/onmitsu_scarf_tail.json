@@ -1,0 +1,9 @@
+{
+  "textures": {"tex": "bleachmod:item/armor/onmitsu_scarf_tail", "particle": "bleachmod:item/armor/onmitsu_scarf_tail"},
+  "elements": [
+    {"from": [6.8, -8.034, 8], "to": [8.6, 8, 8.35], "rotation": {"origin": [7.7, 8, 8], "x": -1.072, "y": -0.0, "z": -3.576}, "faces": {"north": {"uv": [0.25, 0.25, 1.25, 8.25], "texture": "#tex"}, "south": {"uv": [1.75, 0.25, 2.75, 8.25], "texture": "#tex"}, "west": {"uv": [3.25, 0.25, 3.5, 8.25], "texture": "#tex"}, "east": {"uv": [4, 0.25, 4.25, 8.25], "texture": "#tex"}, "up": {"uv": [8.75, 0.25, 9.75, 0.5], "texture": "#tex"}, "down": {"uv": [10.25, 0.25, 11.25, 0.5], "texture": "#tex"}}},
+    {"from": [7.9, -3.0156, 8.15], "to": [9.5, 8, 8.5], "rotation": {"origin": [8.7, 8, 8.15], "x": -2.862, "y": -0.0, "z": 1.042}, "faces": {"north": {"uv": [4.75, 0.25, 5.5, 5.75], "texture": "#tex"}, "south": {"uv": [6, 0.25, 6.75, 5.75], "texture": "#tex"}, "west": {"uv": [7.25, 0.25, 7.5, 5.75], "texture": "#tex"}, "east": {"uv": [8, 0.25, 8.25, 5.75], "texture": "#tex"}, "up": {"uv": [11.75, 0.25, 12.5, 0.5], "texture": "#tex"}, "down": {"uv": [13, 0.25, 13.75, 0.5], "texture": "#tex"}}}
+  ],
+  "display": {
+  }
+}

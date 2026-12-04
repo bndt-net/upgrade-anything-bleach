@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:deepslate_bricks",
+    "C": "minecraft:soul_campfire",
+    "I": "bleachmod:spirit_steel_ingot"
+  },
+  "pattern": [
+    "B B",
+    "BCB",
+    "IBI"
+  ],
+  "result": {
+    "id": "bleachmod:soul_forge"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:soul_forge"
+    }
+  ]
+}

@@ -1,0 +1,472 @@
+# Balance
+
+The whole progression curve checked end to end, and the one table of numbers every lane follows. Where this file and another design file disagree on a number, this file wins (`Paths.md` and `Factions.md` already say so).
+
+Checked against the code as it stood on 2026-12-03 (`Progression.java`, `CombatStats.java`, `ZanpakutoSpirit.java`, `Technique.java`, `PathStats.java`, `HollowKind.java`, `NpcKind.java`, `HollowSpawns.java`, `SpiritPressure.java`, `WorldRules.java`, `QuestBook.java`, the loot tables). Nothing in this file has been play-tested: every time and hit count is arithmetic from those numbers.
+
+## 1. Summary: what is wrong, worst first
+
+| # | Severity | Finding | Fix (details in section 10) |
+| --- | --- | --- | --- |
+| 1 | Critical | **The early game has no working XP source.** Level 10 costs 2,440 XP and an ordinary Hollow gives 10. Hollows are about 6% of Overworld night spawns, so Shikai by fighting takes roughly 20 hours. | Hollow XP 10 → 25, flatter early curve, more quest XP in chapters 1 and 2, double the Overworld spawn weights. Shikai lands at about 3 hours. |
+| 2 | Critical | **Konso is the best XP and Imprint source in the mod, and it is free.** A Plus gives 15 XP and 40 Imprint for one click; a Hollow that fights back gives 10 XP. Plus souls fill the whole ambient mob cap (15) every night and all day in Soul Society. Shikai in about 2 hours of clicking ghosts; the Asauchi done in 25 clicks. | Plus souls become rare, Konso 10 XP and 25 Imprint, no Konso reward in Soul Society. |
+| 3 | Critical | **Jinzen finishes an Asauchi in 10 minutes with no input.** 2 Imprint for 2 Reiatsu a second; regeneration passes 2 a second at level 4, so it is free from then on. | 1 Imprint for 5 Reiatsu a second: about 20 Imprint a minute, the same pace as playing. |
+| 4 | Critical | **Freeze techniques lock any boss in place for ever.** Ice Dragon freezes 3 s on a 1 s cooldown; Ryusenka and Hakka no Togame freeze 5 s on 1 s. Bosses have no resistance. In PvP it is a 5 second stun in a 7 block radius. | Cooldowns longer than the freeze; bosses are slowed, not frozen; freezes on players are cut to 40%. |
+| 5 | High | **Adjuchas and Vasto Lordes kill faster than they can be fought.** Adjuchas Grimmjow hits for 20 twice a second (more than a Warden) and outruns a sprinting player: a level 20 player in Protection III diamond lasts 3 s and needs 30 s to kill it. Vasto Lordes are fought in Shikai (Bankai needs the kill): 72 to 102 s to kill, 6 s to die. | Lower attack and slower swings for classes 3 and 4, 2 less armour on Vasto Lordes. |
+| 6 | High | **The last bosses are the easiest.** A level 50 player in Bankai with the mask deals about 45 damage a second. Espada (1,000 to 1,500 health) and Yamamoto (1,400) die in 22 to 36 s, faster than a Vasto Lorde did twenty levels earlier. | Espada 2,000 to 3,000 health, Kenpachi 1,800, Yamamoto 2,800, with lower attack. |
+| 7 | High | **The nine swords are 2.4 times apart.** Suzumebachi does 166% of the average damage in Shikai and 158% in Bankai; Zabimaru 80% and 69%. Senkei can be kept up for ever. | Per-sword numbers in section 10; all nine land between 88% and 115%. |
+| 8 | High | **Upgrade Arsenal rescales our mobs.** Its `Scaling` module buffs every hostile mob near a strong pack player: up to +150% health, +90% attack, +4 armour. That covers every Hollow, Vasto Lorde, Arrancar and Espada (not captains). A Horned Hollow becomes 3,000 health and 61 attack. | Owner decision 1. |
+| 9 | High | **Pressure switches off ordinary monsters at Shikai, and scares away our own mobs.** From level 13 with Shikai held (which is free) no vanilla or pack monster starts a fight, and ordinary Hollows stop attacking too. In Bankai, Arrancar and four of the five Vasto Lordes run away from the player. | Wider gap bands; Hollows and Arrancar never refuse a fight; all Vasto Lordes count as bosses. |
+| 10 | High | **Pressure in PvP is an automatic win.** This pack is a PvP pack. A level 15 Shikai player gives Slowness II and Weakness II to any player who has not started the Bleach line, at no cost, in a 12 block radius. | Owner decision 2. |
+| 11 | Medium | **Tenshintai is guaranteed** by the quest for 5 Gillians, so the Vasto Lorde requirement for Bankai is optional for everyone. | Move it to the Adjuchas quest, rarer in loot, usable from level 33. |
+| 12 | Medium | **Stage 3 of the other two paths is drained twice.** Completed Fullbring and Vollständig set `release` to 2, so `Progression` takes the Bankai upkeep (4 a second, no regeneration) and the path code takes its own drain on top: 7 and 8 a second, about 60 s of form against Bankai's 112 s. | One owner for the drain (section 10, Combat). |
+| 13 | Medium | **Fullbring armour makes a netherite wearer nearly immune.** +14 armour on top of 20 keeps the vanilla formula at its 80% cap, and Protection IV multiplies on top: 93% less damage. | +4 and +6 armour plus a flat share of damage taken off. |
+| 14 | Medium | **Shunpo is free flight.** It follows the look direction, resets fall distance, costs 8 and has a 0.75 s cooldown. | Cost 10, cooldown 1 s, double cost in the air. |
+| 15 | Medium | **Chikasumi no Tate and Restructure have a 1 s cooldown.** The shield is permanent projectile immunity and 8 absorption every second; Restructure is 10 health a second. | Cooldowns 8 s and 12 s. |
+| 16 | Medium | **Soul Candy keeps Bankai up indefinitely.** 30 Reiatsu every 10 s is 3 a second against a drain of 4, for one Reishi Crystal per 80 s. | Cooldown 20 s. |
+| 17 | Medium | **A player can own all nine swords** and swap between released forms on the hotbar with no cost or cooldown, skipping every technique cooldown. | Owner decision 3. |
+| 18 | Medium | **The mask's +50% applies to every damage source**, including Upgrade Arsenal weapons and techniques. | Only to Zanpakuto hits, our techniques and Cero. |
+| 19 | Low | **Dead rewards.** Tempering Stones arrive after the Imprint is finished (quest "First Technique", Kenpachi, Menos Pit). Hollow Fragments, Menos Shards, Adjuchas Fangs and Vasto Cores have no use for a Soul Reaper. | A use for the stone on a grown sword; Vasto Core as the reforging cost. Owner decision 4 for the rest. |
+| 20 | Low | **A player can be stranded in Hueco Mundo.** A 5% death rift takes them in with no shard, and the quest that gives the return shards needs Shikai first. | Quest "Garganta" needs only "Substitute"; "Ask Its Name" gives 2 shards. |
+| 21 | Low | **The Dangai's rewards do nothing in normal play.** There is nothing to kill there for double XP, and the quest only hands over a Hell Butterfly after the Imprint is finished. The one thing it does double is a saved-up quest claim. Neither bonus is hooked up in code yet. | Jinzen in the Dangai gives spirit XP; no XP doubling. |
+
+Things that are fine and stay as they are: the level bonuses (+0.1 damage and +0.2 health per level), the Reiatsu pool and regeneration, Bankai and mask upkeep, all five ordinary Hollows, the Gillian class, Cero damage, the Garganta rift chance, the Dangai chase timing, the cannon, the Royal Palace stations.
+
+## 2. Assumptions
+
+Marked **V** verified in the reference sources, **A** assumed.
+
+| | Assumption |
+| --- | --- |
+| V | Armour: `damage × (1 − clamp(armour − damage ÷ (2 + toughness ÷ 4), armour × 0.2, 20) ÷ 25)` (`CombatRules.getDamageAfterAbsorb`, 26.3). Protection: 4% per level, summed over the four pieces. |
+| V | A living thing takes a full hit at most every 10 ticks (`damageCooldownTime > 10`). **Attack speed above 2.0 is wasted in melee.** Techniques reset the cooldown before they hit, so they are not limited. |
+| V | An effect's `onEffectStarted` runs on every re-application, so Absorption refills each time Chikasumi no Tate is cast. |
+| V | Weakness is −4 attack damage per level. On a Hollow with 6 attack that is most of its damage. |
+| V | Upgrade Arsenal `Scaling`: strength S = pack level (0 to 30) + gear (0 to 10) + 5 per NG+ tier; hostile mobs get +5% health and +3% attack per S (caps +150% and +90%), armour +S ÷ 10 (cap 4). A mob carrying the tag `upgradearsenal.scaled` is skipped. Its bosses have 350 to 500 health and 6 to 14 attack; its best armour (voidite) is 23 armour, 14 toughness; its best sword material adds 4.5 damage (netherite adds 4). |
+| A | Normal difficulty. On Hard every mob hit and Cero is 1.5 times larger. |
+| A | Overworld night spawn weights add up to 515 without us (vanilla 1.21 values: spider, skeleton, creeper, slime 100 each, zombie 95, enderman 10, witch 5, zombie villager 5). Ours add 35, so Hollows are 6.4% of night spawns. Other mods in the pack make that share smaller. |
+| A | Kill rates: a player hunting at night meets a Hollow every 4 to 5 minutes today (about 9 an hour with Hollow Dens); in Hueco Mundo about 2.5 ordinary Hollows, 1 Gillian or 0.6 Adjuchas a minute. Real play takes 1.5 to 1.8 times the pure hunting time (travel, deaths, gearing, exploring). |
+| A | Gear when each thing is first met: iron (first Hollow); diamond (level 10); diamond with Protection III (level 20); netherite with Protection IV (level 30 and up). No Sharpness counted: Sharpness V adds 3 per hit, 15 to 25%, slightly more on fast swords. |
+| A | Time to kill counts sword hits only, at the sword's full swing rate. Time to die counts every melee swing landing. A real fight is about 1.5 times longer on both sides. |
+
+## 3. Time to each stage
+
+Minutes and hours of play after the first Hollow kill.
+
+| Step | Target | As coded | As coded, with every shortcut | Proposed | Proposed, with every shortcut |
+| --- | --- | --- | --- | --- | --- |
+| Soul Reaper | first night | 2 min | 2 min | 2 min | 2 min |
+| Own Zanpakuto (Imprint 1000) | 45 to 60 min | 55 min | 5 to 10 min (Jinzen, Resonance) | 50 min | 30 min |
+| Shikai (level 10) | 2.5 to 3 h, the first evening | about 20 h | about 2 h (Konso) | 2.5 to 3 h | 1.5 h |
+| Bankai (level 30) | 10 to 14 h, four or five sessions | about 34 h | about 8 h (Konso in Soul Society, quest Tenshintai) | 11.5 h | 6.5 h |
+| Stage 4 (level 40) | 16 to 20 h | about 44 h | about 16 h | 18 h | 10.5 h |
+| Level 50 | 25 to 30 h | about 55 h | about 28 h | 26 h | 15.5 h |
+
+A shortcut should save about 40%, not 90%.
+
+**The XP curve.** Per level: `40 + 20L + 4L²` today, `20 + 10L + 4L²` proposed.
+
+| Level reached | 5 | 10 | 20 | 30 | 40 | 50 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Total XP, today | 520 | 2,440 | 14,480 | 44,120 | 99,360 | 188,200 |
+| Total XP, proposed | 320 | 1,790 | 12,180 | 39,170 | 90,760 | 174,950 |
+
+**Level 10 today.** 2,440 − 150 (quests "Hollow Hunter", "Flash Step") − 150 (ten Konso) = 2,140 XP = 214 ordinary Hollows. At 9 an hour: 24 hours. By Konso alone: 143 souls at 3 to 4 a minute of night: 40 to 50 minutes of darkness, about 2 hours of play.
+
+**Level 10 proposed.** 1,790 − 950 (quests, section 10) − 80 (eight Konso at 10) = 760 XP = 30 Hollows at 25. With doubled spawn weights and Hollow Dens that is about 12 an hour: 2.5 hours.
+
+**Level 10 to 30 proposed.** 37,380 XP. Quests give 2,100 and the first three captain duels 4,000. The remaining 31,280 at about 110 XP a minute in Hueco Mundo (2.5 Hollows × 25, or 1 Gillian × 100, or 0.6 Adjuchas × 250) is 4.7 hours of hunting, 8.5 hours of play.
+
+**Level 30 to 40 proposed.** 51,590 XP. Quests and Kenpachi 5,000, five Vasto Lordes on the way to the Horned Hollow 7,500, the remaining 39,000 at 190 a minute: 3.4 hours of hunting, 6.5 hours of play.
+
+**Level 40 to 50 proposed.** 84,190 XP. Quests, Yamamoto and four Espada 12,000, the remaining 72,000 at 230 a minute: 5.2 hours of hunting, 8 hours of play.
+
+**The Imprint today.** Jinzen at level 0: the 100 Reiatsu pool lasts 200 s at a net cost of 0.5 a second (400 Imprint), then regeneration pays for 75% of each second (1.5 Imprint a second): 1000 Imprint in 600 s. With a Spirit Thread, 300 s.
+
+**The Imprint proposed**, first 50 minutes: eight Hollows × (15 + 6 for hits + 12 from crystal drops) = 265; 35 vanilla mobs × 7 = 245; six Konso × 25 = 150; six quest crystals × 50 = 300; carrying 50. Jinzen adds about 20 a minute during daylight, when there is nothing to hunt.
+
+## 4. Time to kill and to be killed
+
+Player by row: gear and sword as in section 2. "Hits" and seconds to kill the mob; hits and seconds the player survives its melee.
+
+### As coded
+
+| Mob | Player | To kill | Player survives | Verdict |
+| --- | --- | --- | --- | --- |
+| Fishbone D, Hexapodus, Acidwire, Shrieker | human, iron armour, iron sword | 5 to 8 hits, 3 to 5 s | 7 to 8 hits, 7 to 8 s | Fine. **"Beatable with iron gear" holds.** |
+| The same | new Soul Reaper, Asauchi, Shihakusho | 6 to 9 hits, 4 to 6 s | 5 to 6 hits, 5 to 6 s | Fine, tight |
+| Grand Fisher | human, iron | 16 hits, 10 s | 4 hits, 5 s | Fine for a rare one |
+| Gillian, Forest Gillian | level 10 Shikai, diamond | 19 to 21 hits, 16 to 18 s | 5 to 6 hits, 8 to 9 s; 4 Cero | Fine: they walk at 1.4 blocks a second. In iron armour 2 Cero kill. |
+| Evolving Gillian | same | 29 hits, 24 s | 4 hits, 5 s; 3 Cero | Fine as the dangerous one |
+| Hooleer, Runuganga | same | 56 hits, 47 s | 3 to 4 hits, 6 to 8 s | Fine, but 47 s for one Gillian's XP: see XP scale |
+| Adjuchas Grimmjow | level 20 Shikai, diamond Protection III | 36 hits, 30 s | 6 hits, **3.0 s** | **Too deadly** |
+| Adjuchas Apacci | same | 26 hits, 22 s | 8 hits, **4.8 s** | **Too deadly** |
+| Adjuchas Shawlong, Yylfordt, Sung-Sun | same | 28 to 42 hits, 23 to 35 s | 5 to 9 hits, 6 to 9 s | Harsh |
+| Any Adjuchas | level 10 on arrival, plain diamond | 29 to 47 hits | 3 to 4 hits, **1.5 to 4 s** | **Impossible**, and they are 11% of surface spawns |
+| Vasto Lordes (four) | level 30 Shikai, netherite Protection IV | 87 to 122 hits, **72 to 102 s** | 7 to 8 hits, **5.6 to 8 s** | **Too deadly**, longest fight in the mod |
+| Horned Hollow | level 40 Bankai | 131 hits, 66 s | 6 hits, **4.2 s** | **Too deadly** |
+| Soi Fon | level 20 Shikai | 50 hits, 42 s | 10 hits, 5 s | Harsh for the first duel |
+| Byakuya, Hitsugaya | level 30 Shikai | 66 to 72 hits, 55 to 60 s | 11 hits, 11 s | Fine |
+| Kenpachi | level 40 Bankai | 85 hits, 42 s | 6 hits, 5.4 s (4 hits after the eyepatch) | Too short, too deadly |
+| Yamamoto | level 50 Bankai and mask | 71 hits, **36 s** | 6 hits, 6.6 s | **Trivial** for the final captain |
+| Arrancar | level 40 Bankai | 17 hits, 8 s | 15 hits, 15 s | Fine as a grunt |
+| Espada (four) | level 50 Bankai and mask | 43 to 68 hits, **22 to 34 s** | 6 to 8 hits, 5 to 10 s | **Trivial** |
+| Any class 2 to 4 Hollow with pack scaling at its cap | as above | 2.5 to 3.4 times longer | 2 to 4 hits | **Impossible** on Bleach powers alone |
+
+### Proposed
+
+| Mob | Player | To kill | Player survives |
+| --- | --- | --- | --- |
+| Classes 1 and 2 | | unchanged | unchanged |
+| Adjuchas (five) | level 20 Shikai | 26 to 42 hits, 22 to 35 s | 7 to 11 hits, 8 to 10.5 s |
+| Adjuchas (five) | level 10 on arrival | 29 to 47 hits | 4 to 6 hits, 4 to 6 s: run, as intended |
+| Vasto Lordes (four) | level 30 Shikai | 77 to 106 hits, 64 to 88 s (about 50 to 65 s with techniques) | 9 to 11 hits, 9 to 13 s |
+| Horned Hollow | level 40 Bankai | 114 hits, 57 s | 9 hits, 8 s |
+| Soi Fon | level 20 Shikai | 39 hits, 32 s | 16 hits, 11 s |
+| Byakuya, Hitsugaya | level 30 Shikai | 66 to 72 hits, 55 to 60 s | 12 hits, 13 s |
+| Kenpachi | level 40 Bankai | 124 hits, 62 s | 9 hits, 9 s (5 hits after the eyepatch) |
+| Yamamoto | level 45 Bankai / with mask | 127 s / 64 s | 8 hits, 9 s |
+| Espada Grimmjow | level 45 Bankai / with mask | 80 s / 42 s | 9 hits, 7 s |
+| Espada Nnoitra | same | 114 s / 56 s | 8 hits, 10 s |
+| Espada Ulquiorra | same | 118 s / 59 s | 8 hits, 8 s |
+| Espada Starrk | same | 136 s / 68 s | 8 hits, 12 s |
+
+At level 45 Bankai lasts 175 s and Bankai with the mask 70 s, so Starrk and Yamamoto take most of one Reiatsu bar either way.
+
+## 5. The nine swords
+
+Model: one target, melee at the full swing rate plus the sword's best technique as often as cooldown and Reiatsu allow. Shikai at level 20 against 10 armour with 6.5 Reiatsu a second to spend; Bankai at level 40 against 18 armour with 5.2 a second (3.2 for Zanka no Tachi). Damage a second after armour.
+
+| Sword | Shikai today | Bankai today | Shikai proposed | Bankai proposed | Identity kept |
+| --- | --- | --- | --- | --- | --- |
+| Zangetsu | 17.4 (96%) | 24.9 (110%) | 17.4 (98%) | 24.9 (107%) | all-round, speed, piercing shot |
+| Hyorinmaru | 14.8 (82%) | 16.7 (74%) | 15.7 (88%) | 22.2 (96%) | control: freeze one target, wings |
+| Sode no Shirayuki | 17.3 (95%) | 18.0 (79%) | 16.4 (92%) | 21.2 (91%) | control: area freeze |
+| Senbonzakura | 17.6 (97%) | 29.4 (130%) | 18.6 (104%) | 22.2 (96%) | area damage, armour piercing |
+| Zabimaru | 14.5 (80%) | 15.5 (69%) | 19.2 (108%) | 25.8 (111%) | reach, heavy single hits |
+| Ryujin Jakka | 16.7 (92%) | 22.2 (98%) | 16.7 (94%) | 24.9 (107%) | raw damage, fire, costly Bankai |
+| Shinso | 17.4 (96%) | 21.5 (95%) | 17.9 (101%) | 23.2 (100%) | range (24 and 48 blocks) |
+| Benihime | 17.5 (96%) | 20.0 (88%) | 17.9 (101%) | 22.3 (96%) | sustain: shield and heal |
+| Suzumebachi | **30.0 (166%)** | **35.7 (158%)** | 20.4 (115%) | 22.2 (96%) | burst: two-step strike, missile |
+| Lowest to highest | 80% to 166% | 69% to 158% | 88% to 115% | 91% to 111% | |
+
+Why the spread exists today:
+
+- **Homonka multiplies the level bonus.** +0.1 damage a level is added before the 2.5 times strike, and Suzumebachi swings twice as often as Zabimaru. At level 40 its Bankai averages 34.8 a second in melee against Zabimaru's 13.8.
+- **Flash Sting** is a full Homonka hit for 10 Reiatsu on a 1 s cooldown: 1.2 damage per Reiatsu, the best rate of any technique, and it ignores the hit cooldown.
+- **Senkei** (+6 damage, +0.6 speed for 10 s, 40 Reiatsu) has a 1 s cooldown, so it never ends: 3.4 damage per Reiatsu.
+- **Zabimaru** has the slowest swing and its Bankai shot (18 for 35 Reiatsu, 1 s charge) is the worst damage technique.
+- **Kageyoshi's** 3-damage petals do not ignore armour (only Scatter's do): 12 damage for 32 Reiatsu against 18 armour.
+- Suzumebachi's 2.4 and Kamishini no Yari's 2.2 attack speed are above the 2.0 limit.
+
+Area and control, which the single-target figure does not show: Scatter, Kageyoshi, Hakuren, Tsukishiro, Hakka no Togame, Kyokujitsujin, Hikotsu Taiho and Jakuho Raikoben hit groups; the two ice swords sit 8 to 12% under the average on purpose, paid back in freeze time (after the fix: up to 60% of the time on ordinary mobs, never on bosses).
+
+## 6. Reiatsu economy
+
+| Level, stage | Pool | Regeneration a second | Shikai, net | Bankai lasts | Zanka no Tachi lasts | Refill from empty | Mask lasts | Bankai and mask |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0, Soul Reaper | 100 | 1.5 | | | | 67 s | | |
+| 10, Shikai | 200 | 3.0 | +2.5 | | | 67 s | | |
+| 20, Shikai | 300 | 4.5 | +4.0 | | | 67 s | | |
+| 30, Bankai | 500 | 6.0 | +5.5 | 112 s | 75 s | 83 s | | |
+| 40, stage 4 | 700 | 7.5 | +7.0 | 162 s | 108 s | 93 s | 117 s | 65 s |
+| 50, stage 4 | 800 | 9.0 | +8.5 | 188 s | 125 s | 89 s | 133 s | 75 s |
+
+Bankai times are after the 50 Reiatsu it costs to release (10 for Shikai on the way, 40 for Bankai) and with no techniques used. A technique in Bankai costs 6 to 12 s of form.
+
+- **Shikai is free at every level** (0.5 upkeep against 3.0 or more regeneration). Kept on purpose: Shikai is the normal fighting stance. The cost is the technique budget.
+- **Techniques a minute in Shikai** from regeneration alone: level 10, 150 Reiatsu a minute (10 Getsuga Tensho); level 20, 240 a minute (16 Getsuga, 13 Ice Dragon, 20 Howl). One technique every 3 to 6 s after the opening burst: a good pace.
+- **Bankai is on about 57% of the time** at level 30 (112 s on, 83 s to refill), 64% at level 50. Fine.
+- **No form is unusable.** Zanka no Tachi at level 30 (75 s, one Kyokujitsujin costs 7.5 s) is the tightest, as intended.
+- **Free or broken:** Jinzen (finding 3), Shunpo (14), Soul Candy in Bankai (16), Senkei, Chikasumi no Tate, Restructure (7, 15), Clad Fullbring (free; fine, it matches Shikai), Heilig Pfeil (2 a shot against 3 or more regeneration; fine, the bow is the Quincy's basic attack), Completed Fullbring and Vollständig (drained twice, finding 12).
+- Rank bonuses (+10 to +40 pool, +15 and +25% regeneration), the Royal Feast (+50 for 30 minutes) and the Hogyoku (pool × 1.5) are small next to the pool and are fine.
+
+## 7. The three paths
+
+Damage a second on one target, same model as section 5.
+
+| Stage | Soul Reaper (average sword, proposed) | Quincy today | Quincy proposed | Fullbringer |
+| --- | --- | --- | --- | --- |
+| 1 | Asauchi or sealed sword: 8 to 11 | bow 6, at 40 blocks | bow 7 | own weapon (iron sword 9.6) + Bringer Blast |
+| 2 (level 20, 10 armour) | 17.8 | 7.0 bow + 7.3 Licht Regen = 14.3 (80%) | 8.6 + 7.3 = 15.9 (89%) | netherite sword 15 + blade wave 3 = 18 (100%), +8 armour |
+| 3 (level 40, 18 armour) | 23.2 | 8.1 + 5.5 = 13.6 (59%) | 12.2 + 5.5 = 17.7 (76%) | netherite sword with +4: 20 + wave 5 = 25 (108%), +14 armour |
+| 4 (level 40+) | × 1.5 with the mask | Sklaverei: × 1.5 for 10 s a minute | same | nothing |
+
+- **Quincy** falls behind at stage 3: many small arrows lose most to armour. 76% of melee damage from 40 blocks away while flying is a fair trade; 59% is not. Its real advantages are elsewhere: no Asauchi hour, +25% XP from Hollows, and distance from mobs that kill in melee. Stage 2 also needs 500 arrow hits, which takes no longer than level 10 does.
+- **Sklaverei's price is not a price.** Weakness lowers melee attack damage; the bow does not use it. [A: arrow damage does not read the attack attribute.]
+- **Fullbringer** is called "weak at raw damage" in `Paths.md` but matches a Bankai, because it adds to whatever weapon the pack provides, and has the best defence in the mod (finding 13). It has no stage 4.
+- **Soul Reaper** has the highest ceiling at stage 4 (mask), the longest road (Imprint hour, Jinzen), and the only content the others lack (ranks, duels, nine swords).
+- All three use the same level bonuses, pool and XP (already so in `Progression.java`).
+
+## 8. Spiritual pressure
+
+Player rating = level + 5 per stage + form (Shikai 10, Bankai 25, mask 15).
+
+| Player | Rating | Today | Proposed bands (15 / 30 / 50, flee at 70) |
+| --- | --- | --- | --- |
+| Level 5, stage 1 | 10 | Adjuchas (36) slow and weaken them; a Vasto Lorde (52) crushes them | Adjuchas slow them; Vasto Lordes slow and weaken; the Horned Hollow (60) crushes |
+| Level 10, Shikai held | 30 | **No vanilla or pack monster (3) starts a fight.** Adjuchas have no effect. Vasto Lordes slow them. | Monsters are slowed only. Same for Hollows. |
+| Level 13, Shikai held | 33 | **Ordinary Hollows (8) stop attacking** | Hollows always attack |
+| Level 23, Shikai held | 43 | **Every vanilla monster flees** | Slowed and weakened |
+| Level 30, Bankai | 70 | Gillians flee; Adjuchas lose 4 attack; **Arrancar (38) will not fight** | Monsters will not start a fight (gap 67); Hollows only slowed and weakened |
+| Level 40, Bankai | 85 | **Arrancar and four Vasto Lordes flee**; Adjuchas lose 8 attack | Monsters flee (gap 82); Adjuchas lose 8 attack; Arrancar (44) lose 4; Vasto Lordes are bosses |
+| Level 50, Bankai and mask | 110 | the same, wider | the same |
+
+- **Vanilla mobs stop being a threat** at about 3 hours today, at about 11 hours (Bankai) proposed. That is the right moment: it is the reward for Bankai, and the rest of the pack's monsters stay relevant until then.
+- **Entering Hueco Mundo:** fine today and after. A level 10 player holding Shikai is not pressed by anything short of a Vasto Lorde. Below level 10 Adjuchas slow them, which is the warning it should be.
+- **Captains and Espada are ordered sensibly:** Yamamoto 65, Starrk 62, Ulquiorra and the Horned Hollow 60, Kenpachi 58, Nnoitra 56, Grimmjow 55, Vasto Lordes 52, Byakuya and Hitsugaya 50, Soi Fon 45. A player meets each within 15 points of their own rating, so no boss fight starts with the player crushed. Soi Fon gives Slowness I to a player who challenges her at level 10 to 14; fine.
+- **Hollows should never refuse a fight.** In the anime strong pressure draws Hollows in. It also keeps them worth hunting.
+- **Four Vasto Lordes are not bosses in code.** `SpiritPressure.BOSS_IDS` lists only the Horned Hollow, and no `c:bosses` tag file exists in the mod. `Progression.md` says every boss-bar mob is a boss. The design wins.
+
+## 9. Loot, gating and exploits
+
+**Can a player get stuck?**
+
+| Item | Sources | Stuck? |
+| --- | --- | --- |
+| Asauchi | quest (one Hollow kill); Urahara Shop 100%; Academy Dojo 100%; Torii Shrine 35%; Roadside Shrine 12% | No. Too common if anything: a Roadside Shrine every 224 blocks. |
+| Hell Butterfly | quest "A Blade of Your Own"; Senkaimon Shrine 100% and Dojo 25% (both in Soul Society); Torii Shrine 10% | Only if it is lost before the first gate is opened. It is never used up and an opened gate stays open (then the crossing is through the Dangai). Add 15% in the Urahara Shop. |
+| Garganta Shard | ordinary Hollow 3%; Hollow Den chest 40%; 5% death rift; Gillian 30%; outpost 1 to 3 | By Shikai about 6% of players have none, and a rift can strand a player (finding 20). Adjuchas and Vasto Lordes drop none although `Progression.md` says "Gillian class and above": the design wins. |
+| Name Slip | Dojo 50%, Senkaimon Shrine 30%, warehouse 25%, shop 20%, Torii 15%, Roadside 5%, captains | A slip names one of nine at random: about 9 slips for a chosen sword. Fine, because Soul Affinity is the main way to steer; slips are the lucky find. |
+| Tenshintai | quest "The Forest of Menos" (guaranteed); outpost 20%; warehouse 15%; shop 5% | Too easy (finding 11) |
+| Tempering Stone | Dojo 50%, warehouse 100%, Senkaimon Shrine 30%, Menos Pit 15%, Torii 10%, quest, Kenpachi | Nearly all sources come after the Imprint is finished (finding 19) |
+| Reishi Crystal | 25% from ordinary Hollows; Roadside Shrine 1 to 3 at 100%; six from quests | Ten Roadside Shrines finish an Asauchi (20 crystals). Lower the shrine. |
+| Hollow Mask, Quincy Cross, Memento, Converter Core | Horned Hollow 100%; Quincy Ruins 100%; Xcution Hideout 100% and clinic 25%; shop 35% | Fine |
+
+**Exploits**
+
+| Exploit | Size | Fix |
+| --- | --- | --- |
+| Konso farm, Overworld night and Soul Society all day | 45 to 120 XP and 120 to 320 Imprint a minute, no risk | Finding 2 |
+| Jinzen while away | 120 Imprint a minute, free from level 4 | Finding 3 |
+| Spam-clicking a mob with the Asauchi | every weak tap is +1 Imprint and +1 affinity: 25 from one zombie instead of 7 | At most 6 hit-Imprint per target |
+| Dangai Jinzen at 10 times | about 440 Imprint a crossing; matters only for a second Asauchi | 3 times |
+| Dangai double XP | only a saved-up quest claim is doubled (6,000 quest XP in the book) | Remove the doubling |
+| Dangai timing | the Kototsu always arrives 15 s in, so the safe meditation time is a fixed 20 s | Random 10 to 20 s |
+| Duel retries | none: a loss costs nothing but a win gives no XP, rewards come once | Give first-win XP so duels count toward levels |
+| Espada | 1,500 XP, a Sigil and Vasto Cores to every player with 20% of the damage; respawn is not specified | One kill reward per player per real day; repeats give a quarter of the XP |
+| Name Slip reforging | costs 10 levels: about 10,000 XP at level 20, 84,000 at level 50. Cheapest on first arrival, ruinous later, and pointless while a second Asauchi can simply be grown | 3 levels and 1 Vasto Core |
+| Sword swapping | finding 17 | Owner decision 3 |
+| Freeze, shield, heal and Senkei chains | findings 4, 7, 15 | Cooldowns |
+| Shinso's knockback, Tsukishiro's launch, Howl's pull | `Techniques.launch` sets velocity directly and ignores knockback resistance, so bosses and Gillians are juggled | Scale by (1 − knockback resistance) |
+| Hooleer's summoned Gillians | none: they give no XP or drops | |
+| Quest XP | once per player | |
+
+## 10. The numbers table
+
+One group per lane. "Current" is the code unless marked (design). Apply the "Recommended" column as written. Rows that add a rule say so.
+
+### Systems Engineer
+
+| File / constant | Current | Recommended | Why |
+| --- | --- | --- | --- |
+| `Progression.xpToNext` | `40 + 20L + 4L²` | `20 + 10L + 4L²` | Level 10 at 1,790 instead of 2,440; late levels within 7% |
+| `Progression.XP_BY_TIER` | `{10, 60, 200, 1500}` | `{25, 100, 250, 1500}` | Finding 1; keeps XP per health rising with class |
+| `Progression.awardXp` | no multiplier | keep: never multiply (no Dangai doubling) | Finding 21 |
+| `SpiritPressure.BAND_GAP` | `{15, 25, 40}` | `{15, 30, 50}` | Finding 9 |
+| `SpiritPressure`: band at which a weaker mob will not start a fight | band 2 (gap 25) | band 3 (gap 50) | Finding 9 |
+| `SpiritPressure`: gap at which a weaker mob flees | 40 (band 3) | new constant `FLEE_GAP = 70` | Finding 9 |
+| `SpiritPressure`: mobs in `ModKeys.HOLLOWS` and `arrancar` | lose target and flee like any mob | take Slowness and Weakness only; never lose target, never flee | Finding 9 |
+| `SpiritPressure.BOSS_IDS` | Horned Hollow, Jidanbo, captains, Espada | add `vasto_harribel`, `vasto_baraggan`, `vasto_ulquiorra`, `vasto_white` | Design wins (boss-bar mobs are bosses) |
+| `SpiritPressure`: player pressing on player | all three bands | owner decision 2; recommended: band 1 only (Slowness I), and none on a player who is not awakened | Finding 10 |
+| `Progression.reiatsuPerSecond` | upkeep by `release` for every path | keep, and make it the only stage-form drain (Combat removes its own, below) | Finding 12 |
+| `Progression` level bonuses, pool, regeneration, `SHIKAI_UPKEEP`, `BANKAI_UPKEEP`, `MASK_UPKEEP`, rank bonuses | | keep | Checked in section 6 |
+| New shared rule | a player may release any Zanpakuto they own | owner decision 3; recommended: `SoulData` remembers one spirit, only that sword releases, reforging changes it | Finding 17 |
+
+### Combat Designer
+
+Imprint, rituals, shared rules:
+
+| File / constant | Current | Recommended | Why |
+| --- | --- | --- | --- |
+| `CombatStats.JINZEN_IMPRINT_PER_SECOND` | 2 | 1 | Finding 3 |
+| `CombatStats.JINZEN_REIATSU_PER_SECOND` | 2 | 5 | Finding 3. At level 0 to 5 regeneration pays for 30 to 45% of the time: about 20 Imprint a minute. The 60 s for the Shikai flag costs 120 net at level 10. |
+| Jinzen in the Dangai (`Dimensions.md`; not hooked up yet) | Imprint and flag × 10 | × 3, and each second also gives `5 + level ÷ 2` spirit XP | Finding 21. 200 XP a crossing at level 10, 400 at level 30: about the hunting rate, with the chase as the price. |
+| New: `IMPRINT_HITS_PER_TARGET` | no limit | 6 | Spam-click exploit |
+| `CombatStats.COST_SHUNPO` | 8 | 10; doubled when the player is not on the ground | Finding 14 |
+| `CombatStats.COOLDOWN_SHUNPO` | 15 ticks | 20 ticks | Finding 14 |
+| `CombatStats.SOUL_CANDY_COOLDOWN_SECONDS` | 10 | 20 | Finding 16 |
+| `CombatStats.TENSHINTAI_LEVEL` | 30 | 33 | Finding 11: the shortcut is the slower road |
+| `CombatStats.MASK_DAMAGE_MULTIPLIER` scope | every damage source of a masked player | only when the weapon is in `bleachmod:zanpakuto`, or the damage is one of our techniques or a Cero | Finding 18 |
+| `Techniques.launch` on a target | full velocity | × (1 − target's knockback resistance) | Juggling bosses |
+| Freeze on a boss (`SpiritPressure.isBoss`) | Frozen and Slowness IV | no Frozen; Slowness II for the same time | Finding 4 |
+| Freeze on a player | full time | 40% of the time | Finding 4, PvP |
+| Tempering Stone used with a grown Zanpakuto in the other hand | nothing | +300 spirit XP, consumed | Finding 19 |
+| `PathStats.REFORGE_LEVEL_COST` | 10 levels | 3 levels and 1 Vasto Core | Section 9 |
+| `CombatStats` Imprint values, Resonance, Asauchi 5 / 1.6, sealed 7 / 1.6, release costs, Cero, Shihakusho | | keep | |
+
+Sword forms (`ZanpakutoSpirit`, damage / attack speed):
+
+| Sword | Shikai now | Shikai | Bankai now | Bankai |
+| --- | --- | --- | --- | --- |
+| Zangetsu | 10 / 1.2 | keep | 13 / 2.0 | keep |
+| Hyorinmaru | 9 / 1.4 | 10 / 1.4 | 12 / 1.6 | 14 / 1.8 |
+| Sode no Shirayuki | 9 / 1.6 | keep | 12 / 1.8 | 14 / 1.8 |
+| Senbonzakura | 8 / 1.6 | keep | 11 / 1.8 | 12 / 1.8 |
+| Zabimaru | 11 / 1.0 | 13 / 1.1 | 14 / 1.2 | 18 / 1.4 |
+| Ryujin Jakka | 11 / 1.2 | keep | 15 / 1.6 | 15 / 1.8 |
+| Shinso | 8 / 1.8 | keep | 11 / 2.2 | 12 / 2.0 |
+| Benihime | 9 / 1.6 | keep | 12 / 1.8 | 13 / 1.8 |
+| Suzumebachi | 6 / 2.4 | 5 / 2.0 | 9 / 2.0 | 7 / 2.0 |
+
+Techniques (`CombatStats` for damage and cost; the cooldown is the argument in `Technique.java`, today `COOLDOWN_TECHNIQUE` = 20 ticks unless noted; add a named constant per technique):
+
+| Technique | Constant | Current | Recommended | Why |
+| --- | --- | --- | --- | --- |
+| Homonka | `HOMONKA_MULTIPLIER` | 2.5 | 2.0 | Finding 7 |
+| Flash Sting | `COST_FLASH_STING`; cooldown | 10; 1 s | 12; 3 s | Finding 7 |
+| Ice Dragon | `ICE_DRAGON_DAMAGE`; cooldown | 8; 1 s | 10; 5 s | Freeze 3 s of every 5 |
+| Ryusenka | `RYUSENKA_DAMAGE`; cooldown | 14; 1 s | 18; 8 s | Freeze 5 s of every 8 |
+| Tsukishiro | `TSUKISHIRO_DAMAGE`; cooldown | 9; 1 s | 10; 4 s | Freeze 2 s of every 4 |
+| Hakuren | cooldown | 1 s | 6 s | Slow 4 s of every 6 |
+| Hakka no Togame | `HAKKA_DAMAGE`; cooldown | 12; 1 s | 16; 20 s | Area freeze is the strongest control in the mod |
+| Scatter | `SCATTER_DAMAGE`; cooldown | 2.5; 1 s | 3.0; 1.5 s | The cast itself lasts 1 s |
+| Kageyoshi | armour ignored; cooldown | none; 1 s | half (`PETAL_ARMOR_IGNORED`, as Scatter); 4 s | 12 → 24 damage against 18 armour |
+| Senkei | `SENKEI_DAMAGE`; `SENKEI_SPEED`; cooldown | +6; +0.6; 1 s | +4; +0.2; 20 s | Up half the time; speed stops at 2.0 |
+| Howl | `HOWL_DAMAGE`; cooldown | 8; 1 s | 10; 1.5 s | Zabimaru |
+| Hikotsu Taiho | `HIKOTSU_DAMAGE`; `COST_HIKOTSU`; cooldown | 18; 35; 1 s | 26; 30; 2 s | Was the worst damage technique |
+| Flame Wave | cooldown | 1 s | 1.5 s | Same as Getsuga |
+| Kyokujitsujin | `KYOKUJITSUJIN_DAMAGE`; cooldown | 22; 1 s | 24; 6 s | One enormous slash, not a stream |
+| Shoot to Kill | `SHOOT_TO_KILL_DAMAGE` | 8 | 9 | |
+| Kamishini no Yari | `KAMISHINI_DAMAGE` (single shot only); cooldown | 12; 1 s | 14; 2 s | Buto keeps 12 a shot |
+| Buto | cooldown | 1 s | 6 s | Burst |
+| Nake | `NAKE_DAMAGE`; cooldown | 9; 1 s | 10; 1.5 s | |
+| Nake (Bankai) | `NAKE_BANKAI_DAMAGE`; cooldown | 14; 1 s | 16; 1.5 s | |
+| Chikasumi no Tate | cooldown | 1 s | 8 s | Finding 15 |
+| Restructure | cooldown | 1 s | 12 s | Finding 15: 50 health a minute |
+| Getsuga Tensho, Black Getsuga, Jakuho Raikoben | | | keep | The reference points. `GETSUGA_DAMAGE` 14 and `GETSUGA_BLACK_DAMAGE` 24 are not in `Zanpakuto.md`: the code wins, write them into the design. |
+
+Other paths (`PathStats`):
+
+| Constant | Current | Recommended | Why |
+| --- | --- | --- | --- |
+| `HEILIG_DAMAGE` | `{0, 6, 9, 13, 13}` | `{0, 7, 11, 16, 16}` | Section 7 |
+| `SKLAVEREI_WEAKNESS_*` | Weakness II for 30 s | no Reiatsu regeneration for 30 s instead | Weakness does not touch the bow |
+| `VOLLSTANDIG_DRAIN` | 4, on top of `Progression`'s 4 | 0 | Finding 12: `Progression` already takes 4 a second and stops regeneration |
+| `COMPLETED_DRAIN` | 3, on top of `Progression`'s 4 | 0 | Finding 12. `Paths.md` says 3; 4 with no regeneration (the same as Bankai) is recommended so the three stage-3 forms last equally long |
+| `CLAD_DRAIN` | 1.5, on top of `Progression`'s 0.5 | 1.0 | Total 1.5 as `Paths.md` says |
+| `CLAD_ARMOR` | 8 | 4, and 10% less damage taken | Finding 13 |
+| `COMPLETED_ARMOR` | 14 | 6, and 20% less damage taken | Finding 13 |
+| `COMPLETED_DAMAGE` | 4 | keep; owner decision 5 on a level 40 step | No stage 4 |
+| Licht Regen | 12 or 24 arrows at one target | check that each arrow lands (reset the hit cooldown as `Techniques.hurt` does), otherwise only the first counts | Not verified |
+| Blut Vene, Hirenkyaku, Bringer Light, Soul Pull, Ginto, Seele Schneider, uniform, haori, Royal Guard robes (20 armour, 10.5 toughness) | | keep | Robes sit level with netherite, under the pack's voidite |
+
+### Creature Engineer
+
+Hollows (`HollowKind`; health unchanged everywhere):
+
+| Mob | Attack | Melee cooldown (ticks) | Armour | Why |
+| --- | --- | --- | --- | --- |
+| `adjuchas_grimmjow` | 20 → 14 | 10 → 16 | keep 12 | Finding 5 |
+| `adjuchas_shawlong` | 18 → 15 | keep 20 | keep 12 | |
+| `adjuchas_yylfordt` | 22 → 18 | 25 → 30 | keep 14 | Charge stays 1.3 times |
+| `adjuchas_apacci` | 17 → 13 | 12 → 16 | keep 10 | |
+| `adjuchas_sung_sun` | 16 → 14 | keep 20 | keep 10 | |
+| `vasto_harribel` | 26 → 20 | 18 → 20 | 16 → 14 | |
+| `vasto_baraggan` | 24 → 20 | 20 → 24 | 18 → 16 | |
+| `vasto_ulquiorra` | 28 → 22 | 16 → 20 | 16 → 14 | |
+| `vasto_white` | 27 → 22 | 16 → 20 | 18 → 16 | |
+| `vasto_horned` | 32 → 24 | 14 → 18 | 20 → 18 | |
+| Classes 1 and 2, all shot damage | keep | keep | keep | Section 4 |
+
+Other Hollow numbers:
+
+| File / constant | Current | Recommended | Why |
+| --- | --- | --- | --- |
+| `HollowKind` Overworld weights: Fishbone D, Hexapodus, Acidwire, Shrieker, Grand Fisher | 10, 10, 8, 6, 1 | 20, 20, 16, 12, 2 | Finding 1: about 12% of night spawns |
+| `HollowSpawns.canHollowSpawn`, class 3 in Hueco Mundo | anywhere, weight 3 each | full weight in `hueco_rocklands`; elsewhere 1 try in 6 | A level 10 arrival on the dunes should meet ordinary Hollows |
+| `HollowKind.PLUS` spawning (`canPlusSpawn`) | weight 6, fills the ambient cap of 15 | add: 1 try in 8, and no other Plus within 48 blocks | Finding 2 |
+| `HollowKind.KONSO_XP` | 15 | 10 | Finding 2 |
+| `HollowKind.KONSO_IMPRINT` | 40 | 25 | Finding 2 |
+| Konso in Soul Society (`PlusSoul.mobInteract`) | full reward | the soul bows; no XP, no Imprint, no quest count | A soul there has already crossed over |
+| New column `xpScale` in `HollowKind`, used in `HollowEntity.reward` | 1 for all | Grand Fisher 3, Evolving Gillian 1.5, Hooleer 3, Runuganga 3, Horned Hollow 2 | 47 s fights should not pay like 17 s fights |
+| `loot_table/entities/adjuchas_*` | no Garganta Shard | 40%, killed by a player | Design wins |
+| `loot_table/entities/vasto_*` | no Garganta Shard | 2, always | Design wins |
+| Every mob of ours, on spawn | Upgrade Arsenal scales the hostile ones | owner decision 1; recommended: `addTag("upgradearsenal.scaled")` on all of them | Finding 8. A plain string, no dependency. |
+
+Seireitei and Las Noches (`NpcKind`; also the Stats table in `Factions.md`):
+
+| Mob | Health | Attack | Armour | Melee cooldown | Pressure |
+| --- | --- | --- | --- | --- | --- |
+| `captain_soi_fon` | 500 → 420 | 14 → 10 | 10 → 8 | 10 → 14 | keep 45 |
+| `captain_byakuya` | keep 650 | 20 → 18 | keep 14 | 20 → 22 | keep 50 |
+| `captain_hitsugaya` | keep 600 | 20 → 18 | keep 14 | 20 → 22 | keep 50 |
+| `captain_kenpachi` | 1000 → 1800 | 30 → 24 | 16 → 12 | 18 → 20 | keep 58 |
+| `captain_yamamoto` | 1400 → 2800 | 34 → 26 | 20 → 18 | keep 22 | keep 65 |
+| `arrancar` | keep 240 | keep 16 | keep 12 | keep 20 | 38 → 44 |
+| `espada_grimmjow` | 1000 → 2000 | 28 → 24 | keep 16 | 14 → 16 | keep 55 |
+| `espada_nnoitra` | 1100 → 2200 | 30 → 26 | 22 → 20 | keep 24 | keep 56 |
+| `espada_ulquiorra` | 1300 → 2600 | 32 → 26 | keep 18 | 16 → 20 | keep 60 |
+| `espada_starrk` | 1500 → 3000 | 30 → 26 | keep 18 | keep 30 | keep 62 |
+| `soul_reaper`, `jidanbo`, `kototsu` | keep | keep | keep | keep | keep |
+
+| File / constant | Current | Recommended | Why |
+| --- | --- | --- | --- |
+| `Duels.playerWon`, first win | items only | also spirit XP: Soi Fon 1,000, Byakuya 1,500, Hitsugaya 1,500, Kenpachi 2,500, Yamamoto 4,000. Later wins: none. | Duels count toward levels; nothing to farm |
+| `EspadaEntity.die` | 1,500 XP and a Sigil on every kill; respawn not specified | full reward once per player per real day; a repeat inside the day gives 375 XP and no Sigil. An Espada returns 20 minutes after its hall is empty. | Section 9 |
+| `HostileNpc` (Arrancar) kill XP | `xpForTier(3)` | keep (250 with the new table) | |
+| `NpcKind.HIERRO_MIN` | 9, every hit | 9, melee hits only; techniques and arrows always count | Otherwise Senbonzakura and a Quincy cannot hurt Nnoitra at all |
+| Ability damage in `NpcKind` (Cero 26, Cero Oscuras 40, Ryusenka 22, Flame Wave 24 and the rest) | | keep | 3 to 8 direct hits to kill at the expected armour |
+
+### World Builder
+
+| File / constant | Current | Recommended | Why |
+| --- | --- | --- | --- |
+| `WorldRules.DANGAI_KOTOTSU_DELAY_TICKS` | 15 s, fixed | random 10 to 20 s per crossing (two constants) | A fixed delay makes the gamble a timer |
+| `Dimensions.md`, the Dangai, "all spirit XP gains are doubled" (design) | × 2 | remove the sentence | Finding 21 |
+| `Dimensions.md`, the Dangai, "Jinzen gives 10 times" (design) | × 10 | × 3, plus spirit XP (Combat row above) | |
+| `Dimensions.md`, Hooden, reforging cost (design) | 10 levels | 3 levels and 1 Vasto Core | |
+| `WorldRules.HOLLOW_RIFT_CHANCE`, rift times, Dangai length and Slowness, cannon level 20 and cost 50, spring heal 2 | | keep | A sprinting player gains 0.6 blocks a second on the Kototsu; after meditating, Slowness IV costs 8 blocks of lead, so about 20 s of Jinzen is the safe limit |
+
+### Structure Builder
+
+| File / pool | Current | Recommended | Why |
+| --- | --- | --- | --- |
+| `chests/roadside_shrine`, Reishi Crystal | 1 to 3, always | 1 to 2, 60% | 100 Imprint per shrine every 224 blocks is too much |
+| `chests/roadside_shrine`, Asauchi | 12% | 5% | The quest should be the normal source |
+| `chests/urahara_shop`, Tenshintai | 5% | 2% | Finding 11 |
+| `chests/urahara_shop`, Hell Butterfly | none | 15% | The only Overworld source besides the Torii Shrine |
+| `chests/las_noches_outpost`, Tenshintai | 20% | 8% | Finding 11 |
+| All other pools | | keep | Now match `Structures.md` |
+
+Applied to `loot_table/chests/` on 2026-12-03 (all five rows).
+
+### Quest Engineer
+
+| Quest (`QuestBook`) | Current | Recommended | Why |
+| --- | --- | --- | --- |
+| `substitute` | items | + 100 XP | Finding 1 |
+| `konso` | 4 Reishi Crystal | + 100 XP | |
+| `hollow_hunter` | Spirit Thread, 100 XP | Spirit Thread, 250 XP | |
+| `sleep_with_your_sword` | 2 Reishi Crystal | + 100 XP | |
+| `a_blade_of_your_own` | Hell Butterfly | + 300 XP | |
+| `flash_step` | 50 XP | 100 XP | |
+| `ask_its_name` | 150 XP | 150 XP + 2 Garganta Shard | Finding 20: one in, one out |
+| `garganta`, requires | `ask_its_name` | `substitute` | Finding 20 |
+| `forest_of_menos` | Tenshintai | 400 XP + 2 Garganta Shard | Finding 11 |
+| `adjuchas` | 600 XP | 600 XP + Tenshintai | Finding 11 |
+| `first_technique` | Tempering Stone | keep (worth 300 XP with the new use) | |
+| All others | | keep | Quest XP totals 7,200 after the change, 4% of the road to level 50 |
+
+## 11. Where code and design disagree
+
+| Topic | Code | Design | Wins |
+| --- | --- | --- | --- |
+| Garganta Shard from Adjuchas and Vasto Lordes | none | "Gillian class and above" | Design |
+| Vasto Lordes as bosses for pressure | only the Horned Hollow | every boss-bar mob | Design |
+| Getsuga Tensho damage | 14 and 24 | not written | Code; add to `Zanpakuto.md` |
+| Regeneration during Bankai and the mask | stopped | "drains 4 per second" | Code; say so in `Progression.md` |
+| Completed Fullbring and Vollständig drain | 7 and 8 a second, no regeneration | 3 and 4 | Neither: 4 with no regeneration, as Bankai |
+| Soi Fon's second sting | × 3 (`STING_MULTIPLIER`) | "triple" for her, 2.5 for the player's Homonka | Code for her; the player's becomes 2.0 |
+| Dangai Jinzen × 10 and XP × 2 | not hooked up | written | This file: × 3, XP from Jinzen, no doubling |
+| Kageyoshi and armour | petals do not ignore armour | only Scatter says it does | This file: both ignore half |
+| Everything in section 10 | | | This file; the Lore Keeper copies the new numbers into `Progression.md`, `Zanpakuto.md`, `Paths.md`, `Factions.md`, `HollowRoster.md`, `Dimensions.md`, `Structures.md` and `Quests.md` |
+
+## 12. Decisions for the owner
+
+1. **Upgrade Arsenal scaling.** Recommended: tag every mob of ours so the pack never rescales it, because no table here holds if another mod multiplies health by 2.5. The other choice: let it scale classes 1 to 3 and Arrancar so pack veterans still find Hollows dangerous, and exempt only Vasto Lordes and Espada.
+2. **Pressure between players.** Recommended: Slowness I at most, and nothing on players who have not awakened. The other choice is the anime's rule (the weak are crushed), which decides PvP by Bleach level alone.
+3. **One sword or many.** Recommended: one spirit per player, changed only at the Reforging Pool. The other choice keeps collecting all nine, and then each technique needs a shared cooldown across swords.
+4. **A use for Hollow drops.** Hollow Fragments, Menos Shards and Adjuchas Fangs do nothing for a Soul Reaper or Quincy. No recommendation: it needs a design (a trade at the Urahara Shop is the obvious one).
+5. **Fullbringer after level 40.** `Paths.md` ends Fullbring at stage 3 while the other paths gain +50% damage. Suggested if a step is wanted: at level 40 the Completed bonus goes from +4 to +7 melee damage. Not in the table.
+6. **Hollows at night for everyone.** Doubling the Overworld weights makes Hollows about one night monster in eight for every player in the pack, including those who never touch this mod. The alternative that keeps the first evening on target is to leave the weights and raise ordinary Hollow XP to 40.

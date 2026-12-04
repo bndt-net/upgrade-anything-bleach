@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:clamp",
+    "input": {
+      "type": "minecraft:add",
+      "left": 0.3,
+      "right": {
+        "type": "minecraft:mul",
+        "left": "bleachmod:soul_society/region",
+        "right": -0.45
+      }
+    },
+    "min": 0.08,
+    "max": 0.75
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass",
+    "R": "bleachmod:reishi_crystal",
+    "T": "bleachmod:spirit_thread"
+  },
+  "pattern": [
+    "GRG",
+    "RTR",
+    "GRG"
+  ],
+  "result": {
+    "id": "bleachmod:reishukaku"
+  }
+}

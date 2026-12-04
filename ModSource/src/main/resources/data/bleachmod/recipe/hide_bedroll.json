@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "bleachmod:adjuchas_pelt"
+  },
+  "pattern": [
+    "PPP"
+  ],
+  "result": {
+    "id": "bleachmod:hide_bedroll"
+  }
+}

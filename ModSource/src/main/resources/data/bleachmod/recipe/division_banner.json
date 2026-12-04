@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "#minecraft:banners",
+    "bleachmod:spirit_paper"
+  ],
+  "result": {
+    "id": "bleachmod:division_banner"
+  }
+}

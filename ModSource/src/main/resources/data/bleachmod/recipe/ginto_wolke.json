@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:ginto_filled",
+    "bleachmod:ginto_filled",
+    "bleachmod:reishi_crystal",
+    "minecraft:white_wool"
+  ],
+  "result": {
+    "id": "bleachmod:ginto_wolke",
+    "count": 2
+  }
+}

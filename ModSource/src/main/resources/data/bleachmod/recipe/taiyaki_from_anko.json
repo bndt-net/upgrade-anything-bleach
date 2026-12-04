@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "bleachmod:anko",
+    "minecraft:cod"
+  ],
+  "result": {
+    "id": "bleachmod:taiyaki",
+    "count": 2
+  }
+}

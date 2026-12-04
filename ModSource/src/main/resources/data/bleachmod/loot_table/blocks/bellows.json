@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bleachmod:bellows"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "bleachmod:blocks/bellows",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:bellows"
+    }
+  ]
+}

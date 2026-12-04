@@ -1,0 +1,62 @@
+{
+  "values": [
+    "bleachmod:hueco_sandstone",
+    "bleachmod:hueco_rock",
+    "bleachmod:las_noches_stone",
+    "bleachmod:seireitei_wall",
+    "bleachmod:seireitei_roof",
+    "bleachmod:seireitei_floor",
+    "bleachmod:sekkiseki",
+    "bleachmod:senkaimon_threshold",
+    "bleachmod:reishi_converter",
+    "bleachmod:kakaku_cannon",
+    "bleachmod:healing_spring",
+    "bleachmod:reforging_pool",
+    "bleachmod:sekkiseki_bricks",
+    "bleachmod:sekkiseki_bars",
+    "bleachmod:summoning_brazier",
+    {
+      "id": "bleachmod:soul_forge",
+      "required": false
+    },
+    {
+      "id": "bleachmod:forge_anvil",
+      "required": false
+    },
+    {
+      "id": "bleachmod:forge_heart",
+      "required": false
+    },
+    {
+      "id": "bleachmod:forge_brick",
+      "required": false
+    },
+    {
+      "id": "bleachmod:spirit_steel_block",
+      "required": false
+    },
+    "bleachmod:blue_kawara_tiles",
+    "bleachmod:blue_kawara_tile_stairs",
+    "bleachmod:blue_kawara_tile_slab",
+    "bleachmod:orange_kawara_tiles",
+    "bleachmod:orange_kawara_tile_stairs",
+    "bleachmod:orange_kawara_tile_slab",
+    "bleachmod:stone_lantern",
+    "bleachmod:koi_pond_basin",
+    "bleachmod:menos_ember",
+    "bleachmod:hierro_ore",
+    "bleachmod:reishi_geode_shell",
+    "bleachmod:reishi_geode",
+    "bleachmod:reishi_ore",
+    "bleachmod:deepslate_reishi_ore",
+    "bleachmod:sekkiseki_ore",
+    "bleachmod:soul_silver_ore",
+    "bleachmod:deepslate_soul_silver_ore",
+    "bleachmod:negacion_ore",
+    "bleachmod:reishi_crystal_block",
+    "bleachmod:soul_silver_block",
+    "bleachmod:raw_soul_silver_block",
+    "bleachmod:negacion_crystal_block",
+    "bleachmod:iron_kettle"
+  ]
+}

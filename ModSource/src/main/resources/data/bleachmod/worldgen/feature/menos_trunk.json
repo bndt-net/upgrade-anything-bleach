@@ -1,0 +1,22 @@
+{
+  "type": "bleachmod:menos_trunk",
+  "trunk": {
+    "id": "bleachmod:quartz_tree_log",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "knot": "bleachmod:menos_ember",
+  "branch": "bleachmod:quartz_tree_branch",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 2
+  },
+  "crown_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 6
+  },
+  "knot_chance": 0.05
+}

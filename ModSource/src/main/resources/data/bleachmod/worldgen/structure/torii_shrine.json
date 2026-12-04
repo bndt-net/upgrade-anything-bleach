@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "torii_shrine",
+  "biomes": "#bleachmod:has_structure/torii_shrine",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

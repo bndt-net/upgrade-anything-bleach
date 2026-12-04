@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "fruit=0": {
+      "model": "bleachmod:block/persimmon_leaves_stage0"
+    },
+    "fruit=1": {
+      "model": "bleachmod:block/persimmon_leaves_stage1"
+    },
+    "fruit=2": {
+      "model": "bleachmod:block/persimmon_leaves_stage2"
+    },
+    "fruit=3": {
+      "model": "bleachmod:block/persimmon_leaves_stage3"
+    }
+  }
+}

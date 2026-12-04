@@ -1,0 +1,6 @@
+{
+  "parent": "bleachmod:block/division_banner_template",
+  "textures": {
+    "cloth": "bleachmod:block/division_banner_9"
+  }
+}

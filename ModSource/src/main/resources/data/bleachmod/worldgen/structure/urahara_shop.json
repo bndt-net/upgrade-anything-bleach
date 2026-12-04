@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "urahara_shop",
+  "biomes": "#bleachmod:has_structure/urahara_shop",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

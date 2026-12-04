@@ -1,0 +1,13 @@
+{
+  "type": "bleachmod:site",
+  "site": "las_noches",
+  "biomes": "#bleachmod:has_structure/las_noches",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  },
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

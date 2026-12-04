@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "bleachmod:hierro"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "bleachmod:hierro"
+      }
+    ]
+  }
+}

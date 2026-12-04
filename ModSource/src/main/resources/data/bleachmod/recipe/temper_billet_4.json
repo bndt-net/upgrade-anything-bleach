@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:spirit_steel_ingot",
+    "bleachmod:spirit_steel_ingot",
+    "bleachmod:tempering_stone"
+  ],
+  "result": {
+    "id": "bleachmod:temper_billet_4"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:temper_billet_4"
+    }
+  ]
+}

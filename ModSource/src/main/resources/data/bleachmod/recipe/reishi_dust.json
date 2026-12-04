@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:reishi_crystal"
+  ],
+  "result": {
+    "id": "bleachmod:reishi_dust",
+    "count": 4
+  }
+}

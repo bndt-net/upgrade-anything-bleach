@@ -1,0 +1,13 @@
+{
+  "type": "bleachmod:site",
+  "site": "proving_pit",
+  "biomes": "#bleachmod:has_structure/proving_pit",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  },
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

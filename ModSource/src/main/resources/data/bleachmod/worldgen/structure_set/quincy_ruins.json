@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1149537106,
+    "separation": 20,
+    "spacing": 60
+  },
+  "structures": [
+    {
+      "structure": "bleachmod:quincy_ruins",
+      "weight": 1
+    }
+  ]
+}

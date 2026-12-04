@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "soul_burial_ground",
+  "biomes": "#bleachmod:has_structure/soul_burial_ground",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

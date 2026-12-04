@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "bleachmod:spirit_steel_block",
+    "T": "bleachmod:tempering_stone",
+    "V": "bleachmod:vasto_core",
+    "P": "bleachmod:pure_reishi_core"
+  },
+  "pattern": [
+    "SPS",
+    "TVT",
+    "S S"
+  ],
+  "result": {
+    "id": "bleachmod:forge_heart"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:forge_heart"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:pure_reishi_core"
+    }
+  ]
+}

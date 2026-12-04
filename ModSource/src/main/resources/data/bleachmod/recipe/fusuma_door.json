@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "P": "minecraft:paper",
+    "W": "bleachmod:pine_planks"
+  },
+  "pattern": [
+    "PP",
+    "WW",
+    "PP"
+  ],
+  "result": {
+    "id": "bleachmod:fusuma_door",
+    "count": 3
+  }
+}

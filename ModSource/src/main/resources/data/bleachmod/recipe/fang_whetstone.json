@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:adjuchas_fang",
+    "minecraft:stone"
+  ],
+  "result": {
+    "id": "bleachmod:fang_whetstone"
+  }
+}

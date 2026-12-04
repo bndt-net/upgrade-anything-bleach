@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "keyed_hollow_bait",
+  "ingredients": [
+    "bleachmod:hollow_bait",
+    "bleachmod:reishi_dust",
+    "bleachmod:hexapodus_mask"
+  ],
+  "result": {
+    "id": "bleachmod:keyed_hollow_bait",
+    "components": {
+      "minecraft:block_state": {
+        "kind": "hexapodus"
+      }
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:hexapodus_mask"
+    }
+  ]
+}

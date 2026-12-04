@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "bleachmod:block/garganta_portal_ns"
+    },
+    "axis=z": {
+      "model": "bleachmod:block/garganta_portal_ew"
+    }
+  }
+}

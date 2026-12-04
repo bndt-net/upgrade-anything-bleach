@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "bleachmod:block/senkaimon_threshold_side",
+    "end": "bleachmod:block/senkaimon_threshold_top"
+  }
+}

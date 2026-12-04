@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1149537104,
+    "separation": 11,
+    "spacing": 34
+  },
+  "structures": [
+    {
+      "structure": "bleachmod:abandoned_clinic",
+      "weight": 1
+    }
+  ]
+}

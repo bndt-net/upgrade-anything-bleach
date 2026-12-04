@@ -1,0 +1,366 @@
+package com.bleachmod.combat;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import com.bleachmod.net.Ability;
+import com.bleachmod.progression.Progression;
+import com.bleachmod.progression.SoulData;
+import com.bleachmod.progression.Stage;
+import com.bleachmod.vfx.Vfx;
+import com.bleachmod.vfx.VfxKind;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The Quincy path (Design/Paths.md): what each ability key does for a Quincy, the Reishi bow, the techniques'
+ * effects, Blut Vene, Vollständig, Sklaverei and the stage ladder. Everything runs on the server.
+ * Vollständig is stored as {@code SoulData.release == 2} so the HUD and the VFX lane's aura see it.
+ */
+final class Quincy {
+    static final int VOLLSTANDIG_RELEASE = 2;
+    private static final int REISHI_COLOR = 0xBFE8FF;
+    private static final int SECOND = 20;
+
+    private static final Set<UUID> VENE = new HashSet<>();
+    /** Game time at which Sklaverei ends. */
+    private static final Map<UUID, Long> SKLAVEREI = new HashMap<>();
+    /** Game time until which the Quincy regenerates no Reiatsu (after Sklaverei). */
+    private static final Map<UUID, Long> EXHAUSTED = new HashMap<>();
+    /** Vollständig flight hops left before landing. */
+    private static final Map<UUID, Integer> HOPS = new HashMap<>();
+    /** Whether jump was held on the last tick, so a hop needs a fresh press. */
+    private static final Set<UUID> JUMP_HELD = new HashSet<>();
+
+    /** Draw power (0..1) of the shot being fired; set by {@link ReishiBowItem} around {@link PathTechniques#use}. */
+    static float drawPower = 1f;
+
+    // ------------------------------------------------------------------ keys
+
+    /** Returns the key cooldown to apply, or 0. Techniques keep their own cooldowns. */
+    static int key(ServerPlayer player, Ability ability) {
+        SoulData data = Progression.get(player);
+        switch (ability) {
+            case RELEASE -> {
+                if (player.isShiftKeyDown() && data.stage() >= Stage.BANKAI) {
+                    toggleVollstandig(player);
+                } else {
+                    toggleBow(player);
+                }
+                return CombatStats.COOLDOWN_RELEASE;
+            }
+            case SPECIAL -> {
+                if (data.stage() < Stage.SHIKAI) {
+                    player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.need_ginrei"));
+                } else if (data.stage() >= Stage.VISORED && !player.isShiftKeyDown()) {
+                    PathTechniques.use(player, PathTechnique.SKLAVEREI);
+                } else if (!holdsBow(player)) {
+                    player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.need_bow"));
+                } else {
+                    PathTechniques.use(player, vollstandig(player) ? PathTechnique.LICHT_REGEN_VOLLSTANDIG : PathTechnique.LICHT_REGEN);
+                }
+                return 0;
+            }
+            case SHUNPO -> {
+                PathTechniques.use(player, PathTechnique.HIRENKYAKU);
+                return 0;
+            }
+            case MASK -> {
+                if (veneActive(player)) {
+                    VENE.remove(player.getUUID());
+                    player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.vene_off"));
+                    return PathStats.COOLDOWN_TOGGLE;
+                }
+                PathTechniques.use(player, PathTechnique.BLUT_VENE);
+                return 0;
+            }
+        }
+        return 0;
+    }
+
+    // ------------------------------------------------------------------ the bow
+
+    /** The bow a Quincy of this stage draws: Kojaku, or Ginrei Kojaku from stage 2. */
+    static Item bowFor(int stage) {
+        return stage >= Stage.SHIKAI ? CombatItems.GINREI_KOJAKU.get() : CombatItems.KOJAKU.get();
+    }
+
+    static boolean holdsBow(Player player) {
+        return player.getMainHandItem().getItem() instanceof ReishiBowItem;
+    }
+
+    /** Draws the bow into the main hand (moving what was there), or dismisses it if it is already held. */
+    static void toggleBow(ServerPlayer player) {
+        Inventory inventory = player.getInventory();
+        int selected = inventory.getSelectedSlot();
+        if (holdsBow(player)) {
+            inventory.setItem(selected, ItemStack.EMPTY);
+            player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, player.getSoundSource(), 0.6f, 1.6f);
+            return;
+        }
+        if (PathTechniques.refuseSuppressed(player)) {
+            return;
+        }
+        if (!Paths.carries(player, CombatItems.QUINCY_CROSS.get())) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.need_cross"));
+            return;
+        }
+        ItemStack held = inventory.getItem(selected);
+        if (!held.isEmpty()) {
+            int free = inventory.getFreeSlot();
+            if (free < 0) {
+                player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.hands_full"));
+                return;
+            }
+            inventory.setItem(free, held);
+        }
+        inventory.setItem(selected, new ItemStack(bowFor(Progression.get(player).stage())));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, player.getSoundSource(), 1f, 1.4f);
+    }
+
+    /** Called by the bow on release: a Seele Schneider in the off hand is fired instead of a Heilig Pfeil. */
+    static void fire(ServerPlayer player, float power) {
+        drawPower = power;
+        try {
+            PathTechniques.use(player, hasSeeleAmmo(player, player.level()) ? PathTechnique.SEELE_SCHNEIDER_SHOT : PathTechnique.HEILIG_PFEIL);
+        } finally {
+            drawPower = 1f;
+        }
+    }
+
+    /** Arrow damage after the Quincy Uniform set bonus and Sklaverei. */
+    private static float arrowDamage(ServerPlayer player, float base) {
+        float damage = base;
+        if (wearsUniform(player)) {
+            damage *= PathStats.UNIFORM_ARROW_BONUS;
+        }
+        if (sklavereiActive(player)) {
+            damage *= PathStats.SKLAVEREI_DAMAGE_BONUS;
+        }
+        return damage;
+    }
+
+    static boolean wearsUniform(Player player) {
+        return player.getItemBySlot(EquipmentSlot.HEAD).is(CombatItems.QUINCY_MANTLE.get())
+                && player.getItemBySlot(EquipmentSlot.CHEST).is(CombatItems.QUINCY_TUNIC.get())
+                && player.getItemBySlot(EquipmentSlot.LEGS).is(CombatItems.QUINCY_TROUSERS.get());
+    }
+
+    private static BleachProjectile arrow(ServerPlayer player, float damage, float speed, Vec3 direction) {
+        BleachProjectile shot = Projectiles.shoot(player, ProjectileKind.HEILIG_PFEIL, damage, speed, direction);
+        if (shot != null && vollstandig(player)) {
+            shot.setPiercing(true);
+        }
+        return shot;
+    }
+
+    // ------------------------------------------------------------------ technique effects (PathTechnique acts)
+
+    static void heiligPfeil(ServerPlayer player, ServerLevel level) {
+        int stage = Math.clamp(Progression.get(player).stage(), 1, PathStats.HEILIG_DAMAGE.length - 1);
+        float damage = arrowDamage(player, PathStats.HEILIG_DAMAGE[stage] * drawPower);
+        arrow(player, damage, PathStats.HEILIG_SPEED * drawPower, player.getLookAngle());
+        level.playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT, player.getSoundSource(), 1f, 1.4f + drawPower * 0.4f);
+    }
+
+    static boolean hasSeeleAmmo(ServerPlayer player, ServerLevel level) {
+        return player.getOffhandItem().is(CombatItems.SEELE_SCHNEIDER.get());
+    }
+
+    static void seeleShot(ServerPlayer player, ServerLevel level) {
+        ItemStack blade = player.getOffhandItem().split(1);
+        Projectiles.shootStack(player, blade, arrowDamage(player, PathStats.SEELE_SCHNEIDER_ARROW_DAMAGE * drawPower),
+                PathStats.HEILIG_SPEED * drawPower, null, player.getLookAngle());
+        level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), player.getSoundSource(), 1f, 1.6f);
+    }
+
+    static void lichtRegen(ServerPlayer player, ServerLevel level) {
+        int count = vollstandig(player) ? PathStats.LICHT_REGEN_ARROWS_VOLLSTANDIG : PathStats.LICHT_REGEN_ARROWS;
+        float damage = arrowDamage(player, PathStats.LICHT_REGEN_DAMAGE);
+        RandomSource random = player.getRandom();
+        Vec3 look = player.getLookAngle();
+        double spread = Math.toRadians(PathStats.LICHT_REGEN_HALF_ANGLE);
+        for (int i = 0; i < count; i++) {
+            float yaw = (float) ((random.nextDouble() * 2 - 1) * spread);
+            float pitch = (float) ((random.nextDouble() * 2 - 1) * spread);
+            arrow(player, damage, PathStats.HEILIG_SPEED, look.yRot(yaw).xRot(pitch));
+        }
+        Vfx.play(level, player.getEyePosition(), VfxKind.LICHT_REGEN, look, count / (float) PathStats.LICHT_REGEN_ARROWS, REISHI_COLOR);
+        level.playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT, player.getSoundSource(), 1.2f, 1.8f);
+        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, player.getSoundSource(), 1f, 1.2f);
+    }
+
+    /** Hirenkyaku rides a flat Reishi platform: the step is level, so it crosses gaps and water. */
+    private static Vec3 platformDirection(ServerPlayer player) {
+        Vec3 flat = player.getLookAngle().multiply(1, 0, 1);
+        return flat.lengthSqr() < 1.0E-4 ? player.getLookAngle() : flat;
+    }
+
+    static boolean canHirenkyaku(ServerPlayer player, ServerLevel level) {
+        return PathTechniques.canDash(player, platformDirection(player), PathStats.HIRENKYAKU_DISTANCE);
+    }
+
+    static void hirenkyaku(ServerPlayer player, ServerLevel level) {
+        PathTechniques.dash(player, platformDirection(player), PathStats.HIRENKYAKU_DISTANCE, VfxKind.HIRENKYAKU, REISHI_COLOR);
+    }
+
+    static boolean canBlutVene(ServerPlayer player, ServerLevel level) {
+        SoulData data = Progression.get(player);
+        if (data.level() < PathStats.BLUT_VENE_LEVEL) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.vene_locked", PathStats.BLUT_VENE_LEVEL));
+            return false;
+        }
+        if (!player.isCreative() && data.reiatsu() < PathStats.BLUT_VENE_MIN_REIATSU) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.no_reiatsu"));
+            return false;
+        }
+        return true;
+    }
+
+    static void bluteVeneOn(ServerPlayer player, ServerLevel level) {
+        VENE.add(player.getUUID());
+        Vfx.play(level, player.position(), VfxKind.BLUT_VENE);
+        level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), player.getSoundSource(), 1f, 0.6f);
+    }
+
+    static boolean veneActive(Player player) {
+        return VENE.contains(player.getUUID());
+    }
+
+    static boolean vollstandig(Player player) {
+        SoulData data = Progression.get(player);
+        return data.isQuincy() && data.release() == VOLLSTANDIG_RELEASE;
+    }
+
+    private static void toggleVollstandig(ServerPlayer player) {
+        if (vollstandig(player)) {
+            Progression.set(player, Progression.get(player).withRelease(0));
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.vollstandig_off"));
+            return;
+        }
+        PathTechniques.use(player, PathTechnique.VOLLSTANDIG);
+    }
+
+    static void vollstandigOn(ServerPlayer player, ServerLevel level) {
+        Progression.set(player, Progression.get(player).withRelease(VOLLSTANDIG_RELEASE));
+        HOPS.put(player.getUUID(), PathStats.VOLLSTANDIG_HOPS);
+        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, player.getSoundSource(), 1f, 1.4f);
+    }
+
+    static void sklaverei(ServerPlayer player, ServerLevel level) {
+        SKLAVEREI.put(player.getUUID(), level.getGameTime() + PathStats.SKLAVEREI_TICKS);
+        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, player.getSoundSource(), 1f, 0.6f);
+    }
+
+    static boolean sklavereiActive(Player player) {
+        Long until = SKLAVEREI.get(player.getUUID());
+        return until != null && player.level().getGameTime() < until;
+    }
+
+    // ------------------------------------------------------------------ every tick
+
+    static void tick(ServerPlayer player, SoulData data) {
+        ServerLevel level = player.level();
+        long now = level.getGameTime();
+        Long sklavereiEnd = SKLAVEREI.get(player.getUUID());
+        if (sklavereiEnd != null && now >= sklavereiEnd) {
+            SKLAVEREI.remove(player.getUUID());
+            EXHAUSTED.put(player.getUUID(), now + PathStats.SKLAVEREI_EXHAUST_TICKS);
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.sklaverei_end"));
+        }
+        Long exhaustedUntil = EXHAUSTED.get(player.getUUID());
+        if (exhaustedUntil != null && now >= exhaustedUntil) {
+            EXHAUSTED.remove(player.getUUID());
+        }
+        if (vollstandig(player)) {
+            wings(player);
+        }
+        if (player.tickCount % SECOND != 0) {
+            return;
+        }
+        float drain = (veneActive(player) ? PathStats.BLUT_VENE_DRAIN : 0f)
+                + (vollstandig(player) ? Paths.extraDrain(player, data, PathStats.VOLLSTANDIG_DRAIN, false) : 0f);
+        if (EXHAUSTED.containsKey(player.getUUID())) {
+            // After Sklaverei: take back whatever regeneration Progression gives this second.
+            drain += Math.max(0f, Progression.reiatsuPerSecond(player, data));
+        }
+        data = Paths.drain(player, data, drain);
+        if (data.reiatsu() <= 0f && !player.isCreative() && (veneActive(player) || data.release() != 0)) {
+            VENE.remove(player.getUUID());
+            Progression.set(player, data.withRelease(0));
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.exhausted"));
+        }
+        PathData counters = CombatAttachments.get(player);
+        SoulData now2 = Progression.get(player);
+        Paths.advance(player, next -> switch (next) {
+            case Stage.SHIKAI -> counters.arrowsLanded() >= PathStats.QUINCY_STAGE2_ARROWS;
+            case Stage.BANKAI -> now2.hasFlag(SoulData.FLAG_VASTO_SLAIN);
+            case Stage.VISORED -> now2.hasFlag(SoulData.FLAG_INNER_HOLLOW);
+            default -> false;
+        });
+    }
+
+    /** Vollständig: slow fall and flight hops (a fresh jump press in mid-air), refreshed on landing. */
+    private static void wings(ServerPlayer player) {
+        player.resetFallDistance();
+        if (player.tickCount % PathStats.VOLLSTANDIG_WING_REFRESH == 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, PathStats.VOLLSTANDIG_WING_TICKS, 0, true, false, false), player);
+        }
+        UUID id = player.getUUID();
+        if (player.onGround()) {
+            HOPS.put(id, PathStats.VOLLSTANDIG_HOPS);
+        }
+        boolean jump = player.getLastClientInput().jump();
+        boolean fresh = jump && !JUMP_HELD.contains(id);
+        if (jump) {
+            JUMP_HELD.add(id);
+        } else {
+            JUMP_HELD.remove(id);
+        }
+        int hops = HOPS.getOrDefault(id, 0);
+        if (fresh && !player.onGround() && hops > 0) {
+            HOPS.put(id, hops - 1);
+            Vec3 v = player.getDeltaMovement();
+            Techniques.launch(player, new Vec3(v.x, PathStats.VOLLSTANDIG_HOP_SPEED, v.z));
+            player.level().playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, player.getSoundSource(), 0.6f, 1.6f);
+        }
+    }
+
+    /** Blut Vene halves the damage a Quincy takes. */
+    static float onHurt(Player victim, float amount) {
+        return veneActive(victim) ? amount * PathStats.BLUT_VENE_DAMAGE_TAKEN : amount;
+    }
+
+    /** A Heilig Pfeil (or Seele Schneider) landed on a living target: counts toward Ginrei Kojaku. */
+    static void onArrowLanded(ServerPlayer player) {
+        PathData data = CombatAttachments.get(player);
+        CombatAttachments.set(player, data.withArrowsLanded(data.arrowsLanded() + 1));
+    }
+
+    static void forget(Player player) {
+        UUID id = player.getUUID();
+        VENE.remove(id);
+        SKLAVEREI.remove(id);
+        EXHAUSTED.remove(id);
+        HOPS.remove(id);
+        JUMP_HELD.remove(id);
+    }
+
+    private Quincy() {
+    }
+}

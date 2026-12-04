@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "facing=north,fuel=0": {
+      "model": "bleachmod:block/soul_forge_0"
+    },
+    "facing=north,fuel=1": {
+      "model": "bleachmod:block/soul_forge_1"
+    },
+    "facing=north,fuel=2": {
+      "model": "bleachmod:block/soul_forge_1"
+    },
+    "facing=north,fuel=3": {
+      "model": "bleachmod:block/soul_forge_2"
+    },
+    "facing=north,fuel=4": {
+      "model": "bleachmod:block/soul_forge_2"
+    },
+    "facing=north,fuel=5": {
+      "model": "bleachmod:block/soul_forge_3"
+    },
+    "facing=north,fuel=6": {
+      "model": "bleachmod:block/soul_forge_3"
+    },
+    "facing=north,fuel=7": {
+      "model": "bleachmod:block/soul_forge_4"
+    },
+    "facing=north,fuel=8": {
+      "model": "bleachmod:block/soul_forge_4"
+    },
+    "facing=east,fuel=0": {
+      "model": "bleachmod:block/soul_forge_0",
+      "y": 90
+    },
+    "facing=east,fuel=1": {
+      "model": "bleachmod:block/soul_forge_1",
+      "y": 90
+    },
+    "facing=east,fuel=2": {
+      "model": "bleachmod:block/soul_forge_1",
+      "y": 90
+    },
+    "facing=east,fuel=3": {
+      "model": "bleachmod:block/soul_forge_2",
+      "y": 90
+    },
+    "facing=east,fuel=4": {
+      "model": "bleachmod:block/soul_forge_2",
+      "y": 90
+    },
+    "facing=east,fuel=5": {
+      "model": "bleachmod:block/soul_forge_3",
+      "y": 90
+    },
+    "facing=east,fuel=6": {
+      "model": "bleachmod:block/soul_forge_3",
+      "y": 90
+    },
+    "facing=east,fuel=7": {
+      "model": "bleachmod:block/soul_forge_4",
+      "y": 90
+    },
+    "facing=east,fuel=8": {
+      "model": "bleachmod:block/soul_forge_4",
+      "y": 90
+    },
+    "facing=south,fuel=0": {
+      "model": "bleachmod:block/soul_forge_0",
+      "y": 180
+    },
+    "facing=south,fuel=1": {
+      "model": "bleachmod:block/soul_forge_1",
+      "y": 180
+    },
+    "facing=south,fuel=2": {
+      "model": "bleachmod:block/soul_forge_1",
+      "y": 180
+    },
+    "facing=south,fuel=3": {
+      "model": "bleachmod:block/soul_forge_2",
+      "y": 180
+    },
+    "facing=south,fuel=4": {
+      "model": "bleachmod:block/soul_forge_2",
+      "y": 180
+    },
+    "facing=south,fuel=5": {
+      "model": "bleachmod:block/soul_forge_3",
+      "y": 180
+    },
+    "facing=south,fuel=6": {
+      "model": "bleachmod:block/soul_forge_3",
+      "y": 180
+    },
+    "facing=south,fuel=7": {
+      "model": "bleachmod:block/soul_forge_4",
+      "y": 180
+    },
+    "facing=south,fuel=8": {
+      "model": "bleachmod:block/soul_forge_4",
+      "y": 180
+    },
+    "facing=west,fuel=0": {
+      "model": "bleachmod:block/soul_forge_0",
+      "y": 270
+    },
+    "facing=west,fuel=1": {
+      "model": "bleachmod:block/soul_forge_1",
+      "y": 270
+    },
+    "facing=west,fuel=2": {
+      "model": "bleachmod:block/soul_forge_1",
+      "y": 270
+    },
+    "facing=west,fuel=3": {
+      "model": "bleachmod:block/soul_forge_2",
+      "y": 270
+    },
+    "facing=west,fuel=4": {
+      "model": "bleachmod:block/soul_forge_2",
+      "y": 270
+    },
+    "facing=west,fuel=5": {
+      "model": "bleachmod:block/soul_forge_3",
+      "y": 270
+    },
+    "facing=west,fuel=6": {
+      "model": "bleachmod:block/soul_forge_3",
+      "y": 270
+    },
+    "facing=west,fuel=7": {
+      "model": "bleachmod:block/soul_forge_4",
+      "y": 270
+    },
+    "facing=west,fuel=8": {
+      "model": "bleachmod:block/soul_forge_4",
+      "y": 270
+    }
+  }
+}

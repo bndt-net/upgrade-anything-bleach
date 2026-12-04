@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "abandoned_clinic",
+  "biomes": "#bleachmod:has_structure/abandoned_clinic",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

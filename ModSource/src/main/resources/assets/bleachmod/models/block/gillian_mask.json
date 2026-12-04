@@ -1,0 +1,7 @@
+{
+  "parent": "bleachmod:block/mask_trophy",
+  "textures": {
+    "mask": "bleachmod:block/gillian_mask",
+    "back": "bleachmod:block/mask_trophy_back"
+  }
+}

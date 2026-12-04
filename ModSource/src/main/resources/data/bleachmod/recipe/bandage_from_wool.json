@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "#minecraft:wool",
+    "#minecraft:wool",
+    "#minecraft:wool",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "bleachmod:bandage",
+    "count": 3
+  }
+}

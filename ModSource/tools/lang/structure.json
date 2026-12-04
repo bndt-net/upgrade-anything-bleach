@@ -1,0 +1,11 @@
+{
+  "block.bleachmod.pit_gong": "Pit Gong",
+  "block.bleachmod.vault_seal": "Vault Seal",
+  "block.bleachmod.vault_stone": "Vault Stone",
+  "message.bleachmod.pit_gong.tier": "Proving Pit: Tier %s selected.",
+  "message.bleachmod.pit_gong.offer": "Hold Kan coins and strike the gong to begin Tier %s. Sneak to change tier.",
+  "message.bleachmod.pit_gong.silent": "The Pit is silent.",
+  "message.bleachmod.vault_seal.locked": "The seal does not yield. Espada sigils: %s of %s.",
+  "message.bleachmod.vault_seal.key": "The exile key turns. The seal dissolves.",
+  "message.bleachmod.vault_seal.sigils": "The four sigils burn. The seal dissolves."
+}

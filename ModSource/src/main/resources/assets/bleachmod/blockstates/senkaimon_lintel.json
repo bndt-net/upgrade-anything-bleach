@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/senkaimon_lintel"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/senkaimon_lintel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/senkaimon_lintel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/senkaimon_lintel",
+      "y": 270
+    }
+  }
+}

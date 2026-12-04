@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:ginto_filled",
+    "bleachmod:ginto_filled",
+    "bleachmod:ginto_filled",
+    "bleachmod:ginto_filled",
+    "bleachmod:seele_schneider",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "bleachmod:ginto_sprenger",
+    "count": 5
+  }
+}

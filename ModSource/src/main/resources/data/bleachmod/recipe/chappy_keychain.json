@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:white_wool",
+    "minecraft:pink_dye",
+    "bleachmod:spirit_thread"
+  ],
+  "result": {
+    "id": "bleachmod:chappy_keychain"
+  }
+}

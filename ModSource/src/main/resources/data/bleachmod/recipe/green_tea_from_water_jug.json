@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:dried_tea",
+    "bleachmod:water_jug"
+  ],
+  "result": {
+    "id": "bleachmod:green_tea"
+  }
+}

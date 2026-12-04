@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "bleachmod:menos_shard",
+    "W": "minecraft:black_wool"
+  },
+  "pattern": [
+    "MWM",
+    "MMM"
+  ],
+  "result": {
+    "id": "bleachmod:menos_cloak"
+  }
+}

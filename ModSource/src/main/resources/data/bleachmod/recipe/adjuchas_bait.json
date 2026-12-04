@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:gillian_bait",
+    "bleachmod:menos_shard",
+    "bleachmod:menos_shard",
+    "bleachmod:menos_shard",
+    "bleachmod:menos_shard",
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal"
+  ],
+  "result": {
+    "id": "bleachmod:adjuchas_bait"
+  }
+}

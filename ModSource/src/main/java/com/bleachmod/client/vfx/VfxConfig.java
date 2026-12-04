@@ -1,0 +1,59 @@
+package com.bleachmod.client.vfx;
+
+import com.bleachmod.BleachMod;
+
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * Client config of the VFX lane, file {@code config/bleachmod-vfx-client.toml}. Registered from the client entry
+ * point through the mod's container, so the common entry point needs no change.
+ */
+public final class VfxConfig {
+    private static final ModConfigSpec SPEC;
+    private static final ModConfigSpec.BooleanValue REDUCED_MOTION;
+    private static final ModConfigSpec.BooleanValue FANCY_GLOW;
+    private static final ModConfigSpec.BooleanValue BIG_MOMENTS;
+
+    /** Set by code (for example an accessibility toggle elsewhere) to force reduced motion regardless of the file. */
+    public static volatile boolean reducedMotionOverride;
+
+    static {
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        REDUCED_MOTION = b.comment("Turns off camera shake, field-of-view kicks and screen flashes from Bleach effects.")
+                .translation("bleachmod.configuration.reducedMotion")
+                .define("reducedMotion", false);
+        FANCY_GLOW = b.comment("Additive glow for energy effects (Cero, Getsuga, auras, beams, trails). Turn off if a shader pack",
+                        "draws Bleach effects wrongly: they then use plain translucent blending.")
+                .translation("bleachmod.configuration.fancyGlow")
+                .define("fancyGlow", true);
+        BIG_MOMENTS = b.comment("Full-screen 'big moment' pass for rare large effects (Bankai, Resurreccion, Cero Oscuras ...): world-anchored",
+                        "shapes, terrain shock rings and scene dimming. Skipped automatically under a shader pack. Off: particles only.")
+                .translation("bleachmod.configuration.bigMoments")
+                .define("bigMoments", true);
+        SPEC = b.build();
+    }
+
+    static void register() {
+        ModList.get().getModContainerById(BleachMod.MODID)
+                .ifPresent(container -> container.registerConfig(ModConfig.Type.CLIENT, SPEC, "bleachmod-vfx-client.toml"));
+    }
+
+    public static boolean reducedMotion() {
+        return reducedMotionOverride || (SPEC.isLoaded() && REDUCED_MOTION.getAsBoolean());
+    }
+
+    /** Additive glow on (default). Off: glow particles and meshes fall back to the vanilla translucent blend. */
+    public static boolean fancyGlow() {
+        return !SPEC.isLoaded() || FANCY_GLOW.getAsBoolean();
+    }
+
+    /** The full-screen big-moment pass is wanted (default); {@link VfxBigMoment} also checks for shader packs. */
+    public static boolean bigMoments() {
+        return !SPEC.isLoaded() || BIG_MOMENTS.getAsBoolean();
+    }
+
+    private VfxConfig() {
+    }
+}

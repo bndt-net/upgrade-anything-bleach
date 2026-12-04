@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:moon_lily",
+    "bleachmod:moon_lily",
+    "bleachmod:healing_salve"
+  ],
+  "result": {
+    "id": "bleachmod:moon_salve"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:moon_lily"
+    }
+  ]
+}

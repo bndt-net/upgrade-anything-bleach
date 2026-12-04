@@ -1,0 +1,284 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "bleachmod:block/hollow_bait_flesh",
+    "bone": "bleachmod:block/hollow_bait_bone",
+    "flesh": "bleachmod:block/hollow_bait_flesh"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            14,
+            12,
+            16
+          ],
+          "texture": "#bone"
+        },
+        "south": {
+          "uv": [
+            4,
+            14,
+            12,
+            16
+          ],
+          "texture": "#bone"
+        },
+        "east": {
+          "uv": [
+            4,
+            14,
+            12,
+            16
+          ],
+          "texture": "#bone"
+        },
+        "west": {
+          "uv": [
+            4,
+            14,
+            12,
+            16
+          ],
+          "texture": "#bone"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#bone"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#bone",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        5
+      ],
+      "to": [
+        11,
+        4,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            12,
+            11,
+            14
+          ],
+          "texture": "#flesh"
+        },
+        "south": {
+          "uv": [
+            5,
+            12,
+            11,
+            14
+          ],
+          "texture": "#flesh"
+        },
+        "east": {
+          "uv": [
+            5,
+            12,
+            11,
+            14
+          ],
+          "texture": "#flesh"
+        },
+        "west": {
+          "uv": [
+            5,
+            12,
+            11,
+            14
+          ],
+          "texture": "#flesh"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#flesh"
+        },
+        "down": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#flesh"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        4,
+        6
+      ],
+      "to": [
+        10,
+        5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            11,
+            10,
+            12
+          ],
+          "texture": "#flesh"
+        },
+        "south": {
+          "uv": [
+            6,
+            11,
+            10,
+            12
+          ],
+          "texture": "#flesh"
+        },
+        "east": {
+          "uv": [
+            7,
+            11,
+            10,
+            12
+          ],
+          "texture": "#flesh"
+        },
+        "west": {
+          "uv": [
+            6,
+            11,
+            9,
+            12
+          ],
+          "texture": "#flesh"
+        },
+        "up": {
+          "uv": [
+            6,
+            6,
+            10,
+            9
+          ],
+          "texture": "#flesh"
+        },
+        "down": {
+          "uv": [
+            6,
+            7,
+            10,
+            10
+          ],
+          "texture": "#flesh"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        2,
+        4
+      ],
+      "to": [
+        11,
+        6,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            10,
+            7,
+            14
+          ],
+          "texture": "#bone"
+        },
+        "south": {
+          "uv": [
+            9,
+            10,
+            11,
+            14
+          ],
+          "texture": "#bone"
+        },
+        "east": {
+          "uv": [
+            10,
+            10,
+            12,
+            14
+          ],
+          "texture": "#bone"
+        },
+        "west": {
+          "uv": [
+            4,
+            10,
+            6,
+            14
+          ],
+          "texture": "#bone"
+        },
+        "up": {
+          "uv": [
+            9,
+            4,
+            11,
+            6
+          ],
+          "texture": "#bone"
+        },
+        "down": {
+          "uv": [
+            9,
+            10,
+            11,
+            12
+          ],
+          "texture": "#bone"
+        }
+      }
+    }
+  ]
+}

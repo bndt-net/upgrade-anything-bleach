@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": "minecraft:brick",
+    "P": "bleachmod:senkaimon_frame"
+  },
+  "pattern": [
+    "BBB",
+    "PPP"
+  ],
+  "result": {
+    "count": 3,
+    "id": "bleachmod:senkaimon_lintel"
+  }
+}

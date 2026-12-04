@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": "bleachmod:negacion_crystal",
+    "M": "bleachmod:menos_shard"
+  },
+  "pattern": [
+    " N ",
+    "NMN",
+    " N "
+  ],
+  "result": {
+    "id": "bleachmod:caja_negacion"
+  }
+}

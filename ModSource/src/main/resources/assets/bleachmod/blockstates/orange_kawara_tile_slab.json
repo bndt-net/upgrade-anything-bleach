@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bleachmod:block/orange_kawara_tile_slab"
+    },
+    "type=double": {
+      "model": "bleachmod:block/orange_kawara_tiles"
+    },
+    "type=top": {
+      "model": "bleachmod:block/orange_kawara_tile_slab_top"
+    }
+  }
+}

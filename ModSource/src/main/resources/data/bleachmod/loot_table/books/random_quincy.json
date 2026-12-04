@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_quincy_and_the_great_purge",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/the_balance_of_souls",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bleachmod:books/on_souls_and_hollows",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

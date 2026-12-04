@@ -1,0 +1,15 @@
+{
+  "bleachmod.configuration.reducedMotion": "Reduced motion",
+  "bleachmod.configuration.reducedMotion.tooltip": "Turns off camera shake, field-of-view kicks, screen flashes, scene dimming, white-outs and colour split from Bleach effects.",
+  "bleachmod.configuration.fancyGlow": "Glowing energy",
+  "bleachmod.configuration.fancyGlow.tooltip": "Additive glow for Reiatsu, Cero, Getsuga, beams and trails. Turn off if a shader pack draws Bleach effects wrongly.",
+  "bleachmod.configuration.bigMoments": "Big moments",
+  "bleachmod.configuration.bigMoments.tooltip": "Full-screen pass for Bankai, Resurreccion, Cero Oscuras and other rare large effects. Skipped automatically under a shader pack.",
+  "bleachmod.vfx.stats": "VFX particles: %s / %s, effects running: %s / %s",
+  "bleachmod.vfx.stats_mesh": "Meshes: ribbons %s/%s, beams %s/%s, rings %s/%s, arcs %s/%s, decals %s/%s",
+  "bleachmod.vfx.stats_glow_on": "Glow: additive",
+  "bleachmod.vfx.stats_glow_off": "Glow: translucent (fancyGlow off)",
+  "bleachmod.vfx.stats_big_on": "Big moments: on, %s of %s slots in use",
+  "bleachmod.vfx.stats_big_off": "Big moments: off (config, shader pack or failed pipeline), %s of %s",
+  "bleachmod.vfx.unknown_kind": "Unknown effect: %s"
+}

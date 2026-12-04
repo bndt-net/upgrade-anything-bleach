@@ -1,0 +1,80 @@
+package com.bleachmod.vfx;
+
+import java.util.function.Supplier;
+
+import com.bleachmod.BleachMod;
+
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * The VFX lane's particle types. Each one is a sprite family drawn by {@code tools/vfx/draw_particles.py}
+ * (the json in {@code assets/bleachmod/particles/} lists its frames). Behaviour is configured on the client per spawn,
+ * so the server never sends these: it sends a {@link VfxPayload} and the client builds the effect.
+ */
+public final class VfxParticles {
+    static final DeferredRegister<ParticleType<?>> REGISTER = DeferredRegister.create(Registries.PARTICLE_TYPE, BleachMod.MODID);
+
+    /** Reiatsu flame tongue, 4 frames by age. Tintable. */
+    public static final Supplier<SimpleParticleType> WISP = simple("wisp");
+    /** Reishi mote: glow, dot, twinkle (3 frames, picked per spawn). Tintable. */
+    public static final Supplier<SimpleParticleType> MOTE = simple("mote");
+    /** Slash / Getsuga crescent, 3 frames by age (thick to broken). Tintable. */
+    public static final Supplier<SimpleParticleType> CRESCENT = simple("crescent");
+    /** Flat shockwave ring: thick (0) or thin (1). Tintable. */
+    public static final Supplier<SimpleParticleType> RING = simple("ring");
+    /** Hollow-mask shard, 4 shapes. Own colours. */
+    public static final Supplier<SimpleParticleType> SHARD = simple("shard");
+    /** Ember, 3 frames by age (hot to dim). Tintable. */
+    public static final Supplier<SimpleParticleType> EMBER = simple("ember");
+    /** Spark streak pointing up (long, short). Tintable. */
+    public static final Supplier<SimpleParticleType> SPARK = simple("spark");
+    /** Dust puff, 4 frames by age. Tintable. */
+    public static final Supplier<SimpleParticleType> DUST = simple("dust");
+    /** Light streak: tiling column segment (0) or tapered line (1). Tintable. */
+    public static final Supplier<SimpleParticleType> STREAK = simple("streak");
+    /** Hell Butterfly, 2-frame flap. Own colours. */
+    public static final Supplier<SimpleParticleType> BUTTERFLY = simple("butterfly");
+    /** Garganta tear, 3 frames (thin to wide). Own colours. */
+    public static final Supplier<SimpleParticleType> RIFT = simple("rift");
+    /** Soft round glow. Tintable. */
+    public static final Supplier<SimpleParticleType> GLOW = simple("glow");
+    /** Senkaimon paper-door light panel. Tintable. */
+    public static final Supplier<SimpleParticleType> SHOJI = simple("shoji");
+    /** Katana flare. Tintable. */
+    public static final Supplier<SimpleParticleType> SWORD = simple("sword");
+    /** Shunpo afterimage figure. Tintable. */
+    public static final Supplier<SimpleParticleType> SILHOUETTE = simple("silhouette");
+    // ---- pass 2 sprite families (tools/vfx/draw_particles.py)
+    /** Sakura petal, 4 tumbling poses. Tintable (drawn near white with a pale-pink base). */
+    public static final Supplier<SimpleParticleType> PETAL = simple("petal");
+    /** Ice crystal / frost flake, 4 shapes. Tintable. */
+    public static final Supplier<SimpleParticleType> FLAKE = simple("flake");
+    /** Fire tongue flipbook, 6 frames by age, eroding at the end. Tintable (white-hot core drawn brighter). */
+    public static final Supplier<SimpleParticleType> FLAME = simple("flame");
+    /** Lightning zigzag, 3 shapes. Tintable. */
+    public static final Supplier<SimpleParticleType> BOLT = simple("bolt");
+    /** Star-shaped impact burst flipbook, 5 frames by age (hot star to eroded spikes). Tintable. */
+    public static final Supplier<SimpleParticleType> BURST = simple("burst");
+    /** Wing: 0 Quincy light wing, 1 ice-dragon wing. Tintable. Drawn as a right wing; mirrored by roll. */
+    public static final Supplier<SimpleParticleType> WING = simple("wing");
+    /** Suzumebachi hornet crest (Homonka mark). Tintable. */
+    public static final Supplier<SimpleParticleType> CREST = simple("crest");
+    /** Name Slip paper burning away, 5 frames by age. Own colours. */
+    public static final Supplier<SimpleParticleType> PAPER = simple("paper");
+    /** Blut Vene vein web, 2 frames. Tintable. */
+    public static final Supplier<SimpleParticleType> VEIN = simple("vein");
+    /** Crimson stitch / thread cross, 2 frames. Tintable. */
+    public static final Supplier<SimpleParticleType> STITCH = simple("stitch");
+
+    private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
+        // overrideLimiter = true: these only ever come from deliberate effects with their own budgets.
+        return REGISTER.register(name, () -> new SimpleParticleType(true));
+    }
+
+    private VfxParticles() {
+    }
+}

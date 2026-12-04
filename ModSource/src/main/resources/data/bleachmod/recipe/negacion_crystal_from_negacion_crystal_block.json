@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:negacion_crystal_block"
+  ],
+  "result": {
+    "id": "bleachmod:negacion_crystal",
+    "count": 9
+  }
+}

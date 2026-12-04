@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "bleachmod:adjuchas_hide"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "bleachmod:adjuchas_hide"
+      }
+    ]
+  }
+}

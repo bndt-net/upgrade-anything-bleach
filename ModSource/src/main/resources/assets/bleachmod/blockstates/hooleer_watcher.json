@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "bleachmod:block/hooleer_watcher"
+    },
+    "powered=true": {
+      "model": "bleachmod:block/hooleer_watcher_on"
+    }
+  }
+}

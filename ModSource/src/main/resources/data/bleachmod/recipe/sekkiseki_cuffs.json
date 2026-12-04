@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "bleachmod:sekkiseki_shard",
+    "C": "minecraft:iron_chain",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "S S",
+    "CIC",
+    "S S"
+  ],
+  "result": {
+    "id": "bleachmod:sekkiseki_cuffs"
+  }
+}

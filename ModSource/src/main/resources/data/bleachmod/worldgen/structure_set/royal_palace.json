@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1149537114,
+    "separation": 31,
+    "spacing": 32
+  },
+  "structures": [
+    {
+      "structure": "bleachmod:royal_palace",
+      "weight": 1
+    }
+  ]
+}

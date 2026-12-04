@@ -1,0 +1,295 @@
+package com.bleachmod.combat;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import com.bleachmod.core.ModKeys;
+import com.bleachmod.vfx.Vfx;
+import com.bleachmod.vfx.VfxKind;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The one projectile entity of the mod: Getsuga Tensho, Cero, acid spit, leech bombs. Spawn it through {@link Projectiles}.
+ * Never breaks blocks. Hollows' projectiles do not hurt other Hollows.
+ */
+public class BleachProjectile extends ThrowableItemProjectile {
+    /** Upward part of a knockback push, so targets leave the ground. */
+    private static final double KNOCKBACK_LIFT = 0.25;
+    private float damage;
+    private float dealt;
+    /** Burst radius for this shot; negative = the kind's own. */
+    private double blast = -1;
+    private final Set<Integer> struck = new HashSet<>();
+    /** Pierces even if its kind does not (Vollständig arrows, Completed Fullbring's blade wave). */
+    private boolean piercing;
+    /** Horizontal push given to each living thing it damages (Bringer Blast); 0 = none. */
+    private double knockback;
+
+    public BleachProjectile(EntityType<? extends BleachProjectile> type, Level level) {
+        super(type, level);
+    }
+
+    BleachProjectile(LivingEntity owner, ProjectileKind kind, float damage) {
+        this(owner, new ItemStack(kind.displayItem()), damage);
+    }
+
+    /** A projectile carrying a real stack (a Ginto with its spell, a Seele Schneider, a pulled block). */
+    BleachProjectile(LivingEntity owner, ItemStack carried, float damage) {
+        super(CombatEntities.PROJECTILE.get(), owner, owner.level(), carried);
+        this.damage = damage;
+    }
+
+    /** A projectile that starts at {@code from} instead of the owner's eyes (Soul Pull). */
+    BleachProjectile(LivingEntity owner, Vec3 from, ItemStack carried, float damage) {
+        super(CombatEntities.PROJECTILE.get(), from.x, from.y, from.z, owner.level(), carried);
+        setOwner(owner);
+        this.damage = damage;
+    }
+
+    public void setPiercing(boolean piercing) {
+        this.piercing = piercing;
+    }
+
+    public void setKnockback(double knockback) {
+        this.knockback = knockback;
+    }
+
+    private boolean pierces() {
+        return piercing || kind().pierce;
+    }
+
+    /** Overrides the kind's burst radius for this shot (Nake in Bankai, Hikotsu Taiho). */
+    public void setBlast(double radius) {
+        this.blast = radius;
+    }
+
+    private double blastRadius() {
+        return blast >= 0 ? blast : kind().blast;
+    }
+
+    public ProjectileKind kind() {
+        return ProjectileKind.byItem(getItem().getItem());
+    }
+
+    @Override
+    protected Item getDefaultItem() {
+        return CombatItems.GETSUGA_TENSHO.get();
+    }
+
+    @Override
+    protected double getDefaultGravity() {
+        return kind().gravity;
+    }
+
+    @Override
+    protected float getAirDrag() {
+        return kind().gravity == 0 ? 1f : super.getAirDrag();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(level() instanceof ServerLevel server) || isRemoved()) {
+            return;
+        }
+        if (level().getBlockState(blockPosition()).is(CombatHooks.SEKKISEKI)) {
+            // Through the gaps of Sekkiseki bars: stopped all the same.
+            fizzle(server);
+            return;
+        }
+        ProjectileKind kind = kind();
+        if (Projectiles.isCero(kind) && GintoSpell.absorbCero(server, position())) {
+            // A Wolke cushion eats one Cero (Design/Expansion.md section 14).
+            discard();
+            return;
+        }
+        if (!kind.clientTrail()) {
+            server.sendParticles(kind.trail, getX(), getY(), getZ(), 3, 0.15, 0.15, 0.15, 0.0);
+        }
+        if (kind.sweep > 0) {
+            for (Entity entity : server.getEntities(this, getBoundingBox().inflate(kind.sweep), this::canHitEntity)) {
+                strike(server, entity);
+                if (isRemoved()) {
+                    return;
+                }
+            }
+        }
+        if (tickCount > kind.lifetime) {
+            burst(server);
+            discard();
+        }
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        if (!(entity instanceof LivingEntity) || struck.contains(entity.getId()) || !super.canHitEntity(entity)) {
+            return false;
+        }
+        Entity owner = getOwner();
+        if (owner == null) {
+            return true;
+        }
+        if (entity == owner || entity.isAlliedTo(owner)) {
+            return false;
+        }
+        if (entity instanceof OwnableEntity pet && pet.getOwner() == owner) {
+            return false;
+        }
+        return !(ModKeys.tierOf(owner) > 0 && ModKeys.tierOf(entity) > 0);
+    }
+
+    @Override
+    protected void onHitEntity(EntityHitResult hitResult) {
+        if (level() instanceof ServerLevel server && !isRemoved()) {
+            strike(server, hitResult.getEntity());
+        }
+    }
+
+    @Override
+    protected void onHitBlock(BlockHitResult hitResult) {
+        super.onHitBlock(hitResult);
+        if (level() instanceof ServerLevel server && !isRemoved()) {
+            if (level().getBlockState(hitResult.getBlockPos()).is(CombatHooks.SEKKISEKI)) {
+                fizzle(server);
+                return;
+            }
+            burst(server);
+            discard();
+        }
+    }
+
+    /**
+     * Sekkiseki (stone, bricks, bars) drinks the shot: it stops without effect (Design/Expansion.md 9.1). A real Seele
+     * Schneider still falls to the ground.
+     */
+    private void fizzle(ServerLevel server) {
+        server.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.01);
+        server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.4f, 1.6f);
+        if (kind().dropsItem()) {
+            ItemEntity blade = new ItemEntity(server, getX(), getY(), getZ(), getItem().copyWithCount(1), 0, 0, 0);
+            blade.setDefaultPickUpDelay();
+            server.addFreshEntity(blade);
+        }
+        discard();
+    }
+
+    private DamageSource source() {
+        Entity owner = getOwner();
+        return owner instanceof LivingEntity living ? damageSources().mobProjectile(this, living) : damageSources().thrown(this, owner);
+    }
+
+    private void strike(ServerLevel server, Entity entity) {
+        if (!struck.add(entity.getId())) {
+            return;
+        }
+        hurt(server, entity, damage);
+        if (!pierces()) {
+            burst(server);
+            discard();
+        }
+    }
+
+    private void hurt(ServerLevel server, Entity entity, float amount) {
+        ProjectileKind kind = kind();
+        if (kind == ProjectileKind.HEILIG_PFEIL && entity instanceof LivingEntity volleyTarget) {
+            // Licht Regen: every arrow of a volley must land, not only the first in the hurt cooldown (Balance.md).
+            volleyTarget.setInvulnerableTime(0);
+        }
+        if (entity.hurtServer(server, source(), amount)) {
+            dealt += amount;
+            if (kind.effect != null && entity instanceof LivingEntity living) {
+                living.addEffect(new MobEffectInstance(kind.effect, kind.effectTicks), this);
+            }
+            if (kind.onHit != null && entity instanceof LivingEntity living && living.isAlive()) {
+                kind.onHit.accept(living);
+            }
+            if (knockback > 0 && entity instanceof LivingEntity living && living.isAlive()) {
+                Vec3 push = getDeltaMovement().multiply(1, 0, 1);
+                if (push.lengthSqr() > 1.0E-6) {
+                    Techniques.push(living, living.getDeltaMovement().add(push.normalize().scale(knockback)).add(0, KNOCKBACK_LIFT, 0));
+                }
+            }
+            if (getOwner() instanceof ServerPlayer shooter && entity instanceof LivingEntity living) {
+                PathEvents.onProjectileHit(shooter, kind, living);
+            }
+        }
+    }
+
+    /** Splash damage around the projectile, then the leech heal. Called once, right before the projectile goes. */
+    private void burst(ServerLevel server) {
+        ProjectileKind kind = kind();
+        double radius = blastRadius();
+        VfxKind impact = kind.impactVfx();
+        if (impact != null) {
+            Vfx.play(server, position(), impact, getDeltaMovement(), kind.vfxScale(Math.max(radius, 0)), kind.vfxColor());
+        }
+        if (radius > 0) {
+            if (impact == null) {
+                server.sendParticles(kind.trail, getX(), getY(), getZ(), 40, radius / 2, radius / 2, radius / 2, 0.05);
+            }
+            if (kind.loud) {
+                server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), (int) Math.ceil(radius), radius / 3, radius / 3, radius / 3, 0.0);
+                server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, (float) Math.min(4, radius / 2), 1.1f);
+            }
+            for (Entity entity : server.getEntities(this, getBoundingBox().inflate(radius), this::canHitEntity)) {
+                struck.add(entity.getId());
+                hurt(server, entity, damage * kind.blastFraction);
+            }
+        } else if (impact == null) {
+            server.sendParticles(kind.trail, getX(), getY(), getZ(), 12, 0.3, 0.3, 0.3, 0.02);
+        }
+        if (kind.dropsItem()) {
+            // The blade or spear is real: it falls where the shot ends, ready to be picked up.
+            ItemEntity blade = new ItemEntity(server, getX(), getY(), getZ(), getItem().copyWithCount(1), 0, 0, 0);
+            blade.setDefaultPickUpDelay();
+            server.addFreshEntity(blade);
+        } else if (kind == ProjectileKind.GINTO) {
+            GintoSpell spell = GintoSpell.of(getItem());
+            if (spell != null) {
+                spell.cast(server, position(), getOwner() instanceof ServerPlayer thrower ? thrower : null);
+            }
+        }
+        if (kind == ProjectileKind.LEECH_BOMB && dealt > 0 && getOwner() instanceof LivingEntity owner && owner.isAlive()) {
+            owner.heal(dealt * ProjectileKind.LEECH_HEAL_FRACTION);
+        }
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putFloat("Damage", damage);
+        output.putDouble("Blast", blast);
+        output.putBoolean("Piercing", piercing);
+        output.putDouble("Knockback", knockback);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        damage = input.getFloatOr("Damage", 0f);
+        blast = input.getDoubleOr("Blast", -1);
+        piercing = input.getBooleanOr("Piercing", false);
+        knockback = input.getDoubleOr("Knockback", 0);
+    }
+}

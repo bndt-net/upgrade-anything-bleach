@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:campfire",
+    "minecraft:soul_campfire",
+    "minecraft:furnace",
+    "minecraft:smoker",
+    "minecraft:blast_furnace",
+    "minecraft:fire",
+    "minecraft:soul_fire",
+    "minecraft:lava",
+    "minecraft:magma_block",
+    {
+      "id": "bleachmod:soul_forge",
+      "required": false
+    },
+    {
+      "id": "bleachmod:summoning_brazier",
+      "required": false
+    }
+  ]
+}

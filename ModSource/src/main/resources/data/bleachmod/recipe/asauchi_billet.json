@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:spirit_steel_block",
+    "bleachmod:condensed_reishi",
+    "bleachmod:condensed_reishi",
+    "bleachmod:tempering_stone",
+    "bleachmod:vasto_core"
+  ],
+  "result": {
+    "id": "bleachmod:asauchi_billet"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:asauchi_billet"
+    }
+  ]
+}

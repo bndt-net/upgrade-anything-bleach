@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:spirit_steel_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "bleachmod:spirit_steel_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:spirit_steel_ingot"
+    }
+  ]
+}

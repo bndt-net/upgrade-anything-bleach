@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "bleachmod:sekkiseki_shard",
+    "K": "minecraft:stick"
+  },
+  "pattern": [
+    "S",
+    "S",
+    "K"
+  ],
+  "result": {
+    "id": "bleachmod:sekkiseki_dagger"
+  }
+}

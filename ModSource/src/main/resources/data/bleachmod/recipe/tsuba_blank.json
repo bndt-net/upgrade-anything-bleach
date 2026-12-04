@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:spirit_steel_ingot",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "bleachmod:tsuba_blank"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:tsuba_blank"
+    }
+  ]
+}

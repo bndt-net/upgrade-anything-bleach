@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:ginto_filled",
+    "bleachmod:ginto_filled",
+    "bleachmod:reishi_crystal",
+    "minecraft:quartz"
+  ],
+  "result": {
+    "id": "bleachmod:ginto_heizen",
+    "count": 2
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:add",
+  "left": 72.0,
+  "right": {
+    "type": "minecraft:mul",
+    "left": 32.0,
+    "right": "bleachmod:soul_society/surface_offset"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "minecraft:glass_bottle",
+    "bleachmod:reishi_dust"
+  ],
+  "result": {
+    "id": "bleachmod:ginto",
+    "count": 2
+  }
+}

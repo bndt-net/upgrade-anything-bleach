@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "#minecraft:wool",
+    "#minecraft:wool",
+    "#minecraft:wool",
+    "bleachmod:tatami",
+    "bleachmod:tatami"
+  ],
+  "result": {
+    "id": "bleachmod:meditation_mat"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:tatami"
+    }
+  ]
+}

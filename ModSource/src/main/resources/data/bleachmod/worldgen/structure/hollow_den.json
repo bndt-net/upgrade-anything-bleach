@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:site",
+  "site": "hollow_den",
+  "biomes": "#bleachmod:has_structure/hollow_den",
+  "spawn_overrides": {},
+  "step": "underground_structures",
+  "terrain_adaptation": "none"
+}

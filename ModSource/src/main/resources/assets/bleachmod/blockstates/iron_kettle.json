@@ -1,0 +1,154 @@
+{
+  "variants": {
+    "boiling=false,facing=north,water=0": {
+      "model": "bleachmod:block/iron_kettle"
+    },
+    "boiling=false,facing=north,water=1": {
+      "model": "bleachmod:block/iron_kettle"
+    },
+    "boiling=false,facing=north,water=2": {
+      "model": "bleachmod:block/iron_kettle"
+    },
+    "boiling=false,facing=north,water=3": {
+      "model": "bleachmod:block/iron_kettle"
+    },
+    "boiling=false,facing=north,water=4": {
+      "model": "bleachmod:block/iron_kettle"
+    },
+    "boiling=false,facing=east,water=0": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 90
+    },
+    "boiling=false,facing=east,water=1": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 90
+    },
+    "boiling=false,facing=east,water=2": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 90
+    },
+    "boiling=false,facing=east,water=3": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 90
+    },
+    "boiling=false,facing=east,water=4": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 90
+    },
+    "boiling=false,facing=south,water=0": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 180
+    },
+    "boiling=false,facing=south,water=1": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 180
+    },
+    "boiling=false,facing=south,water=2": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 180
+    },
+    "boiling=false,facing=south,water=3": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 180
+    },
+    "boiling=false,facing=south,water=4": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 180
+    },
+    "boiling=false,facing=west,water=0": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 270
+    },
+    "boiling=false,facing=west,water=1": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 270
+    },
+    "boiling=false,facing=west,water=2": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 270
+    },
+    "boiling=false,facing=west,water=3": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 270
+    },
+    "boiling=false,facing=west,water=4": {
+      "model": "bleachmod:block/iron_kettle",
+      "y": 270
+    },
+    "boiling=true,facing=north,water=0": {
+      "model": "bleachmod:block/iron_kettle_boiling"
+    },
+    "boiling=true,facing=north,water=1": {
+      "model": "bleachmod:block/iron_kettle_boiling"
+    },
+    "boiling=true,facing=north,water=2": {
+      "model": "bleachmod:block/iron_kettle_boiling"
+    },
+    "boiling=true,facing=north,water=3": {
+      "model": "bleachmod:block/iron_kettle_boiling"
+    },
+    "boiling=true,facing=north,water=4": {
+      "model": "bleachmod:block/iron_kettle_boiling"
+    },
+    "boiling=true,facing=east,water=0": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 90
+    },
+    "boiling=true,facing=east,water=1": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 90
+    },
+    "boiling=true,facing=east,water=2": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 90
+    },
+    "boiling=true,facing=east,water=3": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 90
+    },
+    "boiling=true,facing=east,water=4": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 90
+    },
+    "boiling=true,facing=south,water=0": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 180
+    },
+    "boiling=true,facing=south,water=1": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 180
+    },
+    "boiling=true,facing=south,water=2": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 180
+    },
+    "boiling=true,facing=south,water=3": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 180
+    },
+    "boiling=true,facing=south,water=4": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 180
+    },
+    "boiling=true,facing=west,water=0": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 270
+    },
+    "boiling=true,facing=west,water=1": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 270
+    },
+    "boiling=true,facing=west,water=2": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 270
+    },
+    "boiling=true,facing=west,water=3": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 270
+    },
+    "boiling=true,facing=west,water=4": {
+      "model": "bleachmod:block/iron_kettle_boiling",
+      "y": 270
+    }
+  }
+}

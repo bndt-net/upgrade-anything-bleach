@@ -1,0 +1,15 @@
+# Outside material: re-download instead (see References/README.md). Never publish decompiled game sources.
+References/
+# Build output and dev run folders
+ModSource/build/
+ModSource/.gradle/
+ModSource/run/
+ModSource/run-*/
+ModSource/repo/
+Pack/out/
+logs/
+__pycache__/
+*.pyc
+# Other sessions' scratch work
+GeckoBenchTrial/
+/PathStats.java

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "bleachmod:spirit_thread"
+  }
+}

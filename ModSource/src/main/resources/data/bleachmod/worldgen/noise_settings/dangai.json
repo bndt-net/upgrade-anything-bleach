@@ -1,0 +1,23 @@
+{
+  "noise": {
+    "min_y": 0,
+    "height": 128
+  },
+  "default_block": "bleachmod:koryu",
+  "default_fluid": "minecraft:air",
+  "noise_router": {
+    "temperature": 0.0,
+    "vegetation": 0.0,
+    "continents": 0.0,
+    "ridges": 0.0,
+    "erosion": 0.0,
+    "depth": 0.0,
+    "chunk_surface_level": 0.0,
+    "final_density": "bleachmod:dangai/final_density"
+  },
+  "material_rule": "bleachmod:dangai",
+  "spawn_target": [],
+  "sea_level": 0,
+  "disable_mob_generation": true,
+  "legacy_random_source": false
+}

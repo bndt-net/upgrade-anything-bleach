@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal",
+    "bleachmod:reishi_crystal"
+  ],
+  "result": {
+    "id": "bleachmod:condensed_reishi"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:condensed_reishi"
+    }
+  ]
+}

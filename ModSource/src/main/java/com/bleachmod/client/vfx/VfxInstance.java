@@ -1,0 +1,75 @@
+package com.bleachmod.client.vfx;
+
+import com.bleachmod.vfx.VfxKind;
+
+import net.minecraft.world.entity.Entity;
+
+/** One running effect: where, which way, how big, and how much of its budget is left. Mutable; one per play. */
+final class VfxInstance {
+    VfxKind kind;
+    VfxGraph.Effect graph;
+    /** Origin; follows {@link #follow} each tick when set. */
+    double x, y, z;
+    /** Direction, normalised (all zero when the caller gave none); {@link #dirLen} is the length it came with. */
+    float dx, dy, dz;
+    float dirLen;
+    float scale = 1f;
+    /** 0xRRGGBB tint from the caller, or -1; {@link #effectColor} is the effect's own. */
+    int color = -1;
+    int effectColor;
+    Entity follow;
+    /** Origin at the middle of the followed entity's box (projectiles) instead of its feet. */
+    boolean followMid;
+    /** Direction follows the followed entity's motion each tick (projectiles). */
+    boolean trackVelocity;
+    /** The follow entity is the local player. */
+    boolean local;
+    /** ... and the camera is in first person (keep things out of the player's face). */
+    boolean firstPerson;
+    int age;
+    /** Looping instances stop when the clock passes this (the driver refreshes it every tick). */
+    int keepUntil;
+    /** Secondary layers allowed (near enough and particle setting above Minimal). */
+    boolean secondary = true;
+    /** Count multiplier from the particle setting (and distance, for continuous sources). */
+    float density = 1f;
+    int budget;
+    int spawned;
+    /** Fractional spawn accumulator for per-tick rates. */
+    float acc;
+    /** Stepped once already this tick (started from a packet or watcher). */
+    boolean justAdded;
+    /** Held alive like a looping effect while its driver keeps refreshing {@link #keepUntil} (projectile trails). */
+    boolean hold;
+    /** Ended and removed from the timeline. */
+    boolean dead;
+    /** The ribbon this instance feeds (MRIBBON layer), released when the instance ends. */
+    VfxMesh.Ribbon ribbon;
+
+    /** {@code count} scaled by density, never below 1. */
+    int n(float count) {
+        return Math.max(1, Math.round(count * density));
+    }
+
+    /** How many to spawn this tick for an average of {@code perTick} (scaled by density). */
+    int take(float perTick) {
+        acc += perTick * density;
+        int k = (int) acc;
+        acc -= k;
+        return k;
+    }
+
+    boolean hasDir() {
+        return dirLen > 1.0e-4f;
+    }
+
+    /** Length for beams and lines along the direction: the direction's own length (callers pass reach that way). */
+    float beamLength() {
+        return hasDir() ? Math.min(dirLen, 64f) : 4f * scale;
+    }
+
+    /** Height of the face above the origin: the follow entity's eyes, or a standing player's. */
+    double faceY() {
+        return follow != null ? follow.getEyeY() : y + 1.62 * scale;
+    }
+}

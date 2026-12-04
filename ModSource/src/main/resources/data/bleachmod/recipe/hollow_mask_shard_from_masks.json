@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#bleachmod:hollow_masks",
+    "#bleachmod:hollow_masks",
+    "#bleachmod:hollow_masks",
+    "#bleachmod:hollow_masks"
+  ],
+  "result": {
+    "id": "bleachmod:hollow_mask_shard"
+  }
+}

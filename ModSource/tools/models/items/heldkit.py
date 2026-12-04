@@ -1,0 +1,645 @@
+"""heldkit: toolkit for 3D held-item models in the Minecraft 26.3 cuboid JSON format.
+
+An item gets two looks: the drawn sprite (inventory, ground, item frame, shelf) and a model made of
+many small cuboids for the hands and the head. This module builds that model, paints its texture
+and writes the files. Checked against the 26.3 sources (see Research/ResearchLibrary.md,
+"Held item models (26.3)"):
+
+  * element from/to must lie in [-16, 32] on every axis (CuboidModelElement.Deserializer)
+  * element rotation is free: {"origin", "x", "y", "z"} in degrees, applied as Rz * Ry * Rx about
+    the origin (CuboidRotation.EulerXYZRotation, matrix rotationZYX); no 22.5 degree steps
+  * face uv is [u0, v0, u1, v1] in 0..16 units of the texture; vertex order from FaceInfo
+  * display transform: rotation (Rx * Ry * Rz), translation in 1/16 block clamped to +-80,
+    scale clamped to +-4; the left hand mirrors the right one automatically
+
+Coordinates: model units (16 = one block). A sword is built standing on +Y (pommel low, tip high),
+blade width on X (cutting edge toward +X), thickness on Z.
+
+Building blocks
+  Frame(R, t)                    a rigid placement; frames compose with  a @ b
+  m.box(lo, hi, mat, fr)         one cuboid given in the frame's local coordinates
+  m.octagon(fr, y0, y1, r, mat)  a regular octagonal prism along local Y (four planks)
+  m.ellipse_disc(...)            stepped oval plate (tsuba)
+
+Painting: every visible face gets its own rectangle in the texture. Each texel is shaded from its
+3D position: material ramp, a soft baked light, bevel highlights on exposed convex edges, a dark rim
+on the shadow side, contact shadow where other parts are close, fine noise, and the material's own
+pattern (wrap diamonds, hamon line, stripes ...).
+"""
+import json
+import math
+import os
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOLS = os.path.dirname(os.path.dirname(HERE))           # ModSource/tools
+MODSRC = os.path.dirname(TOOLS)                           # ModSource
+ASSETS = os.path.join(MODSRC, "src", "main", "resources", "assets", "bleachmod")
+MODEL_DIR = os.path.join(ASSETS, "models", "item")
+ITEMDEF_DIR = os.path.join(ASSETS, "items")
+TEX_DIR = os.path.join(ASSETS, "textures", "item", "held")
+SPRITE_DIR = os.path.join(ASSETS, "textures", "item")
+PREVIEW_DIR = os.path.join(TOOLS, "preview", "held")
+
+MIN_EXTENT, MAX_EXTENT = -16.0, 32.0      # CuboidModelElement.Deserializer
+MAX_TRANSLATION = 80.0                    # ItemTransform: 5 blocks, in 1/16 units
+MAX_SCALE = 4.0
+SPRITE_CONTEXTS = ["gui", "ground", "fixed", "on_shelf"]   # keep the drawn sprite here
+
+
+# ----------------------------------------------------------------------------- colours
+def hexc(h):
+    h = h.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+
+def ramp(*hexes):
+    """Palette from light to dark."""
+    return [hexc(h) for h in hexes]
+
+
+# ----------------------------------------------------------------------------- rotations
+def Rx(a):
+    a = math.radians(a)
+    c, s = math.cos(a), math.sin(a)
+    return np.array([[1, 0, 0], [0, c, -s], [0, s, c]], float)
+
+
+def Ry(a):
+    a = math.radians(a)
+    c, s = math.cos(a), math.sin(a)
+    return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]], float)
+
+
+def Rz(a):
+    a = math.radians(a)
+    c, s = math.cos(a), math.sin(a)
+    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]], float)
+
+
+def element_matrix(x, y, z):
+    """26.3 element rotation: Matrix4f.rotationZYX(z, y, x) = Rz * Ry * Rx."""
+    return Rz(z) @ Ry(y) @ Rx(x)
+
+
+def transform_matrix(x, y, z):
+    """26.3 display transform rotation: Quaternionf.rotationXYZ(x, y, z) = Rx * Ry * Rz."""
+    return Rx(x) @ Ry(y) @ Rz(z)
+
+
+def euler_zyx(R):
+    """Angles (x, y, z) in degrees with R = Rz(z) Ry(y) Rx(x)."""
+    sy = -R[2, 0]
+    sy = max(-1.0, min(1.0, sy))
+    y = math.asin(sy)
+    if abs(math.cos(y)) < 1e-6:
+        # y = +-90: only x - z (or x + z) is defined; put it all in z with x = 0
+        return 0.0, math.degrees(y), math.degrees(math.atan2(-R[0, 1], R[1, 1]))
+    x = math.atan2(R[2, 1], R[2, 2])
+    z = math.atan2(R[1, 0], R[0, 0])
+    return math.degrees(x), math.degrees(y), math.degrees(z)
+
+
+def vnorm(v):
+    v = np.asarray(v, float)
+    n = np.linalg.norm(v)
+    return v / n if n > 0 else v
+
+
+class Frame:
+    """Rigid placement: p_model = R @ p_local + t."""
+
+    def __init__(self, R=None, t=(0, 0, 0)):
+        self.R = np.eye(3) if R is None else np.asarray(R, float)
+        self.t = np.asarray(t, float)
+
+    def __matmul__(self, other):
+        return Frame(self.R @ other.R, self.R @ other.t + self.t)
+
+    def p(self, local):
+        return self.R @ np.asarray(local, float) + self.t
+
+    def d(self, local):
+        return self.R @ np.asarray(local, float)
+
+
+def F(t=(0, 0, 0), rx=0.0, ry=0.0, rz=0.0):
+    """Frame at t, rotated by Rz Ry Rx (degrees)."""
+    return Frame(Rz(rz) @ Ry(ry) @ Rx(rx), t)
+
+
+# ----------------------------------------------------------------------------- faces
+# direction: normal, corner at (u0, v0), u direction, v direction, (u length axis, v length axis)
+# from FaceInfo (vertex 0 = (minU, minV), vertex 2 = (maxU, maxV)).
+FACES = {
+    "north": ((0, 0, -1), lambda a, b: (b[0], b[1], a[2]), (-1, 0, 0), (0, -1, 0), (0, 1)),
+    "south": ((0, 0, 1), lambda a, b: (a[0], b[1], b[2]), (1, 0, 0), (0, -1, 0), (0, 1)),
+    "west": ((-1, 0, 0), lambda a, b: (a[0], b[1], a[2]), (0, 0, 1), (0, -1, 0), (2, 1)),
+    "east": ((1, 0, 0), lambda a, b: (b[0], b[1], b[2]), (0, 0, -1), (0, -1, 0), (2, 1)),
+    "up": ((0, 1, 0), lambda a, b: (a[0], b[1], a[2]), (1, 0, 0), (0, 0, 1), (0, 2)),
+    "down": ((0, -1, 0), lambda a, b: (a[0], a[1], b[2]), (1, 0, 0), (0, 0, -1), (0, 2)),
+}
+
+
+# ----------------------------------------------------------------------------- material
+class Mat:
+    """A paintable material.
+
+    ramp     colours light -> dark
+    tone     base index into the ramp (float; dithered between steps)
+    noise    texel noise amplitude in ramp steps
+    streak   streak noise along local Y (brushed metal, grain) in ramp steps
+    hl       bevel highlight strength on lit exposed edges
+    rim      darkening on the shadow-side exposed edges
+    light    strength of the baked light term
+    ao       contact-shadow strength
+    pattern  optional fn(P, n, el, face) -> (tone_delta array, alt index array or None)
+    alts     extra ramps selected by the pattern's alt index (1 = alts[0] ...)
+    """
+
+    def __init__(self, name, ramp_, tone=1.5, noise=0.18, streak=0.0, hl=1.0, rim=0.7,
+                 light=0.6, ao=1.0, pattern=None, alts=None):
+        self.name = name
+        self.ramp = ramp_
+        self.tone = tone
+        self.noise = noise
+        self.streak = streak
+        self.hl = hl
+        self.rim = rim
+        self.light = light
+        self.ao = ao
+        self.pattern = pattern
+        self.alts = alts or []
+
+    def variant(self, name, **kw):
+        m = Mat(name, self.ramp, self.tone, self.noise, self.streak, self.hl, self.rim, self.light,
+                self.ao, self.pattern, self.alts)
+        for k, v in kw.items():
+            setattr(m, k, v)
+        return m
+
+
+# ----------------------------------------------------------------------------- element
+class El:
+    def __init__(self, lo, hi, mat, R=None, origin=None, name=""):
+        lo = np.asarray(lo, float)
+        hi = np.asarray(hi, float)
+        self.lo = np.minimum(lo, hi)
+        self.hi = np.maximum(lo, hi)
+        self.mat = mat
+        self.name = name
+        if R is not None and np.allclose(R, np.eye(3), atol=1e-9):
+            R = None
+        self.R = R
+        self.origin = np.asarray(origin, float) if origin is not None else (self.lo + self.hi) / 2
+        self.angles = euler_zyx(R) if R is not None else None
+        if self.angles is not None:
+            # write the rounded angles and use exactly those for everything else
+            self.angles = tuple(round(a, 3) for a in self.angles)
+            self.R = element_matrix(*self.angles)
+        self.faces = {}          # dir -> rect (x0, y0, w, h) in texels
+        self.hidden = set()
+
+    def to_model(self, pts):
+        pts = np.asarray(pts, float)
+        if self.R is None:
+            return pts
+        return (pts - self.origin) @ self.R.T + self.origin
+
+    def to_local(self, pts):
+        pts = np.asarray(pts, float)
+        if self.R is None:
+            return pts
+        return (pts - self.origin) @ self.R + self.origin
+
+    def normal(self, d):
+        n = np.asarray(FACES[d][0], float)
+        return n if self.R is None else self.R @ n
+
+    def contains(self, pts, eps=1e-3):
+        q = self.to_local(pts)
+        return np.all((q >= self.lo - eps) & (q <= self.hi + eps), axis=-1)
+
+    def face_geom(self, d):
+        """corner, u vector (full length), v vector (full length) in LOCAL coordinates."""
+        n, corner, ud, vd, (ua, va) = FACES[d]
+        size = self.hi - self.lo
+        c = np.array(corner(self.lo, self.hi), float)
+        return c, np.asarray(ud, float) * size[ua], np.asarray(vd, float) * size[va]
+
+
+# ----------------------------------------------------------------------------- model
+class HeldModel:
+    def __init__(self, item_id, tex_size=128):
+        self.id = item_id
+        self.T = tex_size
+        self.els = []
+        self.display = {}
+        self.light_dir = vnorm((-0.35, 0.8, 0.5))   # baked light, model space
+        self.density = None
+        self.notes = []
+
+    # ---- geometry
+    def box(self, lo, hi, mat, fr=None, name=""):
+        """Cuboid [lo, hi] in the local coordinates of frame fr."""
+        fr = fr or Frame()
+        lo = np.asarray(lo, float)
+        hi = np.asarray(hi, float)
+        if np.allclose(fr.R, np.eye(3), atol=1e-9):
+            el = El(lo + fr.t, hi + fr.t, mat, None, None, name)
+        else:
+            el = El(lo + fr.t, hi + fr.t, mat, fr.R, fr.t, name)
+        self.els.append(el)
+        return el
+
+    def octagon(self, fr, y0, y1, r, mat, name="oct", sides=8):
+        """Regular octagonal prism along local Y, inradius r, from y0 to y1.
+
+        Four planks (0, 45, 90, 135 degrees about Y), each the rectangle between two opposite
+        edges: their union is exactly the octagon. sides=4 gives a chamfered square (2 planks)."""
+        k = r * math.tan(math.radians(22.5))
+        angles = (0, 90) if sides == 4 else (0, 45, 90, 135)
+        if sides == 4:
+            k = r * 0.62
+        out = []
+        for a in angles:
+            sub = fr @ F(ry=a) if a not in (0, 90) else fr
+            if a == 90:
+                out.append(self.box((-k, y0, -r), (k, y1, r), mat, sub, name))
+            else:
+                out.append(self.box((-r, y0, -k), (r, y1, k), mat, sub, name))
+        return out
+
+    def ellipse_disc(self, fr, y0, y1, rx, rz, mat, steps=4, name="disc"):
+        """Stepped oval plate in the local XZ plane, thickness y0..y1."""
+        out = []
+        for i in range(steps):
+            # band i reaches z = rz*(i+1)/steps; its x half-width is the ellipse at the band middle
+            az = rz * (i + 1) / steps
+            ax = rx * math.sqrt(max(0.0, 1 - ((i + 0.5) / steps) ** 2))
+            out.append(self.box((-ax, y0, -az), (ax, y1, az), mat, fr, name))
+        return out
+
+    # ---- display
+    def set_display(self, ctx, rotation, translation, scale, right_rotation=None):
+        t = [float(max(-MAX_TRANSLATION, min(MAX_TRANSLATION, v))) for v in translation]
+        s = float(max(-MAX_SCALE, min(MAX_SCALE, scale)))
+        d = {"rotation": [round(float(v), 3) for v in rotation],
+             "translation": [round(v, 3) for v in t],
+             "scale": [round(s, 4)] * 3}
+        if right_rotation:
+            d["right_rotation"] = [round(float(v), 3) for v in right_rotation]
+        self.display[ctx] = d
+
+    # ---- hidden faces
+    def _cull(self):
+        for i, el in enumerate(self.els):
+            el.hidden = set()
+            others = [o for j, o in enumerate(self.els) if j != i]
+            for d in FACES:
+                c, U, V = el.face_geom(d)
+                if np.linalg.norm(U) < 1e-6 or np.linalg.norm(V) < 1e-6:
+                    el.hidden.add(d)       # degenerate (zero thickness) side
+                    continue
+                n_local = np.asarray(FACES[d][0], float)
+                g = np.linspace(0.04, 0.96, 5)
+                ss, tt = np.meshgrid(g, g)
+                pts = c + ss.reshape(-1, 1) * U + tt.reshape(-1, 1) * V + n_local * 0.03
+                pts = el.to_model(pts)
+                inside = np.zeros(len(pts), bool)
+                for o in others:
+                    inside |= o.contains(pts, eps=1e-4)
+                    if inside.all():
+                        break
+                if inside.all():
+                    el.hidden.add(d)
+        self.els = [e for e in self.els if len(e.hidden) < 6]
+
+    # ---- texture atlas
+    def _pack(self, D):
+        rects = []
+        for ei, el in enumerate(self.els):
+            for d in FACES:
+                if d in el.hidden:
+                    continue
+                c, U, V = el.face_geom(d)
+                w = max(1, int(round(np.linalg.norm(U) * D)))
+                h = max(1, int(round(np.linalg.norm(V) * D)))
+                rects.append((ei, d, w, h))
+        order = sorted(range(len(rects)), key=lambda i: (-rects[i][3], -rects[i][2]))
+        T, g = self.T, 1
+        x = y = shelf = 0
+        place = {}
+        for i in order:
+            ei, d, w, h = rects[i]
+            W, H = w + 2 * g, h + 2 * g
+            if W > T:
+                return None
+            if x + W > T:
+                x, y, shelf = 0, y + shelf, 0
+            if y + H > T:
+                return None
+            place[(ei, d)] = (x + g, y + g, w, h)
+            x += W
+            shelf = max(shelf, H)
+        return place
+
+    def layout(self):
+        self._cull()
+        for D in [x / 4 for x in range(24, 1, -1)]:     # 6.0 .. 0.5 texels per unit
+            place = self._pack(D)
+            if place is not None:
+                self.density = D
+                for el in self.els:
+                    el.faces = {}
+                for (ei, d), r in place.items():
+                    self.els[ei].faces[d] = r
+                return D
+        raise RuntimeError("texture atlas too small")
+
+    # ---- painting
+    def paint(self):
+        T = self.T
+        img = np.zeros((T, T, 4), np.uint8)
+        bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
+        L = self.light_dir
+        for el in self.els:
+            mat = el.mat
+            for d, (x0, y0, w, h) in el.faces.items():
+                c, U, V = el.face_geom(d)
+                n = el.normal(d)
+                ii, jj = np.meshgrid(np.arange(w), np.arange(h))
+                s = ((ii + 0.5) / w).reshape(-1)
+                t = ((jj + 0.5) / h).reshape(-1)
+                P_loc = c + s[:, None] * U + t[:, None] * V
+                P = el.to_model(P_loc)
+                tone = np.full(len(P), float(mat.tone))
+                # baked light: up and toward the light lighter, down darker
+                tone -= mat.light * float(np.dot(n, L))
+                # contact shadow: other parts close in front of the face
+                if mat.ao:
+                    occ = np.zeros(len(P))
+                    for dist, wgt in ((0.3, 0.9), (0.75, 0.5)):
+                        q = P + n * dist
+                        hit = np.zeros(len(P), bool)
+                        for o in self.els:
+                            if o is el:
+                                continue
+                            hit |= o.contains(q, eps=0)
+                        occ += hit * wgt
+                    tone += mat.ao * np.minimum(occ, 1.2)
+                # bevel highlight / rim on exposed edges
+                tone += self._bevel(el, d, c, U, V, s, t, w, h, n, mat)
+                # noise
+                if mat.noise:
+                    tone += mat.noise * (hash3(P * 3.1 + 17.0) - 0.5) * 2
+                if mat.streak:
+                    lp = P_loc
+                    tone += mat.streak * (hash3(np.stack([lp[:, 0] * 4.0, lp[:, 2] * 4.0,
+                                                          np.floor(lp[:, 1] / 3.0)], 1)) - 0.5) * 2
+                alt = None
+                if mat.pattern is not None:
+                    res = mat.pattern(P, n, el, d)
+                    if res is not None:
+                        dt, alt = res
+                        if dt is not None:
+                            tone += dt
+                # dithered quantisation
+                bx = (x0 + ii.reshape(-1)) % 4
+                by = (y0 + jj.reshape(-1)) % 4
+                cols = np.zeros((len(P), 3))
+                ramps = [mat.ramp] + list(mat.alts)
+                altv = np.zeros(len(P), int) if alt is None else np.asarray(alt, int)
+                for k, rp in enumerate(ramps):
+                    sel = altv == k
+                    if not sel.any():
+                        continue
+                    idx = np.floor(tone[sel] + bayer[by[sel], bx[sel]]).astype(int)
+                    idx = np.clip(idx, 0, len(rp) - 1)
+                    cols[sel] = np.asarray(rp, float)[idx]
+                img[y0:y0 + h, x0:x0 + w, :3] = cols.reshape(h, w, 3).astype(np.uint8)
+                img[y0:y0 + h, x0:x0 + w, 3] = 255
+                # 1 px gutter: copy edge texels outward (no bleeding under mipmaps)
+                img[y0 - 1, x0:x0 + w] = img[y0, x0:x0 + w]
+                img[y0 + h, x0:x0 + w] = img[y0 + h - 1, x0:x0 + w]
+                img[y0 - 1:y0 + h + 1, x0 - 1] = img[y0 - 1:y0 + h + 1, x0]
+                img[y0 - 1:y0 + h + 1, x0 + w] = img[y0 - 1:y0 + h + 1, x0 + w - 1]
+        return img
+
+    def _bevel(self, el, d, c, U, V, s, t, w, h, n, mat):
+        out = np.zeros(len(s))
+        L = self.light_dir
+        Um = el.to_model(c + U) - el.to_model(c)
+        Vm = el.to_model(c + V) - el.to_model(c)
+        ul, vl = np.linalg.norm(Um), np.linalg.norm(Vm)
+        if ul < 1e-6 or vl < 1e-6:
+            return out
+        ud, vd = Um / ul, Vm / vl
+        # (texel mask, outward in-plane direction, sample points just past that border)
+        borders = []
+        if w >= 3:
+            borders.append((s * w < 1, -ud, 0.0, None))
+            borders.append((s * w > w - 1, ud, 1.0, None))
+        if h >= 3:
+            borders.append((t * h < 1, -vd, None, 0.0))
+            borders.append((t * h > h - 1, vd, None, 1.0))
+        for mask, outdir, su, tv in borders:
+            if not mask.any():
+                continue
+            # is the edge exposed? (nothing continues the surface past it)
+            g = np.array([0.2, 0.5, 0.8])
+            if su is not None:
+                pl = c + su * U + g[:, None] * V
+            else:
+                pl = c + g[:, None] * U + tv * V
+            pm = el.to_model(pl) + outdir * 0.05 - n * 0.05
+            cont = np.zeros(3, bool)
+            for o in self.els:
+                if o is el:
+                    continue
+                cont |= o.contains(pm, eps=0)
+            if cont.sum() >= 2:
+                continue
+            lit = float(np.dot(outdir, L)) + 0.35 * float(np.dot(n, L))
+            if lit > 0.05:
+                out[mask] -= mat.hl
+            elif lit < -0.25:
+                out[mask] += mat.rim
+        return out
+
+    # ---- output
+    def to_json(self):
+        elements = []
+        S = 16.0 / self.T
+        for el in self.els:
+            e = {"from": [r4(v) for v in el.lo], "to": [r4(v) for v in el.hi]}
+            if el.angles is not None:
+                x, y, z = el.angles
+                e["rotation"] = {"origin": [r4(v) for v in el.origin], "x": x, "y": y, "z": z}
+            faces = {}
+            for d in FACES:
+                if d in el.faces:
+                    x0, y0, w, h = el.faces[d]
+                    faces[d] = {"uv": [r4(x0 * S), r4(y0 * S), r4((x0 + w) * S), r4((y0 + h) * S)],
+                                "texture": "#tex"}
+            e["faces"] = faces
+            elements.append(e)
+        return {
+            "textures": {"tex": "bleachmod:item/held/" + self.id, "particle": "bleachmod:item/" + self.id},
+            "elements": elements,
+            "display": self.display,
+        }
+
+    def write(self):
+        D = self.layout()
+        img = self.paint()
+        os.makedirs(TEX_DIR, exist_ok=True)
+        Image.fromarray(img, "RGBA").save(os.path.join(TEX_DIR, self.id + ".png"))
+        with open(os.path.join(MODEL_DIR, self.id + "_held.json"), "w", newline="\n") as f:
+            f.write(compact_json(self.to_json()))
+        write_item_definition(self.id)
+        return D
+
+
+def item_definition(item_id):
+    """Trident pattern: sprite for gui/ground/fixed/on_shelf, the 3D model everywhere else."""
+    return {
+        "model": {
+            "type": "minecraft:select",
+            "property": "minecraft:display_context",
+            "cases": [{"when": SPRITE_CONTEXTS,
+                       "model": {"type": "minecraft:model", "model": "bleachmod:item/" + item_id}}],
+            "fallback": {"type": "minecraft:model", "model": "bleachmod:item/" + item_id + "_held"},
+        }
+    }
+
+
+def write_item_definition(item_id):
+    with open(os.path.join(ITEMDEF_DIR, item_id + ".json"), "w", newline="\n") as f:
+        json.dump(item_definition(item_id), f, indent=2)
+        f.write("\n")
+
+
+def r4(v):
+    v = round(float(v), 4)
+    return int(v) if v == int(v) else v
+
+
+def compact_json(obj):
+    """Indented at the top, one line per element / display entry (readable and diffable)."""
+    lines = ["{"]
+    lines.append('  "textures": ' + json.dumps(obj["textures"]) + ",")
+    lines.append('  "elements": [')
+    els = obj["elements"]
+    for i, e in enumerate(els):
+        lines.append("    " + json.dumps(e, separators=(", ", ": ")) + ("," if i < len(els) - 1 else ""))
+    lines.append("  ],")
+    lines.append('  "display": {')
+    ks = list(obj["display"].keys())
+    for i, k in enumerate(ks):
+        lines.append('    "%s": %s%s' % (k, json.dumps(obj["display"][k]), "," if i < len(ks) - 1 else ""))
+    lines.append("  }")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+# ----------------------------------------------------------------------------- noise
+def hash3(P):
+    P = np.asarray(P, float)
+    q = np.floor(P)
+    v = np.sin(q[:, 0] * 127.1 + q[:, 1] * 311.7 + q[:, 2] * 74.7) * 43758.5453
+    return v - np.floor(v)
+
+
+# ----------------------------------------------------------------------------- grip anchoring
+# Where vanilla puts the hand on a handheld sprite: handle pixels around (3.5, 12.5) of 16, which is
+# model point (3.5, 3.5, 8). We place our grip point at the same spot in the hand frame, so the
+# fist closes on our hilt whatever rotation and scale we choose.
+VANILLA_GRIP = np.array([3.5, 3.5, 8.0])
+VANILLA_HANDHELD = {
+    "thirdperson_righthand": ((0, -90, 55), (0, 4.0, 0.5), 0.85),
+    "firstperson_righthand": ((0, -90, 25), (1.13, 3.2, 1.13), 0.68),
+}
+
+
+def hand_point(ctx):
+    rot, tr, sc = VANILLA_HANDHELD[ctx]
+    R = transform_matrix(*rot)
+    return np.asarray(tr, float) / 16.0 + R @ (sc * (VANILLA_GRIP / 16.0 - 0.5))
+
+
+def anchored(model, ctx, rotation, scale, grip, nudge=(0, 0, 0)):
+    """Display entry whose `grip` model point lands where vanilla's sword grip lands."""
+    base = "thirdperson_righthand" if ctx.startswith("thirdperson") else "firstperson_righthand"
+    Fp = hand_point(base)
+    R = transform_matrix(*rotation)
+    T = Fp - R @ (scale * (np.asarray(grip, float) / 16.0 - 0.5))
+    T = T * 16.0 + np.asarray(nudge, float)
+    model.set_display(ctx, rotation, T, scale)
+
+
+# ----------------------------------------------------------------------------- validation
+def validate(item_id):
+    """Parse the written files and check every rule the 26.3 loader enforces."""
+    errs = []
+    mp = os.path.join(MODEL_DIR, item_id + "_held.json")
+    with open(mp) as f:
+        m = json.load(f)
+    with open(os.path.join(ITEMDEF_DIR, item_id + ".json")) as f:
+        idef = json.load(f)
+    for ref in _model_refs(idef["model"]):
+        ns, path = ref.split(":")
+        if not os.path.exists(os.path.join(ASSETS, "models", path + ".json")):
+            errs.append("missing model " + ref)
+    for k, ref in m["textures"].items():
+        ns, path = ref.split(":")
+        if not os.path.exists(os.path.join(ASSETS, "textures", path + ".png")):
+            errs.append("missing texture %s=%s" % (k, ref))
+    tex = Image.open(os.path.join(TEX_DIR, item_id + ".png"))
+    for i, e in enumerate(m["elements"]):
+        for key in ("from", "to"):
+            if any(v < MIN_EXTENT or v > MAX_EXTENT for v in e[key]):
+                errs.append("element %d %s out of range %s" % (i, key, e[key]))
+        if any(a > b for a, b in zip(e["from"], e["to"])):
+            errs.append("element %d from > to" % i)
+        if not e["faces"]:
+            errs.append("element %d has no faces" % i)
+        for d, fc in e["faces"].items():
+            if d not in FACES:
+                errs.append("bad face " + d)
+            if fc["texture"][1:] not in m["textures"]:
+                errs.append("face texture %s unresolved" % fc["texture"])
+            u0, v0, u1, v1 = fc["uv"]
+            if not (0 <= u0 <= 16 and 0 <= u1 <= 16 and 0 <= v0 <= 16 and 0 <= v1 <= 16):
+                errs.append("uv out of range in element %d" % i)
+            # texels under the face must be opaque
+            S = tex.size[0] / 16.0
+            x0, y0, x1, y1 = int(round(u0 * S)), int(round(v0 * S)), int(round(u1 * S)), int(round(v1 * S))
+            a = np.asarray(tex)[y0:y1, x0:x1, 3]
+            if a.size == 0 or a.min() < 255:
+                errs.append("face %s of element %d samples transparent texels" % (d, i))
+        if "rotation" in e:
+            r = e["rotation"]
+            if not ({"x", "y", "z"} & set(r)) and not ({"axis", "angle"} <= set(r)):
+                errs.append("element %d rotation incomplete" % i)
+    for ctx, d in m.get("display", {}).items():
+        if any(abs(v) > MAX_TRANSLATION for v in d.get("translation", [0, 0, 0])):
+            errs.append("translation clamps in " + ctx)
+        if any(abs(v) > MAX_SCALE for v in d.get("scale", [1, 1, 1])):
+            errs.append("scale clamps in " + ctx)
+    return errs, len(m["elements"])
+
+
+def _model_refs(node):
+    out = []
+    if isinstance(node, dict):
+        if node.get("type") == "minecraft:model":
+            out.append(node["model"])
+        for v in node.values():
+            out += _model_refs(v)
+    elif isinstance(node, list):
+        for v in node:
+            out += _model_refs(v)
+    return out

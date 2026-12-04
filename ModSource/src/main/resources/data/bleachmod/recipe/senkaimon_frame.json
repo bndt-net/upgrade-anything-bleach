@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dark_oak_log",
+    "minecraft:dark_oak_log",
+    "minecraft:red_dye",
+    "bleachmod:reishi_dust"
+  ],
+  "result": {
+    "count": 4,
+    "id": "bleachmod:senkaimon_frame"
+  }
+}

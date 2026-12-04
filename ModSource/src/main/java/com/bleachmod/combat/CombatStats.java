@@ -1,0 +1,624 @@
+package com.bleachmod.combat;
+
+/**
+ * Every tunable Combat number in one place. Values match Design/Progression.md; numbers the spec leaves open
+ * (projectile damage, cooldowns, armour) are marked "not in spec".
+ */
+public final class CombatStats {
+    // ------------------------------------------------------------------ Imprint
+
+    public static final int IMPRINT_MAX = 1000;
+    public static final int IMPRINT_HIT = 1;
+    public static final int IMPRINT_KILL = 3;
+    /** Hollow kill by class: index 1 Hollow, 2 Gillian, 3 Adjuchas, 4 Vasto Lorde. */
+    public static final int[] IMPRINT_HOLLOW_KILL = {0, 15, 60, 150, 400};
+    /** Carrying the Asauchi on the hotbar (or in the off hand). */
+    public static final int IMPRINT_CARRY = 1;
+    public static final int CARRY_INTERVAL_TICKS = 20 * 60;
+    public static final int IMPRINT_REISHI_CRYSTAL = 50;
+    public static final int IMPRINT_TEMPERING_STONE = 400;
+    /** Resonance multiplies every Imprint gain. */
+    public static final int RESONANCE_MULTIPLIER = 2;
+    public static final int RESONANCE_TICKS = 20 * 60 * 5;
+
+    // ------------------------------------------------------------------ Jinzen
+
+    public static final int JINZEN_IMPRINT_PER_SECOND = 1;
+    public static final float JINZEN_REIATSU_PER_SECOND = 5f;
+    /** Cumulative seconds of Jinzen with the sealed sword that earn the Jinzen flag. */
+    public static final int JINZEN_SECONDS_FOR_FLAG = 60;
+    /** How far (blocks) the player may drift during one second and still count as still. */
+    public static final double JINZEN_STILL_DISTANCE = 0.15;
+
+    // ------------------------------------------------------------------ Forms (attack damage / attack speed as shown)
+
+    public static final float ASAUCHI_DAMAGE = 5f;
+    public static final float ASAUCHI_SPEED = 1.6f;
+    public static final float SEALED_DAMAGE = 7f;
+    public static final float SEALED_SPEED = 1.6f;
+    public static final float SHIKAI_DAMAGE = 10f;
+    public static final float SHIKAI_SPEED = 1.2f;
+    public static final float BANKAI_DAMAGE = 13f;
+    public static final float BANKAI_SPEED = 2.0f;
+    /** Player base values the item modifiers are added to. */
+    public static final float PLAYER_BASE_DAMAGE = 1f;
+    public static final float PLAYER_BASE_SPEED = 4f;
+    public static final int SWORD_ENCHANTABILITY = 15;
+
+    /** Bankai: +30% movement speed. */
+    public static final double BANKAI_MOVE_SPEED_BONUS = 0.30;
+    /** Hollow Mask: +50% damage dealt. */
+    public static final float MASK_DAMAGE_MULTIPLIER = 1.5f;
+
+    // ------------------------------------------------------------------ Ability costs (Reiatsu)
+
+    public static final float COST_SHIKAI = 10f;
+    public static final float COST_BANKAI = 40f;
+    public static final float COST_GETSUGA = 15f;
+    public static final float COST_GETSUGA_BLACK = 25f;
+    public static final float COST_CERO = 30f;
+    public static final float COST_SHUNPO = 10f;
+    /** Reiatsu needed to put the mask on (its 6/s drain is in Progression). Not in spec. */
+    public static final float MASK_MIN_REIATSU = 1f;
+
+    // ------------------------------------------------------------------ Cooldowns (ticks, not in spec)
+
+    public static final int COOLDOWN_RELEASE = 20;
+    public static final int COOLDOWN_GETSUGA = 30;
+    public static final int COOLDOWN_CERO = 50;
+    public static final int COOLDOWN_SHUNPO = 20;
+    public static final int COOLDOWN_MASK = 40;
+
+    // ------------------------------------------------------------------ Shunpo
+
+    public static final double SHUNPO_DISTANCE = 8;
+    public static final double SHUNPO_DISTANCE_BANKAI = 12;
+    public static final double SHUNPO_STEP = 0.25;
+    /** A dash shorter than this is treated as blocked and costs nothing. */
+    public static final double SHUNPO_MIN_DISTANCE = 1;
+
+    // ------------------------------------------------------------------ Player projectiles (not in spec)
+
+    public static final float GETSUGA_DAMAGE = 14f;
+    public static final float GETSUGA_BLACK_DAMAGE = 24f;
+    public static final float PLAYER_CERO_DAMAGE = 20f;
+    public static final float GETSUGA_SPEED = 1.6f;
+    public static final float CERO_SPEED = 2.0f;
+
+    // ------------------------------------------------------------------ Tenshintai
+
+    public static final int TENSHINTAI_LEVEL = 33;
+    public static final int TENSHINTAI_DEBUFF_TICKS = 20 * 60 * 5;
+
+    // ------------------------------------------------------------------ Shihakusho (not in spec; between leather and chain)
+
+    public static final int SHIHAKUSHO_DURABILITY = 12;
+    public static final int SHIHAKUSHO_CHEST = 4;
+    public static final int SHIHAKUSHO_LEGS = 3;
+    public static final int SHIHAKUSHO_FEET = 1;
+    public static final int SHIHAKUSHO_ENCHANTABILITY = 15;
+
+    // ------------------------------------------------------------------ Soul Affinity (Design/Zanpakuto.md)
+
+    /** Tally per qualifying hit or kill with the Asauchi. */
+    public static final int AFFINITY_HIT = 1;
+    /** Zangetsu: +1 per this many seconds of Jinzen with the Asauchi. */
+    public static final int AFFINITY_JINZEN_SECONDS = 5;
+    /** Sode no Shirayuki: per soul sent on with Konso. */
+    public static final int AFFINITY_KONSO = 25;
+    /** Benihime: Imprint gained from items. */
+    public static final int AFFINITY_REISHI_CRYSTAL = 10;
+    public static final int AFFINITY_TEMPERING_STONE = 40;
+    /** Suzumebachi: hits within this many ticks after a Shunpo. */
+    public static final int AFFINITY_SHUNPO_WINDOW = 60;
+    /** Imprint from which the Asauchi tooltip hints at the leading spirit. */
+    public static final int AFFINITY_HINT_IMPRINT = 500;
+    /** Ryujin Jakka: a biome at least this warm counts as hot (desert, savanna, badlands, Nether are 2.0). Not in spec. */
+    public static final float HOT_BIOME_TEMPERATURE = 1.5f;
+
+    // ------------------------------------------------------------------ Shared technique rules
+
+    /** "Frozen": Slowness IV (amplifier 3) plus the Frozen effect that stops all movement. */
+    public static final int FREEZE_SLOWNESS_AMPLIFIER = 3;
+
+    // ------------------------------------------------------------------ Zangetsu (Getsuga numbers above)
+
+    public static final int COOLDOWN_GETSUGA_BLACK = 30;
+
+    // ------------------------------------------------------------------ Hyorinmaru
+
+    public static final float COST_ICE_DRAGON = 18f;
+    public static final float ICE_DRAGON_DAMAGE = 10f;
+    public static final float ICE_DRAGON_SPEED = 1.4f;
+    public static final int ICE_DRAGON_FREEZE_TICKS = 3 * 20;
+    public static final float COST_RYUSENKA = 30f;
+    public static final float RYUSENKA_DAMAGE = 18f;
+    public static final float RYUSENKA_SPEED = 1.6f;
+    public static final int RYUSENKA_FREEZE_TICKS = 5 * 20;
+    /** Daiguren Hyorinmaru melee: Slowness II for 2 s. */
+    public static final int CHILL_TICKS = 2 * 20;
+    public static final int CHILL_AMPLIFIER = 1;
+
+    // ------------------------------------------------------------------ Sode no Shirayuki
+
+    public static final float COST_TSUKISHIRO = 16f;
+    public static final double TSUKISHIRO_RANGE = 12;
+    public static final double TSUKISHIRO_RADIUS = 2.5;
+    public static final int TSUKISHIRO_DELAY = 10;
+    public static final float TSUKISHIRO_DAMAGE = 10f;
+    public static final double TSUKISHIRO_LAUNCH = 0.9;
+    public static final int TSUKISHIRO_FREEZE_TICKS = 2 * 20;
+    public static final float COST_HAKUREN = 20f;
+    public static final double HAKUREN_RANGE = 10;
+    /** Cone half-angle in degrees. Not in spec. */
+    public static final double HAKUREN_HALF_ANGLE = 35;
+    public static final float HAKUREN_DAMAGE = 6f;
+    public static final int HAKUREN_SLOW_TICKS = 4 * 20;
+    public static final int HAKUREN_SLOW_AMPLIFIER = 2;
+    public static final float COST_HAKKA = 45f;
+    public static final double HAKKA_RADIUS = 7;
+    public static final float HAKKA_DAMAGE = 16f;
+    public static final int HAKKA_FREEZE_TICKS = 5 * 20;
+    public static final int HAKKA_SELF_SLOW_TICKS = 4 * 20;
+    public static final int HAKKA_SELF_SLOW_AMPLIFIER = 1;
+
+    // ------------------------------------------------------------------ Senbonzakura
+
+    public static final float COST_SCATTER = 14f;
+    public static final double SCATTER_RANGE = 9;
+    public static final double SCATTER_HALF_ANGLE = 30;
+    public static final int SCATTER_HITS = 5;
+    public static final int SCATTER_INTERVAL = 4;
+    public static final float SCATTER_DAMAGE = 3.0f;
+    /** Petals ignore this fraction of the target's armour. */
+    public static final float PETAL_ARMOR_IGNORED = 0.5f;
+    public static final float COST_KAGEYOSHI = 32f;
+    public static final double KAGEYOSHI_RANGE = 20;
+    public static final double KAGEYOSHI_RADIUS = 5;
+    public static final float KAGEYOSHI_DAMAGE = 3f;
+    public static final int KAGEYOSHI_INTERVAL = 5;
+    public static final int KAGEYOSHI_HITS = 3 * 20 / 5;
+    public static final float COST_SENKEI = 40f;
+    public static final int SENKEI_TICKS = 10 * 20;
+    public static final double SENKEI_DAMAGE = 4;
+    public static final double SENKEI_SPEED = 0.2;
+
+    // ------------------------------------------------------------------ Zabimaru
+
+    public static final float COST_HOWL = 12f;
+    public static final double HOWL_RANGE = 8;
+    public static final float HOWL_DAMAGE = 10f;
+    /** Pull speed that moves a target about 3 blocks toward the wielder. */
+    public static final double HOWL_PULL = 0.9;
+    public static final double ZABIMARU_SHIKAI_REACH = 1;
+    public static final double ZABIMARU_BANKAI_REACH = 2;
+    public static final float COST_HIKOTSU = 30f;
+    public static final int HIKOTSU_CHARGE_TICKS = 20;
+    public static final float HIKOTSU_DAMAGE = 26f;
+    public static final float HIKOTSU_SPEED = 2.5f;
+    public static final double HIKOTSU_BLAST = 4;
+
+    // ------------------------------------------------------------------ Ryujin Jakka
+
+    public static final float COST_FLAME_WAVE = 20f;
+    public static final float FLAME_WAVE_DAMAGE = 9f;
+    public static final float FLAME_WAVE_SPEED = 1.5f;
+    public static final float FLAME_WAVE_BURN_SECONDS = 5f;
+    public static final float SHIKAI_BURN_SECONDS = 3f;
+    public static final float COST_KYOKUJITSUJIN = 45f;
+    public static final double KYOKUJITSUJIN_RANGE = 6;
+    public static final double KYOKUJITSUJIN_HALF_ANGLE = 60;
+    public static final float KYOKUJITSUJIN_DAMAGE = 24f;
+    public static final float KYOKUJITSUJIN_BURN_SECONDS = 8f;
+    public static final float ZANJITSU_BURN_SECONDS = 4f;
+    /** Zanka no Tachi drains 6 per second instead of 4: this much on top of the Bankai upkeep. */
+    public static final float ZANKA_EXTRA_DRAIN = 2f;
+
+    // ------------------------------------------------------------------ Shinso
+
+    public static final float COST_SHOOT_TO_KILL = 12f;
+    public static final int COOLDOWN_SHOOT_TO_KILL = 2 * 20;
+    public static final double SHOOT_TO_KILL_RANGE = 24;
+    public static final float SHOOT_TO_KILL_DAMAGE = 9f;
+    public static final double SHOOT_TO_KILL_KNOCKBACK = 1.5;
+    public static final float COST_KAMISHINI = 22f;
+    public static final double KAMISHINI_RANGE = 48;
+    public static final float KAMISHINI_DAMAGE = 14f;
+    public static final int KAMISHINI_WITHER_TICKS = 5 * 20;
+    public static final int KAMISHINI_WITHER_AMPLIFIER = 1;
+    public static final float COST_BUTO = 30f;
+    public static final int BUTO_SHOTS = 3;
+    public static final int BUTO_INTERVAL = 5;
+    /** Buto keeps 12 a shot; Kamishini no Yari's single shot is 14 (Balance.md). */
+    public static final float BUTO_DAMAGE = 12f;
+
+    // ------------------------------------------------------------------ Benihime
+
+    public static final float COST_NAKE = 15f;
+    public static final float NAKE_DAMAGE = 10f;
+    public static final double NAKE_BLAST = 2;
+    public static final float NAKE_BANKAI_DAMAGE = 16f;
+    public static final double NAKE_BANKAI_BLAST = 3;
+    public static final float NAKE_SPEED = 1.6f;
+    public static final float COST_CHIKASUMI = 18f;
+    /** Absorption amplifier 1 = 8 points (4 hearts). */
+    public static final int CHIKASUMI_ABSORPTION_AMPLIFIER = 1;
+    public static final int CHIKASUMI_TICKS = 6 * 20;
+    public static final int CHIKASUMI_PROJECTILE_IMMUNITY_TICKS = 2 * 20;
+    public static final float COST_RESTRUCTURE = 40f;
+    public static final double RESTRUCTURE_RADIUS = 6;
+    public static final float RESTRUCTURE_HEAL = 10f;
+
+    // ------------------------------------------------------------------ Suzumebachi
+
+    public static final int HOMONKA_TICKS = 10 * 20;
+    public static final float HOMONKA_MULTIPLIER = 2.0f;
+    public static final float COST_FLASH_STING = 12f;
+    public static final double FLASH_STING_RANGE = 6;
+    /** How far past the target the dash ends. Not in spec. */
+    public static final double FLASH_STING_OVERSHOOT = 1.5;
+    public static final float COST_RAIKOBEN = 50f;
+    public static final int COOLDOWN_RAIKOBEN = 30 * 20;
+    public static final float RAIKOBEN_DAMAGE = 30f;
+    public static final float RAIKOBEN_SPEED = 1.2f;
+    /** Backward speed that throws the wielder about 4 blocks. */
+    public static final double RAIKOBEN_RECOIL = 1.1;
+
+    // ------------------------------------------------------------------ Small items
+
+    public static final float SOUL_CANDY_REIATSU = 30f;
+    public static final float SOUL_CANDY_COOLDOWN_SECONDS = 20f;
+    /** Substitute Badge use: Hollows within this many blocks glow (Design/Expansion.md section 3). */
+    public static final double BADGE_RANGE = 48;
+    /** Hollow sense: the nearest Hollow within this many blocks is shown on the HUD. */
+    public static final double BADGE_SENSE_RANGE = 64;
+    /** Distance bands of the sense marker: near below the first, mid below the second, far beyond. */
+    public static final double BADGE_BAND_NEAR = 16;
+    public static final double BADGE_BAND_MID = 40;
+    public static final int BADGE_RATTLE_INTERVAL = 20 * 20;
+    public static final int BADGE_CHECK_INTERVAL = 20;
+    public static final int BADGE_GLOW_TICKS = 10 * 20;
+    public static final float BADGE_COOLDOWN_SECONDS = 30f;
+    public static final double KIKANSHINKI_RANGE = 8;
+    public static final int KIKANSHINKI_FORGET_TICKS = 10 * 20;
+    public static final int KIKANSHINKI_USES = 20;
+
+    // ------------------------------------------------------------------ Balance.md section 10: technique cooldowns (ticks)
+
+    public static final int COOLDOWN_FLASH_STING = 3 * 20;
+    /** Every freeze cooldown is longer than its freeze (Balance.md finding 4). */
+    public static final int COOLDOWN_ICE_DRAGON = 5 * 20;
+    public static final int COOLDOWN_RYUSENKA = 8 * 20;
+    public static final int COOLDOWN_TSUKISHIRO = 4 * 20;
+    public static final int COOLDOWN_HAKUREN = 6 * 20;
+    public static final int COOLDOWN_HAKKA = 20 * 20;
+    public static final int COOLDOWN_SCATTER = 30;
+    public static final int COOLDOWN_KAGEYOSHI = 4 * 20;
+    /** Senkei lasts 10 s on a 20 s cooldown: up half the time. */
+    public static final int COOLDOWN_SENKEI = 20 * 20;
+    public static final int COOLDOWN_HOWL = 30;
+    public static final int COOLDOWN_HIKOTSU = 2 * 20;
+    public static final int COOLDOWN_FLAME_WAVE = 30;
+    public static final int COOLDOWN_KYOKUJITSUJIN = 6 * 20;
+    public static final int COOLDOWN_KAMISHINI = 2 * 20;
+    public static final int COOLDOWN_BUTO = 6 * 20;
+    public static final int COOLDOWN_NAKE = 30;
+    public static final int COOLDOWN_CHIKASUMI = 8 * 20;
+    public static final int COOLDOWN_RESTRUCTURE = 12 * 20;
+
+    // ------------------------------------------------------------------ Balance.md section 10: shared rules
+
+    /** Shunpo costs this many times as much when the player is not on the ground. */
+    public static final float SHUNPO_AIR_COST_MULTIPLIER = 2f;
+    /** Asauchi hit Imprint counts at most this many hits on one target (spam-click exploit). */
+    public static final int IMPRINT_HITS_PER_TARGET = 6;
+    /** Freeze on a boss: no Frozen, Slowness II for the same time. */
+    public static final int BOSS_SLOW_AMPLIFIER = 1;
+    /** Freeze on a player lasts this fraction of the time. */
+    public static final float PLAYER_FREEZE_FRACTION = 0.4f;
+    /** Tempering Stone used on a grown Zanpakuto: spirit XP. */
+    public static final int TEMPERING_STONE_XP = 300;
+    /** Jinzen in the Dangai: Imprint and Jinzen time times this, plus spirit XP each second. */
+    public static final int DANGAI_JINZEN_MULTIPLIER = 3;
+    public static final int DANGAI_JINZEN_XP_BASE = 5;
+    /** ... plus the spirit level divided by this. */
+    public static final int DANGAI_JINZEN_XP_LEVEL_DIVISOR = 2;
+
+    // ------------------------------------------------------------------ Charms (Design/Expansion.md section 1)
+
+    /** Lieutenant's Badge: armour and max Reiatsu. */
+    public static final double LIEUTENANT_BADGE_ARMOR = 2;
+    public static final float LIEUTENANT_BADGE_REIATSU = 20f;
+    /** Kenpachi's Eyepatch: max Reiatsu multiplier and melee damage multiplier. */
+    public static final float EYEPATCH_REIATSU_MULTIPLIER = 0.75f;
+    public static final float EYEPATCH_MELEE_MULTIPLIER = 1.25f;
+    /** Espada Sigil 6: move speed. */
+    public static final double SIGIL_6_SPEED = 0.10;
+    /** Espada Sigil 5: hits below this much damage do nothing. */
+    public static final float SIGIL_5_MIN_DAMAGE = 3f;
+    /** Espada Sigil 4: slow falling, refreshed like Hyorinmaru's wings. */
+    public static final int SIGIL_4_REFRESH = 5;
+    public static final int SIGIL_4_TICKS = 15;
+    /** Espada Sigil 1: extra Reiatsu per second. */
+    public static final float SIGIL_1_REGEN = 1f;
+
+    // ------------------------------------------------------------------ Armour sets (Design/Expansion.md section 6)
+
+    public static final int ACADEMY_DURABILITY = 8;
+    public static final int ACADEMY_CHEST = 3;
+    public static final int ACADEMY_LEGS = 2;
+    public static final int ACADEMY_ENCHANTABILITY = 15;
+    /** Academy Uniform set: spirit XP multiplier below this spirit level. */
+    public static final float ACADEMY_XP_MULTIPLIER = 1.10f;
+    public static final int ACADEMY_XP_MAX_LEVEL = 10;
+
+    public static final int BONE_DURABILITY = 20;
+    public static final int BONE_HEAD = 3;
+    public static final int BONE_CHEST = 7;
+    public static final int BONE_LEGS = 5;
+    public static final int BONE_FEET = 2;
+    public static final float BONE_TOUGHNESS = 1f;
+    public static final int BONE_ENCHANTABILITY = 10;
+    /** Hollow Bone set: damage taken from Hollows times this. */
+    public static final float BONE_HOLLOW_DAMAGE_TAKEN = 0.85f;
+
+    public static final int ONMITSU_DURABILITY = 18;
+    public static final int ONMITSU_HEAD = 2;
+    public static final int ONMITSU_CHEST = 5;
+    public static final int ONMITSU_LEGS = 4;
+    public static final int ONMITSU_FEET = 2;
+    public static final int ONMITSU_ENCHANTABILITY = 18;
+    /** Onmitsukido set: Shunpo cost times this; fall damage times the other. */
+    public static final float ONMITSU_SHUNPO_COST = 0.75f;
+    public static final float ONMITSU_FALL_DAMAGE = 0.5f;
+
+    public static final int KIDO_DURABILITY = 15;
+    public static final int KIDO_HEAD = 2;
+    public static final int KIDO_CHEST = 5;
+    public static final int KIDO_LEGS = 3;
+    public static final int KIDO_ENCHANTABILITY = 20;
+    /** Kido Corps set: Reiatsu regeneration times this. */
+    public static final float KIDO_REGEN_MULTIPLIER = 1.20f;
+
+    public static final int ADJUCHAS_DURABILITY = 30;
+    public static final int ADJUCHAS_HEAD = 3;
+    public static final int ADJUCHAS_CHEST = 8;
+    public static final int ADJUCHAS_LEGS = 6;
+    public static final int ADJUCHAS_FEET = 3;
+    public static final float ADJUCHAS_TOUGHNESS = 2f;
+    public static final int ADJUCHAS_ENCHANTABILITY = 12;
+    /** Adjuchas Hide set: extra attack damage. */
+    public static final double ADJUCHAS_ATTACK = 1;
+
+    /** Hierro (Expansion.md 21.1): the best non-faction armour, a little above diamond (diamond: 33, 3/8/6/3, toughness 2). */
+    public static final int HIERRO_DURABILITY = 35;
+    public static final int HIERRO_HEAD = 3;
+    public static final int HIERRO_CHEST = 9;
+    public static final int HIERRO_LEGS = 6;
+    public static final int HIERRO_FEET = 3;
+    public static final float HIERRO_TOUGHNESS = 2f;
+    public static final int HIERRO_ENCHANTABILITY = 12;
+    /** Hierro set: melee damage taken times this (15% ignored). */
+    public static final float HIERRO_MELEE_DAMAGE_TAKEN = 0.85f;
+
+    // ------------------------------------------------------------------ One sword and the Ritual of Surrender (Expansion.md section 8)
+
+    /** Ticks of holding use to finish the Ritual of Surrender. */
+    public static final int SURRENDER_TICKS = 10 * 20;
+    public static final int SURRENDER_WEAKNESS_TICKS = 5 * 60 * 20;
+    /** Spirit Lanterns needed around the player, one in each quarter, within this many blocks. */
+    public static final int SURRENDER_LANTERNS = 4;
+    public static final int SURRENDER_LANTERN_RADIUS = 4;
+    /** The handbook's example ring: a lantern this many blocks out on each diagonal (must stay within the radius). */
+    public static final int SURRENDER_GUIDE_SPREAD = 2;
+    /** Ticks between "your ring is incomplete" hints to one player. */
+    public static final int SURRENDER_HINT_TICKS = 30 * 20;
+    /** Pickup delay of an extra sword dropped at the player's feet. */
+    public static final int EXTRA_SWORD_PICKUP_DELAY = 60;
+    /** "Your soul already answers to a blade" is shown at most this often (ticks). */
+    public static final int ONE_SWORD_MESSAGE_INTERVAL = 60;
+
+    // ------------------------------------------------------------------ Sekkiseki gear (Expansion.md section 9.1)
+
+    /** Sekkiseki Bricks and Bars: hardness like the stone, blast resistance 1200. */
+    public static final float SEKKISEKI_HARDNESS = 5f;
+    public static final float SEKKISEKI_BLAST_RESISTANCE = 1200f;
+    /** Cuffs: reach, wind-up, Bound time (bosses: Espada, captains, Vasto Lorde get the short one), uses, cooldown. */
+    public static final double CUFFS_RANGE = 3.0;
+    public static final int CUFFS_WINDUP_TICKS = 30;
+    public static final int BOUND_TICKS = 20 * 20;
+    public static final int BOUND_BOSS_TICKS = 6 * 20;
+    public static final int CUFFS_USES = 8;
+    public static final int CUFFS_COOLDOWN_TICKS = 45 * 20;
+    /** Bound ends early once the target has taken this much damage since it was bound. */
+    public static final float BOUND_BREAK_DAMAGE = 20f;
+    /** Dagger: 4 damage / 2.4 speed, 250 durability; each hit burns Reiatsu from a player or adds Sealed time to a Hollow. */
+    public static final float DAGGER_DAMAGE = 4f;
+    public static final float DAGGER_SPEED = 2.4f;
+    public static final int DAGGER_DURABILITY = 250;
+    public static final float DAGGER_REIATSU_BURN = 8f;
+    public static final int DAGGER_SEALED_TICKS = 3 * 20;
+    /** Buckler: durability; melee damage let through while raised (ability projectiles and Cero: none). */
+    public static final int BUCKLER_DURABILITY = 336;
+    public static final float BUCKLER_MELEE_BLOCKED = 0.5f;
+    /** Sekkiseki Pendant (charm): max Reiatsu times this; others' pressure is felt this many bands less. */
+    public static final float PENDANT_REIATSU_MULTIPLIER = 0.9f;
+    public static final int PENDANT_BAND_REDUCTION = 1;
+
+    // ------------------------------------------------------------------ Summoning circle (section 9.2)
+
+    /** A complete circle is re-checked this often (ticks) to light or put out the brazier. */
+    public static final int BRAZIER_CHECK_TICKS = 40;
+    public static final int BRAZIER_COOLDOWN_TICKS = 60 * 20;
+    public static final int BRAZIER_LIGHT = 12;
+    /** The rising column before the summon appears. */
+    public static final int SUMMON_DELAY_TICKS = 3 * 20;
+    /** Summons appear this far from the brazier, on safe ground. */
+    public static final double SUMMON_DISTANCE = 4.0;
+    /** Offerings: how many of the item are taken. */
+    public static final int OFFER_HOLLOW_FRAGMENTS = 4;
+    public static final int OFFER_MENOS_SHARDS = 4;
+    public static final int OFFER_ADJUCHAS_FANGS = 2;
+    public static final int OFFER_VASTO_CORES = 1;
+    public static final int OFFER_REISHI_CRYSTALS = 8;
+    public static final int OFFER_SOUL_CANDY = 1;
+    public static final int OFFER_HOLLOW_BAIT = 1;
+    /** What they call. */
+    public static final int SUMMON_HOLLOWS = 3;
+    public static final float SUMMON_FOREST_GILLIAN_CHANCE = 0.2f;
+    public static final int SUMMON_PLUS_SOULS = 3;
+    public static final int SUMMON_WAVE_HOLLOWS = 5;
+    /** The wave's Hollows arrive over 10 s: one every this many ticks. */
+    public static final int SUMMON_WAVE_INTERVAL = 50;
+
+    // ------------------------------------------------------------------ Craftable artifacts (section 9.3)
+
+    /** Tentoken: chest armour; hovering costs this much Reiatsu a second. */
+    public static final int TENTOKEN_ARMOR = 3;
+    public static final int TENTOKEN_DURABILITY = 25;
+    public static final int TENTOKEN_ENCHANTABILITY = 15;
+    public static final float TENTOKEN_COST_PER_SECOND = 3f;
+    /** While hovering, a fall faster than this (blocks/tick) is levelled out every TENTOKEN_NUDGE_TICKS. */
+    public static final double TENTOKEN_MAX_SINK = 0.15;
+    public static final int TENTOKEN_NUDGE_TICKS = 10;
+    /** Shunko Wraps: held damage and speed; the wind burst (special key). */
+    public static final float SHUNKO_DAMAGE = 8f;
+    public static final float SHUNKO_SPEED = 2.6f;
+    public static final float SHUNKO_BURST_DAMAGE = 6f;
+    public static final double SHUNKO_BURST_RANGE = 4.0;
+    /** Cone half-angle as a cosine (0.5 = 60 degrees either side of the look direction). */
+    public static final double SHUNKO_BURST_CONE_COS = 0.5;
+    public static final double SHUNKO_BURST_KNOCKBACK = 1.4;
+    public static final float SHUNKO_BURST_COST = 12f;
+    public static final int SHUNKO_BURST_COOLDOWN = 3 * 20;
+    /** Reiraku Compass: cooldown after a search; search radius in chunks (kept small so it cannot stall the server). */
+    public static final int COMPASS_COOLDOWN_TICKS = 30 * 20;
+    public static final int COMPASS_SEARCH_CHUNKS = 48;
+    /** A compass upgraded with a Hooleer eye searches this many times as far (structures and geodes). */
+    public static final int COMPASS_UPGRADE_MULTIPLIER = 2;
+    /** Reishi geode target (Hueco Mundo only): loaded blocks within this radius are scanned. */
+    public static final int COMPASS_GEODE_RADIUS = 48;
+    /** Length (blocks) of the particle ribbon pointing the way. */
+    public static final int COMPASS_RIBBON_LENGTH = 10;
+    /** Recall Talisman: standing still this long; "still" means within this many blocks of where it began. */
+    public static final int RECALL_TICKS = 4 * 20;
+    public static final double RECALL_STILL_DISTANCE = 0.4;
+    /** No recall within this many blocks of an Espada or captain that is fighting. */
+    public static final double RECALL_FIGHT_RANGE = 16.0;
+    /** Soul Forge Hammer: Imprint per use, uses, and the real-time wait per player. */
+    public static final int HAMMER_IMPRINT = 60;
+    /** A grown Zanpakuto has no Imprint to fill: the hammer gives this much spirit XP instead (like the Tempering Stone). */
+    public static final int HAMMER_SWORD_XP = 60;
+    public static final int HAMMER_USES = 16;
+    public static final long HAMMER_WAIT_MILLIS = 60L * 60L * 1000L;
+    /** Spirit Arrow Quiver in the inventory: Reishi bow shots cost this times as much. */
+    public static final float QUIVER_COST_MULTIPLIER = 0.75f;
+
+    // ------------------------------------------------------------------ More charms (section 9.4)
+
+    /** Limiter Seal (Gentei Reiin): damage dealt times the first, spirit XP times the second. */
+    public static final float LIMITER_DAMAGE_MULTIPLIER = 0.8f;
+    public static final float LIMITER_XP_MULTIPLIER = 1.4f;
+    /** Fang Necklace: extra damage against Hollows. */
+    public static final float FANG_HOLLOW_DAMAGE = 2f;
+    /** Chappy Keychain: regeneration times this when not hit for this long. */
+    public static final float CHAPPY_REGEN_MULTIPLIER = 1.2f;
+    public static final int CHAPPY_CALM_TICKS = 8 * 20;
+    /**
+     * Mask Fragment: the mask lasts 25% longer. Its upkeep is 6 Reiatsu a second (Progression); giving back 1.2 a
+     * second makes it 4.8, which lasts 6 / 4.8 = 1.25 times as long.
+     */
+    public static final float MASK_FRAGMENT_REFUND_PER_SECOND = 1.2f;
+    /** Omamori: chance a Hollow drops its loot twice. */
+    public static final float OMAMORI_DOUBLE_DROP_CHANCE = 0.1f;
+    /** Kenpachi's Bells: Hollows notice from this much farther; spirit XP from Hollow kills +15% (paid as an extra award). */
+    public static final float BELLS_NOTICE_MULTIPLIER = 1.5f;
+    public static final float BELLS_KILL_XP_BONUS = 0.15f;
+
+    // ------------------------------------------------------------------ Bond: a sword that refuses to die (section 12.3)
+
+    /** Bond per kill with an ordinary sword, per Hollow kill, and hits landed per point of Bond. */
+    public static final int BOND_KILL = 1;
+    public static final int BOND_HOLLOW_KILL = 3;
+    public static final int BOND_HITS_PER_POINT = 20;
+    /** Bokken hits on the Training Dummy or a player count this many times toward Bond and Imprint. */
+    public static final int BOKKEN_TRAINING_MULTIPLIER = 2;
+    /** Bond at which the tooltip gains its line. */
+    public static final int BOND_TOOLTIP = 150;
+    /** Awakening chance on break: Bond / this percent, capped at the max. */
+    public static final int BOND_CHANCE_DIVISOR = 10;
+    public static final int BOND_CHANCE_MAX_PERCENT = 60;
+    /** The awakened Asauchi starts at min(cap, Bond / divisor) Imprint. */
+    public static final int BOND_IMPRINT_DIVISOR = 2;
+    public static final int BOND_IMPRINT_CAP = 300;
+
+    // ------------------------------------------------------------------ Training gear (section 16)
+
+    /** Bokken: 3 damage (wooden tool material, baseline 2 + the player's 1), vanilla sword speed. Never kills. */
+    public static final float BOKKEN_DAMAGE_BASELINE = 2f;
+    public static final float BOKKEN_SPEED_BASELINE = -2.4f;
+    /** Training Dummy: the readout window and how long the name stays after the last hit. */
+    public static final int DUMMY_DPS_WINDOW_TICKS = 5 * 20;
+    /** Dummy Imprint: one per this many hits, at most the cap a day (per player). */
+    public static final int DUMMY_HITS_PER_IMPRINT = 5;
+    public static final int DUMMY_IMPRINT_DAILY_CAP = 50;
+    public static final long TICKS_PER_DAY = 24000L;
+    /** Reiatsu Weights (leg slot or charm): damage and speed multipliers (as modifier amounts), XP and Imprint multipliers. */
+    public static final double WEIGHTS_DAMAGE = -0.15;
+    public static final double WEIGHTS_SPEED = -0.10;
+    public static final float WEIGHTS_XP_MULTIPLIER = 1.3f;
+    public static final float WEIGHTS_IMPRINT_MULTIPLIER = 1.3f;
+    /** Meditation Mat: every this-many-th Jinzen second counts twice (25% faster); crouching on it doubles Reiatsu regeneration. */
+    public static final int MAT_JINZEN_BONUS_EVERY = 4;
+    public static final float MAT_REGEN_MULTIPLIER = 2f;
+
+    // ------------------------------------------------------------------ Bone craft (section 17)
+
+    /** Bone tools: iron mining level, fast, 180 durability. */
+    public static final int BONE_TOOL_DURABILITY = 180;
+    public static final float BONE_TOOL_SPEED = 7f;
+    public static final float BONE_TOOL_DAMAGE_BONUS = 2f;
+    public static final int BONE_TOOL_ENCHANTABILITY = 14;
+    /** Bone tools mine this much faster in Hueco Mundo. */
+    public static final float BONE_HUECO_MINING_MULTIPLIER = 1.25f;
+    /** Bone Knife: 4 damage, fast; +20% Hollow Fragment drops from Hollows it kills. */
+    public static final float BONE_KNIFE_DAMAGE = 4f;
+    public static final float BONE_KNIFE_SPEED = 2.4f;
+    public static final float BONE_KNIFE_FRAGMENT_BONUS = 0.2f;
+    /** Bone Spear: 5 in melee, 7 thrown; must be drawn this long before it flies. */
+    public static final float BONE_SPEAR_MELEE_DAMAGE = 5f;
+    public static final float BONE_SPEAR_SPEED = 1.1f;
+    public static final float BONE_SPEAR_THROWN_DAMAGE = 7f;
+    public static final float BONE_SPEAR_THROW_SPEED = 2.0f;
+    public static final int BONE_SPEAR_DRAW_TICKS = 10;
+    public static final double BONE_SPEAR_GRAVITY = 0.05;
+    public static final int BONE_SPEAR_LIFETIME = 200;
+    /** Menos Hide Bundle: stacks of Hollow materials it holds. */
+    public static final int HIDE_BUNDLE_STACKS = 8;
+
+    // ------------------------------------------------------------------ Mask mastery (Design/Expansion.md section 21.2)
+
+    /** Hollow kills made masked in Hueco Mundo for each extra second of mask. */
+    public static final int MASK_MASTERY_KILLS_PER_SECOND = 10;
+    /** Most extra mask seconds mastery can give. */
+    public static final int MASK_MASTERY_MAX_SECONDS = 60;
+    /**
+     * While mastery seconds last, the mask's upkeep (6 Reiatsu a second, in Progression) is given back each second, so
+     * the mask holds that many seconds longer. A Mask Fragment's own refund is subtracted so the two never add up to a gain.
+     */
+    public static final float MASK_MASTERY_REFUND_PER_SECOND = 6f;
+    /** Mastery seconds spent while masked come back at this many per second with the mask off. */
+    public static final int MASK_MASTERY_RECOVER_PER_SECOND = 1;
+
+    // ------------------------------------------------------------------ Caja Negacion (Design/Expansion.md 23.2)
+    /** How long a mob stays in the box; reach of the throw; cooldown after a use. */
+    public static final int NEGACION_TICKS = 30 * 20;
+    public static final double NEGACION_RANGE = 4.0;
+    public static final int NEGACION_COOLDOWN_TICKS = 10 * 20;
+    /** Mobs this close that were hunting the boxed mob forget it. */
+    public static final double NEGACION_FORGET_RANGE = 32.0;
+    public static final int NEGACION_COLOR = 0xFFD84A;
+
+    private CombatStats() {
+    }
+}

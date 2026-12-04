@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bleachmod:block/summoning_brazier"
+    },
+    "lit=true": {
+      "model": "bleachmod:block/summoning_brazier_lit"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:adjuchas_fang",
+    "bleachmod:adjuchas_fang",
+    "bleachmod:adjuchas_fang",
+    "bleachmod:spirit_thread"
+  ],
+  "result": {
+    "id": "bleachmod:fang_necklace"
+  }
+}

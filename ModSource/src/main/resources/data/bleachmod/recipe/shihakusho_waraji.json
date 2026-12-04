@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "minecraft:string",
+    "H": "minecraft:wheat"
+  },
+  "pattern": [
+    "S S",
+    "H H"
+  ],
+  "result": {
+    "id": "bleachmod:shihakusho_waraji"
+  }
+}

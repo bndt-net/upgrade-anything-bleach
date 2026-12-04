@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:sekkiseki"
+  ],
+  "result": {
+    "id": "bleachmod:sekkiseki_shard",
+    "count": 4
+  }
+}

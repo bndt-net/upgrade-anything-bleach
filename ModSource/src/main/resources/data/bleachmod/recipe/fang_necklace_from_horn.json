@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:adjuchas_horn",
+    "bleachmod:adjuchas_horn",
+    "bleachmod:adjuchas_horn",
+    "bleachmod:spirit_thread"
+  ],
+  "result": {
+    "id": "bleachmod:fang_necklace"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:adjuchas_horn"
+    }
+  ]
+}

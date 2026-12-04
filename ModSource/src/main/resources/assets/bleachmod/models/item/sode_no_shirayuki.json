@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "bleachmod:item/sode_no_shirayuki"
+  }
+}

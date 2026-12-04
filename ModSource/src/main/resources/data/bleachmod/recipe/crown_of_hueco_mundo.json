@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:vasto_crown_shard",
+    "bleachmod:vasto_shark_tooth",
+    "bleachmod:vasto_wing_bone",
+    "bleachmod:vasto_horn",
+    "bleachmod:vasto_pale_mask"
+  ],
+  "result": {
+    "id": "bleachmod:crown_of_hueco_mundo"
+  }
+}

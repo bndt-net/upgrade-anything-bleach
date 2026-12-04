@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "bottom": "bleachmod:block/pine_door_bottom",
+    "top": "bleachmod:block/pine_door_top"
+  }
+}

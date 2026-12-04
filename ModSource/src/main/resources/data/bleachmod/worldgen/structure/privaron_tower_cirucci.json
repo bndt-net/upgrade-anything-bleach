@@ -1,0 +1,13 @@
+{
+  "type": "bleachmod:site",
+  "site": "privaron_tower_cirucci",
+  "biomes": "#bleachmod:has_structure/privaron_tower_cirucci",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  },
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

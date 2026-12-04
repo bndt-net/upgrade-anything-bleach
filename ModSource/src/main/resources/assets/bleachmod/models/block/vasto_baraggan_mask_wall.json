@@ -1,0 +1,7 @@
+{
+  "parent": "bleachmod:block/mask_trophy_wall",
+  "textures": {
+    "mask": "bleachmod:block/vasto_baraggan_mask",
+    "back": "bleachmod:block/mask_trophy_back"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:grand_fisher_lure",
+    "bleachmod:hollow_fragment",
+    "minecraft:rotten_flesh"
+  ],
+  "result": {
+    "id": "bleachmod:hollow_bait",
+    "count": 4
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:grand_fisher_lure"
+    }
+  ]
+}

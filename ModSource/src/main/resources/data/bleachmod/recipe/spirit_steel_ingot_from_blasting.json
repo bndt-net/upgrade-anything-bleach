@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:blasting",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "group": "spirit_steel_ingot",
+  "ingredient": "bleachmod:raw_spirit_steel",
+  "result": {
+    "id": "bleachmod:spirit_steel_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:spirit_steel_ingot"
+    }
+  ]
+}

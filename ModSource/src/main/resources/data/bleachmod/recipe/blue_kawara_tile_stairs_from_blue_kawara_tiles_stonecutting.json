@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:blue_kawara_tiles",
+  "result": {
+    "id": "bleachmod:blue_kawara_tile_stairs"
+  }
+}

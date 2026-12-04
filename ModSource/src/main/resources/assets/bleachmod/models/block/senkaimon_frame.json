@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "bleachmod:block/senkaimon_frame",
+    "end": "bleachmod:block/senkaimon_frame_top"
+  }
+}

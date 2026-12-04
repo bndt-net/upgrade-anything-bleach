@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "bleachmod:reiraku_compass",
+  "material": "bleachmod:hooleer_eye",
+  "result": {
+    "id": "bleachmod:reiraku_compass",
+    "components": {
+      "bleachmod:compass_upgraded": true
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bleachmod:hooleer_eye"
+    }
+  ]
+}

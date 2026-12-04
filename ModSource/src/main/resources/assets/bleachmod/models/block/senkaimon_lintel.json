@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "bleachmod:block/senkaimon_lintel_front",
+    "north": "bleachmod:block/senkaimon_lintel_front",
+    "south": "bleachmod:block/senkaimon_lintel_front",
+    "east": "bleachmod:block/senkaimon_lintel_end",
+    "west": "bleachmod:block/senkaimon_lintel_end",
+    "up": "bleachmod:block/senkaimon_lintel_top",
+    "down": "bleachmod:block/senkaimon_lintel_bottom"
+  }
+}

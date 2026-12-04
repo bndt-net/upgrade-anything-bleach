@@ -1,0 +1,86 @@
+{
+ "Ecologics-NeoFab-26.3-2.7.3.jar": {
+  "sha1": "9185edb3d99c233fdfa0e43c132dce73e0da7f8b",
+  "sha512": "a14ff707f1a7c6f997e3520bb1fe08b3d9682b3f343681c3ea36bc68a1612cfd06b16958c2a99165fb7f1d23f56c737031b1d848d35d4a36acae4faebfc46c1a",
+  "size": 3198225,
+  "url": "https://cdn.modrinth.com/data/NCKpPR0Z/versions/vt145UCJ/Ecologics-NeoFab-26.3-2.7.3.jar"
+ },
+ "ResourcefulLib-6.0.1.jar": {
+  "sha1": "7d0553f5e89a49b07aa4098b9de049f1d87cc803",
+  "sha512": "efd56d650259b7fdf0c896ac8b9d0699c2f11c2b9e64a484812747f2594136dfec9124b1d1291090ab499388fdc226c7a5e8163e471ec281e692a22b4c89a4b6",
+  "size": 451360,
+  "url": "https://cdn.modrinth.com/data/G1hIVOrD/versions/g9rQSbAF/ResourcefulLib-6.0.1.jar"
+ },
+ "Terralith_v2.6.5+26.3-neoforge.jar": {
+  "sha1": "cbd676d08637c1d176f88f06ef3e14798746b410",
+  "sha512": "9d9276e01ffd97cd27830d12e23da1f6862365b1babf5c7a92ff2a264c9af69e9c83926c2dc211ecef2ef8d38804641ee5a14444b23be55163508313a8a3b71c",
+  "size": 2954905,
+  "url": "https://cdn.modrinth.com/data/8oi3bsk5/versions/GpiePbRq/Terralith_v2.6.5%2B26.3-neoforge.jar"
+ },
+ "additionaladditions-neoforge-10.0.15.jar": {
+  "sha1": "c6d2c249617b619308e6eee25b6a50cba8316d48",
+  "sha512": "6784bc09c43c96d325a89d4980e037f05994540a3d584f4f491fa53d7156de18f945ea25dfaabc343ba77a977bc602bff5ffbd4ffb913436d1bff8418a1902db",
+  "size": 4473447,
+  "url": "https://cdn.modrinth.com/data/R4TvILfj/versions/gDz4CtMP/additionaladditions-neoforge-10.0.15.jar"
+ },
+ "appleskin-neoforge-mc26.3-3.0.10.jar": {
+  "sha1": "1eaf890236c4d0815a3bd0933fd55174ff6249cd",
+  "sha512": "a454c90af544a63fb904709987513122706b8b26f97bcb2d36458f99697754ae4b32d2e275c77dae9d448cfa236497e0de36677cc0c4e002f78feddbe04449ef",
+  "size": 80755,
+  "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/6vok7cLb/appleskin-neoforge-mc26.3-3.0.10.jar"
+ },
+ "friendsandfoes-neoforge-5.0.6-mc26.3.jar": {
+  "sha1": "7fe4c20ab3a4dd4d32b271b577e6aea70f4a874c",
+  "sha512": "9ade25a61d0ae3523673742a0bddaba2b354f5d61a5e0a91a164571f53af5c0b6f2cf6624a01565e9b76e17f9f17723aeb4cadfd68b5652fc6e22e651110ccb3",
+  "size": 4393060,
+  "url": "https://cdn.modrinth.com/data/BOCJKD49/versions/aGtW9BKj/friendsandfoes-neoforge-5.0.6%2Bmc26.3.jar"
+ },
+ "geckolib-neoforge-26.3-5.5.7.jar": {
+  "sha1": "24d1aa6c02afa779558165d0529b1f21a03e1cf7",
+  "sha512": "24a607529f57841a12d90d653a7823acf9a13284cb4631c9ee4c017bcba062e81cb8a7db8933112d9349dd05765333d54c90c9dde8feae3d2590f417201a3220",
+  "size": 1159026,
+  "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/2s1O42FX/geckolib-neoforge-26.3-5.5.7.jar"
+ },
+ "journeymap-neoforge-26.3-6.0.11.jar": {
+  "sha1": "0e7b43dbe0964bf0c74edbbe8fec5e1181330c70",
+  "sha512": "5acc783d045d7b702a0b45943990a3e4aed5fd19d3dcf3fb3ac1073ab1697f52b861bdc5633760ffe9081ca82c1ca8d7712f72e7d6ecea824482f28ff8b21bdd",
+  "size": 4361293,
+  "url": "https://cdn.modrinth.com/data/lfHFW1mp/versions/aSkIgRrt/journeymap-neoforge-26.3-6.0.11.jar"
+ },
+ "lithostitched-2.0.6-neoforge-26.3.jar": {
+  "sha1": "da5dd0e330f34854dca45c1f6cb5d3f88f96b0eb",
+  "sha512": "0d085656fae32b09c2ef338f351eff3819349e7ad8ff895d34e9f763619fee7ca2bcb99d5443dc077db014088873dbdb661edeee45d8b0034ef39e86a877972c",
+  "size": 1002707,
+  "url": "https://cdn.modrinth.com/data/XaDC71GB/versions/sQznZoKs/lithostitched-2.0.6-neoforge-26.3.jar"
+ },
+ "naturalist-2.0.7-neoforge-26.3.jar": {
+  "sha1": "a129f7bda99ca0a178751f13a9c39758428f1df6",
+  "sha512": "b1a220dc6bcb6101911226a57d75d62f2797461c3e529e8cf7110673b69632538c4a129b135f9572411cbc60336c096e056488fbe1528638196c247eef6492cd",
+  "size": 11420739,
+  "url": "https://cdn.modrinth.com/data/F8BQNPWX/versions/UXzcxSCp/naturalist-2.0.7-neoforge-26.3.jar"
+ },
+ "tectonic-3.0.31-neoforge-26.3.jar": {
+  "sha1": "e6f0ec73813a7d9aad0a2c5d8be98536cd1e5f81",
+  "sha512": "1c12e6d1ce34802651bc808c47a2b96579db2fc7c24b5b1221f0f49e45aee21654f55c6de8eb5058e1753c2a8b16134d82651f2d16638c7eca44f805704ec299",
+  "size": 387758,
+  "url": "https://cdn.modrinth.com/data/lWDHr9jE/versions/yWpa8ww5/tectonic-3.0.31-neoforge-26.3.jar"
+ },
+ "untitledduckmod-neoforge-26.3-1.8.1.jar": {
+  "sha1": "6847bed2b7730cb04ead9c87af7ba71d6f44e70c",
+  "sha512": "ee1440913becb425897de4af17aec0a0abe2db08cf63191fe063450bbb9e3ba5ce3c570727f9118d5b08655508ad51b0d3c35fd21f8de5c4c13cdb7bde74c7a1",
+  "size": 343150,
+  "url": "https://cdn.modrinth.com/data/ojFjz7JF/versions/lGoz2u2L/untitledduckmod-neoforge-26.3-1.8.1.jar"
+ },
+ "upgradearsenal-1.4.1.jar": {
+  "sha1": "7bb6489b6cd05b4ba647519a5dc0f6678e555883",
+  "sha512": "d52932800c7936f5e25a2e4fe44a42d436e65fc7b3adf9aa0eec86e222d8067c13247c35b5dd3eb12abaa95438c7e33e36e8cc00c19c7ab8c2665c53dbb92a6a",
+  "size": 100176896,
+  "url": null
+ },
+ "upgrader-neoforge-1.3.1-26.3.jar": {
+  "sha1": "12f5d3ffe6c90faa8439093838d2fa92d3916f21",
+  "sha512": "f9bd2c000876e70157aaf3872fca9d302604a7fbb1b9050dcf83cf432e09bd15cb3074a5348a752eef5dd1e3e64446ddc9d2dca399c07028730440b798524a7c",
+  "size": 160632,
+  "url": "https://cdn.modrinth.com/data/UQgc9Wcb/versions/t1wjc3NF/upgrader-neoforge-1.3.1%2B26.3.jar"
+ }
+}

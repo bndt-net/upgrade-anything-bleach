@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "bleachmod:spirit_paper",
+    "minecraft:torch"
+  ],
+  "result": {
+    "id": "bleachmod:paper_lantern"
+  }
+}

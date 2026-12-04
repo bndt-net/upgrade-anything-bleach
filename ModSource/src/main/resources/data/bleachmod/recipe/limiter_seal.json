@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "bleachmod:spirit_paper",
+    "bleachmod:reishi_crystal",
+    "minecraft:black_dye"
+  ],
+  "result": {
+    "id": "bleachmod:limiter_seal"
+  }
+}

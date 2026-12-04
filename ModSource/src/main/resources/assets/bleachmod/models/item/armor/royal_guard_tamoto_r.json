@@ -1,0 +1,12 @@
+{
+  "textures": {"tex": "bleachmod:item/armor/royal_guard_tamoto_r", "particle": "bleachmod:item/armor/royal_guard_tamoto_r"},
+  "elements": [
+    {"from": [10.1, 0.4, 7.8], "to": [10.5, 8, 9.8], "faces": {"north": {"uv": [12.25, 0.25, 12.5, 4], "texture": "#tex"}, "west": {"uv": [6.25, 0.25, 7.25, 4], "texture": "#tex"}, "east": {"uv": [7.75, 0.25, 8.75, 4], "texture": "#tex"}, "up": {"uv": [6.25, 4.5, 6.5, 5.5], "texture": "#tex"}, "down": {"uv": [7, 4.5, 7.25, 5.5], "texture": "#tex"}}},
+    {"from": [5.5, 0.4, 7.8], "to": [5.9, 8, 9.8], "faces": {"north": {"uv": [13, 0.25, 13.25, 4], "texture": "#tex"}, "west": {"uv": [9.25, 0.25, 10.25, 4], "texture": "#tex"}, "east": {"uv": [10.75, 0.25, 11.75, 4], "texture": "#tex"}, "up": {"uv": [7.75, 4.5, 8, 5.5], "texture": "#tex"}, "down": {"uv": [8.5, 4.5, 8.75, 5.5], "texture": "#tex"}}},
+    {"from": [5.5, 0.4, 9.8], "to": [10.5, 8, 10.2], "faces": {"north": {"uv": [0.25, 0.25, 2.75, 4], "texture": "#tex"}, "south": {"uv": [3.25, 0.25, 5.75, 4], "texture": "#tex"}, "west": {"uv": [13.75, 0.25, 14, 4], "texture": "#tex"}, "east": {"uv": [14.5, 0.25, 14.75, 4], "texture": "#tex"}, "up": {"uv": [12.25, 4.5, 14.75, 4.75], "texture": "#tex"}, "down": {"uv": [0.25, 6, 2.75, 6.25], "texture": "#tex"}}},
+    {"from": [5.5, -0.2, 8.1], "to": [10.5, 0.4, 10], "faces": {"north": {"uv": [3.25, 6, 5.75, 6.25], "texture": "#tex"}, "south": {"uv": [6.25, 6, 8.75, 6.25], "texture": "#tex"}, "west": {"uv": [0.25, 6.75, 1.25, 7], "texture": "#tex"}, "east": {"uv": [1.75, 6.75, 2.75, 7], "texture": "#tex"}, "up": {"uv": [0.25, 4.5, 2.75, 5.5], "texture": "#tex"}, "down": {"uv": [3.25, 4.5, 5.75, 5.5], "texture": "#tex"}}},
+    {"from": [5.6, -0.6, 8.5], "to": [10.4, -0.2, 9.5], "faces": {"north": {"uv": [9.25, 6, 11.75, 6.25], "texture": "#tex"}, "south": {"uv": [12.25, 6, 14.75, 6.25], "texture": "#tex"}, "west": {"uv": [3.25, 6.75, 3.75, 7], "texture": "#tex"}, "east": {"uv": [4.25, 6.75, 4.75, 7], "texture": "#tex"}, "down": {"uv": [9.25, 4.5, 11.75, 5], "texture": "#tex"}}}
+  ],
+  "display": {
+  }
+}

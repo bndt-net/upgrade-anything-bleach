@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:privaron_number_103",
+    "bleachmod:privaron_number_105",
+    "bleachmod:privaron_number_107"
+  ],
+  "result": {
+    "id": "bleachmod:exile_key",
+    "count": 1
+  }
+}

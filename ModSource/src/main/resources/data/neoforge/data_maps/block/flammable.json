@@ -1,0 +1,60 @@
+{
+  "values": {
+    "bleachmod:pine_log": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "bleachmod:stripped_pine_log": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "bleachmod:pine_wood": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "bleachmod:stripped_pine_wood": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "bleachmod:pine_planks": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:pine_stairs": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:pine_slab": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:pine_fence": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:pine_fence_gate": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:engawa_planks": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:tea_table": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:pine_leaves": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:shoji_screen": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:zabuton": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    }
+  }
+}

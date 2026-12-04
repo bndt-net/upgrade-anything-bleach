@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:pine_sapling",
+    "minecraft:flower_pot"
+  ],
+  "result": {
+    "id": "bleachmod:bonsai"
+  }
+}

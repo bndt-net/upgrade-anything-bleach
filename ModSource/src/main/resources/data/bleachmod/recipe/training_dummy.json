@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "minecraft:hay_block",
+    "A": "minecraft:armor_stand",
+    "T": "bleachmod:spirit_thread"
+  },
+  "pattern": [
+    " H ",
+    "HAH",
+    " T "
+  ],
+  "result": {
+    "id": "bleachmod:training_dummy"
+  }
+}

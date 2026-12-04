@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "bleachmod:block/shoji_door"
+    },
+    "axis=z": {
+      "model": "bleachmod:block/shoji_door",
+      "y": 90
+    }
+  }
+}

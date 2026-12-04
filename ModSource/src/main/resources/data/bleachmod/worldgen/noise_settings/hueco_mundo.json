@@ -1,0 +1,23 @@
+{
+  "noise": {
+    "min_y": -64,
+    "height": 384
+  },
+  "default_block": "bleachmod:hueco_rock",
+  "default_fluid": "minecraft:water",
+  "noise_router": {
+    "temperature": 0.0,
+    "vegetation": 0.0,
+    "continents": 0.0,
+    "ridges": 0.0,
+    "erosion": "bleachmod:hueco_mundo/region",
+    "depth": "bleachmod:hueco_mundo/depth",
+    "chunk_surface_level": "bleachmod:hueco_mundo/chunk_surface_level",
+    "final_density": "bleachmod:hueco_mundo/final_density"
+  },
+  "material_rule": "bleachmod:hueco_mundo",
+  "spawn_target": [],
+  "sea_level": -64,
+  "disable_mob_generation": false,
+  "legacy_random_source": false
+}

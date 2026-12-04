@@ -1,0 +1,35 @@
+{
+  "values": [
+    "bleachmod:quartz_tree_log",
+    "bleachmod:quartz_tree_branch",
+    "bleachmod:rukon_planks",
+    "bleachmod:senkaimon_frame",
+    "bleachmod:senkaimon_lintel",
+    "bleachmod:shoji_door",
+    "bleachmod:spirit_lantern",
+    {
+      "id": "bleachmod:quench_trough",
+      "required": false
+    },
+    {
+      "id": "bleachmod:bellows",
+      "required": false
+    },
+    "bleachmod:drying_rack",
+    "bleachmod:pine_log",
+    "bleachmod:stripped_pine_log",
+    "bleachmod:pine_wood",
+    "bleachmod:stripped_pine_wood",
+    "bleachmod:pine_planks",
+    "bleachmod:pine_stairs",
+    "bleachmod:pine_slab",
+    "bleachmod:pine_fence",
+    "bleachmod:pine_fence_gate",
+    "bleachmod:pine_door",
+    "bleachmod:pine_trapdoor",
+    "bleachmod:shoji_screen",
+    "bleachmod:fusuma_door",
+    "bleachmod:engawa_planks",
+    "bleachmod:tea_table"
+  ]
+}
