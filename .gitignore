@@ -23,3 +23,8 @@ ModSource/libs/
 
 # Working copy of the Upgrade Arsenal source (its own repo; changes travel as Pack/upgradearsenal/*.patch)
 /UpgradeArsenal/
+
+# Blockbench remake comparison set (another session, still in progress, 130 MB): only its notes and scripts are tracked
+BlockbenchRemake/projects/
+BlockbenchRemake/resources/
+BlockbenchRemake/pictures/
