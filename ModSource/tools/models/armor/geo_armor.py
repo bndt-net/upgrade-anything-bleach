@@ -2,6 +2,8 @@
 
 Usage:  python ModSource/tools/models/armor/geo_armor.py [item ...]        build (default: every item), then preview
         python ModSource/tools/models/armor/geo_armor.py --rows            print the ArmorParts.java rows
+        python ModSource/tools/models/armor/geo_armor.py --write-rows      rewrite them in ArmorParts.java (run this
+                                                                           after moving an anchor or changing a fit)
         python ModSource/tools/models/armor/geo_armor.py --preview-only    redraw tools/preview/armor_geo.png
 Writes, per armour item that has 3D parts:
   src/main/resources/assets/bleachmod/geckolib/models/armor/<item>.geo.json
@@ -94,6 +96,19 @@ SETS = {
     "urahara": ("urahara", [("urahara_hat", "head"), ("urahara_haori", "chest"), ("urahara_samue", "legs"),
                             ("urahara_geta", "feet")]),
 }
+# how closely each set is worn (armorkit.FITS); sets not listed are cloth
+PLATE = ("hollow_bone", "adjuchas_hide", "hierro", "crown_of_hueco_mundo")
+
+
+def fit_of(set_name):
+    return "plate" if set_name in PLATE else "cloth"
+
+
+ITEM_SET = {}
+for _s, _v in SETS.items():
+    for _i, _ in _v[1]:
+        ITEM_SET.setdefault(_i, _s)
+
 # what is worn together in the preview and the overlap check (a set may borrow pieces of another)
 OUTFITS = dict({s: [i for i, _ in v[1]] for s, v in SETS.items()},
                captains_haori=["captains_haori", "shihakusho_kosode", "shihakusho_hakama", "shihakusho_waraji"])
@@ -162,8 +177,12 @@ def designs():
     """item -> [ArmorModel] from every set builder, in design order."""
     out = {}
     for s in ad.BUILDERS:
-        for m in ad.BUILDERS[s]():
-            out.setdefault(m.item, []).append(m)
+        ak.FIT = fit_of(s)
+        try:
+            for m in ad.BUILDERS[s]():
+                out.setdefault(m.item, []).append(m)
+        finally:
+            ak.FIT = None
     return out
 
 
@@ -184,6 +203,25 @@ def default_segments(m):
 
 def box_corners(lo, hi):
     return [np.array([(lo, hi)[i][0], (lo, hi)[j][1], (lo, hi)[k][2]]) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
+
+
+SEGMENT_INSET = 0.05
+
+
+def slim_piece(m, piece, d):
+    """Draws a piece d px in toward the part's middle (x and z). A bent segment's sides would otherwise lie in
+    the same planes as the sides of the segment above it and flicker where they overlap at the fold."""
+    def pull(v, c):
+        return v - d * np.clip((v - c) / 0.5, -1.0, 1.0)
+    c = (8.0, None, 8.0)                 # the part's anchor in model space
+    if piece.R is None:
+        for a in (0, 2):
+            piece.lo[a], piece.hi[a] = pull(piece.lo[a], c[a]), pull(piece.hi[a], c[a])
+    else:
+        mid = piece.to_model(((piece.lo + piece.hi) / 2)[None])[0]
+        v = np.array([pull(mid[0], 8.0) - mid[0], 0.0, pull(mid[2], 8.0) - mid[2]])
+        piece.lo, piece.hi = piece.lo + v, piece.hi + v          # the whole turned box moves: box and pivot
+        piece.origin = np.asarray(piece.origin, float) + v
 
 
 def split_segments(m, n):
@@ -227,6 +265,9 @@ def split_segments(m, n):
             piece.seg = int(sum(1 for bd in bounds if ym > bd))
             out.append(piece)
     m.els = out
+    for piece in out:
+        if piece.seg:
+            slim_piece(m, piece, SEGMENT_INSET * piece.seg)
     for bi, b in enumerate(bounds):
         if cut_pts[bi]:
             w = np.array([c[1] for c in cut_pts[bi]])
@@ -307,8 +348,9 @@ def vanilla_polygons(lo, size, grow, tex, mirror):
     return out
 
 
-def shell_boxes(asset, slot):
-    """The painted equipment layer of a slot as boxes (faces with nothing painted on them are left out)."""
+def shell_boxes(asset, slot, fit=None):
+    """The painted equipment layer of a slot as boxes (faces with nothing painted on them are left out),
+    worn as closely as the set's fit says."""
     out = []
     cache = {}
     for bone, lo, size, grow, which, tex, mirror in SHELL[slot]:
@@ -318,17 +360,18 @@ def shell_boxes(asset, slot):
         if path not in cache:
             cache[path] = np.asarray(Image.open(path).convert("RGBA"))
         src = cache[path]
-        blo = np.array(lo, float) - grow
-        bhi = np.array(lo, float) + np.array(size, float) + grow
+        vlo = np.array(lo, float) - grow
+        vhi = np.array(lo, float) + np.array(size, float) + grow
+        blo = ak.fit_point(fit, bone, vlo, shell=True)
+        bhi = ak.fit_point(fit, bone, vhi, shell=True)
         b = Box(bone, "shell", 0, blo, bhi, kind="shell")
-        b.grow = grow
         for P, UV in vanilla_polygons(lo, size, grow, tex, mirror):
             axis = int(np.argmin(np.ptp(P, 0)))
             high = P[0, axis] > (blo[axis] + bhi[axis]) / 2
             f = (("east", "west"), ("up", "down"), ("north", "south"))[axis][int(high)]
             w = int(round(abs(UV[0, 0] - UV[1, 0])))
             h = int(round(abs(UV[2, 1] - UV[1, 1])))
-            q = b.face_quad(f)
+            q = Box(bone, "shell", 0, vlo, vhi).face_quad(f)      # sample where vanilla draws this face
             e1, e2 = P[1] - P[0], P[3] - P[0]
             ii, jj = np.meshgrid((np.arange(w) + 0.5) / w, (np.arange(h) + 0.5) / h)
             pts = q[0] + ii[..., None] * (q[1] - q[0]) + jj[..., None] * (q[3] - q[0])
@@ -469,7 +512,7 @@ def build_item(item):
     asset, slot = ITEMS[item]
     rows, _ = read_table()
     by_model = {r["model"]: r for r in rows}
-    boxes = shell_boxes(asset, slot)
+    boxes = shell_boxes(asset, slot, fit_of(ITEM_SET[item]))
     joints = {}
     notes = []
     for m in designs().get(item, []):
@@ -520,9 +563,25 @@ def java_rows():
     return "\n".join(lines)
 
 
+def write_rows():
+    """Rewrites the rows of ArmorParts.java from the designs (anchors move with the fit); what the table
+    has tuned (sway, gain, cape, slim shift, segments) is kept."""
+    new = java_rows().split("\n")
+    with open(PARTS_JAVA, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    idx = [i for i, ln in enumerate(lines) if ROW.search(ln) or ln.startswith("        // ---- ")]
+    lines[idx[0]:idx[-1] + 1] = new
+    with open(PARTS_JAVA, "w", encoding="utf-8", newline="") as f:
+        f.write("\n".join(lines))
+    return len(new)
+
+
 def main(argv):
     if "--rows" in argv:
         print(java_rows())
+        return True
+    if "--write-rows" in argv:
+        print("ArmorParts.java: %d lines of rows written" % write_rows())
         return True
     items = [a for a in argv if not a.startswith("--")] or list(ITEMS)
     ok = True

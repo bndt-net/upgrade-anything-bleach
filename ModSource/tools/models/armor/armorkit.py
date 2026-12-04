@@ -117,12 +117,100 @@ def line(a, b, n):
     return [a + (b - a) * i / n for i in range(n + 1)]
 
 
+# ----------------------------------------------------------------------------- how closely a set is worn
+# The designs below were drawn round vanilla's armour shell, which stands 1 px off the body (0.5 for the
+# leggings' waist, 0.4 / 0.9 on the legs). A GeckoLib armour model carries its own shell, so a set can be
+# worn closer. FITS says how: per body part, [(old distance from the skin, new distance)], straight lines
+# between and a plain shift beyond the last pair. Everything a design places goes through fit_point(), the
+# painted shell too (geo_armor.py), so parts keep sitting on the shell they were drawn against. A list of
+# three lists gives x, y and z their own.
+#   cloth  hugs the body: chest 0.62, sleeves 0.46, waist 0.36, legs 0.31, boots 0.56, hood 0.75. All stay
+#          outside the skin's own overlay layer (0.25, the head's 0.5), and no two layers share a distance.
+#   plate  keeps vanilla's bulk; only the arms and the chest's sides come in, so the arm and chest shells
+#          are no longer in one plane and reach less far into each other.
+FITS = {
+    "cloth": {"HEAD": [(1.0, 0.75), (1.5, 1.15)], "BODY": [(0.5, 0.36), (1.0, 0.62)],
+              "ARM": [(1.0, 0.46)], "LEG": [(0.4, 0.31), (0.9, 0.56)]},
+    "plate": {"HEAD": [], "BODY": [[(1.0, 0.75)], [], []], "ARM": [(1.0, 0.9)], "LEG": []},
+}
+SKIN = {"HEAD": ((-4, -8, -4), (4, 0, 4)), "BODY": ((-4, 0, -2), (4, 12, 2)),
+        "RIGHT_ARM": ((-3, -2, -2), (1, 10, 2)), "LEFT_ARM": ((-1, -2, -2), (3, 10, 2)),
+        "RIGHT_LEG": ((-2, 0, -2), (2, 12, 2)), "LEFT_LEG": ((-2, 0, -2), (2, 12, 2))}
+# A limb's inner side faces the body or the other leg: (sign of x, furthest x a shell may reach, a part).
+# Past it armour would be cut by the neighbouring body part whenever the limb moves.
+INNER = {"RIGHT_ARM": (1.0, 1.6, 1.6), "LEFT_ARM": (-1.0, 1.6, 1.6), "RIGHT_LEG": (1.0, 2.5, 2.44),
+         "LEFT_LEG": (-1.0, 2.5, 2.44)}
+# The two legs' armour overlaps down the middle. Set the left leg's a hair lower and deeper so the two
+# never lie in one plane (which flickers).
+LEFT_LEG_OFFSET = 0.06
+FIT = None          # the fit of the set being built; None = as designed (vanilla shell)
+
+
+def _fit_kind(bone):
+    return "ARM" if bone.endswith("ARM") else "LEG" if bone.endswith("LEG") else bone
+
+
+def _stretch(d, pairs):
+    """Distances from the skin d (array) -> their new distances (pairs = [(old, new)], rising)."""
+    xs = [0.0] + [o for o, _ in pairs]
+    ys = [0.0] + [n for _, n in pairs]
+    xs.append(xs[-1] + 1000.0)
+    ys.append(ys[-1] + 1000.0)
+    return np.interp(d, xs, ys)
+
+
+def fit_points(fit, bone, P, shell=False, back=False):
+    """Design points (N, 3; bone space) where the fit puts them. back=True undoes it (for patterns, which
+    are written in design coordinates)."""
+    P = np.array(P, float)
+    if fit is None:
+        return P
+    spec = FITS[fit][_fit_kind(bone)]
+    lo, hi = SKIN[bone]
+    left_leg = bone == "LEFT_LEG"
+    if back and left_leg:
+        P[:, 1] -= LEFT_LEG_OFFSET
+        P[:, 2] -= LEFT_LEG_OFFSET * np.clip(P[:, 2] / (1.0 + LEFT_LEG_OFFSET), -1, 1)
+    for a in range(3):
+        pairs = spec[a] if spec and isinstance(spec[0], list) else spec
+        if back:
+            pairs = [(n, o) for o, n in pairs]
+        v = P[:, a]
+        P[:, a] = np.where(v > hi[a], hi[a] + _stretch(v - hi[a], pairs),
+                           np.where(v < lo[a], lo[a] - _stretch(lo[a] - v, pairs), v))
+    if back:
+        return P
+    if bone in INNER:
+        s, shell_max, part_max = INNER[bone]
+        lim = shell_max if shell else part_max
+        P[:, 0] = np.where(s * P[:, 0] > lim, s * lim, P[:, 0])
+    if left_leg:
+        P[:, 1] += LEFT_LEG_OFFSET
+        P[:, 2] += LEFT_LEG_OFFSET * np.clip(P[:, 2], -1, 1)
+    return P
+
+
+def fit_point(fit, bone, p, shell=False, back=False):
+    return fit_points(fit, bone, np.asarray(p, float)[None], shell, back)[0]
+
+
+def inner_room(bone, p, need):
+    """Pulls a point of a limb part in from the limb's inner side so `need` px of cloth still fit."""
+    if bone in INNER:
+        s, _, part_max = INNER[bone]
+        if s * p[0] > part_max - need:
+            p = p.copy()
+            p[0] = s * (part_max - need)
+    return p
+
+
 # ----------------------------------------------------------------------------- the model
 class ArmorModel(hk.HeldModel):
     def __init__(self, name, bone, anchor):
         super().__init__(name, 64)
         self.bone = bone
-        self.anchor = np.asarray(anchor, float)
+        self.fit = FIT
+        self.anchor = self.fp(anchor)
         # the ArmorParts.java row this part needs (printed by generate_armor.py --rows)
         self.item = None
         self.sway, self.gain, self.cape = "NONE", 0.0, 0.0
@@ -134,8 +222,18 @@ class ArmorModel(hk.HeldModel):
         # baked light from above, in front and a little from the wearer's right (model space)
         self.light_dir = hk.vnorm((0.3, 0.85, -0.45))
 
-    # ---- geometry (bone space)
+    def fp(self, p):
+        """A design point, where this model's fit puts it."""
+        return fit_point(self.fit, self.bone, p)
+
+    # ---- geometry (bone space). The public builders take DESIGN coordinates and fit them; the _raw ones
+    # take fitted coordinates.
     def bb(self, lo, hi, mat, f=None, name=""):
+        if f is None or f is ID:
+            return self._bb(self.fp(lo), self.fp(hi), mat, None, name)
+        return self._bb(lo, hi, mat, BF(f.R, self.fp(f.t)), name)       # a turned box keeps its size
+
+    def _bb(self, lo, hi, mat, f=None, name=""):
         f = f or ID
         lo, hi = np.asarray(lo, float), np.asarray(hi, float)
         lm, hm = MIRROR @ lo, MIRROR @ hi
@@ -146,6 +244,9 @@ class ArmorModel(hk.HeldModel):
     def strip(self, a, b, width, t, mat, out=None, side=None, off=0.0, ext=0.0, name="strip", depth_in=None):
         """A board of `width` x `t` from a to b. Its thickness axis points along `out` (outward);
         the cloth lies from the a-b line outward by t (or centred on it if depth_in is given)."""
+        return self._strip(self.fp(a), self.fp(b), width, t, mat, out, side, off, ext, name, depth_in)
+
+    def _strip(self, a, b, width, t, mat, out=None, side=None, off=0.0, ext=0.0, name="strip", depth_in=None):
         a, b = np.asarray(a, float), np.asarray(b, float)
         d = b - a
         L = float(np.linalg.norm(d))
@@ -159,16 +260,19 @@ class ArmorModel(hk.HeldModel):
             R = basis(d, -np.asarray(side, float))
         z0 = off if depth_in is None else off - depth_in
         z1 = off + t if depth_in is None else off - depth_in + t
-        return self.bb((-width / 2, -ext, z0), (width / 2, L + ext, z1), mat, BF(R, a), name)
+        return self._bb((-width / 2, -ext, z0), (width / 2, L + ext, z1), mat, BF(R, a), name)
 
     def loft(self, top, bot, t, mat, pleat=0.0, pleat_mat=None, overlap=0.15, centre=None, name="loft",
              skip=(), outward=None):
         """Strips between matching poly-lines top[i] -> bot[i]. Strip k spans points k..k+1.
         Outward = away from `centre` (default: the centroid of top), horizontally."""
-        top = [np.asarray(p, float) for p in top]
-        bot = [np.asarray(p, float) for p in bot]
+        need = t + pleat
+        top = [inner_room(self.bone, self.fp(p), need) for p in top]
+        bot = [inner_room(self.bone, self.fp(p), need) for p in bot]
         if centre is None:
             centre = np.mean(top, 0)
+        else:
+            centre = self.fp(centre)
         els = []
         for k in range(len(top) - 1):
             if k in skip:
@@ -186,18 +290,18 @@ class ArmorModel(hk.HeldModel):
                 o = np.array([0, 0, -1.0])
             push = pleat if (pleat and k % 2 == 1) else 0.0
             m = (pleat_mat or mat) if push else mat
-            els.append(self.strip(a, b, w, t, m, out=o, side=side, off=push, name=name))
+            els.append(self._strip(a, b, w, t, m, out=o, side=side, off=push, name=name))
         return els
 
     def rod(self, a, b, t, mat, tz=None, side=(1, 0, 0), ext=0.0, name="rod"):
-        a, b = np.asarray(a, float), np.asarray(b, float)
+        a, b = self.fp(a), self.fp(b)
         d = b - a
         L = float(np.linalg.norm(d))
         if L < 1e-6:
             return None
         R = basis(d, side)
         hz = (tz if tz is not None else t) / 2
-        return self.bb((-t / 2, -ext, -hz), (t / 2, L + ext, hz), mat, BF(R, a), name)
+        return self._bb((-t / 2, -ext, -hz), (t / 2, L + ext, hz), mat, BF(R, a), name)
 
     def horn(self, base, dirs, seg, t0, t1, mat, side=(1, 0, 0), name="horn"):
         """A tapering horn: segments along successive directions, thickness t0 -> t1."""
@@ -261,6 +365,8 @@ def bpat(model, fn):
     """Mat pattern from fn(X, Y, Z, n_bone) -> (tone delta or None, alt array or None), bone space."""
     def f(P, n, el, d):
         B = to_bone(model, P)
+        if model.fit is not None:
+            B = fit_points(model.fit, model.bone, B, back=True)
         return fn(B[:, 0], B[:, 1], B[:, 2], MIRROR @ n)
     return f
 

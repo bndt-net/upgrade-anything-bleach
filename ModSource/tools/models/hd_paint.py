@@ -413,6 +413,80 @@ def marks_shrieker(P, N, bone, mat, along):
     return marks_default(P, N, bone, mat, along)
 
 
+def seg(P, a, b):
+    """Distance in the XY plane (model pixels) from points P to the line from a to b."""
+    ax, ay = a
+    bx, by = b
+    dx, dy = bx - ax, by - ay
+    t = np.clip(((P[..., 0] - ax) * dx + (P[..., 1] - ay) * dy) / (dx * dx + dy * dy), 0.0, 1.0)
+    return np.hypot(P[..., 0] - (ax + t * dx), P[..., 1] - (ay + t * dy))
+
+
+BLACK_INK = (22, 18, 24)
+
+
+def ink_horned(P, N, bone, mat):
+    """The black lines that run from the Hollow hole to the shoulders and down the flanks, front and back."""
+    if bone == "body" and mat == "skin" and abs(N[2]) > 0.7:
+        d = np.full(P.shape[:-1], 9.0)
+        for sx in (-1.0, 1.0):
+            d = np.minimum(d, seg(P, (sx * 1.3, 24.7), (sx * 4.9, 27.7)))
+            d = np.minimum(d, seg(P, (sx * 1.3, 22.6), (sx * 3.9, 15.6)))
+            d = np.minimum(d, seg(P, (sx * 3.9, 15.6), (sx * 2.2, 12.6)))
+        return [(d < 0.34, BLACK_INK)]
+    if bone.startswith(("arm_", "leg_")) and bone.endswith("_lower") and mat == "skin" and abs(N[1]) < 0.5:
+        y0 = 20.3 if bone.startswith("arm_") else 5.2          # one black band above each red cuff
+        return [(np.abs(P[..., 1] - y0) < 0.36, BLACK_INK)]
+    return []
+
+
+def ink_ulquiorra(P, N, bone, mat):
+    """Black runs dripping from the Hollow hole down the chest."""
+    if bone == "body" and mat in ("white", "shade") and N[2] < -0.5:
+        m = np.zeros(P.shape[:-1], dtype=bool)
+        for x, low, w in ((-0.7, 20.4, 0.17), (0.0, 17.6, 0.2), (0.62, 21.6, 0.15)):
+            m |= (np.abs(P[..., 0] - x) < w) & (P[..., 1] < 24.1) & (P[..., 1] > low)
+        return [(m, (14, 12, 16))]
+    return []
+
+
+def marks_ulquiorra(P, N, bone, mat, along):
+    if mat == "memb":                                                                    # veins in the wing skin
+        n = vnoise(P, 1 / 2.6, 93)
+        return -0.20 * line(n, 0.06) + 0.07 * ((n > 0.06) & (n < 0.14))
+    if mat == "white" and bone == "body" and N[2] < -0.5:                                # the lines of the chest
+        rib = np.mod(P[..., 1], 1.9) < 0.22
+        return -0.10 * rib * (np.abs(P[..., 0]) > 0.9) * (P[..., 1] < 22.5) - 0.10 * (np.abs(P[..., 0]) < 0.16)
+    return 0.0
+
+
+def marks_white(P, N, bone, mat, along):
+    if mat == "black" and bone == "body" and abs(N[1]) < 0.5:                            # bands of muscle
+        ph = np.mod(P[..., 1] + 0.35 * np.abs(P[..., 0]), 2.2)
+        return -0.13 * (ph < 0.26) + 0.09 * ((ph >= 0.26) & (ph < 0.6))
+    return 0.0
+
+
+def marks_baraggan(P, N, bone, mat, along):
+    if mat == "gold" and abs(N[1]) < 0.7:                                                # engraved bands
+        ph = np.mod(P[..., 1], 1.5)
+        return -0.22 * (ph < 0.22) + 0.12 * ((ph >= 0.22) & (ph < 0.5))
+    if mat in ("cloak", "lining"):                                                       # a dusty, frayed hem
+        low = np.clip(1.0 - (P[..., 1] - 1.0) / 6.0, 0.0, 1.0)
+        fray = vnoise(P * (2.2, 0.35, 2.2), 1.0, 97)
+        return 0.26 * low * (fray > -0.15) - 0.12 * low * (fray < -0.5)
+    if mat == "bone" and bone == "body" and N[2] < -0.5 and along is None:               # shadow between the ribs
+        return -0.08 * (np.mod(P[..., 1], 1.4) < 0.2)
+    return 0.0
+
+
+def marks_horned(P, N, bone, mat, along):
+    if mat == "skin" and bone == "body" and N[2] < -0.5:                                 # the lines of the chest
+        return -0.09 * (np.abs(P[..., 0]) < 0.16) * (P[..., 1] < 21.5) \
+            - 0.08 * (np.mod(P[..., 1], 2.0) < 0.22) * (np.abs(P[..., 0]) > 0.8) * (P[..., 1] < 19.5)
+    return 0.0
+
+
 # hue: how much of HUE_SWING a material gets ("*" = every material not named). Gold and pale sand turn into
 # other colours when their hue wanders, so they are held closer.
 OPTS = {
@@ -421,7 +495,13 @@ OPTS = {
     "runuganga": dict(marks=marks_runuganga, hue={"*": 0.35}),
     "hooleer": dict(marks=marks_hooleer),
     "shrieker": dict(marks=marks_shrieker),
-    "vasto_baraggan": dict(marks=marks_default, hue={"gold": 0.3}),
+    # The Vasto Lorde are small on screen and mostly white or black, so they are painted finer (k) and their
+    # surface patterns stronger (punch).
+    "vasto_baraggan": dict(marks=marks_baraggan, hue={"gold": 0.3}, k=3, punch=1.45),
+    "vasto_horned": dict(marks=marks_horned, ink=ink_horned, k=3, punch=1.45),
+    "vasto_ulquiorra": dict(marks=marks_ulquiorra, ink=ink_ulquiorra, k=3, punch=1.45),
+    "vasto_white": dict(marks=marks_white, gloss=("black",), k=3, punch=1.45),
+    "vasto_harribel": dict(marks=marks_default, k=3, punch=1.45),
 }
 DEFAULT_OPTS = dict(gloss=(), rings=None, marks=marks_default)
 STYLE_HUE = {"shag": 0.55, "fur": 0.55, "hair": 0.55}       # fur keeps its colour; skin and hide wander
@@ -485,9 +565,10 @@ def paint_hd(m, K=4):
                         bare = np.clip(1.0 - 2.0 * ao, 0.0, 1.0)
                         val += EDGE_LIGHT * bare * np.clip(1.0 - dist / EDGE_WIDTH, 0.0, 1.0)[:, None]
                         val -= EDGE_DARK * np.clip(1.0 - (span - dist) / EDGE_WIDTH, 0.0, 1.0)[:, None]
-                val -= AO_STRENGTH * (0.6 + 0.4 * min(1.0, getattr(mat, "ao", 0.14) / 0.14)) * ao
+                punch = opts.get("punch", 1.0)
+                val -= AO_STRENGTH * (0.7 + 0.3 * punch) * (0.6 + 0.4 * min(1.0, getattr(mat, "ao", 0.14) / 0.14)) * ao
                 val += BLOTCH * fbm(P, 1 / 5.0, seed + 31)
-                val += detail(mat.style, P, seed, mat)
+                val += punch * detail(mat.style, P, seed, mat)
                 ys, xs = np.mgrid[0:H, 0:W]
                 along = None
                 limb = limbs.get(c.bone.name)
@@ -526,6 +607,11 @@ def paint_hd(m, K=4):
                     cool = min(1.0, 0.3 + 2.5 * (b3.max() - b3.min()) / max(1.0, b3.max()))   # white stays grey
                     rgb = rgb * (1.0 + cool * shade * np.array([-0.08, -0.04, 0.10])
                                  + shine * np.array([0.05, 0.02, -0.04]))
+                if opts.get("ink"):                      # markings in their own colour (lines, runs, bands)
+                    for inked, colour in opts["ink"](P, N, c.bone.name, key):
+                        if np.any(inked):
+                            rgb = np.where(inked[..., None], np.array(colour, dtype=float)
+                                           * (1.0 - 0.3 * ao[..., None]) * (0.9 + 0.2 * chunk[ys // 2, xs // 2, None]), rgb)
             out = np.zeros((H, W, 4), dtype=np.uint8)
             out[..., :3] = np.clip(np.round(rgb), 0, 255)
             out[..., 3] = 255
@@ -585,7 +671,7 @@ def factor(m):
     """How many times finer than its packed layout this model is painted (1 = the normal painter)."""
     if m.id not in HD_MOBS:
         return 1
-    k = int(round(TARGET_DENSITY / max(0.05, m.used_density)))
+    k = OPTS.get(m.id, {}).get("k") or int(round(TARGET_DENSITY / max(0.05, m.used_density)))
     k = min(k, 4, MAX_SIDE // max(m.tex_w, m.tex_h))
     return max(1, k)
 

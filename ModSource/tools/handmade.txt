@@ -10,31 +10,21 @@
 #
 # Note: if you replace only the .geo.json, keep the bone names the animation file uses (or replace both).
 
-# 2026-12-03, at the user's request: six two-legged Hollows reshaped in GeckoBench (shorter, wider, bigger head).
-# The .geo.json and .animation.json are the reshaped ones; the textures are the generator's own, listed so that
-# they keep matching the frozen models. Factors and script: GeckoBenchTrial/reshape.js. The generator's originals
-# are in GeckoBenchTrial/reshape/originals. To let the generator own a model again, remove its four lines.
+# 2026-12-03, at the user's request: two-legged Hollows reshaped in GeckoBench (shorter, wider, bigger head).
+# The .geo.json and .animation.json are the reshaped ones. Factors and script: GeckoBenchTrial/reshape.js. The
+# generator's originals are in GeckoBenchTrial/reshape/originals. To let the generator own a model again, remove
+# its two lines.
+# 2026-12-04: their textures are no longer listed. tools/models/hd_paint.py paints them (finer, on the same UV
+# layout, so they still fit the frozen models) and refuses to write one whose layout no longer matches.
+# vasto_harribel left this list the same day: its model is redesigned in mob_vasto_harribel.py with the squat
+# proportions built in.
 src/main/resources/assets/bleachmod/geckolib/models/entity/adjuchas_shawlong.geo.json
 src/main/resources/assets/bleachmod/geckolib/animations/entity/adjuchas_shawlong.animation.json
-src/main/resources/assets/bleachmod/textures/entity/adjuchas_shawlong.png
-src/main/resources/assets/bleachmod/textures/entity/adjuchas_shawlong_glowmask.png
 src/main/resources/assets/bleachmod/geckolib/models/entity/vasto_baraggan.geo.json
 src/main/resources/assets/bleachmod/geckolib/animations/entity/vasto_baraggan.animation.json
-src/main/resources/assets/bleachmod/textures/entity/vasto_baraggan.png
-src/main/resources/assets/bleachmod/textures/entity/vasto_baraggan_glowmask.png
-src/main/resources/assets/bleachmod/geckolib/models/entity/vasto_harribel.geo.json
-src/main/resources/assets/bleachmod/geckolib/animations/entity/vasto_harribel.animation.json
-src/main/resources/assets/bleachmod/textures/entity/vasto_harribel.png
-src/main/resources/assets/bleachmod/textures/entity/vasto_harribel_glowmask.png
 src/main/resources/assets/bleachmod/geckolib/models/entity/vasto_horned.geo.json
 src/main/resources/assets/bleachmod/geckolib/animations/entity/vasto_horned.animation.json
-src/main/resources/assets/bleachmod/textures/entity/vasto_horned.png
-src/main/resources/assets/bleachmod/textures/entity/vasto_horned_glowmask.png
 src/main/resources/assets/bleachmod/geckolib/models/entity/vasto_ulquiorra.geo.json
 src/main/resources/assets/bleachmod/geckolib/animations/entity/vasto_ulquiorra.animation.json
-src/main/resources/assets/bleachmod/textures/entity/vasto_ulquiorra.png
-src/main/resources/assets/bleachmod/textures/entity/vasto_ulquiorra_glowmask.png
 src/main/resources/assets/bleachmod/geckolib/models/entity/vasto_white.geo.json
 src/main/resources/assets/bleachmod/geckolib/animations/entity/vasto_white.animation.json
-src/main/resources/assets/bleachmod/textures/entity/vasto_white.png
-src/main/resources/assets/bleachmod/textures/entity/vasto_white_glowmask.png

@@ -4,8 +4,8 @@
     python tools/models/armor/armor_check.py urahara -v      one outfit, every finding listed
 
 It reads the written models back through geo_view.py (so it checks what ships), poses them as
-SoulArmorRenderer does through a walk cycle, a sprint, sneaking, raised arms, a slim-armed wearer and a
-mob, and reports three things. Lengths are player-model pixels (1/16 block).
+SoulArmorRenderer does through a walk cycle, a sprint, sneaking, raised arms, a turned head, a slim-armed
+wearer and a mob, and reports three things. Lengths are player-model pixels (1/16 block).
 
 Z  z-fighting. Two drawn faces lie in the same plane (closer than Z_EPS), overlap where both are opaque,
    and that spot can be seen from outside (it is not buried between solid boxes). Any two faces count:
@@ -37,7 +37,7 @@ import heldkit as hk
 Z_EPS = 0.04        # planes closer than this fight
 Z_AREA = 0.12       # px^2 of visible shared surface before it is reported
 Z_PEEK = 0.07       # how far off the plane the "can it be seen" probe looks
-S_TOL = 1.15        # a vanilla boot shell reaches 1.1 into the other leg
+S_TOL = 0.8         # a boot shell reaches 0.7 into the other leg, a sleeve 0.6 into the chest
 M_TOL = 0.4
 VANILLA_GROW = 1.0  # the shell two bare armour pieces would have
 
@@ -63,9 +63,14 @@ def poses():
     for k in range(4):
         out.append(("sneak walk %d/4" % k, *gv.pose("crouch", walk_pos=k * cycle / 4, speed=0.3, cape_lean=6.0), False))
     for name, arms in (("right arm raised", (-1.5, 0.0)), ("left arm raised", (0.0, -1.5)),
-                       ("both arms forward", (-1.57, -1.57)), ("arms swung back", (0.9, 0.9)),
-                       ("arms overhead", (-2.8, -2.8))):
+                       ("both arms forward", (-1.57, -1.57)), ("arms swung back", (0.9, 0.9))):
         out.append((name, *gv.pose("stand", arms=arms), False))
+    for name, head in (("head turned left", (0.0, 0.9, 0.0)), ("head turned right", (0.0, -0.9, 0.0)),
+                       ("looking down", (0.75, 0.0, 0.0)), ("looking up", (-0.75, 0.0, 0.0)),
+                       ("looking down and left", (0.6, 0.7, 0.0))):
+        p, st = gv.pose("stand")
+        p["head"][1] = head
+        out.append((name, p, st, False))
     out.append(("slim arms, standing", *gv.pose("stand"), True))
     for k in (0, 2):
         out.append(("slim arms, walk %d/8" % k, *gv.pose("stand", walk_pos=k * cycle / 8, speed=0.86, cape_lean=22.0), True))
@@ -332,27 +337,34 @@ def check(outfit, items, verbose=False):
                 Mv[key] = (float(m), name, float(dn))
 
     total = len(Z) + len(S) + len(Mv)
-    print("%-22s %s" % (outfit, "clean" if not total else
-                        "z-fighting %d   standing overlap %d   moving overlap %d" % (len(Z), len(S), len(Mv))))
+    out = ["%-22s %s" % (outfit, "clean" if not total else
+                         "z-fighting %d   standing overlap %d   moving overlap %d" % (len(Z), len(S), len(Mv)))]
     if total:
         top = None if verbose else 6
         for (a, b), (area, pose) in sorted(Z.items(), key=lambda e: -e[1][0])[:top]:
-            print("    Z  %-44s | %-44s %5.2f px2  (%s)" % (a, b, area, pose))
+            out.append("    Z  %-44s | %-44s %5.2f px2  (%s)" % (a, b, area, pose))
         for (a, b), dd in sorted(S.items(), key=lambda e: -e[1])[:top]:
-            print("    S  %-44s | %-44s %5.2f px" % (a, b, dd))
+            out.append("    S  %-44s | %-44s %5.2f px" % (a, b, dd))
         for (a, b), (m, pose, dn) in sorted(Mv.items(), key=lambda e: -e[1][0])[:top]:
-            print("    M  %-44s | %-44s +%4.2f px  (%s)" % (a, b, m, pose))
+            out.append("    M  %-44s | %-44s +%4.2f px  (%s)" % (a, b, m, pose))
         if not verbose and max(len(Z), len(S), len(Mv)) > 6:
-            print("    ... -v lists everything")
-    return len(Z), len(S), len(Mv)
+            out.append("    ... -v lists everything")
+    return (len(Z), len(S), len(Mv)), "\n".join(out)
+
+
+def _one(args):
+    return check(*args)
 
 
 def main(argv):
+    from concurrent.futures import ProcessPoolExecutor
     verbose = "-v" in argv
     names = [a for a in argv if not a.startswith("-")] or list(gx.OUTFITS)
     tot = np.zeros(3, int)
-    for o in names:
-        tot += check(o, gx.OUTFITS[o], verbose)
+    with ProcessPoolExecutor() as ex:
+        for counts, text in ex.map(_one, [(o, gx.OUTFITS[o], verbose) for o in names]):
+            print(text, flush=True)
+            tot += counts
     print("\n%d outfit(s): z-fighting %d, standing overlap %d, moving overlap %d" % (len(names), *tot))
     return 1 if tot.sum() else 0
 
