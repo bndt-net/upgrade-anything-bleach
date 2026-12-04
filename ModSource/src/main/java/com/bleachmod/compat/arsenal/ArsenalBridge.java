@@ -130,6 +130,7 @@ public final class ArsenalBridge {
         com.bleachmod.quest.Quests.addListener(ArsenalBridge::poke);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ArsenalBridge::onLogin);
         NeoForge.EVENT_BUS.addListener(ArsenalBridge::onDeath);
+        NeoForge.EVENT_BUS.addListener(PackKillXp::onDeath);
         NeoForge.EVENT_BUS.addListener(ArsenalBridge::onBreed);
         BleachMod.LOGGER.info("Upgrade Arsenal bridge: {} handbook quests mirrored into its quest screen", QuestBook.all().size());
     }
@@ -270,16 +271,19 @@ public final class ArsenalBridge {
             return;
         }
         String path = id.getPath();
+        // release is every path's form: Shikai 1 / Bankai 2, Clad 1 / Completed 2, Vollständig 2, Resurrección 2. The mask
+        // is the Soul Reaper's last form; the other paths' last form is their release 2 (a Fullbringer's ends at stage 3).
+        boolean finalForm = soul.release() == 2;
         if (soul.release() > 0 && TITAN_PREFIXES.stream().anyMatch(path::startsWith) && !path.startsWith(PLAYER_TITAN_FORM)) {
             Quests.count(player, TITAN_RELEASED, 1);
         }
         if (CURSE_BOSSES.contains(path)) {
             Quests.count(player, CURSE_AWAKENED, 1);
         }
-        if (soul.masked() && KING.contains(path)) {
+        if ((soul.masked() || !soul.isSoulReaper() && finalForm) && KING.contains(path)) {
             Quests.count(player, KING_MASKED, 1);
         }
-        if (soul.release() == 2 && id.toString().equals(ANT_KING_ID)) {
+        if (finalForm && id.toString().equals(ANT_KING_ID)) {
             Quests.count(player, KING_ANT_BANKAI, 1);
         }
     }

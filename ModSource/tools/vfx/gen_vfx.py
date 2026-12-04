@@ -48,7 +48,7 @@ CODES = {"$c": "C", "$cd": "C_DARK", "$cl": "C_LIGHT", "$cdeep": "C_DEEP", "$cor
 P_KEYS = {"t", "every", "n", "rate", "sec", "reduced", "nofirst", "noFirst", "onlyFirst", "ns", "spr", "fr", "shape", "h",
           "l", "cone", "even", "at", "ground", "face", "end", "v", "vu", "vf", "vt", "vj", "drag", "grav", "curl",
           "attract", "orbit", "follow", "body", "flip", "life", "size", "col", "a", "glow", "bright", "fc", "roll",
-          "once", "later", "phase", "home"}
+          "once", "later", "phase", "home", "swell"}
 M_KEYS = {"t", "r", "w", "life", "ease", "len", "col", "alpha", "at", "ground", "normal", "span", "sweep", "roll",
           "vertical", "grow", "band", "scroll", "decal", "blend", "reveal", "points", "follow", "sec", "reduced",
           "pivot", "turns", "fx", "flags", "snd", "self", "once", "nofirst"}
@@ -243,7 +243,7 @@ def emit_p(kw, tune, frames):
     flags = [("sec", "sec"), ("reduced", "reduced"), ("nofirst", "noFirst"), ("noFirst", "noFirst"),
              ("onlyFirst", "onlyFirst"), ("ns", "fixedSize"), ("ground", "ground"), ("face", "face"), ("end", "end"),
              ("follow", "follow"), ("flip", "flip"), ("glow", "glow"), ("bright", "bright"), ("once", "once"),
-             ("later", "later"), ("phase", "phase"), ("home", "home")]
+             ("later", "later"), ("phase", "phase"), ("home", "home"), ("swell", "swell")]
     for key, meth in flags:
         if kw.get(key):
             c.append(".%s()" % meth)
@@ -343,6 +343,8 @@ def generate():
             head += ".loop()"
         if e["moving"]:
             head += ".moving()"
+        if e.get("charge"):
+            head += ".charge(%d)" % e["charge"]
         if e["shake"]:
             s = e["shake"]
             head += ".shake(%s, %s, %d, %s)" % (f(s[0]), f(s[1]), s[2], "true" if s[3] else "false")

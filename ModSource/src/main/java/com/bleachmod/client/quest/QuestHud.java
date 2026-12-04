@@ -3,6 +3,7 @@ package com.bleachmod.client.quest;
 import java.util.List;
 
 import com.bleachmod.client.QuestClient;
+import com.bleachmod.progression.Progression;
 import com.bleachmod.quest.PackQuests;
 import com.bleachmod.quest.QuestBook;
 import com.bleachmod.quest.QuestData;
@@ -35,7 +36,7 @@ public final class QuestHud {
         }
         QuestData data = QuestData.get(mc.player);
         QuestBook.Quest q = QuestBook.get(data.pinned());
-        if (q == null) {
+        if (q == null || !QuestBook.shows(q, Progression.path(mc.player))) {
             return;
         }
         QuestState s = data.state(q);

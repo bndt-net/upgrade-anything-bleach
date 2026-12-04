@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "bleachmod:apart",
+    "salt": 1149537109,
+    "separation": 23,
+    "spacing": 58,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 4
+    }
+  },
+  "structures": [
+    {
+      "structure": "bleachmod:menos_rift",
+      "weight": 1
+    }
+  ]
+}

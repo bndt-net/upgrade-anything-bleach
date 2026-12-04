@@ -62,36 +62,63 @@ Every quest is worth claiming, and the last quest of a chapter is an event. All 
 
 ## The quest line
 
-**Main** marks the main line: 14 quests in one chain, each needing the one before it. In the pack's quest screen they are the chain it draws and its tracker follows; every other quest is a side quest.
+**Main** marks the main line: 8 quests in one chain, each needing the one before it, from the first Hollow to the third stage (Ban-kai). In the pack's quest screen they are the chain it draws and its tracker follows; every other quest is a side quest. The main line is every path's (rebuilt 2026-12-04, see "Four roles" below); the Soul Reaper's sword and mask quests are side quests of that path.
 
 | Chapter | Quest | Needs | Objective | Tier | Reward besides the tier |
 | --- | --- | --- | --- | --- | --- |
 | 1 Awakening | Something in the Dark (**main**) | — | Kill 1 Hollow (any) | Trivial | **Asauchi**, 4 Onigiri |
-| 1 | Substitute (**main**, chapter end) | previous | Become a Soul Reaper | Easy ×2 | Shihakusho set, **Substitute Badge**, 3 Soul Candy |
+| 1 | The Soul Answers (**main**, chapter end) | previous | Reach stage 1 (any path) | Easy ×2 | Shihakusho set, **Substitute Badge**, 3 Soul Candy |
 | 1 | Konso | Substitute | Send on 3 Plus souls | Easy | 6 Reishi Crystal, 2 Soul Candy |
 | 1 | Hollow Hunter | Substitute | Kill 10 Hollows (tier 1) | Modest, 150 XP | 2 Spirit Thread, 3 Bandage |
-| 2 Zanpakuto | Sleep With Your Sword (**main**) | Substitute | 60 seconds of Jinzen | Easy | 4 Reishi Crystal, 2 Green Tea |
-| 2 | A Blade of Your Own (**main**) | previous | Complete the Imprint | Modest, 200 XP | **Hell Butterfly**, 4 Reishi Crystal |
-| 2 | Ask Its Name (**main**, chapter end) | previous | Reach Shikai | Fair ×2, 300 XP ×2 | Tempering Stone, 2 Spirit Thread, 4 Soul Candy |
+| 2 A Second Shape | Sleep With Your Sword (Soul Reaper) | Substitute | 60 seconds of Jinzen | Easy | 4 Reishi Crystal, 2 Green Tea |
+| 2 | A Blade of Your Own (Soul Reaper) | previous | Complete the Imprint | Modest, 200 XP | **Hell Butterfly**, 4 Reishi Crystal |
+| 2 | A Second Shape (**main**, chapter end) | The Soul Answers | Reach stage 2 | Fair ×2, 300 XP ×2 | Tempering Stone, 2 Spirit Thread, 4 Soul Candy |
 | 2 | First Technique | Ask Its Name | Use your Shikai's special 10 times (`ABILITY` target `shikai_special`) | Modest | Tempering Stone, 4 Reishi Crystal |
 | 2 | Flash Step | Substitute | Use Shunpo 25 times | Easy | 3 Soul Candy |
-| 3 Soul Society | The Gate Between Worlds | A Blade of Your Own | Open a Senkaimon | Modest, 150 XP | 4 Spirit Lantern, 4 Onigiri |
+| 3 Soul Society | The Gate Between Worlds | A Second Shape | Open a Senkaimon | Modest, 150 XP | 4 Spirit Lantern, 4 Onigiri |
 | 3 | Rukongai (chapter end) | previous | Enter Soul Society | Fair ×2, 300 XP ×2 | 6 Dango, Bento |
 | 4 Hueco Mundo | Garganta (**main**) | Ask Its Name | Enter Hueco Mundo | Fair | 2 **Garganta Shard**, 2 Healing Salve |
 | 4 | Menos Grande (**main**) | previous | Kill a Gillian-class Hollow | Fair, 400 XP | 4 Bandage, 4 Soul Candy |
 | 4 | The Forest of Menos | Menos Grande | Kill 5 Gillian-class Hollows | Hard | 4 Menos Shard, 3 Healing Salve (Tenshintai removed, Expansion.md section 5) |
 | 4 | Adjuchas (**main**) | Menos Grande | Kill 3 Adjuchas | Hard, 800 XP | Tempering Stone |
 | 4 | Vasto Lorde (**main**) | Adjuchas | Kill a Vasto Lorde | Severe, 1200 XP | 4 Healing Salve, 2 Golden Apple |
-| 4 | Ban-kai (**main**, chapter end) | Vasto Lorde | Reach Bankai | Severe ×2 | 3 Garganta Shard, 2 Tempering Stone, 4 Golden Apple, 6 Diamond |
-| 5 Hollowfication | The Other Me (**main**) | Ban-kai | Kill the Horned Hollow | Legend, 2000 XP | 4 Healing Salve, 2 Golden Apple |
-| 5 | Visored (**main**) | previous | Reach Visored | Severe | 5 Vasto Core, 2 Golden Apple |
+| 4 | The Final Release (**main**, chapter end, end of the line) | Vasto Lorde | Reach stage 3 | Severe ×2 | 3 Garganta Shard, 2 Tempering Stone, 4 Golden Apple, 6 Diamond |
+| 5 Hollowfication | The Other Me | Ban-kai | Kill the Horned Hollow | Legend, 2000 XP | 4 Healing Salve, 2 Golden Apple |
+| 5 | Visored (Soul Reaper) | previous | Reach Visored | Severe | 5 Vasto Core, 2 Golden Apple |
 | 5 | Cero | Visored | Fire 10 Cero | Hard, 2000 XP | 8 Soul Candy |
-| 5 | The Mask Holds (**main**) | Visored, The Garganta | Earn 1 s of mask mastery | Fair, 500 XP | 2 Moon Salve |
-| 5 | Mastery of the Mask (**main**, chapter end) | previous | Earn 60 s of mask mastery | Legend ×2 | Hollow Mask Shard, 2 Tempering Stone, Netherite Ingot, Enchanted Golden Apple |
+| 5 | The Mask Holds (Soul Reaper) | Visored, The Garganta | Earn 1 s of mask mastery | Fair, 500 XP | 2 Moon Salve |
+| 5 | Mastery of the Mask (Soul Reaper, chapter end) | previous | Earn 60 s of mask mastery | Legend ×2 | Hollow Mask Shard, 2 Tempering Stone, Netherite Ingot, Enchanted Golden Apple |
 
 "Something in the Dark" is how a new player gets their first Asauchi, so an ordinary Hollow must be killable with iron gear.
 
 Chapter ends of the later chapters: Handmade Charms (6), The Crown of Hueco Mundo (7), What the Vault Keeps (8), Proving Pit tier V (9), A Smith of Souls (10), Every Offering (11), The Big Meal (12), A Lion in the Body (13), A Room for Tea (14).
+
+## Four roles (2026-12-04)
+
+The pack rolls every player into Soul Reaper, Quincy, Fullbringer or Hollow, so the book is no longer the Soul Reaper's alone.
+
+- **Role of a quest** (`QuestBook.Quest.role`, set with `.role(SoulData.PATH_*)`; default every path). A quest of one path makes progress only for a player on that path (`QuestBook.counts`, checked on the server in `Quests.update`) and the handbook shows it only to them (`QuestBook.shows`; a player with no path yet sees everything). Chapters with nothing to show are left out of the handbook. The table refuses a shared quest that needs a one-path quest, and a one-path quest on the main line.
+- **The shared gate is `STAGE`**, which ignores the path: stage 1 (any power), stage 2 (Shikai / Ginrei Kojaku / Clad Fullbring / Adjuchas), stage 3 (Bankai / Vollständig / Completed Fullbring / Arrancar). Main line: Something in the Dark, The Soul Answers (was "Substitute", `STAGE 1`), A Second Shape (was "Ask Its Name", `STAGE 2`, now needs The Soul Answers), Garganta, Menos Grande, Adjuchas, Vasto Lorde, The Final Release (was "Ban-kai", `STAGE 3`; the end of the line). The Gate Between Worlds needs A Second Shape (any path may open a Senkaimon; Hell Butterflies are also loot). First Technique stays shared: every path's stage-2 technique fires `shikai_special`.
+- **Soul Reaper only:** Sleep With Your Sword, A Blade of Your Own, Flash Step, Visored, Cero, The Mask Holds, Mastery of the Mask. **Quincy only:** Silver Tubes and chapter 16. **Hollow only:** chapter 15. **Fullbringer only:** chapter 17. The Other Me (the Horned Hollow) is everyone's but no longer on the main line.
+- In the pack's quest screen one-path quests are optional steps: they never block another role, though the other roles still see them there (sealed behind each chapter's first `PATH` quest, or open and never finishable for the Soul Reaper's chapter 2 and 5 quests). The tab is named "Reiatsu".
+- Crossover steps (`ArsenalBridge`): "A Blade against a Giant" counts any released form (`release > 0`), "The Pressure of a King" any final release (`release == 2`), "A Mask against the King" the Visored mask or, for the other paths, their final form (`release == 2`).
+
+| Chapter | Quest | Needs | Objective | Tier | Reward besides the tier |
+| --- | --- | --- | --- | --- | --- |
+| 16 The Last Quincy | The Cross Answers | — | `PATH 2` | Easy | 4 Onigiri, 2 Bandage |
+| 16 | Holy Arrows | previous | 50 `ABILITY heilig_pfeil` (shots; arrows landed fire nothing) | Easy | 3 Soul Candy |
+| 16 | Ginrei Kojaku | previous | `STAGE 2` | Fair, 300 XP | 4 Soul Candy, 2 Healing Salve |
+| 16 | Rain and Vein | Ginrei Kojaku | 10 `licht_regen`, 3 `blut_vene` | Modest | 4 Filled Ginto, 4 Soul Candy |
+| 16 | Vollständig | Ginrei Kojaku | `STAGE 3` | Severe | 4 Healing Salve, 2 Golden Apple |
+| 16 | Sklaverei (chapter end) | Vollständig | 1 `sklaverei` | Legend ×2 | 4 Golden Apple, 6 Diamond, 8 Filled Ginto, 2 Moon Salve |
+| 17 The Soul of Things | The Memento Wakes | — | `PATH 3` | Easy | 4 Onigiri, 2 Bandage |
+| 17 | Kick and Step | previous | 10 `dirty_boots`, 25 `bringer_light` | Easy | 3 Soul Candy |
+| 17 | Clad in Bone | previous | `STAGE 2` (fragments absorbed fire nothing) | Fair, 300 XP | 4 Soul Candy, 2 Healing Salve |
+| 17 | Soul Pull | Clad in Bone | 10 `soul_pull` | Modest | 4 Soul Candy |
+| 17 | Completed Fullbring | Clad in Bone | `STAGE 3` | Severe | 4 Healing Salve, 2 Golden Apple |
+| 17 | La Muerte (chapter end) | Completed Fullbring | 3 `la_muerte` | Legend ×2 | 4 Golden Apple, 6 Diamond, 2 Moon Salve |
+
+Nothing earned is handed out (the `book_rules` totals are unchanged). Wanted triggers: Quincy arrows landed, Fullbring fragments absorbed, the Hollow drawing its Sealed Blade.
 
 ## In the Upgrade Anything pack (one quest screen)
 
@@ -150,9 +177,9 @@ builds (Space pauses, Left and Right step, R restarts, drag turns, the wheel zoo
 `quest/MultiblockGuide`, which reads the shapes from the lanes that own them (Senkaimon, Summoning circle, Surrender
 altar, Great Forge), so a page cannot drift from the real build.
 
-## Chapter 15, The Hollow Road (designed 2026-12-04, not built)
+## Chapter 15, The Hollow Road (built 2026-12-04)
 
-The Hollow path's own chapter (`Paths.md`, "Hollow (Arrancar)"). A side chapter, for that path only, gated the way Silver Tubes is for the Quincy. `STAGE` does not look at the path, so every quest here needs The Chain Breaks, whose objective is `PATH` 4. No new trigger type: the new targets are `ABILITY` `devour`, `rend`, `sonido`, `hierro_block` (one per blow taken on Hierro), `descorrer`, `resurreccion` and `gran_rey_cero`, all fired by the Combat lane; `cero` exists.
+The Hollow path's own chapter (`Paths.md`, "Hollow (Arrancar)"). A side chapter with role Hollow, also gated the way Silver Tubes is for the Quincy. `STAGE` does not look at the path, so every quest here needs The Chain Breaks, whose objective is `PATH` 4. No new trigger type: the new targets are `ABILITY` `devour`, `rend`, `sonido`, `hierro_block` (one per blow taken on Hierro), `descorrer`, `resurreccion` and `gran_rey_cero`, all fired by the Combat lane; `cero` exists.
 
 | Chapter | Quest | Needs | Objective | Tier | Reward besides the tier |
 | --- | --- | --- | --- | --- | --- |
@@ -169,4 +196,4 @@ The Hollow path's own chapter (`Paths.md`, "Hollow (Arrancar)"). A side chapter,
 | 15 | Gran Rey Cero | Return of the Blade | Fire 3 Gran Rey Cero | Hard | 8 Soul Candy |
 
 - The chapter pays about 2,600 Kan and 5,300 spirit XP. It hands out nothing that is earned (no Garganta Shard, Vasto Core, Mask Shard or Hollow Fragment), so the `book_rules` totals do not change.
-- The main line stays the Soul Reaper's. A Hollow cannot finish "Substitute", as a Quincy or Fullbringer cannot today.
+- The main line is shared (see "Four roles"); a Hollow walks it with its own stages.

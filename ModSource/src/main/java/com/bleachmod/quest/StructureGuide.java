@@ -42,6 +42,7 @@ public final class StructureGuide {
             new Site("visored_warehouse", "bleachmod:tempering_stone", Dimension.OVERWORLD),
             new Site("quincy_ruins", "bleachmod:quincy_cross", Dimension.OVERWORLD),
             new Site("xcution_hideout", "bleachmod:memento", Dimension.OVERWORLD),
+            new Site("menos_rift", "bleachmod:gillian_mask", Dimension.OVERWORLD),
             new Site("rukongai_village", "bleachmod:spirit_paper", Dimension.SOUL_SOCIETY),
             new Site("academy_dojo", "bleachmod:asauchi", Dimension.SOUL_SOCIETY),
             new Site("senkaimon_shrine", "bleachmod:hell_butterfly", Dimension.SOUL_SOCIETY),

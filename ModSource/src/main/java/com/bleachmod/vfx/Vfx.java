@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -20,7 +21,7 @@ public final class Vfx {
     public static final int DEFAULT_COLOR = -1;
 
     /** Protocol version of {@link VfxPayload}; bump when its fields change. */
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     /** Scale passed to clients is clamped to this range so a bad caller cannot blow the particle budget. */
     private static final float MIN_SCALE = 0.1f;
     private static final float MAX_SCALE = 8f;
@@ -77,6 +78,27 @@ public final class Vfx {
     public static void play(ServerLevel level, Vec3 position, VfxKind kind) {
         play(level, position, kind, Vec3.ZERO, 1f, DEFAULT_COLOR);
     }
+
+    /**
+     * A wind-up that follows its caster: the client attaches {@code kind} (a charge kind, e.g. {@link VfxKind#CERO_CHARGE},
+     * {@link VfxKind#KIDO_CHARGE}) to {@code caster}'s eyes and look for as long as the caster turns and moves, and
+     * stretches its build-up so that its release beat (flash and recoil ring) lands {@code ticks} ticks from now, when the
+     * server fires. A client that does not see the caster plays it at the caster's eyes along the look. Call on the server.
+     */
+    public static void charge(ServerLevel level, Entity caster, VfxKind kind, int ticks, float scale, int color) {
+        if (level == null || caster == null || kind == null) {
+            return;
+        }
+        Vec3 eye = caster.getEyePosition();
+        Vec3 look = caster.getLookAngle();
+        float s = Float.isFinite(scale) ? Math.clamp(scale, MIN_SCALE, MAX_SCALE) : 1f;
+        VfxPayload payload = new VfxPayload(kind.ordinal(), eye.x, eye.y, eye.z, (float) look.x, (float) look.y, (float) look.z, s,
+                color, caster.getId() + 1, Math.clamp(ticks, 0, MAX_CHARGE_TICKS));
+        PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(BlockPos.containing(eye)), payload);
+    }
+
+    /** Longest wind-up a charge is stretched to (ticks). */
+    private static final int MAX_CHARGE_TICKS = 200;
 
     private Vfx() {
     }

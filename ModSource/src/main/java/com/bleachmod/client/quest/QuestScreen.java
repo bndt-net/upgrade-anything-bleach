@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.bleachmod.client.QuestClient;
+import com.bleachmod.progression.Progression;
 import com.bleachmod.quest.PackQuests;
 import com.bleachmod.quest.QuestBook;
 import com.bleachmod.quest.QuestData;
@@ -33,6 +34,9 @@ import org.joml.Matrix3x2fStack;
  *
  * <p>In the pack ({@link PackQuests#active}) the quests are shown and claimed in Upgrade Arsenal's quest screen: the book
  * opens on Lore and its Quests tab opens that screen on top of the book.
+ *
+ * <p>A player on a path sees the shared quests and that path's own ({@link QuestBook#shows}); chapters with nothing to
+ * show are left out and the rest are numbered in order.
  */
 public class QuestScreen extends Screen {
     private static final float W = 400f, H = 232f;
@@ -92,10 +96,12 @@ public class QuestScreen extends Screen {
             tab = 1; // in the pack the quests are in Upgrade Arsenal's screen (the Quests tab opens it): the book opens on Lore
         }
         QuestData data = data();
-        if (data != null && QuestBook.get(selected) == null) {
+        int path = path();
+        QuestBook.Quest current = QuestBook.get(selected);
+        if (data != null && (current == null || !QuestBook.shows(current, path))) {
             QuestBook.Quest q = QuestBook.get(data.pinned());
-            if (q == null) {
-                q = firstOpen(data);
+            if (q == null || !QuestBook.shows(q, path)) {
+                q = firstOpen(data, path);
             }
             if (q != null) {
                 selected = q.id();
@@ -104,14 +110,20 @@ public class QuestScreen extends Screen {
         }
     }
 
-    private static QuestBook.Quest firstOpen(QuestData data) {
+    private static QuestBook.Quest firstOpen(QuestData data, int path) {
         for (QuestBook.Quest q : QuestBook.all()) {
             QuestState s = data.state(q);
-            if (s == QuestState.ACTIVE || s == QuestState.COMPLETE) {
+            if (QuestBook.shows(q, path) && (s == QuestState.ACTIVE || s == QuestState.COMPLETE)) {
                 return q;
             }
         }
         return QuestBook.all().getFirst();
+    }
+
+    /** The reader's path (SoulData.PATH_*), from the synced soul data; PATH_NONE before one is taken. */
+    private static int path() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player == null ? 0 : Progression.path(mc.player);
     }
 
     private QuestData data() {
@@ -176,8 +188,13 @@ public class QuestScreen extends Screen {
 
     private void drawHeader(GuiGraphicsExtractor g, QuestData data) {
         QuestDraw.text(g, font, this.title.getString(), 8, 6, QuestDraw.PAPER, 1f);
-        int claimed = 0;
+        int claimed = 0, shown = 0;
+        int path = path();
         for (QuestBook.Quest q : QuestBook.all()) {
+            if (!QuestBook.shows(q, path)) {
+                continue;
+            }
+            shown++;
             if (data.isClaimed(q.id())) {
                 claimed++;
             }
@@ -196,7 +213,7 @@ public class QuestScreen extends Screen {
             QuestDraw.textCentered(g, font, QuestDraw.fit(font, QuestClient.trGuide(TABS[i]), TAB_W - 4, SMALL), tx + TAB_W / 2f, TAB_Y + 3.5f,
                     sel ? QuestDraw.PAPER : QuestDraw.PAPER_DIM, SMALL);
         }
-        String count = claimed + " / " + QuestBook.all().size();
+        String count = claimed + " / " + shown;
         QuestDraw.textRight(g, font, count, W - 8, 7, QuestDraw.PAPER_DIM, SMALL);
         // A seal mark and a brush line under the title.
         QuestDraw.rect(g, W - 16 - font.width(count) * SMALL, 5, 6, 8, QuestDraw.RED);
@@ -217,11 +234,14 @@ public class QuestScreen extends Screen {
 
     private void drawChapters(GuiGraphicsExtractor g, QuestData data) {
         float h = listHeight();
-        float content = QuestBook.CHAPTERS * CH_ROW;
+        int path = path();
+        List<Integer> chapters = QuestBook.chapters(path);
+        float content = chapters.size() * CH_ROW;
         chapterScroll = Mth.clamp(chapterScroll, 0f, Math.max(0f, content - h));
         g.enableScissor(Math.round(CH_X), Math.round(TOP), Math.round(CH_X + CH_W), Math.round(TOP + h));
-        for (int c = 1; c <= QuestBook.CHAPTERS; c++) {
-            float y = TOP + (c - 1) * CH_ROW - chapterScroll;
+        for (int row = 0; row < chapters.size(); row++) {
+            int c = chapters.get(row);
+            float y = TOP + row * CH_ROW - chapterScroll;
             if (y + CH_ROW < TOP || y > TOP + h) {
                 continue;
             }
@@ -231,7 +251,7 @@ public class QuestScreen extends Screen {
             if (sel) {
                 QuestDraw.rect(g, CH_X, y, 2, CH_ROW - 3, QuestDraw.RED);
             }
-            List<QuestBook.Quest> quests = QuestBook.chapter(c);
+            List<QuestBook.Quest> quests = QuestBook.chapter(c, path);
             int done = 0;
             boolean ready = false, unlocked = false;
             for (QuestBook.Quest q : quests) {
@@ -247,7 +267,7 @@ public class QuestScreen extends Screen {
                 }
             }
             int nameColor = unlocked ? (sel ? QuestDraw.PAPER : QuestDraw.PAPER_DIM) : QuestDraw.FAINT;
-            String number = c + ".";
+            String number = (row + 1) + ".";
             QuestDraw.text(g, font, number, CH_X + 5, y + 3, QuestDraw.withAlpha(QuestDraw.RED, 0.9f), SMALL);
             float nameX = CH_X + 6 + font.width(number) * SMALL + 2;
             QuestDraw.text(g, font, QuestDraw.fit(font, Component.translatable(QuestBook.chapterKey(c)).getString(), CH_X + CH_W - 9 - nameX, SMALL),
@@ -282,7 +302,7 @@ public class QuestScreen extends Screen {
     private void drawList(GuiGraphicsExtractor g, QuestData data) {
         float h = listHeight();
         QuestDraw.rect(g, LIST_X, TOP, LIST_W, h, QuestDraw.INK_DEEP);
-        List<QuestBook.Quest> quests = QuestBook.chapter(chapter);
+        List<QuestBook.Quest> quests = QuestBook.chapter(chapter, path());
         float content = quests.size() * ROW;
         listScroll = Mth.clamp(listScroll, 0f, Math.max(0f, content - h));
         g.enableScissor(Math.round(LIST_X), Math.round(TOP), Math.round(LIST_X + LIST_W), Math.round(TOP + h));
@@ -532,13 +552,16 @@ public class QuestScreen extends Screen {
             }
             return used || super.mouseClicked(event, doubleClick);
         }
-        for (int c = 1; c <= QuestBook.CHAPTERS; c++) {
-            if (my >= TOP && my < TOP + listHeight() && inside(CH_X, TOP + (c - 1) * CH_ROW - chapterScroll, CH_W, CH_ROW - 3)) {
+        int path = path();
+        List<Integer> chapters = QuestBook.chapters(path);
+        for (int row = 0; row < chapters.size(); row++) {
+            int c = chapters.get(row);
+            if (my >= TOP && my < TOP + listHeight() && inside(CH_X, TOP + row * CH_ROW - chapterScroll, CH_W, CH_ROW - 3)) {
                 if (chapter != c) {
                     chapter = c;
                     listScroll = 0;
                     detailScroll = 0;
-                    List<QuestBook.Quest> quests = QuestBook.chapter(c);
+                    List<QuestBook.Quest> quests = QuestBook.chapter(c, path);
                     selected = quests.isEmpty() ? "" : quests.getFirst().id();
                     for (QuestBook.Quest q : quests) {
                         QuestState s = data.state(q);
@@ -555,7 +578,7 @@ public class QuestScreen extends Screen {
         float h = listHeight();
         if (inside(LIST_X, TOP, LIST_W, h)) {
             int i = (int) ((my - TOP + listScroll) / ROW);
-            List<QuestBook.Quest> quests = QuestBook.chapter(chapter);
+            List<QuestBook.Quest> quests = QuestBook.chapter(chapter, path);
             if (i >= 0 && i < quests.size() && !quests.get(i).id().equals(selected)) {
                 selected = quests.get(i).id();
                 detailScroll = 0;

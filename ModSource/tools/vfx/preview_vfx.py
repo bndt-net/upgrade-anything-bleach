@@ -336,6 +336,7 @@ class Sim:
     # ---------------------------------------------------------------- one tick of the effect (VfxGraph.step)
     def step(self, age):
         e = self.e
+        self.age = age
         for layer in e["layers"]:
             if layer[0] == "M" and layer[2].get("t", 0) == age and not (layer[2].get("once") and self.cycle > 0):
                 if layer[2].get("sec") and not self.secondary:
@@ -453,6 +454,12 @@ class Sim:
         size = p.get("size", (0.2, 0.2, "LINEAR"))
         ss = 1 if p.get("ns") else s
         pt.s0, pt.s1, pt.ease = size[0] * ss, size[1] * ss, size[2] if len(size) > 2 else "LINEAR"
+        if p.get("swell"):
+            # a charge's orb: sized by how far the wind-up has run, held for its short life (VfxGraph.emit)
+            ch = self.e.get("charge") or 0
+            f = min(1.0, getattr(self, "age", 0) / ch) if ch else 1.0
+            sz = pt.s0 + (pt.s1 - pt.s0) * ease(pt.ease, f)
+            pt.s0, pt.s1, pt.ease = sz, sz, "LINEAR"
         col = p.get("col", "WHITE")
         ca, cb = (col, col) if isinstance(col, str) else col
         pt.c0 = self.ctx.col(ca)

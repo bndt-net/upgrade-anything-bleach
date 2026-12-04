@@ -1,0 +1,8 @@
+{
+  "match": {
+    "type": "bleachmod:spirit_projectile"
+  },
+  "luminance": {
+    "type": "lambdynlights:projectile/throwable_item"
+  }
+}

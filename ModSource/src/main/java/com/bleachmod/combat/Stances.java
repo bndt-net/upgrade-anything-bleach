@@ -242,6 +242,7 @@ public final class Stances {
         float bonus = strikeBonus(player);
         event.setAmount(event.getAmount() * (1f + bonus));
         impact(level, player, victim, keys, bonus);
+        com.bleachmod.anim.Poses.empowered(player); // the heavy follow-through (anim lane)
         if (!free && Progression.get(player).reiatsu() < cost) {
             strikeOff(player, "strike_dry", keys);
         }
@@ -312,10 +313,10 @@ public final class Stances {
         return Math.max(CombatStats.GUARD_HIT_MIN, Progression.maxReiatsu(player) * CombatStats.GUARD_HIT_PERCENT / 100f);
     }
 
-    /** A Quincy's guard is Blut Vene: the mask key's own toggle, not a second guard. */
+    /** A Quincy's guard is Blut Vene: the same toggle as N, not a second guard. */
     private static int quincyGuard(ServerPlayer player) {
         boolean was = Quincy.veneActive(player);
-        int cooldown = Quincy.key(player, Ability.MASK);
+        int cooldown = Quincy.toggleVene(player);
         if (cooldown > 0) {
             return cooldown;
         }

@@ -40,6 +40,9 @@ public final class CombatInit {
         // Caja Negacion (Design/Expansion.md 23.2): a boxed mob takes no damage and neither hunts nor is hunted.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Negacion::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Negacion::onChangeTarget);
+        // The Counter Stance and Cero Doble turn a blow or a shot aside before anything else sees it.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Arts::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Hollow::onIncomingDamage);
         // One sword per player, armour-set bonuses (Design/Expansion.md sections 6 and 8).
         NeoForge.EVENT_BUS.addListener(OneSword::onPickup);
         NeoForge.EVENT_BUS.addListener(ArmorSets::onFall);
@@ -97,5 +100,6 @@ public final class CombatInit {
         WorldDamage.clear();
         Stances.clearAll();
         Hollow.clearAll();
+        Arts.clear();
     }
 }

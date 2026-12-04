@@ -351,13 +351,54 @@ Other paths (`PathStats`):
 | Licht Regen | 12 or 24 arrows at one target | check that each arrow lands (reset the hit cooldown as `Techniques.hurt` does), otherwise only the first counts | Not verified |
 | Blut Vene, Hirenkyaku, Bringer Light, Soul Pull, Ginto, Seele Schneider, uniform, haori, Royal Guard robes (20 armour, 10.5 toughness) | | keep | Robes sit level with netherite, under the pack's voidite |
 
+#### Key powers (applied 2026-12-04)
+
+Every role has at least two attacks at stage 1 and four by stage 2 on the four move keys (`Paths.md`, "Keys by role"). Costs sit between Shunpo (10) and Getsuga (20) for the basic moves and between Getsuga and a Bankai technique (30 to 50) for stage-3 moves; damage follows the sword techniques of the same stage (10 to 14 at stage 1 and 2, 16 to 26 at stage 3, 34 for the one Bankai finisher). Gathered moves wait through `Delayed.charge`. Every number is a named constant: Soul Reaper and sword moves in `CombatStats`, the other paths in `PathStats`.
+
+| Move | Role, key | Cost | Cooldown | Damage and effect |
+| --- | --- | --- | --- | --- |
+| Counter Stance | Soul Reaper, Z off the sword | 8 | 3 s | 1 s window: the next melee blow is cancelled, the attacker takes 12 and is thrown back |
+| Zanjutsu Cut | Soul Reaper, V sealed | 6 | 2 s | 10 in a 4.5-block, 80° cone |
+| Senka | Soul Reaper, Sneak + V sealed | 10 | 4 s | step behind a foe within 10, 10 damage, Slowness II 2 s |
+| Byakurai (Hado 4) | Soul Reaper, N stage 1 | 10 | 1.5 s | 9 to everything on a 24-block line |
+| Shakkaho (Hado 31) | Soul Reaper, N stage 2 | 15 | 2 s | ball, 14, burst 2.5 |
+| Sokatsui (Hado 33) | Soul Reaper, N stage 3+ | 22 | 3 s | 8-tick charge, 18 in a 10-block, 70° cone, knockback, 2 s fire |
+| Sai (Bakudo 1) | Soul Reaper, Sneak + N stage 1 | 8 | 4 s | hold 1.5 s (the freeze rule: bosses only slowed, players 40%) |
+| Hainawa (Bakudo 4) | Soul Reaper, Sneak + N stage 2 | 12 | 5 s | range 16, 4, pull, hold 2.5 s |
+| Rikujokoro (Bakudo 61) | Soul Reaper, Sneak + N stage 3+ | 20 | 8 s | range 20, 6, hold 4 s |
+| Rushing Cut | Zangetsu Shikai, Sneak + V | 15 | 3 s | dash 8, 12 on the path |
+| Getsuga Jujisho | Tensa Zangetsu, Sneak + V | 30 | 4 s | two cuts 5 ticks apart, 14 each, 6-block 60° cone |
+| Guncho Tsurara | Hyorinmaru, Sneak + V | 20 | 4 s | 3 volleys of 5, Slowness 2 s |
+| Sennen Hyoro | Daiguren, Sneak + V | 35 | 10 s | 12-tick charge, radius 3.5 at range 16, 20, freeze 3 s |
+| Shirafune | Hakka no Togame, Sneak + V | 25 | 5 s | 16 on a 14-block line, Slowness III |
+| Gokei | Senbonzakura, Sneak + V | 25 | 6 s | 3 × 6 in radius 3 at range 16, half armour |
+| Whip Sweep | Zabimaru, Sneak + V | 18 | 3 s | 10 in a 7-block, 160° arc, knockback |
+| Higa Zekko | Hihio Zabimaru, Sneak + V | 35 | 8 s | 3 × 9 in radius 4 at range 18 |
+| Jokaku Enjo | Ryujin Jakka, Sneak + V | 30 | 10 s | ring radius 6, 6 pulses of 3, fire 3 s |
+| Tenchi Kaijin | Zanka no Tachi, Sneak + V | 50 | 20 s | 12-tick charge, 34 on a 16-block line |
+| Extending Sweep | Shinso, Sneak + V | 16 | 3 s | 9 in a 10-block, 70° cone |
+| Nigeki Kessatsu | Suzumebachi, Sneak + V | 14 | 4 s | 6, then 15 six ticks later if the first landed |
+| Shunko | Jakuho Raikoben, Sneak + V | 30 | 8 s | 14 in radius 4, knockback |
+| Pfeil Burst | Quincy, V stage 1 | 6 | 1.5 s | 3 arrows at 70% of `HEILIG_DAMAGE` |
+| Seele Schneider Slash | Quincy, Sneak + V | 10 | 2.5 s | 11 in a 4-block, 90° cone, 3 Reiatsu back on a hit |
+| Heizen | Quincy, Sneak + B stage 2, N below level 20 | 14 | 3 s | Ginto Heizen from the hand (`HEIZEN_DAMAGE` 10, 10 long) |
+| Gritz | Quincy, Sneak + N | 15 | 8 s | range 16, 4, hold 3 s |
+| Sankt Zwinger | Quincy, Sneak + B stage 3+ | 30 | 15 s | 10-tick charge, radius 4.5 at range 16, 10 pulses of 5, Slowness III |
+| Dirty Boots | Fullbringer, Z stage 1 and Sneak + Z | 10 | 3 s | 8 in radius 4, thrown up |
+| El Directo | Fullbringer, N (Sneak + N always) | 14 | 3 s | 10-tick charge, 16 on a 12-block line, knockback 1.6 |
+| La Muerte | Fullbringer, N stage 3+ | 35 | 15 s | 14-tick charge, 26 in radius 3.5 at range 6, crater 2.5 |
+| Roar | Hollow, Z stages 1-2, Sneak + Z stage 3, Z in Resurrección | 8 | 5 s | 4 in an 8-block, 80° cone, Slowness II and Weakness 3 s; × 1.6 in Resurrección |
+| Acid Spit | Hollow, N stages 1-2 | 6 | 1.5 s | 6 and poison (the Hollow mobs' shot) |
+| Pounce | Hollow, Sneak + N stages 1-2 | 8 | 3 s | leap to a foe within 10, 9 |
+| Cero Doble | Hollow, Sneak + N stage 3+ | 20 | 10 s | 1.5 s window: the next shot is swallowed and fired back as a Cero (1.2 × its damage, 16 to 40) |
+
 #### Cero craters
 
 Every Cero carves a crater where it bursts (`combat/WorldDamage.java`, constants in `CombatStats`, "World damage"). The radius is smaller than the damage blast, so a crater never reaches past the splash.
 
 | Constant | Value | Notes |
 | --- | --- | --- |
-| `CERO_CRATER_RED` | 2 | the player's masked Cero; red Hollows and Espada |
+| `CERO_CRATER_RED` | 2 | the player's masked Cero; red Hollows and Espada. A Hollow player's Cero takes it times its stage size (`PathStats.HOLLOW_CERO_SIZE`: 2, 2.7, 3.4 at stages 2, 3, 4), before `craterSize` and the caps |
 | `CERO_CRATER_GREEN` | 3 | Ulquiorra |
 | `CERO_CRATER_BLACK` | 4 | Cero Oscuras, the Horned Hollow; the size for a Gran Rey Cero |
 | `CERO_CRATER_METRALLETA` | 1 | each of Starrk's ten shots |

@@ -116,6 +116,13 @@ public final class VfxTune {
     // The Hollow path (Design/VFX.md "Hollow path"): the rusted Chain of Fate of the Encroachment, Hierro's steel sheen.
     public static final int CHAIN_RUST = 0x7C6A5E;
     public static final int HIERRO_STEEL = 0xC9D2DA;
+    // Kido (pass 5): Hado white, Shakkaho red, Sokatsui blue fire, Bakudo gold (the combat lane's Arts colours).
+    public static final int KIDO_WHITE = 0xE8F4FF;
+    public static final int KIDO_RED = 0xFF3A1E;
+    public static final int SOKATSUI_BLUE = 0x3C7DFF;
+    public static final int BAKUDO_GOLD = 0xFFE27A;
+    /** Gran Rey Cero's mottling: near-black blue swirls in the crimson body. */
+    public static final int GRAN_REY_SWIRL = 0x10162E;
     /** ENCROACHMENT: the trial's progress (0 to 1) from which the links circle at the middle and at the last step. */
     public static final float ENCROACH_MID = 0.34f, ENCROACH_LATE = 0.67f;
 
@@ -261,6 +268,10 @@ public final class VfxTune {
     // ------------------------------------------------------------------------------------------------ others
     /** Previews and server calls of continuous effects (aura, rift drift) run this long. */
     public static final int CONTINUOUS_PREVIEW_LENGTH = 40;
+    /** A charge on the local player in first person sits this far right of and below the eye (blocks): the hand. */
+    public static final float CHARGE_FP_RIGHT = 0.3f, CHARGE_FP_DOWN = 0.32f;
+    /** A charge's point: this far along the caster's look from the eyes and this far below them (blocks). */
+    public static final float CHARGE_REACH = 0.9f, CHARGE_DROP = 0.2f;
 
     // ---- spirit colours: the tint of auras, swing ribbons and release effects, keyed by the sword's
     // bleachmod:spirit component (copied from the combat lane's ZanpakutoSpirit table; the VFX lane reads the id only).

@@ -13,6 +13,9 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -44,6 +47,15 @@ import net.minecraft.world.phys.Vec3;
 public class BleachProjectile extends ThrowableItemProjectile {
     /** Upward part of a knockback push, so targets leave the ground. */
     private static final double KNOCKBACK_LIFT = 0.25;
+    /**
+     * This shot's size, synced to clients: 1 = the kind's normal look and numbers. Scales the drawn shot
+     * ({@code CombatClient}), its trail ({@code VfxTrails}), its reach while flying, and the kind's own burst radius and
+     * crater (an explicit {@link #setBlast} or {@link #setCrater} is used as given). The Hollow player's Cero grows with
+     * the stage through it.
+     */
+    private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(BleachProjectile.class, EntityDataSerializers.FLOAT);
+    private static final float MIN_SIZE = 0.25f;
+    private static final float MAX_SIZE = 4f;
     private float damage;
     private float dealt;
     /** Burst radius for this shot; negative = the kind's own. */
@@ -83,6 +95,22 @@ public class BleachProjectile extends ThrowableItemProjectile {
         this.damage = damage;
     }
 
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_SIZE, 1f);
+    }
+
+    /** This shot's size (1 = normal); readable on the client. */
+    public float size() {
+        return getEntityData().get(DATA_SIZE);
+    }
+
+    /** Sets this shot's size (clamped to 0.25..4). Set it before the shot is spawned ({@link Projectiles}). */
+    public void setSize(float size) {
+        getEntityData().set(DATA_SIZE, Math.clamp(size, MIN_SIZE, MAX_SIZE));
+    }
+
     public void setPiercing(boolean piercing) {
         this.piercing = piercing;
     }
@@ -111,7 +139,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
     }
 
     private double blastRadius() {
-        return blast >= 0 ? blast : kind().blast;
+        return blast >= 0 ? blast : kind().blast * size();
     }
 
     public ProjectileKind kind() {
@@ -157,7 +185,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
             markTrail(server, kind);
         }
         if (kind.sweep > 0) {
-            for (Entity entity : server.getEntities(this, getBoundingBox().inflate(kind.sweep), this::canHitEntity)) {
+            for (Entity entity : server.getEntities(this, getBoundingBox().inflate(kind.sweep * size()), this::canHitEntity)) {
                 strike(server, entity);
                 if (isRemoved()) {
                     return;
@@ -339,7 +367,8 @@ public class BleachProjectile extends ThrowableItemProjectile {
         // Marks are centred half a block into what it struck, so a wall or the ground takes the bite.
         Vec3 motion = getDeltaMovement();
         Vec3 centre = motion.lengthSqr() > 1.0E-6 ? position().add(motion.normalize().scale(0.5)) : position();
-        float craterRadius = crater >= 0 ? crater : WorldDamage.ceroRadius(kind, getOwner());
+        // Config (craterSize) and caps (CRATER_MAX_RADIUS, block limits) are applied by WorldDamage.crater after this.
+        float craterRadius = crater >= 0 ? crater : WorldDamage.ceroRadius(kind, getOwner()) * size();
         if (craterRadius > 0 && WorldDamage.crater(server, getOwner(), centre, craterRadius) > 0) {
             // One effect for the whole crater, never per block, and only when the ground actually broke.
             Vfx.play(server, centre, VfxKind.TERRAIN_DEBRIS, Vec3.ZERO, craterRadius / 2, kind.vfxColor(), this::seenBy);
@@ -371,6 +400,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
         output.putDouble("Knockback", knockback);
         output.putFloat("Crater", crater);
         output.putInt("Lifetime", lifetime);
+        output.putFloat("Size", size());
     }
 
     @Override
@@ -382,5 +412,6 @@ public class BleachProjectile extends ThrowableItemProjectile {
         knockback = input.getDoubleOr("Knockback", 0);
         crater = input.getFloatOr("Crater", -1f);
         lifetime = input.getIntOr("Lifetime", -1);
+        setSize(input.getFloatOr("Size", 1f));
     }
 }

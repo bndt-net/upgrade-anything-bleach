@@ -61,8 +61,18 @@ These decide whether anything else can be tested. Stop and report at the first f
 | 17 | Structures further apart, and still enough of them (needs a new world) | `structure-spacing.md` | 4 |
 | 18 | Pack integration (quests, HUD, charm slots), terrain marks, far terrain wait, held weapons, sounds, boss bars, loot rule | `main.md` | 12 |
 
-Not in this version: `new-structures.md` (the Menos Rift) is for the release after `v0.1.0-preview4`. `hxh-contents.md`
-has nothing to test.
+Not in this version: `hxh-contents.md` has nothing to test, and three lists are for the release after
+`v0.1.0-preview4`:
+
+- `new-structures.md`: four new structures, one per anime (the Menos Rift, Yasohachi Bridge, Kite's Survey Camp, the
+  Cadet Corps Training Ground), and the skill tree without its inventory icon.
+- `key-powers.md`: a move on each of Z, V, B and N for every role at every stage, with Sneak variants.
+- `powers-and-looks.md`: the Cero by stage, charge-ups, the crosshair text that fades, the Hollow stage look, the
+  role roll on the pack's card reel, the 3D Quincy bow and its charge light, new effects and attack poses.
+
+With that later build three statements above and in `create-style-multiblock.md` change: N is no longer the mask
+(the Hollow Mask is Sneak + Z; N is each role's fourth move), the role roll plays the card reel instead of spinning
+names, and the skill tree in Creative shows your own role's branch only.
 
 ## Known before you start
 

@@ -61,6 +61,24 @@ public final class VfxTimeline {
     /** As {@link #play(VfxKind, double, double, double, float, float, float, float, int, Entity)} with an explicit graph (variants). */
     static VfxInstance play(VfxKind kind, VfxGraph.Effect graph, double x, double y, double z, float dx, float dy, float dz, float scale,
                             int color, Entity follow) {
+        return play(kind, graph, x, y, z, dx, dy, dz, scale, color, follow, 0);
+    }
+
+    /**
+     * A charge ({@link com.bleachmod.vfx.Vfx#charge}): {@code kind}'s graph attached to {@code caster}'s eyes and look
+     * (null: played in place along the direction), its wind-up ({@link VfxGraph.Effect#charge}) stretched over
+     * {@code ticks} client ticks so its release beat lands then. A graph with no wind-up plays at its own pace.
+     */
+    public static VfxInstance playCharge(VfxKind kind, Entity caster, double x, double y, double z, float dx, float dy, float dz,
+                                         float scale, int color, int ticks) {
+        if (kind == null) {
+            return null;
+        }
+        return play(kind, VfxGraphData.forKind(kind), x, y, z, dx, dy, dz, scale, color, caster, Math.max(0, ticks));
+    }
+
+    private static VfxInstance play(VfxKind kind, VfxGraph.Effect graph, double x, double y, double z, float dx, float dy, float dz,
+                                    float scale, int color, Entity follow, int windup) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || graph == null) {
             return null;
@@ -98,6 +116,13 @@ public final class VfxTimeline {
         e.secondary = dist <= VfxTune.SECONDARY_DISTANCE && !VfxSpawn.minimal();
         e.density = VfxSpawn.density();
         e.budget = e.graph.budget;
+        if (windup > 0 && graph.charge > 0) {
+            e.aim = follow instanceof LivingEntity;
+            e.followMid = false;
+            e.trackVelocity = false;
+            e.rate = graph.charge / (float) windup;
+            aimAt(e, mc);
+        }
         e.keepUntil = clock + VfxTune.CONTINUOUS_PREVIEW_LENGTH;
         camera(e);
         if (LIVE.size() >= VfxTune.MAX_INSTANCES) {
@@ -134,8 +159,44 @@ public final class VfxTimeline {
         }
     }
 
+    /** A charge's origin and direction: an arm's length along the caster's look; in first person, lower and to the right (the hand). */
+    private static void aimAt(VfxInstance e, Minecraft mc) {
+        if (!e.aim || e.follow == null) {
+            return;
+        }
+        Vec3 eye = e.follow.getEyePosition(1f);
+        Vec3 look = e.follow.getViewVector(1f);
+        // the charge's point: an arm's length along the look, a little under the eyes (a palm, a blade, a mouth)
+        e.x = eye.x + look.x * VfxTune.CHARGE_REACH;
+        e.y = eye.y + look.y * VfxTune.CHARGE_REACH - VfxTune.CHARGE_DROP;
+        e.z = eye.z + look.z * VfxTune.CHARGE_REACH;
+        e.dx = (float) look.x;
+        e.dy = (float) look.y;
+        e.dz = (float) look.z;
+        e.dirLen = 1f;
+        e.firstPerson = e.local && mc.options.getCameraType().isFirstPerson();
+        if (e.firstPerson) {
+            // keep the orb off the crosshair: a hand's breadth down and to the right (the frame's S is the right side)
+            float h = Mth.sqrt(e.dx * e.dx + e.dz * e.dz);
+            if (h > 1.0e-4f) {
+                e.x += -e.dz / h * VfxTune.CHARGE_FP_RIGHT;
+                e.z += e.dx / h * VfxTune.CHARGE_FP_RIGHT;
+            }
+            e.y -= VfxTune.CHARGE_FP_DOWN;
+        }
+    }
+
     private static void step(VfxInstance e) {
-        if (e.follow != null) {
+        if (e.aim) {
+            if (e.follow == null || e.follow.isRemoved() || !e.follow.isAlive()) {
+                // the caster is gone or dead: the charge is broken, nothing is released
+                e.follow = null;
+                e.aim = false;
+                e.age = e.graph.length;
+                return;
+            }
+            aimAt(e, Minecraft.getInstance());
+        } else if (e.follow != null) {
             if (e.follow.isRemoved()) {
                 e.follow = null;
             } else {
@@ -159,9 +220,20 @@ public final class VfxTimeline {
             e.y += e.dy * speed;
             e.z += e.dz * speed;
         }
-        VfxGraph.step(e);
-        VfxGraph.feedRibbon(e);
-        e.age++;
+        if (e.rate != 1f && e.age < e.graph.charge) {
+            // a stretched wind-up: run as many graph ticks as the stretched clock has passed (0, 1 or several), never past
+            // the release, which then plays at its own pace one client tick after the wind-up's last
+            e.vclock = Math.min(e.vclock + e.rate, e.graph.charge);
+            while (e.age < e.vclock) {
+                VfxGraph.step(e);
+                VfxGraph.feedRibbon(e);
+                e.age++;
+            }
+        } else {
+            VfxGraph.step(e);
+            VfxGraph.feedRibbon(e);
+            e.age++;
+        }
         if ((e.graph.loop || e.hold) && e.age >= e.graph.length && clock <= e.keepUntil) {
             e.age = 0;
             e.spawned = 0;

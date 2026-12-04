@@ -71,12 +71,16 @@ final class Fullbring {
             return 0;
         }
         int form = Unbound.pathForm(player, SoulData.PATH_FULLBRINGER);
-        // In Creative every stage gate is open and the form, not the stage, picks the wave (none: Bringer Blast, Clad:
-        // Bringer Blade, Completed: the piercing wave), so release cycles Clad, Completed, off and every attack is reachable.
         boolean creative = Unbound.active(player);
-        int stage = creative ? Stage.SOUL_REAPER + form : Progression.get(player).stage();
+        int stage = stage(player);
+        boolean sneak = player.isShiftKeyDown();
         switch (ability) {
             case RELEASE -> {
+                PathTechnique art = release(player, sneak);
+                if (art != null) {
+                    PathTechniques.use(player, art);
+                    return 0;
+                }
                 if (form != 0 && !(creative && form == CLAD)) {
                     Unbound.setPathForm(player, SoulData.PATH_FULLBRINGER, 0);
                     player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.form_off"));
@@ -94,12 +98,7 @@ final class Fullbring {
                 return CombatStats.COOLDOWN_RELEASE;
             }
             case SPECIAL -> {
-                if (player.isShiftKeyDown() && (creative || stage >= Stage.SHIKAI)) {
-                    PathTechniques.use(player, PathTechnique.SOUL_PULL);
-                } else {
-                    PathTechniques.use(player, stage >= Stage.BANKAI ? PathTechnique.BRINGER_BLAST_COMPLETED
-                            : stage >= Stage.SHIKAI ? PathTechnique.BRINGER_BLADE : PathTechnique.BRINGER_BLAST);
-                }
+                PathTechniques.use(player, special(player, sneak));
                 return 0;
             }
             case SHUNPO -> {
@@ -107,10 +106,40 @@ final class Fullbring {
                 return 0;
             }
             case MASK -> {
+                PathTechniques.use(player, mask(player, sneak));
                 return 0;
             }
         }
         return 0;
+    }
+
+    /**
+     * The stage the Fullbring keys answer to. In Creative every stage gate is open and the form, not the stage, picks
+     * the wave (none: Bringer Blast, Clad: Bringer Blade, Completed: the piercing wave), so release cycles Clad,
+     * Completed, off and every attack is reachable.
+     */
+    static int stage(Player player) {
+        return Unbound.active(player) ? Stage.SOUL_REAPER + Unbound.pathForm(player, SoulData.PATH_FULLBRINGER) : Progression.get(player).stage();
+    }
+
+    /** Z: Dirty Boots before the forms are open, and on Sneak + Z always; null means the form toggle. */
+    static PathTechnique release(Player player, boolean sneak) {
+        return sneak || (!Unbound.active(player) && stage(player) < Stage.SHIKAI) ? PathTechnique.DIRTY_BOOTS : null;
+    }
+
+    /** V: the stage's wave; Sneak + V: Soul Pull from stage 2. */
+    static PathTechnique special(Player player, boolean sneak) {
+        int stage = stage(player);
+        if (sneak && (Unbound.active(player) || stage >= Stage.SHIKAI)) {
+            return PathTechnique.SOUL_PULL;
+        }
+        return stage >= Stage.BANKAI ? PathTechnique.BRINGER_BLAST_COMPLETED
+                : stage >= Stage.SHIKAI ? PathTechnique.BRINGER_BLADE : PathTechnique.BRINGER_BLAST;
+    }
+
+    /** N: El Directo, La Muerte from stage 3 (Completed in Creative); Sneak + N: El Directo always. */
+    static PathTechnique mask(Player player, boolean sneak) {
+        return !sneak && stage(player) >= Stage.BANKAI ? PathTechnique.LA_MUERTE : PathTechnique.EL_DIRECTO;
     }
 
     // ------------------------------------------------------------------ technique effects (PathTechnique acts)
@@ -140,8 +169,11 @@ final class Fullbring {
         wave(player, level, ProjectileKind.BRINGER_BLADE, PathStats.BRINGER_BLADE_DAMAGE, false);
     }
 
+    /** Completed Fullbring's piercing blast: gathered first (the stage 1 and 2 waves leave at once). */
     static void bringerCompleted(ServerPlayer player, ServerLevel level) {
-        wave(player, level, ProjectileKind.BRINGER_BLADE, PathStats.BRINGER_COMPLETED_DAMAGE, true);
+        // BRINGER_CHARGE: a green hexagon with a black edge swells on the fist.
+        Delayed.charge(player, PathStats.BRINGER_COMPLETED_CHARGE_TICKS, VfxKind.BRINGER_CHARGE, PathStats.BRINGER_COMPLETED_CHARGE_SCALE, GREEN,
+                () -> wave(player, level, ProjectileKind.BRINGER_BLADE, PathStats.BRINGER_COMPLETED_DAMAGE, true));
     }
 
     private static void wave(ServerPlayer player, ServerLevel level, ProjectileKind kind, float damage, boolean pierce) {
@@ -152,6 +184,64 @@ final class Fullbring {
         }
         Vfx.play(level, player.getEyePosition(), VfxKind.BRINGER_BLAST, player.getLookAngle(), damage / PathStats.BRINGER_BLAST_DAMAGE, GREEN);
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 1f, 0.7f);
+    }
+
+    // ---- the keyed arts (appended 2026-12-04)
+
+    private static float fullbringDamage(ServerPlayer player, float base) {
+        return base * Skills.bonus(player, SkillStat.FULLBRING_DAMAGE);
+    }
+
+    /** Dirty Boots: a stomp through the soul of the ground; everything round the Fullbringer is hit and thrown up. */
+    static void dirtyBoots(ServerPlayer player, ServerLevel level) {
+        Vec3 centre = player.position();
+        for (var target : Techniques.around(player, centre.add(0, 0.5, 0), PathStats.DIRTY_BOOTS_RADIUS)) {
+            if (Techniques.hurt(player, target, fullbringDamage(player, PathStats.DIRTY_BOOTS_DAMAGE))) {
+                Techniques.launch(target, target.getDeltaMovement().add(0, PathStats.DIRTY_BOOTS_LIFT, 0));
+            }
+        }
+        // DIRTY_BOOTS: the ground kicked up in a ring, in Fullbring green.
+        Vfx.play(level, centre, VfxKind.DIRTY_BOOTS, Vec3.ZERO, (float) (PathStats.DIRTY_BOOTS_RADIUS / 3), GREEN);
+        level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND, player.getSoundSource(), 0.7f, 0.6f);
+    }
+
+    /** El Directo: a gathered straight punch of Reishi that flies down the look and knocks foes far back. */
+    static void elDirecto(ServerPlayer player, ServerLevel level) {
+        // BRINGER_CHARGE (small) in Fullbring green at the fist.
+        Delayed.charge(player, PathStats.EL_DIRECTO_CHARGE_TICKS, VfxKind.BRINGER_CHARGE, 0.6f, GREEN, () -> {
+            Vec3 from = player.getEyePosition();
+            Vec3 to = Techniques.blockEnd(player, PathStats.EL_DIRECTO_RANGE);
+            Vec3 push = Arts.flat(player.getLookAngle());
+            for (var target : Techniques.onLine(player, from, to, PathStats.EL_DIRECTO_WIDTH)) {
+                if (Techniques.hurt(player, target, fullbringDamage(player, PathStats.EL_DIRECTO_DAMAGE))) {
+                    Techniques.push(target, push.scale(PathStats.EL_DIRECTO_KNOCKBACK).add(0, 0.35, 0));
+                }
+            }
+            // EL_DIRECTO along the line and FULLBRING_IMPACT at its end, both in Fullbring green.
+            Vfx.play(level, from, VfxKind.EL_DIRECTO, player.getLookAngle(), 1f, GREEN);
+            Vfx.play(level, to, VfxKind.FULLBRING_IMPACT, player.getLookAngle(), 1f, GREEN);
+            level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, player.getSoundSource(), 1.2f, 0.6f);
+        });
+    }
+
+    /** La Muerte: the fist is driven into the ground before the Fullbringer and the spot blows apart. */
+    static void laMuerte(ServerPlayer player, ServerLevel level) {
+        Vec3 spot = Techniques.lookSpot(player, PathStats.LA_MUERTE_RANGE);
+        // BRINGER_CHARGE (large) in Fullbring green.
+        Delayed.charge(player, PathStats.LA_MUERTE_CHARGE_TICKS, VfxKind.BRINGER_CHARGE, 1.4f, GREEN, () -> {
+            for (var target : Techniques.around(player, spot.add(0, 1, 0), PathStats.LA_MUERTE_RADIUS)) {
+                if (Techniques.hurt(player, target, fullbringDamage(player, PathStats.LA_MUERTE_DAMAGE))) {
+                    Vec3 out = target.position().subtract(spot).multiply(1, 0, 1);
+                    Vec3 dir = out.lengthSqr() < 1.0E-4 ? Vec3.ZERO : out.normalize();
+                    Techniques.push(target, dir.scale(1.0).add(0, 0.6, 0));
+                }
+            }
+            WorldDamage.blast(level, player, spot, PathStats.LA_MUERTE_CRATER);
+            // LA_MUERTE and TERRAIN_DEBRIS in Fullbring green.
+            Vfx.play(level, spot, VfxKind.LA_MUERTE, Vec3.ZERO, (float) (PathStats.LA_MUERTE_RADIUS / 2.5), GREEN);
+            Vfx.play(level, spot, VfxKind.TERRAIN_DEBRIS, Vec3.ZERO, (float) (PathStats.LA_MUERTE_RADIUS / 2.5), GREEN);
+            level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.GENERIC_EXPLODE.value(), player.getSoundSource(), 1.2f, 0.8f);
+        });
     }
 
     static void cladOn(ServerPlayer player, ServerLevel level) {

@@ -128,13 +128,14 @@ public final class SiteApart {
      * importance, rarest first, so rare and progression sites never give way to common filler (only the dense Hollow den
      * and roadside shrine yield much). The pack's mod only asks each placement whether it builds, so it does not depend
      * on this order. Halves are Site.reach rounded up (visored 23, quincy 19, shop 16, xcution 13, burial 13, clinic 10,
-     * torii 17, den 26, roadside 6). The first six are the rare sites; the last three are the common ones.
+     * torii 17, den 26, roadside 6, rift 16). The first seven are the rare sites; the last three are the common ones.
      */
     static final List<Row> TABLE = List.of(
             new Row("bleachmod:visored_warehouse", 24, true),
             new Row("bleachmod:quincy_ruins", 20, true),
             new Row("bleachmod:urahara_shop", 16, true),
             new Row("bleachmod:xcution_hideout", 14, true),
+            new Row("bleachmod:menos_rift", 16, true),
             new Row("bleachmod:soul_burial_ground", 14, true),
             new Row("bleachmod:abandoned_clinic", 12, true),
             new Row("bleachmod:torii_shrine", 18, false),

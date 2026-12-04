@@ -62,7 +62,7 @@ ARSENAL_HOMES = [START, METALS, TOOLS, ARMOR, BESTIARY, BOSSES, PEOPLE, PLACES_C
 # Groups shared with the arsenal on purpose: Bleach pages go after the arsenal's in them.
 SHARED = {(START, "First steps"), (START, "Keys"), (START, "This book")}
 GROUPS = {
-    SERIES: ["Overview", "The power", "Soul Reaper", "Zanpakuto", "Quincy", "Fullbringer", "Charms", "Gear", "Travel"],
+    SERIES: ["Overview", "The power", "Soul Reaper", "Zanpakuto", "Quincy", "Fullbringer", "Hollow", "Charms", "Gear", "Travel"],
     METALS: ["Bleach: reishi ores and materials", "Bleach: the Great Forge"],
     TOOLS: ["Bleach: tools", "Bleach: weapons"],
     FOOD: ["Bleach: Rukongai supplies", "Bleach: tea and food", "Bleach: fish"],
@@ -246,6 +246,17 @@ SWORDS = [  # spirit, sealed, shikai, bankai, shikai techniques, bankai techniqu
     ("benihime", "benihime_sealed", "benihime", "benihime_aratame", ["nake", "chikasumi_no_tate"], ["restructure"]),
     ("suzumebachi", "suzumebachi_sealed", "suzumebachi", "jakuho_raikoben", ["flash_sting"], ["jakuho_raikoben"]),
 ]
+# The technique lists above are only the fallback: each form's two techniques (technique key, and the same key with
+# Sneak) are read from the code, combat/ZanpakutoSpirit.java "Form.of(damage, speed, reach, first, second, traits...)",
+# and their lang ids from combat/Technique.java. A spirit the code does not list fails the run.
+_TECH_ID = dict(re.findall(r'^\s+(\w+)\("(\w+)",', java("combat/Technique.java"), re.M))
+_SPIRITS = java("combat/ZanpakutoSpirit.java")
+for _i, _s in enumerate(SWORDS):
+    _m = re.search(r'\("%s",.*?Form\.of\([^,]+,[^,]+,[^,]+,\s*Technique\.(\w+),\s*Technique\.(\w+).*?Form\.of\([^,]+,[^,]+,[^,]+,\s*Technique\.(\w+),\s*Technique\.(\w+)' % _s[0], _SPIRITS, re.S)
+    if not _m or any(t not in _TECH_ID for t in _m.groups()):
+        die(f"cannot read the techniques of {_s[0]} from ZanpakutoSpirit.java")
+    _t = [_TECH_ID[t] for t in _m.groups()]
+    SWORDS[_i] = _s[:4] + (_t[0:2], _t[2:4])
 # (pattern, chapter, group), first match wins. A pattern is a regex on the item path.
 PLACES = [
     (r"soul_handbook", START, "This book"),
@@ -255,6 +266,7 @@ PLACES = [
     (r"quincy_(mantle|trousers|tunic)", ARMOR, "Quincy robes"),
     (r"quincy_.*|kojaku|ginrei_kojaku|seele_schneider|ginto.*|spirit_arrow_quiver", SERIES, "Quincy"),
     (r"memento|fullbring_focus", SERIES, "Fullbringer"),
+    (r"broken_chain|bound_mask|arrancar_zanpakuto", SERIES, "Hollow"),
     (r"hell_butterfly|garganta_shard|senkaimon_.*|shoji_door|spirit_lantern|reishi_converter|converter_core|reishukaku|kakaku_cannon|"
      r"recall_talisman|reiraku_compass|spirit_paper", SERIES, "Travel"),
     (r"soul_chain_link|gigai_charm|bone_charm|reishi_ward|.*_charm|lieutenants_badge|kenpachi_.*|limiter_seal|fang_necklace|chappy_keychain|omamori|"
@@ -410,6 +422,10 @@ SPECIAL_FROM = {
     "hollow_mask": [f"The Horned Hollow always drops it. It is the only source.|{NS}:vasto_horned_mask|mob:{NS}:vasto_horned"],
     "kan_coin": [f"Hollows drop Kan; stronger classes drop more. The Proving Pit pays Kan by tier.|{NS}:hollow_fragment|topic:bleach_site_proving_pit"],
     "soul_handbook": [f"Given to every player on first join.|{NS}:soul_handbook|topic:bleach_handbook"],
+    "bound_mask": [f"Yours from the moment the Reiatsu roll lands on Hollow. It cannot be dropped or lost.|{NS}:bound_mask|topic:bleach_paths"],
+    "arrancar_zanpakuto": [f"A Hollow who has torn the mask off draws it with the release key. It vanishes when put away.|{NS}:bound_mask|topic:bleach_paths"],
+    "rukon_ayu_bucket": [f"Use a Water Bucket on a Rukongai Sweetfish.|minecraft:water_bucket|item:{NS}:rukon_ayu"],
+    "spirit_koi_bucket": [f"Use a Water Bucket on a Spirit Koi.|minecraft:water_bucket|item:{NS}:spirit_koi"],
 }
 for s in SWORDS:
     SPECIAL_FROM[s[1]] = [sword_line("Your Asauchi becomes your sealed Zanpakuto when its Imprint is full; the spirit that grew in it picks the sword.", "bleach_affinity")]
@@ -442,6 +458,7 @@ TOPIC_HOMES = [
     (r"bleach_(imprint|affinity|sword_.*)", SERIES, "Zanpakuto"),
     (r"bleach_quincy", SERIES, "Quincy"),
     (r"bleach_fullbringer", SERIES, "Fullbringer"),
+    (r"bleach_hollow", SERIES, "Hollow"),
     (r"bleach_build_senkaimon", SERIES, "Travel"),
     (r"bleach_world_.*", PLACES_CH, "Bleach: worlds"),
     (r"bleach_keys", START, "Keys"),
@@ -476,12 +493,12 @@ level = [x.strip() for x in level]
 
 # --- 1. Start here
 topic("bleach_welcome", "Bleach in this pack", "soul_handbook", [
-    "Shonen Awakening: Bleach is an unofficial fan mod. You start as a human who can see the restless dead, and grow into a Soul Reaper, a Quincy or a Fullbringer.",
+    "Shonen Awakening: Bleach is an unofficial fan mod. You start as a human who can see the restless dead, and become a Soul Reaper, a Quincy, a Fullbringer or a Hollow.",
     "Hollows hunt the living world at night. Soul Society and Hueco Mundo wait beyond the gates.",
     "- This chapter holds what is Bleach's own: spiritual pressure, the paths, the Zanpakuto, its charms, gear and gates.",
     "- Like every series, the rest is in the book's reference chapters under groups named \"Bleach: ...\": Hollows in the Bestiary, Espada and captains in Bosses, the worlds and places in World and places, and its tools, food, ores and blocks in theirs. Souls are in People and allies under \"Bleach\", and each armor set has a group of its own in Armor.",
     "- The Soul Reaper's Handbook is the full reference: quests, lore, every structure and multiblock, and an index of every item.",
-    "- Every key of this mod starts unbound. Set them before anything else (see Bleach keys).",
+    "- It is played with the pack's power keys, the same keys as every other power (see Bleach keys).",
     "@link topic:bleach_awakening|Awakening",
     "@link topic:bleach_keys|Bleach keys",
     "@link group:bestiary/Bleach: Hollows|Hollows",
@@ -497,26 +514,32 @@ topic("bleach_awakening", "Awakening", "reishi_crystal", [
     f"- One point for every {const('core/SpiritPressure.java', 'LATENT_KILLS')} hostile mobs you kill.",
     f"- {const('core/SpiritPressure.java', 'LATENT_HANDBOOK')} points the first time you open the Soul Reaper's Handbook.",
     "- Carrying an Asauchi, a Quincy Cross, a Memento or a Substitute Badge fills it at once.",
-    f"At {const('core/SpiritPressure.java', 'NOTICEABLE_RATING')} you see spirit beings clearly, and Hollows can see you. From then on, choose a path.",
-    "@link topic:bleach_paths|The three paths",
+    f"At {const('core/SpiritPressure.java', 'NOTICEABLE_RATING')} you see spirit beings clearly, and Hollows can see you.",
+    "Your Reiatsu itself wakes on the Awaken screen: pick the Reiatsu card there and your role is rolled.",
+    "@key skill_tree|The Awaken screen",
+    "@link topic:bleach_paths|The four roles",
 ])
-topic("bleach_paths", "The three paths", "zanpakuto_sealed", [
-    "A player walks one path. The first item you bind decides it, and another path's item will not answer you after that.",
-    "- Soul Reaper: bind an Asauchi. Grow it into your own Zanpakuto, then Shikai, Bankai and the Hollow mask. Fights best up close.",
-    "- Quincy: bind a Quincy Cross (Quincy Ruins). A bow of Reishi that needs no arrows. Fights best at range.",
-    "- Fullbringer: use a Memento (XCUTION Hideout, Abandoned Clinic) with 8 Hollow Fragments in your inventory. Speed and tricks.",
-    f"Every path has four stages. The second needs spirit level {level[2]}, the third level {level[3]}, the fourth level {level[4]}, and each also asks a deed.",
+topic("bleach_paths", "The four roles", "zanpakuto_sealed", [
+    "A player has one role. Picking the Reiatsu card on the Awaken screen rolls it: the reel lands on one of four roles and you are handed its first item.",
+    "- Soul Reaper: an Asauchi, bound to you. Grow it into your own Zanpakuto, then Shikai, Bankai and the Hollow mask. Fights best up close.",
+    "- Quincy: a Quincy Cross. A bow of Reishi that needs no arrows. Fights best at range.",
+    "- Fullbringer: a Fullbring Focus. Speed and tricks.",
+    "- Hollow: a Bound Mask. Claws and Cero, and it grows by devouring other Hollows.",
+    "A Fate Die rolls again, never the same role twice in a row. The old role's items, stage and skills go (skill points are refunded); your spirit level stays.",
+    "A player with no power who finds and uses an Asauchi, a Quincy Cross or a Memento takes that role without a roll.",
+    f"Every role has four stages, the Fullbringer three. The second needs spirit level {level[2]}, the third level {level[3]}, the fourth level {level[4]}, and each also asks a deed.",
     "@link topic:bleach_soul_reaper|Soul Reaper",
     "@link topic:bleach_quincy|Quincy",
     "@link topic:bleach_fullbringer|Fullbringer",
-    "@items bleachmod:asauchi bleachmod:quincy_cross bleachmod:memento",
+    "@link topic:bleach_hollow|Hollow",
+    "@items bleachmod:asauchi bleachmod:quincy_cross bleachmod:fullbring_focus bleachmod:bound_mask",
     "@link topic:bleach_one_path|One power per player",
 ])
 topic("bleach_one_path", "One power per player", "asauchi", [
-    "In this pack a player holds one kind of power: Cursed Energy, Heaven's Pact, Nen or Spiritual Pressure. All three Bleach paths are Spiritual Pressure.",
-    "- The Awaken screen (the Upgrade Arsenal path key) shows Spiritual Pressure next to the other three. Choosing it commits you; your Asauchi, Quincy Cross or Memento is still earned.",
+    "In this pack a player holds one kind of power: Cursed Energy, Heaven's Pact, Nen or Spiritual Pressure. All four Bleach roles are Spiritual Pressure.",
+    "- The Awaken screen (the skill tree key) shows the Reiatsu card next to the other three. Choosing it commits you and rolls your role.",
     "- Holding Cursed Energy, a pact or Nen, you cannot bind a path here. Use the item a second time within 10 seconds to give that power up for good (its skill points are refunded).",
-    "- A Cursed Womb or a Hunter's Awakening, used twice, takes Spiritual Pressure away: you become a Human again and every sword bound to you is left a blank Asauchi. Your spirit level waits for your return, but a bound blade never awakens you again.",
+    "- A Cursed Womb or a Hunter's Awakening, used twice, takes Spiritual Pressure away: you become a Human again and your role's items are taken (a bound sword, the Cross, the Focus, the Bound Mask). Your spirit level waits for your return, but a bound blade never awakens you again.",
     "- Creative mode ignores the rule, and players who already held two powers keep both.",
     "@link topic:bleach_asauchi|Getting an Asauchi",
 ])
@@ -545,33 +568,47 @@ for f in (JAVA / "client").rglob("*.java"):
     KEY_NAMES.update(re.findall(r'KeyMapping\s+\w+\s*=\s*(?:AbilityKeys\.)?key\("(\w+)"\)', t))
     if "new KeyMapping(" in t and f.name != "AbilityKeys.java":
         die(f"{f.name} makes a KeyMapping of its own; read its name here so the Bleach keys page lists it")
+def tech(t):
+    return lang(f"technique.{NS}.{t}")
+
+
+# The book is only ever read in the pack, and there this mod registers no key of its own (client/hud/AbilityKeys:
+# the pack's power keys drive it). So each of our keys is shown as the pack key that carries it: our key name ->
+# (Upgrade Arsenal's key name for "@key", the line). None = no pack key; the line is a plain bullet.
 KEY_TEXT = {
-    "release": "sealed, Shikai, Bankai. A Quincy draws the bow; a Fullbringer takes form.",
-    "special": "",
-    "shunpo": "the flash step of your path.",
-    "hollow_mask": "",
-    "charms": "the mod's own, not another mod's.",
-    "skill_tree": "spend the points your spirit level earns.",
+    "release": ("move_1", "Release: the sword's forms, the Quincy bow, the Fullbring form, the Arrancar's Sealed Blade; before that the Counter Stance, Dirty Boots or the Roar. "
+                          f"With Sneak: the Hollow Mask, {tech('vollstandig')}, {tech('resurreccion')}."),
+    "special": ("move_2", "Your technique. With Sneak: the second technique."),
+    "shunpo": ("move_3", f"The flash step of your role: Shunpo, Hirenkyaku, Bringer Light, Lunge or {tech('sonido')}. With Sneak a Quincy and an Arrancar have a second art here."),
+    "hollow_mask": ("move_4", "The fourth move: Kido, Blut Vene, El Directo, Acid Spit or Hierro. With Sneak: Bakudo, Gritz, Pounce or Cero Doble."),
+    "strike": ("ce_punch", "Empowered Hits on or off: every melee hit spends Reiatsu and hits harder."),
+    "guard": ("reinforce", "Guard on or off: less damage taken while it is on; it drains Reiatsu. A Quincy's guard is Blut Vene."),
+    "sense": ("sight", "Reikaku, spirit sense, on or off: shows the spiritual pressure around you."),
+    "charms": (None, "Charm slots: in your inventory screen. They are the mod's own, not another mod's."),
+    "skill_tree": ("skill_tree", "The Bleach skill tree, once you have a role."),
 }
 if KEY_NAMES - set(KEY_TEXT):
     die(f"key bindings with no line on the Bleach keys page: {sorted(KEY_NAMES - set(KEY_TEXT))}")
 if not KEY_NAMES:
     die("no key bindings found in client/")
 topic("bleach_keys", "Bleach keys", "zangetsu", [
-    f"Every key of this mod starts unbound, so it never clashes with another mod. Set them in Options > Controls > Key Binds > \"{keys_cat}\".",
-] + [f"@key {NS}.{k}|{lang(f'key.{NS}.{k}')}" + (f": {t}" if t else ".") for k, t in KEY_TEXT.items() if k in KEY_NAMES] + [
+    "Bleach is played with the pack's power keys, the same ones as every other power. This mod adds no key of its own: change them in Options > Controls > Key Binds > \"Shonen Awakening\".",
+] + [(f"@key {pk}|{t}" if pk else f"- {t}") for k, (pk, t) in KEY_TEXT.items() if k in KEY_NAMES] + [
+    "@key cast|Use the selected move. The next, previous and wheel keys pick it; it starts on your technique.",
+    "What each key does changes with your role and stage: see your role's page.",
+    "@link topic:bleach_paths|The four roles",
     "@link topic:bleach_skill_tree|The Bleach skill tree",
 ])
 ST = "skill/SkillTree.java"
 topic("bleach_skill_tree", "The Bleach skill tree", "spirit_thread", [
-    "Bleach has a skill tree of its own: spend the points your spirit level earns on lasting bonuses. Open it with its key, or the Skills button in your inventory, which glows while points are free.",
+    "Bleach has a skill tree of its own: spend the points your spirit level earns on lasting bonuses. The skill tree key opens it once you have a role.",
     f"- Points: {const(ST, 'AWAKEN_POINTS')} when you awaken, one for each spirit level, and {const(ST, 'STAGE_POINTS')} for each stage of your path above the first.",
     f"- A Fullbringer's path has no fourth stage: at the third stage and spirit level {const(ST, 'FULLBRING_LAST_POINTS_LEVEL')}, those points come anyway.",
     f"- {lang(f'skill.{NS}.tab.arts')}: the arts {lang(f'skill.{NS}.branch.hoho')}, {lang(f'skill.{NS}.branch.zanjutsu')}, {lang(f'skill.{NS}.branch.hakuda')} and {lang(f'skill.{NS}.branch.kido')}, and the {lang(f'skill.{NS}.branch.cross')} nodes. Open to every path.",
-    f"- {lang(f'skill.{NS}.branch.hollow')} (Soul Reapers), {lang(f'skill.{NS}.branch.quincy')} and {lang(f'skill.{NS}.branch.fullbring')}: a tab each, open only on that path.",
+    f"- {lang(f'skill.{NS}.branch.hollow')} (Soul Reapers), {lang(f'skill.{NS}.branch.quincy')}, {lang(f'skill.{NS}.branch.fullbring')} and {lang(f'skill.{NS}.branch.arrancar')}: one tab for your own role's branch.",
     "- A node may have several ranks, and may need another node or a spirit level first.",
     f"- Reset Tree gives every point back for {const(ST, 'RESPEC_LEVELS')} experience levels (free in Creative).",
-    f"@key {NS}.skill_tree|{lang(f'key.{NS}.skill_tree')}",
+    "@key skill_tree|Open the skill tree",
     "@link topic:bleach_keys|Bleach keys",
 ])
 topic("bleach_handbook", "The Soul Reaper's Handbook", "soul_handbook", [
@@ -580,7 +617,7 @@ topic("bleach_handbook", "The Soul Reaper's Handbook", "soul_handbook", [
     "- Lore: the history books you find in chests.",
     "- Index: every item, block and being, with how to get it. A being's page fills in once you have met it.",
     "- Structures: where each one stands, and every multiblock layer by layer.",
-    "The Handbook's quests also show in the quest path of this pack, as the Soul Reaper tab.",
+    f"The Handbook's quests also show in the quest path of this pack, as the {lang(f'quest.{NS}.arsenal.path')} tab.",
     "@items bleachmod:soul_handbook",
 ])
 
@@ -591,6 +628,12 @@ topic("bleach_soul_reaper", "The Soul Reaper path", "zanpakuto_sealed", [
     f"- Shikai: spirit level {level[2]} and {const(IMP, 'JINZEN_SECONDS_FOR_FLAG')} seconds of Jinzen with the sealed Zanpakuto.",
     f"- Bankai: spirit level {level[3]} and the kill of a Vasto Lorde, or a Tenshintai used at level {const(IMP, 'TENSHINTAI_LEVEL')}.",
     f"- Visored: spirit level {level[4]} and the kill of the Horned Hollow. Its Hollow Mask lets you wear the mask and fire Cero.",
+    "# Keys",
+    f"- Release key: the {tech('counter_stance')} until your sword can be released (be hit within a second and the blow is turned back), then sealed, Shikai, Bankai. With Sneak at the fourth stage: the Hollow Mask.",
+    f"- Technique key: the {tech('zanjutsu_cut')}; with Sneak {tech('senka')}, a step behind your foe. With a released sword: its technique, and its second technique with Sneak.",
+    "- Step key: Shunpo.",
+    f"- Fourth key, Hado: {tech('byakurai')}, then {tech('shakkaho')} at Shikai and {tech('sokatsui')} at Bankai.",
+    f"- Fourth key with Sneak, Bakudo: {tech('sai')}, then {tech('hainawa')} and {tech('rikujokoro')}.",
     "@link topic:bleach_imprint|Imprint",
     "@link topic:bleach_affinity|Which sword you get",
     "@link topic:bleach_release|Release",
@@ -627,13 +670,13 @@ topic("bleach_affinity", "Which sword you get", "name_slip", [
 ])
 topic("bleach_release", "Release: Shikai and Bankai", "zangetsu", [
     "The release key turns the sword in your hand from sealed to Shikai to Bankai and back. Each form drains Reiatsu while it lasts; Bankai stops your Reiatsu from refilling.",
-    "The special key fires your sword's technique; sneak and press it for a second technique where the sword has one.",
+    "The technique key fires your sword's technique; with Sneak it fires the form's second technique. Every sword has both, in Shikai and in Bankai.",
     "When your Reiatsu runs out, every form drops.",
     "@link topic:bleach_keys|Keys",
 ])
 topic("bleach_mask", "The Hollow Mask", "hollow_mask", [
     "Defeat the Horned Hollow at spirit level " + level[4] + " to become Visored. It drops the Hollow Mask, its only source.",
-    "With the mask in your inventory, the mask key puts it on: stronger blows, and the special key fires Cero. It drains Reiatsu and breaks away when you run dry.",
+    "With the mask in your inventory, Sneak and the release key put it on: stronger blows, and the special key fires Cero. It drains Reiatsu and breaks away when you run dry.",
     f"Mask mastery: every {const(IMP, 'MASK_MASTERY_KILLS_PER_SECOND')} Hollows you kill wearing the mask in Hueco Mundo, and only there, the mask holds one second longer (up to {const(IMP, 'MASK_MASTERY_MAX_SECONDS')} seconds).",
     "@link mob:bleachmod:vasto_horned|The Horned Hollow",
     "@items bleachmod:hollow_mask bleachmod:mask_fragment_charm",
@@ -647,28 +690,42 @@ for spirit, sealed, shikai, bankai, tech1, tech2 in SWORDS:
     t2 = ", ".join(lang(f"technique.{NS}.{t}") for t in tech2)
     topic(f"bleach_sword_{spirit}", lang(f"spirit.{NS}.{spirit}"), shikai, [
         f"\"{lang(f'message.{NS}.release_call.{spirit}.shikai')}\"",
-        f"- Shikai: {name(shikai)}. Techniques: {t1}.",
-        f"- Bankai: {name(bankai)}. Techniques: {t2}.",
+        f"- Shikai: {name(shikai)}. Techniques: {t1} (the second with Sneak).",
+        f"- Bankai: {name(bankai)}. Techniques: {t2} (the second with Sneak).",
         f"- {lang(f'tooltip.{NS}.spirit_hint.{spirit}')}",
         f"@items bleachmod:{sealed} bleachmod:{shikai} bleachmod:{bankai}",
     ])
 topic("bleach_quincy", "The Quincy path", "quincy_cross", [
-    "Use a Quincy Cross to become a Quincy. Press the release key to draw Kojaku, a bow of Reishi: each shot costs Reiatsu instead of arrows.",
-    f"- {lang(f'stage.{NS}.quincy.2')} (level {level[2]}): the wide bow and Licht Regen, a volley of arrows.",
-    f"- {lang(f'stage.{NS}.quincy.3')} (level {level[3]}): wings of light, piercing arrows.",
-    f"- {lang(f'stage.{NS}.quincy.4')} (level {level[4]}): Sklaverei draws Reishi from the world for a while.",
-    "- Hirenkyaku is the Quincy flash step; Blut Vene (mask key) halves damage taken but stops your shots.",
+    "The Quincy Cross makes you a Quincy. Carry it and press the release key to draw Kojaku, a bow of Reishi: each shot costs Reiatsu instead of arrows. Hold use to draw it; a full draw lights the ground around you.",
+    f"- From the start: {tech('pfeil_burst')} on the technique key (three arrows, no bow needed), the {tech('seele_slash')} with Sneak, {tech('hirenkyaku')} on the step key, {tech('heizen')} on the fourth key and {tech('gritz')} with Sneak (a cage on the foe you look at).",
+    f"- Spirit level 20: the fourth key becomes {tech('blut_vene')}, which halves damage taken but stops your shots.",
+    f"- {lang(f'stage.{NS}.quincy.2')} (level {level[2]}): the wide bow. The technique key is {tech('licht_regen')}, a volley of arrows; {tech('heizen')} moves to Sneak and the step key.",
+    f"- {lang(f'stage.{NS}.quincy.3')} (level {level[3]}): Sneak and the release key. Wings of light, piercing arrows. Sneak and the step key is {tech('sankt_zwinger')}, a prison of light.",
+    f"- {lang(f'stage.{NS}.quincy.4')} (level {level[4]}): in {lang(f'stage.{NS}.quincy.3')}, Sneak and the fourth key is {tech('sklaverei')}, which draws Reishi from the world for a while.",
     "- Ginto: fill empty tubes at a water source, then craft them into spells. Anyone can throw them; a Quincy gets the full effect.",
     "A Quincy destroys Hollows instead of purifying them: more spirit XP, but no Konso, and killing too many tips the balance of souls.",
     "@items bleachmod:quincy_cross bleachmod:seele_schneider bleachmod:ginto bleachmod:ginto_heizen bleachmod:ginto_gritz bleachmod:ginto_wolke bleachmod:ginto_sprenger",
 ])
 topic("bleach_fullbringer", "The Fullbringer path", "memento", [
-    "Use a Memento with 8 Hollow Fragments in your inventory. It becomes your Fullbring Focus, kept on death.",
-    "- From the start: Bringer Light (flash step, chains in the air) and Bringer Blast (special key). Short falls do not hurt and you mine faster.",
-    f"- {lang(f'stage.{NS}.fullbringer.2')} (level {level[2]}): absorb 50 Hollow Fragments into the Focus. The release key puts on a clad form.",
-    f"- {lang(f'stage.{NS}.fullbringer.3')} (level {level[3]}): absorb a Vasto Core. The full bone suit.",
-    "- Soul Pull (sneak + special): pull the block you look at and throw it.",
+    "Your Fullbring Focus makes you a Fullbringer. It is kept on death; carry it, or your keys do nothing. (Found outside the roll, a Memento used with 8 Hollow Fragments in your inventory becomes one.)",
+    f"- From the start: {tech('dirty_boots')} on the release key (a stomp that throws foes up), {tech('bringer_blast')} on the technique key, {tech('bringer_light')} on the step key (chains in the air) and {tech('el_directo')} on the fourth key (a charged punch down a line). Short falls do not hurt and you mine faster.",
+    f"- {lang(f'stage.{NS}.fullbringer.2')} (level {level[2]}): absorb 50 Hollow Fragments into the Focus. The release key puts on the clad form and {tech('dirty_boots')} moves to Sneak; the technique key becomes a blade wave.",
+    f"- {tech('soul_pull')} (Sneak and the technique key, from the second stage): pull the block you look at and throw it.",
+    f"- {lang(f'stage.{NS}.fullbringer.3')} (level {level[3]}): absorb a Vasto Core. The full bone suit, a piercing wave, and {tech('la_muerte')} on the fourth key (a charged blow into the ground).",
     "@items bleachmod:memento bleachmod:fullbring_focus",
+])
+PS = "combat/PathStats.java"
+topic("bleach_hollow", "The Hollow role", "bound_mask", [
+    "The Bound Mask makes you a Hollow. It is your own mask: it cannot be dropped or lost, and without it your keys do nothing. With an empty hand you strike with claws.",
+    "A Hollow grows by eating. Every Hollow you kill is devoured: it gives Reiatsu and health back, and counts toward your next stage.",
+    f"- {lang(f'stage.{NS}.hollow.1')}: {tech('hollow_roar')} on the release key (slows and weakens what is in front of you), {tech('rend')} on the technique key, {tech('hollow_lunge')} on the step key, {tech('acid_spit')} on the fourth key and {tech('pounce')} with Sneak.",
+    f"- {lang(f'stage.{NS}.hollow.2')} (level {level[2]} and {const(PS, 'HOLLOW_STAGE2_DEVOURED')} Devoured points): the technique key fires {tech('cero')}; {tech('rend')} moves to Sneak. Lesser Hollows leave you alone.",
+    f"- {lang(f'stage.{NS}.hollow.3')} (level {level[3]} and a Vasto Lorde or an Espada devoured): the mask breaks to a remnant. The release key draws the Sealed Blade. {tech('bala')} with Sneak and the technique key, {tech('sonido')} on the step key and {tech('descorrer')} with Sneak, {tech('hierro')} on the fourth key and {tech('cero_doble')} with Sneak (it swallows a shot and sends a Cero back).",
+    f"- {lang(f'stage.{NS}.hollow.4')} (level {level[4]} and the Horned Hollow): Sneak and the release key. The technique key becomes {tech('gran_rey_cero')} and the {tech('hollow_roar')} grows.",
+    f"The {tech('cero')} gathers before it fires, and it is wider and stronger at every stage.",
+    "Soul Society hunts Hollows. Your stage shows on your body: the mask, the horns and tail, the remnant and the sheathed blade.",
+    "@items bleachmod:bound_mask bleachmod:arrancar_zanpakuto",
+    "@link topic:bleach_hollow_classes|Hollows and their classes",
 ])
 
 # --- 3. Hollows
@@ -700,7 +757,7 @@ topic("bleach_foes", "Bosses and the story", "vasto_horned_mask", [
     "- Vasto Lorde: rare bosses of Hueco Mundo. A Vasto Core and a Garganta Shard, always. The Horned Hollow alone drops the Hollow Mask.",
     "- Gotei 13 captains: duel them in the Seireitei. A first win pays, and the duels raise your rank.",
     "- Espada: in Las Noches, and the Privaron Espada in their towers. Deal a large share of the damage that defeats one to win its sigil.",
-    "The story is the Handbook's quest path, from your first Hollow to the mask. It shows in this pack's quest path as the Soul Reaper tab.",
+    f"The story is the Handbook's quest path, from your first Hollow onward. It shows in this pack's quest path as the {lang(f'quest.{NS}.arsenal.path')} tab.",
     "@link chapter:bosses|Bosses",
     "@link mob:bleachmod:vasto_horned|The Horned Hollow",
     "@link topic:bleach_handbook|The Soul Reaper's Handbook",

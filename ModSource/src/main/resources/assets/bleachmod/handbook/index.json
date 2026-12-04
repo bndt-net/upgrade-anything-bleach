@@ -63,6 +63,9 @@
    "chest",
    "craft"
   ],
+  "bleachmod:andon": [
+   "craft"
+  ],
   "bleachmod:anko": [
    "craft"
   ],
@@ -82,9 +85,19 @@
   "bleachmod:asauchi_billet": [
    "craft"
   ],
+  "bleachmod:asphalt": [
+   "craft"
+  ],
+  "bleachmod:asphalt_slab": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:azuki_beans": [
    "chest",
    "harvest"
+  ],
+  "bleachmod:bamboo_blind": [
+   "craft"
   ],
   "bleachmod:bandage": [
    "chest",
@@ -116,6 +129,22 @@
   "bleachmod:bone_axe": [
    "craft"
   ],
+  "bleachmod:bone_brick_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:bone_brick_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:bone_brick_wall": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:bone_bricks": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:bone_charm": [
    "chest"
   ],
@@ -134,6 +163,9 @@
   "bleachmod:bone_pickaxe": [
    "craft"
   ],
+  "bleachmod:bone_pile": [
+   "craft"
+  ],
   "bleachmod:bone_sabatons": [
    "craft"
   ],
@@ -146,6 +178,9 @@
   "bleachmod:bonsai": [
    "craft"
   ],
+  "bleachmod:broken_chain": [
+   "chest"
+  ],
   "bleachmod:caja_negacion": [
    "craft"
   ],
@@ -153,6 +188,21 @@
    "chest"
   ],
   "bleachmod:chappy_keychain": [
+   "craft"
+  ],
+  "bleachmod:chiseled_hueco_sandstone": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:chiseled_las_noches_stone": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:chiseled_seireitei_wall": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:clay_jar": [
    "craft"
   ],
   "bleachmod:condensed_reishi": [
@@ -165,6 +215,17 @@
    "smelt"
   ],
   "bleachmod:crown_of_hueco_mundo": [
+   "craft"
+  ],
+  "bleachmod:cut_hueco_sandstone": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:cut_hueco_sandstone_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:dagashi_shelf": [
    "craft"
   ],
   "bleachmod:daifuku": [
@@ -192,6 +253,21 @@
   ],
   "bleachmod:drying_rack": [
    "craft"
+  ],
+  "bleachmod:earthen_plaster": [
+   "craft"
+  ],
+  "bleachmod:earthen_plaster_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:earthen_plaster_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:earthen_plaster_wall": [
+   "craft",
+   "cut"
   ],
   "bleachmod:engawa_planks": [
    "craft"
@@ -244,6 +320,7 @@
    "drop"
   ],
   "bleachmod:gillian_mask_plate": [
+   "chest",
    "drop"
   ],
   "bleachmod:ginto": [
@@ -265,6 +342,9 @@
    "chest",
    "craft"
   ],
+  "bleachmod:gotei_banner": [
+   "craft"
+  ],
   "bleachmod:grand_fisher_lure": [
    "drop"
   ],
@@ -277,6 +357,9 @@
   "bleachmod:grilled_spirit_koi": [
    "smelt"
   ],
+  "bleachmod:hanging_scroll": [
+   "craft"
+  ],
   "bleachmod:healing_herb": [
    "chest",
    "harvest"
@@ -287,6 +370,9 @@
   ],
   "bleachmod:hell_butterfly": [
    "chest"
+  ],
+  "bleachmod:hell_butterfly_banner": [
+   "craft"
   ],
   "bleachmod:hexapodus_mask": [
    "drop"
@@ -338,8 +424,48 @@
   "bleachmod:hooleer_watcher": [
    "craft"
   ],
+  "bleachmod:hueco_rock_brick_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:hueco_rock_brick_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:hueco_rock_brick_wall": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:hueco_rock_bricks": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:hueco_rock_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:hueco_rock_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:hueco_rock_wall": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:hueco_sandstone": [
    "craft"
+  ],
+  "bleachmod:hueco_sandstone_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:hueco_sandstone_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:hueco_sandstone_wall": [
+   "craft",
+   "cut"
   ],
   "bleachmod:iron_kettle": [
    "craft"
@@ -384,10 +510,52 @@
   "bleachmod:kon_plush": [
    "chest"
   ],
+  "bleachmod:las_noches_banner": [
+   "craft"
+  ],
+  "bleachmod:las_noches_brick_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:las_noches_brick_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:las_noches_brick_wall": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:las_noches_bricks": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:las_noches_pillar": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:las_noches_stone": [
    "craft"
   ],
+  "bleachmod:las_noches_stone_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:las_noches_stone_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:las_noches_stone_wall": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:las_noches_tiles": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:limiter_seal": [
+   "craft"
+  ],
+  "bleachmod:lined_asphalt": [
    "craft"
   ],
   "bleachmod:lunar_tea": [
@@ -431,6 +599,9 @@
   "bleachmod:moon_salve": [
    "craft"
   ],
+  "bleachmod:namako_wall": [
+   "craft"
+  ],
   "bleachmod:name_slip": [
    "chest"
   ],
@@ -443,6 +614,9 @@
    "craft"
   ],
   "bleachmod:negacion_lamp": [
+   "craft"
+  ],
+  "bleachmod:noren": [
    "craft"
   ],
   "bleachmod:ohagi": [
@@ -500,6 +674,9 @@
   "bleachmod:pine_fence_gate": [
    "craft"
   ],
+  "bleachmod:pine_lattice": [
+   "craft"
+  ],
   "bleachmod:pine_planks": [
    "craft"
   ],
@@ -518,6 +695,18 @@
   "bleachmod:pine_wood": [
    "craft"
   ],
+  "bleachmod:polished_hueco_rock": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:polished_hueco_rock_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:polished_hueco_rock_stairs": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:pure_reishi_core": [
    "chest",
    "harvest"
@@ -525,11 +714,53 @@
   "bleachmod:quench_trough": [
    "craft"
   ],
+  "bleachmod:quincy_banner": [
+   "craft"
+  ],
+  "bleachmod:quincy_brick_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:quincy_brick_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:quincy_brick_wall": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:quincy_bricks": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:quincy_cross": [
    "chest"
   ],
+  "bleachmod:quincy_cross_tile": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:quincy_mantle": [
    "craft"
+  ],
+  "bleachmod:quincy_pillar": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:quincy_stone": [
+   "craft"
+  ],
+  "bleachmod:quincy_stone_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:quincy_stone_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:quincy_stone_wall": [
+   "craft",
+   "cut"
   ],
   "bleachmod:quincy_trousers": [
    "craft"
@@ -591,7 +822,11 @@
   ],
   "bleachmod:rice": [
    "chest",
+   "craft",
    "harvest"
+  ],
+  "bleachmod:rice_bale": [
+   "craft"
   ],
   "bleachmod:roasted_tea": [
    "smelt"
@@ -611,7 +846,16 @@
   "bleachmod:rukon_ayu": [
    "drop"
   ],
+  "bleachmod:rukon_fence": [
+   "craft"
+  ],
   "bleachmod:rukon_planks": [
+   "craft"
+  ],
+  "bleachmod:rukon_slab": [
+   "craft"
+  ],
+  "bleachmod:rukon_stairs": [
    "craft"
   ],
   "bleachmod:runuganga_heart": [
@@ -620,6 +864,9 @@
   "bleachmod:runuganga_mask": [
    "drop"
   ],
+  "bleachmod:sake_barrel": [
+   "craft"
+  ],
   "bleachmod:sake_gourd": [
    "chest"
   ],
@@ -627,24 +874,87 @@
    "drop",
    "smelt"
   ],
+  "bleachmod:scroll_shelf": [
+   "craft"
+  ],
   "bleachmod:seele_schneider": [
    "chest",
    "craft"
   ],
+  "bleachmod:seireitei_brick_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:seireitei_brick_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:seireitei_brick_wall": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:seireitei_bricks": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:seireitei_floor": [
    "craft"
+  ],
+  "bleachmod:seireitei_floor_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:seireitei_floor_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:seireitei_low_wall": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:seireitei_pillar": [
+   "craft",
+   "cut"
   ],
   "bleachmod:seireitei_roof": [
    "craft"
   ],
+  "bleachmod:seireitei_roof_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:seireitei_roof_stairs": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:seireitei_wall": [
    "craft"
+  ],
+  "bleachmod:seireitei_wall_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:seireitei_wall_stairs": [
+   "craft",
+   "cut"
   ],
   "bleachmod:sekkiseki": [
    "craft"
   ],
   "bleachmod:sekkiseki_bars": [
    "craft"
+  ],
+  "bleachmod:sekkiseki_brick_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:sekkiseki_brick_stairs": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:sekkiseki_brick_wall": [
+   "craft",
+   "cut"
   ],
   "bleachmod:sekkiseki_bricks": [
    "craft"
@@ -677,6 +987,9 @@
   "bleachmod:sewing_kit": [
    "craft"
   ],
+  "bleachmod:shiba_banner": [
+   "craft"
+  ],
   "bleachmod:shihakusho": [
    "chest"
   ],
@@ -698,6 +1011,9 @@
   "bleachmod:shoji_screen": [
    "craft"
   ],
+  "bleachmod:shop_signboard": [
+   "craft"
+  ],
   "bleachmod:shrieker_leech": [
    "craft",
    "drop"
@@ -707,6 +1023,17 @@
   ],
   "bleachmod:shunko_wraps": [
    "craft"
+  ],
+  "bleachmod:smooth_hueco_sandstone": [
+   "smelt"
+  ],
+  "bleachmod:smooth_hueco_sandstone_slab": [
+   "craft",
+   "cut"
+  ],
+  "bleachmod:smooth_hueco_sandstone_stairs": [
+   "craft",
+   "cut"
   ],
   "bleachmod:soul_candy": [
    "chest",
@@ -780,7 +1107,14 @@
   "bleachmod:squad_four_satchel": [
    "craft"
   ],
+  "bleachmod:stepping_stones": [
+   "craft",
+   "cut"
+  ],
   "bleachmod:stone_lantern": [
+   "craft"
+  ],
+  "bleachmod:straw_mat": [
    "craft"
   ],
   "bleachmod:stripped_pine_wood": [
@@ -788,6 +1122,9 @@
   ],
   "bleachmod:substitute_badge": [
    "chest"
+  ],
+  "bleachmod:substitute_banner": [
+   "craft"
   ],
   "bleachmod:summoning_brazier": [
    "craft"
@@ -797,6 +1134,9 @@
   ],
   "bleachmod:takuan": [
    "chest",
+   "craft"
+  ],
+  "bleachmod:tansu": [
    "craft"
   ],
   "bleachmod:tatami": [
@@ -838,6 +1178,18 @@
   "bleachmod:tentoken": [
    "craft"
   ],
+  "bleachmod:thatch": [
+   "craft"
+  ],
+  "bleachmod:thatch_slab": [
+   "craft"
+  ],
+  "bleachmod:thatch_stairs": [
+   "craft"
+  ],
+  "bleachmod:timbered_plaster": [
+   "craft"
+  ],
   "bleachmod:tofu": [
    "craft"
   ],
@@ -867,6 +1219,9 @@
   ],
   "bleachmod:urahara_samue": [
    "chest"
+  ],
+  "bleachmod:urahara_shop_banner": [
+   "craft"
   ],
   "bleachmod:vasto_baraggan_mask": [
    "drop"

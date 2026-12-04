@@ -63,15 +63,29 @@ public class SkillTreeScreen extends Screen {
 
     /**
      * Two trees, as in the pack's own skill screen: the common tree, and the branch of the player's own role (the one
-     * they rolled or earned). The other roles' branches are not shown. Creative shows every branch, since every branch
-     * can be bought there.
+     * they rolled or earned). The other roles' branches are not shown, in Creative as in Survival (owner request
+     * 2026-12-04). Only a Creative player with no role at all is shown every branch ({@link #everyBranch}).
      */
     private static boolean shown(LocalPlayer p, int t) {
-        if (t == 0 || p.isCreative()) {
+        if (t == 0 || everyBranch(p)) {
             return true;
         }
         SkillBranch b = SkillBranch.pathBranch(t);
         return b != null && b.openTo(Progression.effectivePath(Progression.get(p)));
+    }
+
+    /** Creative, and no role of one's own (Human or undecided): nothing to narrow the tree to, so every branch shows. */
+    private static boolean everyBranch(LocalPlayer p) {
+        if (!p.isCreative()) {
+            return false;
+        }
+        int path = Progression.effectivePath(Progression.get(p));
+        for (SkillBranch b : SkillBranch.values()) {
+            if (b.path != SoulData.PATH_NONE && b.path == path) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** "COMMON TREE 3/26", "QUINCY BRANCH 0/17". */
@@ -553,7 +567,7 @@ public class SkillTreeScreen extends Screen {
 
         SkillBranch pb = SkillBranch.pathBranch(tab);
         int path = Progression.effectivePath(Progression.get(p));
-        if (pb != null && !pb.openTo(path) && !p.isCreative()) {
+        if (pb != null && !pb.openTo(path) && !everyBranch(p)) {
             String msg = tr("skill.bleachmod.state.wrong_path", Component.translatable(Progression.pathKey(pb.path)));
             float w = font.width(msg) * S + 14f;
             SkillDraw.nine(g, SkillDraw.PANEL_TIP, cx - w / 2f, cTop + cH - 30f, w, 13f, 4f, 0xFFFFFFFF);
@@ -594,7 +608,7 @@ public class SkillTreeScreen extends Screen {
         return new int[] {have, all};
     }
 
-    /** The boxed tabs (two in Survival, all five in Creative) in the canvas's top-left corner, shrunk to fit when the window is narrow. */
+    /** The boxed tabs (two for a player with a role, all five for a Creative player without one) in the canvas's top-left corner, shrunk to fit when the window is narrow. */
     private void tabs(GuiGraphicsExtractor g, LocalPlayer p, float x, float y, double t) {
         hoverTab = -1;
         int path = Progression.effectivePath(Progression.get(p));
@@ -609,7 +623,7 @@ public class SkillTreeScreen extends Screen {
             }
             labels[i] = tabLabel(p, i);
             SkillBranch b = i == 0 ? null : SkillBranch.pathBranch(i);
-            opens[i] = b == null || b.openTo(path) || p.isCreative();
+            opens[i] = b == null || b.openTo(path) || everyBranch(p);
             textW += font.width(labels[i]);
             pad += 12f + (opens[i] ? 0f : 6f);
         }
@@ -989,7 +1003,7 @@ public class SkillTreeScreen extends Screen {
         int path = Progression.effectivePath(soul);
         List<SkillBranch> rows = new ArrayList<>();
         for (SkillBranch b : SkillBranch.values()) {
-            if (b.tab == 0 || b.openTo(path) || p.isCreative()) {
+            if (b.tab == 0 || b.openTo(path) || everyBranch(p)) {
                 rows.add(b);
             }
         }
@@ -1029,7 +1043,7 @@ public class SkillTreeScreen extends Screen {
                 all += n.maxRank();
             }
         }
-        boolean open = b.openTo(Progression.effectivePath(Progression.get(p))) || p.isCreative();
+        boolean open = b.openTo(Progression.effectivePath(Progression.get(p))) || everyBranch(p);
         boolean onTab = b.tab == tab;
         SkillDraw.nine(g, SkillDraw.PANEL_INSET, x, y, w, h, 4f, 0xFFFFFFFF);
         if (onTab) {
@@ -1226,7 +1240,7 @@ public class SkillTreeScreen extends Screen {
                     setTab(nextShown(p, tab));
                 }
             }
-            // one number key per tab this player can be shown (Creative: all five)
+            // one number key per tab this player can be shown
             case InputConstants.KEY_1, InputConstants.KEY_2, InputConstants.KEY_3, InputConstants.KEY_4, InputConstants.KEY_5 -> {
                 LocalPlayer p = player();
                 if (p != null) {

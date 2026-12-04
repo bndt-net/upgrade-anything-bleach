@@ -1320,7 +1320,11 @@ def hitmark(frame):
     """Empowered-hit marks on 32 x 32, tintable greys, every edge hard (no falloff at all: these flash for a few
     ticks and must read as cut shapes): 0 the Soul Reaper's nick, a thin crescent like a blade's edge, bright on its
     outer rim; 1 the Quincy's five-point cross, thin hard points round a white heart; 2 the Fullbringer's hexagonal
-    ring with lit corners; 3 a hard Reishi shard, a tall faceted diamond, point up (for velocity-facing spawns)."""
+    ring with lit corners; 3 a hard Reishi shard, a tall faceted diamond, point up (for velocity-facing spawns).
+    Pass 5 (charges and Kido), same rules: 4 the Kido sigil, two rings and a six-point star of lines, no writing;
+    5 a reticle, a ring broken in four with ticks pointing in and a small inner ring; 6 a rod of light, a tall bar with
+    a lit edge and a hard point (Bakudo rods, velocity-facing); 7 a five-point star drawn in one line inside a ring
+    (the Quincy seal)."""
     s = 32
     img = new(s)
     c = 15.5
@@ -1366,6 +1370,49 @@ def hitmark(frame):
         d.polygon(hexagon(9.6), outline=grey(0.7) + (110,))           # a faint inner hexagon: one hard step
         for (vx, vy) in hexagon(14.0):
             d.rectangle([round(vx) - 1, round(vy) - 1, round(vx), round(vy)], fill=WHITE + (255,))   # lit corners
+    elif frame == 4:
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+        d.ellipse([c - 15, c - 15, c + 15, c + 15], outline=WHITE + (255,), width=2)          # the outer ring, lit
+        d.ellipse([c - 11.5, c - 11.5, c + 11.5, c + 11.5], outline=grey(0.7) + (255,), width=1)
+        star = [(c + 11.5 * math.cos(-math.pi / 2 + i * math.pi / 3), c + 11.5 * math.sin(-math.pi / 2 + i * math.pi / 3))
+                for i in range(6)]
+        for tri in (star[0::2], star[1::2]):                                                 # the six-point star
+            d.polygon(tri, outline=grey(0.85) + (255,))
+        for i in range(12):                                                                  # ticks between the rings
+            a = i * math.pi / 6 + math.pi / 12
+            d.line([(c + 12.6 * math.cos(a), c + 12.6 * math.sin(a)), (c + 14.0 * math.cos(a), c + 14.0 * math.sin(a))],
+                   fill=grey(0.7) + (255,))
+        d.ellipse([c - 2, c - 2, c + 2, c + 2], fill=WHITE + (255,))
+    elif frame == 5:
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+        for i in range(4):                                                                   # the ring, broken in four
+            a0 = i * 90 + 14
+            d.arc([c - 14.5, c - 14.5, c + 14.5, c + 14.5], a0, a0 + 62, fill=WHITE + (255,), width=2)
+        for i in range(4):                                                                   # ticks pointing in
+            a = i * math.pi / 2
+            d.line([(c + 15 * math.cos(a), c + 15 * math.sin(a)), (c + 9 * math.cos(a), c + 9 * math.sin(a))],
+                   fill=WHITE + (255,), width=2)
+        d.ellipse([c - 4.5, c - 4.5, c + 4.5, c + 4.5], outline=grey(0.75) + (255,), width=1)
+        d.rectangle([c - 0.5, c - 0.5, c + 0.5, c + 0.5], fill=WHITE + (255,))
+    elif frame == 6:
+        for y in range(s):
+            for x in range(s):
+                dx, dy = x - c, y - c
+                tip = 15.5 - abs(dx) * 3.0               # a hard point at the top
+                if abs(dx) > 2.6 or dy < -tip or dy > 14.5:
+                    continue
+                v = 1.0 if dx >= 0.8 or abs(dx) < 0.6 else 0.62      # lit edge and core, shaded side
+                put(img, x, y, grey(v), 255)
+    elif frame == 7:
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+        d.ellipse([c - 15, c - 15, c + 15, c + 15], outline=WHITE + (255,), width=2)
+        pts = [(c + 13 * math.cos(-math.pi / 2 + i * 4 * math.pi / 5), c + 13 * math.sin(-math.pi / 2 + i * 4 * math.pi / 5))
+               for i in range(6)]
+        d.line(pts, fill=grey(0.88) + (255,), width=1)                                       # the star in one line
+        d.ellipse([c - 1.8, c - 1.8, c + 1.8, c + 1.8], fill=WHITE + (255,))
     else:
         for y in range(s):
             for x in range(s):
@@ -1570,7 +1617,7 @@ PARTICLES = {
     "petal2": [petal4(i, True) for i in range(8)],
     "blade": [blade(i) for i in range(6)],
     "segment": [segment(i) for i in range(6)],
-    "hitmark": [hitmark(i) for i in range(4)],
+    "hitmark": [hitmark(i) for i in range(8)],
     "hollowmark": [hollowmark(i) for i in range(11)],
 }
 

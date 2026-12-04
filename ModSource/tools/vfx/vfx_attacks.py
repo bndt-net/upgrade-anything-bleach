@@ -177,6 +177,9 @@ ATTACKS = [
         near_snd(0, T + "cero_impact", 1.0, 1.0),
         shake(0, 1.3, 13, 10), fov(0, 0.05, 7, self=False, r=6), scr(0, "pulse", "$c", 0.7, 5, r=7),
         impact_frame(0, 1.8, "$cl"),
+        # stray thin red lines criss-crossing the blast (the anime's Cero impact)
+        P(t=(0, 3), n=3, spr="STREAK", fr=1, shape=("sphere", 0.4, 1.6), v=(0.05, 0.12), life=(3, 5),
+          size=(1.4, 0.9, "LINEAR"), col=("$cl", "$cd"), a=(1, 0, 0.5), glow=True, fc="vel"),
         M("dome", t=0, r=(0.4, 3.6), life=10, ease="OUT_QUART", col=("$c", "NONE", "$cd"), alpha=0.8),
         M("dome", t=1, r=(0.3, 2.2), life=8, ease="OUT_CUBIC", col=("WHITE", "NONE", "NONE"), alpha=0.5, sec=True),
         M("ring", t=0, r=(0.3, 3.6), w=0.55, life=12, normal=True, col=("$cl", "NONE", "$cd"), alpha=0.95),

@@ -231,7 +231,56 @@ public enum VfxKind {
     /** A Hollow player's Resurreccion (client-driven by VfxWatch at release 2; a server call plays it at the feet). Colour ignored. */
     REL_RESURRECCION,
     /** Client-driven while a Hollow-path player is in release 2: bone plates on the body; a server call plays 2 s of it. */
-    RESURRECCION_FORM;
+    RESURRECCION_FORM,
+
+    // ---- appended 2026-12-04 (VFX pass 5). See Design/VFX.md "Pass 5".
+    // Charges: play with Vfx.charge(level, caster, kind, ticks, scale, color) so they follow the caster and release on
+    // time; CERO_CHARGE, HIKOTSU_TAIHO_CHARGE and GRAN_REY_CERO_CHARGE are charges too. A plain Vfx.play shows them in place.
+    /** Tensa Zangetsu's black Getsuga gathering on the blade: a black crescent with a red edge grows, black Reiatsu licks off. */
+    GETSUGA_CHARGE,
+    /** Ice gathering: flakes drift in, six crystal shards close round the point, a white heart. Colour = the ice's. */
+    ICE_CHARGE,
+    /** Fire gathering: flames and embers sucked into an orange orb that goes white. Colour = the fire's. */
+    FIRE_CHARGE,
+    /** Quincy Reishi: straight blue-white lines converge, a five-point cross swells and turns. */
+    REISHI_CHARGE,
+    /** Bringer Light: green motes and black streaks, a green hexagon with a black edge swells on the fist. */
+    BRINGER_CHARGE,
+    /** A Kido spoken: a ring drawn round the palm, a sigil (no writing) swelling in it. Colour = the spell's. */
+    KIDO_CHARGE,
+    /** Jakuho Raikoben locking on: three gold reticles along the line of fire narrow on it. */
+    RAIKOBEN_CHARGE,
+    // Moves that borrowed another's effect (position, direction and scale as Combat played the stand-in)
+    /** Byakurai: position = eye; direction = to the end (length = reach). A white bolt, electric sheath, forks, a spark burst. */
+    KIDO_BYAKURAI,
+    /** Sokatsui's wave: position = feet; direction = flat look. Blue fire from the palm, a crescent wave-front ten blocks out. */
+    SOKATSUI_WAVE,
+    /** Hainawa's rope: position = eye; direction = to the target's eyes. A gold rope of light that coils at the far end. */
+    KIDO_ROPE,
+    /** A Bakudo hold: position = the target's middle; scale = its height / 2. Gold bands close, six rods lock, a sigil underfoot. */
+    KIDO_BIND,
+    /** Seele Schneider's cut: position = chest; direction = look. A thin doubled blue-white cut, shards, motes drunk back. */
+    SEELE_SLASH,
+    /** Ginto Gritz's cage: position = the target's middle; scale = its height / 2. Five bars of light on a five-point seal. */
+    QUINCY_CAGE,
+    /** Sankt Zwinger marked: position = the spot on the ground; scale = radius / 2.5. A drawn ring, a seal, eight pillars. */
+    ZWINGER_MARK,
+    /** Sankt Zwinger cutting: position = 4 above the spot; direction = down; scale = radius / 2.5. Pillars flare, cuts flash. */
+    ZWINGER_PULSE,
+    /** The Hollow's Roar: position = the mouth; direction = look; scale = 1 (1.6 released). Rings of sound step out a cone. */
+    HOLLOW_ROAR,
+    /** Cero Doble opened: position = the mouth; direction = look. A red ring round a black void, a spiral drawn in. */
+    CERO_DOBLE_OPEN,
+    /** Dirty Boots: position = feet; scale = radius / 3. A green hexagon of force races over the ground, chunks thrown up. */
+    DIRTY_BOOTS,
+    /** El Directo: position = eye; direction = look (a fixed 12-block line). A hard green beam, hexagons punched along it. */
+    EL_DIRECTO,
+    /** A Fullbring blow landing: position = the hit; direction = travel. A green hexagon over a black one, a ring, sparks. */
+    FULLBRING_IMPACT,
+    /** La Muerte: position = the spot; scale = radius / 2.5. A green dome, a column of light, hexagons over the ground. */
+    LA_MUERTE,
+    /** One cut of Getsuga Jujisho: position = ahead of the chest; direction = look, reversed for the second (they cross). */
+    JUJISHO_CUT;
 
     /** {@link #ENCROACHMENT}: the direction's length that means "the trial failed" (anything from 1.5 up). */
     public static final float ENCROACHMENT_FAILED = 2f;

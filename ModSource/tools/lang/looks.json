@@ -1,0 +1,4 @@
+{
+  "bleachmod.configuration.stageLook": "Stage look",
+  "bleachmod.configuration.stageLook.tooltip": "Shows a player's path stage on their model as solid pieces: a Hollow's mask, the Adjuchas horns, claws and tail, the Arrancar's remnant and sheathed blade, the released form. Drawing only."
+}

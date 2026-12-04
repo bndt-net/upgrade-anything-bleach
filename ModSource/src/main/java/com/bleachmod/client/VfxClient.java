@@ -51,6 +51,14 @@ public final class VfxClient {
                 BleachMod.id("vfx_screen"), VfxClientHooks::renderScreen));
         modBus.addListener((RegisterClientPayloadHandlersEvent event) -> event.register(VfxPayload.TYPE, (payload, context) -> {
             VfxKind kind = VfxKind.byId(payload.kind());
+            if (payload.ticks() > 0) {
+                // a charge (Vfx.charge): attached to its caster's hand and look, its wind-up stretched to the server's
+                Minecraft mc = Minecraft.getInstance();
+                Entity caster = payload.caster() > 0 && mc.level != null ? mc.level.getEntity(payload.caster() - 1) : null;
+                VfxTimeline.playCharge(kind, caster, payload.x(), payload.y(), payload.z(), payload.dx(), payload.dy(), payload.dz(),
+                        payload.scale(), payload.color(), payload.ticks());
+                return;
+            }
             // ice wings are worn: a server call attaches them to whoever stands there (Captain Hitsugaya)
             if (kind == VfxKind.ICE_WINGS
                     && VfxClientHooks.attachWings(payload.x(), payload.y(), payload.z(), payload.scale(), payload.color())) {
@@ -69,6 +77,12 @@ public final class VfxClient {
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent event) -> VfxClientHooks.onSubmit(event));
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent.AfterLevel event) -> VfxClientHooks.onAfterLevel(event));
         NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) -> VfxClientHooks.registerCommands(event));
+        // The Quincy bow's charge: motes, glow, the light round the archer, the release (client/vfx/VfxBowCharge, VfxBowLight).
+        modBus.addListener((RegisterRenderPipelinesEvent event) -> com.bleachmod.client.vfx.VfxBowLight.registerPipelines(event));
+        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
+                BleachMod.id("bow_charge"), com.bleachmod.client.vfx.VfxBowCharge::renderScreen));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> com.bleachmod.client.vfx.VfxBowCharge.tick());
+        NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent.AfterLevel event) -> com.bleachmod.client.vfx.VfxBowLight.onAfterLevel(event));
         // Dev only: the scripted screenshot run, armed by <game folder>/vfxshots/script.txt (see client/vfx/VfxShots).
         VfxClientHooks.armShotsIfAsked();
     }
@@ -182,6 +196,30 @@ public final class VfxClient {
             case RAIKOBEN_EXPLOSION -> {
                 Vec3 at = feet.add(flat.scale(12));
                 VfxTimeline.play(kind, at.x, at.y, at.z, 0f, 0f, 0f, 1f, -1, null);
+            }
+            // pass 5: the charges ride the wielder over a one-second wind-up, as Delayed.charge plays them
+            case GETSUGA_CHARGE, ICE_CHARGE, FIRE_CHARGE, REISHI_CHARGE, BRINGER_CHARGE, KIDO_CHARGE, RAIKOBEN_CHARGE ->
+                    VfxTimeline.playCharge(kind, player, eye.x, eye.y, eye.z, (float) look.x, (float) look.y, (float) look.z, 1f, -1, 20);
+            case KIDO_BYAKURAI, KIDO_ROPE, EL_DIRECTO -> {
+                Vec3 v = kind == VfxKind.EL_DIRECTO ? look : look.scale(kind == VfxKind.KIDO_BYAKURAI ? 24 : 8);
+                VfxTimeline.play(kind, eye.x, eye.y, eye.z, (float) v.x, (float) v.y, (float) v.z, 1f, -1, null);
+            }
+            case SOKATSUI_WAVE -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
+            case HOLLOW_ROAR, CERO_DOBLE_OPEN -> {
+                Vec3 at = kind == VfxKind.CERO_DOBLE_OPEN ? eye.add(look.scale(0.6)) : eye;
+                VfxTimeline.play(kind, at.x, at.y, at.z, (float) look.x, (float) look.y, (float) look.z, 1f, -1, null);
+            }
+            case KIDO_BIND, QUINCY_CAGE -> {
+                Vec3 at = feet.add(flat.scale(4)).add(0, 0.9, 0);
+                VfxTimeline.play(kind, at.x, at.y, at.z, 0f, 0f, 0f, 0.9f, -1, null);
+            }
+            case ZWINGER_MARK, DIRTY_BOOTS, LA_MUERTE -> {
+                Vec3 at = feet.add(flat.scale(kind == VfxKind.DIRTY_BOOTS ? 0 : 7));
+                VfxTimeline.play(kind, at.x, at.y, at.z, 0f, 0f, 0f, 1.4f, -1, null);
+            }
+            case ZWINGER_PULSE -> {
+                Vec3 at = feet.add(flat.scale(7)).add(0, 4, 0);
+                VfxTimeline.play(kind, at.x, at.y, at.z, 0f, -1f, 0f, 1.4f, -1, null);
             }
             default -> {
                 // impacts: a few blocks ahead, along the look

@@ -16,12 +16,12 @@
    "icon": "bleachmod:soul_handbook",
    "title": "Bleach in this pack",
    "text": [
-    "Shonen Awakening: Bleach is an unofficial fan mod. You start as a human who can see the restless dead, and grow into a Soul Reaper, a Quincy or a Fullbringer.",
+    "Shonen Awakening: Bleach is an unofficial fan mod. You start as a human who can see the restless dead, and become a Soul Reaper, a Quincy, a Fullbringer or a Hollow.",
     "Hollows hunt the living world at night. Soul Society and Hueco Mundo wait beyond the gates.",
     "- This chapter holds what is Bleach's own: spiritual pressure, the paths, the Zanpakuto, its charms, gear and gates.",
     "- Like every series, the rest is in the book's reference chapters under groups named \"Bleach: ...\": Hollows in the Bestiary, Espada and captains in Bosses, the worlds and places in World and places, and its tools, food, ores and blocks in theirs. Souls are in People and allies under \"Bleach\", and each armor set has a group of its own in Armor.",
     "- The Soul Reaper's Handbook is the full reference: quests, lore, every structure and multiblock, and an index of every item.",
-    "- Every key of this mod starts unbound. Set them before anything else (see Bleach keys).",
+    "- It is played with the pack's power keys, the same keys as every other power (see Bleach keys).",
     "@link topic:bleach_awakening|Awakening",
     "@link topic:bleach_keys|Bleach keys",
     "@link group:bestiary/Bleach: Hollows|Hollows",
@@ -44,8 +44,10 @@
     "- One point for every 10 hostile mobs you kill.",
     "- 3 points the first time you open the Soul Reaper's Handbook.",
     "- Carrying an Asauchi, a Quincy Cross, a Memento or a Substitute Badge fills it at once.",
-    "At 5 you see spirit beings clearly, and Hollows can see you. From then on, choose a path.",
-    "@link topic:bleach_paths|The three paths"
+    "At 5 you see spirit beings clearly, and Hollows can see you.",
+    "Your Reiatsu itself wakes on the Awaken screen: pick the Reiatsu card there and your role is rolled.",
+    "@key skill_tree|The Awaken screen",
+    "@link topic:bleach_paths|The four roles"
    ]
   },
   {
@@ -53,17 +55,21 @@
    "chapter": "bleach",
    "group": "The power",
    "icon": "bleachmod:zanpakuto_sealed",
-   "title": "The three paths",
+   "title": "The four roles",
    "text": [
-    "A player walks one path. The first item you bind decides it, and another path's item will not answer you after that.",
-    "- Soul Reaper: bind an Asauchi. Grow it into your own Zanpakuto, then Shikai, Bankai and the Hollow mask. Fights best up close.",
-    "- Quincy: bind a Quincy Cross (Quincy Ruins). A bow of Reishi that needs no arrows. Fights best at range.",
-    "- Fullbringer: use a Memento (XCUTION Hideout, Abandoned Clinic) with 8 Hollow Fragments in your inventory. Speed and tricks.",
-    "Every path has four stages. The second needs spirit level 10, the third level 30, the fourth level 40, and each also asks a deed.",
+    "A player has one role. Picking the Reiatsu card on the Awaken screen rolls it: the reel lands on one of four roles and you are handed its first item.",
+    "- Soul Reaper: an Asauchi, bound to you. Grow it into your own Zanpakuto, then Shikai, Bankai and the Hollow mask. Fights best up close.",
+    "- Quincy: a Quincy Cross. A bow of Reishi that needs no arrows. Fights best at range.",
+    "- Fullbringer: a Fullbring Focus. Speed and tricks.",
+    "- Hollow: a Bound Mask. Claws and Cero, and it grows by devouring other Hollows.",
+    "A Fate Die rolls again, never the same role twice in a row. The old role's items, stage and skills go (skill points are refunded); your spirit level stays.",
+    "A player with no power who finds and uses an Asauchi, a Quincy Cross or a Memento takes that role without a roll.",
+    "Every role has four stages, the Fullbringer three. The second needs spirit level 10, the third level 30, the fourth level 40, and each also asks a deed.",
     "@link topic:bleach_soul_reaper|Soul Reaper",
     "@link topic:bleach_quincy|Quincy",
     "@link topic:bleach_fullbringer|Fullbringer",
-    "@items bleachmod:asauchi bleachmod:quincy_cross bleachmod:memento",
+    "@link topic:bleach_hollow|Hollow",
+    "@items bleachmod:asauchi bleachmod:quincy_cross bleachmod:fullbring_focus bleachmod:bound_mask",
     "@link topic:bleach_one_path|One power per player"
    ]
   },
@@ -74,10 +80,10 @@
    "icon": "bleachmod:asauchi",
    "title": "One power per player",
    "text": [
-    "In this pack a player holds one kind of power: Cursed Energy, Heaven's Pact, Nen or Spiritual Pressure. All three Bleach paths are Spiritual Pressure.",
-    "- The Awaken screen (the Upgrade Arsenal path key) shows Spiritual Pressure next to the other three. Choosing it commits you; your Asauchi, Quincy Cross or Memento is still earned.",
+    "In this pack a player holds one kind of power: Cursed Energy, Heaven's Pact, Nen or Spiritual Pressure. All four Bleach roles are Spiritual Pressure.",
+    "- The Awaken screen (the skill tree key) shows the Reiatsu card next to the other three. Choosing it commits you and rolls your role.",
     "- Holding Cursed Energy, a pact or Nen, you cannot bind a path here. Use the item a second time within 10 seconds to give that power up for good (its skill points are refunded).",
-    "- A Cursed Womb or a Hunter's Awakening, used twice, takes Spiritual Pressure away: you become a Human again and every sword bound to you is left a blank Asauchi. Your spirit level waits for your return, but a bound blade never awakens you again.",
+    "- A Cursed Womb or a Hunter's Awakening, used twice, takes Spiritual Pressure away: you become a Human again and your role's items are taken (a bound sword, the Cross, the Focus, the Bound Mask). Your spirit level waits for your return, but a bound blade never awakens you again.",
     "- Creative mode ignores the rule, and players who already held two powers keep both.",
     "@link topic:bleach_asauchi|Getting an Asauchi"
    ]
@@ -120,13 +126,19 @@
    "icon": "bleachmod:zangetsu",
    "title": "Bleach keys",
    "text": [
-    "Every key of this mod starts unbound, so it never clashes with another mod. Set them in Options > Controls > Key Binds > \"Shonen Awakening: Bleach\".",
-    "@key bleachmod.release|Release (cycle form): sealed, Shikai, Bankai. A Quincy draws the bow; a Fullbringer takes form.",
-    "@key bleachmod.special|Special technique (Sneak + key: second technique).",
-    "@key bleachmod.shunpo|Shunpo / Hirenkyaku / Bringer Light: the flash step of your path.",
-    "@key bleachmod.hollow_mask|Hollow Mask / Blut Vene.",
-    "@key bleachmod.charms|Charm slots: the mod's own, not another mod's.",
-    "@key bleachmod.skill_tree|Open Skill Tree: spend the points your spirit level earns.",
+    "Bleach is played with the pack's power keys, the same ones as every other power. This mod adds no key of its own: change them in Options > Controls > Key Binds > \"Shonen Awakening\".",
+    "@key move_1|Release: the sword's forms, the Quincy bow, the Fullbring form, the Arrancar's Sealed Blade; before that the Counter Stance, Dirty Boots or the Roar. With Sneak: the Hollow Mask, Vollständig, Resurrección.",
+    "@key move_2|Your technique. With Sneak: the second technique.",
+    "@key move_3|The flash step of your role: Shunpo, Hirenkyaku, Bringer Light, Lunge or Sonído. With Sneak a Quincy and an Arrancar have a second art here.",
+    "@key move_4|The fourth move: Kido, Blut Vene, El Directo, Acid Spit or Hierro. With Sneak: Bakudo, Gritz, Pounce or Cero Doble.",
+    "@key ce_punch|Empowered Hits on or off: every melee hit spends Reiatsu and hits harder.",
+    "@key reinforce|Guard on or off: less damage taken while it is on; it drains Reiatsu. A Quincy's guard is Blut Vene.",
+    "@key sight|Reikaku, spirit sense, on or off: shows the spiritual pressure around you.",
+    "- Charm slots: in your inventory screen. They are the mod's own, not another mod's.",
+    "@key skill_tree|The Bleach skill tree, once you have a role.",
+    "@key cast|Use the selected move. The next, previous and wheel keys pick it; it starts on your technique.",
+    "What each key does changes with your role and stage: see your role's page.",
+    "@link topic:bleach_paths|The four roles",
     "@link topic:bleach_skill_tree|The Bleach skill tree"
    ]
   },
@@ -137,14 +149,14 @@
    "icon": "bleachmod:spirit_thread",
    "title": "The Bleach skill tree",
    "text": [
-    "Bleach has a skill tree of its own: spend the points your spirit level earns on lasting bonuses. Open it with its key, or the Skills button in your inventory, which glows while points are free.",
+    "Bleach has a skill tree of its own: spend the points your spirit level earns on lasting bonuses. The skill tree key opens it once you have a role.",
     "- Points: 1 when you awaken, one for each spirit level, and 2 for each stage of your path above the first.",
     "- A Fullbringer's path has no fourth stage: at the third stage and spirit level 40, those points come anyway.",
     "- Zankensoki: the arts Hoho, Zanjutsu, Hakuda and Kido, and the Cross-Art nodes. Open to every path.",
-    "- Hollowfication (Soul Reapers), Quincy and Fullbring: a tab each, open only on that path.",
+    "- Hollowfication (Soul Reapers), Quincy, Fullbring and Hollow: one tab for your own role's branch.",
     "- A node may have several ranks, and may need another node or a spirit level first.",
     "- Reset Tree gives every point back for 5 experience levels (free in Creative).",
-    "@key bleachmod.skill_tree|Open Skill Tree",
+    "@key skill_tree|Open the skill tree",
     "@link topic:bleach_keys|Bleach keys"
    ]
   },
@@ -176,6 +188,12 @@
     "- Shikai: spirit level 10 and 60 seconds of Jinzen with the sealed Zanpakuto.",
     "- Bankai: spirit level 30 and the kill of a Vasto Lorde, or a Tenshintai used at level 33.",
     "- Visored: spirit level 40 and the kill of the Horned Hollow. Its Hollow Mask lets you wear the mask and fire Cero.",
+    "# Keys",
+    "- Release key: the Counter Stance until your sword can be released (be hit within a second and the blow is turned back), then sealed, Shikai, Bankai. With Sneak at the fourth stage: the Hollow Mask.",
+    "- Technique key: the Zanjutsu Cut; with Sneak Senka, a step behind your foe. With a released sword: its technique, and its second technique with Sneak.",
+    "- Step key: Shunpo.",
+    "- Fourth key, Hado: Hado 4: Byakurai, then Hado 31: Shakkaho at Shikai and Hado 33: Sokatsui at Bankai.",
+    "- Fourth key with Sneak, Bakudo: Bakudo 1: Sai, then Bakudo 4: Hainawa and Bakudo 61: Rikujokoro.",
     "@link topic:bleach_imprint|Imprint",
     "@link topic:bleach_affinity|Which sword you get",
     "@link topic:bleach_release|Release",
@@ -230,7 +248,7 @@
    "title": "Release: Shikai and Bankai",
    "text": [
     "The release key turns the sword in your hand from sealed to Shikai to Bankai and back. Each form drains Reiatsu while it lasts; Bankai stops your Reiatsu from refilling.",
-    "The special key fires your sword's technique; sneak and press it for a second technique where the sword has one.",
+    "The technique key fires your sword's technique; with Sneak it fires the form's second technique. Every sword has both, in Shikai and in Bankai.",
     "When your Reiatsu runs out, every form drops.",
     "@link topic:bleach_keys|Keys"
    ]
@@ -243,7 +261,7 @@
    "title": "The Hollow Mask",
    "text": [
     "Defeat the Horned Hollow at spirit level 40 to become Visored. It drops the Hollow Mask, its only source.",
-    "With the mask in your inventory, the mask key puts it on: stronger blows, and the special key fires Cero. It drains Reiatsu and breaks away when you run dry.",
+    "With the mask in your inventory, Sneak and the release key put it on: stronger blows, and the special key fires Cero. It drains Reiatsu and breaks away when you run dry.",
     "Mask mastery: every 10 Hollows you kill wearing the mask in Hueco Mundo, and only there, the mask holds one second longer (up to 60 seconds).",
     "@link mob:bleachmod:vasto_horned|The Horned Hollow",
     "@items bleachmod:hollow_mask bleachmod:mask_fragment_charm"
@@ -268,8 +286,8 @@
    "title": "Zangetsu",
    "text": [
     "\"Zangetsu!\"",
-    "- Shikai: Zangetsu. Techniques: Getsuga Tensho.",
-    "- Bankai: Tensa Zangetsu. Techniques: Getsuga Tensho (Black).",
+    "- Shikai: Zangetsu. Techniques: Getsuga Tensho, Rushing Cut (the second with Sneak).",
+    "- Bankai: Tensa Zangetsu. Techniques: Getsuga Tensho (Black), Getsuga Jujisho (the second with Sneak).",
     "- It hums like wind under a black moon...",
     "@items bleachmod:zanpakuto_sealed bleachmod:zangetsu bleachmod:tensa_zangetsu"
    ]
@@ -282,8 +300,8 @@
    "title": "Hyorinmaru",
    "text": [
     "\"Sit upon the frozen heavens, Hyorinmaru!\"",
-    "- Shikai: Hyorinmaru. Techniques: Ice Dragon.",
-    "- Bankai: Daiguren Hyorinmaru. Techniques: Ryusenka.",
+    "- Shikai: Hyorinmaru. Techniques: Ice Dragon, Guncho Tsurara (the second with Sneak).",
+    "- Bankai: Daiguren Hyorinmaru. Techniques: Ryusenka, Sennen Hyoro (the second with Sneak).",
     "- It hums like cold wind...",
     "@items bleachmod:hyorinmaru_sealed bleachmod:hyorinmaru bleachmod:daiguren_hyorinmaru"
    ]
@@ -296,8 +314,8 @@
    "title": "Sode no Shirayuki",
    "text": [
     "\"Dance, Sode no Shirayuki.\"",
-    "- Shikai: Sode no Shirayuki. Techniques: Some no Mai: Tsukishiro, Tsugi no Mai: Hakuren.",
-    "- Bankai: Hakka no Togame. Techniques: Hakka no Togame.",
+    "- Shikai: Sode no Shirayuki. Techniques: Some no Mai: Tsukishiro, Tsugi no Mai: Hakuren (the second with Sneak).",
+    "- Bankai: Hakka no Togame. Techniques: Hakka no Togame, San no Mai: Shirafune (the second with Sneak).",
     "- It is cold and still, like fresh snow under the moon...",
     "@items bleachmod:sode_no_shirayuki_sealed bleachmod:sode_no_shirayuki bleachmod:hakka_no_togame"
    ]
@@ -310,8 +328,8 @@
    "title": "Senbonzakura",
    "text": [
     "\"Scatter, Senbonzakura.\"",
-    "- Shikai: Senbonzakura. Techniques: Scatter.",
-    "- Bankai: Senbonzakura Kageyoshi. Techniques: Senbonzakura Kageyoshi, Senkei.",
+    "- Shikai: Senbonzakura. Techniques: Scatter, Gokei (the second with Sneak).",
+    "- Bankai: Senbonzakura Kageyoshi. Techniques: Senbonzakura Kageyoshi, Senkei (the second with Sneak).",
     "- It whispers like a thousand falling petals...",
     "@items bleachmod:senbonzakura_sealed bleachmod:senbonzakura bleachmod:senbonzakura_kageyoshi"
    ]
@@ -324,8 +342,8 @@
    "title": "Zabimaru",
    "text": [
     "\"Howl, Zabimaru!\"",
-    "- Shikai: Zabimaru. Techniques: Howl.",
-    "- Bankai: Hihio Zabimaru. Techniques: Hikotsu Taiho.",
+    "- Shikai: Zabimaru. Techniques: Howl, Whip Sweep (the second with Sneak).",
+    "- Bankai: Hihio Zabimaru. Techniques: Hikotsu Taiho, Higa Zekko (the second with Sneak).",
     "- It growls like a restless beast...",
     "@items bleachmod:zabimaru_sealed bleachmod:zabimaru bleachmod:hihio_zabimaru"
    ]
@@ -338,8 +356,8 @@
    "title": "Ryujin Jakka",
    "text": [
     "\"Reduce all creation to ash, Ryujin Jakka!\"",
-    "- Shikai: Ryujin Jakka. Techniques: Flame Wave.",
-    "- Bankai: Zanka no Tachi. Techniques: Kyokujitsujin.",
+    "- Shikai: Ryujin Jakka. Techniques: Flame Wave, Jokaku Enjo (the second with Sneak).",
+    "- Bankai: Zanka no Tachi. Techniques: Kyokujitsujin, Tenchi Kaijin (the second with Sneak).",
     "- It is warm to the touch, like banked embers...",
     "@items bleachmod:ryujin_jakka_sealed bleachmod:ryujin_jakka bleachmod:zanka_no_tachi"
    ]
@@ -352,8 +370,8 @@
    "title": "Shinso",
    "text": [
     "\"Shoot to kill, Shinso.\"",
-    "- Shikai: Shinso. Techniques: Shoot to Kill.",
-    "- Bankai: Kamishini no Yari. Techniques: Kamishini no Yari, Buto.",
+    "- Shikai: Shinso. Techniques: Shoot to Kill, Extending Sweep (the second with Sneak).",
+    "- Bankai: Kamishini no Yari. Techniques: Kamishini no Yari, Buto (the second with Sneak).",
     "- It feels longer than it looks, and it is smiling...",
     "@items bleachmod:shinso_sealed bleachmod:shinso bleachmod:kamishini_no_yari"
    ]
@@ -366,8 +384,8 @@
    "title": "Benihime",
    "text": [
     "\"Awaken, Benihime.\"",
-    "- Shikai: Benihime. Techniques: Nake, Benihime, Chikasumi no Tate.",
-    "- Bankai: Benihime Aratame. Techniques: Restructure.",
+    "- Shikai: Benihime. Techniques: Nake, Benihime, Chikasumi no Tate (the second with Sneak).",
+    "- Bankai: Benihime Aratame. Techniques: Restructure, Nake, Benihime (the second with Sneak).",
     "- It murmurs like a playful princess...",
     "@items bleachmod:benihime_sealed bleachmod:benihime bleachmod:benihime_aratame"
    ]
@@ -380,8 +398,8 @@
    "title": "Suzumebachi",
    "text": [
     "\"Sting all enemies to death, Suzumebachi.\"",
-    "- Shikai: Suzumebachi. Techniques: Flash Sting.",
-    "- Bankai: Jakuho Raikoben. Techniques: Jakuho Raikoben.",
+    "- Shikai: Suzumebachi. Techniques: Flash Sting, Nigeki Kessatsu (the second with Sneak).",
+    "- Bankai: Jakuho Raikoben. Techniques: Jakuho Raikoben, Shunko (the second with Sneak).",
     "- It buzzes like an angry hornet...",
     "@items bleachmod:suzumebachi_sealed bleachmod:suzumebachi bleachmod:jakuho_raikoben"
    ]
@@ -393,11 +411,12 @@
    "icon": "bleachmod:quincy_cross",
    "title": "The Quincy path",
    "text": [
-    "Use a Quincy Cross to become a Quincy. Press the release key to draw Kojaku, a bow of Reishi: each shot costs Reiatsu instead of arrows.",
-    "- Ginrei Kojaku (level 10): the wide bow and Licht Regen, a volley of arrows.",
-    "- Vollständig (level 30): wings of light, piercing arrows.",
-    "- Letzt Stil (level 40): Sklaverei draws Reishi from the world for a while.",
-    "- Hirenkyaku is the Quincy flash step; Blut Vene (mask key) halves damage taken but stops your shots.",
+    "The Quincy Cross makes you a Quincy. Carry it and press the release key to draw Kojaku, a bow of Reishi: each shot costs Reiatsu instead of arrows. Hold use to draw it; a full draw lights the ground around you.",
+    "- From the start: Pfeil Burst on the technique key (three arrows, no bow needed), the Seele Schneider Slash with Sneak, Hirenkyaku on the step key, Heizen on the fourth key and Gritz with Sneak (a cage on the foe you look at).",
+    "- Spirit level 20: the fourth key becomes Blut Vene, which halves damage taken but stops your shots.",
+    "- Ginrei Kojaku (level 10): the wide bow. The technique key is Licht Regen, a volley of arrows; Heizen moves to Sneak and the step key.",
+    "- Vollständig (level 30): Sneak and the release key. Wings of light, piercing arrows. Sneak and the step key is Sankt Zwinger, a prison of light.",
+    "- Letzt Stil (level 40): in Vollständig, Sneak and the fourth key is Letzt Stil: Sklaverei, which draws Reishi from the world for a while.",
     "- Ginto: fill empty tubes at a water source, then craft them into spells. Anyone can throw them; a Quincy gets the full effect.",
     "A Quincy destroys Hollows instead of purifying them: more spirit XP, but no Konso, and killing too many tips the balance of souls.",
     "@items bleachmod:quincy_cross bleachmod:seele_schneider bleachmod:ginto bleachmod:ginto_heizen bleachmod:ginto_gritz bleachmod:ginto_wolke bleachmod:ginto_sprenger"
@@ -410,12 +429,31 @@
    "icon": "bleachmod:memento",
    "title": "The Fullbringer path",
    "text": [
-    "Use a Memento with 8 Hollow Fragments in your inventory. It becomes your Fullbring Focus, kept on death.",
-    "- From the start: Bringer Light (flash step, chains in the air) and Bringer Blast (special key). Short falls do not hurt and you mine faster.",
-    "- Clad Fullbring (level 10): absorb 50 Hollow Fragments into the Focus. The release key puts on a clad form.",
-    "- Completed Fullbring (level 30): absorb a Vasto Core. The full bone suit.",
-    "- Soul Pull (sneak + special): pull the block you look at and throw it.",
+    "Your Fullbring Focus makes you a Fullbringer. It is kept on death; carry it, or your keys do nothing. (Found outside the roll, a Memento used with 8 Hollow Fragments in your inventory becomes one.)",
+    "- From the start: Dirty Boots on the release key (a stomp that throws foes up), Bringer Blast on the technique key, Bringer Light on the step key (chains in the air) and El Directo on the fourth key (a charged punch down a line). Short falls do not hurt and you mine faster.",
+    "- Clad Fullbring (level 10): absorb 50 Hollow Fragments into the Focus. The release key puts on the clad form and Dirty Boots moves to Sneak; the technique key becomes a blade wave.",
+    "- Soul Pull (Sneak and the technique key, from the second stage): pull the block you look at and throw it.",
+    "- Completed Fullbring (level 30): absorb a Vasto Core. The full bone suit, a piercing wave, and La Muerte on the fourth key (a charged blow into the ground).",
     "@items bleachmod:memento bleachmod:fullbring_focus"
+   ]
+  },
+  {
+   "id": "bleach_hollow",
+   "chapter": "bleach",
+   "group": "Hollow",
+   "icon": "bleachmod:bound_mask",
+   "title": "The Hollow role",
+   "text": [
+    "The Bound Mask makes you a Hollow. It is your own mask: it cannot be dropped or lost, and without it your keys do nothing. With an empty hand you strike with claws.",
+    "A Hollow grows by eating. Every Hollow you kill is devoured: it gives Reiatsu and health back, and counts toward your next stage.",
+    "- Hollow: Roar on the release key (slows and weakens what is in front of you), Rend on the technique key, Lunge on the step key, Acid Spit on the fourth key and Pounce with Sneak.",
+    "- Adjuchas (level 10 and 30 Devoured points): the technique key fires Cero; Rend moves to Sneak. Lesser Hollows leave you alone.",
+    "- Arrancar (level 30 and a Vasto Lorde or an Espada devoured): the mask breaks to a remnant. The release key draws the Sealed Blade. Bala with Sneak and the technique key, Sonído on the step key and Descorrer with Sneak, Hierro on the fourth key and Cero Doble with Sneak (it swallows a shot and sends a Cero back).",
+    "- Resurrección (level 40 and the Horned Hollow): Sneak and the release key. The technique key becomes Gran Rey Cero and the Roar grows.",
+    "The Cero gathers before it fires, and it is wider and stronger at every stage.",
+    "Soul Society hunts Hollows. Your stage shows on your body: the mask, the horns and tail, the remnant and the sheathed blade.",
+    "@items bleachmod:bound_mask bleachmod:arrancar_zanpakuto",
+    "@link topic:bleach_hollow_classes|Hollows and their classes"
    ]
   },
   {
@@ -473,7 +511,7 @@
     "- Vasto Lorde: rare bosses of Hueco Mundo. A Vasto Core and a Garganta Shard, always. The Horned Hollow alone drops the Hollow Mask.",
     "- Gotei 13 captains: duel them in the Seireitei. A first win pays, and the duels raise your rank.",
     "- Espada: in Las Noches, and the Privaron Espada in their towers. Deal a large share of the damage that defeats one to win its sigil.",
-    "The story is the Handbook's quest path, from your first Hollow to the mask. It shows in this pack's quest path as the Soul Reaper tab.",
+    "The story is the Handbook's quest path, from your first Hollow onward. It shows in this pack's quest path as the Soul Reaper tab.",
     "@link chapter:bosses|Bosses",
     "@link mob:bleachmod:vasto_horned|The Horned Hollow",
     "@link topic:bleach_handbook|The Soul Reaper's Handbook"
@@ -631,7 +669,7 @@
     "Two or three ordinary Hollows.",
     "# What lies there",
     "Hollow Fragments, often a Garganta Shard, Reishi Crystals, sometimes a Bone Charm.",
-    "@items bleachmod:hollow_fragment bleachmod:garganta_shard bleachmod:reishi_crystal bleachmod:bone_charm bleachmod:kan_coin bleachmod:asauchi"
+    "@items bleachmod:hollow_fragment bleachmod:garganta_shard bleachmod:reishi_crystal bleachmod:bone_charm bleachmod:kan_coin bleachmod:asauchi bleachmod:broken_chain"
    ]
   },
   {
@@ -682,7 +720,7 @@
     "Several Plus souls, and one Hollow in a den below.",
     "# What lies there",
     "Reishi Crystals, Spirit Thread, Soul Candy, often a history book.",
-    "@items bleachmod:reishi_crystal bleachmod:spirit_thread bleachmod:soul_candy bleachmod:kan_coin bleachmod:asauchi"
+    "@items bleachmod:reishi_crystal bleachmod:spirit_thread bleachmod:soul_candy bleachmod:kan_coin bleachmod:asauchi bleachmod:broken_chain"
    ]
   },
   {
@@ -751,6 +789,23 @@
     "# What lies there",
     "A Memento and Hollow Fragments; Soul Candy and a history book by chance.",
     "@items bleachmod:memento bleachmod:hollow_fragment bleachmod:soul_candy bleachmod:kan_coin"
+   ]
+  },
+  {
+   "id": "bleach_site_menos_rift",
+   "chapter": "structures",
+   "group": "Bleach: the living world",
+   "icon": "bleachmod:gillian_mask",
+   "title": "Menos Rift",
+   "text": [
+    "A scorched crater left by a Cero, under a black tear in the sky where a Menos Grande came through. A Soul Reaper made a last stand here.",
+    "# How rare",
+    "Uncommon to rare, on land anywhere.",
+    "# Who guards it",
+    "A Gillian in the crater and a Hollow or two on the rim.",
+    "# What lies there",
+    "Menos Shards, Hollow Fragments and Kan; often a Garganta Shard, sometimes a Shihakusho piece, an Asauchi, a Tempering Stone or a Hell Butterfly.",
+    "@items bleachmod:menos_shard bleachmod:hollow_fragment bleachmod:kan_coin bleachmod:garganta_shard bleachmod:shihakusho_kosode bleachmod:shihakusho_hakama bleachmod:shihakusho_waraji bleachmod:asauchi bleachmod:tempering_stone bleachmod:gillian_mask_plate bleachmod:hell_butterfly"
    ]
   },
   {
@@ -869,7 +924,7 @@
     "Two Gillians.",
     "# What lies there",
     "Menos Shards; Garganta Shards and a Tempering Stone by chance.",
-    "@items bleachmod:menos_shard bleachmod:garganta_shard bleachmod:tempering_stone bleachmod:hollow_fragment bleachmod:kan_coin"
+    "@items bleachmod:menos_shard bleachmod:garganta_shard bleachmod:tempering_stone bleachmod:hollow_fragment bleachmod:kan_coin bleachmod:broken_chain"
    ]
   },
   {

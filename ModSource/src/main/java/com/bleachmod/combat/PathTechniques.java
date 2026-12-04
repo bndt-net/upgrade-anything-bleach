@@ -91,8 +91,10 @@ final class PathTechniques {
             ready.put(technique, now + Math.round(technique.cooldown() * cooldown));
         }
         aborted = false;
+        Delayed.beginAct();
         technique.act.run(player, level);
         if (aborted) {
+            Delayed.endAct(null);
             aborted = false;
             ready.remove(technique);
             if (paid) {
@@ -101,17 +103,18 @@ final class PathTechniques {
             }
             return false;
         }
+        com.bleachmod.anim.Poses.path(player, technique); // the body's pose (anim lane)
         if (!technique.arrow) {
             player.sendOverlayMessage(Component.translatable(technique.nameKey()));
         }
-        // A technique only Creative allows (another path's, or a stage not yet earned) counts for no quest.
-        if (!Unbound.earned(player, technique)) {
-            return true;
-        }
-        Quests.trigger(player, QuestEvent.ABILITY, technique.id(), 1);
-        if (technique.tier.questId != null) {
-            Quests.trigger(player, QuestEvent.ABILITY, technique.tier.questId, 1);
-        }
+        // A technique only Creative allows (another path's, or a stage not yet earned) counts for no quest. A charged one
+        // counts when its shot leaves (Delayed.charge), not at the press.
+        Delayed.endAct(!Unbound.earned(player, technique) ? null : () -> {
+            Quests.trigger(player, QuestEvent.ABILITY, technique.id(), 1);
+            if (technique.tier.questId != null) {
+                Quests.trigger(player, QuestEvent.ABILITY, technique.tier.questId, 1);
+            }
+        });
         return true;
     }
 
@@ -152,6 +155,11 @@ final class PathTechniques {
 
     static void forget(Player player) {
         READY.remove(player.getUUID());
+    }
+
+    static Map<PathTechnique, Long> readyTimes(UUID player) {
+        Map<PathTechnique, Long> ready = READY.get(player);
+        return ready == null ? null : java.util.Collections.unmodifiableMap(ready);
     }
 
     private PathTechniques() {

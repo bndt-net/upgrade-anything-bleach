@@ -130,6 +130,11 @@
     "Found in chests: Rukongai Village.|bleachmod:spirit_paper|topic:bleach_site_rukongai_village"
    ]
   },
+  "andon": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "anko": {
    "chapter": "food",
    "group": "Bleach: tea and food",
@@ -157,6 +162,14 @@
     "Found in chests: Las Noches.|bleachmod:exile_key|topic:bleach_site_las_noches"
    ]
   },
+  "arrancar_zanpakuto": {
+   "chapter": "bleach",
+   "group": "Hollow",
+   "from": [
+    "A Hollow who has torn the mask off draws it with the release key. It vanishes when put away.|bleachmod:bound_mask|topic:bleach_paths"
+   ],
+   "note": "Your power, sealed in a sword. Drawn and dismissed with the release key"
+  },
   "asauchi": {
    "chapter": "bleach",
    "group": "Zanpakuto",
@@ -165,12 +178,22 @@
     "Struck from an Asauchi Billet at a kindled Great Forge, once you have reached Bankai.|bleachmod:asauchi_billet|topic:bleach_build_great_forge",
     "The Ritual of Surrender trades your sword for a blank one.|bleachmod:spirit_lantern|topic:bleach_build_surrender_ring",
     "Reward of the Handbook quest \"Something in the Dark\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Found in chests: Abandoned Clinic, Soul Reaper Academy Dojo, Hollow Den, Roadside Shrine, The Royal Palace, Rukongai Village, Seireitei, Soul Burial Ground, Torii Shrine, Urahara Shop and Visored Warehouse.|minecraft:chest|chapter:structures"
+    "Found in chests: Abandoned Clinic, Soul Reaper Academy Dojo, Hollow Den, Menos Rift, Roadside Shrine, The Royal Palace, Rukongai Village, Seireitei, Soul Burial Ground, Torii Shrine, Urahara Shop and Visored Warehouse.|minecraft:chest|chapter:structures"
    ]
   },
   "asauchi_billet": {
    "chapter": "metals",
    "group": "Bleach: the Great Forge",
+   "from": []
+  },
+  "asphalt": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "asphalt_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
    "from": []
   },
   "azuki_beans": {
@@ -183,6 +206,11 @@
     "Harvested from Azuki Beans.|minecraft:wheat_seeds"
    ]
   },
+  "bamboo_blind": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "bandage": {
    "chapter": "food",
    "group": "Bleach: Rukongai supplies",
@@ -193,6 +221,8 @@
     "Reward of the Handbook quest \"Relics of the Lesser\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"The Lost Expedition\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Proving Pit: First Gong\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Chain Breaks\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Tooth and Claw\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Rukongai Merchant.|bleachmod:kan_coin|mob:bleachmod:rukongai_merchant",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
@@ -264,6 +294,26 @@
    "group": "Bleach: tools",
    "from": []
   },
+  "bone_brick_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "bone_brick_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "bone_brick_wall": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "bone_bricks": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "bone_charm": {
    "chapter": "bleach",
    "group": "Charms",
@@ -298,6 +348,11 @@
    "group": "Bleach: tools",
    "from": []
   },
+  "bone_pile": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "bone_sabatons": {
    "chapter": "armor",
    "group": "Hollow bone armor",
@@ -318,6 +373,24 @@
    "chapter": "building",
    "group": "Bleach: Soul Society blocks and furniture",
    "from": []
+  },
+  "bound_mask": {
+   "chapter": "bleach",
+   "group": "Hollow",
+   "from": [
+    "Yours from the moment the Reiatsu roll lands on Hollow. It cannot be dropped or lost.|bleachmod:bound_mask|topic:bleach_paths"
+   ],
+   "note": "Soul-bound. Your own mask: carry it for the Hollow's powers"
+  },
+  "broken_chain": {
+   "chapter": "bleach",
+   "group": "Hollow",
+   "from": [
+    "Found in chests: Hollow Den.|bleachmod:hollow_fragment|topic:bleach_site_hollow_den",
+    "Found in chests: Menos Pit.|bleachmod:menos_shard|topic:bleach_site_menos_pit",
+    "Found in chests: Soul Burial Ground.|bleachmod:soul_candy|topic:bleach_site_soul_burial_ground"
+   ],
+   "note": "A few rusted links of a Chain of Fate. Use it, then kill a Hollow within 60 seconds to become one"
   },
   "caja_negacion": {
    "chapter": "bleach",
@@ -346,6 +419,26 @@
   "chappy_keychain": {
    "chapter": "bleach",
    "group": "Charms",
+   "from": []
+  },
+  "chiseled_hueco_sandstone": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "chiseled_las_noches_stone": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "chiseled_seireitei_wall": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "clay_jar": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
    "from": []
   },
   "condensed_reishi": {
@@ -412,6 +505,21 @@
    "from": [
     "Boil a full Iron Kettle over heat, pour it into a Teapot, add tea leaves, then fill an empty Tea Cup from the pot. Left too long, the tea turns bitter.|bleachmod:teapot|item:bleachmod:teapot"
    ]
+  },
+  "cut_hueco_sandstone": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "cut_hueco_sandstone_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "dagashi_shelf": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
   },
   "daifuku": {
    "chapter": "food",
@@ -506,6 +614,26 @@
   "drying_rack": {
    "chapter": "food",
    "group": "Bleach: tea and food",
+   "from": []
+  },
+  "earthen_plaster": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "earthen_plaster_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "earthen_plaster_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "earthen_plaster_wall": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
    "from": []
   },
   "engawa_planks": {
@@ -623,7 +751,7 @@
     "Reward of the Handbook quest \"Garganta\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Ban-kai\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
-    "Found in chests: Hollow Den, Las Noches, Las Noches Outpost, Menos Pit, Dordoni's Tower, Cirucci's Tower and Gantenbainne's Tower.|minecraft:chest|chapter:structures",
+    "Found in chests: Hollow Den, Las Noches, Las Noches Outpost, Menos Pit, Menos Rift, Dordoni's Tower, Cirucci's Tower and Gantenbainne's Tower.|minecraft:chest|chapter:structures",
     "Dropped by: Acidwire, Apacci (Adjuchas), Grimmjow (Adjuchas), Shawlong (Adjuchas), Sung-Sun (Adjuchas), Yylfordt (Adjuchas), Evolving Gillian, Fishbone D, Menos Forest Gillian, Gillian, Grand Fisher, Hexapodus, Hooleer, Runuganga, Shrieker, Baraggan (Vasto Lorde), Harribel (Vasto Lorde), Horned Hollow (Vasto Lorde), Ulquiorra (Vasto Lorde) and White (Vasto Lorde).|bleachmod:hollow_fragment|group:bestiary/Bleach: Hollows"
    ]
   },
@@ -652,6 +780,7 @@
    "chapter": "bestiary",
    "group": "Bleach: Hollow masks",
    "from": [
+    "Found in chests: Menos Rift.|bleachmod:gillian_mask|topic:bleach_site_menos_rift",
     "Dropped by Evolving Gillian.|bleachmod:hollow_fragment|mob:bleachmod:evolving_gillian",
     "Dropped by Menos Forest Gillian.|bleachmod:hollow_fragment|mob:bleachmod:forest_gillian",
     "Dropped by Gillian.|bleachmod:hollow_fragment|mob:bleachmod:gillian"
@@ -704,6 +833,11 @@
     "Found in chests: Quincy Ruins.|bleachmod:quincy_cross|topic:bleach_site_quincy_ruins"
    ]
   },
+  "gotei_banner": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "grand_fisher_lure": {
    "chapter": "bestiary",
    "group": "Bleach: Hollow remains",
@@ -737,6 +871,11 @@
     "Release your Zanpakuto again once you have reached Bankai.|bleachmod:asauchi|topic:bleach_release"
    ]
   },
+  "hanging_scroll": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "healing_herb": {
    "chapter": "food",
    "group": "Bleach: Rukongai supplies",
@@ -758,6 +897,9 @@
     "Reward of the Handbook quest \"Hierro\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Proving Pit: Second Gong\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Field Medic\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"What Menos Become\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Mask Breaks\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Road of One's Own\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
     "Found in chests: Lost Expedition Camp.|bleachmod:hell_butterfly|topic:bleach_site_lost_expedition_camp"
    ]
@@ -775,8 +917,13 @@
    "from": [
     "Reward of the Handbook quest \"A Blade of Your Own\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
-    "Found in chests: Soul Reaper Academy Dojo, Lost Expedition Camp, Seireitei, Senkaimon Shrine, Torii Shrine and Urahara Shop.|minecraft:chest|chapter:structures"
+    "Found in chests: Soul Reaper Academy Dojo, Lost Expedition Camp, Menos Rift, Seireitei, Senkaimon Shrine, Torii Shrine and Urahara Shop.|minecraft:chest|chapter:structures"
    ]
+  },
+  "hell_butterfly_banner": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
   },
   "hexapodus_mask": {
    "chapter": "bestiary",
@@ -859,7 +1006,7 @@
    "from": [
     "Reward of the Handbook quest \"First Strike\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Calling the Hungry\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Found in chests: Hollow Den, Las Noches, Las Noches Outpost, Menos Pit and XCUTION Hideout.|minecraft:chest|chapter:structures",
+    "Found in chests: Hollow Den, Las Noches, Las Noches Outpost, Menos Pit, Menos Rift and XCUTION Hideout.|minecraft:chest|chapter:structures",
     "Dropped by: Acidwire, Fishbone D, Grand Fisher, Hexapodus and Shrieker.|bleachmod:hollow_fragment|group:bestiary/Bleach: Hollows"
    ]
   },
@@ -908,6 +1055,41 @@
     "Generates in the world: mine or gather it.|bleachmod:hueco_rock"
    ]
   },
+  "hueco_rock_brick_slab": {
+   "chapter": "building",
+   "group": "Bleach: Hueco Mundo blocks",
+   "from": []
+  },
+  "hueco_rock_brick_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Hueco Mundo blocks",
+   "from": []
+  },
+  "hueco_rock_brick_wall": {
+   "chapter": "building",
+   "group": "Bleach: Hueco Mundo blocks",
+   "from": []
+  },
+  "hueco_rock_bricks": {
+   "chapter": "building",
+   "group": "Bleach: Hueco Mundo blocks",
+   "from": []
+  },
+  "hueco_rock_slab": {
+   "chapter": "building",
+   "group": "Bleach: Hueco Mundo blocks",
+   "from": []
+  },
+  "hueco_rock_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Hueco Mundo blocks",
+   "from": []
+  },
+  "hueco_rock_wall": {
+   "chapter": "building",
+   "group": "Bleach: Hueco Mundo blocks",
+   "from": []
+  },
   "hueco_sand": {
    "chapter": "building",
    "group": "Bleach: Hueco Mundo blocks",
@@ -921,6 +1103,21 @@
    "from": [
     "Generates in the world: mine or gather it.|bleachmod:hueco_sandstone"
    ]
+  },
+  "hueco_sandstone_slab": {
+   "chapter": "building",
+   "group": "Bleach: Hueco Mundo blocks",
+   "from": []
+  },
+  "hueco_sandstone_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Hueco Mundo blocks",
+   "from": []
+  },
+  "hueco_sandstone_wall": {
+   "chapter": "building",
+   "group": "Bleach: Hueco Mundo blocks",
+   "from": []
   },
   "hyorinmaru": {
    "chapter": "bleach",
@@ -974,7 +1171,7 @@
    "group": "Gear",
    "from": [
     "Hollows drop Kan; stronger classes drop more. The Proving Pit pays Kan by tier.|bleachmod:hollow_fragment|topic:bleach_site_proving_pit",
-    "Found in chests: Abandoned Clinic, Soul Reaper Academy Dojo, Hollow Den, Las Noches, Las Noches Outpost, Lost Expedition Camp, Menos Pit, Dordoni's Tower, Cirucci's Tower, Gantenbainne's Tower, Quincy Ruins, Roadside Shrine, The Royal Palace, Rukongai Village, Seireitei, Senkaimon Shrine, Shiba House, Soul Burial Ground, Torii Shrine, Urahara Shop, Visored Warehouse and XCUTION Hideout.|minecraft:chest|chapter:structures"
+    "Found in chests: Abandoned Clinic, Soul Reaper Academy Dojo, Hollow Den, Las Noches, Las Noches Outpost, Lost Expedition Camp, Menos Pit, Menos Rift, Dordoni's Tower, Cirucci's Tower, Gantenbainne's Tower, Quincy Ruins, Roadside Shrine, The Royal Palace, Rukongai Village, Seireitei, Senkaimon Shrine, Shiba House, Soul Burial Ground, Torii Shrine, Urahara Shop, Visored Warehouse and XCUTION Hideout.|minecraft:chest|chapter:structures"
    ]
   },
   "kan_ingot": {
@@ -1057,9 +1254,59 @@
     "Found in chests: Abandoned Clinic.|bleachmod:substitute_badge|topic:bleach_site_abandoned_clinic"
    ]
   },
+  "las_noches_banner": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "las_noches_brick_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "las_noches_brick_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "las_noches_brick_wall": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "las_noches_bricks": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "las_noches_pillar": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "las_noches_stone": {
    "chapter": "building",
    "group": "Bleach: Hueco Mundo blocks",
+   "from": []
+  },
+  "las_noches_stone_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "las_noches_stone_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "las_noches_stone_wall": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "las_noches_tiles": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
    "from": []
   },
   "lieutenants_badge": {
@@ -1073,6 +1320,11 @@
   "limiter_seal": {
    "chapter": "bleach",
    "group": "Charms",
+   "from": []
+  },
+  "lined_asphalt": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
    "from": []
   },
   "lunar_tea": {
@@ -1125,7 +1377,7 @@
    "group": "Bleach: Hollow remains",
    "from": [
     "Reward of the Handbook quest \"The Forest of Menos\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Found in chests: Las Noches, Las Noches Outpost, Menos Pit, Dordoni's Tower, Cirucci's Tower and Gantenbainne's Tower.|minecraft:chest|chapter:structures",
+    "Found in chests: Las Noches, Las Noches Outpost, Menos Pit, Menos Rift, Dordoni's Tower, Cirucci's Tower and Gantenbainne's Tower.|minecraft:chest|chapter:structures",
     "Dropped by: Evolving Gillian, Menos Forest Gillian, Gillian, Hooleer and Runuganga.|bleachmod:hollow_fragment|group:bestiary/Bleach: Hollows"
    ]
   },
@@ -1178,9 +1430,16 @@
    "group": "Bleach: Rukongai supplies",
    "from": [
     "Reward of the Handbook quest \"The Mask Holds\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Reward of the Handbook quest \"The Red Moon\".|bleachmod:soul_handbook|topic:bleach_handbook"
+    "Reward of the Handbook quest \"The Red Moon\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Skin of Iron\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Return of the Blade\".|bleachmod:soul_handbook|topic:bleach_handbook"
    ],
    "note": "Use: Regeneration III for 6 seconds"
+  },
+  "namako_wall": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
   },
   "name_slip": {
    "chapter": "bleach",
@@ -1219,6 +1478,11 @@
     "Generates in the world: mine or gather it.|bleachmod:negacion_ore"
    ]
   },
+  "noren": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "ohagi": {
    "chapter": "food",
    "group": "Bleach: tea and food",
@@ -1239,6 +1503,8 @@
     "Reward of the Handbook quest \"Something in the Dark\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"The Gate Between Worlds\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"The Rukongai Merchant\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"The Chain Breaks\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"A Road of One's Own\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Rukongai Merchant.|bleachmod:kan_coin|mob:bleachmod:rukongai_merchant",
     "Found in chests: Lost Expedition Camp.|bleachmod:hell_butterfly|topic:bleach_site_lost_expedition_camp"
    ]
@@ -1348,6 +1614,11 @@
    "group": "Bleach: Soul Society blocks and furniture",
    "from": []
   },
+  "pine_lattice": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "pine_leaves": {
    "chapter": "building",
    "group": "Bleach: Soul Society blocks and furniture",
@@ -1402,6 +1673,21 @@
    "from": [
     "Part of The Proving Pit; nothing crafts it.|bleachmod:pure_reishi_core|topic:bleach_site_proving_pit"
    ]
+  },
+  "polished_hueco_rock": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "polished_hueco_rock_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "polished_hueco_rock_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
   },
   "privaron_number_103": {
    "chapter": "bosses",
@@ -1458,6 +1744,31 @@
    "group": "Bleach: the Great Forge",
    "from": []
   },
+  "quincy_banner": {
+   "chapter": "bleach",
+   "group": "Quincy",
+   "from": []
+  },
+  "quincy_brick_slab": {
+   "chapter": "bleach",
+   "group": "Quincy",
+   "from": []
+  },
+  "quincy_brick_stairs": {
+   "chapter": "bleach",
+   "group": "Quincy",
+   "from": []
+  },
+  "quincy_brick_wall": {
+   "chapter": "bleach",
+   "group": "Quincy",
+   "from": []
+  },
+  "quincy_bricks": {
+   "chapter": "bleach",
+   "group": "Quincy",
+   "from": []
+  },
   "quincy_cross": {
    "chapter": "bleach",
    "group": "Quincy",
@@ -1465,9 +1776,39 @@
     "Found in chests: Quincy Ruins.|bleachmod:quincy_cross|topic:bleach_site_quincy_ruins"
    ]
   },
+  "quincy_cross_tile": {
+   "chapter": "bleach",
+   "group": "Quincy",
+   "from": []
+  },
   "quincy_mantle": {
    "chapter": "armor",
    "group": "Quincy robes",
+   "from": []
+  },
+  "quincy_pillar": {
+   "chapter": "bleach",
+   "group": "Quincy",
+   "from": []
+  },
+  "quincy_stone": {
+   "chapter": "bleach",
+   "group": "Quincy",
+   "from": []
+  },
+  "quincy_stone_slab": {
+   "chapter": "bleach",
+   "group": "Quincy",
+   "from": []
+  },
+  "quincy_stone_stairs": {
+   "chapter": "bleach",
+   "group": "Quincy",
+   "from": []
+  },
+  "quincy_stone_wall": {
+   "chapter": "bleach",
+   "group": "Quincy",
    "from": []
   },
   "quincy_trousers": {
@@ -1633,6 +1974,11 @@
     "Harvested from Rice Plant.|minecraft:wheat_seeds"
    ]
   },
+  "rice_bale": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "roasted_tea": {
    "chapter": "food",
    "group": "Bleach: tea and food",
@@ -1677,8 +2023,13 @@
    "chapter": "food",
    "group": "Bleach: fish",
    "from": [
-    "Not made or found in chests: traders, bosses, forging or something you do. Read its tooltip.|minecraft:barrier"
+    "Use a Water Bucket on a Rukongai Sweetfish.|minecraft:water_bucket|item:bleachmod:rukon_ayu"
    ]
+  },
+  "rukon_fence": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
   },
   "rukon_planks": {
    "chapter": "building",
@@ -1686,6 +2037,16 @@
    "from": [
     "Sold by Rukongai Merchant.|bleachmod:kan_coin|mob:bleachmod:rukongai_merchant"
    ]
+  },
+  "rukon_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "rukon_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
   },
   "runuganga_heart": {
    "chapter": "bestiary",
@@ -1715,6 +2076,11 @@
     "Your Asauchi becomes your sealed Zanpakuto when its Imprint is full; the spirit that grew in it picks the sword.|bleachmod:asauchi|topic:bleach_affinity"
    ]
   },
+  "sake_barrel": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "sake_gourd": {
    "chapter": "food",
    "group": "Bleach: Rukongai supplies",
@@ -1730,6 +2096,11 @@
     "Dropped by Rukongai Sweetfish: catch it in a bucket or kill it.|bleachmod:rukon_ayu"
    ]
   },
+  "scroll_shelf": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "seele_schneider": {
    "chapter": "bleach",
    "group": "Quincy",
@@ -1737,7 +2108,47 @@
     "Found in chests: Quincy Ruins.|bleachmod:quincy_cross|topic:bleach_site_quincy_ruins"
    ]
   },
+  "seireitei_brick_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "seireitei_brick_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "seireitei_brick_wall": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "seireitei_bricks": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "seireitei_floor": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "seireitei_floor_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "seireitei_floor_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "seireitei_low_wall": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "seireitei_pillar": {
    "chapter": "building",
    "group": "Bleach: Soul Society blocks and furniture",
    "from": []
@@ -1747,7 +2158,27 @@
    "group": "Bleach: Soul Society blocks and furniture",
    "from": []
   },
+  "seireitei_roof_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "seireitei_roof_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "seireitei_wall": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "seireitei_wall_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "seireitei_wall_stairs": {
    "chapter": "building",
    "group": "Bleach: Soul Society blocks and furniture",
    "from": []
@@ -1758,6 +2189,21 @@
    "from": []
   },
   "sekkiseki_bars": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "sekkiseki_brick_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "sekkiseki_brick_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "sekkiseki_brick_wall": {
    "chapter": "building",
    "group": "Bleach: Soul Society blocks and furniture",
    "from": []
@@ -1843,14 +2289,17 @@
    "group": "Bleach: tools",
    "from": []
   },
+  "shiba_banner": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "shihakusho_hakama": {
    "chapter": "armor",
    "group": "Shihakusho and haori",
    "from": [
     "Reward of the Handbook quest \"Substitute\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Found in chests: Soul Reaper Academy Dojo.|bleachmod:asauchi|topic:bleach_site_academy_dojo",
-    "Found in chests: Seireitei.|bleachmod:senkaimon_lintel|topic:bleach_site_seireitei",
-    "Found in chests: Urahara Shop.|bleachmod:converter_core|topic:bleach_site_urahara_shop"
+    "Found in chests: Soul Reaper Academy Dojo, Menos Rift, Seireitei and Urahara Shop.|minecraft:chest|chapter:structures"
    ]
   },
   "shihakusho_kosode": {
@@ -1858,9 +2307,7 @@
    "group": "Shihakusho and haori",
    "from": [
     "Reward of the Handbook quest \"Substitute\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Found in chests: Soul Reaper Academy Dojo.|bleachmod:asauchi|topic:bleach_site_academy_dojo",
-    "Found in chests: Seireitei.|bleachmod:senkaimon_lintel|topic:bleach_site_seireitei",
-    "Found in chests: Urahara Shop.|bleachmod:converter_core|topic:bleach_site_urahara_shop"
+    "Found in chests: Soul Reaper Academy Dojo, Menos Rift, Seireitei and Urahara Shop.|minecraft:chest|chapter:structures"
    ]
   },
   "shihakusho_waraji": {
@@ -1868,9 +2315,7 @@
    "group": "Shihakusho and haori",
    "from": [
     "Reward of the Handbook quest \"Substitute\".|bleachmod:soul_handbook|topic:bleach_handbook",
-    "Found in chests: Soul Reaper Academy Dojo.|bleachmod:asauchi|topic:bleach_site_academy_dojo",
-    "Found in chests: Seireitei.|bleachmod:senkaimon_lintel|topic:bleach_site_seireitei",
-    "Found in chests: Urahara Shop.|bleachmod:converter_core|topic:bleach_site_urahara_shop"
+    "Found in chests: Soul Reaper Academy Dojo, Menos Rift, Seireitei and Urahara Shop.|minecraft:chest|chapter:structures"
    ]
   },
   "shinso": {
@@ -1899,6 +2344,11 @@
    "group": "Bleach: Soul Society blocks and furniture",
    "from": []
   },
+  "shop_signboard": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "shrieker_leech": {
    "chapter": "bestiary",
    "group": "Bleach: Hollow remains",
@@ -1918,6 +2368,21 @@
    "group": "Gear",
    "from": [],
    "note": "Special key: a burst of wind in a 4-block cone, 6 damage and knockback (12 Reiatsu)"
+  },
+  "smooth_hueco_sandstone": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "smooth_hueco_sandstone_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "smooth_hueco_sandstone_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
   },
   "sode_no_shirayuki": {
    "chapter": "bleach",
@@ -1949,6 +2414,11 @@
     "Reward of the Handbook quest \"Every Offering\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"Open for Business\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Reward of the Handbook quest \"A Lion in the Body\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"First Meal\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"What Menos Become\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Hollow Flash\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Sound, Not Flash\".|bleachmod:soul_handbook|topic:bleach_handbook",
+    "Reward of the Handbook quest \"Gran Rey Cero\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
     "Sold by Expedition Survivor.|bleachmod:kan_coin|mob:bleachmod:expedition_survivor",
     "Found in chests: Abandoned Clinic, Roadside Shrine, Seireitei, Soul Burial Ground, Urahara Shop and XCUTION Hideout.|minecraft:chest|chapter:structures"
@@ -2044,7 +2514,7 @@
    "chapter": "food",
    "group": "Bleach: fish",
    "from": [
-    "Not made or found in chests: traders, bosses, forging or something you do. Read its tooltip.|minecraft:barrier"
+    "Use a Water Bucket on a Spirit Koi.|minecraft:water_bucket|item:bleachmod:spirit_koi"
    ]
   },
   "spirit_lantern": {
@@ -2148,7 +2618,17 @@
    "group": "Gear",
    "from": []
   },
+  "stepping_stones": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "stone_lantern": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "straw_mat": {
    "chapter": "building",
    "group": "Bleach: Soul Society blocks and furniture",
    "from": []
@@ -2183,6 +2663,11 @@
    ],
    "note": "Senses the nearest Hollow within 64 blocks (inventory or charm slot). Use: Hollows within 48 blocks glow for 10 seconds"
   },
+  "substitute_banner": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
   "summoning_brazier": {
    "chapter": "bosses",
    "group": "Bleach: Hollow summoning",
@@ -2213,6 +2698,11 @@
    "from": [
     "Found in chests: Lost Expedition Camp.|bleachmod:hell_butterfly|topic:bleach_site_lost_expedition_camp"
    ]
+  },
+  "tansu": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
   },
   "tatami": {
    "chapter": "building",
@@ -2321,7 +2811,7 @@
     "Reward of the Handbook quest \"Every Offering\".|bleachmod:soul_handbook|topic:bleach_handbook",
     "First duel win against Captain Kenpachi Zaraki.|bleachmod:captains_haori|mob:bleachmod:captain_kenpachi",
     "Sold by Kisuke Urahara.|bleachmod:kan_coin|mob:bleachmod:urahara",
-    "Found in chests: Soul Reaper Academy Dojo, Las Noches, Menos Pit, Dordoni's Tower, Cirucci's Tower, Gantenbainne's Tower, The Royal Palace, Seireitei, Senkaimon Shrine, Torii Shrine and Visored Warehouse.|minecraft:chest|chapter:structures"
+    "Found in chests: Soul Reaper Academy Dojo, Las Noches, Menos Pit, Menos Rift, Dordoni's Tower, Cirucci's Tower, Gantenbainne's Tower, The Royal Palace, Seireitei, Senkaimon Shrine, Torii Shrine and Visored Warehouse.|minecraft:chest|chapter:structures"
    ]
   },
   "tensa_zangetsu": {
@@ -2344,6 +2834,26 @@
    "group": "Gear",
    "from": [],
    "note": "The Heavenly Cloak: hold jump in the air to hover and glide, no fall damage (3 Reiatsu a second)"
+  },
+  "thatch": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "thatch_slab": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "thatch_stairs": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
+  },
+  "timbered_plaster": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
   },
   "tofu": {
    "chapter": "food",
@@ -2417,6 +2927,11 @@
     "Found in chests: Urahara Shop.|bleachmod:converter_core|topic:bleach_site_urahara_shop"
    ],
    "note": "Urahara's outfit: hat, haori, samue and geta"
+  },
+  "urahara_shop_banner": {
+   "chapter": "building",
+   "group": "Bleach: Soul Society blocks and furniture",
+   "from": []
   },
   "vasto_baraggan_mask": {
    "chapter": "bosses",
@@ -2579,6 +3094,7 @@
    "Zanpakuto",
    "Quincy",
    "Fullbringer",
+   "Hollow",
    "Charms",
    "Gear",
    "Travel"
@@ -2674,6 +3190,7 @@
   "getsuga_tensho": "A technique's projectile, drawn in flight; never an item.",
   "getsuga_tensho_black": "A technique's projectile, drawn in flight; never an item.",
   "gillian_spawn_egg": "Spawn egg: the creature has its own page.",
+  "gran_rey_cero": "A technique's projectile, drawn in flight; never an item.",
   "grand_fisher_spawn_egg": "Spawn egg: the creature has its own page.",
   "heilig_pfeil": "A technique's projectile, drawn in flight; never an item.",
   "hell_butterfly_spawn_egg": "Spawn egg: the creature has its own page.",

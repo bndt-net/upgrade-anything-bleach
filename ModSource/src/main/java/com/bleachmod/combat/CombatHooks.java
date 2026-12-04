@@ -60,6 +60,11 @@ public final class CombatHooks {
         return Techniques.readyTimes(player);
     }
 
+    /** Read-only: game time at which each of the player's path techniques is ready again (for the HUD cooldown sync). Null if none. */
+    public static java.util.Map<PathTechnique, Long> pathReadyTimes(java.util.UUID player) {
+        return PathTechniques.readyTimes(player);
+    }
+
     private CombatHooks() {
     }
 }

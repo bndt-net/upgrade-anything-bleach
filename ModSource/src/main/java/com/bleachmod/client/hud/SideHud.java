@@ -2,7 +2,7 @@ package com.bleachmod.client.hud;
 
 import static com.bleachmod.client.hud.HudStyle.*;
 
-import com.bleachmod.combat.Technique;
+import com.bleachmod.combat.KeySlots;
 import com.bleachmod.combat.ZanpakutoItem;
 import com.bleachmod.combat.ZanpakutoSpirit;
 import com.bleachmod.core.SpiritPressure;
@@ -142,38 +142,35 @@ public final class SideHud {
         if (data.isUndecided() && !player.isCreative()) {
             return; // no discipline yet: the ability keys do nothing, so there is nothing to show
         }
-        boolean soulReaper = data.isSoulReaper();
-        // A Hollow's release key (Sealed Blade, Resurrección) and mask key (Hierro) open at the Arrancar stage.
-        boolean hollowLocked = data.isHollow() && !player.isCreative() && data.stage() < Stage.BANKAI;
+        // Every key does something for every role at every stage (combat/KeySlots): four pips, each with the cooldown of
+        // the move the key would fire now (the sneak variant while sneak is held), plus the sneak special's own pip.
+        boolean sneaking = player.isShiftKeyDown();
         int x = left;
-        // Release: a Soul Reaper only once the sword can be released; Quincy and Fullbringer always use the key.
-        if (soulReaper ? Progression.canRelease(data, ZanpakutoItem.SHIKAI) : !hollowLocked) {
-            x = pip(g, font, 0, G_RELEASE, AbilityKeys.RELEASE, Cooldowns.ability(Ability.RELEASE), Cooldowns.abilityTotal(Ability.RELEASE), x, top, s, gs);
+        x = keyPip(g, font, player, 0, 0, G_RELEASE, AbilityKeys.RELEASE, sneaking, x, top, s, gs);
+        x = keyPip(g, font, player, 1, 1, G_SPECIAL, AbilityKeys.SPECIAL, sneaking, x, top, s, gs);
+        x = keyPip(g, font, player, 1, 2, G_SECOND, AbilityKeys.SPECIAL, !sneaking, x, top, s, gs);
+        x = keyPip(g, font, player, 2, 3, G_SHUNPO, AbilityKeys.SHUNPO, sneaking, x, top, s, gs);
+        keyPip(g, font, player, 3, 4, G_MASK, AbilityKeys.MASK, sneaking, x, top, s, gs);
+    }
+
+    /** The pip of key {@code index} (0 Z, 1 V, 2 B, 3 N) as {@code sneak} routes it: the longer of the key's and the move's cooldown. */
+    private static int keyPip(GuiGraphicsExtractor g, Font font, Player player, int index, int slot, String[] glyph, KeyMapping key,
+            boolean sneak, int x, int top, float s, int gs) {
+        KeySlots.Slot move = KeySlots.resolve(player, index, sneak);
+        if (move == null) {
+            return x;
         }
-        // Special: Cero while masked, else the held sword's technique (Shunko Wraps use the key's own cooldown).
-        int left1 = Cooldowns.ability(Ability.SPECIAL);
-        int total1 = Cooldowns.abilityTotal(Ability.SPECIAL);
-        Technique second = null;
-        if (soulReaper && !data.masked()) {
-            ZanpakutoSpirit.Form form = heldForm(player, data);
-            if (form != null) {
-                Technique first = form.technique(false);
-                if (Cooldowns.technique(first) > left1) {
-                    left1 = Cooldowns.technique(first);
-                    total1 = Cooldowns.techniqueTotal(first);
-                }
-                Technique sneak = form.technique(true);
-                second = sneak != first ? sneak : null;
-            }
+        int left = Cooldowns.ability(move.ability());
+        int total = Cooldowns.abilityTotal(move.ability());
+        if (move.path() != null && Cooldowns.path(move.path()) > left) {
+            left = Cooldowns.path(move.path());
+            total = Cooldowns.pathTotal(move.path());
         }
-        x = pip(g, font, 1, G_SPECIAL, AbilityKeys.SPECIAL, left1, total1, x, top, s, gs);
-        if (second != null) {
-            x = pip(g, font, 2, G_SECOND, AbilityKeys.SPECIAL, Cooldowns.technique(second), Cooldowns.techniqueTotal(second), x, top, s, gs);
+        if (move.technique() != null && Cooldowns.technique(move.technique()) > left) {
+            left = Cooldowns.technique(move.technique());
+            total = Cooldowns.techniqueTotal(move.technique());
         }
-        x = pip(g, font, 3, G_SHUNPO, AbilityKeys.SHUNPO, Cooldowns.ability(Ability.SHUNPO), Cooldowns.abilityTotal(Ability.SHUNPO), x, top, s, gs);
-        if (soulReaper ? data.stage() >= Stage.VISORED : !hollowLocked) {
-            pip(g, font, 4, G_MASK, AbilityKeys.MASK, Cooldowns.ability(Ability.MASK), Cooldowns.abilityTotal(Ability.MASK), x, top, s, gs);
-        }
+        return pip(g, font, slot, glyph, key, left, total, x, top, s, gs);
     }
 
     /** The released form of the sword in the main hand, if it matches the player's current release. */

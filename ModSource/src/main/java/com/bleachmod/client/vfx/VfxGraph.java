@@ -59,6 +59,11 @@ final class VfxGraph {
         float fov;
         int fovTicks;
         boolean fovSelf;
+        /**
+         * A charge's release tick: the wind-up is ticks 0 to this, the release beat is this tick. Played through
+         * {@link VfxTimeline#playCharge} with a wind-up of another length, ticks 0 to this are stretched to fit. 0 = none.
+         */
+        int charge;
         P[] p = new P[0];
         M[] m = new M[0];
 
@@ -76,6 +81,11 @@ final class VfxGraph {
 
         Effect moving() {
             moving = true;
+            return this;
+        }
+
+        Effect charge(int releaseTick) {
+            charge = releaseTick;
             return this;
         }
 
@@ -116,6 +126,11 @@ final class VfxGraph {
         boolean once, later;
         /** {@code attract} pulls toward the far end of the direction (its length) instead of the emission point. */
         boolean home;
+        /**
+         * A charge's orb: the size is picked at emission from how far the wind-up has run ({@code size0} at tick 0 to
+         * {@code size1} at the release, eased), and held for the particle's short life; emitted every tick it swells.
+         */
+        boolean swell;
         int sprite = 11, fmode = FIX, fidx, fcount = 1, fticks = 4;
         int shape = POINT;
         float r0, r1, h0, h1, l0, l1, cone, twist = -1f;
@@ -142,6 +157,7 @@ final class VfxGraph {
         P once() { once = true; return this; }
         P later() { later = true; return this; }
         P home() { home = true; return this; }
+        P swell() { swell = true; return this; }
         /** Sizes are not multiplied by the instance scale (when scale means a radius, e.g. the petal storm). */
         P fixedSize() { fixedSize = true; return this; }
         P spr(int s, int mode, int idx, int count, int ticks) { sprite = s; fmode = mode; fidx = idx; fcount = count; fticks = ticks; return this; }
@@ -438,6 +454,14 @@ final class VfxGraph {
             vz += VfxSpawn.signed() * p.vj * s;
         }
         int life = range(p.life0, Math.max(p.life0, p.life1));
+        // a stretched wind-up runs the graph at k graph ticks per client tick: the whole particle is re-timed with it
+        float tr = e.stretched() ? e.rate : 1f;
+        if (tr != 1f) {
+            life = Math.max(1, Math.round(life / tr));
+            vx *= tr;
+            vy *= tr;
+            vz *= tr;
+        }
         switch (p.fmode) {
             case RANDF -> b.pickFrame(RAND.nextInt(Math.max(1, p.fcount)), p.fcount);
             case AGE -> b.animate(BleachParticle.ANIM_AGE, p.fcount, life);
@@ -453,8 +477,15 @@ final class VfxGraph {
         int ca = resolve(e, p.colA);
         int cb = p.colB == Integer.MIN_VALUE ? ca : resolve(e, p.colB);
         float ss = p.fixedSize ? 1f : s;
-        b.life(life).size(p.size0 * ss, p.size1 * ss, p.ease).colors(ca, cb).alpha(p.alpha, p.fin, p.fout)
-                .vel(vx, vy, vz).drag(p.drag).gravity(p.grav * s);
+        if (p.swell) {
+            float f = e.graph.charge > 0 ? Math.min(1f, e.age / (float) e.graph.charge) : 1f;
+            float sz = Mth.lerp(VfxTune.ease(p.ease, f), p.size0, p.size1) * ss;
+            b.life(life).size(sz, sz, VfxTune.LINEAR);
+        } else {
+            b.life(life).size(p.size0 * ss, p.size1 * ss, p.ease);
+        }
+        b.colors(ca, cb).alpha(p.alpha, p.fin, p.fout)
+                .vel(vx, vy, vz).drag(tr == 1f ? p.drag : (float) Math.pow(p.drag, tr)).gravity(p.grav * s * tr * tr);
         if (p.curl != 0f) {
             b.curl(p.curl, RAND.nextFloat() * Mth.TWO_PI);
         }
@@ -462,14 +493,14 @@ final class VfxGraph {
             if (p.home) {
                 // pulled to the far end of the direction (Devour: the remains into the eater's chest)
                 origin(e, p.ax, p.ay, p.az, p.face, true, false);
-                b.attract(ox, oy, oz, p.attract);
+                b.attract(ox, oy, oz, p.attract * tr * tr);
             } else {
-                b.attract(cx, cy, cz, p.attract);
+                b.attract(cx, cy, cz, p.attract * tr * tr);
             }
         }
         if (p.orbit != 0f) {
             float rad = Mth.sqrt(qx * qx + qz * qz);
-            b.orbit(cx, cz, rad, p.orbitR * s, (float) Mth.atan2(qz, qx), p.orbit, p.orbitRise * s);
+            b.orbit(cx, cz, rad, p.orbitR * s * tr, (float) Mth.atan2(qz, qx), p.orbit * tr, p.orbitRise * s * tr);
         }
         if (p.glow) {
             b.glow();
@@ -486,10 +517,13 @@ final class VfxGraph {
         if (p.flip) {
             b.flipU = true;
         }
-        if (p.follow && e.follow != null) {
+        // a charge carries everything it gathers with its caster until the release
+        if ((p.follow || (e.aim && e.age < e.graph.charge)) && e.follow != null) {
             if (p.body) {
                 // body frame offset: x right, y up, z back (the 'at' z is forward, so negate)
                 b.bodyFollow(e.follow, p.ax * s, (py - e.follow.getY()), -p.az * s);
+            } else if (!p.follow) {
+                b.carriedBy(e.follow);
             } else {
                 b.follow(e.follow);
             }
@@ -508,7 +542,16 @@ final class VfxGraph {
         uz = rr * Mth.sin(t);
     }
 
+    /** Graph ticks per client tick for the layer being run (a stretched charge's wind-up; else 1). */
+    private static float tk = 1f;
+
+    /** A duration in graph ticks as client ticks (re-timed in a stretched wind-up). */
+    private static int L(int ticks) {
+        return tk == 1f ? ticks : Math.max(1, Math.round(ticks / tk));
+    }
+
     private static void mesh(VfxInstance e, M m) {
+        tk = e.stretched() ? e.rate : 1f;
         float s = e.scale;
         origin(e, m.ax, m.ay, m.az, false, false, m.ground);
         if (m.vertical) {
@@ -536,14 +579,14 @@ final class VfxGraph {
         switch (m.type) {
             case MRING -> {
                 if (m.normalDir) {
-                    VfxMesh.ring(ox, oy, oz, fx, fy, fz, m.r0 * s, m.r1 * s, m.w * s, m.ease, m.life, ca, cc, m.alpha);
+                    VfxMesh.ring(ox, oy, oz, fx, fy, fz, m.r0 * s, m.r1 * s, m.w * s, m.ease, L(m.life), ca, cc, m.alpha);
                 } else {
-                    VfxMesh.ring(ox, oy, oz, 0, 1, 0, m.r0 * s, m.r1 * s, m.w * s, m.ease, m.life, ca, cc, m.alpha);
+                    VfxMesh.ring(ox, oy, oz, 0, 1, 0, m.r0 * s, m.r1 * s, m.w * s, m.ease, L(m.life), ca, cc, m.alpha);
                 }
             }
             case MBEAM -> {
                 float len = m.len > 0f ? m.len * s : e.beamLength();
-                VfxMesh.Beam b = VfxMesh.beam(ox, oy, oz, ox + fx * len, oy + fy * len, oz + fz * len, m.w * s, m.life, m.grow, ca,
+                VfxMesh.Beam b = VfxMesh.beam(ox, oy, oz, ox + fx * len, oy + fy * len, oz + fz * len, m.w * s, L(m.life), L(m.grow), ca,
                         cb == NONE ? VfxTune.WHITE : cb, cc, m.alpha, m.band);
                 if (b != null) {
                     b.scroll = m.scroll;
@@ -560,7 +603,7 @@ final class VfxGraph {
                 float c0 = Mth.cos(start), s0 = Mth.sin(start);
                 float uxx = -px * c0 + fx * s0, uyy = -py * c0 + fy * s0, uzz = -pz * c0 + fz * s0;
                 float vxx = px * s0 + fx * c0, vyy = py * s0 + fy * c0, vzz = pz * s0 + fz * c0;
-                VfxMesh.arc(ox, oy, oz, uxx, uyy, uzz, vxx, vyy, vzz, m.r1 * s, m.w * s, span, m.sweep, m.life, ca,
+                VfxMesh.arc(ox, oy, oz, uxx, uyy, uzz, vxx, vyy, vzz, m.r1 * s, m.w * s, span, L(m.sweep), L(m.life), ca,
                         cb == NONE ? VfxTune.WHITE : cb, cc, m.alpha);
             }
             case MDECAL -> {
@@ -568,18 +611,18 @@ final class VfxGraph {
                 if (Math.abs(gy - (oy + 0.5)) < 1.0e-6 || oy - gy > 3) {
                     return;      // nothing solid under it
                 }
-                VfxMesh.decal(ox, gy, oz, m.r1 * s, RAND.nextFloat() * Mth.TWO_PI, m.decal, ca, m.alpha, m.glow, m.life);
+                VfxMesh.decal(ox, gy, oz, m.r1 * s, RAND.nextFloat() * Mth.TWO_PI, m.decal, ca, m.alpha, m.glow, L(m.life));
             }
             case MLASH -> {
                 float len = m.len > 0f ? m.len * s : e.beamLength();
-                VfxMesh.Ribbon rb = VfxMesh.ribbon(m.w * s, m.life, ca, cb == NONE ? VfxTune.WHITE : cb, cc, m.alpha, m.band);
+                VfxMesh.Ribbon rb = VfxMesh.ribbon(m.w * s, L(m.life), ca, cb == NONE ? VfxTune.WHITE : cb, cc, m.alpha, m.band);
                 if (rb == null) {
                     return;
                 }
                 rb.fixed = true;
                 rb.owner = e;
-                rb.reveal = m.reveal;
-                rb.life = m.life;
+                rb.reveal = L(m.reveal);
+                rb.life = L(m.life);
                 rb.feeding = false;
                 int pts = VfxMesh.Ribbon.MAX_POINTS - 4;
                 float phase = RAND.nextFloat() * Mth.TWO_PI;
@@ -619,17 +662,17 @@ final class VfxGraph {
                 e.ribbon = rb;
             }
             case MBLADE -> VfxMesh.blade(e, m, ox, oy, oz, fx, fy, fz, m.r0 * s, m.r1 * s, m.w * s, m.span * Mth.DEG_TO_RAD,
-                    (m.roll + VfxSpawn.signed() * m.rollJitter) * Mth.DEG_TO_RAD, m.life, m.grow, m.ease, ca, cb == NONE ? VfxTune.WHITE : cb, cc,
+                    (m.roll + VfxSpawn.signed() * m.rollJitter) * Mth.DEG_TO_RAD, L(m.life), L(m.grow), m.ease, ca, cb == NONE ? VfxTune.WHITE : cb, cc,
                     m.alpha, m.pivot, m.follow);
             case MHELIX -> {
-                VfxMesh.Ribbon rb = VfxMesh.ribbon(m.w * s, m.life, ca, cb == NONE ? VfxTune.WHITE : cb, cc, m.alpha, m.band);
+                VfxMesh.Ribbon rb = VfxMesh.ribbon(m.w * s, L(m.life), ca, cb == NONE ? VfxTune.WHITE : cb, cc, m.alpha, m.band);
                 if (rb == null) {
                     return;
                 }
                 rb.fixed = true;
                 rb.owner = e;
-                rb.reveal = m.reveal;
-                rb.life = m.life;
+                rb.reveal = L(m.reveal);
+                rb.life = L(m.life);
                 rb.feeding = false;
                 rb.scroll = m.scroll;
                 int pts = VfxMesh.Ribbon.MAX_POINTS - 4;
@@ -647,8 +690,8 @@ final class VfxGraph {
                             VfxMesh.clock());
                 }
             }
-            case MDOME -> VfxMesh.dome(ox, oy, oz, m.r0 * s, m.r1 * s, m.ease, m.life, ca, cc, m.alpha, m.ground, m.glow);
-            case MSCREEN -> VfxScreen.near(ox, oy, oz, m.r1 * Math.max(1f, s), e.local, m.fxKind, ca, m.alpha, m.life);
+            case MDOME -> VfxMesh.dome(ox, oy, oz, m.r0 * s, m.r1 * s, m.ease, L(m.life), ca, cc, m.alpha, m.ground, m.glow);
+            case MSCREEN -> VfxScreen.near(ox, oy, oz, m.r1 * Math.max(1f, s), e.local, m.fxKind, ca, m.alpha, L(m.life));
             case MSOUND -> {
                 // r0 = the smallest effect scale this sound plays at (0 = always): the boom of a crater, not of a chip
                 if (s >= m.r0) {
@@ -657,22 +700,22 @@ final class VfxGraph {
             }
             case MSHAKE -> {
                 if (!m.self) {
-                    VfxCamera.shake(ox, oy, oz, m.r1 * Math.max(1f, s), m.alpha, m.life);
+                    VfxCamera.shake(ox, oy, oz, m.r1 * Math.max(1f, s), m.alpha, L(m.life));
                 } else if (e.local) {
-                    VfxCamera.shakeSelf(m.alpha, m.life);
+                    VfxCamera.shakeSelf(m.alpha, L(m.life));
                 }
             }
             case MFOV -> {
                 if (m.self ? e.local : VfxScreen.cameraWithin(ox, oy, oz, m.r1 * Math.max(1f, s))) {
-                    VfxCamera.fovKick(m.alpha, m.life);
+                    VfxCamera.fovKick(m.alpha, L(m.life));
                 }
             }
             case MBIG -> VfxBigMoment.add(ox, oy, oz, e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f, m.fxKind, ca,
-                    cb == NONE ? VfxTune.WHITE : cb, m.life / 20f, m.r0 * s, m.r1 * s, m.flags);
-            case MPRESS -> VfxScreen.pressurePulseNear(ox, oy, oz, m.r1 * s, Math.max(1, (int) m.w), m.life);
+                    cb == NONE ? VfxTune.WHITE : cb, L(m.life) / 20f, m.r0 * s, m.r1 * s, m.flags);
+            case MPRESS -> VfxScreen.pressurePulseNear(ox, oy, oz, m.r1 * s, Math.max(1, (int) m.w), L(m.life));
             case MFLASH -> {
                 if (!VfxConfig.reducedMotion()) {
-                    VfxScreen.flashNear(ox, oy, oz, m.r1 * s, ca, m.alpha, m.life);
+                    VfxScreen.flashNear(ox, oy, oz, m.r1 * s, ca, m.alpha, L(m.life));
                 }
             }
             default -> {

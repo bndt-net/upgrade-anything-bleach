@@ -18,8 +18,10 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.Util;
 
 /**
- * The small tags under the crosshair for what is switched on ({@code combat.Stances}, synced to the owner): the
+ * The small tags under the crosshair for what was just switched on ({@code combat.Stances}, synced to the owner): the
  * empowered strikes, the guard and Reikaku, each under its discipline's own name ("BLUT ARTERIE", "BRINGER GUARD").
+ * A tag is a notice, not a lasting mark: it shows for {@link #SHOW_MS} after its stance turns on and then goes
+ * (owner request 2026-12-04: the text must not stay under the crosshair).
  *
  * <p>In the pack Upgrade Arsenal draws them with its own tags ({@code AwakenPaths.tags}, linked by {@link PackHud}) and
  * asks {@link #packTags} every frame; while it does, {@link #render} stays out of the way. Standalone, or for a player
@@ -33,16 +35,35 @@ public final class StanceTags {
     /** The pack counts as drawing the tags for this long after it last asked. */
     private static final long POLL_GRACE_MS = 500L;
     private static volatile long polledAt = -100_000L;
+    /** How long a tag stays after its stance turns on, and how much of that it spends fading out (this mod's own layer). */
+    private static final long SHOW_MS = 2500L, FADE_MS = 500L;
+    /** When each stance (strikes, guard, sense) was first seen on; -1 while it is off. */
+    private static final long[] ON_AT = {-1L, -1L, -1L};
 
-    /** One tag: its text and colour. */
-    private record Tag(String text, int rgb) {
+    /** One tag: its text, colour and how strongly it still shows (1 = fresh, towards 0 = fading). */
+    private record Tag(String text, int rgb, float alpha) {
+    }
+
+    /** How strongly stance {@code i} shows right now: 0 once its time is up or while it is off. */
+    private static float shown(int i, boolean on, long now) {
+        if (!on) {
+            ON_AT[i] = -1L;
+            return 0f;
+        }
+        if (ON_AT[i] < 0) {
+            ON_AT[i] = now;
+        }
+        long left = SHOW_MS - (now - ON_AT[i]);
+        return left <= 0 ? 0f : Math.min(1f, left / (float) FADE_MS);
     }
 
     /** What is on right now for this player, in the order strikes, guard, sense. */
     private static List<Tag> tags(LocalPlayer player) {
         List<Tag> out = new ArrayList<>(3);
-        boolean strike = Stances.strike(player), guard = Stances.guard(player), sense = Stances.sense(player);
-        if (!strike && !guard && !sense) {
+        long now = Util.getMillis();
+        float strike = shown(0, Stances.strike(player), now), guard = shown(1, Stances.guard(player), now),
+                sense = shown(2, Stances.sense(player), now);
+        if (strike <= 0 && guard <= 0 && sense <= 0) {
             return out;
         }
         SoulData data = Progression.get(player);
@@ -50,14 +71,14 @@ public final class StanceTags {
         int rgb = data.isQuincy() ? CombatStats.STANCE_QUINCY_COLOR : data.isFullbringer() ? CombatStats.STANCE_BRINGER_COLOR
                 : data.isHollow() ? CombatStats.STANCE_HOLLOW_COLOR
                 : data.masked() ? CombatStats.STANCE_MASK_COLOR : CombatStats.STANCE_REIATSU_COLOR;
-        if (strike) {
-            out.add(new Tag(name("strike", discipline), rgb));
+        if (strike > 0) {
+            out.add(new Tag(name("strike", discipline), rgb, strike));
         }
-        if (guard) {
-            out.add(new Tag(name("guard", discipline), rgb));
+        if (guard > 0) {
+            out.add(new Tag(name("guard", discipline), rgb, guard));
         }
-        if (sense) {
-            out.add(new Tag(name("sense", discipline), CombatStats.STANCE_REIATSU_COLOR));
+        if (sense > 0) {
+            out.add(new Tag(name("sense", discipline), CombatStats.STANCE_REIATSU_COLOR, sense));
         }
         return out;
     }
@@ -98,7 +119,7 @@ public final class StanceTags {
         float y = g.guiHeight() / 2f + DROP;
         for (Tag tag : tags) {
             float width = font.width(tag.text()) * SCALE;
-            ReiatsuHud.text(g, font, tag.text(), cx - width / 2f, y, HudStyle.argb(0.9f, tag.rgb()), SCALE);
+            ReiatsuHud.text(g, font, tag.text(), cx - width / 2f, y, HudStyle.argb(0.9f * tag.alpha(), tag.rgb()), SCALE);
             y += LINE;
         }
     }

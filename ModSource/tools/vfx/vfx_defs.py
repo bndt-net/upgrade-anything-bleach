@@ -19,7 +19,10 @@ def M(kind, **kw):
     return ("M", kind, kw)
 
 
-def E(kind, length, budget="MEDIUM", color="WHITE", layers=(), shake=None, fov=None, loop=False, moving=False, doc=""):
+def E(kind, length, budget="MEDIUM", color="WHITE", layers=(), shake=None, fov=None, loop=False, moving=False, doc="",
+      charge=0):
+    """charge: the release tick of a wind-up. Played through Vfx.charge, ticks 0 to it are stretched over the caller's
+    wind-up and the layers emitted before it are carried with the caster's hand."""
     flat = []
     for layer in layers:
         if isinstance(layer, list):
@@ -27,7 +30,7 @@ def E(kind, length, budget="MEDIUM", color="WHITE", layers=(), shake=None, fov=N
         else:
             flat.append(layer)
     return dict(kind=kind, length=length, budget=budget, color=color, layers=flat, shake=shake, fov=fov, loop=loop,
-                moving=moving, doc=doc)
+                moving=moving, doc=doc, charge=charge)
 
 
 # ------------------------------------------------------------------------------------------------ building blocks
@@ -1030,3 +1033,9 @@ from vfx_hollow import HOLLOW, HOLLOW_VARIANTS  # noqa: E402
 
 _merge(HOLLOW)
 VARIANTS |= HOLLOW_VARIANTS
+
+# Pass 5 (vfx_pass5.py): charges that follow their caster and are stretched to its wind-up; the moves that had stand-ins.
+from vfx_pass5 import CHARGES, MOVES  # noqa: E402
+
+_merge(CHARGES)
+_merge(MOVES)

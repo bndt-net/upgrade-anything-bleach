@@ -78,10 +78,10 @@ final class Abilities {
         int cooldown = keys == SoulData.PATH_QUINCY ? Quincy.key(player, ability)
                 : keys == SoulData.PATH_FULLBRINGER ? Fullbring.key(player, ability)
                 : keys == SoulData.PATH_HOLLOW ? Hollow.key(player, ability) : switch (ability) {
-            case RELEASE -> release(player);
+            case RELEASE -> releaseKey(player);
             case SPECIAL -> special(player);
             case SHUNPO -> shunpo(player);
-            case MASK -> mask(player);
+            case MASK -> kido(player);
             case STRIKE, GUARD, SENSE -> 0; // handled above (Stances)
         };
         if (cooldown > 0) {
@@ -94,6 +94,7 @@ final class Abilities {
         READY.remove(player.getUUID());
         AIR_SHUNPO.remove(player.getUUID());
         Techniques.forget(player);
+        Arts.forget(player);
         PathEvents.forget(player);
         Unbound.forget(player);
     }
@@ -103,6 +104,69 @@ final class Abilities {
         if (player.onGround()) {
             AIR_SHUNPO.remove(player.getUUID());
         }
+    }
+
+    // ------------------------------------------------------------------ the Soul Reaper's key routing (shared with the HUD)
+
+    /** Sneak + Z wears or takes off the Hollow Mask once it is earned (stage 4, or any stage in Creative), or while worn. */
+    static boolean maskKey(Player player, boolean sneak) {
+        return sneak && (Progression.get(player).masked() || Unbound.active(player) || Progression.get(player).stage() >= Stage.VISORED);
+    }
+
+    /** Z releases (or seals) the Zanpakuto in hand when it is the player's own and has a form to give. */
+    static boolean mayRelease(Player player) {
+        ItemStack held = player.getMainHandItem();
+        return ZanpakutoItem.formOf(held) >= 0 && Imprint.mayUse(held, player) && Unbound.maxRelease(player) != ZanpakutoItem.SEALED;
+    }
+
+    /** The released form whose techniques V answers with: the held sword matches the current release. Null when sealed. */
+    static ZanpakutoSpirit.@org.jspecify.annotations.Nullable Form releasedForm(Player player) {
+        ItemStack held = player.getMainHandItem();
+        int form = ZanpakutoItem.formOf(held);
+        int release = Unbound.release(player);
+        if (release == ZanpakutoItem.SEALED || form != release || !Imprint.mayUse(held, player)) {
+            return null;
+        }
+        ZanpakutoSpirit spirit = ZanpakutoItem.spiritOf(held);
+        return spirit == null ? null : spirit.form(form);
+    }
+
+    /** Z off the sword: the Counter Stance. */
+    static PathTechnique releaseArt() {
+        return PathTechnique.COUNTER_STANCE;
+    }
+
+    /** V while sealed and unmasked: the Zanjutsu Cut; Sneak + V: Senka. */
+    static PathTechnique sealedArt(boolean sneak) {
+        return sneak ? PathTechnique.SENKA : PathTechnique.ZANJUTSU_CUT;
+    }
+
+    /** N: Hado by stage (Byakurai, Shakkaho, Sokatsui); Sneak + N: Bakudo by stage (Sai, Hainawa, Rikujokoro). */
+    static PathTechnique kidoArt(Player player, boolean sneak) {
+        int stage = Unbound.stage(player);
+        if (stage >= Stage.BANKAI) {
+            return sneak ? PathTechnique.RIKUJOKORO : PathTechnique.SOKATSUI;
+        }
+        if (stage >= Stage.SHIKAI) {
+            return sneak ? PathTechnique.HAINAWA : PathTechnique.SHAKKAHO;
+        }
+        return sneak ? PathTechnique.SAI : PathTechnique.BYAKURAI;
+    }
+
+    private static int releaseKey(ServerPlayer player) {
+        if (maskKey(player, player.isShiftKeyDown())) {
+            return mask(player);
+        }
+        if (mayRelease(player)) {
+            return release(player);
+        }
+        PathTechniques.use(player, releaseArt());
+        return 0;
+    }
+
+    private static int kido(ServerPlayer player) {
+        PathTechniques.use(player, kidoArt(player, player.isShiftKeyDown()));
+        return 0;
     }
 
     // ------------------------------------------------------------------ Release
@@ -132,6 +196,7 @@ final class Abilities {
         }
         Unbound.setRelease(player, next);
         CombatEvents.matchHeldSword(player);
+        com.bleachmod.anim.Poses.release(player, next); // the planted release stance (anim lane)
         ZanpakutoSpirit spirit = ZanpakutoItem.spiritOf(player.getMainHandItem());
         if (spirit == null) {
             spirit = ZanpakutoSpirit.ZANGETSU;
@@ -159,33 +224,26 @@ final class Abilities {
             if (!Unbound.pay(player, CombatStats.COST_CERO * Skills.bonus(player, SkillStat.CERO_COST))) {
                 return 0;
             }
-            Vfx.play(level, player.getEyePosition().add(player.getLookAngle()), VfxKind.CERO_CHARGE, player.getLookAngle(), 1f, MASK_CERO_COLOR);
-            Projectiles.shoot(player, ProjectileKind.CERO, CombatStats.PLAYER_CERO_DAMAGE * Skills.bonus(player, SkillStat.CERO_DAMAGE),
-                    CombatStats.CERO_SPEED);
-            level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.8f, 1.4f);
-            if (Unbound.earnedMask(data)) {
-                Quests.trigger(player, QuestEvent.ABILITY, "cero", 1);
-            }
+            float damage = CombatStats.PLAYER_CERO_DAMAGE * Skills.bonus(player, SkillStat.CERO_DAMAGE);
+            boolean earned = Unbound.earnedMask(data);
+            // The key's cooldown (COOLDOWN_CERO) is longer than the wind-up, so a second press while it gathers does nothing.
+            Delayed.charge(player, CombatStats.CERO_CHARGE_TICKS, VfxKind.CERO_CHARGE, 1f, MASK_CERO_COLOR, () -> {
+                Projectiles.shoot(player, ProjectileKind.CERO, damage, CombatStats.CERO_SPEED);
+                level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.8f, 1.4f);
+                if (earned) {
+                    Quests.trigger(player, QuestEvent.ABILITY, "cero", 1);
+                }
+            });
             return CombatStats.COOLDOWN_CERO;
         }
-        ItemStack held = player.getMainHandItem();
-        int form = ZanpakutoItem.formOf(held);
-        int release = Unbound.release(player);
-        if (release == ZanpakutoItem.SEALED || form != release) {
-            player.sendOverlayMessage(Component.translatable("message.bleachmod.need_shikai"));
-            return 0;
-        }
-        if (!Imprint.mayUse(held, player)) {
-            player.sendOverlayMessage(Component.translatable("message.bleachmod.not_your_blade"));
-            return 0;
-        }
-        ZanpakutoSpirit spirit = ZanpakutoItem.spiritOf(held);
-        ZanpakutoSpirit.Form released = spirit == null ? null : spirit.form(form);
+        ZanpakutoSpirit.Form released = releasedForm(player);
         if (released == null) {
+            // Sealed (or no sword of one's own in hand): the Zanjutsu Cut, Sneak + V Senka.
+            PathTechniques.use(player, sealedArt(player.isShiftKeyDown()));
             return 0;
         }
         // Each technique keeps its own cooldown (see Techniques), so the key itself has none.
-        Techniques.use(player, released.technique(player.isShiftKeyDown()), form);
+        Techniques.use(player, released.technique(player.isShiftKeyDown()), ZanpakutoItem.formOf(player.getMainHandItem()));
         return 0;
     }
 
@@ -223,6 +281,7 @@ final class Abilities {
         player.teleportTo(player.getX() + offset.x, player.getY() + offset.y, player.getZ() + offset.z);
         player.resetFallDistance();
         Skills.onFlashStep(player);
+        com.bleachmod.anim.Poses.play(player, com.bleachmod.anim.Pose.FLASH, 0, 1f); // the flash-step lean (anim lane)
         Vfx.play(level, start, VfxKind.SHUNPO, offset, 1f, SPIRIT_COLOR);
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 0.5f, 1.9f);
         if (earned) { // a Creative-only Shunpo neither steers an Asauchi's spirit nor counts for quests

@@ -103,10 +103,12 @@ public final class Quests {
 
     private static void update(ServerPlayer player, QuestEvent type, Step step) {
         QuestData data = QuestData.get(player);
-        // Decide the open quests first, so one event never also counts for a quest it unlocks.
+        // Decide the open quests first, so one event never also counts for a quest it unlocks. A quest of another path
+        // never counts (QuestBook.counts): its events are not this player's to make.
+        int path = Progression.path(player);
         List<QuestBook.Quest> open = new ArrayList<>();
         for (QuestBook.Quest q : QuestBook.all()) {
-            if (data.isActive(q)) {
+            if (QuestBook.counts(q, path) && data.isActive(q)) {
                 open.add(q);
             }
         }
@@ -292,7 +294,7 @@ public final class Quests {
         payItems(player, quest);
         payBonus(player, quest);
         if (quest.id().equals(data.pinned)) {
-            data.pinned = nextOpen(data);
+            data.pinned = nextOpen(data, Progression.path(player));
         }
         player.sendSystemMessage(Component.translatable("quest.bleachmod.claimed", Component.translatable(quest.key("title"))));
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, player.getSoundSource(), 0.6f, 1.4f);
@@ -346,9 +348,12 @@ public final class Quests {
         }
     }
 
-    /** The first quest in book order that is open or waiting to be claimed, or "" if none. */
-    private static String nextOpen(QuestData data) {
+    /** The first quest in book order the player sees that is open or waiting to be claimed, or "" if none. */
+    private static String nextOpen(QuestData data, int path) {
         for (QuestBook.Quest q : QuestBook.all()) {
+            if (!QuestBook.shows(q, path)) {
+                continue;
+            }
             QuestState s = data.state(q);
             if (s == QuestState.ACTIVE || s == QuestState.COMPLETE) {
                 return q.id();

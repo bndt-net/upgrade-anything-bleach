@@ -31,8 +31,21 @@ public final class Projectiles {
         return shoot(shooter, kind, damage, speed, aim);
     }
 
+    /**
+     * Fires {@code kind} from the shooter's eyes the way it is looking, at {@code size} times its normal size (drawn shot,
+     * trail, burst and crater; see {@link BleachProjectile#setSize}). Set before the spawn, so clients get it with the shot.
+     */
+    public static @Nullable BleachProjectile shoot(LivingEntity shooter, ProjectileKind kind, float damage, float speed, float size) {
+        return shoot(shooter, kind, damage, speed, shooter.getLookAngle(), size);
+    }
+
     /** Fires {@code kind} from the shooter's eyes along {@code direction} (any length). */
     public static @Nullable BleachProjectile shoot(LivingEntity shooter, ProjectileKind kind, float damage, float speed, Vec3 direction) {
+        return shoot(shooter, kind, damage, speed, direction, 1f);
+    }
+
+    private static @Nullable BleachProjectile shoot(LivingEntity shooter, ProjectileKind kind, float damage, float speed, Vec3 direction,
+                                                    float size) {
         if (!(shooter.level() instanceof ServerLevel level) || direction.lengthSqr() < 1.0E-6) {
             return null;
         }
@@ -41,6 +54,7 @@ public final class Projectiles {
             return null;
         }
         BleachProjectile projectile = new BleachProjectile(shooter, kind, damage);
+        projectile.setSize(size);
         projectile.shoot(direction.x, direction.y, direction.z, speed, 0f);
         level.addFreshEntity(projectile);
         return projectile;

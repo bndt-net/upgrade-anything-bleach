@@ -50,6 +50,8 @@ final class Techniques {
     private static final int BLOOD_COLOR = 0xB0102C;
     private static final int RED_BEAM_COLOR = 0xE0201A;
     private static final int STING_COLOR = 0xFFD23A;
+    /** Bankai Getsuga Tensho's black-red (the GETSUGA_BLACK projectile's colour). */
+    private static final int TENSA_RED = 0x9A0F12;
 
     /** Game time at which each player's techniques are ready again. */
     private static final Map<UUID, Map<Technique, Long>> READY = new HashMap<>();
@@ -86,13 +88,17 @@ final class Techniques {
             return false;
         }
         ready.put(technique, now + Math.round(technique.cooldown() * Skills.bonus(player, SkillStat.TECHNIQUE_COOLDOWN)));
-        technique.act.run(player, level);
-        player.sendOverlayMessage(Component.translatable(technique.nameKey()));
         // A technique only Creative allows (a form not yet earned, someone else's sword) counts for no quest.
-        if (Unbound.earned(player, player.getMainHandItem(), form)) {
+        boolean earned = Unbound.earned(player, player.getMainHandItem(), form);
+        Delayed.beginAct();
+        technique.act.run(player, level);
+        com.bleachmod.anim.Poses.technique(player, technique, form); // the body's pose (anim lane)
+        player.sendOverlayMessage(Component.translatable(technique.nameKey()));
+        // A charged technique counts when its shot leaves (Delayed.charge), not at the press.
+        Delayed.endAct(!earned ? null : () -> {
             Quests.trigger(player, QuestEvent.ABILITY, technique.id(), 1);
             Quests.trigger(player, QuestEvent.ABILITY, form == ZanpakutoItem.BANKAI ? "bankai_special" : "shikai_special", 1);
-        }
+        });
         return true;
     }
 
@@ -107,9 +113,13 @@ final class Techniques {
         sound(level, player, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f);
     }
 
+    /** Bankai Getsuga Tensho: the black Reiatsu gathers on the blade, then the cut. */
     static void getsugaBlack(ServerPlayer player, ServerLevel level) {
-        Projectiles.shoot(player, ProjectileKind.GETSUGA_BLACK, CombatStats.GETSUGA_BLACK_DAMAGE, CombatStats.GETSUGA_SPEED);
-        sound(level, player, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f);
+        // GETSUGA_CHARGE: a black crescent with a red edge grows on the blade.
+        Delayed.charge(player, CombatStats.GETSUGA_BLACK_CHARGE_TICKS, VfxKind.GETSUGA_CHARGE, CombatStats.GETSUGA_BLACK_CHARGE_SCALE, TENSA_RED, () -> {
+            Projectiles.shoot(player, ProjectileKind.GETSUGA_BLACK, CombatStats.GETSUGA_BLACK_DAMAGE, CombatStats.GETSUGA_SPEED);
+            sound(level, player, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f);
+        });
     }
 
     // ================================================================== Hyorinmaru
@@ -121,9 +131,13 @@ final class Techniques {
     }
 
     static void ryusenka(ServerPlayer player, ServerLevel level) {
-        Projectiles.shoot(player, ProjectileKind.RYUSENKA, CombatStats.RYUSENKA_DAMAGE, CombatStats.RYUSENKA_SPEED);
-        sound(level, player, SoundEvents.PLAYER_HURT_FREEZE, 1f, 0.4f);
-        sound(level, player, SoundEvents.ENDER_DRAGON_GROWL, 0.5f, 1.4f);
+        // ICE_CHARGE in Hyorinmaru's ice blue.
+        Delayed.charge(player, CombatStats.RYUSENKA_CHARGE_TICKS, VfxKind.ICE_CHARGE, CombatStats.RYUSENKA_CHARGE_SCALE,
+                ZanpakutoSpirit.HYORINMARU.color(), () -> {
+                    Projectiles.shoot(player, ProjectileKind.RYUSENKA, CombatStats.RYUSENKA_DAMAGE, CombatStats.RYUSENKA_SPEED);
+                    sound(level, player, SoundEvents.PLAYER_HURT_FREEZE, 1f, 0.4f);
+                    sound(level, player, SoundEvents.ENDER_DRAGON_GROWL, 0.5f, 1.4f);
+                });
     }
 
     // ================================================================== Sode no Shirayuki
@@ -235,11 +249,7 @@ final class Techniques {
     }
 
     static void hikotsuTaiho(ServerPlayer player, ServerLevel level) {
-        Vfx.play(level, player.getEyePosition(), VfxKind.HIKOTSU_TAIHO_CHARGE, player.getLookAngle(), 1f, ZanpakutoSpirit.ZABIMARU.color());
-        Delayed.after(CombatStats.HIKOTSU_CHARGE_TICKS, () -> {
-            if (!stillThere(player, level)) {
-                return;
-            }
+        Delayed.charge(player, CombatStats.HIKOTSU_CHARGE_TICKS, VfxKind.HIKOTSU_TAIHO_CHARGE, 1f, ZanpakutoSpirit.ZABIMARU.color(), () -> {
             BleachProjectile beam = Projectiles.shoot(player, ProjectileKind.HIKOTSU_TAIHO, CombatStats.HIKOTSU_DAMAGE, CombatStats.HIKOTSU_SPEED);
             if (beam != null) {
                 beam.setBlast(CombatStats.HIKOTSU_BLAST);
@@ -378,10 +388,14 @@ final class Techniques {
     }
 
     static void jakuhoRaikoben(ServerPlayer player, ServerLevel level) {
-        Projectiles.shoot(player, ProjectileKind.RAIKOBEN_MISSILE, CombatStats.RAIKOBEN_DAMAGE, CombatStats.RAIKOBEN_SPEED);
-        Vec3 look = player.getLookAngle();
-        launch(player, new Vec3(-look.x * CombatStats.RAIKOBEN_RECOIL, 0.35, -look.z * CombatStats.RAIKOBEN_RECOIL));
-        Vfx.play(level, player.getEyePosition(), VfxKind.RAIKOBEN_LAUNCH, look, 1f, ZanpakutoSpirit.SUZUMEBACHI.color());
+        // RAIKOBEN_CHARGE: reticles lock on along the line of fire, in Suzumebachi's gold.
+        Delayed.charge(player, CombatStats.RAIKOBEN_CHARGE_TICKS, VfxKind.RAIKOBEN_CHARGE, CombatStats.RAIKOBEN_CHARGE_SCALE,
+                ZanpakutoSpirit.SUZUMEBACHI.color(), () -> {
+                    Projectiles.shoot(player, ProjectileKind.RAIKOBEN_MISSILE, CombatStats.RAIKOBEN_DAMAGE, CombatStats.RAIKOBEN_SPEED);
+                    Vec3 look = player.getLookAngle();
+                    launch(player, new Vec3(-look.x * CombatStats.RAIKOBEN_RECOIL, 0.35, -look.z * CombatStats.RAIKOBEN_RECOIL));
+                    Vfx.play(level, player.getEyePosition(), VfxKind.RAIKOBEN_LAUNCH, look, 1f, ZanpakutoSpirit.SUZUMEBACHI.color());
+                });
     }
 
     // ================================================================== shared rules

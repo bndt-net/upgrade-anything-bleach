@@ -6,6 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.bleachmod.progression.SoulData;
+
 /**
  * The whole quest line in one table (Design/Quests.md). COMMON class: the server uses it to decide progress, the client to
  * draw the book. Text lives in the lang file under {@code quest.bleachmod.<id>.title / .desc / .obj<i>} (and
@@ -31,9 +33,10 @@ public final class QuestBook {
      * @param honour completing it grants a title, shown under the book's header
      * @param main   a link of the main line: each one needs the one before it (the chain the pack's quest screen draws)
      * @param finale the end of its chapter: pays {@link #FINALE_BONUS} times its tier
+     * @param role   the path the quest belongs to ({@code SoulData.PATH_*}), or {@link #EVERY_ROLE}: see {@link #counts}
      */
     public record Quest(String id, int chapter, String icon, List<String> requires, List<Objective> objectives, List<Reward> items,
-                        int xp, int kan, boolean honour, boolean main, boolean finale) {
+                        int xp, int kan, boolean honour, boolean main, boolean finale, int role) {
         public String key(String part) {
             return "quest.bleachmod." + id + "." + part;
         }
@@ -81,7 +84,9 @@ public final class QuestBook {
     public static final int MAX_REWARD_ITEMS = 6;
 
     /** Chapter numbers are 1-based; names come from {@code quest.bleachmod.chapter.<n>}. */
-    public static final int CHAPTERS = 15;
+    public static final int CHAPTERS = 17;
+    /** {@link Quest#role} of a quest every path can do. */
+    public static final int EVERY_ROLE = SoulData.PATH_NONE;
 
     private static final Map<String, Quest> BY_ID = new LinkedHashMap<>();
     private static final List<Quest> ALL = new ArrayList<>();
@@ -90,6 +95,7 @@ public final class QuestBook {
 
     // Item specs for HAVE_ITEM / CHARM (see QuestChecks): "path", "#tag" (distinct items), "*" (any), "...@component[.field]>=n".
     private static final String ANY = "*";
+    private static final int QUINCY = SoulData.PATH_QUINCY, FULLBRINGER = SoulData.PATH_FULLBRINGER, HOLLOW = SoulData.PATH_HOLLOW;
 
     // Rewards (Design/Quests.md, "Rewards"). Every quest pays its tier in Kan and spirit XP; main-line quests and chapter
     // ends add things to use. Discipline 10: Asauchi, Hell Butterfly, Garganta Shard, mask shards and Hollow drops are
@@ -107,19 +113,24 @@ public final class QuestBook {
                 .give("spirit_thread", 2).give("bandage", 3).xp(150).pay(Tier.MODEST).add();
 
         // ============================================================ Chapter 2: Zanpakuto
+        // The sword quests are the Soul Reaper's own (role). The main line runs through STAGE objectives, which every path
+        // reaches at its own stage (Paths.md: Shikai / Ginrei Kojaku / Clad Fullbring / Adjuchas, then the third stage), so
+        // the shared chapters open for all four roles. "shikai_special" is fired by every path's stage-2 technique
+        // (PathTechnique.Tier.SHIKAI), so First Technique is shared too.
         q("sleep_with_your_sword", 2, "meditation_mat").needs("substitute").obj(QuestEvent.JINZEN_SECOND, "", 60)
-                .give("reishi_crystal", 4).give("green_tea", 2).pay(Tier.EASY).main().add();
+                .give("reishi_crystal", 4).give("green_tea", 2).pay(Tier.EASY).role(SoulData.PATH_SOUL_REAPER).add();
         q("a_blade_of_your_own", 2, "asauchi").needs("sleep_with_your_sword").obj(QuestEvent.IMPRINT_COMPLETE, "", 1)
-                .give("hell_butterfly", 1).give("reishi_crystal", 4).xp(200).pay(Tier.MODEST).main().add();
-        q("ask_its_name", 2, "name_slip").needs("a_blade_of_your_own").obj(QuestEvent.STAGE, "2", 1)
+                .give("hell_butterfly", 1).give("reishi_crystal", 4).xp(200).pay(Tier.MODEST).role(SoulData.PATH_SOUL_REAPER).add();
+        q("ask_its_name", 2, "name_slip").needs("substitute").obj(QuestEvent.STAGE, "2", 1)
                 .give("tempering_stone", 1).give("spirit_thread", 2).give("soul_candy", 4).xp(300).pay(Tier.FAIR).main().finale().add();
         q("first_technique", 2, "tempering_stone").needs("ask_its_name").obj(QuestEvent.ABILITY, "shikai_special", 10)
                 .give("tempering_stone", 1).give("reishi_crystal", 4).pay(Tier.MODEST).add();
         q("flash_step", 2, "onmitsu_tabi").needs("substitute").obj(QuestEvent.ABILITY, "shunpo", 25)
-                .give("soul_candy", 3).pay(Tier.EASY).add();
+                .give("soul_candy", 3).pay(Tier.EASY).role(SoulData.PATH_SOUL_REAPER).add();
 
         // ============================================================ Chapter 3: Soul Society
-        q("gate_between_worlds", 3, "hell_butterfly").needs("a_blade_of_your_own").obj(QuestEvent.OPEN_GATE, "senkaimon", 1)
+        // Any awakened path may open a Senkaimon (Paths.md "Shared rules"); Hell Butterflies are also found as loot.
+        q("gate_between_worlds", 3, "hell_butterfly").needs("ask_its_name").obj(QuestEvent.OPEN_GATE, "senkaimon", 1)
                 .give("spirit_lantern", 4).give("onigiri", 4).xp(150).pay(Tier.MODEST).add();
         q("rukongai", 3, "rukon_planks").needs("gate_between_worlds").obj(QuestEvent.ENTER_DIMENSION, "soul_society", 1)
                 .give("dango", 6).give("bento", 1).xp(300).pay(Tier.FAIR).finale().add();
@@ -141,18 +152,20 @@ public final class QuestBook {
                 .pay(Tier.SEVERE).main().finale().add();
 
         // ============================================================ Chapter 5: Hollowfication
+        // The main line ends at Ban-kai: from here every path goes its own way. The Horned Hollow is everyone's (it is the
+        // Quincy's and the Hollow's stage-4 deed); the mask is the Soul Reaper's alone, and a Fullbringer has no stage 4.
         q("the_other_me", 5, "vasto_horned_mask").needs("bankai").obj(QuestEvent.KILL_HOLLOW, "vasto_horned", 1)
-                .give("healing_salve", 4).give("minecraft:golden_apple", 2).xp(2000).pay(Tier.LEGEND).main().add();
+                .give("healing_salve", 4).give("minecraft:golden_apple", 2).xp(2000).pay(Tier.LEGEND).add();
         q("visored", 5, "hollow_mask").needs("the_other_me").obj(QuestEvent.STAGE, "4", 1)
-                .give("vasto_core", 5).give("minecraft:golden_apple", 2).pay(Tier.SEVERE).main().add();
+                .give("vasto_core", 5).give("minecraft:golden_apple", 2).pay(Tier.SEVERE).role(SoulData.PATH_SOUL_REAPER).add();
         q("cero", 5, "cero").needs("visored").obj(QuestEvent.ABILITY, "cero", 10)
-                .give("soul_candy", 8).xp(2000).pay(Tier.HARD).add();
+                .give("soul_candy", 8).xp(2000).pay(Tier.HARD).role(SoulData.PATH_SOUL_REAPER).add();
         // Mask mastery (Design/Expansion.md 21.2): "mask_mastery" fires once per extra second earned (cap 60).
         q("the_mask_holds", 5, "hollow_mask").needs("visored", "garganta").obj(QuestEvent.ABILITY, "mask_mastery", 1)
-                .give("moon_salve", 2).xp(500).pay(Tier.FAIR).main().add();
+                .give("moon_salve", 2).xp(500).pay(Tier.FAIR).role(SoulData.PATH_SOUL_REAPER).add();
         q("mastery_of_the_mask", 5, "hollow_mask").needs("the_mask_holds").obj(QuestEvent.ABILITY, "mask_mastery", 60)
                 .give("hollow_mask_shard", 1).give("tempering_stone", 2).give("minecraft:netherite_ingot", 1)
-                .give("minecraft:enchanted_golden_apple", 1).pay(Tier.LEGEND).main().finale().add();
+                .give("minecraft:enchanted_golden_apple", 1).pay(Tier.LEGEND).role(SoulData.PATH_SOUL_REAPER).finale().add();
 
         // ============================================================ Chapter 6: Spirit Sense
         q("something_watching", 6, "soul_handbook").obj(QuestEvent.LATENT, "", 5)
@@ -350,7 +363,7 @@ public final class QuestBook {
         q("silver_tubes", 12, "ginto").obj(QuestEvent.PATH, "2", 1)
                 .obj(QuestEvent.ABILITY, "ginto_heizen", 1).obj(QuestEvent.ABILITY, "ginto_gritz", 1)
                 .obj(QuestEvent.ABILITY, "ginto_wolke", 1).obj(QuestEvent.ABILITY, "ginto_sprenger", 1)
-                .give("reishi_crystal", 3).pay(Tier.HARD).add();
+                .give("reishi_crystal", 3).pay(Tier.HARD).role(SoulData.PATH_QUINCY).add();
 
         // ============================================================ Chapter 13: Kan and Trade
         q("coin_of_the_realm", 13, "kan_coin").have("kan_coin", 1)
@@ -408,28 +421,65 @@ public final class QuestBook {
         // PathTechniques), only for what the player has earned; "devour" once per meal and "hierro_block" per blow
         // (combat/Hollow). Descorrer also fires its own technique id, which tells it from a Garganta Shard.
         q("chain_breaks", 15, "broken_chain").obj(QuestEvent.PATH, "4", 1)
-                .give("onigiri", 4).give("bandage", 2).pay(Tier.EASY).add();
+                .give("onigiri", 4).give("bandage", 2).pay(Tier.EASY).role(HOLLOW).add();
         q("first_meal", 15, "bound_mask").needs("chain_breaks").obj(QuestEvent.ABILITY, "devour", 5)
-                .give("soul_candy", 3).pay(Tier.EASY).add();
+                .give("soul_candy", 3).pay(Tier.EASY).role(HOLLOW).add();
         q("tooth_and_claw", 15, "adjuchas_fang").needs("chain_breaks").obj(QuestEvent.ABILITY, "rend", 20)
-                .give("bandage", 3).pay(Tier.EASY).add();
+                .give("bandage", 3).pay(Tier.EASY).role(HOLLOW).add();
         q("what_menos_become", 15, "menos_shard").needs("first_meal").obj(QuestEvent.STAGE, "2", 1)
-                .give("soul_candy", 4).give("healing_salve", 2).xp(300).pay(Tier.FAIR).add();
+                .give("soul_candy", 4).give("healing_salve", 2).xp(300).pay(Tier.FAIR).role(HOLLOW).add();
         q("hollow_flash", 15, "cero").needs("what_menos_become").obj(QuestEvent.ABILITY, "cero", 10)
-                .give("soul_candy", 4).pay(Tier.MODEST).add();
+                .give("soul_candy", 4).pay(Tier.MODEST).role(HOLLOW).add();
         q("the_mask_breaks", 15, "bound_mask").needs("what_menos_become").obj(QuestEvent.STAGE, "3", 1)
-                .give("healing_salve", 4).give("minecraft:golden_apple", 2).pay(Tier.SEVERE).add();
+                .give("healing_salve", 4).give("minecraft:golden_apple", 2).pay(Tier.SEVERE).role(HOLLOW).add();
         q("sound_not_flash", 15, "onmitsu_tabi").needs("the_mask_breaks").obj(QuestEvent.ABILITY, "sonido", 25)
-                .give("soul_candy", 3).pay(Tier.EASY).add();
+                .give("soul_candy", 3).pay(Tier.EASY).role(HOLLOW).add();
         q("skin_of_iron", 15, "hierro_plate").needs("the_mask_breaks").obj(QuestEvent.ABILITY, "hierro_block", 30)
-                .give("moon_salve", 2).pay(Tier.MODEST).add();
+                .give("moon_salve", 2).pay(Tier.MODEST).role(HOLLOW).add();
         q("road_of_ones_own", 15, "garganta_shard").needs("the_mask_breaks").obj(QuestEvent.ABILITY, "descorrer", 1)
-                .give("healing_salve", 2).give("onigiri", 4).pay(Tier.FAIR).add();
+                .give("healing_salve", 2).give("onigiri", 4).pay(Tier.FAIR).role(HOLLOW).add();
         q("return_of_the_blade", 15, "arrancar_zanpakuto").needs("the_mask_breaks").obj(QuestEvent.ABILITY, "resurreccion", 1)
                 .give("minecraft:golden_apple", 4).give("minecraft:diamond", 6).give("moon_salve", 2)
-                .pay(Tier.LEGEND).finale().add();
+                .pay(Tier.LEGEND).role(HOLLOW).finale().add();
         q("gran_rey_cero", 15, "cero").needs("return_of_the_blade").obj(QuestEvent.ABILITY, "gran_rey_cero", 3)
-                .give("soul_candy", 8).pay(Tier.HARD).add();
+                .give("soul_candy", 8).pay(Tier.HARD).role(HOLLOW).add();
+
+        // ============================================================ Chapter 16: The Last Quincy
+        // The Quincy's own chapter (Design/Quests.md "Chapters 16 and 17"), shown to Quincy only. The first quest's PATH
+        // objective also keeps the rest sealed in the pack's quest screen for the other roles. Arrows fire ABILITY
+        // heilig_pfeil per shot (combat/Quincy via PathTechniques); "arrows landed" fires nothing, so shots are counted.
+        q("the_cross_answers", 16, "quincy_cross").obj(QuestEvent.PATH, "2", 1)
+                .give("onigiri", 4).give("bandage", 2).pay(Tier.EASY).role(QUINCY).add();
+        q("holy_arrows", 16, "heilig_pfeil").needs("the_cross_answers").obj(QuestEvent.ABILITY, "heilig_pfeil", 50)
+                .give("soul_candy", 3).pay(Tier.EASY).role(QUINCY).add();
+        q("ginrei_kojaku", 16, "quincy_cross").needs("holy_arrows").obj(QuestEvent.STAGE, "2", 1)
+                .give("soul_candy", 4).give("healing_salve", 2).xp(300).pay(Tier.FAIR).role(QUINCY).add();
+        q("rain_and_vein", 16, "ginto_filled").needs("ginrei_kojaku")
+                .obj(QuestEvent.ABILITY, "licht_regen", 10).obj(QuestEvent.ABILITY, "blut_vene", 3)
+                .give("ginto_filled", 4).give("soul_candy", 4).pay(Tier.MODEST).role(QUINCY).add();
+        q("vollstandig", 16, "quincy_cross").needs("ginrei_kojaku").obj(QuestEvent.STAGE, "3", 1)
+                .give("healing_salve", 4).give("minecraft:golden_apple", 2).pay(Tier.SEVERE).role(QUINCY).add();
+        q("sklaverei", 16, "ginto_filled").needs("vollstandig").obj(QuestEvent.ABILITY, "sklaverei", 1)
+                .give("minecraft:golden_apple", 4).give("minecraft:diamond", 6).give("ginto_filled", 8).give("moon_salve", 2)
+                .pay(Tier.LEGEND).role(QUINCY).finale().add();
+
+        // ============================================================ Chapter 17: The Soul of Things
+        // The Fullbringer's own chapter, shown to Fullbringers only; gated like chapter 16. Fragments absorbed through the
+        // Focus fire nothing, so stage 2 itself (STAGE 2) stands for them. Fullbring ends at stage 3.
+        q("the_memento_wakes", 17, "fullbring_focus").obj(QuestEvent.PATH, "3", 1)
+                .give("onigiri", 4).give("bandage", 2).pay(Tier.EASY).role(FULLBRINGER).add();
+        q("kick_and_step", 17, "fullbring_focus").needs("the_memento_wakes")
+                .obj(QuestEvent.ABILITY, "dirty_boots", 10).obj(QuestEvent.ABILITY, "bringer_light", 25)
+                .give("soul_candy", 3).pay(Tier.EASY).role(FULLBRINGER).add();
+        q("clad_in_bone", 17, "fullbring_focus").needs("kick_and_step").obj(QuestEvent.STAGE, "2", 1)
+                .give("soul_candy", 4).give("healing_salve", 2).xp(300).pay(Tier.FAIR).role(FULLBRINGER).add();
+        q("soul_pull", 17, "fullbring_focus").needs("clad_in_bone").obj(QuestEvent.ABILITY, "soul_pull", 10)
+                .give("soul_candy", 4).pay(Tier.MODEST).role(FULLBRINGER).add();
+        q("completed_fullbring", 17, "fullbring_focus").needs("clad_in_bone").obj(QuestEvent.STAGE, "3", 1)
+                .give("healing_salve", 4).give("minecraft:golden_apple", 2).pay(Tier.SEVERE).role(FULLBRINGER).add();
+        q("la_muerte", 17, "fullbring_focus").needs("completed_fullbring").obj(QuestEvent.ABILITY, "la_muerte", 3)
+                .give("minecraft:golden_apple", 4).give("minecraft:diamond", 6).give("moon_salve", 2)
+                .pay(Tier.LEGEND).role(FULLBRINGER).finale().add();
 
         for (int c = 1; c <= CHAPTERS; c++) {
             int finales = 0;
@@ -462,6 +512,41 @@ public final class QuestBook {
         return out;
     }
 
+    /** Whether this quest's progress counts for a player on {@code path} (a SoulData.PATH_ constant). Server and client. */
+    public static boolean counts(Quest quest, int path) {
+        return quest.role() == EVERY_ROLE || quest.role() == path;
+    }
+
+    /**
+     * Whether the handbook shows this quest to a player on {@code path}: every quest of every role before a path is
+     * taken ({@code PATH_NONE}), afterwards only the shared ones and that path's own.
+     */
+    public static boolean shows(Quest quest, int path) {
+        return path == SoulData.PATH_NONE || counts(quest, path);
+    }
+
+    /** The quests of a chapter the handbook shows to a player on {@code path}. */
+    public static List<Quest> chapter(int chapter, int path) {
+        List<Quest> out = new ArrayList<>();
+        for (Quest q : ALL) {
+            if (q.chapter() == chapter && shows(q, path)) {
+                out.add(q);
+            }
+        }
+        return out;
+    }
+
+    /** The chapters with at least one quest shown to a player on {@code path}, in order. */
+    public static List<Integer> chapters(int path) {
+        List<Integer> out = new ArrayList<>();
+        for (int c = 1; c <= CHAPTERS; c++) {
+            if (!chapter(c, path).isEmpty()) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
     public static String chapterKey(int chapter) {
         return "quest.bleachmod.chapter." + chapter;
     }
@@ -489,6 +574,7 @@ public final class QuestBook {
         private boolean honour;
         private boolean main;
         private boolean finale;
+        private int role = EVERY_ROLE;
 
         private Builder(String id, int chapter, String icon) {
             this.id = id;
@@ -539,6 +625,12 @@ public final class QuestBook {
             return this;
         }
 
+        /** Only a player on this path (SoulData.PATH_*) sees the quest in the handbook and makes progress in it. */
+        Builder role(int path) {
+            this.role = path;
+            return this;
+        }
+
         /** The end of its chapter (one per chapter): pays {@link #FINALE_BONUS} times its tier. */
         Builder finale() {
             this.finale = true;
@@ -559,6 +651,13 @@ public final class QuestBook {
                 if (!BY_ID.containsKey(r)) {
                     throw new IllegalStateException("Quest " + id + " requires unknown or later quest " + r);
                 }
+                int needed = BY_ID.get(r).role();
+                if (needed != EVERY_ROLE && needed != role) {
+                    throw new IllegalStateException("Quest " + id + " would be shut to every other path by " + r + ", a quest of one path");
+                }
+            }
+            if (main && role != EVERY_ROLE) {
+                throw new IllegalStateException("Main-line quest " + id + " belongs to one path: the main line is every path's");
             }
             if (tier == null) {
                 throw new IllegalStateException("Quest " + id + " has no tier: every quest pays Kan and spirit XP");
@@ -587,7 +686,7 @@ public final class QuestBook {
             }
             int bonus = finale ? FINALE_BONUS : 1;
             Quest q = new Quest(id, chapter, icon, List.copyOf(requires), List.copyOf(objectives), List.copyOf(items),
-                    Math.max(xp, tier.xp) * bonus, tier.kan * bonus, honour, main, finale);
+                    Math.max(xp, tier.xp) * bonus, tier.kan * bonus, honour, main, finale, role);
             BY_ID.put(id, q);
             ALL.add(q);
         }

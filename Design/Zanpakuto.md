@@ -63,6 +63,22 @@ Base numbers come from `Progression.md` (sealed 7 / 1.6, Shikai 10 / 1.2, Bankai
 | Benihime | 9 / 1.6 | **Nake** (15): crimson blast, 9 damage, small burst (radius 2). **Sneak: Chikasumi no Tate** (18): blood-mist shield, 8 absorption points (4 hearts) for 6 s and immunity to projectiles for 2 s | 12 / 1.8 | **Restructure** (40): heals the wielder and players within 6 blocks by 10 and clears harmful effects; Nake becomes 14 damage, radius 3 |
 | Suzumebachi | 6 / 2.4 | Passive **Homonka**: a hit marks the target for 10 s; the next hit on a marked target deals 2.5 times damage and clears the mark (Death in Two Steps, tuned for a game). **Special: Flash Sting** (10): dash 6 blocks through the target you look at and strike it once | 9 / 2.0 | **Jakuho Raikoben** (50): a missile, 30 damage, blast radius 6, no block damage; the recoil throws the wielder 4 blocks back; 30 s cooldown. Homonka still applies in melee |
 
+**Second techniques (Sneak + Special), built 2026-12-04.** Every form now has two techniques. Damage, cost and cooldown are in `Balance.md`, "Key powers"; the code is `combat/Arts.java`, wired in `ZanpakutoSpirit`. Each fires `ABILITY <id>` and the Shikai or Bankai tier id like the first technique.
+
+| Spirit | Shikai Sneak + Special | Bankai Sneak + Special |
+| --- | --- | --- |
+| Zangetsu | **Rushing Cut** (`rushing_cut`): a flash step along the look, cutting all on the path | **Getsuga Jujisho** (`getsuga_jujisho`): two point-blank Getsuga crossing |
+| Hyorinmaru | **Guncho Tsurara** (`guncho_tsurara`): three volleys of icicles, each slows | **Sennen Hyoro** (`sennen_hyoro`): pillars of ice close on a spot, then freeze |
+| Sode no Shirayuki | Hakuren (unchanged) | **San no Mai: Shirafune** (`shirafune`): the blade re-grown in ice, thrust along a line |
+| Senbonzakura | **Gokei** (`gokei`): the petals close on a spot three times, half armour | Senkei (unchanged) |
+| Zabimaru | **Whip Sweep** (`whip_sweep`): a wide arc that throws foes aside | **Higa Zekko** (`higa_zekko`): the segments strike a spot from all sides, three times |
+| Ryujin Jakka | **Jokaku Enjo** (`jokaku_enjo`): a ring of fire round the wielder for 3 s | **Zanka no Tachi, North: Tenchi Kaijin** (`tenchi_kaijin`): a gathered cut along a 16-block line |
+| Shinso | **Extending Sweep** (`extending_sweep`): the blade shot out and swung sideways | Buto (unchanged) |
+| Benihime | Chikasumi no Tate (unchanged) | Restructure (unchanged) |
+| Suzumebachi | **Nigeki Kessatsu** (`nigeki_kessatsu`): a sting, then a heavy second on the same spot | **Shunko** (`shunko_strike`): Kido bursts from the back and throws everything near away |
+
+**Off the sword.** A Soul Reaper whose sword is sealed (or with no sword) keeps a Special: **Zanjutsu Cut** (`zanjutsu_cut`), and Sneak + Special **Senka** (`senka`). Z off the sword is the **Counter Stance** (`counter_stance`). Kido is on the fourth key (`Paths.md`, "Keys by role").
+
 Rules for all specials:
 
 - Computed on the server; the client only sends the key press.

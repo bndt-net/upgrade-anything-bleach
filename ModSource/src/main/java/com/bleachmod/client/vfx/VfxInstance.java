@@ -45,6 +45,17 @@ final class VfxInstance {
     boolean hold;
     /** Ended and removed from the timeline. */
     boolean dead;
+    /**
+     * A charge: the origin rides the followed entity's eyes (shifted to the hand in first person) and the direction its
+     * look, every tick; particles emitted during the wind-up are carried with it. Ends early if the caster dies.
+     */
+    boolean aim;
+    /**
+     * Graph ticks run per client tick during the wind-up ({@link VfxGraph.Effect#charge}): the graph's own wind-up over
+     * the caller's length. 1 = the graph's own timing. {@link #vclock} is the graph time reached so far.
+     */
+    float rate = 1f;
+    float vclock;
     /** The ribbon this instance feeds (MRIBBON layer), released when the instance ends. */
     VfxMesh.Ribbon ribbon;
 
@@ -59,6 +70,11 @@ final class VfxInstance {
         int k = (int) acc;
         acc -= k;
         return k;
+    }
+
+    /** In a stretched wind-up: lifetimes, velocities and mesh timings are re-timed by {@link #rate}. */
+    boolean stretched() {
+        return rate != 1f && age < graph.charge;
     }
 
     boolean hasDir() {

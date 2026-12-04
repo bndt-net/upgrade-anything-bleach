@@ -287,6 +287,7 @@ public final class QuestTest extends GameTestInstance {
                 for (String need : q.requires()) {
                     helper.assertTrue(QuestBook.get(need).main(), q.id() + " needs only main-line quests");
                 }
+                helper.assertValueEqual(q.role(), QuestBook.EVERY_ROLE, q.id() + " is on the main line, so it is every path's");
                 lastMain = q;
             }
             for (QuestBook.Reward reward : q.items()) {
@@ -305,7 +306,7 @@ public final class QuestTest extends GameTestInstance {
         for (Map.Entry<String, Integer> e : EARNED.entrySet()) {
             helper.assertValueEqual(earned.getOrDefault(e.getKey(), 0), e.getValue(), "all the " + e.getKey() + " the quests hand out");
         }
-        QuestBook.Quest end = QuestBook.get("mastery_of_the_mask");
+        QuestBook.Quest end = QuestBook.get("bankai"); // the main line is every path's: it ends where they part
         helper.assertTrue(end != null && end == lastMain && end.finale(), "the main line ends on a chapter's last quest");
     }
 

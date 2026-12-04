@@ -45,9 +45,32 @@ None of them existed before, as a world structure or as a story arc.
 - **Loot.** Chests in the armoury and the barracks, in the manner of the supply outpost: rations, gas, blades, a
   chance of cadet gear.
 
-## Still to do when they are built
+## As built (2026-12-04)
 
-- Names, squad-map groups and a row each in `StructureApart.TABLE` (also the Bleach `menos_rift`, half 16).
-- A new Upgrade Arsenal jar and patch files for the pack (`Pack/upgradearsenal/README.md`).
+All three are in the `UpgradeArsenal/` working tree, uncommitted; the mod compiles. Previews:
+`UpgradeArsenal/tools/preview/<id>.png`. None has been generated in a running game.
+
+- **Yasohachi Bridge.** `DungeonKind.YASOHACHI_BRIDGE`, plan in `DungeonBuildBridge.java`, plot 48 x 56, y -12..10.
+  Grade 2: level 5, cap 15, clear bonus 60; 40 curses plus the boss. In the `cursed_sites` set at weight 3 (the
+  others 4). Floor chests `dungeon_grade_3`, sealed chest `dungeon_clear_grade_3` (the builder first gave it the
+  Grade 1 clear table; lowered so a Grade 2 site never pays more than a Grade 1 school).
+- **Kite's Survey Camp.** `HxhSite.KITE_CAMP`, look in `HxhDesigns4.java`, half width 16. Its own set with Whale
+  Island's numbers. The field notes are a written book in the chest's loot table (`chests/hxh_kite_camp`): the
+  Hunter site code cannot put a book on a lectern.
+- **Cadet Corps Training Ground.** A jigsaw structure with one 47 x 17 x 47 template written by
+  `tools/cadet_ground.py` (the older Titan templates were saved by hand). Its own set with the Scout Regiment HQ's
+  numbers. Loot `chests/titan_cadet_barracks` and `chests/titan_cadet_armory`; scout gear stands in for cadet gear.
+- Shared files: names in `lang/en_us.json`; rows in `StructureApart.TABLE` for `hxh_kite_camp` (22, 8),
+  `cadet_training_ground` (25, 50, an estimate until the self-test measures it) and Bleach's `menos_rift` (16, 8);
+  squad-map groups in `SquadPlaces.java`; the `titans` structure tag; `LootVarietyTest` expects 41 chest tables;
+  originals of the new sets in `tools/structure_rates_baseline.json` (`kite_camp` keeps its separation).
+
+## Still to do
+
+- Run Upgrade Arsenal's self-test (`gradlew runSelfTest`); nobody has run it with these three sites.
+- Commit on `bleach-addons`, build the jar, refresh the patch files (`Pack/upgradearsenal/README.md`), rebuild the pack.
+- On the Bleach side the Menos Rift is switched on by four uncommitted pieces: `structure_set/menos_rift.json`,
+  its row in `SiteApart.TABLE`, its line in `quest/StructureGuide.java` and in the `sites` structure tag.
+- Compendium pages for the new places (Bleach: `tools/compat/build_compendium.py`; Upgrade Arsenal: a topic each).
 - Planned for a later round, Bleach: Karakura High School, the Maggot's Nest, the Colossus Boneyard
   (`Design/Structures.md`, "Planned, not built").

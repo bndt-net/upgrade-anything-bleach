@@ -1,10 +1,54 @@
-# Other paths: Quincy and Fullbringer
+# Other paths: Quincy, Fullbringer and Hollow
 
-The spec for the two paths besides Soul Reaper. A player picks a path by binding its first item; one path per player. Stage numbers, level requirements, Reiatsu, spirit XP and the ability keys are shared with the Soul Reaper path (`Progression.md`): Z release or form, X special, Sneak + X second technique, C mask or Blut Vene, V flash step, Sneak + C charms. Only what each key does changes. The numbers below are the built ones (`combat/PathStats.java`); `Balance.md` has the last word.
+The spec for the two paths besides Soul Reaper. A player picks a path by binding its first item; one path per player. Stage numbers, level requirements, Reiatsu, spirit XP and the ability keys are shared with the Soul Reaper path (`Progression.md`): Z release or form, X special, Sneak + X second technique, C the fourth key (Kido, Blut Vene, El Directo, Hierro; the Hollow Mask moved to Sneak + Z on 2026-12-04), V flash step, Sneak + C charms. Only what each key does changes; the built key table is "Keys by role" below. The numbers below are the built ones (`combat/PathStats.java`); `Balance.md` has the last word.
 
-A fourth path, the **Hollow**, is designed in the section "Hollow (Arrancar)" below (2026-12-04). It is not built yet, so its numbers are proposals.
+A fourth path, the **Hollow**, is in the section "Hollow (Arrancar)" below. It was designed and built on 2026-12-04; its numbers are the built ones in `combat/PathStats.java`.
 
-| | Soul Reaper | Quincy | Fullbringer | Hollow (designed, not built) |
+## Keys by role (built 2026-12-04)
+
+The pack binds the four move keys as **Z** (release, the doc's Z), **V** (special, the doc's X), **B** (flash step, the doc's V) and **N** (the fourth key, the doc's C). Every key does something for every role at every stage and form; sneak changes some. The routing is in `combat/Abilities.java` (Soul Reaper), `Quincy.java`, `Fullbring.java` and `Hollow.java`, and the HUD reads the same methods (`combat/KeySlots.java`). Numbers are in `Balance.md`, "Key powers".
+
+**The Hollow Mask moved.** A Soul Reaper's N is now Kido. The mask is worn and taken off with **Sneak + Z** from stage 4 (any stage in Creative); the quest trigger `ABILITY mask` is unchanged.
+
+Soul Reaper (S = Shikai or Bankai sword in hand and released; "off" = no released sword of one's own in hand):
+
+| Stage, form | Z | Sneak + Z | V | Sneak + V | B | Sneak + B | N | Sneak + N |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Counter Stance (release once earned) | as Z | Zanjutsu Cut | Senka | Shunpo | Shunpo | Byakurai | Sai |
+| 2 | release / seal | as Z | off: Zanjutsu Cut; S: the form's technique | off: Senka; S: the form's second technique | Shunpo | Shunpo | Shakkaho | Hainawa |
+| 3 | release / seal | as Z | as stage 2 | as stage 2 | Shunpo | Shunpo | Sokatsui | Rikujokoro |
+| 4 | release / seal | Hollow Mask on or off | masked: Cero | masked: Cero | Shunpo | Shunpo | Sokatsui | Rikujokoro |
+
+Quincy:
+
+| Stage, form | Z | Sneak + Z | V | Sneak + V | B | Sneak + B | N | Sneak + N |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | bow | bow | Pfeil Burst | Seele Schneider Slash | Hirenkyaku | Hirenkyaku | Heizen (Blut Vene from level 20) | Gritz |
+| 2 | bow | bow | Licht Regen | Seele Schneider Slash | Hirenkyaku | Heizen | Blut Vene | Gritz |
+| 3 | bow | Vollständig | Licht Regen | Seele Schneider Slash | Hirenkyaku | Sankt Zwinger | Blut Vene | Gritz |
+| 4, Vollständig | bow | Vollständig off | Licht Regen (24) | Seele Schneider Slash | Hirenkyaku | Sankt Zwinger | Blut Vene | **Sklaverei** (moved off V) |
+
+Fullbringer (the Fullbring Focus must be carried):
+
+| Stage, form | Z | Sneak + Z | V | Sneak + V | B | Sneak + B | N | Sneak + N |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Dirty Boots | Dirty Boots | Bringer Blast | Bringer Blast | Bringer Light | Bringer Light | El Directo | El Directo |
+| 2, Clad | Clad on or off | Dirty Boots | Bringer Blade | Soul Pull | Bringer Light | Bringer Light | El Directo | El Directo |
+| 3, Completed | Completed on or off | Dirty Boots | piercing wave | Soul Pull | Bringer Light | Bringer Light | La Muerte | El Directo |
+
+Hollow (the Bound Mask must be carried):
+
+| Stage, form | Z | Sneak + Z | V | Sneak + V | B | Sneak + B | N | Sneak + N |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Roar | Roar | Rend | Rend | Lunge | Lunge | Acid Spit | Pounce |
+| 2 | Roar | Roar | Cero | Rend | Lunge | Lunge | Acid Spit | Pounce |
+| 3 | Sealed Blade | Roar | Cero | Bala | Sonído | Descorrer | Hierro | Cero Doble |
+| 4 | Sealed Blade | Resurrección | Cero | Bala | Sonído | Descorrer | Hierro | Cero Doble |
+| 4, Resurrección | Roar (× 1.6) | Resurrección off | Gran Rey Cero | Bala | Sonído | Descorrer | Hierro | Cero Doble |
+
+Attack powers on the keys (sneak variants count; flash steps, toggles and forms do not): Soul Reaper 5 at stage 1 (Counter Stance, Zanjutsu Cut, Senka, Byakurai, Sai), 5 at stage 2 sealed and 7 with a released sword (Shakkaho and Hainawa replace Byakurai and Sai; the form's two techniques), the same at stage 3 with Sokatsui and Rikujokoro, and the Cero at stage 4; Quincy 4 at stage 1 (Pfeil Burst, Seele Schneider Slash, Heizen, Gritz; the drawn bow besides), 4 at stage 2 (Licht Regen replaces Pfeil Burst), 4 at stage 3 (Sankt Zwinger replaces Heizen; Vollständig), stage 4 Sklaverei and the 24-arrow Licht Regen; Fullbringer 3 at stage 1 (Dirty Boots, Bringer Blast, El Directo), 4 at stage 2 (Bringer Blade, Soul Pull), 5 at stage 3 (the piercing wave, La Muerte); Hollow 4 at stage 1 (Roar, Rend, Acid Spit, Pounce), 5 at stage 2 (+ Cero), 4 at stage 3 plus the Sealed Blade (Roar, Cero, Bala, Cero Doble), stage 4 Resurrección with Gran Rey Cero and the stronger Roar.
+
+| | Soul Reaper | Quincy | Fullbringer | Hollow |
 | --- | --- | --- | --- | --- |
 | Starts with | Asauchi (quest, shrines) | **Quincy Cross** (Quincy Ruins) | **Memento** (Xcution Hideout, Abandoned Clinic) + 8 Hollow Fragments | **Broken Chain** (Soul Burial Ground den) + one Hollow kill |
 | Stage 1 | Soul Reaper | Quincy | Fullbringer | Hollow |
@@ -48,7 +92,7 @@ A fourth path, the **Hollow**, is designed in the section "Hollow (Arrancar)" be
 
 ## Hollow (Arrancar)
 
-Designed 2026-12-04, not built. Every number in this section is a proposal until `combat/PathStats.java` holds it; after that, that file and `Balance.md` have the last word. Path constant `SoulData.PATH_HOLLOW = 4`, path key `hollow`, stage names `stage.bleachmod.hollow.1` to `.4`.
+Designed and built 2026-12-04. `combat/PathStats.java` and `Balance.md` have the last word on every number in this section. Path constant `SoulData.PATH_HOLLOW = 4`, path key `hollow`, stage names `stage.bleachmod.hollow.1` to `.4`.
 
 The player is a Hollow that climbs by eating. First a beast with claws, then an Adjuchas with a Cero, then an Arrancar whose mask has broken and whose power is sealed in a sword, and last the sword's release. The Gillian step is left out: a player cannot be a twelve-block giant. Lunge and Rend are our own designs for the beast stages; the other names are the anime's.
 
@@ -93,14 +137,27 @@ Cero, Bala, Rend and Gran Rey Cero need the main hand empty or holding the Seale
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | V | 1 and 2 | **Lunge** (`hollow_lunge`): a beast's leap, the flash step of the first two stages | 6, double in the air | 1 s | none | 6 blocks | shorter than Shunpo (8) |
 | X at stage 1, Sneak + X at stage 2 | 1 and 2 | **Rend** (`rend`): a claw sweep that hits every foe in front | 8 | 3 s | 6 (8 at stage 2) | cone 3.5 blocks long, 90° wide | gone at stage 3; the sword replaces it |
-| X | 2 and up | **Cero** (`cero`): the red Cero the mod already has (`ProjectileKind.CERO`, the Visored's numbers) | 30 | 2.5 s | 20 (26 from stage 3) | blast 2.5, crater 2 | not while Hierro is on |
+| X | 2 and up | **Cero** (`cero`): the red Cero the mod already has (`ProjectileKind.CERO`), growing with the stage (table below) | 30 at every stage | 2.5 s | 20 / 26 / 30 at stages 2 / 3 / 4 | blast 2.5 / 3.4 / 4.25, crater 2 / 2.7 / 3.4 | a 0.5 to 0.7 s wind-up; not while Hierro is on |
 | Z | 3 and up | draw or dismiss the **Sealed Blade** | 0 | 1 s | 11 / 1.6 in melee | | no upkeep: a drawn sword is not a release |
 | Sneak + X | 3 and up | **Bala** (`bala`): a fast hardened bolt from the fist (`ProjectileKind.BALA`) | 4 | 0.5 s | 8 | 24 blocks, no burst, no crater | loses most to heavy armour |
 | V | 3 and up | **Sonído** (`sonido`): the Arrancar flash step | 9, double in the air | 0.75 s | none | 9 blocks | not while Hierro is on |
 | C | 3 and up | **Hierro** (`hierro`): toggled iron skin, the counterpart of Blut Vene | 5 a second, regeneration still running | 1 s | 40% less damage from melee blows and projectiles; nothing off magic, fire, falls or explosions | | while on: no Cero of any kind and no Sonído. Claws, sword and Bala still work. Ends at 0 Reiatsu. Kept in memory like Blut Vene. |
 | Sneak + V | 3 and up | **Descorrer** (`descorrer`): tears a Garganta without a shard | 60 | 3 minutes | none | the same rift a Garganta Shard tears (`Rifts.openRift`), and only where a shard would work | fires `OPEN_GATE garganta` like a shard |
 | Sneak + Z | 4 | **Resurrección** (`resurreccion`): the release, held as `SoulData.release = 2` | 40 to enter, then 6 a second in all with no regeneration | 1 s | claws 15 / 1.8 | +4 armour, +20% move speed, pressure rating +25 (the shared rule for release 2) | the Sealed Blade must be in hand; it is taken into the body for the form. Ends on Sneak + Z, at 0 Reiatsu, on death or under Sekkiseki suppression. |
-| X in Resurrección | 4 | **Gran Rey Cero** (`gran_rey_cero`): takes the place of Cero while released | 60, and 4 health as a blood price | 20 s | 36 | blast radius 5, crater 4 (`CERO_CRATER_BLACK`), 48 blocks | 1.5 s charge, rooted while charging. Refused at 4 health or less. The health is taken when the charge starts and is not given back if the charge is broken. |
+| X in Resurrección | 4 | **Gran Rey Cero** (`gran_rey_cero`): takes the place of Cero while released | 60, and 4 health as a blood price | 20 s | 36 | blast radius 5, crater 4 (`CERO_CRATER_BLACK`), 48 blocks; drawn at size 2 | 1.5 s charge, rooted while charging. Refused at 4 health or less. The health is taken when the charge starts and is not given back if the charge is broken. |
+
+**The Cero by stage** (`PathStats.HOLLOW_CERO_*`). Size scales the drawn shot, its trail, the charge effect, the burst radius and the crater; craters still go through the `ceroCraters` and `craterSize` config and the `WorldDamage` caps, and Sekkiseki still stops every one. The masked Soul Reaper's Cero keeps size 1 and 20 damage. Mob Ceros are unchanged.
+
+| Stage | Size | Damage | Blast | Crater | Wind-up |
+| --- | --- | --- | --- | --- | --- |
+| 2 Adjuchas | 1.2 | 20 | 3.0 | 2.4 | 10 ticks |
+| 3 Arrancar | 1.6 | 26 | 4.0 | 3.2 | 12 ticks |
+| 4 (not released) | 1.95 | 30 | 4.9 | 3.9 | 14 ticks |
+| Gran Rey Cero (released) | 2.4 (drawn only) | 36 | 5 | 4 | 30 ticks, rooted |
+
+The cost stays 30 at every stage: the balance check below rests on Bala, not Cero (Cero at stage 4 is 1 damage a Reiatsu before armour, Bala 2), so the bigger Cero buys area, not single-target damage, and Gran Rey Cero stays the strongest shot on every count.
+
+**Wind-ups.** A Cero, like Gran Rey Cero, is gathered before it leaves: cost and cooldown are taken at the press, the charge effect and a rising sound play, and the shot leaves along the look the player has at the release (they may move and turn meanwhile). The charge is lost, with no refund, if the player dies, leaves the level, is Bound or is suppressed. The quest triggers fire when the shot leaves. Lunge, Rend, Bala, Sonído, Hierro, Descorrer and Resurrección stay instant.
 
 - Resurrección's drain: `Progression` already takes 4 a second with no regeneration at `release = 2`. Combat adds the other 2 through `Paths.extraDrain(player, data, 6, false)`. With no techniques the form lasts about 110 s at level 40 and 127 s at level 50 (pool 700 and 800, less the 40 to enter).
 - In Resurrección Sneak + X is still Bala, V is still Sonído, C is still Hierro. Z alone does nothing. There is no ordinary Cero in the form.

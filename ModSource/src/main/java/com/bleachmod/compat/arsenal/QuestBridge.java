@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import com.bleachmod.BleachMod;
+import com.bleachmod.progression.Progression;
 import com.bleachmod.quest.PackQuests;
 import com.bleachmod.quest.QuestBook;
 import com.upgradearsenal.QuestPath;
@@ -88,6 +89,9 @@ public final class QuestBridge {
 
     // ------------------------------------------------------------------ the path
 
+    /** Lang key of "<role> only", then the path number ({@code SoulData.PATH_*}). */
+    private static final String ROLE_ONLY = "quest.bleachmod.arsenal.only.";
+
     static QuestPath build() throws ReflectiveOperationException {
         QuestPath path = ArsenalBridge.build();
         List<QuestPath.Chapter> others = new ArrayList<>();
@@ -120,6 +124,13 @@ public final class QuestBridge {
             step.optional();
             for (String need : q.requires()) {
                 step.opens(QuestPath.Goal.step(STEP + need));
+            }
+            // A quest of one role stays locked for the other roles, with the reason shown ("Quincy only"): the
+            // handbook hides it from them, the pack's screen has no per-player hiding. The table never puts a
+            // one-role quest on the main line (QuestBook), so it is always optional here.
+            if (q.role() != QuestBook.EVERY_ROLE) {
+                final int role = q.role();
+                step.opens(QuestPath.Goal.check(ROLE_ONLY + role, p -> Progression.path(p) == role));
             }
         }
         for (int i = 0; i < q.objectives().size(); i++) {

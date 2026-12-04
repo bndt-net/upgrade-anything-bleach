@@ -567,11 +567,14 @@ final class VfxMesh {
         }
     }
 
-    /** Moves a riding blade onto its owner: the followed entity (interpolated) or the instance's own travelling origin. */
+    /**
+     * Moves a riding blade onto its owner: the followed entity (interpolated), or the instance's own origin (a travelling
+     * one, or a charge's point at its caster's hand).
+     */
     private static void place(Blade b, VfxInstance o, float partial) {
         double bx, by, bz;
         Entity en = o.follow;
-        if (en != null && !en.isRemoved()) {
+        if (en != null && !en.isRemoved() && !o.aim) {
             bx = Mth.lerp(partial, en.xo, en.getX());
             by = Mth.lerp(partial, en.yo, en.getY()) + (o.followMid ? en.getBbHeight() * 0.5 : 0);
             bz = Mth.lerp(partial, en.zo, en.getZ());

@@ -18,8 +18,9 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 
 /**
- * The ability keys (Design/Expansion.md section 8, "Keys"): release, special, Hollow Mask / Blut Vene, Shunpo /
- * Hirenkyaku / Bringer Light, and the three toggles every power in the pack has: empowered strikes, guard and spirit
+ * The ability keys (Design/Expansion.md section 8, "Keys"): release (Sneak: the Hollow Mask), special, Shunpo /
+ * Hirenkyaku / Bringer Light, the fourth move (Kido, Blut Vene, El Directo, Hierro; the key keeps its old id
+ * {@code hollow_mask}), and the three toggles every power in the pack has: empowered strikes, guard and spirit
  * sense ({@code combat.Stances}). The charm screen key ({@code client.charm.CharmClient}) and the skill tree key
  * ({@code client.skill.SkillClient}) are made here too and follow the same rule.
  *
@@ -130,7 +131,7 @@ public final class AbilityKeys {
 
     /**
      * One press of a pack power key by a Reiatsu holder: move 1 release, move 2 special (Sneak: second technique),
-     * move 3 Shunpo / Hirenkyaku / Bringer Light, move 4 Hollow Mask / Blut Vene. "Use selected move" arrives as the
+     * move 3 Shunpo / Hirenkyaku / Bringer Light, move 4 the role's fourth move ({@code combat.KeySlots}). "Use selected move" arrives as the
      * selected move's number (next / previous and the wheel pick it; it starts on the special), or as -1 from an
      * Upgrade Arsenal without that, which is the special. -2 the sight key (Reikaku), -3 the strikes key, -4 the guard
      * key. Returns true when the press was sent to the server.

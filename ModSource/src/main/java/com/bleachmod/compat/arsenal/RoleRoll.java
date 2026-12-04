@@ -31,7 +31,8 @@ import net.minecraft.world.item.ItemStack;
 /**
  * The pack's Reiatsu role, rolled like Upgrade Arsenal rolls a technique: picking the Reiatsu card on the Awaken screen
  * rolls Soul Reaper, Fullbringer, Quincy or Hollow by weight, saves it, hands over the role's starter and plays Upgrade Arsenal's
- * reveal (the names flicker and land on the role). The Fate Die rerolls it: never the same role, the old role's items and
+ * reveal: the same card reel the pack shows for its own rolls, with the four role emblems (an Upgrade Arsenal without that
+ * overload shows the older title flicker instead). The Fate Die rerolls it: never the same role, the old role's items and
  * skills go, spirit level stays, the new role starts at stage 1. Pack only (this package loads Upgrade Arsenal); the
  * standalone mod still earns a discipline by binding an Asauchi, a Quincy Cross or a memento.
  *
@@ -82,7 +83,20 @@ final class RoleRoll {
     static boolean rerollable;
     /** AwakenPaths.reveal, or null on an Upgrade Arsenal without it. */
     private static Method reveal;
+    /**
+     * AwakenPaths.reveal with one icon per name: the client also opens Upgrade Arsenal's slot-machine reel screen. Null on
+     * an older Upgrade Arsenal, which only flickers the names as titles ({@link #reveal}).
+     */
+    private static Method revealIcons;
     private static Method spinning;
+
+    /**
+     * A role's emblem on the reel: 48x48 pixel art, tools/roles/role_emblems.py. The reveal and the chat line already
+     * carry the role's {@link Role#id}; the emblem follows it by convention.
+     */
+    static String icon(Role role) {
+        return BleachMod.MODID + ":textures/gui/roles/" + role.id() + ".png";
+    }
 
     private RoleRoll() {
     }
@@ -99,12 +113,19 @@ final class RoleRoll {
             reveal = com.upgradearsenal.AwakenPaths.class.getMethod("reveal", ServerPlayer.class, List.class, Component.class,
                     Component.class, int.class, Runnable.class);
             spinning = com.upgradearsenal.AwakenPaths.class.getMethod("spinning", ServerPlayer.class);
-            return true;
         } catch (ReflectiveOperationException | LinkageError e) {
             reveal = null;
             spinning = null;
+            revealIcons = null;
             return false;
         }
+        try {
+            revealIcons = com.upgradearsenal.AwakenPaths.class.getMethod("reveal", ServerPlayer.class, List.class, List.class,
+                    Component.class, Component.class, int.class, Runnable.class);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            revealIcons = null; // an Upgrade Arsenal with the title spin but not the reel screen
+        }
+        return true;
     }
 
     /** Every server tick of a player: a first roll that waited for a spin is made once the spin is over. */
@@ -252,13 +273,20 @@ final class RoleRoll {
             return;
         }
         List<String> names = new ArrayList<>();
+        List<String> icons = new ArrayList<>();
         for (Role r : ROLES) {
             names.add(r.name());
+            icons.add(icon(r));
         }
+        Component result = Component.literal(role.name()).withColor(role.color()).withStyle(ChatFormatting.BOLD);
+        Component subtitle = Component.translatable(KEY + "share", pct).withStyle(ChatFormatting.GRAY);
         try {
-            reveal.invoke(null, player, names,
-                    Component.literal(role.name()).withColor(role.color()).withStyle(ChatFormatting.BOLD),
-                    Component.translatable(KEY + "share", pct).withStyle(ChatFormatting.GRAY), role.color(), after);
+            if (revealIcons != null) {
+                // the pack's reel screen (landing on the role's name among names) and the title spin
+                revealIcons.invoke(null, player, names, icons, result, subtitle, role.color(), after);
+            } else {
+                reveal.invoke(null, player, names, result, subtitle, role.color(), after);
+            }
         } catch (ReflectiveOperationException | RuntimeException e) {
             BleachMod.LOGGER.error("Upgrade Arsenal's reveal failed for the Reiatsu role", e);
             after.run();

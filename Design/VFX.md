@@ -378,3 +378,56 @@ The strike stance ("Reiatsu Empowered Hits", key R) used to borrow big effects f
 | Fullbringer (Bringer strike) | `EMPOWERED_HIT_BRINGER` | green; a hexagonal ring (a second, smaller one turned half a side), a quick Bringer Light skid back along the fist's path |
 
 Files: definitions `ModSource/tools/vfx/vfx_hits.py` (merged by `vfx_defs.py`); the new sprite family `hitmark` (nick, five-point cross, hexagon, Reishi shard; hard edges, no falloff) drawn by `draw_particles.py`; close-up preview `ModSource/tools/vfx/preview_hits.py` writes `ModSource/tools/preview/empowered_hit.png`.
+
+## Pass 5: charges that follow their caster, an effect of its own for every move, the Cero after the anime (2026-12-04)
+
+### Charges (`Vfx.charge`)
+
+`Delayed.charge` now calls `Vfx.charge(level, caster, kind, ticks, scale, color)` (old `Vfx.play` calls still work; protocol "2", the payload carries the caster's entity id + 1 and the wind-up ticks, both 0 for a plain play). On the client `VfxTimeline.playCharge`:
+
+- **Learns the length.** Every charge graph is written over 20 ticks of wind-up with its release beat on tick 20 (`E(..., charge=20)`; Gran Rey Cero 30). The client runs the graph's ticks 0 to `charge` over the move's real wind-up (`rate = charge / ticks`), re-timing particle life, speed, drag, gravity, pull and orbit and mesh lives while stretched, so the release lands on the tick the shot leaves. After the release it runs at normal speed.
+- **Follows the caster.** The origin is the caster's charge point every tick: eye + look x 0.9, 0.2 down (`VfxTune.CHARGE_REACH`, `CHARGE_DROP`; in first person 0.3 right and 0.32 down). Everything emitted before the release is carried with the caster (pull and orbit centres turn with it); follow-blades sit on the point. The charge ends at once if the caster dies or is removed.
+- **New particle flag `swell`:** the size is picked by wind-up progress at emission, so a shape re-emitted every few ticks grows on the point and turns with the look.
+- **Beats in every family:** gather (things drawn in), swell (the family's shape grows on the point), tighten (two or three thin hard rings close), stillness (two ticks, one glint), release (white impact frame, a recoil ring thrown forward, sparks along the look, a touch of shake on the caster).
+
+| Kind | Used by | Look |
+| --- | --- | --- |
+| `CERO_CHARGE` (rebuilt) | Hollow Cero, masked Cero, mob Ceros | crimson sphere with a white-pink core, a flat planet ring, a thin vertical spike, red streaks drawn in, the air darkening to deep red |
+| `GETSUGA_CHARGE` | Tensa Zangetsu's black Getsuga | a black crescent with a red edge growing on the blade, black Reiatsu licking off it |
+| `ICE_CHARGE` | Ryusenka, Sennen Hyoro | flakes drift in, six crystal shards stand round the point and close, cracked outward at the release |
+| `FIRE_CHARGE` | Tenchi Kaijin | flame tongues sucked in, embers spiral, the core goes orange to white |
+| `REISHI_CHARGE` | Licht Regen, Sankt Zwinger | straight blue-white lines converge, a five-point cross swells and turns |
+| `BRINGER_CHARGE` | Bringer (completed), El Directo, La Muerte | a green hexagon with a black edge swells on the fist |
+| `KIDO_CHARGE` | Sokatsui | a ring drawn round the palm in one stroke, a kanji-free sigil (two rings, six-point star) inside it |
+| `RAIKOBEN_CHARGE` | Jakuho Raikoben | three gold reticles along the line of fire narrowing on it |
+| `HIKOTSU_TAIHO_CHARGE`, `GRAN_REY_CERO_CHARGE` | (kept) | now stretched and carried like the rest |
+
+### Moves with their own effect (pass 5)
+
+| Kind | Position / direction / scale (as Combat plays it) | Look |
+| --- | --- | --- |
+| `KIDO_BYAKURAI` | eye / to the end (length = reach) / 1 | a white lightning line with a hard core, jagged forks |
+| `SOKATSUI_WAVE` | feet / flat look / 1 | a wall of blue fire rolling out along the ground |
+| `KIDO_ROPE` | eye / to the target's eyes / 1 | a gold rope of light thrown out, a sigil where it lands |
+| `KIDO_BIND` | target middle / none / height / 2 | gold bands close round the target over a sigil (Sai, Hainawa, Rikujokoro share it) |
+| `SEELE_SLASH` | chest / look / 1 | a thin blue-white Reishi blade cut |
+| `QUINCY_CAGE` | target middle / none / height / 2 | five pillars of Reishi on a pentagon, a ring over them |
+| `ZWINGER_MARK` | the spot / none / radius / 2.5 | a ring drawn round the spot, a five-point seal, eight thin pillars standing |
+| `ZWINGER_PULSE` | 4 above the spot / down / radius / 2.5 | a hard ring flares round the prison, three cuts flash across it, Reishi rains in |
+| `HOLLOW_ROAR` | mouth / look / 1 or 1.6 | hard rings of sound stepping out along a cone, dust torn up |
+| `CERO_DOBLE_OPEN` | mouth / look / 0.7 | a red spiral opening at the mouth, waiting to swallow a shot |
+| `DIRTY_BOOTS` | feet / none / radius / 3 | a green hexagon stamped on the ground, earth kicked up in a ring |
+| `EL_DIRECTO` | eye / look (unit) / 1 | a 12-block green beam with hexagon rings along it |
+| `FULLBRING_IMPACT` | the hit / travel / 1 | a green hexagon flare with a black edge, a thin ring, sparks |
+| `LA_MUERTE` | the spot / none / radius / 2.5 | a green column driven into the ground, hexagons, a brief pixel pulse on screen (r 6) |
+| `JUJISHO_CUT` | 2 ahead of the chest / look (reversed for the second) / 0.9 | a crimson-black cross cut, one stroke per call |
+
+Still stand-ins (a combat call borrowing another kind): Shakkaho (uses the Nake projectile; needs its own `ProjectileKind`), Counter Stance, Zanjutsu Cut, Senka, Rushing Cut, Guncho Tsurara, Shirafune, Gokei, Whip Sweep, Higa Zekko, Jokaku Enjo, Tenchi Kaijin's cut, Extending Sweep, Nigeki, Shunko Strike, Sennen Hyoro's mark and eruption.
+
+### The Cero in flight (after the anime)
+
+`CERO_TRAIL` and `GRAN_REY_CERO_TRAIL` (attached by `VfxTrails`, scale = the shot's synced size, so a grown Cero grows its trail): a straight column behind the ball as wide as the ball at the head (ribbon half width 0.5 x size), white-pink core, crimson body, a hard dark outline on both edges, thinning and fading over about 8 blocks (a point lives 4 ticks at 2 blocks a tick); a thin spiral ribbon wound round the first third; thin rings shed along it; sparks off the edges; a dark rim, crimson body and white heart drawn over the ball. Gran Rey Cero: wider, the spiral doubled, the body mottled with near-black blue blots (`VfxTune.GRAN_REY_SWIRL`), a black outline. `CERO_IMPACT` gained stray thin red lines criss-crossing the blast.
+
+### Budgets and files
+
+`CERO_CHARGE`, `ICE_CHARGE`, `FIRE_CHARGE`, `RAIKOBEN_CHARGE` and `HIKOTSU_TAIHO_CHARGE` are Large: at Medium their gather spent the 80 before the release beat, which then never showed. The `hitmark` sprite family has four new frames: 4 Kido sigil, 5 reticle, 6 rod of light, 7 five-point star in a ring. Definitions: `ModSource/tools/vfx/vfx_pass5.py`. Preview sheets (`python ModSource/tools/vfx/preview_pass5.py [charges|moves|trails]`): `Design/sheets/vfx_charges.png`, `vfx_moves_pass5.png`, `vfx_cero_trail.png`.

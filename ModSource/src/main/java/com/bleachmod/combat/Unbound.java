@@ -105,7 +105,7 @@ public final class Unbound {
     /** True if the player is on {@code path} for real (saved in {@code SoulData}). */
     static boolean owns(SoulData data, int path) {
         return path == SoulData.PATH_QUINCY ? data.isQuincy() : path == SoulData.PATH_FULLBRINGER ? data.isFullbringer()
-                : path == SoulData.PATH_HOLLOW && data.isHollow();
+                : path == SoulData.PATH_HOLLOW ? data.isHollow() : path == SoulData.PATH_SOUL_REAPER && data.isSoulReaper();
     }
 
     /** True while a Creative player borrows {@code path}'s keys from the held item without being on that path. */

@@ -10,13 +10,12 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Client wiring of the skill tree: its key (unbound, in the mod's key category), the inventory "Skills" button, and
- * Upgrade Arsenal's path key (K) for a player who holds the Reiatsu path. Call {@code SkillClient.init(modBus)} from the
- * client init. CLIENT class.
+ * Client wiring of the skill tree: its key (unbound, in the mod's key category) and Upgrade Arsenal's path key (K) for
+ * a player who holds the Reiatsu path. The tree opens by key only: the inventory has no button for it (owner request
+ * 2026-12-04). Call {@code SkillClient.init(modBus)} from the client init. CLIENT class.
  */
 public final class SkillClient {
     /** This mod's own skill tree key: listed in Controls standalone, never in the pack ({@link AbilityKeys#listed}). */
@@ -44,7 +43,6 @@ public final class SkillClient {
         });
         modBus.addListener((RegisterRenderPipelinesEvent event) -> SkillDraw.registerPipelines(event));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
-        NeoForge.EVENT_BUS.addListener(SkillButton::onInit);
         if (SkillShots.DIR != null) {
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> SkillShots.tick());
         }

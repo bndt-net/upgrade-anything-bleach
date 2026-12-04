@@ -82,6 +82,8 @@ public class BleachParticle extends SingleQuadParticle {
     float orbitRadius, orbitRadiusVel, orbitAngle, orbitSpeed, orbitRise;
     Entity follow;
     double followX, followY, followZ;
+    /** Followed with attraction and orbit kept in the entity's frame ({@link #carriedBy}). */
+    boolean carried;
     // look
     float sizeFrom = 0.2f, sizeTo = 0.2f;
     int sizeEase = VfxTune.LINEAR;
@@ -156,9 +158,22 @@ public class BleachParticle extends SingleQuadParticle {
                     followY = bodyY;
                     followZ = -sn * bodyX - c * bodyZ;
                 }
-                followX += xd;
-                followY += yd;
-                followZ += zd;
+                if (carried && attract) {
+                    xd += (attractX - followX) * attractK;
+                    yd += (attractY - followY) * attractK;
+                    zd += (attractZ - followZ) * attractK;
+                }
+                if (carried && orbit) {
+                    orbitAngle += orbitSpeed;
+                    orbitRadius = Math.max(0f, orbitRadius + orbitRadiusVel);
+                    followX = orbitX + Mth.cos(orbitAngle) * orbitRadius;
+                    followY += orbitRise;
+                    followZ = orbitZ + Mth.sin(orbitAngle) * orbitRadius;
+                } else {
+                    followX += xd;
+                    followY += yd;
+                    followZ += zd;
+                }
                 xd *= drag;
                 yd *= drag;
                 zd *= drag;
@@ -446,6 +461,25 @@ public class BleachParticle extends SingleQuadParticle {
         this.followX = x - entity.getX();
         this.followY = y - entity.getY();
         this.followZ = z - entity.getZ();
+        return this;
+    }
+
+    /**
+     * As {@link #follow}, and its attraction point and orbit centre move with the entity too (a charge's motes keep
+     * converging on the caster's hand while the caster walks).
+     */
+    BleachParticle carriedBy(Entity entity) {
+        follow(entity);
+        this.carried = true;
+        if (attract) {
+            attractX -= entity.getX();
+            attractY -= entity.getY();
+            attractZ -= entity.getZ();
+        }
+        if (orbit) {
+            orbitX -= entity.getX();
+            orbitZ -= entity.getZ();
+        }
         return this;
     }
 

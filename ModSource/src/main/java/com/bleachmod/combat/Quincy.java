@@ -67,32 +67,66 @@ final class Quincy {
                 return CombatStats.COOLDOWN_RELEASE;
             }
             case SPECIAL -> {
-                if (stage < Stage.SHIKAI) {
-                    player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.need_ginrei"));
-                } else if (stage >= Stage.VISORED && !player.isShiftKeyDown()) {
-                    PathTechniques.use(player, PathTechnique.SKLAVEREI);
-                } else if (!holdsBow(player)) {
-                    player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.need_bow"));
-                } else {
-                    PathTechniques.use(player, vollstandig(player) ? PathTechnique.LICHT_REGEN_VOLLSTANDIG : PathTechnique.LICHT_REGEN);
-                }
+                PathTechniques.use(player, special(player, player.isShiftKeyDown()));
                 return 0;
             }
             case SHUNPO -> {
-                PathTechniques.use(player, PathTechnique.HIRENKYAKU);
+                PathTechniques.use(player, shunpo(player, player.isShiftKeyDown()));
                 return 0;
             }
             case MASK -> {
-                if (veneActive(player)) {
-                    VENE.remove(player.getUUID());
-                    player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.vene_off"));
-                    return PathStats.COOLDOWN_TOGGLE;
+                PathTechnique art = mask(player, player.isShiftKeyDown());
+                if (art == PathTechnique.BLUT_VENE) {
+                    return toggleVene(player);
                 }
-                PathTechniques.use(player, PathTechnique.BLUT_VENE);
+                PathTechniques.use(player, art);
                 return 0;
             }
         }
         return 0;
+    }
+
+    /** Blut Vene on or off (N, and the guard key for a Quincy, {@link Stances}). Returns the key cooldown, or 0. */
+    static int toggleVene(ServerPlayer player) {
+        if (veneActive(player)) {
+            VENE.remove(player.getUUID());
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.vene_off"));
+            return PathStats.COOLDOWN_TOGGLE;
+        }
+        PathTechniques.use(player, PathTechnique.BLUT_VENE);
+        return 0;
+    }
+
+    /** V: Pfeil Burst at stage 1, Licht Regen from stage 2 (wider in Vollständig); Sneak + V: the Seele Schneider cut. */
+    static PathTechnique special(Player player, boolean sneak) {
+        if (sneak) {
+            return PathTechnique.SEELE_SLASH;
+        }
+        if (Unbound.stage(player) < Stage.SHIKAI) {
+            return PathTechnique.PFEIL_BURST;
+        }
+        return vollstandig(player) ? PathTechnique.LICHT_REGEN_VOLLSTANDIG : PathTechnique.LICHT_REGEN;
+    }
+
+    /** B: Hirenkyaku; Sneak + B: Hirenkyaku at stage 1, Heizen at stage 2, Sankt Zwinger from stage 3. */
+    static PathTechnique shunpo(Player player, boolean sneak) {
+        int stage = Unbound.stage(player);
+        if (!sneak || stage < Stage.SHIKAI) {
+            return PathTechnique.HIRENKYAKU;
+        }
+        return stage >= Stage.BANKAI ? PathTechnique.SANKT_ZWINGER : PathTechnique.HEIZEN;
+    }
+
+    /**
+     * N: Blut Vene (Heizen while it is still locked below its level); Sneak + N: Gritz, or Sklaverei in Vollständig at
+     * stage 4.
+     */
+    static PathTechnique mask(Player player, boolean sneak) {
+        if (sneak) {
+            return Unbound.stage(player) >= Stage.VISORED && vollstandig(player) ? PathTechnique.SKLAVEREI : PathTechnique.GRITZ;
+        }
+        boolean veneOpen = Unbound.active(player) || Progression.get(player).level() >= PathStats.BLUT_VENE_LEVEL;
+        return veneOpen || veneActive(player) ? PathTechnique.BLUT_VENE : PathTechnique.HEIZEN;
     }
 
     // ------------------------------------------------------------------ the bow
@@ -200,17 +234,21 @@ final class Quincy {
         int count = (vollstandig(player) ? PathStats.LICHT_REGEN_ARROWS_VOLLSTANDIG : PathStats.LICHT_REGEN_ARROWS)
                 + Math.round(Skills.bonus(player, SkillStat.LICHT_REGEN_ARROWS));
         float damage = arrowDamage(player, PathStats.LICHT_REGEN_DAMAGE);
-        RandomSource random = player.getRandom();
-        Vec3 look = player.getLookAngle();
-        double spread = Math.toRadians(PathStats.LICHT_REGEN_HALF_ANGLE);
-        for (int i = 0; i < count; i++) {
-            float yaw = (float) ((random.nextDouble() * 2 - 1) * spread);
-            float pitch = (float) ((random.nextDouble() * 2 - 1) * spread);
-            arrow(player, damage, PathStats.HEILIG_SPEED, look.yRot(yaw).xRot(pitch));
-        }
-        Vfx.play(level, player.getEyePosition(), VfxKind.LICHT_REGEN, look, count / (float) PathStats.LICHT_REGEN_ARROWS, REISHI_COLOR);
-        level.playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT, player.getSoundSource(), 1.2f, 1.8f);
-        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, player.getSoundSource(), 1f, 1.2f);
+        float scale = count / (float) PathStats.LICHT_REGEN_ARROWS;
+        // REISHI_CHARGE: blue-white lines converge on the hand.
+        Delayed.charge(player, PathStats.LICHT_REGEN_CHARGE_TICKS, VfxKind.REISHI_CHARGE, scale, REISHI_COLOR, () -> {
+            RandomSource random = player.getRandom();
+            Vec3 look = player.getLookAngle();
+            double spread = Math.toRadians(PathStats.LICHT_REGEN_HALF_ANGLE);
+            for (int i = 0; i < count; i++) {
+                float yaw = (float) ((random.nextDouble() * 2 - 1) * spread);
+                float pitch = (float) ((random.nextDouble() * 2 - 1) * spread);
+                arrow(player, damage, PathStats.HEILIG_SPEED, look.yRot(yaw).xRot(pitch));
+            }
+            Vfx.play(level, player.getEyePosition(), VfxKind.LICHT_REGEN, look, scale, REISHI_COLOR);
+            level.playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT, player.getSoundSource(), 1.2f, 1.8f);
+            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, player.getSoundSource(), 1f, 1.2f);
+        });
     }
 
     /** Hirenkyaku rides a flat Reishi platform: the step is level, so it crosses gaps and water. */
@@ -288,6 +326,85 @@ final class Quincy {
     static boolean sklavereiActive(Player player) {
         Long until = SKLAVEREI.get(player.getUUID());
         return until != null && player.level().getGameTime() < until;
+    }
+
+    // ------------------------------------------------------------------ the keyed arts (appended 2026-12-04)
+
+    /** Pfeil Burst: three Heilig Pfeil in quick succession, no draw needed (the stage-1 Quincy's V). */
+    static void pfeilBurst(ServerPlayer player, ServerLevel level) {
+        int stage = Math.clamp(Unbound.stage(player), 1, PathStats.HEILIG_DAMAGE.length - 1);
+        float damage = arrowDamage(player, PathStats.HEILIG_DAMAGE[stage] * PathStats.PFEIL_BURST_SHARE);
+        Delayed.repeat(0, PathStats.PFEIL_BURST_INTERVAL, PathStats.PFEIL_BURST_ARROWS, i -> {
+            if (!Arts.stillThere(player, level)) {
+                return;
+            }
+            arrow(player, damage, PathStats.HEILIG_SPEED, player.getLookAngle());
+            level.playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT, player.getSoundSource(), 0.8f, 1.6f + 0.1f * i);
+        });
+    }
+
+    /** Seele Schneider held as a blade: a close cut whose vibrating edge drinks back a little Reishi. */
+    static void seeleSlash(ServerPlayer player, ServerLevel level) {
+        boolean landed = false;
+        for (var target : Techniques.inCone(player, PathStats.SEELE_SLASH_RANGE, PathStats.SEELE_SLASH_HALF_ANGLE)) {
+            landed |= Techniques.hurt(player, target, PathStats.SEELE_SLASH_DAMAGE);
+        }
+        if (landed) {
+            SoulData data = Progression.get(player);
+            Progression.set(player, data.withReiatsu(Math.min(Progression.maxReiatsu(player, data),data.reiatsu() + PathStats.SEELE_SLASH_REIATSU_BACK)));
+        }
+        // SEELE_SLASH in Reishi blue.
+        Vfx.play(level, Arts.chest(player), VfxKind.SEELE_SLASH, player.getLookAngle(), 1f, REISHI_COLOR);
+        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, player.getSoundSource(), 1f, 1.8f);
+    }
+
+    /** Ginto Heizen spoken from the hand, no tube spent: the blade of light along the look. */
+    static void heizen(ServerPlayer player, ServerLevel level) {
+        GintoSpell.heizen(player);
+    }
+
+    static boolean hasGritzTarget(ServerPlayer player, ServerLevel level) {
+        return Arts.needTarget(player, PathStats.GRITZ_ART_RANGE);
+    }
+
+    /** Ginto Gritz spoken from the hand: the five-pointed cage closes on the foe in sight. */
+    static void gritz(ServerPlayer player, ServerLevel level) {
+        var target = Arts.lineTarget(player, PathStats.GRITZ_ART_RANGE);
+        if (target == null) {
+            PathTechniques.abort();
+            return;
+        }
+        Techniques.hurt(player, target, PathStats.GRITZ_ART_DAMAGE);
+        Techniques.applyFreeze(target, PathStats.GRITZ_ART_TICKS, player);
+        // QUINCY_CAGE: pillars of Reishi close round the target.
+        Vfx.play(level, new Vec3(target.getX(), target.getY(0.5), target.getZ()), VfxKind.QUINCY_CAGE, Vec3.ZERO, target.getBbHeight() / 2f,
+                REISHI_COLOR);
+        level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, player.getSoundSource(), 1f, 1.2f);
+    }
+
+    /** Sankt Zwinger: a pillar-walled prison of Reishi on a spot; foes inside are cut again and again and slowed. */
+    static void sanktZwinger(ServerPlayer player, ServerLevel level) {
+        Vec3 spot = Techniques.lookSpot(player, PathStats.SANKT_ZWINGER_RANGE);
+        float scale = (float) (PathStats.SANKT_ZWINGER_RADIUS / 2.5);
+        // ZWINGER_MARK: the prison's circle drawn on the ground at the press, in Reishi blue.
+        Vfx.play(level, spot, VfxKind.ZWINGER_MARK, Vec3.ZERO, scale, REISHI_COLOR);
+        Delayed.charge(player, PathStats.SANKT_ZWINGER_CHARGE_TICKS, VfxKind.REISHI_CHARGE, 1f, REISHI_COLOR, () -> {
+            level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.BEACON_ACTIVATE, player.getSoundSource(), 1.2f, 1.4f);
+            Delayed.repeat(0, PathStats.SANKT_ZWINGER_INTERVAL, PathStats.SANKT_ZWINGER_PULSES, i -> {
+                if (!player.isAlive() || player.level() != level) {
+                    return;
+                }
+                for (var target : Techniques.around(player, spot.add(0, 1, 0), PathStats.SANKT_ZWINGER_RADIUS)) {
+                    if (Techniques.hurt(player, target, PathStats.SANKT_ZWINGER_DAMAGE)) {
+                        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PathStats.SANKT_ZWINGER_SLOW_TICKS, 2), player);
+                    }
+                }
+                if (i % 3 == 0) {
+                    // ZWINGER_PULSE pointing down into the prison, in Reishi blue.
+                    Vfx.play(level, spot.add(0, 4, 0), VfxKind.ZWINGER_PULSE, new Vec3(0, -1, 0), scale, REISHI_COLOR);
+                }
+            });
+        });
     }
 
     // ------------------------------------------------------------------ every tick

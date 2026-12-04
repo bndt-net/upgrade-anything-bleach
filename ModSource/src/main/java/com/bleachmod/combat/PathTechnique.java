@@ -42,7 +42,7 @@ public enum PathTechnique {
     /** V at stages 1 and 2: the beast's leap. Double cost in the air. */
     HOLLOW_LUNGE("hollow_lunge", PathStats.COST_LUNGE, PathStats.COOLDOWN_LUNGE, Tier.NONE, false, Hollow::lunge, Hollow::canLunge, true),
     REND("rend", PathStats.COST_REND, PathStats.COOLDOWN_REND, Tier.NONE, false, Hollow::rend, Hollow::canClaw),
-    /** The red Cero: a stage-2 special (20 damage, 26 from stage 3). */
+    /** The red Cero: a stage-2 special that grows with the stage (PathStats.HOLLOW_CERO_*). */
     HOLLOW_CERO("cero", PathStats.COST_HOLLOW_CERO, PathStats.COOLDOWN_HOLLOW_CERO, Tier.SHIKAI, false, Hollow::cero, Hollow::canCero),
     BALA("bala", PathStats.COST_BALA, PathStats.COOLDOWN_BALA, Tier.BANKAI, false, Hollow::bala, Hollow::canClaw),
     /** V from stage 3. Double cost in the air; not while Hierro is on. */
@@ -52,7 +52,35 @@ public enum PathTechnique {
     RESURRECCION("resurreccion", PathStats.COST_RESURRECCION, PathStats.COOLDOWN_TOGGLE, Tier.NONE, false, Hollow::resurreccionOn,
             Hollow::canResurreccion),
     GRAN_REY_CERO("gran_rey_cero", PathStats.COST_GRAN_REY_CERO, PathStats.COOLDOWN_GRAN_REY_CERO, Tier.BANKAI, false, Hollow::granReyCero,
-            Hollow::canGranReyCero);
+            Hollow::canGranReyCero),
+
+    // ------------------------------------------------------------------ appended 2026-12-04: four powers for every role
+    // Soul Reaper, off the sword (Abilities): Kido, the sealed blade's Zanjutsu, Senka, the Counter Stance.
+    COUNTER_STANCE("counter_stance", CombatStats.COST_COUNTER, CombatStats.COOLDOWN_COUNTER, Tier.NONE, false, Arts::counterStance, null),
+    ZANJUTSU_CUT("zanjutsu_cut", CombatStats.COST_ZANJUTSU_CUT, CombatStats.COOLDOWN_ZANJUTSU_CUT, Tier.NONE, false, Arts::zanjutsuCut, null),
+    SENKA("senka", CombatStats.COST_SENKA, CombatStats.COOLDOWN_SENKA, Tier.NONE, false, Arts::senka, Arts::hasSenkaTarget),
+    BYAKURAI("byakurai", CombatStats.COST_BYAKURAI, CombatStats.COOLDOWN_BYAKURAI, Tier.NONE, false, Arts::byakurai, null),
+    SHAKKAHO("shakkaho", CombatStats.COST_SHAKKAHO, CombatStats.COOLDOWN_SHAKKAHO, Tier.NONE, false, Arts::shakkaho, null),
+    SOKATSUI("sokatsui", CombatStats.COST_SOKATSUI, CombatStats.COOLDOWN_SOKATSUI, Tier.NONE, false, Arts::sokatsui, null),
+    SAI("sai", CombatStats.COST_SAI, CombatStats.COOLDOWN_SAI, Tier.NONE, false, Arts::sai, Arts::hasSaiTarget),
+    HAINAWA("hainawa", CombatStats.COST_HAINAWA, CombatStats.COOLDOWN_HAINAWA, Tier.NONE, false, Arts::hainawa, Arts::hasHainawaTarget),
+    RIKUJOKORO("rikujokoro", CombatStats.COST_RIKUJOKORO, CombatStats.COOLDOWN_RIKUJOKORO, Tier.NONE, false, Arts::rikujokoro,
+            Arts::hasRikujokoroTarget),
+    // Quincy
+    PFEIL_BURST("pfeil_burst", PathStats.COST_PFEIL_BURST, PathStats.COOLDOWN_PFEIL_BURST, Tier.NONE, true, Quincy::pfeilBurst, null),
+    SEELE_SLASH("seele_slash", PathStats.COST_SEELE_SLASH, PathStats.COOLDOWN_SEELE_SLASH, Tier.NONE, false, Quincy::seeleSlash, null),
+    HEIZEN("heizen", PathStats.COST_HEIZEN_ART, PathStats.COOLDOWN_HEIZEN_ART, Tier.NONE, false, Quincy::heizen, null),
+    GRITZ("gritz", PathStats.COST_GRITZ_ART, PathStats.COOLDOWN_GRITZ_ART, Tier.NONE, false, Quincy::gritz, Quincy::hasGritzTarget),
+    SANKT_ZWINGER("sankt_zwinger", PathStats.COST_SANKT_ZWINGER, PathStats.COOLDOWN_SANKT_ZWINGER, Tier.BANKAI, false, Quincy::sanktZwinger, null),
+    // Fullbringer
+    DIRTY_BOOTS("dirty_boots", PathStats.COST_DIRTY_BOOTS, PathStats.COOLDOWN_DIRTY_BOOTS, Tier.NONE, false, Fullbring::dirtyBoots, null),
+    EL_DIRECTO("el_directo", PathStats.COST_EL_DIRECTO, PathStats.COOLDOWN_EL_DIRECTO, Tier.NONE, false, Fullbring::elDirecto, null),
+    LA_MUERTE("la_muerte", PathStats.COST_LA_MUERTE, PathStats.COOLDOWN_LA_MUERTE, Tier.BANKAI, false, Fullbring::laMuerte, null),
+    // Hollow
+    HOLLOW_ROAR("hollow_roar", PathStats.COST_HOLLOW_ROAR, PathStats.COOLDOWN_HOLLOW_ROAR, Tier.NONE, false, Hollow::roar, null),
+    ACID_SPIT("acid_spit", PathStats.COST_ACID_SPIT, PathStats.COOLDOWN_ACID_SPIT, Tier.NONE, false, Hollow::acidSpit, null),
+    POUNCE("pounce", PathStats.COST_POUNCE, PathStats.COOLDOWN_POUNCE, Tier.NONE, false, Hollow::pounce, Hollow::hasPounceTarget),
+    CERO_DOBLE("cero_doble", PathStats.COST_CERO_DOBLE, PathStats.COOLDOWN_CERO_DOBLE, Tier.NONE, false, Hollow::ceroDoble, Hollow::canCero);
 
     /** Which shared quest counter a technique also fires: none, {@code shikai_special} or {@code bankai_special}. */
     public enum Tier {
@@ -108,17 +136,27 @@ public enum PathTechnique {
         return "technique.bleachmod." + id;
     }
 
-    /** The path whose technique this is ({@code SoulData.PATH_QUINCY}, {@code PATH_FULLBRINGER} or {@code PATH_HOLLOW}). */
+    /**
+     * The path whose technique this is ({@code SoulData.PATH_QUINCY}, {@code PATH_FULLBRINGER}, {@code PATH_HOLLOW}, or
+     * {@code PATH_SOUL_REAPER} for the Kido and the other arts off the sword).
+     */
     public int path() {
-        return ordinal() <= SKLAVEREI.ordinal() ? SoulData.PATH_QUINCY
-                : ordinal() <= SOUL_PULL.ordinal() ? SoulData.PATH_FULLBRINGER : SoulData.PATH_HOLLOW;
+        return switch (this) {
+            case COUNTER_STANCE, ZANJUTSU_CUT, SENKA, BYAKURAI, SHAKKAHO, SOKATSUI, SAI, HAINAWA, RIKUJOKORO -> SoulData.PATH_SOUL_REAPER;
+            case PFEIL_BURST, SEELE_SLASH, HEIZEN, GRITZ, SANKT_ZWINGER -> SoulData.PATH_QUINCY;
+            case DIRTY_BOOTS, EL_DIRECTO, LA_MUERTE -> SoulData.PATH_FULLBRINGER;
+            case HOLLOW_ROAR, ACID_SPIT, POUNCE, CERO_DOBLE -> SoulData.PATH_HOLLOW;
+            default -> ordinal() <= SKLAVEREI.ordinal() ? SoulData.PATH_QUINCY
+                    : ordinal() <= SOUL_PULL.ordinal() ? SoulData.PATH_FULLBRINGER : SoulData.PATH_HOLLOW;
+        };
     }
 
-    /** The lowest stage at which the path's keys offer it outside Creative (Quincy.key, Fullbring.key, Hollow.key). */
+    /** The lowest stage at which the path's keys offer it outside Creative (Abilities, Quincy.key, Fullbring.key, Hollow.key). */
     public int stage() {
         return switch (this) {
-            case LICHT_REGEN, BRINGER_BLADE, CLAD_FULLBRING, SOUL_PULL, HOLLOW_CERO -> Stage.SHIKAI;
-            case LICHT_REGEN_VOLLSTANDIG, VOLLSTANDIG, BRINGER_BLAST_COMPLETED, COMPLETED_FULLBRING, BALA, SONIDO, HIERRO, DESCORRER -> Stage.BANKAI;
+            case LICHT_REGEN, BRINGER_BLADE, CLAD_FULLBRING, SOUL_PULL, HOLLOW_CERO, SHAKKAHO, HAINAWA -> Stage.SHIKAI;
+            case LICHT_REGEN_VOLLSTANDIG, VOLLSTANDIG, BRINGER_BLAST_COMPLETED, COMPLETED_FULLBRING, BALA, SONIDO, HIERRO, DESCORRER, SOKATSUI,
+                    RIKUJOKORO, SANKT_ZWINGER, LA_MUERTE, CERO_DOBLE -> Stage.BANKAI;
             case SKLAVEREI, RESURRECCION, GRAN_REY_CERO -> Stage.VISORED;
             default -> Stage.SOUL_REAPER;
         };

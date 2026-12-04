@@ -84,6 +84,177 @@ public final class CombatStats {
     public static final float PLAYER_CERO_DAMAGE = 20f;
     public static final float GETSUGA_SPEED = 1.6f;
     public static final float CERO_SPEED = 2.0f;
+    /** The masked Soul Reaper's Cero: wind-up (ticks) between the press and the shot (Delayed.charge). Size stays 1. */
+    public static final int CERO_CHARGE_TICKS = 10;
+
+    // ------------------------------------------------------------------ Wind-ups (Delayed.charge; not in spec)
+    // The cost and cooldown are taken at the press; every cooldown here is longer than its wind-up. The scale is the
+    // charge effect's size, so bigger moves read bigger.
+
+    /** Bankai Getsuga Tensho (Tensa Zangetsu). */
+    public static final int GETSUGA_BLACK_CHARGE_TICKS = 8;
+    public static final float GETSUGA_BLACK_CHARGE_SCALE = 1.2f;
+    /** Daiguren Hyorinmaru's Ryusenka. */
+    public static final int RYUSENKA_CHARGE_TICKS = 12;
+    public static final float RYUSENKA_CHARGE_SCALE = 1.4f;
+    /** Jakuho Raikoben's missile. */
+    public static final int RAIKOBEN_CHARGE_TICKS = 16;
+    public static final float RAIKOBEN_CHARGE_SCALE = 1.6f;
+
+    // ------------------------------------------------------------------ Soul Reaper arts off the sword (Arts; not in spec)
+    // Kido on N (Hado) and Sneak + N (Bakudo), growing by stage; the sealed blade's Zanjutsu on V, Senka on Sneak + V;
+    // the Counter Stance on Z when no release answers. Path techniques (PathTechnique), so cost, cooldown, Sekkiseki and
+    // quest triggers follow PathTechniques.use; the Kido tab's Hado and Incantation nodes apply (TECHNIQUE_DAMAGE / _COST).
+
+    /** Counter Stance: for this long the next melee blow taken is turned aside and answered. */
+    public static final float COST_COUNTER = 8f;
+    public static final int COOLDOWN_COUNTER = 3 * 20;
+    public static final int COUNTER_WINDOW_TICKS = 20;
+    public static final float COUNTER_DAMAGE = 12f;
+    public static final double COUNTER_KNOCKBACK = 1.0;
+    /** Zanjutsu Cut: one heavy, precise cut with the sealed blade (or bare hand). */
+    public static final float COST_ZANJUTSU_CUT = 6f;
+    public static final int COOLDOWN_ZANJUTSU_CUT = 2 * 20;
+    public static final float ZANJUTSU_CUT_DAMAGE = 10f;
+    public static final double ZANJUTSU_CUT_RANGE = 4.5;
+    public static final double ZANJUTSU_CUT_HALF_ANGLE = 40;
+    /** Senka (Hakuda): a flash step behind the foe and a blow to its back. */
+    public static final float COST_SENKA = 10f;
+    public static final int COOLDOWN_SENKA = 4 * 20;
+    public static final double SENKA_RANGE = 10;
+    public static final float SENKA_DAMAGE = 10f;
+    public static final int SENKA_SLOW_TICKS = 2 * 20;
+    /** Hado 4 Byakurai (stage 1): a piercing bolt of white lightning along the look line. */
+    public static final float COST_BYAKURAI = 10f;
+    public static final int COOLDOWN_BYAKURAI = 30;
+    public static final double BYAKURAI_RANGE = 24;
+    public static final float BYAKURAI_DAMAGE = 9f;
+    /** Hado 31 Shakkaho (stage 2): a red ball that bursts. */
+    public static final float COST_SHAKKAHO = 15f;
+    public static final int COOLDOWN_SHAKKAHO = 40;
+    public static final float SHAKKAHO_DAMAGE = 14f;
+    public static final float SHAKKAHO_SPEED = 1.8f;
+    public static final double SHAKKAHO_BLAST = 2.5;
+    /** Hado 33 Sokatsui (stage 3): a wide wave of blue fire, gathered first. */
+    public static final float COST_SOKATSUI = 22f;
+    public static final int COOLDOWN_SOKATSUI = 3 * 20;
+    public static final int SOKATSUI_CHARGE_TICKS = 8;
+    public static final float SOKATSUI_DAMAGE = 18f;
+    public static final double SOKATSUI_RANGE = 10;
+    public static final double SOKATSUI_HALF_ANGLE = 35;
+    public static final double SOKATSUI_KNOCKBACK = 0.9;
+    /** Bakudo 1 Sai (stage 1): the first foe on the look line is held (the freeze rule: bosses slowed, players 40%). */
+    public static final float COST_SAI = 8f;
+    public static final int COOLDOWN_SAI = 4 * 20;
+    public static final double SAI_RANGE = 10;
+    public static final int SAI_TICKS = 30;
+    /** Bakudo 4 Hainawa (stage 2): a rope of light pulls the foe in and holds it. */
+    public static final float COST_HAINAWA = 12f;
+    public static final int COOLDOWN_HAINAWA = 5 * 20;
+    public static final double HAINAWA_RANGE = 16;
+    public static final int HAINAWA_TICKS = 50;
+    public static final float HAINAWA_DAMAGE = 4f;
+    public static final double HAINAWA_PULL = 1.2;
+    /** Bakudo 61 Rikujokoro (stage 3): six rods of light hold the foe longest. */
+    public static final float COST_RIKUJOKORO = 20f;
+    public static final int COOLDOWN_RIKUJOKORO = 8 * 20;
+    public static final double RIKUJOKORO_RANGE = 20;
+    public static final int RIKUJOKORO_TICKS = 80;
+    public static final float RIKUJOKORO_DAMAGE = 6f;
+
+    // ------------------------------------------------------------------ second sword techniques (Sneak + V; Arts)
+
+    /** Zangetsu Shikai: Rushing Cut, a flash-step cut through everything on the line. */
+    public static final float COST_RUSHING_CUT = 15f;
+    public static final int COOLDOWN_RUSHING_CUT = 3 * 20;
+    public static final double RUSHING_CUT_DISTANCE = 8;
+    public static final float RUSHING_CUT_DAMAGE = 12f;
+    /** Tensa Zangetsu: Getsuga Jujisho, a cross of two point-blank cuts. */
+    public static final float COST_JUJISHO = 30f;
+    public static final int COOLDOWN_JUJISHO = 4 * 20;
+    public static final float JUJISHO_DAMAGE = 14f;
+    public static final double JUJISHO_RANGE = 6;
+    public static final double JUJISHO_HALF_ANGLE = 30;
+    public static final int JUJISHO_GAP_TICKS = 5;
+    /** Hyorinmaru: Guncho Tsurara, three volleys of icicles that slow. */
+    public static final float COST_TSURARA = 20f;
+    public static final int COOLDOWN_TSURARA = 4 * 20;
+    public static final float TSURARA_DAMAGE = 5f;
+    public static final int TSURARA_VOLLEYS = 3;
+    public static final int TSURARA_INTERVAL = 4;
+    public static final double TSURARA_RANGE = 10;
+    public static final double TSURARA_HALF_ANGLE = 25;
+    public static final int TSURARA_SLOW_TICKS = 2 * 20;
+    /** Daiguren Hyorinmaru: Sennen Hyoro, a prison of ice pillars closing on a spot. */
+    public static final float COST_SENNEN_HYORO = 35f;
+    public static final int COOLDOWN_SENNEN_HYORO = 10 * 20;
+    public static final int SENNEN_HYORO_CHARGE_TICKS = 12;
+    public static final double SENNEN_HYORO_RANGE = 16;
+    public static final double SENNEN_HYORO_RADIUS = 3.5;
+    public static final float SENNEN_HYORO_DAMAGE = 20f;
+    public static final int SENNEN_HYORO_FREEZE_TICKS = 3 * 20;
+    /** Hakka no Togame: San no Mai, Shirafune, the blade re-grown in ice and thrust out. */
+    public static final float COST_SHIRAFUNE = 25f;
+    public static final int COOLDOWN_SHIRAFUNE = 5 * 20;
+    public static final double SHIRAFUNE_RANGE = 14;
+    public static final float SHIRAFUNE_DAMAGE = 16f;
+    /** Senbonzakura Shikai: Gokei, the petals close on a spot from every side. */
+    public static final float COST_GOKEI = 25f;
+    public static final int COOLDOWN_GOKEI = 6 * 20;
+    public static final double GOKEI_RANGE = 16;
+    public static final double GOKEI_RADIUS = 3;
+    public static final float GOKEI_DAMAGE = 6f;
+    public static final int GOKEI_HITS = 3;
+    public static final int GOKEI_INTERVAL = 6;
+    /** Zabimaru Shikai: Whip Sweep, the extended blade swung in a wide arc. */
+    public static final float COST_WHIP_SWEEP = 18f;
+    public static final int COOLDOWN_WHIP_SWEEP = 3 * 20;
+    public static final double WHIP_SWEEP_RANGE = 7;
+    public static final double WHIP_SWEEP_HALF_ANGLE = 80;
+    public static final float WHIP_SWEEP_DAMAGE = 10f;
+    public static final double WHIP_SWEEP_KNOCKBACK = 0.8;
+    /** Hihio Zabimaru: Higa Zekko, the segments fly apart and strike a spot from all sides. */
+    public static final float COST_HIGA_ZEKKO = 35f;
+    public static final int COOLDOWN_HIGA_ZEKKO = 8 * 20;
+    public static final double HIGA_ZEKKO_RANGE = 18;
+    public static final double HIGA_ZEKKO_RADIUS = 4;
+    public static final float HIGA_ZEKKO_DAMAGE = 9f;
+    public static final int HIGA_ZEKKO_HITS = 3;
+    public static final int HIGA_ZEKKO_INTERVAL = 5;
+    /** Ryujin Jakka Shikai: Jokaku Enjo, a ring of fire round the wielder that burns whoever stays in it. */
+    public static final float COST_JOKAKU_ENJO = 30f;
+    public static final int COOLDOWN_JOKAKU_ENJO = 10 * 20;
+    public static final double JOKAKU_ENJO_RADIUS = 6;
+    public static final float JOKAKU_ENJO_DAMAGE = 3f;
+    public static final int JOKAKU_ENJO_PULSES = 6;
+    public static final int JOKAKU_ENJO_INTERVAL = 10;
+    public static final int JOKAKU_ENJO_BURN_SECONDS = 3;
+    /** Zanka no Tachi, North: Tenchi Kaijin, one cut that unmakes everything on its line, gathered first. */
+    public static final float COST_TENCHI_KAIJIN = 50f;
+    public static final int COOLDOWN_TENCHI_KAIJIN = 20 * 20;
+    public static final int TENCHI_KAIJIN_CHARGE_TICKS = 12;
+    public static final double TENCHI_KAIJIN_RANGE = 16;
+    public static final double TENCHI_KAIJIN_WIDTH = 1.2;
+    public static final float TENCHI_KAIJIN_DAMAGE = 34f;
+    /** Shinso Shikai: Extending Sweep, the blade shot out and swung sideways. */
+    public static final float COST_EXTENDING_SWEEP = 16f;
+    public static final int COOLDOWN_EXTENDING_SWEEP = 3 * 20;
+    public static final double EXTENDING_SWEEP_RANGE = 10;
+    public static final double EXTENDING_SWEEP_HALF_ANGLE = 35;
+    public static final float EXTENDING_SWEEP_DAMAGE = 9f;
+    /** Suzumebachi Shikai: Nigeki Kessatsu, two stings on one spot; the second kills if the first landed. */
+    public static final float COST_NIGEKI = 14f;
+    public static final int COOLDOWN_NIGEKI = 4 * 20;
+    public static final double NIGEKI_RANGE = 4;
+    public static final float NIGEKI_FIRST_DAMAGE = 6f;
+    public static final float NIGEKI_SECOND_DAMAGE = 15f;
+    public static final int NIGEKI_GAP_TICKS = 6;
+    /** Jakuho Raikoben: Shunko, Kido and Hakuda bursting from the back and shoulders. */
+    public static final float COST_SHUNKO_STRIKE = 30f;
+    public static final int COOLDOWN_SHUNKO_STRIKE = 8 * 20;
+    public static final double SHUNKO_STRIKE_RADIUS = 4;
+    public static final float SHUNKO_STRIKE_DAMAGE = 14f;
+    public static final double SHUNKO_STRIKE_KNOCKBACK = 1.1;
 
     // ------------------------------------------------------------------ Tenshintai
 
@@ -193,6 +364,7 @@ public final class CombatStats {
     public static final double ZABIMARU_SHIKAI_REACH = 1;
     public static final double ZABIMARU_BANKAI_REACH = 2;
     public static final float COST_HIKOTSU = 30f;
+    /** Hikotsu Taiho's wind-up (Delayed.charge): the longest of the Zanpakuto, as it always was. */
     public static final int HIKOTSU_CHARGE_TICKS = 20;
     public static final float HIKOTSU_DAMAGE = 26f;
     public static final float HIKOTSU_SPEED = 2.5f;
@@ -828,9 +1000,12 @@ public final class CombatStats {
     public static final float STRIKE_BONUS_MAX = 1.20f;
     /** A swing and its damage must land within this many ticks to count as one melee hit. */
     public static final int STRIKE_SWING_WINDOW = 1;
-    /** Size of the impact effect: base plus this much per point of bonus (1.0 = +100%). */
-    public static final float STRIKE_VFX_BASE = 0.45f;
-    public static final float STRIKE_VFX_PER_BONUS = 0.35f;
+    /**
+     * Size of the impact effect: base plus this much per point of bonus (1.0 = +100%). Both were raised by 15% on
+     * 2026-12-04 at the owner's request (from 0.45 and 0.35).
+     */
+    public static final float STRIKE_VFX_BASE = 0.5175f;
+    public static final float STRIKE_VFX_PER_BONUS = 0.4025f;
     /** Soul Reaper colours: plain Reiatsu, and the black-red of the mask. Bringer Light green for the Fullbringer. */
     public static final int STANCE_REIATSU_COLOR = 0x9FE6FF;
     public static final int STANCE_MASK_COLOR = 0xFF2A2A;

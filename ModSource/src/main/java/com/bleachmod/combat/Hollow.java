@@ -104,56 +104,86 @@ public final class Hollow {
         boolean sneak = player.isShiftKeyDown();
         switch (ability) {
             case RELEASE -> {
+                PathTechnique art = release(player, sneak);
+                if (art != null) {
+                    PathTechniques.use(player, art);
+                    return 0;
+                }
                 if (sneak && stage >= Stage.VISORED) {
                     toggleResurreccion(player);
                     return CombatStats.COOLDOWN_RELEASE;
                 }
-                if (form) {
-                    return 0; // Z alone does nothing in the form
-                }
-                if (stage < Stage.BANKAI) {
-                    player.sendOverlayMessage(Component.translatable("message.bleachmod.hollow.blade_locked"));
-                    return 0;
-                }
                 return toggleBlade(player) ? CombatStats.COOLDOWN_RELEASE : 0;
             }
             case SPECIAL -> {
-                if (form) {
-                    PathTechniques.use(player, sneak ? PathTechnique.BALA : PathTechnique.GRAN_REY_CERO);
-                } else if (stage < Stage.SHIKAI) {
-                    PathTechniques.use(player, PathTechnique.REND);
-                } else if (stage == Stage.SHIKAI) {
-                    PathTechniques.use(player, sneak ? PathTechnique.REND : PathTechnique.HOLLOW_CERO);
-                } else {
-                    PathTechniques.use(player, sneak ? PathTechnique.BALA : PathTechnique.HOLLOW_CERO);
-                }
+                PathTechniques.use(player, special(player, sneak));
                 return 0;
             }
             case SHUNPO -> {
-                if (sneak && stage >= Stage.BANKAI) {
-                    PathTechniques.use(player, PathTechnique.DESCORRER);
-                } else {
-                    PathTechniques.use(player, stage >= Stage.BANKAI ? PathTechnique.SONIDO : PathTechnique.HOLLOW_LUNGE);
-                }
+                PathTechniques.use(player, shunpo(player, sneak));
                 return 0;
             }
             case MASK -> {
-                if (hierroActive(player)) {
+                PathTechnique art = mask(player, sneak);
+                if (art == PathTechnique.HIERRO && hierroActive(player)) {
                     HIERRO.remove(player.getUUID());
                     player.sendOverlayMessage(Component.translatable("message.bleachmod.hollow.hierro_off"));
                     return PathStats.COOLDOWN_TOGGLE;
                 }
-                if (stage < Stage.BANKAI) {
-                    player.sendOverlayMessage(Component.translatable("message.bleachmod.hollow.hierro_locked"));
-                    return 0;
-                }
-                PathTechniques.use(player, PathTechnique.HIERRO);
+                PathTechniques.use(player, art);
                 return 0;
             }
             default -> {
                 return 0;
             }
         }
+    }
+
+    /**
+     * Z: the Roar before the Sealed Blade (stages 1-2), in Resurrección, and on Sneak + Z at stage 3; null means the
+     * blade toggle (Z from stage 3) or the Resurrección toggle (Sneak + Z at stage 4).
+     */
+    static @org.jspecify.annotations.Nullable PathTechnique release(Player player, boolean sneak) {
+        int stage = stage(player);
+        if (sneak && stage >= Stage.VISORED) {
+            return null;
+        }
+        if (stage < Stage.BANKAI || resurreccion(player) || sneak) {
+            return PathTechnique.HOLLOW_ROAR;
+        }
+        return null;
+    }
+
+    /** V (unchanged): Rend, Cero, Bala; Gran Rey Cero in Resurrección. */
+    static PathTechnique special(Player player, boolean sneak) {
+        int stage = stage(player);
+        if (resurreccion(player)) {
+            return sneak ? PathTechnique.BALA : PathTechnique.GRAN_REY_CERO;
+        }
+        if (stage < Stage.SHIKAI) {
+            return PathTechnique.REND;
+        }
+        if (stage == Stage.SHIKAI) {
+            return sneak ? PathTechnique.REND : PathTechnique.HOLLOW_CERO;
+        }
+        return sneak ? PathTechnique.BALA : PathTechnique.HOLLOW_CERO;
+    }
+
+    /** B (unchanged): the Lunge, Sonido from stage 3, Descorrer on Sneak + B from stage 3. */
+    static PathTechnique shunpo(Player player, boolean sneak) {
+        int stage = stage(player);
+        if (sneak && stage >= Stage.BANKAI) {
+            return PathTechnique.DESCORRER;
+        }
+        return stage >= Stage.BANKAI ? PathTechnique.SONIDO : PathTechnique.HOLLOW_LUNGE;
+    }
+
+    /** N: Acid Spit (Sneak: Pounce) at stages 1-2; Hierro (Sneak: Cero Doble) from stage 3. */
+    static PathTechnique mask(Player player, boolean sneak) {
+        if (stage(player) < Stage.BANKAI) {
+            return sneak ? PathTechnique.POUNCE : PathTechnique.ACID_SPIT;
+        }
+        return sneak ? PathTechnique.CERO_DOBLE : PathTechnique.HIERRO;
     }
 
     // ------------------------------------------------------------------ claws and the Sealed Blade
@@ -302,14 +332,14 @@ public final class Hollow {
     // ------------------------------------------------------------------ technique effects (PathTechnique acts)
 
     static void lunge(ServerPlayer player, ServerLevel level) {
-        // Stand-in: SHUNPO in Hollow red for the design's HOLLOW_LUNGE.
+        // HOLLOW_LUNGE in Hollow red.
         PathTechniques.dash(player, player.getLookAngle(), PathStats.LUNGE_DISTANCE + Skills.bonus(player, SkillStat.FLASH_RANGE),
                 VfxKind.HOLLOW_LUNGE, HOLLOW_RED);
         level.playSound(null, player.blockPosition(), SoundEvents.RAVAGER_ATTACK, player.getSoundSource(), 0.6f, 1.4f);
     }
 
     static void sonido(ServerPlayer player, ServerLevel level) {
-        // Stand-in: HIRENKYAKU in bone white for the design's SONIDO.
+        // SONIDO in bone white.
         PathTechniques.dash(player, player.getLookAngle(), PathStats.SONIDO_DISTANCE + Skills.bonus(player, SkillStat.FLASH_RANGE),
                 VfxKind.SONIDO, HOLLOW_BONE);
     }
@@ -320,18 +350,22 @@ public final class Hollow {
             Techniques.hurt(player, target, damage);
         }
         Vec3 look = player.getLookAngle();
-        // Stand-in: SLASH in Hollow red for the design's REND_CLAW.
+        // REND: the claw sweep, in Hollow red, scaled to the reach.
         Vfx.play(level, player.position().add(0, player.getBbHeight() * 0.7, 0), VfxKind.REND, look, (float) (PathStats.REND_RANGE / 3.5), HOLLOW_RED);
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 1f, 0.6f);
         level.playSound(null, player.blockPosition(), SoundEvents.RAVAGER_ATTACK, player.getSoundSource(), 0.7f, 1.1f);
     }
 
+    /** The Cero grows with the stage (PathStats.HOLLOW_CERO_*): size, damage, blast, crater and wind-up. */
     static void cero(ServerPlayer player, ServerLevel level) {
-        float base = stage(player) >= Stage.BANKAI ? PathStats.HOLLOW_CERO_DAMAGE_ARRANCAR : PathStats.HOLLOW_CERO_DAMAGE;
-        Vec3 look = player.getLookAngle();
-        Vfx.play(level, player.getEyePosition().add(look), VfxKind.CERO_CHARGE, look, 1f, CERO_RED);
-        Projectiles.shoot(player, ProjectileKind.CERO, base * Skills.bonus(player, SkillStat.CERO_DAMAGE), CombatStats.CERO_SPEED);
-        level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.8f, 1.4f);
+        int stage = Math.clamp(stage(player), Stage.SHIKAI, PathStats.HOLLOW_CERO_SIZE.length - 1);
+        float size = PathStats.HOLLOW_CERO_SIZE[stage];
+        float damage = PathStats.HOLLOW_CERO_DAMAGE[stage] * Skills.bonus(player, SkillStat.CERO_DAMAGE);
+        Delayed.charge(player, PathStats.HOLLOW_CERO_CHARGE_TICKS[stage], VfxKind.CERO_CHARGE, size, CERO_RED, () -> {
+            Projectiles.shoot(player, ProjectileKind.CERO, damage, CombatStats.CERO_SPEED, size);
+            level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(),
+                    0.8f + 0.4f * (size - 1f), 1.4f - 0.4f * (size - 1f)); // a bigger Cero sounds louder and deeper
+        });
     }
 
     static void bala(ServerPlayer player, ServerLevel level) {
@@ -345,7 +379,7 @@ public final class Hollow {
     static void hierroOn(ServerPlayer player, ServerLevel level) {
         HIERRO.add(player.getUUID());
         Stances.onHierroOn(player); // Hierro and the Reiatsu Guard never run together
-        // Stand-in: BLUT_VENE in bone white for the design's HIERRO_ON.
+        // HIERRO_ON: the skin hardening.
         Vfx.play(level, player.position(), VfxKind.HIERRO_ON, Vec3.ZERO, 1f, Vfx.DEFAULT_COLOR);
         level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), player.getSoundSource(), 1f, 0.6f);
     }
@@ -401,18 +435,107 @@ public final class Hollow {
             player.setHealth(player.getHealth() - price); // taken now, not given back if the charge is broken
         }
         player.addEffect(new MobEffectInstance(CombatEffects.FROZEN, PathStats.GRAN_REY_CERO_CHARGE_TICKS, 0, false, false, true));
-        Vec3 look = player.getLookAngle();
-        // Stand-in: CERO_CHARGE, larger and darker, for the design's GRAN_REY_CERO_CHARGE.
-        Vfx.play(level, player.getEyePosition().add(look), VfxKind.GRAN_REY_CERO_CHARGE, look, 1f, GRAN_REY_RED);
-        level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE, player.getSoundSource(), 1f, 0.7f);
         float damage = PathStats.GRAN_REY_CERO_DAMAGE * Skills.bonus(player, SkillStat.CERO_DAMAGE);
-        Delayed.after(PathStats.GRAN_REY_CERO_CHARGE_TICKS, () -> {
-            if (!player.isAlive() || player.isRemoved() || player.level() != level || CombatHooks.bound(player) || SpiritPressure.suppressed(player)) {
-                return;
+        Delayed.charge(player, PathStats.GRAN_REY_CERO_CHARGE_TICKS, VfxKind.GRAN_REY_CERO_CHARGE, 1f, GRAN_REY_RED, () -> {
+            BleachProjectile shot = Projectiles.shoot(player, ProjectileKind.GRAN_REY_CERO, damage, PathStats.GRAN_REY_CERO_SPEED,
+                    PathStats.GRAN_REY_CERO_SIZE);
+            if (shot != null) {
+                // Drawn larger than any Cero, but the burst and crater stay Gran Rey Cero's own (not scaled by the size).
+                shot.setBlast(PathStats.GRAN_REY_CERO_BLAST);
+                shot.setCrater(WorldDamage.ceroRadius(ProjectileKind.GRAN_REY_CERO, player));
             }
-            Projectiles.shoot(player, ProjectileKind.GRAN_REY_CERO, damage, PathStats.GRAN_REY_CERO_SPEED);
             level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 1.2f, 0.6f);
         });
+    }
+
+    // ------------------------------------------------------------------ the keyed arts (appended 2026-12-04)
+
+    /** Cero Doble: game time until which a Cero (any shot) striking this Hollow is swallowed and fired back. */
+    private static final Map<UUID, Long> DOBLE = new HashMap<>();
+
+    /** The Hollow's Roar: a cone of sound that hurts, slows and weakens; stronger in Resurrección. */
+    static void roar(ServerPlayer player, ServerLevel level) {
+        float mult = resurreccion(player) ? PathStats.HOLLOW_ROAR_RELEASED : 1f;
+        for (LivingEntity target : Techniques.inCone(player, PathStats.HOLLOW_ROAR_RANGE * mult, PathStats.HOLLOW_ROAR_HALF_ANGLE)) {
+            if (Techniques.hurt(player, target, PathStats.HOLLOW_ROAR_DAMAGE * mult)) {
+                target.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, PathStats.HOLLOW_ROAR_SLOW_TICKS, 1), player);
+                target.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, PathStats.HOLLOW_ROAR_SLOW_TICKS, 0), player);
+            }
+        }
+        // HOLLOW_ROAR in Hollow red.
+        Vfx.play(level, player.position().add(0, player.getBbHeight() * 0.8, 0), VfxKind.HOLLOW_ROAR, player.getLookAngle(), mult, HOLLOW_RED);
+        level.playSound(null, player.blockPosition(), SoundEvents.RAVAGER_ROAR, player.getSoundSource(), 1.2f, resurreccion(player) ? 0.7f : 1f);
+    }
+
+    /** Acid Spit: a gob of acid that poisons (the Hollow mobs' own projectile). */
+    static void acidSpit(ServerPlayer player, ServerLevel level) {
+        Projectiles.shoot(player, ProjectileKind.ACID_SPIT, PathStats.ACID_SPIT_DAMAGE, PathStats.ACID_SPIT_SPEED);
+        level.playSound(null, player.blockPosition(), SoundEvents.LLAMA_SPIT, player.getSoundSource(), 1f, 0.7f);
+    }
+
+    static boolean hasPounceTarget(ServerPlayer player, ServerLevel level) {
+        return Arts.needTarget(player, PathStats.POUNCE_RANGE);
+    }
+
+    /** Pounce: a leap onto the foe in sight, landing claws first. */
+    static void pounce(ServerPlayer player, ServerLevel level) {
+        LivingEntity target = Arts.lineTarget(player, PathStats.POUNCE_RANGE);
+        if (target == null) {
+            PathTechniques.abort();
+            return;
+        }
+        Vec3 start = player.position();
+        Vec3 toward = target.position().subtract(start);
+        double reach = Math.max(0, toward.length() - (target.getBbWidth() / 2 + 0.6));
+        Vec3 offset = Abilities.clearPath(player, toward.normalize(), reach);
+        player.teleportTo(start.x + offset.x, start.y + offset.y, start.z + offset.z);
+        player.resetFallDistance();
+        // HOLLOW_LUNGE in Hollow red, then REND at the target.
+        Vfx.play(level, start, VfxKind.HOLLOW_LUNGE, offset, 1f, HOLLOW_RED);
+        Techniques.hurt(player, target, PathStats.POUNCE_DAMAGE * gonzuiMelee(player));
+        Vfx.play(level, new Vec3(target.getX(), target.getY(0.6), target.getZ()), VfxKind.REND, toward, 0.8f, HOLLOW_RED);
+        level.playSound(null, player.blockPosition(), SoundEvents.RAVAGER_ATTACK, player.getSoundSource(), 1f, 1.2f);
+    }
+
+    /** Cero Doble: the mouth opens; the next shot that strikes within the window is swallowed and spat back as a Cero. */
+    static void ceroDoble(ServerPlayer player, ServerLevel level) {
+        DOBLE.put(player.getUUID(), level.getGameTime() + PathStats.CERO_DOBLE_WINDOW_TICKS);
+        // CERO_DOBLE_OPEN: the open mouth waiting to swallow a shot, in Cero red.
+        Vfx.play(level, player.getEyePosition().add(player.getLookAngle().scale(0.6)), VfxKind.CERO_DOBLE_OPEN, player.getLookAngle(), 0.7f, CERO_RED);
+        level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE, player.getSoundSource(), 0.8f, 1.6f);
+    }
+
+    /** A shot striking a Hollow whose Cero Doble is open: swallowed and fired back at the shooter. */
+    static void onIncomingDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        Long until = DOBLE.get(player.getUUID());
+        if (until == null) {
+            return;
+        }
+        ServerLevel level = player.level();
+        if (level.getGameTime() > until) {
+            DOBLE.remove(player.getUUID());
+            return;
+        }
+        if (!(event.getSource().getDirectEntity() instanceof Projectile shot)) {
+            return;
+        }
+        DOBLE.remove(player.getUUID());
+        if (CombatHooks.bound(player) || SpiritPressure.suppressed(player)) {
+            return;
+        }
+        event.setCanceled(true);
+        Entity shooter = shot.getOwner();
+        shot.discard();
+        float damage = Math.clamp(event.getAmount() * PathStats.CERO_DOBLE_MULTIPLIER, PathStats.CERO_DOBLE_MIN_DAMAGE, PathStats.CERO_DOBLE_MAX_DAMAGE);
+        if (shooter != null && shooter != player && shooter.isAlive() && shooter.level() == level) {
+            Projectiles.shootAt(player, ProjectileKind.CERO, damage, CombatStats.CERO_SPEED, shooter);
+        } else {
+            Projectiles.shoot(player, ProjectileKind.CERO, damage, CombatStats.CERO_SPEED);
+        }
+        level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 1f, 1.2f);
     }
 
     // ------------------------------------------------------------------ the skill tab's hooks (PathTechniques.use)
@@ -497,7 +620,7 @@ public final class Hollow {
         if (Skills.bonus(player, SkillStat.GONZUI) > 0) {
             GONZUI.put(player.getUUID(), level.getGameTime() + SkillTree.GONZUI_TICKS);
         }
-        // Stand-in: HOLLOW_PURIFY drawn from the meal toward the Hollow, for the design's DEVOUR.
+        // DEVOUR: drawn from the meal toward the Hollow.
         Vfx.play(level, at, VfxKind.DEVOUR, player.position().add(0, player.getBbHeight() * 0.7, 0).subtract(at), 1f, HOLLOW_RED);
         level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EAT.value(), player.getSoundSource(), 1f, 0.6f);
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_BURP, player.getSoundSource(), 0.5f, 0.7f);
@@ -683,7 +806,7 @@ public final class Hollow {
         long now = level.getGameTime();
         if (now - HIERRO_SHOWN.getOrDefault(victim.getUUID(), Long.MIN_VALUE / 2) >= PathStats.HIERRO_BLOCK_INTERVAL) {
             HIERRO_SHOWN.put(victim.getUUID(), now);
-            // Stand-in: BLUT_VENE in bone white for the design's HIERRO_BLOCK.
+            // HIERRO_BLOCK where the blow was turned.
             Vfx.play(level, direct == null ? victim.getBoundingBox().getCenter()
                     : victim.getBoundingBox().getCenter().add(direct.position().subtract(victim.position()).horizontal().normalize().scale(0.4)),
                     VfxKind.HIERRO_BLOCK, direct == null ? Vec3.ZERO : victim.position().subtract(direct.position()), 1f, Vfx.DEFAULT_COLOR);
@@ -744,9 +867,11 @@ public final class Hollow {
     static void forget(Player player) {
         forgetPath(player);
         TRIAL.remove(player.getUUID());
+        DOBLE.remove(player.getUUID());
     }
 
     static void clearAll() {
+        DOBLE.clear();
         HIERRO.clear();
         HIERRO_SHOWN.clear();
         TRIAL.clear();

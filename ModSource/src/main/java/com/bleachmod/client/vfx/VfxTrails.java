@@ -110,8 +110,9 @@ final class VfxTrails {
 
     private static VfxInstance attach(BleachProjectile p, VfxKind kind, int color, float scale) {
         Vec3 v = p.getDeltaMovement();
+        // the shot's own size (synced; 1 for most, larger for a grown Cero or Gran Rey Cero) scales the trail too
         VfxInstance e = VfxTimeline.play(kind, p.getX(), p.getY() + p.getBbHeight() * 0.5, p.getZ(), (float) v.x, (float) v.y, (float) v.z,
-                scale, color, p);
+                scale * p.size(), color, p);
         if (e != null) {
             e.hold = true;     // followMid and trackVelocity are set by play() for any non-living follow target
         }

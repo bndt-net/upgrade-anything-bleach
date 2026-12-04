@@ -209,11 +209,12 @@ The nine Overworld sets each roll their own `random_spread` grid, so sites of di
 | 2 | `quincy_ruins` | 20 | 19 | rare |
 | 3 | `urahara_shop` | 16 | 16 | rare |
 | 4 | `xcution_hideout` | 14 | 13 | rare |
-| 5 | `soul_burial_ground` | 14 | 13 | rare |
-| 6 | `abandoned_clinic` | 12 | 10 | rare |
-| 7 | `torii_shrine` | 18 | 17 | common |
-| 8 | `hollow_den` | 26 | 26 | common |
-| 9 | `roadside_shrine` | 8 | 6 | common |
+| 5 | `menos_rift` (added 2026-12-04, see "Menos Rift") | 16 | 16 | rare |
+| 6 | `soul_burial_ground` | 14 | 13 | rare |
+| 7 | `abandoned_clinic` | 12 | 10 | rare |
+| 8 | `torii_shrine` | 18 | 17 | common |
+| 9 | `hollow_den` | 26 | 26 | common |
+| 10 | `roadside_shrine` | 8 | 6 | common |
 
 Ranked by rarity and importance, rarest first: rare and progression sites never give way to common filler, so only the dense `hollow_den` and `roadside_shrine` yield much. (A first order that put `hollow_den` third cost Urahara's Shop half its sites in the tests: 8 -> 4 over three seeds.)
 

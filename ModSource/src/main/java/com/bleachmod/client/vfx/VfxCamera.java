@@ -80,6 +80,38 @@ public final class VfxCamera {
         }
     }
 
+    // ------------------------------------------------------------------ pose animations (client.anim)
+
+    /** Field of view taken in at most over a long wind-up of the local player (0.025 = 2.5 %), at strength 1. */
+    private static final float POSE_PUSH_IN = 0.025f;
+    /** A wind-up this long or longer gets the full push-in; shorter ones less. */
+    private static final int POSE_PUSH_FULL_TICKS = 30;
+    /** Ticks the release kick of a pose takes to settle. */
+    private static final int POSE_KICK_TICKS = 7;
+
+    /**
+     * The local player started a wind-up of {@code ticks}: the view slowly pushes in and lets go on the release beat.
+     * Scaled by {@link VfxConfig#screenEffects()} (off at 0, half at 1) and off under reduced motion.
+     */
+    public static void poseCharge(int ticks, float strength) {
+        float k = poseScale() * Math.min(1f, ticks / (float) POSE_PUSH_FULL_TICKS) * Math.clamp(strength, 0f, 2f);
+        if (k > 0f) {
+            fovKick(-POSE_PUSH_IN * k, ticks + 1);
+        }
+    }
+
+    /** The local player's pose reached its strike: a short upward kick of {@code degrees}, scaled as {@link #poseCharge}. */
+    public static void poseRelease(float degrees, float strength) {
+        float k = poseScale() * Math.clamp(strength, 0f, 2f);
+        if (k > 0f) {
+            kick(degrees * k, POSE_KICK_TICKS);
+        }
+    }
+
+    private static float poseScale() {
+        return VfxConfig.reducedMotion() ? 0f : VfxConfig.screenEffects() / 2f;
+    }
+
     private static float kickLevel(float partial) {
         if (kickAge >= kickLife) {
             return 0f;
