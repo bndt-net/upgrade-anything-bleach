@@ -82,9 +82,34 @@ public final class VfxTune {
     // Sekkiseki: dull grey-violet, Reiatsu going dead (no glow colour; never white-hot).
     public static final int SEKKI_GREY = 0x7E7888;
     public static final int SEKKI_VIOLET = 0x67548C;
-    /** Screen: the pressure vignette colour, and the strongest a full-screen flash may be. */
+    /** Screen: the pressure vignette colour. */
     public static final int PRESSURE_VIGNETTE = 0x0A0206;
-    public static final float FLASH_MAX_ALPHA = 0.85f;
+    /**
+     * Screen (pass 4): the only thing allowed over the middle of the view is the pulse, this faint and this short
+     * (2 ticks = a tenth of a second). Everything else lives in the outer fifth of the screen; see {@link VfxScreen}.
+     */
+    public static final float PULSE_MAX_ALPHA = 0.22f;
+    public static final int PULSE_TICKS = 2;
+    /** Strength multiplier of screen treatments at the "subtle" setting (screenEffects = 1). */
+    public static final float SCREEN_SUBTLE = 0.5f;
+    /** Big-moment pass: the scene may darken by at most this much, and only toward the screen edges. */
+    public static final float BIG_DIM_MAX = 0.45f;
+    // Pass 4 palette. Zangetsu's wrapping cloth; Tensa Zangetsu's compressed black with its red edge.
+    public static final int CLOTH_WHITE = 0xF4F1E6;
+    public static final int TENSA_RED = 0xE01230;
+    // Senbonzakura: the pale heart of a petal and the steel of the blades.
+    public static final int SAKURA_PALE = 0xFFE3EE;
+    public static final int BLADE_STEEL = 0xDDE6F2;
+    // Zabimaru's bone and Hihio Zabimaru's mane.
+    public static final int BONE_WHITE = 0xF1EBDD;
+    public static final int MANE_RED = 0x9E1B22;
+    // Zanka no Tachi: scorched black and the heat line.
+    public static final int ZANKA_CHAR = 0x1A0E08;
+    public static final int ZANKA_GLOW = 0xFFB060;
+    // Hyorinmaru's water before it freezes.
+    public static final int WATER_BLUE = 0x4FA8E8;
+    // Kamishini no Yari: the poison's violet tinge on the white blade.
+    public static final int SHINSO_VIOLET = 0xB9A8FF;
     // Acid spit / leech bomb trails (creature attacks; not in the spec's table, kept quiet).
     public static final int ACID = 0x8BD13A;
     public static final int LEECH = 0x6E1030;
@@ -94,6 +119,8 @@ public final class VfxTune {
     public static final int BUDGET_SMALL = 20;
     public static final int BUDGET_MEDIUM = 80;
     public static final int BUDGET_LARGE = 200;
+    /** Bankai and the other once-a-fight releases (pass 4): still far under the global cap with several at once. */
+    public static final int BUDGET_HUGE = 320;
     /** Hard cap on live VFX-lane particles of all effects together (odd number: ParticleLimit is keyed by value). */
     public static final int GLOBAL_PARTICLE_CAP = 2399;
     /** Hard cap on simultaneously running effect timelines; the oldest is dropped. */
@@ -181,6 +208,22 @@ public final class VfxTune {
             case "suzumebachi" -> 0xFFD23A;
             default -> -1;
         };
+    }
+
+    private static final String[] SPIRITS = {"zangetsu", "hyorinmaru", "sode_no_shirayuki", "senbonzakura", "zabimaru", "ryujin_jakka",
+            "shinso", "benihime", "suzumebachi"};
+
+    /** The spirit whose colour is exactly {@code color}, or null. */
+    public static String spiritOfColor(int color) {
+        if (color < 0) {
+            return null;
+        }
+        for (String s : SPIRITS) {
+            if (spiritColor(s) == (color & 0xFFFFFF)) {
+                return s;
+            }
+        }
+        return null;
     }
 
     // ---- swing ribbon (Shikai / Bankai): the blade tip traced in front of the body

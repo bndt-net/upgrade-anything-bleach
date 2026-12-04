@@ -30,6 +30,7 @@ OUT = os.path.join(ROOT, "tools", "preview", "vfx")
 SS = 2                      # supersampling
 W = H = 256                 # final frame size
 FRAMES = 8
+FAR_VIEW = 40               # blocks: the far-view frame of each release (beyond SECONDARY_DISTANCE, so no sec layers)
 BG_TOP = np.array([0.10, 0.11, 0.14])
 BG_BOT = np.array([0.20, 0.20, 0.22])
 
@@ -71,6 +72,24 @@ SETUP = {
     "KOTOTSU_APPROACH": dict(dir=(0, 0, -1), at=(0, 0, 4)),
     "BONE_SPEAR_TRAIL": dict(dir=(0, 0, 1.6), at=(0, 1.2, -7)),
     "SHUNKO_BURST": dict(dir=(0, 0, 1)),
+    # pass 4
+    "REL_TENSA_ZANGETSU": dict(light=True), "REL_ZANKA": dict(light=True),
+    "GETSUGA_BLACK_IMPACT": dict(at=(0, 1.2, 0), light=True),
+    "GETSUGA_BLACK_TRAIL": dict(dir=(0, 0, 1.2), at=(0, 1.9, -6), scale=1.25, light=True),
+    "RYUSENKA_TRAIL": dict(dir=(0, 0, 1.6), at=(0, 1.2, -7)),
+    "HIKOTSU_TRAIL": dict(dir=(0, 0, 1.2), at=(0, 1.4, -6), scale=1.3),
+    "NAKE_TRAIL": dict(dir=(0, 0, 1.2), at=(0, 1.4, -6)),
+    "FLASH_STING": dict(dir=(0, 0, 6), at=(0, 1.0, 0)),
+    "KAMISHINI_EXTEND": dict(dir=(0, 0, 24), at=(0, 1.2, 0)),
+    "RAIKOBEN_LAUNCH": dict(dir=(0, 0, 1), at=(0, 1.4, 0)),
+    "FREEZE_ENCASE": dict(at=(0, 1.0, 0)),
+    "HIKOTSU_IMPACT": dict(at=(0, 1.0, 0)), "FLAME_IMPACT": dict(at=(0, 0.9, 0), dir=(0, 0, 1)),
+    "RAIKOBEN_EXPLOSION": dict(at=(0, 1.0, 0)),
+    "TERRAIN_DEBRIS": dict(at=(0, 0.1, 0), color=0x7A7A7A), "TERRAIN_SCORCH": dict(at=(0, 0.1, 0)),
+    "TERRAIN_FROST": dict(at=(0, 0.1, 0)), "TERRAIN_CUT": dict(at=(0, 0.1, 0), dir=(0, 0, 1), scale=1.5),
+    "TERRAIN_DUST": dict(at=(0, 0.1, 0), color=0xB8AE9F, scale=1.5),
+    "ICE_ERUPTION": dict(at=(0, 0.05, 0)), "ICE_SHATTER": dict(at=(0, 0.5, 0)), "FROST_SPREAD": dict(at=(0, 0.05, 0)),
+    "SCORCH_EMBERS": dict(at=(0, 0.05, 0)), "PETAL_SETTLE": dict(at=(0, 0.05, 0)),
 }
 # extra strips: same effect, another colour (black energy, other spirits)
 EXTRA = [("GETSUGA_TRAIL", "GETSUGA_TRAIL_black", dict(dir=(0, 0, 1.2), at=(0, 1.2, -6), color="BANKAI_BLACK", scale=1.3)),
@@ -149,10 +168,13 @@ class Camera:
 
 
 class Canvas:
+    light = False       # a daylight backdrop, for black energy (set per effect with SETUP light=True)
+
     def __init__(self):
         n = W * SS
         g = np.linspace(0, 1, n, dtype=np.float32)[:, None, None]
-        self.img = np.broadcast_to(BG_TOP * (1 - g) + BG_BOT * g, (n, n, 3)).astype(np.float32).copy()
+        top, bot = (BG_TOP * 3.6, BG_BOT * 2.4) if Canvas.light else (BG_TOP, BG_BOT)
+        self.img = np.broadcast_to(top * (1 - g) + bot * g, (n, n, 3)).astype(np.float32).copy()
         self.add = np.zeros((n, n, 3), np.float32)
 
     def blend(self, x0, y0, rgba):
@@ -247,7 +269,8 @@ def rng_range(r, v):
 class Particle:
     __slots__ = ("pos", "old", "vel", "life", "age", "spr", "frames", "fmode", "fidx", "fticks", "s0", "s1", "ease",
                  "c0", "c1", "alpha", "fin", "fout", "glow", "drag", "grav", "curl", "phase", "attract", "ak",
-                 "orbit", "orbit_spd", "oc", "orad", "orv", "oang", "orise", "roll", "spin", "facing", "dir", "flip", "byaw")
+                 "orbit", "orbit_spd", "oc", "orad", "orv", "oang", "orise", "roll", "spin", "facing", "dir", "flip", "byaw",
+                 "aoff")
 
 
 class Sim:
@@ -275,6 +298,11 @@ class Sim:
         self.budget = palette["BUDGET_" + eff["budget"]]
         self.flash = []
         self.press = []
+        self.secondary = True   # false beyond VfxTune.SECONDARY_DISTANCE: layers marked sec are not played
+        self.screens = []   # screen treatments running (VfxScreen)
+        self.sounds = []    # (tick, id) of every sound beat, for the strip's caption
+        self.peak_parts = 0
+        self.peak_quads = 0
         self.clock = 0
         self.cycle = 0      # restarts of a looping effect (VfxInstance.cycle): "once" layers play in cycle 0 only
 
@@ -299,12 +327,16 @@ class Sim:
     def step(self, age):
         e = self.e
         for layer in e["layers"]:
-            if layer[0] == "M" and layer[2].get("t", 0) == age:
+            if layer[0] == "M" and layer[2].get("t", 0) == age and not (layer[2].get("once") and self.cycle > 0):
+                if layer[2].get("sec") and not self.secondary:
+                    continue
                 self.mesh(layer[1], layer[2])
         for li, layer in enumerate(e["layers"]):
             if layer[0] != "P":
                 continue
             p = layer[1]
+            if p.get("sec") and not self.secondary:
+                continue
             t0, t1 = p.get("t", (0, 1))
             every = p.get("every", 1)
             if age < t0 or age >= t1 or (age - t0) % every or p.get("onlyFirst"):
@@ -407,6 +439,7 @@ class Sim:
             pt.fmode, pt.fidx = "age", 0
         else:
             pt.fmode, pt.fidx, pt.fticks = fr[0], 0, fr[1]
+        pt.aoff = r_.randrange(pt.frames * pt.fticks) if p.get("phase") else 0
         size = p.get("size", (0.2, 0.2, "LINEAR"))
         ss = 1 if p.get("ns") else s
         pt.s0, pt.s1, pt.ease = size[0] * ss, size[1] * ss, size[2] if len(size) > 2 else "LINEAR"
@@ -490,8 +523,42 @@ class Sim:
             base.update(pts=[(o.copy(), self.clock)], plife=m.get("points", 6))
             base["life"] = 10 ** 6
             self.ribbon = base
+        elif kind == "blade":
+            roll = math.radians(m.get("roll", (0, 0))[0])
+            pv = S * math.cos(roll) + U2 * math.sin(roll)
+            follow = bool(m.get("follow"))
+            base.update(F=F, P=pv, N=np.cross(pv, F), r0=r0 * s, r1=r1 * s, span=math.radians(m.get("span", 150)),
+                        sweep=m.get("sweep", 0), grow=max(1, m.get("grow", 1)), ease=m.get("ease", "OUT_CUBIC"),
+                        pivot=bool(m.get("pivot")), follow=follow, at=m.get("at", (0, 0, 0)))
+            base["life"] = 10 ** 6 if follow else max(2, base["life"])
+            if follow and any(x["kind"] == "blade" and x.get("follow") and x["key"] is m for x in self.meshes):
+                return
+            base["key"] = m
+        elif kind == "helix":
+            ln = m.get("len", 2.0) * s
+            a0 = math.radians(m.get("roll", (0, 0))[0])
+            axis = F if m.get("normal") else vec(0, 1, 0)
+            b = np.cross(self.S, axis) * -1.0 if m.get("normal") else vec(self.S[2], 0, -self.S[0])
+            pts = []
+            for i in range(36):
+                f = i / 35
+                ang = a0 + m.get("turns", 1.0) * 2 * math.pi * f
+                rad = (r0 + (r1 - r0) * f) * s
+                pts.append(o + axis * ln * f + self.S * math.cos(ang) * rad + b * math.sin(ang) * rad)
+            base.update(kind="lash", pts=pts, reveal=m.get("reveal", 3), quads=3 * 35)
+        elif kind == "dome":
+            base.update(r0=r0 * s, r1=r1 * s, ease=m.get("ease", "OUT_CUBIC"), half=bool(m.get("ground")))
+        elif kind == "screen":
+            self.screens.append(dict(fx=m["fx"], age=0, life=m.get("life", 20), c=ca, a=m.get("alpha", 1.0)))
+            return
+        elif kind == "sound":
+            self.sounds.append((self.clock, m["snd"][0]))
+            return
+        elif kind in ("shake", "fov", "big"):
+            return              # camera beats and the post shader are not drawn here
         elif kind == "flash":
-            self.flash.append(dict(age=0, life=m.get("life", 6), c=ca, a=m.get("alpha", 0.5)))
+            # the old full-screen flash is now the edge pulse (VfxScreen.flashNear)
+            self.screens.append(dict(fx="pulse", age=0, life=m.get("life", 6) + 4, c=ca, a=m.get("alpha", 0.5) * 0.6))
             return
         elif kind == "press":
             self.press.append(dict(age=0, life=m.get("life", 10), lvl=max(1, int(m.get("w", 1)))))
@@ -511,9 +578,17 @@ class Sim:
         self.parts = keep
         for p in self.parts:
             self.move(p)
+        self.peak_parts = max(self.peak_parts, len(self.parts))
+        self.peak_quads = max(self.peak_quads, sum(mesh_quads(m) for m in self.meshes)
+                              + (100 if self.ribbon is not None else 0))
         for m in self.meshes:
             m["age"] += 1
+            if m.get("follow"):
+                m["o"] = self.at(m["at"])
         self.meshes = [m for m in self.meshes if m["age"] < m["life"]]
+        for f in self.screens:
+            f["age"] += 1
+        self.screens = [f for f in self.screens if f["age"] < f["life"]]
         for f in self.flash:
             f["age"] += 1
         self.flash = [f for f in self.flash if f["age"] < f["life"]]
@@ -540,7 +615,9 @@ class Sim:
                 p.vel[0] += math.sin(w) * p.curl * 0.004
                 p.vel[2] += math.cos(w * 0.8) * p.curl * 0.004
             p.pos = p.pos + p.vel
-            if p.pos[1] < 0:
+            # particles have no physics in game; only falling pieces are stopped at the ground here so the strip
+            # shows them landing. Everything else may start below ground (rising blades) and is cut off at y = 0.
+            if p.pos[1] < 0 and p.grav > 0:
                 p.pos[1] = 0
                 p.vel[1] = 0
                 p.vel[0] *= 0.6
@@ -573,12 +650,12 @@ def draw_particle(cv, cam, p, partial=0.0):
         return
     size = p.s0 + (p.s1 - p.s0) * ease(p.ease, t)
     px = 2 * size * cam.ppb(z)
-    if px < 1.0:
+    if px < 1.0 or p.pos[1] + size < 0:
         return
     if p.fmode == "age":
         frame = min(p.frames - 1, int(p.age * (p.frames - 1) / max(1, p.life) + 0.5))
     elif p.fmode == "loop":
-        frame = (p.age // max(1, p.fticks)) % p.frames
+        frame = ((p.age + p.aoff) // max(1, p.fticks)) % p.frames
     elif p.fmode == "open":
         frame = min(p.frames - 1, p.age * p.frames // max(1, p.fticks))
     else:
@@ -612,6 +689,13 @@ def draw_particle(cv, cam, p, partial=0.0):
     tile = arr.copy()
     tile[..., :3] *= tint
     tile[..., 3] *= a
+    if p.pos[1] - size < 0 and p.facing != "flat":
+        # the ground hides what is below it
+        g = cam.project(vec(p.pos[0], 0, p.pos[2]))
+        if g is not None:
+            cut = int(g[1] - (y - tile.shape[0] / 2))
+            if cut < tile.shape[0]:
+                tile[max(0, cut):, :, 3] = 0
     if p.glow:
         cv.glow(x - tile.shape[1] / 2, y - tile.shape[0] / 2, tile)
     else:
@@ -743,10 +827,128 @@ def decal_img(kind):
     return _DECALS[kind]
 
 
+def mesh_quads(m):
+    """Quads the game draws for one live mesh (VfxMesh), for the cost table."""
+    k = m["kind"]
+    if k == "blade":
+        return 140 if m["glow"] else 100          # 20 segments x (flat, core, two walls, rim flat, rim wall)
+    if k == "dome":
+        full = 180 * (2 if m["cc"] is not None else 1)
+        return full // 2 if m["half"] else full
+    return {"ring": 48, "beam": 24, "arc": 48, "decal": 1, "lash": 108, "ribbon": 100}.get(k, 0)
+
+
+def draw_blade(cv, cam, m):
+    age = m["age"]
+    radius = m["r0"] + (m["r1"] - m["r0"]) * ease(m["ease"], age / m["grow"])
+    life = m["life"]
+    fade_from = life if m["follow"] else round(life * 0.55)
+    fade = 1.0 if age <= fade_from else 1 - EASE["SMOOTH"](min(1.0, (age - fade_from) / max(1, life - fade_from)))
+    a = m["alpha"] * fade * min(1.0, 0.4 + age * 0.6)
+    shown = ease("OUT_QUART", age / m["sweep"]) if m["sweep"] > 0 else 1.0
+    if a <= 0.01 or radius <= 0.01 or shown <= 0.02:
+        return
+    F, Pv, N = m["F"], m["P"], m["N"]
+    centre = m["o"] - (0 if m["pivot"] else F * radius)
+    lo = -m["span"] / 2
+    hi = lo + m["span"] * shown
+    w = m["w"]
+
+    def lens(outer_k, inner_k):
+        outer, inner = [], []
+        for i in range(25):
+            th = lo + (hi - lo) * i / 24
+            tp = max(0.0, math.cos(min(1.0, abs(th) / (m["span"] / 2)) * math.pi / 2)) ** 0.75
+            d = F * math.cos(th) + Pv * math.sin(th)
+            po = cam.project(centre + d * (radius + w * tp * outer_k))
+            pi_ = cam.project(centre + d * (radius - w * tp * inner_k))
+            if po is None or pi_ is None:
+                return None
+            outer.append(po[:2])
+            inner.append(pi_[:2])
+        return outer + inner[::-1]
+
+    def wall(height_k):
+        up, down = [], []
+        for i in range(25):
+            th = lo + (hi - lo) * i / 24
+            tp = max(0.0, math.cos(min(1.0, abs(th) / (m["span"] / 2)) * math.pi / 2)) ** 0.75
+            d = F * math.cos(th) + Pv * math.sin(th)
+            c = centre + d * (radius - w * tp * 0.35)
+            pu = cam.project(c + N * w * tp * height_k)
+            pd = cam.project(c - N * w * tp * height_k)
+            if pu is None or pd is None:
+                return None
+            up.append(pu[:2])
+            down.append(pd[:2])
+        return up + down[::-1]
+
+    def put(poly, col, alpha, glow, blur=1.6):
+        if poly is not None:
+            fill(cv, poly, col, alpha, glow, blur)
+
+    if m["glow"]:
+        put(lens(0.4, 1.35), m["cc"], a * 0.8, False)
+        put(wall(0.8), m["cc"], a * 0.6, False)
+        put(lens(0.12, 1.0), m["ca"], a, True)
+        put(wall(0.55), m["ca"], a * 0.75, True)
+        put(lens(0.06, 0.4), m["cb"], a, True, 1.0)
+        put(wall(0.2), m["cb"], a * 0.85, True, 1.0)
+    else:
+        body = m["cc"] if m["cc"] is not None else 0
+        put(lens(0.2, 1.0), body, a, False)
+        put(wall(0.55), body, a, False)
+        put(lens(0.32, 0.1), m["ca"], a, True, 1.0)
+        put(lens(-0.8, 1.12), m["ca"], a * 0.7, True, 1.0)
+        put(wall(0.68), m["ca"], a * 0.5, True)
+
+
+def draw_dome(cv, cam, m):
+    t = min(1.0, m["age"] / max(1, m["life"]))
+    radius = m["r0"] + (m["r1"] - m["r0"]) * ease(m["ease"], t)
+    a = m["alpha"] * min(1.0, t * 10) * (1.0 if t < 0.55 else 1 - EASE["SMOOTH"]((t - 0.55) / 0.45))
+    pr = cam.project(m["o"])
+    if pr is None or a <= 0.01 or radius <= 0.01:
+        return
+    rp = radius * cam.ppb(pr[2])
+    cx, cy = pr[0], pr[1]
+    # the horizon of a ground dome: nothing of it is drawn below the ground line through its centre
+    box = (cx - rp, cy - rp, cx + rp, cy + rp)
+    n = int(rp * 2) + 8
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    d = np.sqrt((xx - n / 2) ** 2 + (yy - n / 2) ** 2) / max(1.0, rp)
+    inside = d <= 1.0
+    facing = np.sqrt(np.clip(1 - d * d, 0, 1))              # 1 at the middle of the disc, 0 at the limb
+
+    def shell(col, power, mul, glow):
+        if col is None:
+            return
+        al = np.where(inside, (0.1 + 0.9 * (1 - facing) ** power) * a * mul, 0.0)
+        if m["half"]:
+            al = np.where(yy > n / 2 + rp * 0.18 * (1 - ((xx - n / 2) / max(1.0, rp)) ** 2).clip(0, 1) ** 0.5, 0.0, al)
+        tile = np.empty((n, n, 4), np.float32)
+        tile[..., :3] = rgb(col)
+        tile[..., 3] = np.clip(al, 0, 1)
+        (cv.glow if glow else cv.blend)(box[0] - 4, box[1] - 4, tile)
+
+    if m["glow"]:
+        shell(m["cc"], 2.6, 0.6, False)
+        shell(m["ca"], 1.6, 1.0, True)
+    else:
+        shell(m["ca"], 1.6, 1.0, False)
+        shell(m["cc"], 2.6, 0.6, True)
+
+
 def draw_mesh(cv, cam, m, clock):
     kind, age, life = m["kind"], m["age"], m["life"]
     t = age / max(1, life)
     fade = 1 - EASE["SMOOTH"](max(0.0, (t - 0.55) / 0.45))
+    if kind == "blade":
+        draw_blade(cv, cam, m)
+        return
+    if kind == "dome":
+        draw_dome(cv, cam, m)
+        return
     if kind == "ring":
         r = m["r0"] + (m["r1"] - m["r0"]) * ease(m["ease"], t)
         n = m["n"]
@@ -869,6 +1071,8 @@ def extent_of(eff, setup):
     for layer in eff["layers"]:
         kw = layer[1] if layer[0] == "P" else layer[2]
         if layer[0] == "M":
+            if layer[1] in ("screen", "sound", "shake", "fov", "big", "press", "flash"):
+                continue
             if "r" in kw:
                 ext = max(ext, gen_vfx.pair(kw["r"])[1] * s * (0.8 if layer[1] in ("ring", "decal") else 1))
             if "len" in kw:
@@ -882,19 +1086,97 @@ def extent_of(eff, setup):
     return min(ext, 22)
 
 
-def render(eff, palette, frames, setup, name):
+_PETAL_SPOTS = [(0.04, 0.10), (0.12, 0.03), (0.30, 0.05), (0.52, 0.02), (0.74, 0.06), (0.93, 0.04), (0.97, 0.22),
+                (0.94, 0.45), (0.98, 0.70), (0.92, 0.92), (0.72, 0.96), (0.50, 0.98), (0.27, 0.95), (0.08, 0.93),
+                (0.03, 0.74), (0.06, 0.52), (0.02, 0.30), (0.16, 0.14)]
+
+
+def overlay_screens(im, screens, tick=0):
+    """The screen treatments running at this tick, laid over a finished frame the way VfxScreen.render does: the
+    texture's frame by progress, strength by a short fade in and a longer fade out. The middle of the frame is
+    never touched (the textures are empty there)."""
+    if not screens:
+        return im
+    import draw_screen
+    looks = draw_screen.frames_wanted()
+    scene = np.asarray(im, np.float32) / 255.0
+    for f in screens:
+        p = f["age"] / max(1, f["life"])
+        env = min(1.0, 0.3 + f["age"] / max(1.0, f["life"] * 0.15)) * (1.0 if p < 0.65 else max(0.0, (1 - p) / 0.35))
+        c = f["c"] if f["c"] is not None else 0xFFFFFF
+        tint = ((c >> 16) & 255, (c >> 8) & 255, c & 255)
+        fx = f["fx"]
+        if fx == "pulse":
+            if f["age"] < 2:
+                scene = scene * (1 - 0.22 * f["a"]) + np.array(tint, np.float32) / 255.0 * 0.22 * f["a"]
+            scene = draw_screen.composite("iris", 0, scene, tint, 0.6 * f["a"] * env)
+        elif fx == "petals":
+            h, w = scene.shape[:2]
+            out = Image.fromarray((np.clip(scene, 0, 1) * 255).astype(np.uint8), "RGB")
+            for i, (u, v) in enumerate(_PETAL_SPOTS):
+                spr = sprite("petal" if i % 3 else "petal2", (i * 3 + (tick + f["age"]) // 3) % 8)
+                s = int(w * (0.05 + 0.03 * (i % 3)))
+                tile = spr.resize((s, s), Image.NEAREST)
+                drift = (f["age"] * (1.5 + i % 4)) % (w * 0.08)
+                al = tile.getchannel("A").point(lambda q: int(q * min(1.0, f["a"] * env)))
+                out.paste(tile, (int(u * w - s / 2 + drift * (1 if v < 0.5 else -1)), int(v * h - s / 2 + drift * 0.4)), al)
+            scene = np.asarray(out, np.float32) / 255.0
+        else:
+            n = looks.get(fx, 1)
+            idx = min(n - 1, int(p * n)) if fx in ("frost", "ink", "mist", "crack", "fangs") else (f["age"] // 2) % n
+            scene = draw_screen.composite(fx, idx, scene, None if fx == "ink" else tint, f["a"] * env)
+    return Image.fromarray((np.clip(scene, 0, 1) * 255).astype(np.uint8), "RGB")
+
+
+def beat_snaps(eff):
+    """Frames at the beats of a routine instead of evenly spaced: two of the wind-up, the still beat, the release tick
+    (the layer with the strongest shake), then the release and afterglow at widening steps. None when it has no beat."""
+    shakes = [(l[2].get("alpha", 0), l[2].get("t", 0)) for l in eff["layers"] if l[0] == "M" and l[1] == "shake"]
+    if not shakes:      # a quiet release has no shake: its first screen treatment marks the beat
+        shakes = [(0, l[2].get("t", 0)) for l in eff["layers"] if l[0] == "M" and l[1] == "screen"][:1]
+    if not shakes:
+        return None
+    r = max(shakes)[1]
+    if r < 6:
+        return None
+    end = eff["length"]
+    snaps = [max(0, r // 3), max(1, 2 * r // 3), r - 2, r, r + 2, r + 5, r + 11, min(end + 6, r + 26)]
+    snaps = sorted(set(snaps))
+    extra = r + 8
+    while len(snaps) < 8 and extra < end + 6:       # a short wind-up gave two frames the same tick: fill the row
+        if extra not in snaps:
+            snaps.append(extra)
+        extra += 3
+    return sorted(snaps)
+
+
+def render(eff, palette, frames, setup, name, far=False):
+    if setup.get("light"):
+        Canvas.light = True
+    try:
+        return _render(eff, palette, frames, setup, name, far)
+    finally:
+        Canvas.light = False
+
+
+def _render(eff, palette, frames, setup, name, far=False):
     sim = Sim(eff, palette, frames, setup, seed=sum(map(ord, name)))
+    sim.secondary = not far
     length = eff["length"]
     loop = eff["loop"]
     tail = 0 if loop else min(24, max(6, length // 2))
     total = (2 * length if loop else length + tail)
     first = length if loop else 0
     snaps = sorted(set(int(first + (total - 1 - first) * i / (FRAMES - 1)) for i in range(FRAMES)))
+    beats = setup.get("snaps") or (None if loop else beat_snaps(eff))
+    if beats:
+        snaps = sorted(beats)
+        total = max(total, snaps[-1] + 1)
     ext = extent_of(eff, setup)
     target = sim.origin + vec(0, 1.0, 0) + (sim.F * min(ext, sim.beam_len()) * 0.4 if setup.get("dir") else 0)
-    cam = Camera(target, ext * 1.7 + 4)
+    cam = Camera(target, FAR_VIEW if far else ext * 1.7 + 4)
     images = []
-    busiest, best = -1, None
+    busiest, best, best_tick = -1, None, 0
     for tick in range(total):
         age = tick % length if loop else tick
         if tick > 0 and eff["moving"] and sim.has_dir():
@@ -919,13 +1201,17 @@ def render(eff, palette, frames, setup, name):
                 cv.screen(f["c"] if f["c"] is not None else 0xFFFFFF, f["a"] * (1 - f["age"] / f["life"]) * 0.85)
             for f in sim.press:
                 cv.vignette(0.35 * f["lvl"] / 3 * (1 - f["age"] / f["life"]))
-            im = cv.final()
-            images.append((tick, im, len(sim.parts)))
             score = len(sim.parts) + 20 * len(sim.meshes)
+            im = cv.final()
+            if not far:
+                im = overlay_screens(im, sim.screens, tick)
+            images.append((tick, im, len(sim.parts)))
             if score > busiest:
-                busiest, best = score, im
+                busiest, best, best_tick = score, im, tick
         sim.tick(eff["moving"])
-    return images, best
+    stats = dict(spawned=sim.spawned, parts=sim.peak_parts, quads=sim.peak_quads, budget=sim.budget,
+                 sounds=len(sim.sounds), length=length, best_tick=best_tick)
+    return images, best, stats
 
 
 def label(im, text, xy, fill=(230, 230, 230)):
@@ -933,9 +1219,149 @@ def label(im, text, xy, fill=(230, 230, 230)):
     d.text(xy, text, fill=fill, font=ImageFont.load_default())
 
 
+# ------------------------------------------------------------------------------------------------ the pass 4 sheets
+# One sheet per group in Design/sheets: a row per effect, frames in time order, tick numbers on each frame.
+
+SHEETS = os.path.normpath(os.path.join(ROOT, "..", "Design", "sheets"))
+GROUPS = {
+    "vfx_releases_shikai": ["REL_ZANGETSU", "REL_SENBONZAKURA", "REL_HYORINMARU", "REL_SHIRAYUKI", "REL_ZABIMARU",
+                            "REL_RYUJIN_JAKKA", "REL_SHINSO", "REL_BENIHIME", "REL_SUZUMEBACHI", "REL_QUINCY",
+                            "REL_FULLBRING"],
+    "vfx_releases_bankai": ["REL_TENSA_ZANGETSU", "REL_KAGEYOSHI", "REL_DAIGUREN", "REL_HAKKA", "REL_HIHIO_ZABIMARU",
+                            "REL_ZANKA", "REL_KAMISHINI", "REL_BENIHIME_ARATAME", "REL_JAKUHO_RAIKOBEN",
+                            "REL_VOLLSTANDIG", "REL_FULLBRING_COMPLETE"],
+    "vfx_attacks": ["SLASH", "SHUNPO", "GETSUGA_TRAIL", "GETSUGA_IMPACT", "GETSUGA_BLACK_TRAIL",
+                    "GETSUGA_BLACK_IMPACT", "CERO_CHARGE", "CERO_TRAIL", "CERO_IMPACT", "PETAL_CONE", "PETAL_STORM",
+                    "SENKEI_CAST", "ICE_DRAGON_TRAIL", "RYUSENKA_TRAIL", "ICE_IMPACT", "FREEZE_ENCASE", "TSUKISHIRO",
+                    "HAKUREN", "HAKKA_NO_TOGAME", "ZABIMARU_LASH", "HIKOTSU_TAIHO_BEAM", "HIKOTSU_TRAIL",
+                    "HIKOTSU_IMPACT", "FLAME_WAVE_TRAIL", "FLAME_IMPACT", "KYOKUJITSUJIN", "SHINSO_EXTEND",
+                    "KAMISHINI_EXTEND", "NAKE_TRAIL", "NAKE_IMPACT", "BLOOD_MIST_SHIELD", "FLASH_STING",
+                    "HOMONKA_TRIGGER", "RAIKOBEN_LAUNCH", "RAIKOBEN_EXPLOSION", "TERRAIN_DEBRIS", "TERRAIN_SCORCH",
+                    "TERRAIN_FROST", "TERRAIN_CUT", "TERRAIN_DUST", "ICE_ERUPTION", "ICE_SHATTER", "FROST_SPREAD",
+                    "SCORCH_EMBERS", "PETAL_SETTLE", "SENKEI_AURA"],
+}
+RELEASE_SHEETS = ("vfx_releases_shikai", "vfx_releases_bankai")
+
+
+def group_sheet(name, rows, strips, fars, stats):
+    """rows: effect names; strips[name] = [(tick, image, particles)]; fars[name] = the far-view frame (releases)."""
+    release = name in RELEASE_SHEETS
+    tile = 168 if release else 124
+    per_row = FRAMES + (1 if release else 0)
+    cols = 1 if release else 2
+    row_h = tile + 15
+    col_w = per_row * tile + 6
+    lines = (len(rows) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * col_w, lines * row_h + 4), (12, 12, 16))
+    for i, kind in enumerate(rows):
+        if kind not in strips:
+            continue
+        x0, y0 = (i // lines) * col_w, (i % lines) * row_h
+        st = stats[kind]
+        label(sheet, "%s   %d ticks, peak %d particles, %d mesh quads" % (kind, st["length"], st["parts"], st["quads"]),
+              (x0 + 3, y0 + 2), (255, 220, 140))
+        for j, (tick, im, n) in enumerate(strips[kind][:FRAMES]):
+            sheet.paste(im.resize((tile, tile), Image.LANCZOS), (x0 + j * tile, y0 + 15))
+            label(sheet, "t=%d" % tick, (x0 + j * tile + 3, y0 + 17))
+        if release and kind in fars:
+            sheet.paste(fars[kind].resize((tile, tile), Image.LANCZOS), (x0 + FRAMES * tile, y0 + 15))
+            label(sheet, "from %d blocks" % FAR_VIEW, (x0 + FRAMES * tile + 3, y0 + 17), (150, 220, 255))
+    os.makedirs(SHEETS, exist_ok=True)
+    sheet.save(os.path.join(SHEETS, name + ".png"))
+    print("sheet:", name)
+
+
+def fake_view(w, h):
+    """A plain first-person view to lay the screen treatments over: sky, ground, a far wall, a target, a crosshair."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / h
+    sky = np.array([0.42, 0.56, 0.74]) * (1 - v[..., None] * 0.9) + np.array([0.75, 0.80, 0.84]) * v[..., None] * 0.9
+    ground = np.array([0.33, 0.42, 0.26]) * (0.6 + 0.8 * (v[..., None] - 0.55))
+    img = np.where((v > 0.55)[..., None], ground, sky).astype(np.float32)
+    rnd = np.random.RandomState(7)
+    img += (rnd.rand(h // 6 + 1, w // 6 + 1).repeat(6, 0).repeat(6, 1)[:h, :w, None] - 0.5) * 0.05 * (v[..., None] > 0.55)
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), "RGB")
+    d = ImageDraw.Draw(im)
+    d.rectangle([w * 0.08, h * 0.36, w * 0.3, h * 0.55], fill=(96, 92, 88))            # a far wall
+    d.rectangle([w * 0.72, h * 0.3, w * 0.9, h * 0.55], fill=(74, 96, 60))             # a tree line
+    d.rectangle([w * 0.47, h * 0.42, w * 0.53, h * 0.62], fill=(40, 42, 50))           # the opponent
+    d.rectangle([w * 0.48, h * 0.37, w * 0.52, h * 0.42], fill=(190, 160, 130))
+    d.line([w / 2 - 5, h / 2, w / 2 + 5, h / 2], fill=(255, 255, 255))
+    d.line([w / 2, h / 2 - 5, w / 2, h / 2 + 5], fill=(255, 255, 255))
+    return im
+
+
+def screen_sheet():
+    """Design/sheets/vfx_screen.png: every screen treatment at three moments over a first-person view, with the
+    protected middle outlined; and the cherry petal sprites enlarged."""
+    import draw_screen
+    looks = draw_screen.frames_wanted()
+    names = ["pulse", "iris", "frost", "ink", "petals", "heat", "shimmer", "speed", "mist", "crack", "rays", "lightfall",
+             "fangs", "pixels"]
+    demo = {"pulse": 0xBFE9FF, "iris": 0x6FC8FF, "frost": 0x8FE3FF, "ink": 0x0A0A0E, "petals": 0xFFA6C9,
+            "heat": 0xFF7A1A, "shimmer": 0xFFB060, "speed": 0xE8E8F0, "mist": 0x8A0A24, "crack": 0xD0103A,
+            "rays": 0xFFD23A, "lightfall": 0xEAF7FF, "fangs": 0xF1EBDD, "pixels": 0x5CFF8A}
+    used = {"pulse": "the release tick of most swords (2 ticks of 22% tint, then an edge glow)",
+            "iris": "Kageyoshi, Daiguren, Shirayuki, Hakka, Vollstandig; the pressure vignette",
+            "frost": "Hyorinmaru, Daiguren, Hakka no Togame, Tsukishiro", "ink": "Tensa Zangetsu, black Getsuga",
+            "petals": "Senbonzakura, Kageyoshi, Senkei, inside a petal storm", "heat": "Ryujin Jakka, flame wave",
+            "shimmer": "Zanka no Tachi, Kyokujitsujin", "speed": "Zangetsu, Shinso, Kamishini, Shunpo",
+            "mist": "Benihime, Nake", "crack": "Benihime Aratame, Hollow mask", "rays": "Suzumebachi, Jakuho Raikoben",
+            "lightfall": "Quincy bow, Vollstandig", "fangs": "Zabimaru, Hihio Zabimaru, Hikotsu Taiho",
+            "pixels": "Fullbring"}
+    vw, vh = 384, 216
+    pad, lab = 6, 14
+    cols = 2
+    cell_w = 3 * (vw + pad) + pad
+    cell_h = vh + lab + pad
+    lines = (len(names) + cols - 1) // cols
+    petal_h = 150
+    sheet = Image.new("RGB", (cols * cell_w, lines * cell_h + petal_h + 20), (12, 12, 16))
+    base = fake_view(vw, vh)
+    for i, fx in enumerate(names):
+        x0, y0 = (i // lines) * cell_w, (i % lines) * cell_h
+        label(sheet, "%s   -   %s" % (fx.upper(), used[fx]), (x0 + pad, y0 + 2), (255, 220, 140))
+        life = 30
+        for j, age in enumerate((1, 12, 24)):
+            im = overlay_screens(base.copy(), [dict(fx=fx, age=age, life=life, c=demo[fx], a=1.0)], 0)
+            d = ImageDraw.Draw(im)
+            bx, by = vw * 0.2, vh * 0.2
+            for k in range(0, int(vw * 0.6), 8):                      # the protected middle, dashed
+                d.line([bx + k, by, bx + k + 3, by], fill=(255, 255, 255))
+                d.line([bx + k, vh - by, bx + k + 3, vh - by], fill=(255, 255, 255))
+            for k in range(0, int(vh * 0.6), 8):
+                d.line([bx, by + k, bx, by + k + 3], fill=(255, 255, 255))
+                d.line([vw - bx, by + k, vw - bx, by + k + 3], fill=(255, 255, 255))
+            sheet.paste(im, (x0 + pad + j * (vw + pad), y0 + lab))
+            label(sheet, "tick %d of %d" % (age, life), (x0 + pad + j * (vw + pad) + 4, y0 + lab + 3))
+    # the petals, enlarged
+    y0 = lines * cell_h + 4
+    label(sheet, "Cherry petal sprites (16 px): 'petal' and the slender 'petal2', eight rotation frames each; they play "
+                 "as a loop from a random frame so a stream tumbles and turns edge-on. Left: 8x. Right: at the sizes "
+                 "seen in game (1x, 2x).", (pad, y0), (255, 220, 140))
+    for k, fam in enumerate(("petal", "petal2")):
+        for fr in range(8):
+            spr = sprite(fam, fr)
+            big_ = spr.resize((64, 64), Image.NEAREST)
+            sheet.paste(big_, (pad + fr * 68 + k * 560, y0 + 16), big_)
+            for z, s in enumerate((16, 32)):
+                sm = spr.resize((s, s), Image.NEAREST)
+                sheet.paste(sm, (pad + 1130 + fr * 36 + k * 0, y0 + 16 + k * 60 + z * 20), sm)
+    os.makedirs(SHEETS, exist_ok=True)
+    sheet.save(os.path.join(SHEETS, "vfx_screen.png"))
+    print("sheet: vfx_screen")
+
+
 def main(only):
     effects, palette, frames, kinds = gen_vfx.load()
     os.makedirs(OUT, exist_ok=True)
+    if "--screen" in only:
+        screen_sheet()
+        return
+    sheets_only = "--sheets" in only
+    only = {o for o in only if not o.startswith("--")}
+    if sheets_only:
+        only = {k for rows in GROUPS.values() for k in rows}
     jobs = []
     by = {e["kind"]: e for e in effects}
     for e in effects:
@@ -943,11 +1369,13 @@ def main(only):
             continue
         jobs.append((e, SETUP.get(e["kind"]) or {}, e["kind"]))
     for base, name, setup in EXTRA:
-        if not only or base in only or name in only:
+        if not sheets_only and (not only or base in only or name in only):
             jobs.append((by[base], setup, name))
     sheet_items = []
+    strips, fars, stats = {}, {}, {}
+    releases = {k for g in RELEASE_SHEETS for k in GROUPS[g]}
     for e, setup, name in jobs:
-        images, best = render(e, palette, frames, setup, name)
+        images, best, st = render(e, palette, frames, setup, name)
         strip = Image.new("RGB", (W * len(images), H + 16), (16, 16, 20))
         for i, (tick, im, n) in enumerate(images):
             strip.paste(im, (i * W, 16))
@@ -955,7 +1383,17 @@ def main(only):
         label(strip, name, (W * len(images) - 8 * len(name) - 4, 2), (255, 220, 140))
         strip.save(os.path.join(OUT, name + ".png"))
         sheet_items.append((name, best))
-        print("rendered", name)
+        strips[name], stats[name] = images, st
+        if name in releases:
+            far_setup = dict(setup, snaps=[st["best_tick"]])
+            fars[name] = render(e, palette, frames, far_setup, name, far=True)[1]
+        print("rendered %-26s spawned %3d/%3d  peak particles %3d  peak mesh quads %4d  sounds %d"
+              % (name, st["spawned"], st["budget"], st["parts"], st["quads"], st["sounds"]))
+    for group, rows in GROUPS.items():
+        if any(r in strips for r in rows) and (not only or sheets_only or all(r in strips for r in rows)):
+            group_sheet(group, rows, strips, fars, stats)
+    if not only or sheets_only:
+        screen_sheet()
     if not only:
         cols = 8
         rows = (len(sheet_items) + cols - 1) // cols

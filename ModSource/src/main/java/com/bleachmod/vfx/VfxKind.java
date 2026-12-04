@@ -93,11 +93,126 @@ public enum VfxKind {
     /** A technique or Reiatsu snuffed out by Sekkiseki: dull grey-violet sparks collapsing inward. */
     SEKKISEKI_FIZZLE,
     /** Client-driven (attached to thrown Bone Spears); a server call plays one short trail segment along the direction. */
-    BONE_SPEAR_TRAIL;
+    BONE_SPEAR_TRAIL,
+
+    // ---- appended 2026-12-04 (VFX pass 4). See Design/VFX.md "Pass 4".
+    // One release per sword: each its own sequence (wind-up, a still beat, the release, an afterglow), recognisable
+    // without its colour. Client-driven by VfxWatch from the held sword's spirit and the release level; a server call
+    // (bosses, borrowed releases) plays the same sequence at the position, colour ignored unless stated.
+    /** Zangetsu, Shikai: the wrapping cloth unwinds up a blue-white pillar. */
+    REL_ZANGETSU,
+    /** Tensa Zangetsu, Bankai: black-red Reiatsu compresses to a point, then a flat shockwave and a thin black blade. */
+    REL_TENSA_ZANGETSU,
+    /** Senbonzakura, Shikai: the blade dissolves from the tip into streams of petals. */
+    REL_SENBONZAKURA,
+    /** Senbonzakura Kageyoshi, Bankai: two rows of giant blades rise from the ground, then scatter into a storm. */
+    REL_KAGEYOSHI,
+    /** Hyorinmaru, Shikai: a dragon of water coils up and freezes. */
+    REL_HYORINMARU,
+    /** Daiguren Hyorinmaru, Bankai: wings of ice unfold and three ice flowers open behind. */
+    REL_DAIGUREN,
+    /** Sode no Shirayuki, Shikai: a white circle is drawn on the ground and a white ribbon turns. */
+    REL_SHIRAYUKI,
+    /** Hakka no Togame, Bankai: everything goes still and white; frost creeps outward. */
+    REL_HAKKA,
+    /** Zabimaru, Shikai: the blade's segments snap apart and lash around the wielder. */
+    REL_ZABIMARU,
+    /** Hihio Zabimaru, Bankai: a serpent of bone vertebrae coils up, its skull rears and roars. */
+    REL_HIHIO_ZABIMARU,
+    /** Ryujin Jakka, Shikai: a spiral wall of fire. */
+    REL_RYUJIN_JAKKA,
+    /** Zanka no Tachi, Bankai: every flame is drawn into the blade; silence, heat, scorched ground; no fire. */
+    REL_ZANKA,
+    /** Shinso, Shikai: no wind-up at all, one flash of extension. */
+    REL_SHINSO,
+    /** Kamishini no Yari, Bankai: a line of light to the horizon, rings shed along it. */
+    REL_KAMISHINI,
+    /** Benihime, Shikai: a crimson scream and blood-mist. */
+    REL_BENIHIME,
+    /** Kannonbiraki Benihime Aratame, Bankai: seams open across the ground and are stitched shut. */
+    REL_BENIHIME_ARATAME,
+    /** Suzumebachi, Shikai: the stinger forms in a gold flash; the hornet crest. */
+    REL_SUZUMEBACHI,
+    /** Jakuho Raikoben, Bankai: heavy gold plating slams on; the missile. */
+    REL_JAKUHO_RAIKOBEN,
+    /** Quincy, release 1: Reishi is torn from the air into the spirit weapon. */
+    REL_QUINCY,
+    /** Quincy Vollstandig, release 2: a shaft of light from above, the halo, the wings. */
+    REL_VOLLSTANDIG,
+    /** Fullbring, release 1: green Bringer Light flickers and clads the body in plates. */
+    REL_FULLBRING,
+    /** Completed Fullbring, release 2: the plates burst and re-form as a white suit with black marks. */
+    REL_FULLBRING_COMPLETE,
+    // Attacks that used another effect in a different colour
+    /** Client-driven (Tensa Zangetsu's Getsuga): a tall black crescent with a red edge. A server call plays a segment. */
+    GETSUGA_BLACK_TRAIL,
+    /** Client-driven (Ryusenka): an ice lance. A server call plays a segment along the direction. */
+    RYUSENKA_TRAIL,
+    /** Client-driven (Hikotsu Taiho's blast): a red ball ringed with bone. A server call plays a segment. */
+    HIKOTSU_TRAIL,
+    /** Client-driven (Nake, Benihime): a crimson crescent trailing blood-mist. A server call plays a segment. */
+    NAKE_TRAIL,
+    /** Suzumebachi's Flash Sting: a gold needle line from the position along the direction (its length = the dash). */
+    FLASH_STING,
+    /** Ryujin Jakka's flame wave striking: a fan of fire and a scorch. */
+    FLAME_IMPACT,
+    /** Jakuho Raikoben firing: back-blast and a gold muzzle ring along the direction. */
+    RAIKOBEN_LAUNCH,
+    /** Senbonzakura Kageyoshi's Senkei being cast: four tiers of pink blades rise in a ring around the position. */
+    SENKEI_CAST,
+    /** Kamishini no Yari's thrust: the blade crossing the distance (direction length = reach), sonic rings along it. */
+    KAMISHINI_EXTEND,
+    /** A target frozen solid: ice closes over the position (scale = the target's height in blocks / 2). */
+    FREEZE_ENCASE,
+    /** Hikotsu Taiho's blast landing: a red burst ringed with flying bone. */
+    HIKOTSU_IMPACT,
+    /** Terrain hit: chunks and grit thrown up from the position, in the given colour (the block's, or the attack's). */
+    TERRAIN_DEBRIS,
+    /** Terrain hit: a burnt patch that keeps glowing for a few seconds (scale = radius in blocks / 2). */
+    TERRAIN_SCORCH,
+    /** Terrain hit: frost spreading over the ground with a breath of cold mist (scale = radius in blocks / 2). */
+    TERRAIN_FROST,
+    /** Terrain hit: a cut gouged along the direction, with sparks (scale = half its length in blocks). */
+    TERRAIN_CUT,
+    /** Terrain hit: a rolling cloud of dust (colour = the dust's; scale = radius in blocks / 2). */
+    TERRAIN_DUST,
+    /** Ice standing up out of the ground: a spike or pillar rising at the position (scale = its height in blocks / 3). */
+    ICE_ERUPTION,
+    /** A block of spirit ice breaking at the end of its life: shards, a glint and a breath of cold at the block centre. */
+    ICE_SHATTER,
+    /** A ring of frost racing outward along the ground from the position (scale = the final radius in blocks / 4). */
+    FROST_SPREAD,
+    /** Scorched ground still hot: embers and standing heat over the position, no flame (scale = radius in blocks / 2). */
+    SCORCH_EMBERS,
+    /** Cherry petals drifting down and settling on the ground around the position (scale = radius in blocks / 3). */
+    PETAL_SETTLE;
 
     private static final VfxKind[] VALUES = values();
 
     public static VfxKind byId(int id) {
         return id >= 0 && id < VALUES.length ? VALUES[id] : SLASH;
+    }
+
+    /**
+     * The release sequence of a Zanpakuto by its spirit id ({@code bleachmod:spirit}): its Shikai, or its Bankai. A null
+     * or unknown spirit gets the plain pillar ({@link #RELEASE_SHIKAI} / {@link #RELEASE_BANKAI}, which take a colour).
+     * Players' own releases are played by the client; this is for server calls (bosses, borrowed swords).
+     */
+    public static VfxKind forRelease(String spirit, boolean bankai) {
+        if (spirit == null) {
+            return bankai ? RELEASE_BANKAI : RELEASE_SHIKAI;
+        }
+        return switch (spirit) {
+            case "zangetsu" -> bankai ? REL_TENSA_ZANGETSU : REL_ZANGETSU;
+            case "senbonzakura" -> bankai ? REL_KAGEYOSHI : REL_SENBONZAKURA;
+            case "hyorinmaru" -> bankai ? REL_DAIGUREN : REL_HYORINMARU;
+            case "sode_no_shirayuki" -> bankai ? REL_HAKKA : REL_SHIRAYUKI;
+            case "zabimaru" -> bankai ? REL_HIHIO_ZABIMARU : REL_ZABIMARU;
+            case "ryujin_jakka" -> bankai ? REL_ZANKA : REL_RYUJIN_JAKKA;
+            case "shinso" -> bankai ? REL_KAMISHINI : REL_SHINSO;
+            case "benihime" -> bankai ? REL_BENIHIME_ARATAME : REL_BENIHIME;
+            case "suzumebachi" -> bankai ? REL_JAKUHO_RAIKOBEN : REL_SUZUMEBACHI;
+            default -> bankai ? RELEASE_BANKAI : RELEASE_SHIKAI;
+        };
     }
 }

@@ -47,15 +47,34 @@ public final class VfxCamera {
         SHAKE_LIFE[slot] = Math.max(1, ticks);
     }
 
-    /** Briefly widens the local FOV by {@code fraction} (0.05 = 5 %). */
+    /**
+     * Briefly widens the local FOV by {@code fraction} (0.05 = 5 %): the kick of a release or a shot. A negative
+     * fraction narrows it instead: the punch-in of a wind-up, the breath held before the release.
+     */
     public static void fovKick(float fraction, int ticks) {
-        if (VfxConfig.reducedMotion()) {
+        if (VfxConfig.reducedMotion() || fraction == 0f) {
             return;
         }
-        int slot = weakest(FOV_AMP, FOV_AGE, FOV_LIFE);
+        int slot = weakestFov();
         FOV_AMP[slot] = fraction;
         FOV_AGE[slot] = 0;
         FOV_LIFE[slot] = Math.max(1, ticks);
+    }
+
+    private static int weakestFov() {
+        int best = 0;
+        float bestLeft = Float.MAX_VALUE;
+        for (int i = 0; i < SLOTS; i++) {
+            if (FOV_AGE[i] >= FOV_LIFE[i]) {
+                return i;
+            }
+            float left = Math.abs(FOV_AMP[i]) * (1f - (float) FOV_AGE[i] / FOV_LIFE[i]);
+            if (left < bestLeft) {
+                bestLeft = left;
+                best = i;
+            }
+        }
+        return best;
     }
 
     private static int weakest(float[] amp, int[] age, int[] life) {
@@ -111,11 +130,18 @@ public final class VfxCamera {
             if (FOV_AGE[i] < FOV_LIFE[i]) {
                 float t = FOV_AGE[i] + partial;
                 float p = Math.min(1f, t / FOV_LIFE[i]);
-                float attack = Math.min(1f, t / 2f);          // two-tick rise, then a long ease back
-                s += FOV_AMP[i] * attack * (float) Math.pow(1f - p, 2.5);
+                if (FOV_AMP[i] < 0f) {
+                    // a punch-in eases in over its first half and lets go quickly: it ends on the release beat
+                    float in = VfxTune.ease(VfxTune.SMOOTH, Math.min(1f, p / 0.6f));
+                    float out = p < 0.8f ? 1f : 1f - (p - 0.8f) / 0.2f;
+                    s += FOV_AMP[i] * in * out;
+                } else {
+                    float attack = Math.min(1f, t / 2f);          // two-tick rise, then a long ease back
+                    s += FOV_AMP[i] * attack * (float) Math.pow(1f - p, 2.5);
+                }
             }
         }
-        return Math.min(s, VfxTune.FOV_MAX);
+        return Mth.clamp(s, -VfxTune.FOV_MAX, VfxTune.FOV_MAX);
     }
 
     static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
@@ -135,7 +161,7 @@ public final class VfxCamera {
 
     static void onFov(ViewportEvent.ComputeFov event) {
         float k = fovLevel(event.getPartialTick());
-        if (k <= 0.0005f || VfxConfig.reducedMotion()) {
+        if (Math.abs(k) <= 0.0005f || VfxConfig.reducedMotion()) {
             return;
         }
         event.setFOV(Mth.clamp(event.getFOV() * (1f + k), 10f, 170f));

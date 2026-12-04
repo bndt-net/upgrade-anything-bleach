@@ -96,8 +96,12 @@ final class VfxWatch {
                         switch (w.release) {
                             case 0 -> VfxTimeline.playAt(VfxKind.RELEASE_SEAL, player,
                                     spiritColor >= 0 ? spiritColor : old == 2 ? VfxTune.BANKAI_CRIMSON : VfxTune.SHIKAI_BLUE);
-                            case 2 -> VfxTimeline.playAt(VfxKind.RELEASE_BANKAI, player, bankaiColor(spirit, spiritColor));
-                            default -> VfxTimeline.playAt(VfxKind.RELEASE_SHIKAI, player, spiritColor);
+                            default -> {
+                                // every sword has its own release sequence; a sword without a spirit gets the plain one
+                                VfxKind kind = releaseKind(data.isQuincy(), data.isFullbringer(), spirit, w.release);
+                                VfxTimeline.playAt(kind, player, kind == VfxKind.RELEASE_BANKAI ? bankaiColor(spirit, spiritColor)
+                                        : kind == VfxKind.RELEASE_SHIKAI ? spiritColor : -1);
+                            }
                         }
                     }
                 }
@@ -236,6 +240,34 @@ final class VfxWatch {
             CALLED.put(best.getId(), e);
         }
         return true;
+    }
+
+    /**
+     * The release sequence of a form: by path first (a Quincy and a Fullbringer release without a Zanpakuto), then by
+     * the held sword's spirit and the release level (1 Shikai, 2 Bankai). Unknown spirits get the plain pillar.
+     */
+    static VfxKind releaseKind(boolean quincy, boolean fullbringer, String spirit, int level) {
+        boolean second = level >= 2;
+        if (quincy) {
+            return second ? VfxKind.REL_VOLLSTANDIG : VfxKind.REL_QUINCY;
+        }
+        if (fullbringer) {
+            return second ? VfxKind.REL_FULLBRING_COMPLETE : VfxKind.REL_FULLBRING;
+        }
+        return VfxKind.forRelease(spirit, second);
+    }
+
+    /**
+     * A server call of the plain Bankai (a captain boss) whose colour is exactly a spirit's colour plays that sword's own
+     * Bankai instead, so a caller that only knows the colour still gets the right release. (Not done for the plain
+     * Shikai: the Great Forge flares in a spirit's colour and must stay a plain pillar.)
+     */
+    static VfxKind serverRelease(VfxKind kind, int color) {
+        if (kind != VfxKind.RELEASE_BANKAI) {
+            return kind;
+        }
+        String spirit = VfxTune.spiritOfColor(color);
+        return spirit == null ? kind : VfxKind.forRelease(spirit, true);
     }
 
     /** Ichigo's Bankai (or a sword without a spirit) is black with a crimson edge; other Bankai take the spirit's colour. */

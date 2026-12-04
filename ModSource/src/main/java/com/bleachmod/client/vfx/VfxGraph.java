@@ -28,13 +28,17 @@ final class VfxGraph {
     /** Colour codes: >= 0 literal 0xRRGGBB; these are resolved against the instance colour (or the effect's). */
     static final int NONE = -1, C = -2, C_DARK = -3, C_LIGHT = -4, C_DEEP = -5, C_CORE = -6;
     static final int MRING = 0, MBEAM = 1, MARC = 2, MDECAL = 3, MLASH = 4, MRIBBON = 5, MFLASH = 6, MPRESS = 7;
+    // pass 4: a world-space crescent blade, a spiral ribbon, a rim-lit dome, and the beat layers (screen treatment,
+    // sound, camera shake, FOV punch, big-moment shape) that let an effect place its punctuation on any tick
+    static final int MBLADE = 8, MHELIX = 9, MDOME = 10, MSCREEN = 11, MSOUND = 12, MSHAKE = 13, MFOV = 14, MBIG = 15;
 
     @SuppressWarnings("unchecked")
     static final Supplier<SimpleParticleType>[] SPRITES = new Supplier[] {VfxParticles.WISP, VfxParticles.MOTE, VfxParticles.CRESCENT,
             VfxParticles.RING, VfxParticles.SHARD, VfxParticles.EMBER, VfxParticles.SPARK, VfxParticles.DUST, VfxParticles.STREAK,
             VfxParticles.BUTTERFLY, VfxParticles.RIFT, VfxParticles.GLOW, VfxParticles.SHOJI, VfxParticles.SWORD, VfxParticles.SILHOUETTE,
             VfxParticles.PETAL, VfxParticles.FLAKE, VfxParticles.FLAME, VfxParticles.BOLT, VfxParticles.BURST, VfxParticles.WING,
-            VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH, VfxParticles.ICEWING};
+            VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH, VfxParticles.ICEWING,
+            VfxParticles.PETAL2, VfxParticles.BLADE, VfxParticles.SEGMENT};
 
     // ------------------------------------------------------------------------------------------------ data
 
@@ -105,6 +109,8 @@ final class VfxGraph {
         int t0, t1 = 1, every = 1;
         float n = 1f, rate;
         boolean primary = true, reduced, noFirst, onlyFirst, fixedSize, follow, body, end, ground, face, flip, glow, bright, rollRand;
+        /** A looping flipbook starts on a random frame, so a flock of petals does not tumble in step. */
+        boolean phase;
         /** Looping effects: {@code once} plays only in the first cycle (an opening), {@code later} only after it. */
         boolean once, later;
         int sprite = 11, fmode = FIX, fidx, fcount = 1, fticks = 4;
@@ -158,6 +164,7 @@ final class VfxGraph {
         /** Follow the body in its own frame and face with it ({@link BleachParticle#FACE_BODY}); {@code yaw} turns the plane. */
         P body(float yawDegrees) { follow = true; body = true; facing = BleachParticle.FACE_BODY; yaw = yawDegrees; return this; }
         P flip() { flip = true; return this; }
+        P phase() { phase = true; return this; }
         P life(int a, int b) { life0 = a; life1 = b; return this; }
         P size(float a, float b, int e) { size0 = a; size1 = b; ease = e; return this; }
         P col(int a, int b) { colA = a; colB = b; return this; }
@@ -177,8 +184,30 @@ final class VfxGraph {
         float ax, ay, az;
         float rollJitter;
         boolean primary = true, reduced, ground, normalDir, vertical, glow = true, follow;
+        /** Blade: the arc's centre (not its apex) sits on the origin. Shake / FOV: only for the player the effect is on. */
+        boolean pivot, self;
+        /** Held and looping effects restart at age 0 again and again: fire only the first time (launch sounds, screen beats). */
+        boolean once;
+        /** Not drawn for the wielder's own first-person view (a pillar or sheet the camera would stand inside). */
+        boolean noFirst;
+        /** Helix: whole turns over its length. */
+        float turns = 1f;
+        /** Screen treatment ({@link VfxScreen}) or big-moment shape ({@link VfxBigMoment}); big-moment flags. */
+        int fxKind, flags;
+        /** Sound: the mod's own ({@code bleachmod:technique.*}) or a vanilla sound event id, volume and pitch. */
+        String snd;
+        float vol = 1f, pitch = 1f;
 
         M(int type) { this.type = type; }
+
+        M once() { once = true; return this; }
+        M noFirst() { noFirst = true; return this; }
+        M pivot() { pivot = true; return this; }
+        M self() { self = true; return this; }
+        M turns(float k) { turns = k; return this; }
+        M fx(int kind) { fxKind = kind; return this; }
+        M flags(int f) { flags = f; return this; }
+        M snd(String id, float volume, float pitchMul) { snd = id; vol = volume; pitch = pitchMul; return this; }
 
         M t(int a) { t0 = a; return this; }
         M life(int l) { life = l; return this; }
@@ -282,7 +311,8 @@ final class VfxGraph {
         frame(e);
         int age = e.age;
         for (M m : fxd.m) {
-            if (m.t0 == age && (m.primary || e.secondary) && !(m.reduced && VfxConfig.reducedMotion())) {
+            if (m.t0 == age && (m.primary || e.secondary) && !(m.reduced && VfxConfig.reducedMotion()) && !(m.once && e.cycle > 0)
+                    && !(m.noFirst && e.firstPerson)) {
                 mesh(e, m);
             }
         }
@@ -407,7 +437,12 @@ final class VfxGraph {
         switch (p.fmode) {
             case RANDF -> b.pickFrame(RAND.nextInt(Math.max(1, p.fcount)), p.fcount);
             case AGE -> b.animate(BleachParticle.ANIM_AGE, p.fcount, life);
-            case LOOP -> b.animate(BleachParticle.ANIM_LOOP, p.fcount, p.fticks);
+            case LOOP -> {
+                b.animate(BleachParticle.ANIM_LOOP, p.fcount, p.fticks);
+                if (p.phase) {
+                    b.animPhase(RAND.nextInt(Math.max(1, p.fcount * p.fticks)));
+                }
+            }
             case OPEN -> b.animate(BleachParticle.ANIM_OPEN, p.fcount, p.fticks);
             default -> b.pickFrame(p.fidx, p.fcount);
         }
@@ -573,6 +608,57 @@ final class VfxGraph {
                 }
                 e.ribbon = rb;
             }
+            case MBLADE -> VfxMesh.blade(e, m, ox, oy, oz, fx, fy, fz, m.r0 * s, m.r1 * s, m.w * s, m.span * Mth.DEG_TO_RAD,
+                    (m.roll + VfxSpawn.signed() * m.rollJitter) * Mth.DEG_TO_RAD, m.life, m.grow, m.ease, ca, cb == NONE ? VfxTune.WHITE : cb, cc,
+                    m.alpha, m.pivot, m.follow);
+            case MHELIX -> {
+                VfxMesh.Ribbon rb = VfxMesh.ribbon(m.w * s, m.life, ca, cb == NONE ? VfxTune.WHITE : cb, cc, m.alpha, m.band);
+                if (rb == null) {
+                    return;
+                }
+                rb.fixed = true;
+                rb.owner = e;
+                rb.reveal = m.reveal;
+                rb.life = m.life;
+                rb.feeding = false;
+                rb.scroll = m.scroll;
+                int pts = VfxMesh.Ribbon.MAX_POINTS - 4;
+                float len = m.len * s;
+                float a0 = m.roll * Mth.DEG_TO_RAD;
+                // the axis is up, or the direction when normalDir; the circle is spanned by S and (axis x S)
+                float axx = m.normalDir ? fx : 0f, axy = m.normalDir ? fy : 1f, axz = m.normalDir ? fz : 0f;
+                float bx = axy * sz, by = axz * sx - axx * sz, bz = -axy * sx;
+                for (int i = 0; i < pts; i++) {
+                    float f = (float) i / (pts - 1);
+                    float ang = a0 + m.turns * Mth.TWO_PI * f;
+                    float rad = Mth.lerp(f, m.r0, m.r1) * s;
+                    float c = Mth.cos(ang) * rad, sn = Mth.sin(ang) * rad;
+                    rb.push(ox + axx * len * f + sx * c + bx * sn, oy + axy * len * f + by * sn, oz + axz * len * f + sz * c + bz * sn,
+                            VfxMesh.clock());
+                }
+            }
+            case MDOME -> VfxMesh.dome(ox, oy, oz, m.r0 * s, m.r1 * s, m.ease, m.life, ca, cc, m.alpha, m.ground, m.glow);
+            case MSCREEN -> VfxScreen.near(ox, oy, oz, m.r1 * Math.max(1f, s), e.local, m.fxKind, ca, m.alpha, m.life);
+            case MSOUND -> {
+                // r0 = the smallest effect scale this sound plays at (0 = always): the boom of a crater, not of a chip
+                if (s >= m.r0) {
+                    VfxSound.play(m.snd, ox, oy, oz, m.vol, m.pitch);
+                }
+            }
+            case MSHAKE -> {
+                if (!m.self) {
+                    VfxCamera.shake(ox, oy, oz, m.r1 * Math.max(1f, s), m.alpha, m.life);
+                } else if (e.local) {
+                    VfxCamera.shakeSelf(m.alpha, m.life);
+                }
+            }
+            case MFOV -> {
+                if (m.self ? e.local : VfxScreen.cameraWithin(ox, oy, oz, m.r1 * Math.max(1f, s))) {
+                    VfxCamera.fovKick(m.alpha, m.life);
+                }
+            }
+            case MBIG -> VfxBigMoment.add(ox, oy, oz, e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f, m.fxKind, ca,
+                    cb == NONE ? VfxTune.WHITE : cb, m.life / 20f, m.r0 * s, m.r1 * s, m.flags);
             case MPRESS -> VfxScreen.pressurePulseNear(ox, oy, oz, m.r1 * s, Math.max(1, (int) m.w), m.life);
             case MFLASH -> {
                 if (!VfxConfig.reducedMotion()) {

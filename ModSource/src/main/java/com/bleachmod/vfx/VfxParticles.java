@@ -72,6 +72,13 @@ public final class VfxParticles {
     // ---- pass 3
     /** Daiguren Hyorinmaru's right ice wing unfolding, 4 frames (folded .. fully spread; play with an "open" flipbook). Tintable. */
     public static final Supplier<SimpleParticleType> ICEWING = simple("icewing");
+    // ---- pass 4
+    /** Cherry-blossom petal, slender variant: 8 tumbling poses (face-on, turning, edge-on). Own colours (two pinks, a white glint). */
+    public static final Supplier<SimpleParticleType> PETAL2 = simple("petal2");
+    /** Standing blades, tip up: 0 giant katana blade, 1 ice spire, 2 hornet stinger, 3 missile, 4 Zangetsu cleaver, 5 needle of light. Tintable. */
+    public static final Supplier<SimpleParticleType> BLADE = simple("blade");
+    /** Solid pieces: 0 Zabimaru blade segment, 1 bone vertebra, 2 serpent skull, 3 ice dragon head, 4 Quincy cross, 5 armour plate. Tintable. */
+    public static final Supplier<SimpleParticleType> SEGMENT = simple("segment");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         // overrideLimiter = true: these only ever come from deliberate effects with their own budgets.

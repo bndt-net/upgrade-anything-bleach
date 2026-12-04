@@ -61,6 +61,8 @@ final class VfxTrails {
                 if ((kind == ProjectileKind.GETSUGA || kind == ProjectileKind.GETSUGA_BLACK) && p.tickCount < 6
                         && mc.player != null && p.getOwner() == mc.player) {
                     VfxCamera.fovKick(VfxTune.FOV_GETSUGA, VfxTune.FOV_GETSUGA_TICKS);
+                    // the shooter's own cut: speed lines at the border for a third of a second
+                    VfxScreen.start(VfxScreen.SPEED, kind == ProjectileKind.GETSUGA_BLACK ? VfxTune.TENSA_RED : VfxTune.SHIKAI_PALE, 0.8f, 7);
                 }
             }
             if (p.distanceToSqr(cam) > VfxTune.CULL_DISTANCE * VfxTune.CULL_DISTANCE) {
@@ -79,17 +81,17 @@ final class VfxTrails {
     private static VfxInstance start(BleachProjectile p, ProjectileKind kind) {
         return switch (kind) {
             case GETSUGA -> attach(p, VfxKind.GETSUGA_TRAIL, -1, 1f);
-            case GETSUGA_BLACK -> attach(p, VfxKind.GETSUGA_TRAIL, VfxTune.BANKAI_BLACK, 1.3f);
+            case GETSUGA_BLACK -> attach(p, VfxKind.GETSUGA_BLACK_TRAIL, -1, 1.25f);
             case CERO -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_RED, 1f);
             case CERO_GREEN -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_GREEN, 1f);
             case CERO_BLACK -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_BLACK, 1.2f);
             case ACID_SPIT -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.ACID, 1.4f);
             case LEECH_BOMB -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.LEECH, 1.6f);
             case ICE_DRAGON -> attach(p, VfxKind.ICE_DRAGON_TRAIL, -1, 1.4f);
-            case RYUSENKA -> attach(p, VfxKind.ICE_DRAGON_TRAIL, -1, 0.6f);
+            case RYUSENKA -> attach(p, VfxKind.RYUSENKA_TRAIL, -1, 1f);
             case FLAME_WAVE -> attach(p, VfxKind.FLAME_WAVE_TRAIL, -1, 1f);
-            case NAKE -> attach(p, VfxKind.CERO_TRAIL, VfxTune.BENI_CRIMSON, 0.8f);
-            case HIKOTSU_TAIHO -> attach(p, VfxKind.CERO_TRAIL, VfxTune.HIKOTSU_RED, 1.5f);
+            case NAKE -> attach(p, VfxKind.NAKE_TRAIL, -1, 1f);
+            case HIKOTSU_TAIHO -> attach(p, VfxKind.HIKOTSU_TRAIL, -1, 1.3f);
             case RAIKOBEN_MISSILE -> attach(p, VfxKind.RAIKOBEN_TRAIL, -1, 1.2f);
             case HEILIG_PFEIL -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, -1, 1f);
             case SEELE_SCHNEIDER -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.QUINCY_WHITE, 1.3f);

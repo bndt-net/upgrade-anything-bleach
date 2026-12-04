@@ -128,7 +128,7 @@ public final class VfxTimeline {
                     }
                 }
             }
-        } else if (e.graph.moving && e.age > 0 && e.hasDir()) {
+        } else if (e.graph.moving && (e.age > 0 || e.cycle > 0) && e.hasDir()) {
             float speed = Mth.clamp(e.dirLen, 0.4f, 3f) * e.scale;
             e.x += e.dx * speed;
             e.y += e.dy * speed;

@@ -377,7 +377,15 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
                     p -> SpiritSense.shownTo(p, this, this.showcaseMode));
             CreatureSounds.play(this, CreatureSounds.release(kind(), phase));
         } else {
-            Vfx.play(level, mid, VfxKind.RELEASE_BANKAI, Vec3.ZERO, 1.5f, NpcMoves.color(kind()),
+            // The captain's own Bankai sequence (Design/Factions.md); Kenpachi's blade is nameless, so the plain one.
+            String spirit = switch (kind()) {
+                case CAPTAIN_BYAKUYA -> "senbonzakura";
+                case CAPTAIN_HITSUGAYA -> "hyorinmaru";
+                case CAPTAIN_YAMAMOTO -> "ryujin_jakka";
+                case CAPTAIN_SOI_FON -> "suzumebachi";
+                default -> null;
+            };
+            Vfx.play(level, mid, VfxKind.forRelease(spirit, true), Vec3.ZERO, 1.5f, NpcMoves.color(kind()),
                     p -> SpiritSense.shownTo(p, this, this.showcaseMode));
             CreatureSounds.play(this, CreatureSounds.release(kind(), phase));
         }

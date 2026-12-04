@@ -4,10 +4,13 @@
 // Bleach: Soul Reaper - the "big moment" pass (VFX lane, written for this mod).
 // Runs once after the level is drawn, over the whole screen. For every pixel it rebuilds the camera-relative world
 // position from the depth buffer, then for each active effect (at most 4):
-//   - dims the scene toward black around the source,
+//   - dims the border of the screen (never the middle) while the source is near,
 //   - sweeps thin bright shock rings across the terrain by world distance,
-//   - ray-marches one flat-coloured shape with a bright rim (pillar, sphere, crescent or portal), hidden by terrain,
-//   - optionally whites the view out, or splits colour at the screen edges on impact.
+//   - ray-marches one flat-coloured shape with a bright rim (pillar, sphere, crescent or portal), hidden by terrain;
+//     a shape the camera stands inside or right beside is drawn at the border only, so it frames the view,
+//   - optionally whites the border out (the middle: a faint pulse for a tenth of a second), or splits colour at the
+//     screen edges on impact.
+// Shape 0 draws no body: rings, border dimming and colour split only.
 // Dimming, white-out and colour split are off under reduced motion (Params.w).
 
 uniform sampler2D InSampler;     // copy of the scene colour
@@ -109,6 +112,12 @@ void main() {
         scene = texture(InSampler, texCoord).rgb;
     }
 
+    // The middle of the view is protected (VFX pass 4): 0 inside the central 60 % of the screen, 1 at the border.
+    // Dimming, white-out and a shape the camera stands inside are multiplied by it, so they frame the view instead of
+    // covering it. The one exception is a white-out's first tenth of a second, capped at 0.22.
+    vec2 fromCentre = abs(texCoord * 2.0 - 1.0);
+    float edgeMask = smoothstep(0.6, 0.97, max(fromCentre.x, fromCentre.y));
+
     vec3 color = scene;
     vec3 add = vec3(0.0);
     float white = 0.0;
@@ -135,7 +144,8 @@ void main() {
         float srcDist = length(world - src);
         if ((flags & 1) != 0 && !reduced) {
             float near = 1.0 - smoothstep(radius * 4.0, radius * 4.0 + 40.0, srcDist);
-            float dim = env * (0.25 + 0.55 * near);
+            // at most 0.45 (VfxTune.BIG_DIM_MAX), and only toward the border of the screen
+            float dim = env * min(0.45, 0.2 + 0.35 * near) * edgeMask;
             color *= 1.0 - dim;
         }
 
@@ -167,7 +177,13 @@ void main() {
         if (kind == 4) {
             r = radius * smoothstep(0.0, 0.6, age / len * 3.0) * (1.0 - smoothstep(len * 0.8, len, age));
         }
-        if (r > 0.01) {
+        if (r > 0.01 && kind >= 1) {
+            // how far inside the shape the camera stands (1 = well inside), and how closely it looms over the camera
+            vec3 q0 = vec3(dot(-src, side), -src.y, dot(-src, fwd));
+            float inside = 1.0 - smoothstep(-0.6, 0.4, shapeDist(kind, q0, r, height, age));
+            float looming = 1.0 - smoothstep(r * 1.5, r * 4.0 + 2.0, length(src));
+            // inside: the body shows only at the border. Close by: a film you can see through in the middle.
+            float cover = mix(mix(1.0, mix(0.35, 1.0, edgeMask), looming), 0.8 * edgeMask, inside);
             float t = 0.0;
             float minD = 1.0e9;
             bool hit = false;
@@ -201,12 +217,12 @@ void main() {
                 }
                 float flicker = 0.92 + 0.08 * hash(floor(q * 3.0) + floor(age * 20.0));
                 vec3 surf = mix(body, rim * 1.6, edge) * flicker;
-                color = mix(color, surf, env);
-                add *= 1.0 - env * 0.5;
+                color = mix(color, surf, env * cover);
+                add *= 1.0 - env * cover * 0.5;
             } else {
                 // glow from distance: brightest right at the surface, no blur needed
                 float g = exp(-max(minD, 0.0) * 1.4 / max(1.0, r * 0.35));
-                add += rim * g * env * 0.55;
+                add += rim * g * env * 0.55 * mix(1.0, edgeMask, inside);
             }
         }
 
@@ -214,7 +230,9 @@ void main() {
         if ((flags & 2) != 0 && !reduced) {
             float w = smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(0.2, len * 0.6, age));
             float near = 1.0 - smoothstep(radius * 3.0, radius * 3.0 + 48.0, length(src));
-            white = max(white, w * near * 0.85);
+            // the border whites out for as long as before; the middle only gets a faint pulse for a tenth of a second
+            float pulse = smoothstep(0.0, 0.03, age) * (1.0 - smoothstep(0.08, 0.12, age));
+            white = max(white, near * (w * 0.75 * edgeMask + 0.22 * pulse));
         }
     }
     color += add;

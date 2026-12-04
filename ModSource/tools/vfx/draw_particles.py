@@ -1059,6 +1059,263 @@ def stitch(frame):
     return img
 
 
+# ------------------------------------------------------------------------------------------------ pass 4 sprites
+
+# Cherry-blossom petal (Senbonzakura). The owner's note: "more flower petals shaped rather than just confetti shaped".
+# A real sakura petal: a narrow stem end widening to round shoulders, with the small V notch in the tip. Drawn in its own
+# colours (spawn it with a white tint): deep pink at the stem and the shaded rim, the body pink, a paler heart, and a
+# white glint along one edge, because every petal is a tiny blade. Eight poses tumble it: face-on, turning, edge-on
+# (a white sliver), its paler back, and round again. Each pose is also turned in the plane.
+PETAL_DEEP = hexc("C93A6E")
+PETAL_RIM = hexc("EE74A4")
+PETAL_PINK = hexc("FFA6C9")
+PETAL_PALE = hexc("FFE3EE")
+PETAL_POSES = ((20, 1.0, False), (62, 0.78, False), (108, 0.44, False), (150, 0.15, False), (198, 0.48, True),
+               (244, 0.8, True), (292, 1.0, False), (336, 0.6, False))
+
+
+def _petal_width(u):
+    """Half width of the petal outline at u (0 stem .. 1 tip), 0..1."""
+    if u < 0.0 or u > 1.0:
+        return 0.0
+    if u < 0.6:
+        return (u / 0.6) ** 0.62
+    return max(0.0, 1 - ((u - 0.6) / 0.4) ** 2.4) ** 0.5
+
+
+def petal4(frame, slender):
+    s = 16
+    img = new(s)
+    ang, squash, back = PETAL_POSES[frame]
+    length = 13.6 if slender else 13.0
+    half = (3.3 if slender else 4.7) * squash
+    a = math.radians(ang + (28 if slender else 0))
+    side = -1.0 if slender else 1.0                    # which edge carries the glint
+    sliver = squash < 0.2
+    for y in range(s):
+        for x in range(s):
+            cover, su, sc = 0, 0.0, 0.0
+            for sy in range(3):
+                for sx in range(3):
+                    px, py = x + (sx + 0.5) / 3 - 8, y + (sy + 0.5) / 3 - 8
+                    rx, ry = rot(px, py, -a)
+                    u = 0.5 - ry / length
+                    if sliver:
+                        inside = 0.0 <= u <= 1.0 and abs(rx) <= 0.6 * _petal_width(u) + 0.25
+                        c = 0.0
+                    else:
+                        c = rx / half
+                        w = _petal_width(u)
+                        inside = w > 0 and abs(c) <= w and not (u > 0.8 and abs(c) < (u - 0.8) * 1.5)
+                    if inside:
+                        cover += 1
+                        su += u
+                        sc += c
+            if cover < 3:
+                continue
+            u, c = su / cover, sc / cover
+            if sliver:
+                col = WHITE if 0.18 < u < 0.86 else PETAL_PINK
+            else:
+                cn = c / max(_petal_width(u), 0.08) * side
+                if cn > 0.45 and 0.2 < u < 0.93:
+                    col = WHITE
+                elif u < 0.2:
+                    col = PETAL_DEEP
+                elif cn < -0.62:
+                    col = PETAL_RIM
+                elif abs(cn) < 0.4 and u > 0.34:
+                    col = PETAL_PALE
+                else:
+                    col = PETAL_PINK
+                if slender and col == PETAL_PINK:
+                    col = lerpc(PETAL_PINK, PETAL_RIM, 0.45)
+                if back:
+                    col = lerpc(col, PETAL_PALE, 0.5)
+            put(img, x, y, col, 255 if cover >= 5 else 150)
+    return img
+
+
+def _rows(img, rows):
+    """rows: (y, x0, shades): one grey per pixel from x0 rightward. Crisp pixel placement for the standing blades."""
+    for y, x0, shades in rows:
+        for i, v in enumerate(shades):
+            if v is not None:
+                put(img, x0 + i, y, grey(v), 255)
+
+
+def blade(frame):
+    """Standing blades on 32 x 32, tip up, tintable greys: 0 giant katana blade (Senbonzakura Kageyoshi's rows),
+    1 ice spire, 2 hornet stinger (Suzumebachi), 3 missile (Jakuho Raikoben), 4 Zangetsu's cleaver, 5 a needle of light."""
+    s = 32
+    img = new(s)
+    if frame == 0:
+        rows = []
+        for y in range(1, 32):
+            t = (31 - y) / 30.0                              # 0 at the ground .. 1 at the tip
+            lean = int(round(2.4 * t * t))                   # the curve of a katana, toward its back
+            w = 6 if t < 0.78 else max(1, int(round(6 * (1 - ((t - 0.78) / 0.22) ** 1.25))))
+            shades = [0.42, 0.6, 0.74, 0.74, 0.9, 1.0][:w] if w >= 6 else ([0.42, 0.6, 0.74, 0.9, 1.0][-w:] if w > 1 else [1.0])
+            if w >= 6 and (y // 3) % 2 == 0:
+                shades = [0.42, 0.6, 0.74, 0.9, 0.9, 1.0]    # the wave of the temper line
+            rows.append((y, 12 - lean + (6 - w if w < 6 else 0) * 0, shades))
+        _rows(img, rows)
+    elif frame == 1:
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+
+        def spire(tipx, tipy, left, right, base, light, dark):
+            d.polygon([(tipx, tipy), (left, base), (tipx, base)], fill=grey(dark) + (255,))
+            d.polygon([(tipx, tipy), (tipx, base), (right, base)], fill=grey(light) + (255,))
+            d.line([(tipx, tipy), (tipx, base)], fill=(255, 255, 255, 255))
+
+        spire(8, 14, 5, 12, 31, 0.86, 0.6)
+        spire(24, 10, 20, 28, 31, 0.8, 0.55)
+        spire(16, 1, 10, 22, 31, 0.95, 0.68)
+        d.line([(11, 26), (14, 20)], fill=grey(0.5) + (255,))
+        d.line([(20, 24), (18, 17)], fill=(255, 255, 255, 255))
+    elif frame == 2:
+        rows = []
+        for y in range(1, 24):
+            hw = 0.4 + 2.3 * (y - 1) / 22.0
+            x0, x1 = int(round(15.5 - hw)), int(round(15.5 + hw))
+            n = x1 - x0 + 1
+            rows.append((y, x0, [0.5 if i == 0 and n > 2 else 0.78 if i == n - 1 and n > 2 else 1.0 for i in range(n)]))
+        for y in range(24, 31):                              # the banded base of the stinger
+            v = 0.3 if (y - 24) % 3 == 1 else 0.95
+            w = 8 if y < 29 else 6
+            rows.append((y, 16 - w // 2, [v * (0.75 if i in (0, w - 1) else 1.0) for i in range(w)]))
+        _rows(img, rows)
+    elif frame == 3:
+        rows = []
+        for y in range(1, 31):
+            if y < 10:
+                hw = 0.5 + 4.5 * (y - 1) / 9.0
+            elif y < 26:
+                hw = 5.0
+            else:
+                hw = 3.0
+            x0, x1 = int(round(15.5 - hw)), int(round(15.5 + hw))
+            n = x1 - x0 + 1
+            band = y in (11, 12, 22, 23) or y >= 26
+            row = []
+            for i in range(n):
+                f = i / max(1, n - 1)
+                v = 0.55 + 0.45 * math.sin(math.pi * (0.15 + 0.7 * f)) ** 2 + (0.12 if 0.25 < f < 0.45 else 0)
+                row.append(0.34 if band else min(1.0, v))
+            rows.append((y, x0, row))
+        for y in range(20, 30):                              # fins
+            reach = int(round((y - 20) * 0.55))
+            rows.append((y, 10 - reach, [0.7] * (reach + 1)))
+            rows.append((y, 21, [0.7] * (reach + 1)))
+        _rows(img, rows)
+    elif frame == 4:
+        rows = []
+        for y in range(2, 27):
+            if y < 11:
+                w = 1 + int(round(8 * ((y - 2) / 9.0) ** 0.75))
+            elif y < 24:
+                w = 9
+            else:
+                w = 9 - (y - 23) * 2
+            w = max(2, w)
+            row = [0.22, 0.3] + [0.44] * max(0, w - 4) + [0.86, 1.0]
+            rows.append((y, 11, row[:2] + row[2:][-(w - 2):] if w >= 4 else [0.3, 1.0][:w]))
+        for y in range(27, 32):                              # the tang, wrapped in cloth
+            rows.append((y, 11, [0.92, 0.7, 0.92] if y % 2 else [0.62, 0.92, 0.62]))
+        _rows(img, rows)
+    else:
+        for y in range(32):
+            taper = y < 5
+            if not taper:
+                put(img, 14, y, grey(0.8), 120)
+                put(img, 17, y, grey(0.8), 120)
+            put(img, 15, y, WHITE, 255)
+            if y >= 2:
+                put(img, 16, y, WHITE, 255)
+    return img
+
+
+def segment(frame):
+    """Solid pieces on 32 x 32, tintable greys: 0 a Zabimaru blade segment with its fang, 1 a bone vertebra,
+    2 the serpent skull of Hihio Zabimaru (facing right), 3 Hyorinmaru's dragon head (facing right), 4 the Quincy cross,
+    5 an armour plate (Fullbring)."""
+    from PIL import ImageDraw
+    s = 32
+    img = new(s)
+    d = ImageDraw.Draw(img)
+
+    def g(v):
+        return grey(v) + (255,)
+
+    if frame == 0:
+        d.polygon([(9, 5), (21, 5), (21, 27), (9, 27)], fill=g(0.7))
+        d.rectangle([9, 5, 11, 27], fill=g(0.4))             # the back
+        d.rectangle([19, 5, 21, 27], fill=g(1.0))            # the edge
+        d.polygon([(21, 5), (29, 2), (21, 14)], fill=g(0.95))    # the fang
+        d.line([(21, 5), (29, 2)], fill=g(1.0))
+        d.rectangle([9, 25, 21, 27], fill=g(0.32))           # the joint
+        d.rectangle([13, 9, 15, 11], fill=g(0.45))
+        d.line([(12, 16), (18, 16)], fill=g(0.55))
+    elif frame == 1:
+        d.polygon([(2, 16), (10, 11), (10, 21)], fill=g(0.8))
+        d.polygon([(29, 16), (21, 11), (21, 21)], fill=g(0.8))
+        d.polygon([(14, 2), (17, 2), (18, 11), (13, 11)], fill=g(0.86))
+        d.ellipse([9, 9, 22, 23], fill=g(0.92))
+        d.arc([9, 9, 22, 23], 20, 160, fill=g(0.6))
+        d.rectangle([14, 14, 17, 17], fill=g(0.25))
+        d.line([(11, 13), (13, 11)], fill=g(1.0))
+        d.line([(3, 16), (9, 16)], fill=g(0.62))
+        d.line([(22, 16), (28, 16)], fill=g(0.62))
+    elif frame == 2:
+        d.ellipse([4, 5, 20, 19], fill=g(0.9))               # the cranium
+        d.polygon([(14, 9), (29, 12), (29, 17), (14, 18)], fill=g(0.9))     # the muzzle
+        d.polygon([(8, 20), (26, 21), (27, 24), (10, 25)], fill=g(0.78))    # the jaw, open
+        d.polygon([(4, 9), (1, 3), (8, 6)], fill=g(0.7))     # a horn of bone at the back
+        d.rectangle([12, 10, 15, 13], fill=g(0.12))          # the eye socket
+        d.point([(13, 11)], fill=g(1.0))
+        d.rectangle([26, 13, 27, 14], fill=g(0.3))           # the nostril
+        for x in (18, 22, 26):
+            d.polygon([(x, 17), (x + 2, 17), (x + 1, 21)], fill=g(1.0))     # upper fangs
+        for x in (16, 20, 24):
+            d.polygon([(x, 21), (x + 2, 21), (x + 1, 18)], fill=g(1.0))     # lower fangs
+        d.line([(6, 8), (10, 6), (16, 6)], fill=g(1.0))
+        d.line([(8, 16), (12, 18)], fill=g(0.55))
+        d.line([(17, 8), (19, 11)], fill=g(0.5))             # a crack
+    elif frame == 3:
+        d.polygon([(5, 14), (11, 8), (21, 9), (29, 13), (30, 16), (23, 18), (13, 19), (6, 18)], fill=g(0.88))
+        d.polygon([(12, 20), (24, 19), (28, 21), (15, 24)], fill=g(0.72))   # the lower jaw
+        d.polygon([(11, 9), (2, 1), (8, 11)], fill=g(1.0))   # horns swept back
+        d.polygon([(15, 8), (8, 0), (12, 9)], fill=g(0.82))
+        d.polygon([(5, 14), (0, 12), (4, 17)], fill=g(0.7))  # the mane, two spikes
+        d.polygon([(6, 18), (1, 20), (7, 21)], fill=g(0.7))
+        d.rectangle([18, 11, 20, 12], fill=g(0.1))           # the eye
+        d.point([(19, 11)], fill=g(1.0))
+        d.line([(11, 9), (21, 10), (29, 13)], fill=g(1.0))   # the brow ridge
+        d.line([(29, 15), (31, 19), (29, 23)], fill=g(0.95))     # the whisker
+        for x in (22, 25):
+            d.polygon([(x, 18), (x + 1, 18), (x, 20)], fill=g(1.0))
+        d.point([(28, 14)], fill=g(0.3))
+    elif frame == 4:
+        d.rectangle([14, 3, 17, 28], fill=g(0.95))
+        d.rectangle([6, 11, 25, 14], fill=g(0.95))
+        d.rectangle([12, 2, 19, 4], fill=g(1.0))             # flared ends
+        d.rectangle([12, 27, 19, 29], fill=g(1.0))
+        d.rectangle([5, 9, 7, 16], fill=g(1.0))
+        d.rectangle([24, 9, 26, 16], fill=g(1.0))
+        d.rectangle([15, 12, 16, 13], fill=g(0.5))
+        d.line([(14, 5), (14, 26)], fill=g(0.7))
+        d.line([(8, 14), (23, 14)], fill=g(0.7))
+    else:
+        d.polygon([(8, 4), (24, 4), (29, 16), (24, 28), (8, 28), (3, 16)], fill=g(0.62))
+        d.polygon([(10, 7), (22, 7), (26, 16), (22, 25), (10, 25), (6, 16)], fill=g(0.86))
+        d.polygon([(10, 7), (22, 7), (20, 10), (11, 10)], fill=g(1.0))
+        d.line([(6, 16), (26, 16)], fill=g(0.4))
+        d.line([(16, 7), (16, 25)], fill=g(0.55))
+        d.rectangle([12, 12, 13, 13], fill=g(1.0))
+    return img
+
+
 # ------------------------------------------------------------------------------------------------ output
 
 # name -> list of frames. The order of this dict is the order of VfxParticles.
@@ -1078,7 +1335,7 @@ PARTICLES = {
     "shoji": [shoji()],
     "sword": [sword()],
     "silhouette": [silhouette()],
-    "petal": [petal(i) for i in range(4)],
+    "petal": [petal4(i, False) for i in range(8)],
     "flake": [flake(i) for i in range(4)],
     "flame": [flame(i) for i in range(6)],
     "bolt": [bolt(i) for i in range(3)],
@@ -1089,6 +1346,9 @@ PARTICLES = {
     "vein": [vein(i) for i in range(2)],
     "stitch": [stitch(i) for i in range(2)],
     "icewing": [icewing(i) for i in range(4)],
+    "petal2": [petal4(i, True) for i in range(8)],
+    "blade": [blade(i) for i in range(6)],
+    "segment": [segment(i) for i in range(6)],
 }
 
 

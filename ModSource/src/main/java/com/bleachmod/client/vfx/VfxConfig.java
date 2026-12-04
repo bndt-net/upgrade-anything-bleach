@@ -15,6 +15,7 @@ public final class VfxConfig {
     private static final ModConfigSpec.BooleanValue REDUCED_MOTION;
     private static final ModConfigSpec.BooleanValue FANCY_GLOW;
     private static final ModConfigSpec.BooleanValue BIG_MOMENTS;
+    private static final ModConfigSpec.IntValue SCREEN_EFFECTS;
 
     /** Set by code (for example an accessibility toggle elsewhere) to force reduced motion regardless of the file. */
     public static volatile boolean reducedMotionOverride;
@@ -32,6 +33,10 @@ public final class VfxConfig {
                         "shapes, terrain shock rings and scene dimming. Skipped automatically under a shader pack. Off: particles only.")
                 .translation("bleachmod.configuration.bigMoments")
                 .define("bigMoments", true);
+        SCREEN_EFFECTS = b.comment("Edge-of-screen treatments from Bleach effects (frost creeping in, petals crossing, flame along the bottom,",
+                        "the pressure vignette ...). They stay out of the middle of the view. 0 = off, 1 = subtle, 2 = full.")
+                .translation("bleachmod.configuration.screenEffects")
+                .defineInRange("screenEffects", 2, 0, 2);
         SPEC = b.build();
     }
 
@@ -52,6 +57,11 @@ public final class VfxConfig {
     /** The full-screen big-moment pass is wanted (default); {@link VfxBigMoment} also checks for shader packs. */
     public static boolean bigMoments() {
         return !SPEC.isLoaded() || BIG_MOMENTS.getAsBoolean();
+    }
+
+    /** Edge-of-screen treatments: 0 off, 1 subtle, 2 full (default). */
+    public static int screenEffects() {
+        return SPEC.isLoaded() ? SCREEN_EFFECTS.getAsInt() : 2;
     }
 
     private VfxConfig() {

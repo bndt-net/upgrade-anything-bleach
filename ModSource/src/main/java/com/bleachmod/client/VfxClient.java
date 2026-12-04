@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -40,7 +41,7 @@ public final class VfxClient {
                     VfxParticles.BUTTERFLY, VfxParticles.RIFT, VfxParticles.GLOW, VfxParticles.SHOJI, VfxParticles.SWORD,
                     VfxParticles.SILHOUETTE, VfxParticles.PETAL, VfxParticles.FLAKE, VfxParticles.FLAME, VfxParticles.BOLT,
                     VfxParticles.BURST, VfxParticles.WING, VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH,
-                    VfxParticles.ICEWING}) {
+                    VfxParticles.ICEWING, VfxParticles.PETAL2, VfxParticles.BLADE, VfxParticles.SEGMENT}) {
                 event.registerSpriteSet((SimpleParticleType) type.get(), BleachParticle.Provider::new);
             }
         });
@@ -54,6 +55,8 @@ public final class VfxClient {
                     && VfxClientHooks.attachWings(payload.x(), payload.y(), payload.z(), payload.scale(), payload.color())) {
                 return;
             }
+            // a plain Bankai sent in a spirit's colour (captain bosses) plays that sword's own Bankai
+            kind = VfxClientHooks.serverRelease(kind, payload.color());
             VfxTimeline.play(kind, payload.x(), payload.y(), payload.z(),
                     payload.dx(), payload.dy(), payload.dz(), payload.scale(), payload.color(), null);
         }));
@@ -65,6 +68,8 @@ public final class VfxClient {
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent event) -> VfxClientHooks.onSubmit(event));
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent.AfterLevel event) -> VfxClientHooks.onAfterLevel(event));
         NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) -> VfxClientHooks.registerCommands(event));
+        // Dev only: the scripted screenshot run, armed by <game folder>/vfxshots/script.txt (see client/vfx/VfxShots).
+        VfxClientHooks.armShotsIfAsked();
     }
 
     /**
@@ -86,41 +91,66 @@ public final class VfxClient {
         if (player == null || kind == null) {
             return;
         }
-        Vec3 look = player.getLookAngle();
-        float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+        preview(kind, player, player.position(), player.getYRot(), player.getXRot());
+    }
+
+    /**
+     * As {@link #preview(VfxKind)} for any stand-in wielder (the screenshot run uses an armour stand): the effect plays as
+     * if {@code wielder}, or when that is null somebody standing at {@code feet}, had caused it while looking along the
+     * given yaw and pitch (degrees, as an entity's rotation).
+     */
+    public static void preview(VfxKind kind, Entity wielder, Vec3 feet, float yawDeg, float pitchDeg) {
+        if (kind == null || feet == null) {
+            return;
+        }
+        Entity player = wielder;
+        Vec3 look = Vec3.directionFromRotation(pitchDeg, yawDeg);
+        float yaw = yawDeg * Mth.DEG_TO_RAD;
         Vec3 flat = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
-        Vec3 feet = player.position();
-        Vec3 eye = player.getEyePosition();
+        Vec3 eye = feet.add(0, wielder != null ? wielder.getEyeHeight() : 1.62, 0);
         Vec3 hand = eye.add(flat.scale(0.5)).add(0, -0.35, 0);
         switch (kind) {
             case RELEASE_SHIKAI, RELEASE_BANKAI, MASK_ON, MASK_BREAK, LEVEL_UP, AURA, SENKEI_AURA, ZANKA_HEAT, ICE_WINGS,
                  VOLLSTANDIG_WINGS, BLUT_VENE, FULLBRING_CLAD, BLOOD_MIST_SHIELD, RESTRUCTURE, PRESSURE_CRUSH, CANNON_CHARGE,
-                 CANNON_FIRE, HAKKA_NO_TOGAME, RESURRECCION -> VfxTimeline.playAt(kind, player, -1);
-            case RELEASE_SEAL -> VfxTimeline.playAt(kind, player, VfxTune.SHIKAI_BLUE);
+                 CANNON_FIRE, HAKKA_NO_TOGAME, RESURRECCION, REL_ZANGETSU, REL_TENSA_ZANGETSU, REL_SENBONZAKURA, REL_KAGEYOSHI,
+                 REL_HYORINMARU, REL_DAIGUREN, REL_SHIRAYUKI, REL_HAKKA, REL_ZABIMARU, REL_HIHIO_ZABIMARU, REL_RYUJIN_JAKKA, REL_ZANKA,
+                 REL_SHINSO, REL_KAMISHINI, REL_BENIHIME, REL_BENIHIME_ARATAME, REL_SUZUMEBACHI, REL_JAKUHO_RAIKOBEN, REL_QUINCY,
+                 REL_VOLLSTANDIG, REL_FULLBRING, REL_FULLBRING_COMPLETE -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, 0f, 0f, 0f, 1f,
+                         -1, player);
+            case RELEASE_SEAL -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, 0f, 0f, 0f, 1f, VfxTune.SHIKAI_BLUE, player);
             case PETAL_STORM -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, 0f, 0f, 0f, 6f, -1, player);
             case DANGAI_KORYU -> VfxTimeline.play(kind, feet.x, feet.y, feet.z, 0f, 0f, 1f, 1f, -1, player);
             case SHUNPO, HIRENKYAKU, BRINGER_LIGHT -> {
                 Vec3 to = flat.scale(6);
                 VfxTimeline.play(kind, feet.x, feet.y, feet.z, (float) to.x, (float) to.y, (float) to.z, 1f, -1, null);
             }
+            case FLASH_STING -> {
+                // chest height, as the combat lane plays it
+                Vec3 to = flat.scale(6);
+                VfxTimeline.play(kind, feet.x, feet.y + 1, feet.z, (float) to.x, (float) to.y, (float) to.z, 1f, -1, null);
+            }
             case IMPRINT_COMPLETE, NAME_SLIP -> VfxTimeline.play(kind, hand.x, hand.y, hand.z, 0f, 1f, 0f, 1f, -1, null);
-            case ZABIMARU_LASH, SHINSO_EXTEND, HIKOTSU_TAIHO_BEAM -> {
+            case ZABIMARU_LASH, SHINSO_EXTEND, HIKOTSU_TAIHO_BEAM, KAMISHINI_EXTEND -> {
                 // the direction's length is the reach
-                Vec3 v = look.scale(kind == VfxKind.ZABIMARU_LASH ? 8 : kind == VfxKind.SHINSO_EXTEND ? 16 : 20);
+                Vec3 v = look.scale(kind == VfxKind.ZABIMARU_LASH ? 8 : kind == VfxKind.SHINSO_EXTEND ? 16
+                        : kind == VfxKind.KAMISHINI_EXTEND ? 30 : 20);
                 VfxTimeline.play(kind, hand.x, hand.y, hand.z, (float) v.x, (float) v.y, (float) v.z, 1f, -1, null);
             }
-            case CERO_CHARGE, HIKOTSU_TAIHO_CHARGE, PETAL_CONE, LICHT_REGEN -> {
+            case CERO_CHARGE, HIKOTSU_TAIHO_CHARGE, PETAL_CONE, LICHT_REGEN, RAIKOBEN_LAUNCH -> {
                 Vec3 at = eye.add(look.scale(1.2));
                 VfxTimeline.play(kind, at.x, at.y, at.z, (float) look.x, (float) look.y, (float) look.z, 1f, -1, null);
             }
-            case HAKUREN, KYOKUJITSUJIN, BRINGER_BLAST, DUEL_START, DUEL_END, SHUNKO_BURST -> VfxTimeline.play(kind, feet.x, feet.y, feet.z,
-                    (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
-            case GETSUGA_TRAIL, CERO_TRAIL, ICE_DRAGON_TRAIL, FLAME_WAVE_TRAIL, RAIKOBEN_TRAIL, QUINCY_ARROW_TRAIL, BONE_SPEAR_TRAIL -> {
-                Vec3 at = eye.add(look.scale(1.5));
-                Vec3 v = look.scale(1.5);
-                VfxTimeline.play(kind, at.x, at.y, at.z, (float) v.x, (float) v.y, (float) v.z, 1f, -1, null);
+            case HAKUREN, KYOKUJITSUJIN, BRINGER_BLAST, DUEL_START, DUEL_END, SHUNKO_BURST, SENKEI_CAST -> VfxTimeline.play(kind, feet.x,
+                    feet.y, feet.z, (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
+            case GETSUGA_TRAIL, CERO_TRAIL, ICE_DRAGON_TRAIL, FLAME_WAVE_TRAIL, RAIKOBEN_TRAIL, QUINCY_ARROW_TRAIL, BONE_SPEAR_TRAIL,
+                 GETSUGA_BLACK_TRAIL, RYUSENKA_TRAIL, HIKOTSU_TRAIL, NAKE_TRAIL -> {
+                // a flying segment: it starts ahead of the player and travels along the look for a second
+                Vec3 at = eye.add(look.scale(2.5)).add(0, -0.3, 0);
+                Vec3 v = look.scale(0.9);
+                VfxClientHooks.playHeld(kind, at.x, at.y, at.z, (float) v.x, (float) v.y, (float) v.z, 1f, -1, 24);
             }
-            case HOLLOW_PURIFY, KONSO, BOSS_ROAR, TSUKISHIRO, HEALING_SPRING, REFORGE, SUMMON_COLUMN, SEKKISEKI_FIZZLE -> {
+            case HOLLOW_PURIFY, KONSO, BOSS_ROAR, TSUKISHIRO, HEALING_SPRING, REFORGE, SUMMON_COLUMN, SEKKISEKI_FIZZLE, TERRAIN_DEBRIS,
+                 TERRAIN_SCORCH, TERRAIN_FROST, TERRAIN_CUT, TERRAIN_DUST, ICE_ERUPTION, FROST_SPREAD, SCORCH_EMBERS, PETAL_SETTLE -> {
                 Vec3 at = feet.add(flat.scale(5));
                 VfxTimeline.play(kind, at.x, at.y, at.z, (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
             }

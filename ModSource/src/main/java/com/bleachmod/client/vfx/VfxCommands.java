@@ -18,7 +18,8 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
  * <ul>
  * <li>{@code /bleachvfx stats}: live VFX particles (against the cap), running effects and mesh primitives by type
  * (against their pools);</li>
- * <li>{@code /bleachvfx play <kind>}: plays an effect at the local player as if the server had sent it.</li>
+ * <li>{@code /bleachvfx play <kind>}: plays an effect at the local player as if the server had sent it;</li>
+ * <li>{@code /bleachvfx screen <treatment>}: plays one edge-of-screen treatment on its own for 2.5 s.</li>
  * </ul>
  */
 final class VfxCommands {
@@ -38,6 +39,26 @@ final class VfxCommands {
                             VfxBigMoment.active(), VfxBigMoment.SLOTS));
                     return 1;
                 }))
+                .then(Commands.literal("screen").then(Commands.argument("treatment", StringArgumentType.word())
+                        .suggests((ctx, builder) -> {
+                            for (String name : VfxScreen.NAMES) {
+                                if (name.startsWith(builder.getRemainingLowerCase())) {
+                                    builder.suggest(name);
+                                }
+                            }
+                            return builder.buildFuture();
+                        })
+                        .executes(ctx -> {
+                            String name = StringArgumentType.getString(ctx, "treatment").toLowerCase(Locale.ROOT);
+                            for (int i = 0; i < VfxScreen.NAMES.length; i++) {
+                                if (VfxScreen.NAMES[i].equals(name)) {
+                                    VfxScreen.start(i, VfxScreen.DEMO_COLORS[i], 1f, 50);
+                                    return 1;
+                                }
+                            }
+                            say(Component.translatable("bleachmod.vfx.unknown_kind", name));
+                            return 0;
+                        })))
                 .then(Commands.literal("play").then(Commands.argument("kind", StringArgumentType.word())
                         .suggests((ctx, builder) -> {
                             for (VfxKind k : VfxKind.values()) {

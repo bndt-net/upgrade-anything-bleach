@@ -997,3 +997,24 @@ EFFECTS = [
 
 # Effects that exist only as variants (not VfxKinds): referenced by name from the client code.
 VARIANTS = {"AURA_SELF"}
+
+
+# ------------------------------------------------------------------------------------------------ pass 4
+# The per-sword releases (vfx_releases.py) and the rebuilt attacks (vfx_attacks.py). An effect defined there replaces
+# the one of the same name above, in place, so the older definition stays readable here as history only.
+
+def _merge(newer):
+    index = {e["kind"]: i for i, e in enumerate(EFFECTS)}
+    for e in newer:
+        if e["kind"] in index:
+            EFFECTS[index[e["kind"]]] = e
+        else:
+            index[e["kind"]] = len(EFFECTS)
+            EFFECTS.append(e)
+
+
+from vfx_releases import RELEASES  # noqa: E402
+from vfx_attacks import ATTACKS  # noqa: E402
+
+_merge(RELEASES)
+_merge(ATTACKS)

@@ -114,6 +114,149 @@ Looping effects may mark particle layers `once` (first cycle only: an opening) o
 
 Big moments also play for `RELEASE_BANKAI`, `CERO_IMPACT` when the colour is black (Cero Oscuras), `SENKAIMON_OPEN` and `GARGANTA_OPEN`. `VfxClient.pressure(int level)` (0 to 3) sets the persistent pressure vignette on the local player's screen.
 
+## Pass 4: a release of its own for every sword, attacks with weight, screen effects that never blind
+
+The owner's verdict on pass 3: the releases were one effect in different colours, the attacks were lacklustre, and the full-screen effects got in the way of seeing. Pass 4 rebuilds all three. Sheets: `Design/sheets/vfx_releases_shikai.png`, `vfx_releases_bankai.png`, `vfx_attacks.png`, `vfx_screen.png`.
+
+### What was learned from Upgrade Arsenal's Jujutsu effects (technique only; no code or texture is copied)
+
+1. **One routine per move, with named beats.** Each technique has its own sequence with explicit timing, not a shared burst with a colour argument. Here: one effect graph per release and per attack, written as wind-up, stillness, release, afterglow.
+2. **Shared building blocks, composed differently.** A small set of world-space meshes (blade arcs, shells, helices, rings, beams) is reused, and the choice and timing of them makes the move. Here: the new `blade`, `helix` and `dome` mesh layers next to `ring`, `beam`, `arc`, `decal`.
+3. **Silhouette in the world, not on the screen.** The move is read from a mesh with a bright rim standing in the world; particles only dress it.
+4. **Sound per beat.** Two or three layered sounds on each beat, pitched apart. Here: `sound` layers played by `VfxSound`: the mod's own `bleachmod:technique.*` one-shots first, a vanilla sound event under them only where none fits (see "Sound" below).
+5. **Screen punctuation only at the peak, and short.** A sharp attack and a curved fall for hits, soft in and out for sustained ones.
+6. **The world keeps a mark.** Scorch, frost, cracks and dust stay for a few seconds after the hit.
+7. **Darken near the technique, not the whole screen.** Local shells and dark blades instead of scene dimming.
+
+### The four beats
+
+| Beat | What happens | Tools |
+| --- | --- | --- |
+| Wind-up | things are drawn in, the sword does its own thing (cloth unwinds, blade sinks, water coils) | `gather`, helix reveal, inward rings, FOV punch-in for the wielder |
+| Stillness | 2 to 6 ticks where almost nothing moves; one glint | `glint`; no new particles |
+| Release | the shape that carries the release appears in one or two ticks; sounds, camera shake, the screen treatment | `blade`, `dome`, `beam`, `big`, `shake`, `fov`, `screen` |
+| Afterglow | what is left: drifting petals, rime, heat, a decal | slow particles, `decal` |
+
+### Releases (played by the client from the held sword's spirit; `VfxKind.forRelease(spirit, bankai)` for server calls)
+
+| Kind | Ticks | Release at | What it is, without its colour | Screen treatment | Peak particles / mesh quads |
+| --- | --- | --- | --- | --- | --- |
+| `REL_ZANGETSU` | 54 | 12 | hilt cloth unwinds in a helix; a pillar and one 300 degree sweep of the cleaver | speed lines, pulse | 96 / 429 |
+| `REL_TENSA_ZANGETSU` | 74 | 20 | a dark shell shrinks onto the wielder, five still ticks, one flat shockwave | ink, pulse | 70 / 710 |
+| `REL_SENBONZAKURA` | 52 | 13 | the upright blade comes apart from the tip in three bands into three orbiting petal streams | petals | 111 / 156 |
+| `REL_KAGEYOSHI` | 84 | 38 (rows rise at 12 and 15) | the sword sinks into the ground; two rows of seven giant blades rise and stand; all scatter into a four-armed storm | petals, iris, pulse | 131 / 264 |
+| `REL_HYORINMARU` | 56 | 13 | a helix of water coils up, freezes white, and a dragon rears from it | frost | 79 / 373 |
+| `REL_DAIGUREN` | 80 | 18 | frost walks out over the ground; wings, a ring of spires and three ice flowers | frost, iris, pulse | 85 / 141 |
+| `REL_SHIRAYUKI` | 48 | 15 | a white circle is drawn on the ground by one stroke and settles | white iris | 47 / 108 |
+| `REL_HAKKA` | 76 | 22 | a long stillness; a white ground dome that holds, then cracks at 48 | frost, iris, pulse | 66 / 345 |
+| `REL_ZABIMARU` | 42 | 13 | segments lock out one by one, then one whip sweep round the wielder | fangs | 42 / 296 |
+| `REL_HIHIO_ZABIMARU` | 80 | 20 | vertebrae coil up, the skull appears, and it roars | fangs, pulse | 79 / 499 |
+| `REL_RYUJIN_JAKKA` | 52 | 10 | a wide, short pillar of fire inside a wall of flame | heat, pulse | 128 / 181 |
+| `REL_ZANKA` | 78 | 24 | every flame is swallowed; a charred blade; heat with no fire | shimmer | 66 / 142 |
+| `REL_SHINSO` | 30 | 5 | no wind-up: one line out and back | speed lines | 25 / 120 |
+| `REL_KAMISHINI` | 62 | 14 | a line 44 blocks long, then a flat 130 degree sweep | speed lines, pulse | 49 / 448 |
+| `REL_BENIHIME` | 46 | 12 | a standing crescent inside a dome of mist | mist | 60 / 368 |
+| `REL_BENIHIME_ARATAME` | 84 | 26 | stitches run along six seams in the ground, a figure rises behind, the seams open | crack, mist, pulse | 189 / 374 |
+| `REL_SUZUMEBACHI` | 30 | 6 | a helix round the arm, the stinger and the crest | rays | 15 / 156 |
+| `REL_JAKUHO_RAIKOBEN` | 74 | 19 | plates converge on the arm, the missile, a back-blast and reticle rings | rays, pulse | 71 / 193 |
+| `REL_QUINCY` | 42 | 13 | Reishi lines drawn in; the bow stands up with the cross | lightfall | 37 / 260 |
+| `REL_VOLLSTANDIG` | 76 | 26 (light from 12) | a shaft of light from above; halo, cross and wings | lightfall, pulse, iris | 88 / 408 |
+| `REL_FULLBRING` | 40 | 12 | square steps underfoot; one plate locks on | pixels | 21 / 188 |
+| `REL_FULLBRING_COMPLETE` | 66 | 21 | plates converge in four waves; the core lights | pixels, pulse | 50 / 672 |
+
+Peak cost is for one instance seen from close by. Beyond 24 blocks the layers marked `sec` are not played (roughly half the cost); the right-hand frame of each sheet row shows the release from 40 blocks.
+
+### Attacks rebuilt in pass 4
+
+`SLASH`, `SHUNPO`, `GETSUGA_TRAIL`, `GETSUGA_BLACK_TRAIL`, `GETSUGA_IMPACT`, `GETSUGA_BLACK_IMPACT`, `CERO_CHARGE`, `CERO_TRAIL`, `CERO_IMPACT`, `PETAL_CONE`, `PETAL_STORM`, `SENKEI_AURA`, `SENKEI_CAST`, `ICE_DRAGON_TRAIL`, `RYUSENKA_TRAIL`, `ICE_IMPACT`, `FREEZE_ENCASE`, `TSUKISHIRO`, `HAKUREN`, `HAKKA_NO_TOGAME`, `ZABIMARU_LASH`, `HIKOTSU_TAIHO_CHARGE`, `HIKOTSU_TAIHO_BEAM`, `HIKOTSU_TRAIL`, `HIKOTSU_IMPACT`, `FLAME_WAVE_TRAIL`, `FLAME_IMPACT`, `KYOKUJITSUJIN`, `SHINSO_EXTEND`, `KAMISHINI_EXTEND`, `NAKE_TRAIL`, `NAKE_IMPACT`, `BLOOD_MIST_SHIELD`, `FLASH_STING`, `RAIKOBEN_LAUNCH`, `RAIKOBEN_EXPLOSION`, `HOMONKA_MARK`, `HOMONKA_TRIGGER`. Definitions: `ModSource/tools/vfx/vfx_attacks.py`. Not rebuilt (pass 2 and 3 definitions): `RESTRUCTURE`, `RAIKOBEN_TRAIL`, `ZANKA_HEAT`, `ICE_WINGS`, the Quincy and Fullbringer attacks, mask, gates and the other non-combat kinds.
+
+Each hit has an impact frame (a white point for one or two ticks before the shape), a world-space shape, two or three sounds, a short shake for cameras nearby and a mark left behind.
+
+### New kinds (pass 4): what `Vfx.play(level, pos, kind, direction, scale, color)` means
+
+`color` -1 uses the effect's own colour.
+
+| Kind | pos | direction | scale / color |
+| --- | --- | --- | --- |
+| `REL_*` | the wielder's feet | - | colour ignored |
+| `GETSUGA_BLACK_TRAIL`, `RYUSENKA_TRAIL`, `HIKOTSU_TRAIL`, `NAKE_TRAIL` | segment start | travel per tick | size (the client attaches these to projectiles itself) |
+| `FLASH_STING` | start of the dash, 1 block up | **the dash (length = distance)** | - |
+| `FLAME_IMPACT`, `HIKOTSU_IMPACT` | hit point | travel | size |
+| `RAIKOBEN_LAUNCH` | muzzle | aim | size |
+| `SENKEI_CAST` | the wielder's feet | - | size |
+| `KAMISHINI_EXTEND` | hand | **length = reach in blocks** | width |
+| `FREEZE_ENCASE` | middle of the target | - | target height / 2 |
+| `TERRAIN_DEBRIS` | where the ground broke | - | size; colour = the block's or the attack's |
+| `TERRAIN_DUST` | on the ground | - | radius / 2; colour = the dust's |
+| `TERRAIN_CUT` | middle of the gouge, on the ground | along the gouge | half its length; colour = the attack's |
+| `TERRAIN_SCORCH` | on the ground | - | radius / 2 (lasts 8 s) |
+| `SCORCH_EMBERS` | on the ground | - | radius / 2 (3 s; call again to keep it) |
+| `TERRAIN_FROST` | on the ground | - | radius / 2 (lasts 7 s) |
+| `FROST_SPREAD` | on the ground | - | final radius / 4 |
+| `ICE_ERUPTION` | base of the spike, on the ground | - | height / 3 |
+| `ICE_SHATTER` | centre of the block | - | size |
+| `PETAL_SETTLE` | on the ground | - | radius / 3 |
+
+### Screen effects: the rule
+
+The middle 60 percent of the view is never covered. Every treatment is pixel art drawn at the borders, from textures whose central 60 percent is asserted transparent by `tools/vfx/draw_screen.py`. The one exception is the **pulse**: a fill of at most 22 percent for 2 ticks (`VfxTune.PULSE_MAX_ALPHA`, `PULSE_TICKS`), which then lives on as an edge glow. Nothing lingers: every treatment has a length and fades. The old full-screen flash is now the pulse. The big-moment pass's scene dimming and white-out are confined to the border as well (the white-out keeps the same 2-tick pulse in the middle), and `screenEffects` 0 switches them and the colour split off.
+
+| Treatment | Looks like | Used by |
+| --- | --- | --- |
+| `pulse` | two ticks of faint tint, then an edge glow | the release tick of most swords, large impacts |
+| `iris` | a glow in the four corners | Kageyoshi, Daiguren, Shirayuki, Hakka, Vollstandig |
+| `frost` | fern frost creeping in from the corners | Hyorinmaru, Daiguren, Hakka, Tsukishiro |
+| `ink` | black pools crackling at the border, red-edged | Tensa Zangetsu, black Getsuga impact |
+| `petals` | cherry petals crossing the borders | Senbonzakura, Kageyoshi, Senkei, the petal storm |
+| `heat` | flame along the bottom edge | Ryujin Jakka, flame impact, Raikoben explosion |
+| `shimmer` | pale heat bands top and bottom, no flame | Zanka no Tachi, Kyokujitsujin |
+| `speed` | speed lines from the borders | Zangetsu, Shinso, Kamishini, Shunpo |
+| `mist` | blood-mist in the corners and low edge | Benihime, Nake impact |
+| `crack` | seams cracking in from the edges | Benihime Aratame |
+| `rays` | gold rays from the border | Suzumebachi, Raikoben, Flash Sting |
+| `lightfall` | bars of light coming down from the top edge | Quincy, Vollstandig |
+| `fangs` | teeth closing from top and bottom | Zabimaru, Hihio Zabimaru, Hikotsu Taiho |
+| `pixels` | squares flickering at the borders | Fullbring |
+
+Options (client config): `screenEffects` 0 draws nothing, 1 draws every treatment at half strength and no pulse, 2 is full. `reducedMotion` turns the transient treatments, shake and FOV beats off. Debug: `/bleachvfx screen <treatment>`.
+
+### Tools and files (pass 4)
+
+- `tools/vfx/vfx_releases.py`, `tools/vfx/vfx_attacks.py`: the pass 4 definitions; `vfx_defs.py` merges them over the older ones by kind.
+- Mesh layers: `blade` (a curved blade with core and rim, optionally sweeping round a pivot or following the wielder), `helix` (a ribbon wound round an axis that reveals along its length), `dome` (a rim-lit shell), `screen`, `sound`, `shake`, `fov`, `big`. Layer flags `once` (first cycle of a loop) and `nofirst` (not for the wielder in first person).
+- `python tools/vfx/preview_vfx.py --sheets` renders the four sheets; `--screen` only the screen sheet; a kind name renders one strip to `tools/preview/vfx/`.
+
+### Sound
+
+A `sound` layer names a sound id: `bleachmod:technique.<name>` (the Sound Designer's one-shots; `gen_vfx.py` checks the name against `assets/bleachmod/sounds.json`) or a bare vanilla sound event id (checked against `SoundEvents.java`). `VfxSound` plays at most 6 sounds a tick.
+
+- **Every Shikai** cues `technique.shikai`, **every Bankai** `technique.bankai`, each with the sword's element sound: `petal_swarm` (Senbonzakura), `ice_crack` / `ice_freeze` / `ice_shatter` (Hyorinmaru, Shirayuki), `flame_whoosh` / `flame_roar` (Ryujin Jakka), `chain_lash` (Zabimaru), `lance_extend` (Shinso), `sting_hit` / `homonka_toll` (Suzumebachi), `missile_launch` / `missile_blast` (Raikoben), `getsuga_launch` / `getsuga_impact` / `slash` (Zangetsu), `pressure_drone` / `pressure_heartbeat` (Tensa Zangetsu), `cero_charge` / `cero_fire` / `cero_impact` (Cero, Hikotsu Taiho), `shunpo` (flash step, Flash Sting).
+- **Cue ahead of the beat.** A one-shot whose own peak is some ticks into the file is cued that many ticks early, so the peak lands on the effect's beat: `technique.bankai` detonates 9 ticks in and is cued at the release tick minus 9. `technique.shikai` blooms 29 ticks in, later than any Shikai's release tick, so it is cued at tick 0 and pitched to 1.9 to 2.0.
+- **Sounds by size.** `snd(..., min_scale=s)` plays only when the effect's scale is at least `s`: `TERRAIN_DEBRIS` adds `technique.getsuga_impact` from scale 2 (a crater), not for a chipped block.
+- **Vanilla sounds kept** (nothing in the technique set fits): dragon growl and wing flap (ice dragons), `conduit.activate` and powder snow (Hakka), `ravager.roar` and bone (Hihio Zabimaru, Hikotsu Taiho), basalt, fire and lava hiss (Zanka, Kyokujitsujin), `vex.charge`, brewing and bell (Benihime), `warden.sonic_boom` and `trident.return` (Shinso, Kamishini), anvil, pling and netherite (Raikoben), chimes, beacon and bell (Quincy, Vollstandig, Kageyoshi), sculk and respawn anchor (Fullbring), and the block-break sounds of the terrain kinds (stone, gravel, powder snow, cherry leaves, fire hiss).
+- The combat and creature lanes play their own sounds for some of the same moments; where a lane starts playing one of these kinds it should drop its own sound for that moment, or the two double.
+
+### Screenshot run (testing every effect in the real client)
+
+`client/vfx/VfxShots.java`, armed by `VfxClientHooks.armShotsIfAsked()` only in a development run and only when `ModSource/run/vfxshots/script.txt` exists. Without the file nothing is registered and the class is never loaded; in the shipped jar the check is skipped altogether.
+
+Start it with `gradlew runClient`. It waits for the title screen, deletes and recreates the flat creative world `bleach_vfxshots`, stops time and weather, puts an armour stand down as the stand-in wielder, then for every `VfxKind` (taken from the enum) plays the effect and saves pictures of its start, peak and tail from a fixed camera with the HUD hidden; a midnight pass saves each peak again; a first-person pass plays every kind that touches the screen on the player and every screen treatment and pressure level on its own. It writes `run/vfxshots/out/report.txt` and quits.
+
+| Script line | Meaning |
+| --- | --- |
+| `window <w> <h>` | size of the game window, so of the pictures |
+| `time noon` / `time midnight` | a world pass at that time (noon: three pictures per kind; midnight: the peak only) |
+| `self on` / `off` | first-person pass of the kinds (default on) |
+| `screen on` / `off` | screen-treatment pass (default on) |
+| `only KIND,KIND` | only these kinds |
+| `shot KIND a b c` | effect ages in ticks to photograph for that kind |
+| `floor <block id>` | replaces the grass under the stage |
+| `keep` | leave the game open at the end |
+
+Picture moments come from each effect's own graph (its strongest shake is the beat: half way up the wind-up, two ticks after the beat, well into the afterglow), with hand-set exceptions in the `AGES` table of `VfxShots` and the script's `shot` lines. Files: `<kind>_1..3.png`, `<kind>_night_1.png`, `<kind>_self_1..2.png`, `screen_<treatment>_1..3.png`, `screen_pressure_<level>_1.png`.
+
+One report line per job: `KIND pass=noon|night|self|screen peakParticles=.. peakEffects=.. peakMeshes=.. worstFrameMs=.. shots=.. ages=.. sounds=.. error=none|<exception>`. The peaks are the counters of `/bleachvfx stats`. `worstFrameMs` is the most work one frame took while the effect played (that frame's client ticks plus its draw call, without the wait for vsync), to be read against the baseline line at the top. A sound id that is not registered is marked `(MISSING)`. A failure in this lane's tick or draw hooks is caught, written on that line, and the run goes on. The last two lines are the totals and `VFXSHOTS DONE`.
+
 ## Budget
 
 | Effect size | Max particles at once per instance | Max life |
@@ -121,7 +264,10 @@ Big moments also play for `RELEASE_BANKAI`, `CERO_IMPACT` when the colour is bla
 | Small (slash, level up, mask break) | 20 | 1 s |
 | Medium (Getsuga, Cero, Shunpo, Konso, gates) | 80 | 2 s |
 | Large (releases, boss roar) | 200 | 3 s |
+| Huge (Bankai releases, the Raikoben explosion) | 320 | 4 s |
 | Continuous (aura, open rift) | 12 per second per source | 1.5 s each |
+
+Pass 4 mesh pools: 24 blades, 8 domes (a blade is about 140 quads, a dome 180 per pass). Meshes are not drawn beyond 64 blocks.
 
 Meshes are pooled: 64 ribbons, 24 beams, 48 rings, 48 arcs, 64 decals (the oldest decal gives way). At most 96 effects run at once, 2400 VFX particles live, and 4 big moments. Effects more than 48 blocks from the camera are skipped; between 24 and 48 blocks, secondary layers are skipped. Honour the game's particle setting (All / Decreased / Minimal).
 

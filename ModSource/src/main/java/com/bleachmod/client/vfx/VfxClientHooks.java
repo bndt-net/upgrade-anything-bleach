@@ -20,20 +20,66 @@ public final class VfxClientHooks {
         VfxConfig.register();
     }
 
+    /**
+     * Set only by the screenshot run ({@link VfxShots}): while it is set, a failure in this lane's tick or draw hooks is
+     * handed to it, every effect is dropped and the game carries on, so one broken effect cannot end the run. In a
+     * normal game it is null and failures surface as they always did.
+     */
+    static java.util.function.Consumer<Throwable> guard;
+
+    /**
+     * Dev-only: arms the scripted screenshot run when {@code <game folder>/vfxshots/script.txt} exists. Called once at
+     * client start; without that file (and in the shipped jar) nothing is registered and {@link VfxShots} is never loaded.
+     */
+    public static void armShotsIfAsked() {
+        if (net.neoforged.fml.loading.FMLEnvironment.isProduction()) {
+            return;
+        }
+        java.nio.file.Path script = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve("vfxshots").resolve("script.txt");
+        if (java.nio.file.Files.isRegularFile(script)) {
+            VfxShots.arm(script);
+        }
+    }
+
+    private static void failed(Throwable t) {
+        java.util.function.Consumer<Throwable> g = guard;
+        dropAll();
+        if (g != null) {
+            g.accept(t);
+        }
+    }
+
+    /** Ends every running effect of this lane at once (level change, a failure under the guard, between screenshot jobs). */
+    static void dropAll() {
+        VfxTimeline.clear();
+        VfxWatch.clear();
+        VfxTrails.clear();
+        VfxSwing.clear();
+        VfxCamera.clear();
+        VfxMesh.clear();
+        VfxScreen.clear();
+        VfxBigMoment.clear();
+    }
+
     /** Once per client tick: run meshes and timelines, then start what the watcher, the trails and swings want this tick. */
     public static void tick() {
+        if (guard == null) {
+            tickAll();
+            return;
+        }
+        try {
+            tickAll();
+        } catch (Throwable t) {
+            failed(t);
+        }
+    }
+
+    private static void tickAll() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != lastLevel) {
             // the particle engine drops everything on a level change; so do we
             lastLevel = mc.level;
-            VfxTimeline.clear();
-            VfxWatch.clear();
-            VfxTrails.clear();
-            VfxSwing.clear();
-            VfxCamera.clear();
-            VfxMesh.clear();
-            VfxScreen.clear();
-            VfxBigMoment.clear();
+            dropAll();
         }
         if (mc.level == null || mc.isPaused()) {
             return;
@@ -70,19 +116,51 @@ public final class VfxClientHooks {
     }
 
     public static void onExtract(ExtractLevelRenderStateEvent event) {
-        VfxMesh.onExtract(event);
+        if (guard == null) {
+            VfxMesh.onExtract(event);
+            return;
+        }
+        try {
+            VfxMesh.onExtract(event);
+        } catch (Throwable t) {
+            failed(t);
+        }
     }
 
     public static void onSubmit(SubmitCustomGeometryEvent event) {
-        VfxMesh.onSubmit(event);
+        if (guard == null) {
+            VfxMesh.onSubmit(event);
+            return;
+        }
+        try {
+            VfxMesh.onSubmit(event);
+        } catch (Throwable t) {
+            failed(t);
+        }
     }
 
     public static void onAfterLevel(RenderLevelStageEvent.AfterLevel event) {
-        VfxBigMoment.onAfterLevel(event);
+        if (guard == null) {
+            VfxBigMoment.onAfterLevel(event);
+            return;
+        }
+        try {
+            VfxBigMoment.onAfterLevel(event);
+        } catch (Throwable t) {
+            failed(t);
+        }
     }
 
     public static void renderScreen(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-        VfxScreen.render(graphics, delta);
+        if (guard == null) {
+            VfxScreen.render(graphics, delta);
+            return;
+        }
+        try {
+            VfxScreen.render(graphics, delta);
+        } catch (Throwable t) {
+            failed(t);
+        }
     }
 
     public static void registerCommands(RegisterClientCommandsEvent event) {
@@ -92,6 +170,21 @@ public final class VfxClientHooks {
     /** A server-called ICE_WINGS: attach to the nearest living entity there (false if none; then play it in place). */
     public static boolean attachWings(double x, double y, double z, float scale, int color) {
         return VfxWatch.serverWings(x, y, z, scale, color);
+    }
+
+    /** Plays a travelling effect (a projectile's trail) with no projectile, kept flying for {@code ticks} (the debug preview). */
+    public static void playHeld(com.bleachmod.vfx.VfxKind kind, double x, double y, double z, float dx, float dy, float dz, float scale,
+                                int color, int ticks) {
+        VfxInstance e = VfxTimeline.play(kind, x, y, z, dx, dy, dz, scale, color, null);
+        if (e != null) {
+            e.hold = true;
+            VfxTimeline.keep(e, ticks);
+        }
+    }
+
+    /** A server-called plain Bankai in a spirit's colour plays that sword's own Bankai sequence (captain bosses). */
+    public static com.bleachmod.vfx.VfxKind serverRelease(com.bleachmod.vfx.VfxKind kind, int color) {
+        return VfxWatch.serverRelease(kind, color);
     }
 
     /** Sets the persistent spiritual-pressure vignette on the local player's screen (0 = none .. 3 = crushing). */

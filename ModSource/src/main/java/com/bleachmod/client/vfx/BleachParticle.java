@@ -68,6 +68,7 @@ public class BleachParticle extends SingleQuadParticle {
     int frame;
     int frames = 1;
     int animTicks = 4;
+    int animOffset;
     // motion
     float drag = 1f;
     float fall;
@@ -199,7 +200,7 @@ public class BleachParticle extends SingleQuadParticle {
     private void updateSprite() {
         switch (anim) {
             case ANIM_AGE -> setSprite(sprites.get(age, lifetime));
-            case ANIM_LOOP -> setSprite(sprites.get((age / Math.max(1, animTicks)) % frames, Math.max(1, frames - 1)));
+            case ANIM_LOOP -> setSprite(sprites.get(((age + animOffset) / Math.max(1, animTicks)) % frames, Math.max(1, frames - 1)));
             case ANIM_OPEN -> setSprite(sprites.get(Math.min(frames - 1, age * frames / Math.max(1, animTicks)), Math.max(1, frames - 1)));
             default -> {
             }
@@ -219,6 +220,14 @@ public class BleachParticle extends SingleQuadParticle {
         frames = Math.max(1, count);
         animTicks = Math.max(1, ticks);
         setSprite(sprites.get(0, Math.max(1, frames - 1)));
+    }
+
+    /** Starts a looping flipbook this many ticks in, so particles spawned together do not turn in step. */
+    void animPhase(int ticks) {
+        animOffset = Math.max(0, ticks);
+        if (anim == ANIM_LOOP) {
+            setSprite(sprites.get((animOffset / Math.max(1, animTicks)) % frames, Math.max(1, frames - 1)));
+        }
     }
 
     void setPhysics(boolean on) {

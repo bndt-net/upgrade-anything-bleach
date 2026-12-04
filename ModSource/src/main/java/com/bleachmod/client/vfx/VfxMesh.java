@@ -143,19 +143,65 @@ final class VfxMesh {
         int age, life;
     }
 
+    /**
+     * A crescent blade (Getsuga, Nake, big slashes): a lens-shaped arc lying in one plane, thick in the middle and sharp
+     * at the tips, crossed by a band standing on that plane. Seen from the side it is a crescent; seen from behind (the
+     * one who fired it) the crossing band is a tall blade of light, so it never collapses to a line. It can ride a moving
+     * instance (a projectile's trail) and turn with it.
+     */
+    static final class Blade {
+        boolean live;
+        double x, y, z;
+        /** Forward (the apex points this way) and the in-plane side: the arc runs between -span/2 and +span/2 from F toward P. */
+        float fx, fy, fz, px, py, pz;
+        float r0, r1, width, span, roll;
+        int ease, grow, sweep, age, life, fadeFrom;
+        int mid, core, rim;
+        float alpha;
+        /** False: a dark body (alpha blended) with only its edges glowing: black Getsuga, Cero Oscuras cuts. */
+        boolean glow;
+        /** The circle's centre is on the origin (a cut around the wielder) instead of its apex (a flying crescent). */
+        boolean pivot;
+        boolean follow;
+        float ax, ay, az, scale;
+        VfxInstance owner;
+        Object layer;
+    }
+
+    /** A rim-lit shell (barriers, shock domes, the still bubble before a release): bright where it turns away from the eye. */
+    static final class Dome {
+        boolean live;
+        double x, y, z;
+        float r0, r1;
+        int ease, age, life;
+        int color, rim;
+        float alpha;
+        boolean half, glow;
+    }
+
     static final int MAX_RIBBONS = 64;
     static final int MAX_BEAMS = 24;
     static final int MAX_RINGS = 48;
     static final int MAX_ARCS = 48;
     static final int MAX_DECALS = 64;
+    static final int MAX_BLADES = 24;
+    static final int MAX_DOMES = 8;
 
     private static final Ribbon[] RIBBONS = new Ribbon[MAX_RIBBONS];
     private static final Beam[] BEAMS = new Beam[MAX_BEAMS];
     private static final Ring[] RINGS = new Ring[MAX_RINGS];
     private static final Arc[] ARCS = new Arc[MAX_ARCS];
     private static final Decal[] DECALS = new Decal[MAX_DECALS];
+    private static final Blade[] BLADES = new Blade[MAX_BLADES];
+    private static final Dome[] DOMES = new Dome[MAX_DOMES];
 
     static {
+        for (int i = 0; i < MAX_BLADES; i++) {
+            BLADES[i] = new Blade();
+        }
+        for (int i = 0; i < MAX_DOMES; i++) {
+            DOMES[i] = new Dome();
+        }
         for (int i = 0; i < MAX_RIBBONS; i++) {
             RIBBONS[i] = new Ribbon();
         }
@@ -331,10 +377,139 @@ final class VfxMesh {
         return d;
     }
 
+    /**
+     * A crescent blade from a graph layer. {@code r0 -> r1} is the radius growing over {@code m.grow} ticks; the arc is
+     * rolled about the direction by {@code roll} (0 = level, a quarter turn = standing up). With {@code follow} it rides
+     * the instance until that ends (one per layer and instance, however often a held effect restarts).
+     */
+    static Blade blade(VfxInstance e, VfxGraph.M m, double x, double y, double z, float fx, float fy, float fz, float r0, float r1,
+                       float width, float span, float roll, int life, int grow, int ease, int mid, int core, int rim, float alpha,
+                       boolean pivot, boolean follow) {
+        if (follow) {
+            for (Blade b : BLADES) {
+                if (b.live && b.follow && b.owner == e && b.layer == m) {
+                    return b;
+                }
+            }
+        }
+        for (Blade b : BLADES) {
+            if (!b.live) {
+                b.live = true;
+                b.x = x;
+                b.y = y;
+                b.z = z;
+                b.r0 = r0;
+                b.r1 = r1;
+                b.width = width;
+                b.span = span;
+                b.roll = roll;
+                b.ease = ease;
+                b.grow = Math.max(1, grow);
+                b.sweep = m.sweep;
+                b.age = 0;
+                b.life = follow ? Integer.MAX_VALUE / 2 : Math.max(2, life);
+                b.fadeFrom = follow ? b.life : Math.round(b.life * 0.55f);
+                b.mid = mid;
+                b.core = core;
+                b.rim = rim;
+                b.alpha = alpha;
+                b.glow = m.glow;
+                b.pivot = pivot;
+                b.follow = follow;
+                b.ax = m.ax;
+                b.ay = m.ay;
+                b.az = m.az;
+                b.scale = e.scale;
+                b.owner = e;
+                b.layer = m;
+                orient(b, fx, fy, fz);
+                return b;
+            }
+        }
+        return null;
+    }
+
+    /** Sets a blade's forward and in-plane side from a direction (any length; +Z when there is none). */
+    private static void orient(Blade b, float fx, float fy, float fz) {
+        float len = Mth.sqrt(fx * fx + fy * fy + fz * fz);
+        if (len < 1.0e-4f) {
+            fx = 0f;
+            fy = 0f;
+            fz = 1f;
+        } else {
+            fx /= len;
+            fy /= len;
+            fz /= len;
+        }
+        float h = Mth.sqrt(fx * fx + fz * fz);
+        float sx = h < 1.0e-4f ? 1f : -fz / h, sz = h < 1.0e-4f ? 0f : fx / h;
+        // U2 = S x F
+        float ux = -sz * fy, uy = sz * fx - sx * fz, uz = sx * fy;
+        float c = Mth.cos(b.roll), s = Mth.sin(b.roll);
+        b.fx = fx;
+        b.fy = fy;
+        b.fz = fz;
+        b.px = sx * c + ux * s;
+        b.py = uy * s;
+        b.pz = sz * c + uz * s;
+    }
+
+    static Dome dome(double x, double y, double z, float r0, float r1, int ease, int life, int color, int rim, float alpha, boolean half,
+                     boolean glow) {
+        for (Dome d : DOMES) {
+            if (!d.live) {
+                d.live = true;
+                d.x = x;
+                d.y = y;
+                d.z = z;
+                d.r0 = r0;
+                d.r1 = r1;
+                d.ease = ease;
+                d.life = Math.max(2, life);
+                d.age = 0;
+                d.color = color;
+                d.rim = rim;
+                d.alpha = alpha;
+                d.half = half;
+                d.glow = glow;
+                return d;
+            }
+        }
+        return null;
+    }
+
     // ------------------------------------------------------------------------------------------------ tick
 
     static void tick() {
         clock++;
+        for (Blade b : BLADES) {
+            if (!b.live) {
+                continue;
+            }
+            if (b.follow) {
+                VfxInstance o = b.owner;
+                if (o == null || o.dead) {
+                    // the projectile is gone: the crescent breaks up over a few ticks where it was
+                    b.follow = false;
+                    b.fadeFrom = b.age;
+                    b.life = b.age + 4;
+                } else {
+                    if (o.hasDir()) {
+                        orient(b, o.dx, o.dy, o.dz);
+                    }
+                    place(b, o, 1f);
+                }
+            }
+            if (++b.age >= b.life) {
+                b.live = false;
+                b.owner = null;
+            }
+        }
+        for (Dome d : DOMES) {
+            if (d.live && ++d.age >= d.life) {
+                d.live = false;
+            }
+        }
         for (Ribbon r : RIBBONS) {
             if (!r.live) {
                 continue;
@@ -392,6 +567,27 @@ final class VfxMesh {
         }
     }
 
+    /** Moves a riding blade onto its owner: the followed entity (interpolated) or the instance's own travelling origin. */
+    private static void place(Blade b, VfxInstance o, float partial) {
+        double bx, by, bz;
+        Entity en = o.follow;
+        if (en != null && !en.isRemoved()) {
+            bx = Mth.lerp(partial, en.xo, en.getX());
+            by = Mth.lerp(partial, en.yo, en.getY()) + (o.followMid ? en.getBbHeight() * 0.5 : 0);
+            bz = Mth.lerp(partial, en.zo, en.getZ());
+        } else {
+            float ahead = o.graph != null && o.graph.moving && o.hasDir() ? Mth.clamp(o.dirLen, 0.4f, 3f) * o.scale * (partial - 1f) : 0f;
+            bx = o.x + o.dx * ahead;
+            by = o.y + o.dy * ahead;
+            bz = o.z + o.dz * ahead;
+        }
+        float h = Mth.sqrt(b.fx * b.fx + b.fz * b.fz);
+        float sx = h < 1.0e-4f ? 1f : -b.fz / h, sz = h < 1.0e-4f ? 0f : b.fx / h;
+        b.x = bx + (sx * b.ax + b.fx * b.az) * b.scale;
+        b.y = by + (b.ay + b.fy * b.az) * b.scale;
+        b.z = bz + (sz * b.ax + b.fz * b.az) * b.scale;
+    }
+
     static int clock() {
         return clock;
     }
@@ -418,6 +614,25 @@ final class VfxMesh {
         for (Decal d : DECALS) {
             d.live = false;
         }
+        for (Blade b : BLADES) {
+            b.live = false;
+            b.owner = null;
+        }
+        for (Dome d : DOMES) {
+            d.live = false;
+        }
+    }
+
+    /** Live crescent blades and domes (for the stats line). */
+    static int bladesAndDomes() {
+        int n = 0;
+        for (Blade b : BLADES) {
+            n += b.live ? 1 : 0;
+        }
+        for (Dome d : DOMES) {
+            n += d.live ? 1 : 0;
+        }
+        return n;
     }
 
     /** Live counts for the stats line: ribbons, beams, rings, arcs, decals. */
@@ -477,7 +692,7 @@ final class VfxMesh {
                 return true;
             }
         }
-        return false;
+        return bladesAndDomes() > 0;
     }
 
     // ------------------------------------------------------------------------------------------------ frame
@@ -511,6 +726,11 @@ final class VfxMesh {
                 drawDecal(b, d, now);
             }
         }
+        for (Dome d : DOMES) {
+            if (d.live) {
+                drawDome(b, d, now, glowPass);
+            }
+        }
         for (Ring r : RINGS) {
             if (r.live) {
                 drawRing(b, r, now, glowPass);
@@ -519,6 +739,11 @@ final class VfxMesh {
         for (Arc a : ARCS) {
             if (a.live) {
                 drawArc(b, a, now, glowPass);
+            }
+        }
+        for (Blade bl : BLADES) {
+            if (bl.live) {
+                drawBlade(b, bl, now, glowPass);
             }
         }
         for (Beam bm : BEAMS) {
@@ -840,6 +1065,173 @@ final class VfxMesh {
             vtx(b, a.x + d0x * (mid0 - half0), a.y + d0y * (mid0 - half0), a.z + d0z * (mid0 - half0), f0 * 2f, v1, col0);
             vtx(b, a.x + d1x * (mid1 - half1), a.y + d1y * (mid1 - half1), a.z + d1z * (mid1 - half1), f1 * 2f, v1, col1);
             vtx(b, a.x + d1x * (mid1 + half1), a.y + d1y * (mid1 + half1), a.z + d1z * (mid1 + half1), f1 * 2f, v0, col1);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ crescent blade
+
+    private static final int BLADE_SEGMENTS = 20;
+
+    private static void drawBlade(VertexConsumer b, Blade bl, float now, boolean glowPass) {
+        if (bl.follow && bl.owner != null && !bl.owner.dead) {
+            place(bl, bl.owner, partial);
+        }
+        if (far(bl.x, bl.y, bl.z)) {
+            return;
+        }
+        float t = bl.age + partial;
+        float radius = Mth.lerp(VfxTune.ease(bl.ease, Math.min(1f, t / bl.grow)), bl.r0, bl.r1);
+        float fade = t <= bl.fadeFrom ? 1f : 1f - VfxTune.ease(VfxTune.SMOOTH, (t - bl.fadeFrom) / Math.max(1f, bl.life - bl.fadeFrom));
+        float a = bl.alpha * fade * Math.min(1f, 0.4f + t * 0.6f);
+        if (a <= 0.01f || radius <= 0.01f) {
+            return;
+        }
+        // how much of the arc is drawn yet: a cut sweeps from one tip to the other, a flying crescent is whole
+        float shown = bl.sweep > 0 ? VfxTune.ease(VfxTune.OUT_QUART, t / bl.sweep) : 1f;
+        if (shown <= 0.02f) {
+            return;
+        }
+        float scroll = now * 0.06f;
+        if (bl.glow) {
+            if (glowPass) {
+                bladeFlat(b, bl, radius, shown, 0.12f, 1.0f, bl.mid, a, BAND_ARC, scroll);
+                bladeFlat(b, bl, radius, shown, 0.06f, 0.4f, bl.core, a, BAND_SOFT, 0f);
+                bladeWall(b, bl, radius, shown, 0.55f, bl.mid, a * 0.75f);
+                bladeWall(b, bl, radius, shown, 0.2f, bl.core, a * 0.85f);
+            } else if (bl.rim >= 0) {
+                bladeFlat(b, bl, radius, shown, 0.4f, 1.35f, bl.rim, a * 0.8f, BAND_SOFT, 0f);
+                bladeWall(b, bl, radius, shown, 0.8f, bl.rim, a * 0.6f);
+            }
+        } else if (glowPass) {
+            // dark blade: only the leading and trailing edges burn
+            bladeFlat(b, bl, radius, shown, 0.32f, 0.1f, bl.mid, a, BAND_SOFT, 0f);
+            bladeFlat(b, bl, radius, shown, -0.8f, 1.12f, bl.mid, a * 0.7f, BAND_SOFT, 0f);
+            bladeWall(b, bl, radius, shown, 0.68f, bl.mid, a * 0.5f);
+        } else {
+            int body = bl.rim >= 0 ? bl.rim : 0x000000;
+            bladeFlat(b, bl, radius, shown, 0.2f, 1.0f, body, a, BAND_NOISE, scroll);
+            bladeFlat(b, bl, radius, shown, 0.1f, 0.85f, body, a, BAND_SOFT, 0f);
+            bladeWall(b, bl, radius, shown, 0.55f, body, a);
+        }
+    }
+
+    /** How thick the crescent is at angle {@code th} from its apex: 1 in the middle, 0 at the tips. */
+    private static float bladeTaper(Blade bl, float th) {
+        float k = Mth.cos(Math.min(1f, Math.abs(th) / (bl.span * 0.5f)) * Mth.HALF_PI);
+        return (float) Math.pow(Math.max(0f, k), 0.75);
+    }
+
+    /** The in-plane lens: from {@code radius + width * taper * outerK} in to {@code radius - width * taper * innerK}. */
+    private static void bladeFlat(VertexConsumer b, Blade bl, float radius, float shown, float outerK, float innerK, int color, float alpha,
+                                  int band, float scroll) {
+        float v0 = bandV0(band), v1 = bandV1(band);
+        double cx = bl.x - (bl.pivot ? 0 : bl.fx * radius), cy = bl.y - (bl.pivot ? 0 : bl.fy * radius),
+                cz = bl.z - (bl.pivot ? 0 : bl.fz * radius);
+        float from = -bl.span * 0.5f, to = from + bl.span * shown;
+        for (int i = 0; i < BLADE_SEGMENTS; i++) {
+            float th0 = from + (to - from) * i / BLADE_SEGMENTS, th1 = from + (to - from) * (i + 1) / BLADE_SEGMENTS;
+            float t0 = bladeTaper(bl, th0), t1 = bladeTaper(bl, th1);
+            float c0 = Mth.cos(th0), s0 = Mth.sin(th0), c1 = Mth.cos(th1), s1 = Mth.sin(th1);
+            float d0x = bl.fx * c0 + bl.px * s0, d0y = bl.fy * c0 + bl.py * s0, d0z = bl.fz * c0 + bl.pz * s0;
+            float d1x = bl.fx * c1 + bl.px * s1, d1y = bl.fy * c1 + bl.py * s1, d1z = bl.fz * c1 + bl.pz * s1;
+            float o0 = radius + bl.width * t0 * outerK, i0 = radius - bl.width * t0 * innerK;
+            float o1 = radius + bl.width * t1 * outerK, i1 = radius - bl.width * t1 * innerK;
+            int col0 = argb(color, alpha * (0.35f + 0.65f * t0)), col1 = argb(color, alpha * (0.35f + 0.65f * t1));
+            float u0 = (float) i / BLADE_SEGMENTS * 2f - scroll, u1 = (float) (i + 1) / BLADE_SEGMENTS * 2f - scroll;
+            vtx(b, cx + d0x * o0, cy + d0y * o0, cz + d0z * o0, u0, v0, col0);
+            vtx(b, cx + d0x * i0, cy + d0y * i0, cz + d0z * i0, u0, v1, col0);
+            vtx(b, cx + d1x * i1, cy + d1y * i1, cz + d1z * i1, u1, v1, col1);
+            vtx(b, cx + d1x * o1, cy + d1y * o1, cz + d1z * o1, u1, v0, col1);
+        }
+    }
+
+    /** The band standing on the crescent's plane, {@code heightK * width * taper} to each side. */
+    private static void bladeWall(VertexConsumer b, Blade bl, float radius, float shown, float heightK, int color, float alpha) {
+        float v0 = bandV0(BAND_SOFT), v1 = bandV1(BAND_SOFT);
+        double cx = bl.x - (bl.pivot ? 0 : bl.fx * radius), cy = bl.y - (bl.pivot ? 0 : bl.fy * radius),
+                cz = bl.z - (bl.pivot ? 0 : bl.fz * radius);
+        // N = P x F
+        float nx = bl.py * bl.fz - bl.pz * bl.fy, ny = bl.pz * bl.fx - bl.px * bl.fz, nz = bl.px * bl.fy - bl.py * bl.fx;
+        float from = -bl.span * 0.5f, to = from + bl.span * shown;
+        for (int i = 0; i < BLADE_SEGMENTS; i++) {
+            float th0 = from + (to - from) * i / BLADE_SEGMENTS, th1 = from + (to - from) * (i + 1) / BLADE_SEGMENTS;
+            float t0 = bladeTaper(bl, th0), t1 = bladeTaper(bl, th1);
+            float c0 = Mth.cos(th0), s0 = Mth.sin(th0), c1 = Mth.cos(th1), s1 = Mth.sin(th1);
+            float r0 = radius - bl.width * t0 * 0.35f, r1 = radius - bl.width * t1 * 0.35f;
+            double x0 = cx + (bl.fx * c0 + bl.px * s0) * r0, y0 = cy + (bl.fy * c0 + bl.py * s0) * r0, z0 = cz + (bl.fz * c0 + bl.pz * s0) * r0;
+            double x1 = cx + (bl.fx * c1 + bl.px * s1) * r1, y1 = cy + (bl.fy * c1 + bl.py * s1) * r1, z1 = cz + (bl.fz * c1 + bl.pz * s1) * r1;
+            float h0 = bl.width * t0 * heightK, h1 = bl.width * t1 * heightK;
+            int col0 = argb(color, alpha * (0.35f + 0.65f * t0)), col1 = argb(color, alpha * (0.35f + 0.65f * t1));
+            float u0 = (float) i / BLADE_SEGMENTS, u1 = (float) (i + 1) / BLADE_SEGMENTS;
+            vtx(b, x0 + nx * h0, y0 + ny * h0, z0 + nz * h0, u0, v0, col0);
+            vtx(b, x0 - nx * h0, y0 - ny * h0, z0 - nz * h0, u0, v1, col0);
+            vtx(b, x1 - nx * h1, y1 - ny * h1, z1 - nz * h1, u1, v1, col1);
+            vtx(b, x1 + nx * h1, y1 + ny * h1, z1 + nz * h1, u1, v0, col1);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ dome
+
+    private static final int DOME_LON = 18;
+    private static final int DOME_LAT = 10;
+    private static final float[] DOME_COS = new float[DOME_LON + 1], DOME_SIN = new float[DOME_LON + 1];
+    private static final float[] DOME_A = new float[(DOME_LAT + 1) * (DOME_LON + 1)];
+
+    static {
+        for (int i = 0; i <= DOME_LON; i++) {
+            DOME_COS[i] = Mth.cos(Mth.TWO_PI * i / DOME_LON);
+            DOME_SIN[i] = Mth.sin(Mth.TWO_PI * i / DOME_LON);
+        }
+    }
+
+    private static void drawDome(VertexConsumer b, Dome d, float now, boolean glowPass) {
+        if (far(d.x, d.y, d.z)) {
+            return;
+        }
+        // a glowing dome draws its body in the glow pass and its optional dark rim blended; a dark dome the other way round
+        int color = glowPass == d.glow ? d.color : d.rim;
+        if (color < 0) {
+            return;
+        }
+        boolean body = glowPass == d.glow;
+        float t = Math.clamp((d.age + partial) / d.life, 0f, 1f);
+        float radius = Mth.lerp(VfxTune.ease(d.ease, t), d.r0, d.r1) * (body ? 1f : 1.03f);
+        float a = d.alpha * Math.min(1f, t * 10f) * (t < 0.55f ? 1f : 1f - VfxTune.ease(VfxTune.SMOOTH, (t - 0.55f) / 0.45f)) * (body ? 1f : 0.6f);
+        if (a <= 0.01f || radius <= 0.01f) {
+            return;
+        }
+        // from inside the shell there is nothing in front of the eye: it thins out to a faint film
+        double ex = camX - d.x, ey = camY - d.y, ez = camZ - d.z;
+        float eyeDist = (float) Math.sqrt(ex * ex + ey * ey + ez * ez) / radius;
+        a *= 0.15f + 0.85f * VfxTune.ease(VfxTune.SMOOTH, (eyeDist - 0.8f) / 0.35f);
+        float power = body ? 1.6f : 2.6f;
+        int lat0 = d.half ? DOME_LAT / 2 : 0;
+        for (int j = lat0; j <= DOME_LAT; j++) {
+            float phi = -Mth.HALF_PI + Mth.PI * j / DOME_LAT;
+            float cp = Mth.cos(phi), sp = Mth.sin(phi);
+            for (int i = 0; i <= DOME_LON; i++) {
+                float nx = cp * DOME_COS[i], nz = cp * DOME_SIN[i];
+                float vx = (float) (ex - nx * radius), vy = (float) (ey - sp * radius), vz = (float) (ez - nz * radius);
+                float vl = Mth.sqrt(vx * vx + vy * vy + vz * vz);
+                float facing = vl < 1.0e-4f ? 1f : Math.abs(nx * vx + sp * vy + nz * vz) / vl;
+                DOME_A[j * (DOME_LON + 1) + i] = a * (0.1f + 0.9f * (float) Math.pow(1f - facing, power));
+            }
+        }
+        float v0 = bandV0(BAND_NOISE), v1 = bandV1(BAND_NOISE);
+        float drift = now * 0.015f;
+        for (int j = lat0; j < DOME_LAT; j++) {
+            float p0 = -Mth.HALF_PI + Mth.PI * j / DOME_LAT, p1 = -Mth.HALF_PI + Mth.PI * (j + 1) / DOME_LAT;
+            float c0 = Mth.cos(p0) * radius, y0 = Mth.sin(p0) * radius, c1 = Mth.cos(p1) * radius, y1 = Mth.sin(p1) * radius;
+            // the noise band is soft at its two edges: use its middle half so the shell has no seams between rows
+            float va = Mth.lerp(0.3f + 0.4f * (j & 1), v0, v1), vb = Mth.lerp(0.7f - 0.4f * (j & 1), v0, v1);
+            for (int i = 0; i < DOME_LON; i++) {
+                float u0 = (float) i / DOME_LON * 3f + drift, u1 = (float) (i + 1) / DOME_LON * 3f + drift;
+                int k = j * (DOME_LON + 1) + i;
+                vtx(b, d.x + DOME_COS[i] * c0, d.y + y0, d.z + DOME_SIN[i] * c0, u0, va, argb(color, DOME_A[k]));
+                vtx(b, d.x + DOME_COS[i] * c1, d.y + y1, d.z + DOME_SIN[i] * c1, u0, vb, argb(color, DOME_A[k + DOME_LON + 1]));
+                vtx(b, d.x + DOME_COS[i + 1] * c1, d.y + y1, d.z + DOME_SIN[i + 1] * c1, u1, vb, argb(color, DOME_A[k + DOME_LON + 2]));
+                vtx(b, d.x + DOME_COS[i + 1] * c0, d.y + y0, d.z + DOME_SIN[i + 1] * c0, u1, va, argb(color, DOME_A[k + 1]));
+            }
         }
     }
 

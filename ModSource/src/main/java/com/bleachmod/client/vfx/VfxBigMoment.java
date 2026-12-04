@@ -109,21 +109,34 @@ final class VfxBigMoment {
 
     /** {@code lift}: shape centre this many blocks (times scale) above the origin. */
     private static void add(VfxInstance e, float lift, int shape, int body, int rim, float seconds, float radius, float height, int flags) {
+        add(e.x, e.y + lift * e.scale, e.z, e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f, shape, body, rim, seconds, radius, height,
+                flags);
+    }
+
+    /**
+     * Claims a slot for a shape at a world position (an effect graph's {@code big} layer, on the beat it belongs to).
+     * {@code shape} 0 draws no body, only what the flags ask for (terrain shock rings, edge dimming, colour split).
+     */
+    static void add(double x, double y, double z, float yaw, int shape, int body, int rim, float seconds, float radius, float height,
+                    int flags) {
+        if (!enabled()) {
+            return;
+        }
         for (int i = 0; i < SLOTS; i++) {
             if (!LIVE[i]) {
                 LIVE[i] = true;
-                X[i] = e.x;
-                Y[i] = e.y + lift * e.scale;
-                Z[i] = e.z;
+                X[i] = x;
+                Y[i] = y;
+                Z[i] = z;
                 START[i] = VfxMesh.clock();
                 SHAPE[i] = shape;
                 BODY[i] = body;
                 RIM[i] = rim;
                 FLAGS[i] = flags;
-                LENGTH[i] = seconds;
+                LENGTH[i] = Math.max(0.1f, seconds);
                 RADIUS[i] = radius;
                 HEIGHT[i] = height;
-                YAW[i] = e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f;
+                YAW[i] = yaw;
                 return;
             }
         }
@@ -209,9 +222,11 @@ final class VfxBigMoment {
         try (GpuBufferSlice.MappedView view = ubo.currentBuffer().map(false, true)) {
             Std140Builder b = Std140Builder.intoBuffer(view.data());
             b.putMat4f(INV);
-            // count is written first, so collect the live slots in order below
+            // count is written first, so collect the live slots in order below.
+            // The last value switches off everything this pass does to the screen itself (border dimming, white-out,
+            // colour split): under reduced motion, and when screen effects are turned off. The world shapes stay.
             b.putVec4(active(), RenderSystem.getDevice().getDeviceInfo().isZZeroToOne() ? 1f : 0f, (now + partial) / 20f,
-                    VfxConfig.reducedMotion() ? 1f : 0f);
+                    VfxConfig.reducedMotion() || VfxConfig.screenEffects() == 0 ? 1f : 0f);
             for (int i = 0; i < SLOTS; i++) {
                 if (LIVE[i]) {
                     b.putVec4((float) (X[i] - cp.x), (float) (Y[i] - cp.y), (float) (Z[i] - cp.z), (now - START[i] + partial) / 20f);
