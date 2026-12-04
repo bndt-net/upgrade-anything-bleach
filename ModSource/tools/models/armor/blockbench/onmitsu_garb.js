@@ -80,7 +80,7 @@ for (const s of [-1, 1]) {
 	}, ['front', 'back', d.outer, d.inner, 'up'])
 	// the bracer over the forearm: darker, it stops a little above the hand
 	const [b0, b1] = span(s, 3.55, 8.5)
-	kit.box(sleeve, 'bracer', [b0, 12.75, -2.55], [b1, 17, 2.55], (face, x, y, z) => {
+	kit.box(sleeve, 'bracer', [b0, 12.75, -2.6], [b1, 17, 2.6], (face, x, y, z) => {
 		if (face == 'up') return pick(K, 2)
 		if (face == 'down') return pick(K, 4)
 		if (y > 16.5) return pick(K, 2)
@@ -90,7 +90,7 @@ for (const s of [-1, 1]) {
 	// two yellow bindings that stand proud of the bracer
 	const [c0, c1] = span(s, 3.45, 8.6)
 	for (const yb of [13.5, 15.5]) {
-		kit.box(sleeve, 'binding', [c0, yb, -2.65], [c1, yb + 0.75, 2.65], (face, x, y, z) => {
+		kit.box(sleeve, 'binding', [c0, yb, -2.7], [c1, yb + 0.75, 2.7], (face, x, y, z) => {
 			if (face == 'up') return pick(Y, 0)
 			if (face == 'down') return pick(Y, 3)
 			return pick(Y, y > yb + 0.5 ? 1 : 2)

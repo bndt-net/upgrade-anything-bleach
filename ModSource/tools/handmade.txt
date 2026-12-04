@@ -50,3 +50,85 @@ src/main/resources/assets/bleachmod/geckolib/models/armor/shihakusho_hakama.geo.
 src/main/resources/assets/bleachmod/textures/armor/shihakusho_hakama.png
 src/main/resources/assets/bleachmod/geckolib/models/armor/shihakusho_waraji.geo.json
 src/main/resources/assets/bleachmod/textures/armor/shihakusho_waraji.png
+# captains_haori
+src/main/resources/assets/bleachmod/geckolib/models/armor/captains_haori.geo.json
+src/main/resources/assets/bleachmod/textures/armor/captains_haori.png
+# academy_uniform
+src/main/resources/assets/bleachmod/geckolib/models/armor/academy_kosode.geo.json
+src/main/resources/assets/bleachmod/textures/armor/academy_kosode.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/academy_hakama.geo.json
+src/main/resources/assets/bleachmod/textures/armor/academy_hakama.png
+# hollow_bone
+src/main/resources/assets/bleachmod/geckolib/models/armor/bone_helm.geo.json
+src/main/resources/assets/bleachmod/textures/armor/bone_helm.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/bone_cuirass.geo.json
+src/main/resources/assets/bleachmod/textures/armor/bone_cuirass.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/bone_greaves.geo.json
+src/main/resources/assets/bleachmod/textures/armor/bone_greaves.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/bone_sabatons.geo.json
+src/main/resources/assets/bleachmod/textures/armor/bone_sabatons.png
+# crown_of_hueco_mundo
+src/main/resources/assets/bleachmod/geckolib/models/armor/crown_of_hueco_mundo.geo.json
+src/main/resources/assets/bleachmod/textures/armor/crown_of_hueco_mundo.png
+# adjuchas_hide
+src/main/resources/assets/bleachmod/geckolib/models/armor/adjuchas_mask.geo.json
+src/main/resources/assets/bleachmod/textures/armor/adjuchas_mask.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/adjuchas_mantle.geo.json
+src/main/resources/assets/bleachmod/textures/armor/adjuchas_mantle.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/adjuchas_leggings.geo.json
+src/main/resources/assets/bleachmod/textures/armor/adjuchas_leggings.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/adjuchas_claws.geo.json
+src/main/resources/assets/bleachmod/textures/armor/adjuchas_claws.png
+# kido_corps
+src/main/resources/assets/bleachmod/geckolib/models/armor/kido_hood.geo.json
+src/main/resources/assets/bleachmod/textures/armor/kido_hood.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/kido_robe.geo.json
+src/main/resources/assets/bleachmod/textures/armor/kido_robe.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/kido_sash.geo.json
+src/main/resources/assets/bleachmod/textures/armor/kido_sash.png
+# onmitsukido
+src/main/resources/assets/bleachmod/geckolib/models/armor/onmitsu_hood.geo.json
+src/main/resources/assets/bleachmod/textures/armor/onmitsu_hood.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/onmitsu_garb.geo.json
+src/main/resources/assets/bleachmod/textures/armor/onmitsu_garb.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/onmitsu_leggings.geo.json
+src/main/resources/assets/bleachmod/textures/armor/onmitsu_leggings.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/onmitsu_tabi.geo.json
+src/main/resources/assets/bleachmod/textures/armor/onmitsu_tabi.png
+# hierro
+src/main/resources/assets/bleachmod/geckolib/models/armor/hierro_helm.geo.json
+src/main/resources/assets/bleachmod/textures/armor/hierro_helm.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/hierro_cuirass.geo.json
+src/main/resources/assets/bleachmod/textures/armor/hierro_cuirass.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/hierro_greaves.geo.json
+src/main/resources/assets/bleachmod/textures/armor/hierro_greaves.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/hierro_sabatons.geo.json
+src/main/resources/assets/bleachmod/textures/armor/hierro_sabatons.png
+# arrancar_uniform
+src/main/resources/assets/bleachmod/geckolib/models/armor/arrancar_jacket.geo.json
+src/main/resources/assets/bleachmod/textures/armor/arrancar_jacket.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/arrancar_hakama.geo.json
+src/main/resources/assets/bleachmod/textures/armor/arrancar_hakama.png
+# royal_guard_robes
+src/main/resources/assets/bleachmod/geckolib/models/armor/royal_guard_robe.geo.json
+src/main/resources/assets/bleachmod/textures/armor/royal_guard_robe.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/royal_guard_hakama.geo.json
+src/main/resources/assets/bleachmod/textures/armor/royal_guard_hakama.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/royal_guard_zori.geo.json
+src/main/resources/assets/bleachmod/textures/armor/royal_guard_zori.png
+# quincy_uniform
+src/main/resources/assets/bleachmod/geckolib/models/armor/quincy_mantle.geo.json
+src/main/resources/assets/bleachmod/textures/armor/quincy_mantle.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/quincy_tunic.geo.json
+src/main/resources/assets/bleachmod/textures/armor/quincy_tunic.png
+src/main/resources/assets/bleachmod/geckolib/models/armor/quincy_trousers.geo.json
+src/main/resources/assets/bleachmod/textures/armor/quincy_trousers.png
+# menos_cloak
+src/main/resources/assets/bleachmod/geckolib/models/armor/menos_cloak.geo.json
+src/main/resources/assets/bleachmod/textures/armor/menos_cloak.png
+# tentoken
+src/main/resources/assets/bleachmod/geckolib/models/armor/tentoken.geo.json
+src/main/resources/assets/bleachmod/textures/armor/tentoken.png
+# urahara (the trousers; hat, haori and geta are listed above)
+src/main/resources/assets/bleachmod/geckolib/models/armor/urahara_samue.geo.json
+src/main/resources/assets/bleachmod/textures/armor/urahara_samue.png

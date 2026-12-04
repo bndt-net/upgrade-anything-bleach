@@ -19,17 +19,22 @@ const id = 'captains_haori'
 const W = pal.WHITE, K = pal.BLACK, KB = pal.BLACK_BAND
 
 // ---------------------------------------------------------------- sizes: a coat worn over everything (garb.js)
-const HX = 4.63, HZ = 3.05, GROW = 0.05          // the torso box and how much it is inflated
+const HX = 4.63, HZ = 3.1, GROW = 0.05           // the torso box and how much it is inflated
 const SX = HX + GROW, SZ = HZ + GROW             // where its sides and its front really are
-const PROUD = 3.7, T = 0.25                      // the boards on the front and the back stand out to here
+const PROUD = 3.7, T = 0.25                      // the boards on the front and the back stand out to here, a gap behind them
 const TOP = 24.5, WAIST = 12, OPEN = 1.5
 // Below the waist: a fixed band round the hips, then three hinged lengths. The top length turns about a line at
 // hip height just in front of (behind) the hips' own axis, so it stays on the leg it follows without sinking
 // into it, and it starts under the band, so its top never turns up into the body.
-const HIP = 10.5, AXIS = 0.5
+const HIP = 10.25, AXIS = 0.5
 const LENGTHS = [[HIP, 8.5], [8.5, 6.5], [6.5, 4]], HEM = 4
-const BAND = [3.45, 4.9]                         // inner faces of the band: front and back, sides
-const FRONTS = [3.5, 3.6, 3.7], SIDES = [4.95, 5.1, 5.3]      // and of each hinged length (they clear a hakama)
+const BAND = [3.45, 4.9, 5.09]                   // the band: inner face in front and behind, inner and outer face at the sides
+const FRONTS = [3.5, 3.6, 3.7]                   // inner face of each hinged length, front and back
+// Sides: inner and outer face of each length. No two of these, the band's or a hakama leg's sides (4.75, 4.81,
+// 5.15, 5.21) are within 0.05: a pitch keeps a side in its plane, so any two that agree would flicker in a stride.
+const SIDES = [[4.86, 4.97], [5.03, 5.33], [5.39, 5.64]]
+// The top length is kept thin and close: it is the one that turns up beside a hanging hand.
+const BACKS = [4.915, 5.51, 5.7]                 // half width of each length of the back, in planes of its own
 
 /** White cloth: a grey pressed fold every 3 units. */
 const cloth = (t, y) => pick(W, 1 + 2 * fold(t + 0.5))
@@ -41,7 +46,7 @@ const lozenge = (t, y, y0) => {
 
 kit.start(id, 256, 128)
 const body = garb.root('Body')
-const torso = kit.bone(id + '_body', [0, 24, 0], body)
+const torso = body                                 // the fixed parts sit on the body part itself
 
 // ---------------------------------------------------------------- torso
 kit.box(torso, 'torso', [-HX, WAIST, -HZ], [HX, TOP, HZ], (face, x, y, z) => {
@@ -62,14 +67,14 @@ const edge = (face, y) => pick(W, face == 'up' ? 0 : 2)
 for (const s of [-1, 1]) {
 	const d = garb.side(s)
 	const [x0, x1] = span(s, OPEN, SX)
-	kit.box(torso, 'front_' + d.outer, [x0, WAIST, -PROUD], [x1, TOP, -SZ], (face, x, y, z) => {
+	kit.box(torso, 'front_' + d.outer, [x0, WAIST, -PROUD], [x1, TOP, -PROUD + T], (face, x, y, z) => {
 		if (face != 'front') return edge(face, y)
 		if (Math.abs(x) < OPEN + 0.5) return pick(W, 3)                 // the edge band of the opening
 		if (Math.abs(x) < OPEN + 1) return pick(W, 0)
 		return y > TOP - 0.5 ? pick(W, 0) : cloth(Math.abs(x), y)
-	}, ['front', 'up', d.inner, d.outer])
+	}, ['front', 'back', 'up', d.inner, d.outer])
 }
-kit.box(torso, 'back', [-SX, WAIST, SZ], [SX, TOP, PROUD], (face, x, y, z) => {
+kit.box(torso, 'back', [-SX, WAIST, PROUD - T], [SX, TOP, PROUD], (face, x, y, z) => {
 	if (face != 'back') return edge(face, y)
 	// the division's mark in a rhombus
 	const dx = Math.abs(px(x) + 0.5), dy = Math.abs(px(y) - px(19.5))
@@ -77,21 +82,21 @@ kit.box(torso, 'back', [-SX, WAIST, SZ], [SX, TOP, PROUD], (face, x, y, z) => {
 	if (r >= 6 && r < 7.5) return pick(K, 2)
 	if ((dx < 1 && dy <= 3) || (dy == 1 && dx < 3 && px(y) > px(19.5))) return pick(K, 2)
 	return pick(W, y > TOP - 0.5 ? 0 : 1 + 2 * fold(x + 1.5))
-}, ['back', 'up', 'right', 'left'])
+}, ['back', 'front', 'up', 'right', 'left'])
 
 // ---------------------------------------------------------------- the band round the hips
 const band = (t, y, inside) => inside ? pick(W, 3) : y > WAIST - 0.5 ? pick(W, 0) : cloth(t, y)
 for (const s of [-1, 1]) {
 	const d = garb.side(s)
-	const [x0, x1] = span(s, OPEN, BAND[1] + T)
+	const [x0, x1] = span(s, OPEN, BAND[2])
 	kit.box(torso, 'hip_front_' + d.outer, [x0, HIP, -BAND[0] - T], [x1, WAIST, -BAND[0]],
 		(face, x, y, z) => face == 'front' && Math.abs(x) < OPEN + 0.5 ? pick(W, 3) : band(Math.abs(x), y, face != 'front' && face != 'up'),
 		['front', 'back', d.inner, d.outer, 'up'])
-	const [s0, s1] = span(s, BAND[1], BAND[1] + T)
+	const [s0, s1] = span(s, BAND[1], BAND[2])
 	kit.box(torso, 'hip_' + d.outer, [s0, HIP, -BAND[0]], [s1, WAIST, BAND[0]],
-		(face, x, y, z) => band(z, y, face != d.outer && face != 'up'), [d.outer, d.inner, 'up'])
+		(face, x, y, z) => band(z, y, face != d.outer && face != 'up'), [d.outer, 'up'])
 }
-kit.box(torso, 'hip_back', [-BAND[1] - T, HIP, BAND[0]], [BAND[1] + T, WAIST, BAND[0] + T],
+kit.box(torso, 'hip_back', [-BAND[2], HIP, BAND[0]], [BAND[2], WAIST, BAND[0] + T],
 	(face, x, y, z) => band(x + 1, y, face != 'back' && face != 'up'), ['back', 'front', 'right', 'left', 'up'])
 
 // ---------------------------------------------------------------- skirts
@@ -111,30 +116,26 @@ function lengths(name, f, build) {
 	})
 }
 const lowest = LENGTHS.length - 1
+// Each front carries the whole of its side: a front follows its own leg, so the side never meets that leg, and
+// when the leg goes forward the side's rear end dips, away from the arm. The back is a flat board.
 for (const s of [-1, 1]) {
 	const d = garb.side(s)
 	lengths(`${id}_front_${d.tag}`, -1, (bone, y1, y0, k) => {
-		const f = FRONTS[k], w = SIDES[k]
-		const [x0, x1] = span(s, OPEN + (k + 1) * 0.06, w + T)
+		const f = FRONTS[k], [w0, w1] = SIDES[k]
+		const [x0, x1] = span(s, OPEN + (k + 1) * 0.06, w1)
 		kit.box(bone, 'front', [x0, y0, -f - T], [x1, y1, -f],
 			(face, x, y, z) => face == 'front' && Math.abs(x) < OPEN + 0.56 && y >= HEM + 3 ? pick(W, 3) : skirt(Math.abs(x), y, face != 'front' && face != 'up'),
 			['front', 'back', d.inner, d.outer, 'up'].concat(k == lowest ? ['down'] : []))
-		const [s0, s1] = span(s, w, w + T)
-		kit.box(bone, 'side', [s0, y0, -f], [s1, y1, 0],
+		const [s0, s1] = span(s, w0, w1)
+		kit.box(bone, 'side', [s0, y0, -f], [s1, y1, k ? f : f - 0.06],          // the top one stops short of the back, which is narrower than it
 			(face, x, y, z) => skirt(z, y, face != d.outer && face != 'up'), [d.outer, d.inner, 'back', 'up'].concat(k == lowest ? ['down'] : []))
 	})
 }
 lengths(`${id}_back`, 1, (bone, y1, y0, k) => {
-	const f = FRONTS[k], w = SIDES[k]
-	kit.box(bone, 'back', [-(w + T), y0, f], [w + T, y1, f + T],
+	const f = FRONTS[k], w = BACKS[k]
+	kit.box(bone, 'back', [-w, y0, f], [w, y1, f + T],
 		(face, x, y, z) => face == 'back' && px(x) == 0 && y >= HEM + 3 ? pick(W, 3) : skirt(x + 1, y, face != 'back' && face != 'up'),
 		['back', 'front', 'right', 'left', 'up'].concat(k == lowest ? ['down'] : []))
-	for (const s of [-1, 1]) {
-		const d = garb.side(s)
-		const [s0, s1] = span(s, w, w + T)
-		kit.box(bone, 'side', [s0, y0, 0], [s1, y1, f],
-			(face, x, y, z) => skirt(z, y, face != d.outer && face != 'up'), [d.outer, d.inner, 'front', 'up'].concat(k == lowest ? ['down'] : []))
-	}
 })
 
 // ---------------------------------------------------------------- sleeves

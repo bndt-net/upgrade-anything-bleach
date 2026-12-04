@@ -39,11 +39,11 @@ plate.plate(body, 'collar_bones', [-4.2, 23.0, -3.0], [4.2, 24.2, -2.45], B, {
 	base: 1, seen: ['front', 'right', 'left', 'up', 'down'],
 	mark: (face, x, y, z) => face == 'front' && Math.abs(x) < 0.75 ? pick(B, 3) : undefined,
 })
-plate.plate(body, 'sternum', [-0.75, 14.5, -3.25], [0.75, 23.5, -2.45], B, {
+plate.plate(body, 'sternum', [-0.75, 14.5, -3.25], [0.75, 23.4, -2.45], B, {
 	seen: ['front', 'right', 'left', 'up', 'down'],
 	mark: (face, x, y, z) => face == 'front' && mod(px(y), 4) == 0 ? pick(B, 4) : undefined,   // its segments
 })
-plate.plate(body, 'xiphoid', [-0.4, 13.75, -3.1], [0.4, 14.75, -2.6], B, { base: 3, seen: ['front', 'right', 'left', 'down'] })
+plate.plate(body, 'xiphoid', [-0.5, 13.75, -3.1], [0.5, 14.75, -2.6], B, { base: 3, seen: ['front', 'right', 'left', 'down'] })
 const RIBS = [22.0, 20.25, 18.5, 16.75]
 RIBS.forEach((yt, i) => {
 	for (const s of [-1, 1]) {
@@ -56,7 +56,7 @@ RIBS.forEach((yt, i) => {
 })
 
 // ---------------------------------------------------------------- the spine and shoulder blades on the back
-plate.plate(body, 'spine', [-0.4, 13, 2.45], [0.4, 23.75, 2.85], B, { base: 3, seen: ['back', 'right', 'left', 'up', 'down'] })
+plate.plate(body, 'spine', [-0.5, 13, 2.45], [0.5, 23.75, 2.85], B, { base: 3, seen: ['back', 'right', 'left', 'up', 'down'] })
 for (let k = 0; k < 5; k++) {
 	const y0 = 13.5 + 2 * k
 	plate.plate(body, `vertebra_${k + 1}`, [-0.9, y0, 2.45], [0.9, y0 + 1.25, 3.05], B, { base: 2, seen: ['back', 'right', 'left', 'up', 'down'] })
@@ -90,7 +90,7 @@ for (const s of [-1, 1]) {
 		mark: (face, x, y, z) => (face == d.outer || face == d.inner) && px(z) == 0 ? pick(H, 3) : undefined,
 	})
 	const [r0, r1] = span(s, 3.45, 8.55)
-	plate.plate(arm, 'bracer', [r0, 14, -2.55], [r1, 17.25, 2.55], B, {
+	plate.plate(arm, 'bracer', [r0, 14, -2.65], [r1, 17.25, 2.65], B, {
 		base: 2,
 		mark: (face, x, y, z) => {
 			if (face == 'down') return Math.abs(z) < 2 && Math.abs(x - s * 6) < 2 ? pick(H, 4) : pick(B, 4)
@@ -103,7 +103,7 @@ for (const s of [-1, 1]) {
 		[[9.1, 15.75, -0.3], [9.75, 16.75, 0.3]],
 	]), B, { seen: ['front', 'back', d.outer, 'up', 'down'] })
 	// three lames over the shoulder, each lower one further out
-	const lames = [[3.9, 8.6, 23.5, 25.25, 2.9, 1], [5.5, 9.0, 22.0, 23.75, 3.1, 2], [6.25, 9.25, 20.5, 22.25, 2.85, 3]]
+	const lames = [[4.25, 8.6, 22.9, 24.4, 2.9, 1], [5.5, 9.0, 22.0, 23.75, 3.1, 2], [6.25, 9.25, 20.5, 22.25, 2.85, 3]]
 	lames.forEach(([a, b, y0, y1, hz, lvl], k) => {
 		const [x0, x1] = span(s, a, b)
 		plate.plate(arm, `lame_${k + 1}`, [x0, y0, -hz], [x1, y1, hz], B, {
@@ -112,9 +112,9 @@ for (const s of [-1, 1]) {
 		})
 	})
 	plate.stack(arm, 'spike', plate.mirror(s, [
-		[[6.25, 25.0, -0.75], [7.6, 26.5, 0.75]],
-		[[7.0, 26.25, -0.5], [8.1, 27.5, 0.5]],
-		[[7.6, 27.25, -0.3], [8.4, 28.0, 0.3]],
+		[[6.75, 24.5, -0.75], [8.0, 26.0, 0.75]],
+		[[7.5, 25.75, -0.5], [8.5, 27.0, 0.5]],
+		[[8.0, 26.75, -0.3], [8.75, 27.5, 0.3]],
 	]), B, { base: (k) => 2 - k, seen: ['front', 'back', 'right', 'left', 'up', 'down'] })
 }
 return await kit.finish(here, o.pictures && path.resolve(String(o.pictures)))
