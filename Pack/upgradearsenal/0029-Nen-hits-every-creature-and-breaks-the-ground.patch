@@ -1,0 +1,735 @@
+From cf0ea4b7ab1fd456621380bb6d9904ecee107acd Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 21:54:15 -0800
+Subject: [PATCH] Nen hits every creature and breaks the ground
+
+Damaging Nen moves now hit neutral and passive mobs, villagers and animals as well as hostiles (Nen.targets, Nen.aim);
+the caster, pets, allies, armour stands and players outside PvP are still spared. Moves that strike or blast into the
+world leave a crater sized to their power (Nen.impact), within the blockDamage config and Protect. Puppets, smoke
+soldiers, healing and sensing keep their old picks. NenTest: passives_hit.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/main/java/com/upgradearsenal/Nen.java     | 31 +++++++++++++++++++
+ .../java/com/upgradearsenal/NenChrollo.java   |  5 +--
+ .../java/com/upgradearsenal/NenFeitan.java    |  9 +++---
+ src/main/java/com/upgradearsenal/NenGon.java  | 18 +++++++----
+ .../java/com/upgradearsenal/NenHisoka.java    |  9 +++---
+ .../java/com/upgradearsenal/NenKillua.java    | 12 ++++---
+ .../java/com/upgradearsenal/NenKnuckle.java   |  7 +++--
+ .../java/com/upgradearsenal/NenKurapika.java  |  6 ++--
+ .../java/com/upgradearsenal/NenMorel.java     | 10 +++---
+ .../java/com/upgradearsenal/NenNetero.java    | 18 ++++++-----
+ .../java/com/upgradearsenal/NenPitou.java     |  9 +++---
+ .../java/com/upgradearsenal/NenShizuku.java   | 10 +++---
+ src/main/java/com/upgradearsenal/NenTest.java | 20 ++++++++++++
+ src/main/java/com/upgradearsenal/NenTree.java |  3 +-
+ .../java/com/upgradearsenal/NenUvogin.java    | 18 ++++++-----
+ 15 files changed, 128 insertions(+), 57 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/Nen.java b/src/main/java/com/upgradearsenal/Nen.java
+index 160f0da..18c2575 100644
+--- a/src/main/java/com/upgradearsenal/Nen.java
++++ b/src/main/java/com/upgradearsenal/Nen.java
+@@ -257,6 +257,37 @@ public final class Nen {
+         return Destruction.crater(l, p, centre, Destruction.radius(p, base), flatten, 50f, drops);
+     }
+ 
++    /**
++     * A crater where a strike lands: on the ground under {@code at} (up to 6 blocks down), or nothing in mid-air.
++     * Same rules as {@link #crater}; {@code flatten} 0.7 gives a shallow bowl.
++     */
++    public static int impact(ServerLevel l, ServerPlayer p, Vec3 at, float base, boolean drops) {
++        Vec3 floor = Terrain.groundBelow(l, at.add(0, 0.5, 0), 6);
++        return floor == null ? 0 : crater(l, p, floor, base, 0.7f, drops);
++    }
++
++    /**
++     * Everything a Nen strike can hurt around a point: hostile, neutral and passive mobs, villagers and animals alike.
++     * Never the caster, pets, summoned allies, armour stands or spectators; players only when both opted into PvP
++     * ({@link U#friendly}). Use {@link U#enemies} instead where only hostiles should count (sensing, puppets).
++     */
++    public static List<net.minecraft.world.entity.LivingEntity> targets(ServerLevel l, Vec3 c, double radius, ServerPlayer caster) {
++        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(c, c).inflate(radius);
++        return l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box, e -> e.isAlive() && !e.isSpectator()
++                && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
++                && !U.friendly(e, caster) && e.position().distanceToSqr(c) <= radius * radius);
++    }
++
++    /** Like {@link Arts#aim}, but the fallback near the aim point picks any {@link #targets} creature, not only hostiles. */
++    public static net.minecraft.world.entity.LivingEntity aim(ServerPlayer p, ServerLevel l, double range) {
++        net.minecraft.world.entity.LivingEntity e = U.lookedAt(p, range);
++        if (e != null && !U.friendly(e, p) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)) return e;
++        Vec3 t = U.target(p, range);
++        List<net.minecraft.world.entity.LivingEntity> near = targets(l, t, 6, p);
++        near.sort(java.util.Comparator.comparingDouble(x -> x.position().distanceToSqr(t)));
++        return near.isEmpty() ? null : near.get(0);
++    }
++
+     /** The move being cast right now (capture it in a cast to credit delayed hits with {@link #hit}). */
+     public static Arts.Move current() {
+         return Stats.casting();
+diff --git a/src/main/java/com/upgradearsenal/NenChrollo.java b/src/main/java/com/upgradearsenal/NenChrollo.java
+index b3ed248..b1a1f61 100644
+--- a/src/main/java/com/upgradearsenal/NenChrollo.java
++++ b/src/main/java/com/upgradearsenal/NenChrollo.java
+@@ -239,7 +239,7 @@ final class NenChrollo {
+     static boolean sunAndMoon(ServerLevel l, ServerPlayer p) {
+         boolean full = Nen.has(p, n("sunfull"));
+         double r = 14 + Nen.level(p) / 3.0;
+-        List<LivingEntity> found = U.enemies(l, p.position(), r, p);
++        List<LivingEntity> found = Nen.targets(l, p.position(), r, p);
+         if (found.isEmpty()) return Abilities.fail(p, "No enemies to stamp");
+         found.sort((a, b) -> Double.compare(a.distanceToSqr(p), b.distanceToSqr(p)));
+         int max = full ? 12 : 6;
+@@ -258,7 +258,8 @@ final class NenChrollo {
+                 Vfx.world(l, Vfx.RING, e.position().add(0, 0.1, 0), null, splash * 1.6f, 14, 0xFFC83A, INK, null);
+                 Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 1.2f);
+                 Nen.strike(e, p, 16f, 0.06f, as);
+-                for (LivingEntity o : U.enemies(l, c, splash, p)) if (o != e) Nen.hit(o, p, 8f, as);
++                for (LivingEntity o : Nen.targets(l, c, splash, p)) if (o != e) Nen.hit(o, p, 8f, as);
++                Nen.impact(l, p, e.position(), full ? 1.2f : 0.9f, true);
+             });
+         }
+         U.overlay(p, "Sun and Moon: " + Math.min(max, found.size()) + " stamped", ChatFormatting.GOLD);
+diff --git a/src/main/java/com/upgradearsenal/NenFeitan.java b/src/main/java/com/upgradearsenal/NenFeitan.java
+index 314355d..c2e9c42 100644
+--- a/src/main/java/com/upgradearsenal/NenFeitan.java
++++ b/src/main/java/com/upgradearsenal/NenFeitan.java
+@@ -87,7 +87,7 @@ final class NenFeitan {
+                 Vec3 look = p.getLookAngle();
+                 Vfx.world(l, Vfx.SLASH, eye.add(look.scale(2)), look.yRot(n == 0 ? 0.6f : -0.6f), 4.5f, 8, 0xE0E0F0, RGB, null);
+                 Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, n == 0 ? 1.1f : 1.4f);
+-                for (LivingEntity e : U.enemies(l, eye, 4.5, p)) {
++                for (LivingEntity e : Nen.targets(l, eye, 4.5, p)) {
+                     Vec3 to = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(eye).normalize();
+                     if (to.dot(look) < 0.3) continue;
+                     Nen.hit(e, p, 8f, as);
+@@ -115,7 +115,8 @@ final class NenFeitan {
+                 Vfx.world(l, Vfx.BURST, c, null, 6f, 16, RGB, DARK, null);
+                 Vfx.world(l, Vfx.RING, p.position().add(0, 0.1, 0), null, 12f, 16, RGB, DARK, null);
+                 Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.2f);
+-                for (LivingEntity e : U.enemies(l, c, 6, p)) Arts.hit(e, p, Math.min(60f, burst * 0.6f));
++                for (LivingEntity e : Nen.targets(l, c, 6, p)) Arts.hit(e, p, Math.min(60f, burst * 0.6f));
++                Nen.impact(l, p, p.position().add(p.getLookAngle().horizontal().scale(3)), 1.5f, true);
+                 U.overlay(p, "Retaliation: " + Math.round(burst) + " pain released", ChatFormatting.RED);
+             });
+         }
+@@ -154,7 +155,7 @@ final class NenFeitan {
+             Fx.burst(l, ParticleTypes.FLAME, sun, 40, 1.4, 0.05);
+             Fx.burst(l, ParticleTypes.LAVA, sun, 6, 1.0, 0.1);
+             Fx.sound(l, sun, SoundEvents.FIRECHARGE_USE, 1f, 0.6f);
+-            for (LivingEntity e : U.enemies(l, p.position(), radius, p)) {
++            for (LivingEntity e : Nen.targets(l, p.position(), radius, p)) {
+                 Nen.hit(e, p, perSecond, as);
+                 e.igniteForSeconds(4f);
+                 Fx.line(l, ParticleTypes.SMALL_FLAME, sun, e.position().add(0, 1, 0), 1.0);
+@@ -181,7 +182,7 @@ final class NenFeitan {
+         p.teleportTo(to.x, to.y, to.z);
+         Fx.sound(l, to, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.6f);
+         Fx.sound(l, to, SoundEvents.ENDERMAN_TELEPORT, 0.5f, 1.6f);
+-        for (LivingEntity e : U.enemies(l, from.add(to.subtract(from).scale(0.5)), from.distanceTo(to) / 2 + 1.5, p)) {
++        for (LivingEntity e : Nen.targets(l, from.add(to.subtract(from).scale(0.5)), from.distanceTo(to) / 2 + 1.5, p)) {
+             Nen.hit(e, p, 10f, as);
+             U.effect(e, MobEffects.SLOWNESS, Nen.boss(e) ? 10 : 30, 1);
+         }
+diff --git a/src/main/java/com/upgradearsenal/NenGon.java b/src/main/java/com/upgradearsenal/NenGon.java
+index 752d14a..cff2546 100644
+--- a/src/main/java/com/upgradearsenal/NenGon.java
++++ b/src/main/java/com/upgradearsenal/NenGon.java
+@@ -153,7 +153,7 @@ final class NenGon {
+ 
+     /** The Rock blow itself: a target in reach, else (Quarry Fist) the stone in front of you. */
+     private static void rockImpact(ServerLevel l, ServerPlayer p, Arts.Move as, float base, float share, double reach) {
+-        LivingEntity t = Arts.aim(p, l, reach + 0.5);
++        LivingEntity t = Nen.aim(p, l, reach + 0.5);
+         if (t != null && t.distanceTo(p) > reach + 1.5) t = null;
+         Vec3 at;
+         if (t != null) {
+@@ -162,7 +162,7 @@ final class NenGon {
+             if (Nen.has(p, "nen_gon_rock2")) U.effect(t, MobEffects.SLOWNESS, Nen.boss(t) ? 8 : 20, 9);
+             Vec3 push = t.position().subtract(p.position()).horizontal().normalize();
+             if (!Nen.boss(t)) U.fling(t, new Vec3(push.x * 1.8, 0.5, push.z * 1.8));
+-            for (LivingEntity e : U.enemies(l, at, 2.5, p)) if (e != t) Nen.hit(e, p, base * 0.3f, as);
++            for (LivingEntity e : Nen.targets(l, at, 2.5, p)) if (e != t) Nen.hit(e, p, base * 0.3f, as);
+         } else {
+             at = U.target(p, reach + 1);
+         }
+@@ -178,6 +178,8 @@ final class NenGon {
+             BlockHitResult b = U.block(p, reach + 1.5);
+             Vec3 c = b != null ? b.getLocation() : at;
+             Nen.crater(l, p, c, grown ? 2.6f : 1.4f, 0.8f, true);
++        } else {
++            Nen.impact(l, p, at, 1.0f, true);
+         }
+     }
+ 
+@@ -241,7 +243,8 @@ final class NenGon {
+         Vec3 to = from.add(dir.scale(range));
+         var clip = l.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                 net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+-        Vec3 end = clip.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK ? clip.getLocation() : to;
++        boolean wall = clip.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK;
++        Vec3 end = wall ? clip.getLocation() : to;
+         Vfx.world(l, Vfx.BEAM, from, end.subtract(from), cannon ? 0.6f : 0.35f, 10, RGB, RGB2, null);
+         Vfx.world(l, Vfx.ORB, end, null, cannon ? 1.6f : 0.9f, 10, RGB, 0xFFFFFF, null);
+         AABB box = new AABB(from, end).inflate(1.5);
+@@ -252,9 +255,12 @@ final class NenGon {
+             }
+         }
+         if (cannon) {
+-            for (LivingEntity e : U.enemies(l, end, 3, p)) Arts.hit(e, p, dmg * 0.5f);
++            for (LivingEntity e : Nen.targets(l, end, 3, p)) Arts.hit(e, p, dmg * 0.5f);
++            Nen.crater(l, p, end, 1.5f, 0.8f, true);
+             Vfx.world(l, Vfx.BURST, end, null, 3f, 14, RGB, RGB2, null);
+             Fx.sound(l, end, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.5f);
++        } else if (wall) {
++            Nen.crater(l, p, end, 0.8f, 0.8f, true);
+         }
+     }
+ 
+@@ -267,7 +273,7 @@ final class NenGon {
+             double reach = whirl ? 7 : 5;
+             Vec3 look = p.getLookAngle().horizontal().normalize();
+             Vec3 c = p.position().add(0, 1, 0);
+-            for (LivingEntity e : U.enemies(l, c, reach, p)) {
++            for (LivingEntity e : Nen.targets(l, c, reach, p)) {
+                 Vec3 to = e.position().subtract(p.position()).horizontal();
+                 if (!whirl && (to.lengthSqr() > 0.01 && to.normalize().dot(look) < 0.35)) continue;
+                 Arts.hit(e, p, 10f);
+@@ -315,7 +321,7 @@ final class NenGon {
+         Vfx.screenNear(l, c, 40, Vfx.SCREEN_SHAKE, 1.0f, 30, 0);
+         Vfx.screen(p, Vfx.SCREEN_FLASH, 0.5f, 10, RGB);
+         Fx.sound(l, c, SoundEvents.WARDEN_ROAR, 1.2f, 0.9f);
+-        for (LivingEntity e : U.enemies(l, c, 8, p)) {
++        for (LivingEntity e : Nen.targets(l, c, 8, p)) {
+             Vec3 away = e.position().subtract(c).horizontal().normalize();
+             if (!Nen.boss(e)) U.fling(e, new Vec3(away.x * 1.5, 0.5, away.z * 1.5));
+             U.effect(e, MobEffects.SLOWNESS, 40, 2);
+diff --git a/src/main/java/com/upgradearsenal/NenHisoka.java b/src/main/java/com/upgradearsenal/NenHisoka.java
+index 6eecb15..c7c019d 100644
+--- a/src/main/java/com/upgradearsenal/NenHisoka.java
++++ b/src/main/java/com/upgradearsenal/NenHisoka.java
+@@ -89,7 +89,7 @@ final class NenHisoka {
+     static boolean pull(ServerLevel l, ServerPlayer p) {
+         double range = Nen.has(p, "nen_hisoka_pull1") ? 28 : 20;
+         LivingEntity t = U.lookedAt(p, range);
+-        if (t == null || U.friendly(t, p)) t = Arts.aim(p, l, range);
++        if (t == null || U.friendly(t, p)) t = Nen.aim(p, l, range);
+         if (t == null) return Abilities.fail(p, "Nothing to stick your gum to");
+         LivingEntity target = t;
+         Arts.Move as = Nen.current();
+@@ -141,7 +141,7 @@ final class NenHisoka {
+         Scheduler.repeat(12, 1, i -> {
+             if (!p.isAlive() || p.level() != l) return;
+             Fx.burst(l, Fx.dust(RGB, 1f), p.position().add(0, 1, 0), 3, 0.2, 0);
+-            for (LivingEntity e : U.enemies(l, p.position().add(0, 1, 0), 2.2, p)) {
++            for (LivingEntity e : Nen.targets(l, p.position().add(0, 1, 0), 2.2, p)) {
+                 if (!hit.add(e.getUUID())) continue;
+                 Nen.hit(e, p, 8f, as);
+                 stick(l, p, e);
+@@ -169,13 +169,13 @@ final class NenHisoka {
+             Vfx.world(l, Vfx.SHARDS, spot.add(0, 1, 0), null, 4f, 16, 0xFFFFFF, RGB, null);
+             Vfx.world(l, Vfx.BURST, spot.add(0, 1, 0), null, 3f, 12, RGB, RGB2, null);
+             Fx.sound(l, spot, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.6f);
+-            if (p.isAlive()) for (LivingEntity e : U.enemies(l, spot, 4.5, p)) Nen.hit(e, p, 10f, as);
++            if (p.isAlive()) for (LivingEntity e : Nen.targets(l, spot, 4.5, p)) Nen.hit(e, p, 10f, as);
+         });
+         return true;
+     }
+ 
+     static boolean barrage(ServerLevel l, ServerPlayer p) {
+-        List<LivingEntity> prey = U.enemies(l, p.position(), 16, p);
++        List<LivingEntity> prey = Nen.targets(l, p.position(), 16, p);
+         if (prey.isEmpty()) return Abilities.fail(p, "No one to play with");
+         prey.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p)));
+         List<LivingEntity> held = prey.subList(0, Math.min(8, prey.size()));
+@@ -205,6 +205,7 @@ final class NenHisoka {
+                 }
+                 Vfx.world(l, Vfx.BURST, c, null, 2.6f, 12, RGB, RGB2, null);
+                 Vfx.world(l, Vfx.RING, c.add(0, -0.9, 0), null, 6f, 12, RGB, RGB2, null);
++                Nen.impact(l, p, c, 1.0f, true);
+                 Vfx.screenNear(l, c, 18, Vfx.SCREEN_SHAKE, 0.5f, 8, 0);
+                 Fx.sound(l, c, SoundEvents.SLIME_DEATH, 1f, 0.6f);
+                 Fx.sound(l, c, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.8f);
+diff --git a/src/main/java/com/upgradearsenal/NenKillua.java b/src/main/java/com/upgradearsenal/NenKillua.java
+index ac09443..4eb9c9f 100644
+--- a/src/main/java/com/upgradearsenal/NenKillua.java
++++ b/src/main/java/com/upgradearsenal/NenKillua.java
+@@ -104,7 +104,7 @@ final class NenKillua {
+     // ------------------------------------------------------------------ moves
+ 
+     static boolean thunderbolt(ServerLevel l, ServerPlayer p) {
+-        LivingEntity t = Arts.aim(p, l, Nen.has(p, "nen_killua_bolt1") ? 32 : 24);
++        LivingEntity t = Nen.aim(p, l, Nen.has(p, "nen_killua_bolt1") ? 32 : 24);
+         if (t == null) return Abilities.fail(p, "No target for Thunderbolt");
+         Vec3 at = t.position();
+         Vfx.world(l, Vfx.BOLT, at.add(0, 18, 0), new Vec3(0, -18, 0), 0.22f, 10, RGB, RGB2, null);
+@@ -115,8 +115,9 @@ final class NenKillua {
+         Vfx.screenNear(l, at, 20, Vfx.SCREEN_FLASH, 0.25f, 4, RGB2);
+         Arts.strike(t, p, 14f, 0.03f);
+         stun(t, 30);
++        Nen.impact(l, p, at, 1.2f, true);
+         if (Nen.has(p, "nen_killua_bolt2")) {
+-            for (LivingEntity e : U.enemies(l, at, 3, p)) {
++            for (LivingEntity e : Nen.targets(l, at, 3, p)) {
+                 if (e == t) continue;
+                 Arts.hit(e, p, 7f);
+                 zap(l, at.add(0, 1, 0), e.position().add(0, 1, 0), 0.08f);
+@@ -139,7 +140,7 @@ final class NenKillua {
+     static boolean palm(ServerLevel l, ServerPlayer p) {
+         boolean yoyo = Nen.has(p, "nen_killua_yoyo");
+         double reach = yoyo ? 12 : 4.5;
+-        LivingEntity t = Arts.aim(p, l, reach + 1);
++        LivingEntity t = Nen.aim(p, l, reach + 1);
+         if (t == null || t.distanceTo(p) > reach + 1.5) return Abilities.fail(p, yoyo ? "Nothing in yo-yo range" : "Get closer for Lightning Palm");
+         Vec3 at = t.position().add(0, t.getBbHeight() * 0.5, 0);
+         if (yoyo) {
+@@ -152,7 +153,7 @@ final class NenKillua {
+         stun(t, 30);
+         sparks(l, at, 20);
+         int arcs = Nen.has(p, "nen_killua_chain") ? 4 : 1;
+-        List<LivingEntity> near = U.enemies(l, at, 6, p);
++        List<LivingEntity> near = Nen.targets(l, at, 6, p);
+         near.remove(t);
+         near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(t)));
+         Vec3 from = at;
+@@ -203,7 +204,7 @@ final class NenKillua {
+             if (!p.isAlive() || p.level() != l || !Nen.active(p, "killua_godspeed")) return;
+             Vfx.world(l, Vfx.AURA, p.position(), null, 1.8f, 12, RGB, RGB2, p);
+             sparks(l, p.position().add(0, 1, 0), 8);
+-            List<LivingEntity> near = U.enemies(l, p.position(), radius, p);
++            List<LivingEntity> near = Nen.targets(l, p.position(), radius, p);
+             near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(p)));
+             for (int k = 0; k < Math.min(per, near.size()); k++) {
+                 LivingEntity e = near.get(k);
+@@ -263,6 +264,7 @@ final class NenKillua {
+         Vec3 to = from.add(look.scale(24));
+         var hit = l.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+         Vec3 end = hit.getType() == HitResult.Type.BLOCK ? hit.getLocation() : to;
++        if (hit.getType() == HitResult.Type.BLOCK) Nen.crater(l, p, end, 1.4f, 0.8f, true);
+         Vfx.world(l, Vfx.BOLT, from, end.subtract(from), 0.35f, 12, RGB, RGB2, null);
+         Vfx.world(l, Vfx.BEAM, from, end.subtract(from), 0.5f, 10, RGB, RGB2, null);
+         Vfx.world(l, Vfx.BURST, end, null, 2.5f, 12, RGB, RGB2, null);
+diff --git a/src/main/java/com/upgradearsenal/NenKnuckle.java b/src/main/java/com/upgradearsenal/NenKnuckle.java
+index 50aa828..d020190 100644
+--- a/src/main/java/com/upgradearsenal/NenKnuckle.java
++++ b/src/main/java/com/upgradearsenal/NenKnuckle.java
+@@ -152,7 +152,7 @@ final class NenKnuckle {
+ 
+     static boolean lend(ServerLevel l, ServerPlayer p) {
+         double range = Nen.has(p, n("reach")) ? 12 : 5;
+-        LivingEntity e = Arts.aim(p, l, range);
++        LivingEntity e = Nen.aim(p, l, range);
+         if (e == null || e.distanceTo(p) > range + 1) return Abilities.fail(p, "Nothing within reach to lend to");
+         Arts.hit(e, p, 6f);
+         if (range > 5) {
+@@ -166,7 +166,7 @@ final class NenKnuckle {
+     }
+ 
+     static boolean thousand(ServerLevel l, ServerPlayer p) {
+-        LivingEntity e = Arts.aim(p, l, 5);
++        LivingEntity e = Nen.aim(p, l, 5);
+         if (e == null || e.distanceTo(p) > 6) return Abilities.fail(p, "Get in close to punch");
+         Arts.Move as = Nen.current();
+         int blows = Nen.has(p, n("punch1")) ? 9 : 6;
+@@ -214,6 +214,7 @@ final class NenKnuckle {
+             Vfx.world(l, Vfx.BURST, at, null, 2.2f, 14, PURPLE, GOLD, null);
+             Vfx.world(l, Vfx.PILLAR, e.position(), new Vec3(0, 5, 0), 0.6f, 16, PURPLE, 0xFFFFFF, null);
+             Arts.strike(e, p, (float) (10 + Math.min(60, owed * 0.6)), Nen.boss(e) ? 0.06f : 0.1f);
++            Nen.impact(l, p, e.position(), 1.5f, true);
+             if (e.isAlive()) goBankrupt(l, p, e, 200);
+             else DEBTS.remove(e.getUUID());
+         }
+@@ -223,7 +224,7 @@ final class NenKnuckle {
+     }
+ 
+     static boolean swarm(ServerLevel l, ServerPlayer p) {
+-        List<LivingEntity> near = U.enemies(l, p.position(), 10, p);
++        List<LivingEntity> near = Nen.targets(l, p.position(), 10, p);
+         if (near.isEmpty()) return Abilities.fail(p, "No enemies within 10 blocks");
+         for (LivingEntity e : near) {
+             lendTo(l, p, e, 12);
+diff --git a/src/main/java/com/upgradearsenal/NenKurapika.java b/src/main/java/com/upgradearsenal/NenKurapika.java
+index 36def3d..e2ab895 100644
+--- a/src/main/java/com/upgradearsenal/NenKurapika.java
++++ b/src/main/java/com/upgradearsenal/NenKurapika.java
+@@ -183,7 +183,7 @@ final class NenKurapika {
+ 
+     static boolean chainJail(ServerLevel l, ServerPlayer p) {
+         boolean hauling = Nen.has(p, n("hauling"));
+-        LivingEntity first = Arts.aim(p, l, 20);
++        LivingEntity first = Nen.aim(p, l, 20);
+         if (first == null && hauling) {
+             LivingEntity any = U.lookedAt(p, 20);
+             if (any != null && !(any instanceof ServerPlayer) && !Nen.boss(any)) first = any;
+@@ -192,7 +192,7 @@ final class NenKurapika {
+         List<LivingEntity> targets = new ArrayList<>();
+         targets.add(first);
+         if (Nen.has(p, n("jail2"))) {
+-            for (LivingEntity e : U.enemies(l, first.position(), 6, p)) {
++            for (LivingEntity e : Nen.targets(l, first.position(), 6, p)) {
+                 if (targets.size() >= 3) break;
+                 if (!targets.contains(e)) targets.add(e);
+             }
+@@ -356,7 +356,7 @@ final class NenKurapika {
+     // ------------------------------------------------------------------ extra moves
+ 
+     static boolean stealChain(ServerLevel l, ServerPlayer p) {
+-        LivingEntity e = Arts.aim(p, l, 14);
++        LivingEntity e = Nen.aim(p, l, 14);
+         if (e == null) return Abilities.fail(p, "Aim at a creature to rob");
+         Arts.hit(e, p, 8f);
+         int stripped = 0;
+diff --git a/src/main/java/com/upgradearsenal/NenMorel.java b/src/main/java/com/upgradearsenal/NenMorel.java
+index 6edc7e1..db0b91c 100644
+--- a/src/main/java/com/upgradearsenal/NenMorel.java
++++ b/src/main/java/com/upgradearsenal/NenMorel.java
+@@ -277,7 +277,7 @@ final class NenMorel {
+         // Legion soldiers (7 base damage, ordinary ones 5) burst when they disperse.
+         if (!s.porter && s.damage >= 7f) {
+             Vfx.world(l, Vfx.BURST, s.pos, null, 2.2f, 10, RGB, RGB2, null);
+-            for (LivingEntity e : U.enemies(l, s.pos, 3, p)) {
++            for (LivingEntity e : Nen.targets(l, s.pos, 3, p)) {
+                 Nen.hit(e, p, 6f, s.as);
+                 U.effect(e, MobEffects.BLINDNESS, 40, 0);
+             }
+@@ -296,7 +296,7 @@ final class NenMorel {
+         Scheduler.repeat(6, 20, i -> {
+             float r = crusher ? radius * (1f - i * 0.1f) : radius;
+             Fx.sphere(l, ParticleTypes.LARGE_SMOKE, c, r, 40);
+-            for (LivingEntity e : U.enemies(l, c, r + 3, p)) {
++            for (LivingEntity e : Nen.targets(l, c, r + 3, p)) {
+                 double dist = e.position().distanceTo(c);
+                 if (dist > r) {
+                     if (dist < r + 3) {
+@@ -328,7 +328,7 @@ final class NenMorel {
+         Fx.sound(l, c, SoundEvents.FIRE_EXTINGUISH, 1.3f, 0.5f);
+         U.effect(p, MobEffects.INVISIBILITY, 120, 0);
+         for (Mob m : l.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(r), x -> x.getTarget() == p)) m.setTarget(null);
+-        for (LivingEntity e : U.enemies(l, c, r, p)) U.effect(e, MobEffects.BLINDNESS, 100, 0);
++        for (LivingEntity e : Nen.targets(l, c, r, p)) U.effect(e, MobEffects.BLINDNESS, 100, 0);
+         if (Nen.has(p, ID + "_vanish")) {
+             Vec3 back = p.getLookAngle().horizontal().normalize().scale(-1.6);
+             U.fling(p, new Vec3(back.x, 0.5, back.z));
+@@ -338,7 +338,7 @@ final class NenMorel {
+         if (Nen.has(p, ID + "_choke")) {
+             Scheduler.repeat(5, 20, i -> {
+                 Fx.burst(l, ParticleTypes.LARGE_SMOKE, c.add(0, 1, 0), 40, r * 0.4, 0.02);
+-                for (LivingEntity e : U.enemies(l, c, r, p)) {
++                for (LivingEntity e : Nen.targets(l, c, r, p)) {
+                     U.effect(e, MobEffects.POISON, 30, 0);
+                     Nen.hit(e, p, 3f, as);
+                 }
+@@ -354,7 +354,7 @@ final class NenMorel {
+         Vfx.world(l, Vfx.BEAM, eye.add(look), look.scale(range), 2.0f, 14, RGB, RGB2, null);
+         for (int i = 1; i <= 6; i++) Fx.burst(l, ParticleTypes.LARGE_SMOKE, eye.add(look.scale(i * 1.5)), 8, 0.2 + i * 0.15, 0.01);
+         Fx.sound(l, eye, SoundEvents.BLAZE_SHOOT, 0.8f, 0.5f);
+-        for (LivingEntity e : U.enemies(l, p.position(), range + 1, p)) {
++        for (LivingEntity e : Nen.targets(l, p.position(), range + 1, p)) {
+             Vec3 to = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(eye);
+             if (to.length() > range || to.normalize().dot(look) < 0.72) continue;
+             Arts.strike(e, p, 8f, 0.02f);
+diff --git a/src/main/java/com/upgradearsenal/NenNetero.java b/src/main/java/com/upgradearsenal/NenNetero.java
+index 81112e4..1bea3c4 100644
+--- a/src/main/java/com/upgradearsenal/NenNetero.java
++++ b/src/main/java/com/upgradearsenal/NenNetero.java
+@@ -123,19 +123,19 @@ final class NenNetero {
+             Scheduler.after(windUp(p, 8) + k * 8, () -> {
+                 palmFx(l, at, r);
+                 Vfx.screenNear(l, at, 24, Vfx.SCREEN_SHAKE, 0.6f, 10, 0);
+-                for (LivingEntity e : U.enemies(l, at, r, p)) {
++                for (LivingEntity e : Nen.targets(l, at, r, p)) {
+                     Nen.strike(e, p, 14f, 0.03f, as);
+                     U.fling(e, new Vec3(0, -0.6, 0));
+                     if (imprint) U.effect(e, MobEffects.SLOWNESS, Nen.boss(e) ? 20 : 60, 3);
+                 }
+-                if (imprint) Nen.crater(l, p, at.add(0, -0.5, 0), 1.3f, 0.3f, false);
++                Nen.crater(l, p, at.add(0, -0.5, 0), imprint ? 1.3f : 1.0f, 0.3f, false);
+             });
+         }
+         return true;
+     }
+ 
+     static boolean thirdHand(ServerLevel l, ServerPlayer p) {
+-        LivingEntity t = Arts.aim(p, l, 20);
++        LivingEntity t = Nen.aim(p, l, 20);
+         if (t == null) return Abilities.fail(p, "No target to clap");
+         Arts.Move as = Nen.current();
+         boolean crush = Nen.has(p, ID + "_crush"), hold = Nen.has(p, ID + "_hold");
+@@ -157,13 +157,14 @@ final class NenNetero {
+                 U.fling(t, new Vec3(0, -1.8, 0));
+                 Vec3 g = ground(l, t.position());
+                 Vfx.world(l, Vfx.RING, g.add(0, 0.1, 0), null, 5f, 14, GOLD, GOLD2, null);
++                Nen.crater(l, p, g, 1.5f, 0.6f, true);
+             } else {
+                 int stun = hold ? 80 : Nen.has(p, ID + "_third1") ? 60 : 40;
+                 U.effect(t, MobEffects.SLOWNESS, Nen.boss(t) ? Math.min(20, stun / 4) : stun, 9);
+                 U.effect(t, MobEffects.WEAKNESS, stun, 2);
+             }
+             if (hold) {
+-                for (LivingEntity e : U.enemies(l, at, 4, p)) {
++                for (LivingEntity e : Nen.targets(l, at, 4, p)) {
+                     if (e != t) Nen.strike(e, p, 8f, 0.025f, as);
+                 }
+             }
+@@ -181,7 +182,7 @@ final class NenNetero {
+         prayFx(l, p);
+         Vfx.world(l, Vfx.RING, c.add(0, 0.1, 0), null, (float) radius * 2f, 16, GOLD, GOLD2, null);
+         Scheduler.repeat(palms, gap, i -> {
+-            List<LivingEntity> foes = U.enemies(l, c, radius, p);
++            List<LivingEntity> foes = Nen.targets(l, c, radius, p);
+             Vec3 at;
+             if (!foes.isEmpty() && i % 3 != 2) {
+                 at = foes.get(l.getRandom().nextInt(foes.size())).position();
+@@ -190,17 +191,18 @@ final class NenNetero {
+                 at = ground(l, c.add(Math.cos(a) * d, 0, Math.sin(a) * d));
+             }
+             palmFx(l, at, 2.2f);
+-            for (LivingEntity e : U.enemies(l, at, 2.6, p)) {
++            for (LivingEntity e : Nen.targets(l, at, 2.6, p)) {
+                 Nen.hit(e, p, 6f, as);
+                 U.fling(e, new Vec3(0, -0.4, 0));
+             }
++            Nen.impact(l, p, at, 0.9f, true);
+             if (i == palms - 1) Vfx.screenNear(l, c, 28, Vfx.SCREEN_SHAKE, 0.7f, 12, 0);
+         });
+         return true;
+     }
+ 
+     static boolean zeroHand(ServerLevel l, ServerPlayer p) {
+-        LivingEntity t = Arts.aim(p, l, 30);
++        LivingEntity t = Nen.aim(p, l, 30);
+         Vec3 at = t != null ? t.position() : ground(l, U.target(p, 30));
+         Arts.Move as = Nen.current();
+         boolean rose = Nen.has(p, ID + "_rose"), mercy = Nen.has(p, ID + "_mercy");
+@@ -235,7 +237,7 @@ final class NenNetero {
+             Fx.sound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.6f);
+             Guard.blast(p, 80);
+             float base = (30f + poured * 0.35f) * (rose ? 1.5f : 1f);
+-            for (LivingEntity e : U.enemies(l, c, r, p)) {
++            for (LivingEntity e : Nen.targets(l, c, r, p)) {
+                 Nen.strike(e, p, base, 0.12f, as);
+                 Vec3 away = e.position().subtract(c).normalize();
+                 U.fling(e, new Vec3(away.x * 1.8, 1.0, away.z * 1.8));
+diff --git a/src/main/java/com/upgradearsenal/NenPitou.java b/src/main/java/com/upgradearsenal/NenPitou.java
+index 69402fc..c8460b9 100644
+--- a/src/main/java/com/upgradearsenal/NenPitou.java
++++ b/src/main/java/com/upgradearsenal/NenPitou.java
+@@ -108,7 +108,7 @@ final class NenPitou {
+     // ------------------------------------------------------------------ Cat Pounce
+ 
+     static boolean pounce(ServerLevel l, ServerPlayer p) {
+-        LivingEntity t = Arts.aim(p, l, 16 + Nen.level(p) / 2.0);
++        LivingEntity t = Nen.aim(p, l, 16 + Nen.level(p) / 2.0);
+         Arts.Move as = Nen.current();
+         Guard.noFall(p, 60);
+         if (t == null) {
+@@ -149,7 +149,7 @@ final class NenPitou {
+                 if (!t.isAlive()) Arts.resetCooldown(p, ART.m1());
+                 if (chain > 0) {
+                     LivingEntity next = null;
+-                    for (LivingEntity e : U.enemies(l, t.position(), 8, p)) if (e != t && e.isAlive()) next = e;
++                    for (LivingEntity e : Nen.targets(l, t.position(), 8, p)) if (e != t && e.isAlive()) next = e;
+                     if (next != null) leap(l, p, next, as, chain - 1);
+                 }
+             }
+@@ -283,7 +283,8 @@ final class NenPitou {
+             Vfx.world(l, Vfx.BURST, at, null, 2.4f, 12, RGB2, RGB, null);
+             Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.4f);
+             Arts.strike(m, p, 8f, 0.04f);
+-            for (LivingEntity e : U.enemies(l, at, 3, p)) if (e != m) Arts.strike(e, p, 8f, 0.04f);
++            for (LivingEntity e : Nen.targets(l, at, 3, p)) if (e != m) Arts.strike(e, p, 8f, 0.04f);
++            Nen.impact(l, p, m.position(), 1.2f, true);
+         }
+     }
+ 
+@@ -326,7 +327,7 @@ final class NenPitou {
+         try {
+             Vec3 at = victim.position().add(0, victim.getBbHeight() * 0.5, 0);
+             Vfx.world(l, Vfx.SLASH, at, p.getLookAngle(), 3.2f, 8, RGB2, RGB, null);
+-            for (LivingEntity e : U.enemies(l, victim.position(), 3.5, p)) if (e != victim) Nen.hit(e, p, dmg, ART.ult());
++            for (LivingEntity e : Nen.targets(l, victim.position(), 3.5, p)) if (e != victim) Nen.hit(e, p, dmg, ART.ult());
+         } finally {
+             splashing = false;
+         }
+diff --git a/src/main/java/com/upgradearsenal/NenShizuku.java b/src/main/java/com/upgradearsenal/NenShizuku.java
+index 0277741..07f59e6 100644
+--- a/src/main/java/com/upgradearsenal/NenShizuku.java
++++ b/src/main/java/com/upgradearsenal/NenShizuku.java
+@@ -179,7 +179,7 @@ final class NenShizuku {
+             }
+             AABB box = p.getBoundingBox().inflate(range);
+             collect(l, p, box, x -> inCone(p, x, range, 0.75));
+-            for (LivingEntity e : U.enemies(l, p.position(), range + 1, p)) {
++            for (LivingEntity e : Nen.targets(l, p.position(), range + 1, p)) {
+                 Vec3 mid = e.position().add(0, e.getBbHeight() * 0.5, 0);
+                 if (!inCone(p, mid, range, 0.75)) continue;
+                 double dist = mid.distanceTo(mouth);
+@@ -198,7 +198,7 @@ final class NenShizuku {
+     }
+ 
+     static boolean devour(ServerLevel l, ServerPlayer p) {
+-        LivingEntity e = Arts.aim(p, l, 10);
++        LivingEntity e = Nen.aim(p, l, 10);
+         if (e == null) return Abilities.fail(p, "Blinky needs something to bite");
+         float threshold = Nen.has(p, ID + "_r2") ? 0.34f : 0.25f;
+         Vec3 at = e.position().add(0, e.getBbHeight() * 0.5, 0);
+@@ -227,7 +227,9 @@ final class NenShizuku {
+         Vfx.world(l, Vfx.BEAM, mouth, look.scale(range), 1.2f, 8, RGB, RGB2, null);
+         Fx.burst(l, ParticleTypes.POOF, mouth.add(look.scale(3)), 30, 0.8, 0.15);
+         Fx.sound(l, mouth, SoundEvents.LLAMA_SPIT, 1.2f, 0.5f);
+-        for (LivingEntity e : U.enemies(l, p.position(), range + 1, p)) {
++        var wall = U.block(p, range);
++        if (wall != null) Nen.crater(l, p, wall.getLocation(), 1.0f + Math.min(1f, stored * 0.1f), 0.8f, true);
++        for (LivingEntity e : Nen.targets(l, p.position(), range + 1, p)) {
+             if (!inCone(p, e.position().add(0, e.getBbHeight() * 0.5, 0), range, cos)) continue;
+             Arts.strike(e, p, 10f + stored * 4f, 0.03f);
+             U.fling(e, new Vec3(look.x * 1.4, 0.45, look.z * 1.4));
+@@ -250,7 +252,7 @@ final class NenShizuku {
+         Scheduler.repeat(20, 5, i -> {
+             Fx.ring(l, ParticleTypes.CLOUD, c.add(0, -1, 0), radius * (1 - (i % 4) * 0.22), 24);
+             collect(l, p, new AABB(c, c).inflate(radius + 6), x -> true);
+-            for (LivingEntity e : U.enemies(l, c, radius, p)) {
++            for (LivingEntity e : Nen.targets(l, c, radius, p)) {
+                 Vec3 mid = e.position().add(0, e.getBbHeight() * 0.5, 0);
+                 double dist = mid.distanceTo(c);
+                 if (dist < 2.2 && e.getHealth() <= cap && absorb(l, p, e)) continue;
+diff --git a/src/main/java/com/upgradearsenal/NenTest.java b/src/main/java/com/upgradearsenal/NenTest.java
+index be6fad4..e981855 100644
+--- a/src/main/java/com/upgradearsenal/NenTest.java
++++ b/src/main/java/com/upgradearsenal/NenTest.java
+@@ -150,6 +150,26 @@ final class NenTest {
+         check("all_moves", failures == 0 && moves > all.size() * 4, moves + " casts, " + failures + " failed");
+         fake.setHealth(fake.getMaxHealth());
+ 
++        // Nen hurts every creature, not only monsters: a cow beside an area move takes damage, the caster never does.
++        Mob cow = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
++        if (cow != null) {
++            cow.snapTo(fake.getX() + 3, fake.getY(), fake.getZ(), 0f, 0f);
++            cow.setNoAi(true);
++            level.addFreshEntity(cow);
++            List<net.minecraft.world.entity.LivingEntity> near = Nen.targets(level, fake.position(), 8, fake);
++            boolean listed = near.contains(cow) && !near.contains(fake);
++            float cowBefore = cow.getHealth();
++            d.energy = Arts.maxEnergy(d) * 10;
++            boolean fired = NenChrollo.sunAndMoon(level, fake);
++            Scheduler.fastForward(120);
++            boolean hurt = !cow.isAlive() || cow.getHealth() < cowBefore;
++            check("passives_hit", listed && fired && hurt, "cow listed=" + listed + " fired=" + fired + " hp " + cowBefore + " -> " + cow.getHealth());
++            cow.discard();
++        } else {
++            check("passives_hit", false, "could not create a cow");
++        }
++        fake.setHealth(fake.getMaxHealth());
++
+         // The basics grow with level.
+         d.gift = h.id();
+         Nen.setType(d, h.type());
+diff --git a/src/main/java/com/upgradearsenal/NenTree.java b/src/main/java/com/upgradearsenal/NenTree.java
+index befd272..fc1f2c2 100644
+--- a/src/main/java/com/upgradearsenal/NenTree.java
++++ b/src/main/java/com/upgradearsenal/NenTree.java
+@@ -392,12 +392,13 @@ public final class NenTree {
+         Vfx.world(l, Vfx.RING, victim.position().add(0, 0.1, 0), null, 4f + 6f * lv, 16, rgb, 0xFFFFFF, null);
+         Vfx.screenNear(l, at, 16, Vfx.SCREEN_SHAKE, 0.6f + lv, 10, 0);
+         Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 1.3f);
++        Nen.impact(l, a, victim.position(), 0.8f + 0.7f * Math.min(1f, lv), true);
+         Vec3 push = victim.position().subtract(a.position()).normalize();
+         Scheduler.after(1, () -> {
+             if (victim.isAlive()) U.fling(victim, new Vec3(push.x * (1.2 + lv), 0.5, push.z * (1.2 + lv)));
+         });
+         if (Nen.has(a, "nen_ko2")) {
+-            for (LivingEntity e : U.enemies(l, victim.position(), 3 + 2 * lv, a)) {
++            for (LivingEntity e : Nen.targets(l, victim.position(), 3 + 2 * lv, a)) {
+                 if (e != victim) Arts.hit(e, a, dmg * 0.35f / Math.max(0.1f, Arts.power(a)));
+             }
+         }
+diff --git a/src/main/java/com/upgradearsenal/NenUvogin.java b/src/main/java/com/upgradearsenal/NenUvogin.java
+index 0f510ed..0f8ba4e 100644
+--- a/src/main/java/com/upgradearsenal/NenUvogin.java
++++ b/src/main/java/com/upgradearsenal/NenUvogin.java
+@@ -93,7 +93,7 @@ final class NenUvogin {
+     // ------------------------------------------------------------------ helpers
+ 
+     private static Vec3 punchPoint(ServerLevel l, ServerPlayer p, double range) {
+-        LivingEntity t = Arts.aim(p, l, range);
++        LivingEntity t = Nen.aim(p, l, range);
+         if (t != null && t.distanceTo(p) <= range + 1) return t.position();
+         return U.target(p, range);
+     }
+@@ -133,7 +133,7 @@ final class NenUvogin {
+         Scheduler.after(7, () -> {
+             float radius = (float) (3.0 * (shatter ? 1.4 : 1.0) * Math.sqrt(Nen.scale(p)));
+             impactFx(l, at, radius);
+-            for (LivingEntity e : U.enemies(l, at, radius, p)) {
++            for (LivingEntity e : Nen.targets(l, at, radius, p)) {
+                 Nen.strike(e, p, 18f * mult, 0.04f, as);
+                 Vec3 away = e.position().subtract(at).normalize();
+                 U.fling(e, shatter ? new Vec3(away.x * 0.4, 1.3, away.z * 0.4) : new Vec3(away.x * 1.4, 0.5, away.z * 1.4));
+@@ -163,7 +163,7 @@ final class NenUvogin {
+             }
+             Fx.burst(l, ParticleTypes.SONIC_BOOM, eye.add(look.scale(2)), 1, 0, 0);
+         }
+-        for (LivingEntity e : U.enemies(l, eye, range, p)) {
++        for (LivingEntity e : Nen.targets(l, eye, range, p)) {
+             Vec3 to = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(eye);
+             double along = to.dot(look);
+             if (along <= 0) continue;
+@@ -227,7 +227,7 @@ final class NenUvogin {
+             Vfx.world(l, Vfx.PILLAR, at, new Vec3(0, 14, 0), r * 0.4f, 20, RGB2, RGB, null);
+             Vfx.screenNear(l, at, 48, Vfx.SCREEN_FLASH, 0.5f, 8, 0xFFE8C0);
+             Guard.blast(p, 60);
+-            for (LivingEntity e : U.enemies(l, at, r, p)) {
++            for (LivingEntity e : Nen.targets(l, at, r, p)) {
+                 Nen.strike(e, p, 40f, 0.12f, as);
+                 Vec3 away = e.position().subtract(at).normalize();
+                 U.fling(e, new Vec3(away.x * 2, 0.9, away.z * 2));
+@@ -241,7 +241,7 @@ final class NenUvogin {
+                         Vfx.world(l, Vfx.RING, at.add(0, 0.1, 0), null, rr * 2f, 18, RGB, RGB2, null);
+                         Vfx.screenNear(l, at, rr + 10, Vfx.SCREEN_SHAKE, 0.5f, 10, 0);
+                         Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 1f, 0.5f);
+-                        for (LivingEntity e : U.enemies(l, at, rr, p)) Nen.strike(e, p, 12f, 0.03f, as);
++                        for (LivingEntity e : Nen.targets(l, at, rr, p)) Nen.strike(e, p, 12f, 0.03f, as);
+                     });
+                 }
+             }
+@@ -288,10 +288,11 @@ final class NenUvogin {
+             Vfx.world(l, Vfx.RING, at.add(0, 0.1, 0), null, 6f, 14, RGB, RGB2, null);
+             Fx.burst(l, ParticleTypes.LARGE_SMOKE, at, 16, 1.2, 0.03);
+             Fx.sound(l, at, SoundEvents.RAVAGER_STEP, 2f, 0.5f);
+-            for (LivingEntity e : U.enemies(l, at, 4, p)) {
++            for (LivingEntity e : Nen.targets(l, at, 4, p)) {
+                 Nen.hit(e, p, 6f, as);
+                 U.fling(e, e.position().subtract(at).normalize().scale(0.8).add(0, 0.4, 0));
+             }
++            Nen.impact(l, p, at, 1.2f, true);
+         });
+         return true;
+     }
+@@ -316,7 +317,7 @@ final class NenUvogin {
+             Vec3 next = pos[0].add(look.scale(step)).add(0, -0.015 * i, 0);
+             var clip = l.clip(new ClipContext(pos[0], next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+             LivingEntity struck = null;
+-            for (LivingEntity e : U.enemies(l, next, 2.0, p)) { struck = e; break; }
++            for (LivingEntity e : Nen.targets(l, next, 2.0, p)) { struck = e; break; }
+             Vec3 at = clip.getType() == HitResult.Type.BLOCK ? clip.getLocation() : next;
+             Vfx.world(l, Vfx.ORB, at, null, 0.7f, 3, 0x8A7A68, 0x5A4E42, null);
+             Fx.burst(l, ParticleTypes.SMOKE, at, 3, 0.2, 0.01);
+@@ -325,11 +326,12 @@ final class NenUvogin {
+                 Vfx.world(l, Vfx.SHARDS, at, look.scale(-1), 2.2f, 20, 0x8A7A68, 0x5A4E42, null);
+                 Vfx.world(l, Vfx.BURST, at, null, 2f, 10, RGB, RGB2, null);
+                 Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 1f, 0.9f);
+-                for (LivingEntity e : U.enemies(l, at, 2.8, p)) {
++                for (LivingEntity e : Nen.targets(l, at, 2.8, p)) {
+                     Nen.strike(e, p, 14f, 0.03f, as);
+                     U.fling(e, look.scale(1.1).add(0, 0.4, 0));
+                 }
+                 if (clip.getType() == HitResult.Type.BLOCK) Nen.crater(l, p, at, 1.2f, 0.8f, true);
++                else if (struck != null) Nen.impact(l, p, at, 1.0f, true);
+             }
+             pos[0] = next;
+         });
+-- 
+2.49.0.windows.1
+
