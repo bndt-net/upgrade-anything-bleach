@@ -75,6 +75,9 @@ final class Abilities {
         // In Creative the held item picks the set on every path (Unbound.keys): a Zanpakuto the Soul Reaper's, a Quincy
         // item the Quincy's, the Fullbring Focus the Fullbringer's. Outside Creative this is the player's own path.
         int keys = Unbound.keys(player);
+        if (Delayed.holdingKey(player, ability)) {
+            return; // the key's own repeat while a Cero gathers: keep charging (owner report 2026-12-05)
+        }
         Delayed.pressing(ability); // a Cero held to charge answers to this key's release
         int cooldown;
         try {
@@ -100,6 +103,7 @@ final class Abilities {
         READY.remove(player.getUUID());
         AIR_SHUNPO.remove(player.getUUID());
         Techniques.forget(player);
+        com.bleachmod.net.KeySet.forget(player);
         Arts.forget(player);
         PathEvents.forget(player);
         Unbound.forget(player);
@@ -114,7 +118,7 @@ final class Abilities {
 
     // ------------------------------------------------------------------ the Soul Reaper's key routing (shared with the HUD)
 
-    /** Sneak + Z wears or takes off the Hollow Mask once it is earned (stage 4, or any stage in Creative), or while worn. */
+    /** Second set + Z wears or takes off the Hollow Mask once it is earned (stage 4, or any stage in Creative), or while worn. */
     static boolean maskKey(Player player, boolean sneak) {
         return sneak && (Progression.get(player).masked() || Unbound.active(player) || Progression.get(player).stage() >= Stage.VISORED);
     }
@@ -160,7 +164,7 @@ final class Abilities {
     }
 
     private static int releaseKey(ServerPlayer player) {
-        if (maskKey(player, player.isShiftKeyDown())) {
+        if (maskKey(player, KeySlots.second(player))) {
             return mask(player);
         }
         if (mayRelease(player)) {
@@ -171,7 +175,7 @@ final class Abilities {
     }
 
     private static int kido(ServerPlayer player) {
-        PathTechniques.use(player, kidoArt(player, player.isShiftKeyDown()));
+        PathTechniques.use(player, kidoArt(player, KeySlots.second(player)));
         return 0;
     }
 
@@ -228,7 +232,7 @@ final class Abilities {
         ServerLevel level = (ServerLevel) player.level();
         if (data.masked()) {
             float cost = CombatStats.COST_CERO * Skills.bonus(player, SkillStat.CERO_COST);
-            boolean paid = !Unbound.active(player) && cost > 0f;
+            boolean paid = !Unbound.free(player) && cost > 0f;
             if (!Unbound.pay(player, cost)) {
                 return 0;
             }
@@ -257,11 +261,11 @@ final class Abilities {
         ZanpakutoSpirit.Form released = releasedForm(player);
         if (released == null) {
             // Sealed (or no sword of one's own in hand): the Zanjutsu Cut, Sneak + V Senka.
-            PathTechniques.use(player, sealedArt(player.isShiftKeyDown()));
+            PathTechniques.use(player, sealedArt(KeySlots.second(player)));
             return 0;
         }
         // Each technique keeps its own cooldown (see Techniques), so the key itself has none.
-        Techniques.use(player, released.technique(player.isShiftKeyDown()), ZanpakutoItem.formOf(player.getMainHandItem()));
+        Techniques.use(player, released.technique(KeySlots.second(player)), ZanpakutoItem.formOf(player.getMainHandItem()));
         return 0;
     }
 
@@ -347,7 +351,7 @@ final class Abilities {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.mask_missing"));
             return 0;
         }
-        if (!Unbound.active(player) && data.reiatsu() < CombatStats.MASK_MIN_REIATSU) {
+        if (!Unbound.free(player) && data.reiatsu() < CombatStats.MASK_MIN_REIATSU) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.no_reiatsu"));
             return 0;
         }

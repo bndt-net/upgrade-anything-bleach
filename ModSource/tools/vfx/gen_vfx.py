@@ -24,7 +24,7 @@ import vfx_defs  # noqa: E402
 
 SPRITES = ["wisp", "mote", "crescent", "ring", "shard", "ember", "spark", "dust", "streak", "butterfly", "rift", "glow",
            "shoji", "sword", "silhouette", "petal", "flake", "flame", "bolt", "burst", "wing", "crest", "paper", "vein",
-           "stitch", "icewing", "petal2", "blade", "segment", "hitmark", "hollowmark", "mobmark"]
+           "stitch", "icewing", "petal2", "blade", "segment", "hitmark", "hollowmark", "mobmark", "acid"]
 SHAPES = {"point": "POINT", "sphere": "SPHERE", "ring": "RING", "disc": "DISC", "line": "LINE", "cone": "CONE",
           "pring": "PRING", "box": "BOX", "field": "FIELD"}
 FACING = {"camera": "FACE_CAMERA", "y": "FACE_AXIS_Y", "flat": "FACE_FLAT", "dir": "FACE_TOWARD_DIR",

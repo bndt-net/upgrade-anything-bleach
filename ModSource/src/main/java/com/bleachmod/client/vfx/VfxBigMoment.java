@@ -133,6 +133,11 @@ final class VfxBigMoment {
     private static final boolean[] FIRED = new boolean[SLOTS];
     /** The owner rode a shot when the slot was taken: the beam then ends when the shot is gone. */
     private static final boolean[] RODE = new boolean[SLOTS];
+    /**
+     * The slot's effect belongs to the camera's own player seen from its eyes ({@link VfxOwnView}): the shader keeps the
+     * middle of the screen clear and dims the border less; a beam starts ahead of and below the eye. Riding slots refresh it.
+     */
+    private static final boolean[] OWN = new boolean[SLOTS];
     private static final double[] PX = new double[SLOTS], PY = new double[SLOTS], PZ = new double[SLOTS];
     private static final double[] HX = new double[SLOTS], HY = new double[SLOTS], HZ = new double[SLOTS];
     private static final float[] DX = new float[SLOTS], DY = new float[SLOTS], DZ = new float[SLOTS], LEVEL = new float[SLOTS];
@@ -189,8 +194,10 @@ final class VfxBigMoment {
 
     /** {@code lift}: shape centre this many blocks (times scale) above the origin. */
     private static void add(VfxInstance e, float lift, int shape, int body, int rim, float seconds, float radius, float height, int flags) {
-        boolean ok = add(e.x, e.y + lift * e.scale, e.z, e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f, shape, body, rim, seconds, radius, height,
-                flags);
+        // the owner is passed so a release on the camera's own player in first person is drawn for its eyes; none of these
+        // shapes rides or aims, so nothing else changes
+        boolean ok = add(e, e.x, e.y + lift * e.scale, e.z, e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f, shape, body, rim, seconds,
+                radius, height, flags);
         if (!ok && (flags & GLOW) != 0) {
             // no slot (or the pass is off): the afterglow still lights the ground through the attack lights
             VfxLight.add(e.x, e.y + lift * e.scale, e.z, 0f, 0f, 1f, 0f, VfxLight.POINT, radius * 3f + 5f, rim, 1.4f, 0f, 0f, 1,
@@ -254,6 +261,7 @@ final class VfxBigMoment {
                 END[i] = -1;
                 FIRED[i] = false;
                 RODE[i] = ride && owner.follow != null;
+                OWN[i] = owner != null && owner.own;
                 if (ride) {
                     // a beam's tail stays where the shot started; the head (and a vortex) rides the instance
                     x = shape == BEAM ? owner.x0 : owner.x;
@@ -324,6 +332,7 @@ final class VfxBigMoment {
                         DZ[i] = o.dz;
                     }
                     LEVEL[i] = o.chargeLevel();
+                    OWN[i] = o.own;
                 }
             }
             if (END[i] >= 0 && now - END[i] > VfxTune.BIG_RIDE_FADE_TICKS) {
@@ -337,6 +346,7 @@ final class VfxBigMoment {
         for (int i = 0; i < SLOTS; i++) {
             LIVE[i] = false;
             OWNER[i] = null;
+            OWN[i] = false;
         }
     }
 
@@ -479,6 +489,33 @@ final class VfxBigMoment {
                         dy = (float) (vy / len);
                         dz = (float) (vz / len);
                     }
+                    if (OWN[i] && len > 0.05) {
+                        // the shooter's own view: the beam leaves from where the charge was held (ahead of the eye and
+                        // under the crosshair, square to the aim) and runs up into the head on the crosshair, thinner and
+                        // never wider than a small share of the head's distance: the orb at the mouth visibly becomes the
+                        // shot going where the player aims, instead of a beam wrapping the camera
+                        double gap = Math.min(VfxTune.OWN_BEAM_GAP, len);
+                        double ux = -dx * dy, uy = 1.0 - dy * dy, uz = -dz * dy;
+                        double ul = Math.sqrt(ux * ux + uy * uy + uz * uz);
+                        double drop = ul > 1.0e-4 ? VfxTune.OWN_BEAM_DROP / ul : 0.0;
+                        x += dx * gap - ux * drop;
+                        y += dy * gap - uy * drop;
+                        z += dz * gap - uz * drop;
+                        vx = hx - x;
+                        vy = hy - y;
+                        vz = hz - z;
+                        len = Math.max(0.01, Math.sqrt(vx * vx + vy * vy + vz * vz));
+                        dx = (float) (vx / len);
+                        dy = (float) (vy / len);
+                        dz = (float) (vz / len);
+                        double ex = hx - cp.x, ey = hy - cp.y, ez = hz - cp.z;
+                        float headDist = (float) Math.sqrt(ex * ex + ey * ey + ez * ez);
+                        radius = Math.min(radius * VfxTune.OWN_BEAM_RADIUS, headDist * VfxTune.OWN_BEAM_FIT);
+                        // and never wider at its near end than a small share of that end's distance (the tail sits 1.8
+                        // blocks off; without this cap it read as a pale disc over the bottom of the screen)
+                        double tx = x - cp.x, ty = y - cp.y, tz = z - cp.z;
+                        radius = Math.min(radius, (float) Math.sqrt(tx * tx + ty * ty + tz * tz) * VfxTune.OWN_BEAM_TAIL_FIT);
+                    }
                     if (len > VfxTune.CERO_BEAM_MAX) {
                         x = hx - dx * VfxTune.CERO_BEAM_MAX;
                         y = hy - dy * VfxTune.CERO_BEAM_MAX;
@@ -490,7 +527,9 @@ final class VfxBigMoment {
                     x = hx;
                     y = hy;
                     z = hz;
-                    if (o.firstPerson && SHAPE[i] == VORTEX) {
+                    if (SHAPE[i] == VORTEX && OWN[i]) {
+                        radius *= VfxTune.OWN_VORTEX;          // held at the mouth, under the crosshair (VfxOwnView)
+                    } else if (o.firstPerson && SHAPE[i] == VORTEX) {
                         radius *= VfxTune.CHARGE_VORTEX_FP;
                     }
                 }
@@ -522,9 +561,10 @@ final class VfxBigMoment {
                 case 0 -> b.putVec4(r(BODY[i]), g(BODY[i]), bl(BODY[i]), SHAPE[i]);
                 case 1 -> b.putVec4(r(RIM[i]), g(RIM[i]), bl(RIM[i]), LENGTH[i]);
                 case 2 -> b.putVec4(FRADIUS[i], FHEIGHT[i], FYAW[i], FLAGS[i]);
-                // w: 1 if a charge fired, + 2 while the slot rides its effect (the shader fades it on END, not on its length)
+                // w: 1 if a charge fired, + 2 while the slot rides its effect (the shader fades it on END, not on its length),
+                // + 4 when it is seen from its own player's eyes (VfxOwnView)
                 default -> b.putVec4(FPITCH[i], LEVEL[i], END[i] < 0 ? -1f : (VfxMesh.clock() - END[i] + VfxMesh.partial()) / 20f,
-                        (FIRED[i] ? 1f : 0f) + (OWNER[i] != null ? 2f : 0f));
+                        (FIRED[i] ? 1f : 0f) + (OWNER[i] != null ? 2f : 0f) + (OWN[i] ? 4f : 0f));
             }
         }
         for (; n < SLOTS; n++) {

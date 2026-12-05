@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.combat.Hollow;
+import com.bleachmod.combat.CombatHooks;
 import com.bleachmod.combat.Unbound;
 import com.bleachmod.core.ModKeys;
 import com.bleachmod.progression.Progression;
@@ -244,7 +245,7 @@ public final class SkillEffects {
         }
         // Kaidō: sneak and stand still to turn Reiatsu into health.
         if (still && player.isShiftKeyDown() && player.getHealth() < player.getMaxHealth() && Skills.has(player, "kd_kaido")
-                && (Unbound.active(player) || soul.reiatsu() >= SkillTree.KAIDO_COST && Progression.spend(player, SkillTree.KAIDO_COST))) {
+                && (Unbound.free(player) || soul.reiatsu() >= SkillTree.KAIDO_COST && Progression.spend(player, SkillTree.KAIDO_COST))) {
             player.heal(SkillTree.KAIDO_HEAL);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 3, 0.35, 0.4, 0.35, 0.0);
         }
@@ -433,8 +434,7 @@ public final class SkillEffects {
         try {
             AABB box = victim.getBoundingBox().inflate(SkillTree.SOKOTSU_RADIUS);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e == victim || foe(player, e))) {
-                e.setInvulnerableTime(0);
-                e.hurtServer(level, player.damageSources().playerAttack(player), amount);
+                CombatHooks.hurtIgnoringCooldown(level, e, player.damageSources().playerAttack(player), amount);
             }
         } finally {
             echo = false;

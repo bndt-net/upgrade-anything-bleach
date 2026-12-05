@@ -83,7 +83,7 @@ final class Jinzen {
             SoulAffinity.onJinzenSecond(stack, usedTicks / TICKS_PER_SECOND);
             Imprint.addToStack(player, stack, CombatStats.JINZEN_IMPRINT_PER_SECOND * times);
             player.sendOverlayMessage(Component.translatable("message.bleachmod.jinzen_imprint",
-                    Imprint.get(stack), CombatStats.IMPRINT_MAX));
+                    Imprint.get(stack), CombatStats.imprintMax()));
         } else {
             int seconds = stack.getOrDefault(CombatComponents.JINZEN_SECONDS.get(), 0) + times;
             stack.set(CombatComponents.JINZEN_SECONDS.get(), seconds);

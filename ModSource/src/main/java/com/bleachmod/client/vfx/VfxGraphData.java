@@ -38,6 +38,16 @@ final class VfxGraphData {
     static final VfxGraph.Effect ENCROACHMENT_LATE = eEncroachmentLate();
     /** Variant: (variant) the Broken Chain trial past a third: the links circle tighter and faster */
     static final VfxGraph.Effect ENCROACHMENT_MID = eEncroachmentMid();
+    /** Variant: (variant) spiritual-pressure aura, tier 0 Faint: what the aura shell does round it */
+    static final VfxGraph.Effect PRESSURE_AURA_0 = ePressureAura0();
+    /** Variant: (variant) spiritual-pressure aura, tier 1 Present: what the aura shell does round it */
+    static final VfxGraph.Effect PRESSURE_AURA_1 = ePressureAura1();
+    /** Variant: (variant) spiritual-pressure aura, tier 2 Heavy: what the aura shell does round it */
+    static final VfxGraph.Effect PRESSURE_AURA_2 = ePressureAura2();
+    /** Variant: (variant) spiritual-pressure aura, tier 3 Crushing: what the aura shell does round it */
+    static final VfxGraph.Effect PRESSURE_AURA_3 = ePressureAura3();
+    /** Variant: (variant) spiritual-pressure aura, tier 4 Overwhelming: what the aura shell does round it */
+    static final VfxGraph.Effect PRESSURE_AURA_4 = ePressureAura4();
 
     static {
         BY_KIND[VfxKind.RELEASE_SHIKAI.ordinal()] = eReleaseShikai();
@@ -159,6 +169,9 @@ final class VfxGraphData {
         BY_KIND[VfxKind.SONIDO.ordinal()] = eSonido();
         BY_KIND[VfxKind.HIERRO_ON.ordinal()] = eHierroOn();
         BY_KIND[VfxKind.HIERRO_BLOCK.ordinal()] = eHierroBlock();
+        BY_KIND[VfxKind.ACID_TRAIL.ordinal()] = eAcidTrail();
+        BY_KIND[VfxKind.ACID_SPLASH.ordinal()] = eAcidSplash();
+        BY_KIND[VfxKind.ACID_MUZZLE.ordinal()] = eAcidMuzzle();
         BY_KIND[VfxKind.DEVOUR.ordinal()] = eDevour();
         BY_KIND[VfxKind.ENCROACHMENT.ordinal()] = eEncroachment();
         BY_KIND[VfxKind.GRAN_REY_CERO_CHARGE.ordinal()] = eGranReyCeroCharge();
@@ -1135,11 +1148,13 @@ final class VfxGraphData {
                         m(VfxGraph.MDECAL).t(2).life(60).r(1.4f, 1.4f).alpha(0.75f).col(VfxTune.BANKAI_BLACK, VfxGraph.NONE, VfxGraph.NONE).decal(VfxMesh.DECAL_CRACK).blend().sec());
     }
 
-    /** a thin blue-white streak */
+    /** Heilig Pfeil in flight: a hard white arrowhead over a blue-white bloom, a blue streak behind it shedding motes */
     private static VfxGraph.Effect eQuincyArrowTrail() {
         return fx("QUINCY_ARROW_TRAIL", 12, VfxTune.BUDGET_MEDIUM, VfxTune.QUINCY_BLUE).moving()
-                .layers(p().t(0, 12).rate(0.6f).spr(1, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.SPHERE, 0.0f, 0.1f).vj(0.01f).life(6, 10).size(0.05f, 0.02f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(0.9f, 0.0f, 0.5f).sec().glow())
-                .meshes(m(VfxGraph.MRIBBON).t(0).w(0.13f).alpha(0.95f).scroll(0.0f).points(6.0f).col(VfxGraph.C, VfxTune.WHITE, VfxGraph.NONE).band(VfxMesh.BAND_SOFT),
+                .layers(p().t(0, 12).n(1.0f).spr(8, VfxGraph.FIX, 1, 2, 4).life(2, 2).size(0.42f, 0.36f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C_LIGHT).a(1.0f, 0.0f, 0.4f).facing(BleachParticle.FACE_TOWARD_DIR).follow().glow(),
+                        p().t(0, 12).every(2).n(1.0f).spr(11, VfxGraph.FIX, 0, 2, 4).life(3, 3).size(0.34f, 0.14f, VfxTune.IN_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.75f, 0.0f, 0.6f).glow(),
+                        p().t(0, 12).rate(0.9f).spr(1, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.SPHERE, 0.0f, 0.1f).vj(0.01f).life(6, 10).size(0.06f, 0.02f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(0.9f, 0.0f, 0.5f).sec().glow())
+                .meshes(m(VfxGraph.MRIBBON).t(0).w(0.15f).alpha(0.95f).scroll(0.0f).points(6.0f).col(VfxGraph.C, VfxTune.WHITE, VfxGraph.NONE).band(VfxMesh.BAND_SOFT),
                         m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 3.5f).alpha(0.6f).grow(1).fx(0).follow().once());
     }
 
@@ -2316,13 +2331,13 @@ final class VfxGraphData {
     /** an empowered Soul Reaper hit (direction length = the role, see VfxKind.HIT_*): a flare in the player's spirit colour, a clean crescent nick across it like a sword's edge, a thin ring, a few sparks */
     private static VfxGraph.Effect eEmpoweredHit() {
         return fx("EMPOWERED_HIT", 8, VfxTune.BUDGET_SMALL, VfxTune.SHIKAI_PALE)
-                .layers(p().t(0, 1).spr(11, VfxGraph.FIX, 0, 2, 4).life(3, 3).size(0.18f, 0.324f, VfxTune.OUT_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.9f, 0.0f, 0.6f).glow(),
-                        p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).life(4, 4).size(0.153f, 0.045f, VfxTune.IN_CUBIC).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.4f).glow(),
-                        p().t(0, 1).spr(19, VfxGraph.AGE, 0, 5, 4).life(5, 5).size(0.108f, 0.288f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.45f).roll(true, 0.0f, 0.0f).glow(),
+                .layers(p().t(0, 1).spr(11, VfxGraph.FIX, 0, 2, 4).life(3, 3).size(0.22f, 0.396f, VfxTune.OUT_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.9f, 0.0f, 0.6f).glow(),
+                        p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).life(4, 4).size(0.187f, 0.055f, VfxTune.IN_CUBIC).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.4f).glow(),
+                        p().t(0, 1).spr(19, VfxGraph.AGE, 0, 5, 4).life(5, 5).size(0.132f, 0.35200000000000004f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.45f).roll(true, 0.0f, 0.0f).glow(),
                         p().t(0, 1).spr(29, VfxGraph.FIX, 0, 8, 4).life(5, 5).size(0.26f, 0.36f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_PLANE).roll(true, 0.0f, 0.0f).glow(),
-                        p().t(0, 1).n(5.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(55.0f).v(0.0f, 0.0f).vf(0.16f, 0.3f).drag(0.8f).life(3, 5).size(0.09f, 0.027f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
+                        p().t(0, 1).n(7.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(55.0f).v(0.0f, 0.0f).vf(0.18f, 0.34f).drag(0.8f).life(3, 6).size(0.11f, 0.033f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
                         p().t(1, 2).n(2.0f).spr(8, VfxGraph.FIX, 1, 2, 4).shape(VfxGraph.SPHERE, 0.0f, 0.05f).v(0.22f, 0.32f).drag(0.75f).life(3, 3).size(0.2f, 0.06f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(0.8f, 0.0f, 0.6f).facing(BleachParticle.FACE_VEL).sec().glow())
-                .meshes(m(VfxGraph.MRING).t(0).life(6).r(0.08f, 0.42f).ease(VfxTune.OUT_CUBIC).w(0.05f).alpha(0.8f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxGraph.C_DARK).normalDir(),
+                .meshes(m(VfxGraph.MRING).t(0).life(6).r(0.08f, 0.58f).ease(VfxTune.OUT_CUBIC).w(0.06f).alpha(0.85f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxGraph.C_DARK).normalDir(),
                         m(VfxGraph.MSHAKE).t(0).life(2).r(5.0f, 5.0f).alpha(0.3f).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MLIGHT).t(0).life(4).r(0.0f, 2.5f).alpha(0.5f).grow(1).fx(0));
     }
@@ -2335,9 +2350,9 @@ final class VfxGraphData {
                         p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).life(5, 5).size(0.14f, 0.05f, VfxTune.IN_CUBIC).col(VfxTune.BANKAI_BLACK, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.4f),
                         p().t(0, 1).spr(19, VfxGraph.AGE, 0, 5, 4).life(5, 5).size(0.11f, 0.28f, VfxTune.OUT_CUBIC).col(VfxGraph.C, VfxTune.TENSA_RED).a(1.0f, 0.0f, 0.45f).roll(true, 0.0f, 0.0f).glow(),
                         p().t(0, 1).spr(29, VfxGraph.FIX, 0, 8, 4).life(5, 5).size(0.26f, 0.36f, VfxTune.OUT_CUBIC).col(VfxGraph.C, VfxTune.TENSA_RED).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_PLANE).roll(true, 0.0f, 0.0f).glow(),
-                        p().t(0, 1).n(5.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(55.0f).v(0.0f, 0.0f).vf(0.16f, 0.3f).drag(0.8f).life(3, 5).size(0.09f, 0.027f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.TENSA_RED).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
+                        p().t(0, 1).n(7.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(55.0f).v(0.0f, 0.0f).vf(0.18f, 0.34f).drag(0.8f).life(3, 6).size(0.11f, 0.033f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.TENSA_RED).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
                         p().t(0, 2).n(1.0f).spr(0, VfxGraph.AGE, 0, 4, 4).shape(VfxGraph.SPHERE, 0.0f, 0.06f).vj(0.015f).life(6, 8).size(0.16f, 0.05f, VfxTune.IN_CUBIC).col(VfxTune.BANKAI_BLACK, Integer.MIN_VALUE).a(0.8f, 0.0f, 0.5f).sec())
-                .meshes(m(VfxGraph.MRING).t(0).life(6).r(0.08f, 0.42f).ease(VfxTune.OUT_CUBIC).w(0.05f).alpha(0.8f).col(VfxGraph.C, VfxGraph.NONE, VfxTune.BANKAI_BLACK).normalDir(),
+                .meshes(m(VfxGraph.MRING).t(0).life(6).r(0.08f, 0.58f).ease(VfxTune.OUT_CUBIC).w(0.06f).alpha(0.85f).col(VfxGraph.C, VfxGraph.NONE, VfxTune.BANKAI_BLACK).normalDir(),
                         m(VfxGraph.MSHAKE).t(0).life(2).r(5.0f, 5.0f).alpha(0.3f).at(0.0f, 1.0f, 0.0f));
     }
 
@@ -2363,7 +2378,7 @@ final class VfxGraphData {
                         p().t(0, 1).spr(29, VfxGraph.FIX, 2, 8, 4).life(6, 6).size(0.1f, 0.4f, VfxTune.OUT_CUBIC).col(VfxGraph.C_LIGHT, VfxGraph.C).a(1.0f, 0.0f, 0.55f).facing(BleachParticle.FACE_PLANE).glow(),
                         p().t(1, 2).spr(29, VfxGraph.FIX, 2, 8, 4).life(5, 5).size(0.08f, 0.26f, VfxTune.OUT_CUBIC).col(VfxGraph.C, VfxGraph.C_DARK).a(0.7f, 0.0f, 0.5f).facing(BleachParticle.FACE_PLANE).roll(false, 30.0f, 0.0f).sec().glow(),
                         p().t(0, 1).n(3.0f).spr(8, VfxGraph.FIX, 1, 2, 4).shape(VfxGraph.LINE, 0.0f, 0.04f).l(-0.55f, 0.0f).vf(-0.05f, -0.02f).drag(0.8f).life(3, 5).size(0.2f, 0.08f, VfxTune.LINEAR).col(VfxGraph.C_LIGHT, VfxGraph.C).a(0.85f, 0.0f, 0.6f).facing(BleachParticle.FACE_TOWARD_DIR).glow(),
-                        p().t(0, 1).n(4.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(55.0f).v(0.0f, 0.0f).vf(0.16f, 0.3f).drag(0.8f).life(3, 5).size(0.09f, 0.027f, VfxTune.LINEAR).col(VfxGraph.C_LIGHT, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
+                        p().t(0, 1).n(4.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(55.0f).v(0.0f, 0.0f).vf(0.18f, 0.34f).drag(0.8f).life(3, 6).size(0.11f, 0.033f, VfxTune.LINEAR).col(VfxGraph.C_LIGHT, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
                         p().t(1, 2).n(3.0f).spr(1, VfxGraph.FIX, 1, 3, 4).shape(VfxGraph.SPHERE, 0.05f, 0.2f).vj(0.02f).life(4, 6).size(0.05f, 0.03f, VfxTune.LINEAR).col(VfxGraph.C_LIGHT, VfxGraph.C).a(1.0f, 0.0f, 0.5f).sec().glow())
                 .meshes(m(VfxGraph.MSHAKE).t(0).life(2).r(5.0f, 5.0f).alpha(0.3f).at(0.0f, 1.0f, 0.0f));
     }
@@ -2382,39 +2397,47 @@ final class VfxGraphData {
                         m(VfxGraph.MLIGHT).t(0).life(4).r(0.0f, 3.0f).alpha(0.5f).grow(1).fx(0).at(0.0f, 0.5f, 0.0f));
     }
 
-    /** Rend: a glint at the drawn-back hand, then three bone-white claw arcs with dark-red trailing edges sweep 90 degrees; three red score lines hang in the air (scale = reach / 3.5) */
+    /** Rend: a glint at the drawn-back hand, then three broad bone-white claw arcs with dark-red trailing edges sweep 95 degrees; a big red claw rake hangs in the air, bone chips and a puff of dark-red mist fall from it (scale = reach / 3.5) */
     private static VfxGraph.Effect eRend() {
-        return fx("REND", 14, VfxTune.BUDGET_SMALL, VfxTune.HOLLOW_RED)
-                .layers(p().t(0, 1).spr(19, VfxGraph.AGE, 0, 5, 4).at(0.4f, 0.15f, -0.25f).life(3, 3).size(0.0875f, 0.35f, VfxTune.OUT_CUBIC).col(VfxTune.HOLLOW_BONE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.5f).roll(true, 0.0f, 0.0f).glow(),
-                        p().t(4, 5).spr(30, VfxGraph.FIX, 0, 11, 4).at(0.0f, 0.0f, 1.7f).life(8, 8).size(0.55f, 0.6f, VfxTune.LINEAR).col(VfxTune.CERO_RED, VfxTune.HOLLOW_RED).a(0.95f, 0.0f, 0.6f).facing(BleachParticle.FACE_PLANE).roll(false, 35.0f, 0.0f).bright(),
-                        p().t(3, 4).n(5.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 1.6f, 2.0f).cone(40.0f).v(0.08f, 0.16f).drag(0.85f).life(4, 7).size(0.09f, 0.03f, VfxTune.LINEAR).col(VfxTune.HOLLOW_BONE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).sec().glow())
+        return fx("REND", 16, VfxTune.BUDGET_SMALL, VfxTune.HOLLOW_RED)
+                .layers(p().t(0, 1).spr(19, VfxGraph.AGE, 0, 5, 4).at(0.4f, 0.15f, -0.25f).life(3, 3).size(0.125f, 0.5f, VfxTune.OUT_CUBIC).col(VfxTune.HOLLOW_BONE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.5f).roll(true, 0.0f, 0.0f).glow(),
+                        p().t(4, 5).spr(30, VfxGraph.FIX, 0, 11, 4).at(0.0f, 0.0f, 1.7f).life(12, 12).size(0.8f, 1.05f, VfxTune.OUT_CUBIC).col(VfxTune.CERO_RED, VfxTune.HOLLOW_RED).a(1.0f, 0.05f, 0.55f).facing(BleachParticle.FACE_PLANE).roll(false, 35.0f, 0.0f).bright(),
+                        p().t(4, 5).spr(11, VfxGraph.FIX, 0, 2, 4).at(0.0f, 0.0f, 1.7f).life(4, 4).size(0.7f, 0.4f, VfxTune.IN_CUBIC).col(VfxTune.HOLLOW_RED, Integer.MIN_VALUE).a(0.6f, 0.0f, 0.6f).sec().glow(),
+                        p().t(3, 4).n(8.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 1.6f, 2.0f).cone(45.0f).v(0.1f, 0.2f).drag(0.85f).life(4, 8).size(0.14f, 0.04f, VfxTune.LINEAR).col(VfxTune.HOLLOW_BONE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
+                        p().t(4, 5).n(4.0f).spr(4, VfxGraph.RANDF, 0, 4, 4).shape(VfxGraph.SPHERE, 0.0f, 0.35f).at(0.0f, 0.0f, 1.7f).v(0.04f, 0.1f).vu(0.04f, 0.1f).drag(0.94f).grav(0.04f).life(10, 14).size(0.09f, 0.06f, VfxTune.LINEAR).col(VfxTune.HOLLOW_BONE, VfxTune.HOLLOW_BONE).a(1.0f, 0.0f, 0.3f).roll(true, 0.0f, 0.3f).sec().bright(),
+                        p().t(4, 5).n(3.0f).spr(7, VfxGraph.AGE, 0, 4, 4).shape(VfxGraph.SPHERE, 0.0f, 0.3f).at(0.0f, 0.0f, 1.7f).v(0.02f, 0.05f).drag(0.9f).life(12, 16).size(0.25f, 0.6f, VfxTune.OUT_CUBIC).col(VfxTune.HOLLOW_RED, VfxTune.CERO_BLACK).a(0.45f, 0.05f, 0.6f).sec())
                 .meshes(m(VfxGraph.MSOUND).t(1).snd("bleachmod:technique.slash", 0.8f, 0.65f),
-                        m(VfxGraph.MARC).t(2).life(7).r(2.2f, 2.2f).w(0.11f).alpha(1.0f).span(90.0f).sweep(3).col(VfxTune.HOLLOW_BONE, VfxTune.WHITE, VfxTune.HOLLOW_RED).at(0.0f, 0.28f, -0.2f).roll(-18.0f, 0.0f),
-                        m(VfxGraph.MARC).t(2).life(7).r(2.35f, 2.35f).w(0.11f).alpha(1.0f).span(90.0f).sweep(3).col(VfxTune.HOLLOW_BONE, VfxTune.WHITE, VfxTune.HOLLOW_RED).at(0.0f, 0.0f, -0.2f).roll(-18.0f, 0.0f),
-                        m(VfxGraph.MARC).t(2).life(7).r(2.2f, 2.2f).w(0.11f).alpha(1.0f).span(90.0f).sweep(3).col(VfxTune.HOLLOW_BONE, VfxTune.WHITE, VfxTune.HOLLOW_RED).at(0.0f, -0.28f, -0.2f).roll(-18.0f, 0.0f),
-                        m(VfxGraph.MSHAKE).t(2).life(3).r(4.0f, 4.0f).alpha(0.3f).at(0.0f, 1.0f, 0.0f),
+                        m(VfxGraph.MARC).t(2).life(10).r(2.2f, 2.2f).w(0.2f).alpha(1.0f).span(95.0f).sweep(3).col(VfxTune.HOLLOW_BONE, VfxTune.WHITE, VfxTune.HOLLOW_RED).at(0.0f, 0.3f, -0.2f).roll(-18.0f, 0.0f),
+                        m(VfxGraph.MARC).t(2).life(10).r(2.35f, 2.35f).w(0.22f).alpha(1.0f).span(95.0f).sweep(3).col(VfxTune.HOLLOW_BONE, VfxTune.WHITE, VfxTune.HOLLOW_RED).at(0.0f, 0.0f, -0.2f).roll(-18.0f, 0.0f),
+                        m(VfxGraph.MARC).t(2).life(10).r(2.2f, 2.2f).w(0.2f).alpha(1.0f).span(95.0f).sweep(3).col(VfxTune.HOLLOW_BONE, VfxTune.WHITE, VfxTune.HOLLOW_RED).at(0.0f, -0.3f, -0.2f).roll(-18.0f, 0.0f),
+                        m(VfxGraph.MLIGHT).t(2).life(6).r(0.0f, 3.0f).alpha(0.45f).grow(1).fx(0),
+                        m(VfxGraph.MSHAKE).t(2).life(3).r(4.0f, 4.0f).alpha(0.4f).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MLIGHT).t(2).life(6).r(0.0f, 4.0f).alpha(0.7f).grow(1).fx(0));
     }
 
     /** Bala in flight: a short hard bolt, a white core in a red shell, its tail tapering behind; a flat ring at the fist on the first tick only; no smoke */
     private static VfxGraph.Effect eBalaTrail() {
         return fx("BALA_TRAIL", 12, VfxTune.BUDGET_SMALL, VfxTune.CERO_RED).moving()
-                .layers(p().t(0, 12).n(1.0f).spr(11, VfxGraph.FIX, 1, 2, 4).life(2, 2).size(0.16f, 0.14f, VfxTune.LINEAR).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.4f).glow(),
-                        p().t(0, 12).every(2).n(1.0f).spr(11, VfxGraph.FIX, 0, 2, 4).life(3, 3).size(0.3f, 0.12f, VfxTune.IN_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.8f, 0.0f, 0.6f).glow())
+                .layers(p().t(0, 12).n(1.0f).spr(11, VfxGraph.FIX, 1, 2, 4).life(2, 2).size(0.26f, 0.22f, VfxTune.LINEAR).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.4f).glow(),
+                        p().t(0, 12).n(1.0f).spr(30, VfxGraph.FIX, 1, 11, 4).life(2, 2).size(0.3f, 0.26f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(0.9f, 0.0f, 0.4f).facing(BleachParticle.FACE_TOWARD_DIR).follow().glow(),
+                        p().t(0, 12).every(2).n(1.0f).spr(11, VfxGraph.FIX, 0, 2, 4).life(3, 3).size(0.45f, 0.16f, VfxTune.IN_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.8f, 0.0f, 0.6f).glow(),
+                        p().t(0, 12).rate(0.5f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.SPHERE, 0.0f, 0.08f).v(0.02f, 0.05f).vf(-0.12f, -0.06f).drag(0.85f).life(3, 5).size(0.08f, 0.03f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).sec().glow())
                 .meshes(m(VfxGraph.MSOUND).t(0).snd("bleachmod:technique.cero_fire", 0.45f, 1.9f).once(),
                         m(VfxGraph.MRING).t(0).life(5).r(0.05f, 0.4f).w(0.05f).alpha(0.9f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxGraph.C_DARK).normalDir().once(),
-                        m(VfxGraph.MRIBBON).t(0).w(0.11f).alpha(1.0f).scroll(0.0f).points(3.0f).col(VfxGraph.C, VfxTune.WHITE, VfxTune.HOLLOW_RED).band(VfxMesh.BAND_SOFT),
+                        m(VfxGraph.MRIBBON).t(0).w(0.16f).alpha(1.0f).scroll(0.0f).points(3.0f).col(VfxGraph.C, VfxTune.WHITE, VfxTune.HOLLOW_RED).band(VfxMesh.BAND_SOFT),
                         m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 3.0f).alpha(0.6f).grow(1).fx(0).follow().once());
     }
 
-    /** a Bala hits: one tick of a white point, a red four-point star and six sparks; no scorch, no decal */
+    /** a Bala hits: one tick of a white point, a hard red four-point star, a thin red shock ring facing the shot, ten sparks and a red blink of light; no scorch, no decal */
     private static VfxGraph.Effect eBalaImpact() {
-        return fx("BALA_IMPACT", 6, VfxTune.BUDGET_SMALL, VfxTune.CERO_RED)
-                .layers(p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).life(2, 2).size(0.22f, 0.3f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.5f).glow(),
-                        p().t(1, 2).spr(30, VfxGraph.FIX, 1, 11, 4).life(4, 4).size(0.18f, 0.32f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_PLANE).glow(),
-                        p().t(1, 2).spr(11, VfxGraph.FIX, 0, 2, 4).life(3, 3).size(0.3f, 0.2f, VfxTune.IN_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.7f, 0.0f, 0.6f).sec().glow(),
-                        p().t(0, 1).n(6.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.SPHERE, 0.0f, 0.1f).v(0.15f, 0.28f).vu(0.05f, 0.15f).drag(0.86f).grav(0.01f).life(3, 5).size(0.08f, 0.04f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow())
+        return fx("BALA_IMPACT", 8, VfxTune.BUDGET_SMALL, VfxTune.CERO_RED)
+                .layers(p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).life(2, 2).size(0.34f, 0.42f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.5f).glow(),
+                        p().t(1, 2).spr(30, VfxGraph.FIX, 1, 11, 4).life(5, 5).size(0.3f, 0.6f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_PLANE).glow(),
+                        p().t(1, 2).spr(11, VfxGraph.FIX, 0, 2, 4).life(3, 3).size(0.5f, 0.3f, VfxTune.IN_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.75f, 0.0f, 0.6f).sec().glow(),
+                        p().t(0, 1).n(10.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.SPHERE, 0.0f, 0.1f).v(0.18f, 0.34f).vu(0.05f, 0.15f).drag(0.86f).grav(0.01f).life(3, 6).size(0.11f, 0.04f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow())
                 .meshes(m(VfxGraph.MSOUND).t(0).snd("bleachmod:technique.cero_impact", 0.35f, 1.9f),
+                        m(VfxGraph.MRING).t(0).life(5).r(0.08f, 0.75f).ease(VfxTune.OUT_CUBIC).w(0.05f).alpha(0.9f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxGraph.C_DARK).normalDir(),
+                        m(VfxGraph.MLIGHT).t(0).life(4).r(0.0f, 2.4f).alpha(0.5f).grow(1).fx(0),
                         m(VfxGraph.MLIGHT).t(0).life(4).r(0.0f, 3.0f).alpha(0.7f).grow(1).fx(0));
     }
 
@@ -2441,19 +2464,65 @@ final class VfxGraphData {
                 .layers(p().t(0, 1).spr(3, VfxGraph.FIX, 0, 4, 4).at(0.0f, 0.05f, 0.0f).vu(0.3f, 0.3f).life(6, 6).size(0.42f, 0.38f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.WHITE).a(0.85f, 0.1f, 0.3f).facing(BleachParticle.FACE_FLAT).glow(),
                         p().t(1, 2).spr(3, VfxGraph.FIX, 1, 4, 4).at(0.0f, 0.05f, 0.0f).vu(0.3f, 0.3f).life(6, 6).size(0.4f, 0.36f, VfxTune.LINEAR).col(VfxGraph.C, VfxGraph.C).a(0.6f, 0.1f, 0.3f).facing(BleachParticle.FACE_FLAT).sec().glow(),
                         p().t(0, 6).n(1.0f).spr(8, VfxGraph.FIX, 1, 2, 4).shape(VfxGraph.RING, 0.32f, 0.36f).h(0.1f, 0.3f).vu(0.28f, 0.28f).life(4, 6).size(0.18f, 0.08f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(0.8f, 0.0f, 0.5f).facing(BleachParticle.FACE_AXIS_Y).glow(),
-                        p().t(6, 7).spr(28, VfxGraph.FIX, 5, 6, 4).at(0.0f, 1.25f, 0.28f).life(6, 6).size(0.24f, 0.32f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_AXIS_Y).glow(),
+                        p().t(6, 7).spr(28, VfxGraph.FIX, 5, 6, 4).at(0.0f, 1.25f, 0.28f).life(7, 7).size(0.32f, 0.46f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_AXIS_Y).glow(),
                         p().t(6, 7).spr(11, VfxGraph.FIX, 1, 2, 4).at(0.0f, 1.25f, 0.3f).life(2, 2).size(0.3f, 0.35f, VfxTune.LINEAR).col(VfxTune.WHITE, Integer.MIN_VALUE).a(0.9f, 0.0f, 0.5f).reduced().glow(),
                         p().t(7, 8).n(4.0f).spr(1, VfxGraph.FIX, 1, 3, 4).shape(VfxGraph.BOX, 0.22f, 0.36f).h(1.4f, 1.5f).vj(0.01f).drag(0.96f).grav(0.02f).life(10, 14).size(0.04f, 0.03f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.DUST).a(1.0f, 0.0f, 0.4f).bright())
                 .meshes(m(VfxGraph.MSOUND).t(6).snd("bleachmod:technique.hierro", 0.9f, 1.0f).at(0.0f, 1.0f, 0.0f),
+                        m(VfxGraph.MRING).t(0).life(7).r(0.55f, 0.42f).ease(VfxTune.OUT_CUBIC).w(0.05f).alpha(0.8f).col(VfxTune.WHITE, VfxGraph.NONE, VfxGraph.C).at(0.0f, 0.1f, 0.0f).ground(),
+                        m(VfxGraph.MRING).t(6).life(6).r(0.1f, 0.9f).ease(VfxTune.OUT_CUBIC).w(0.04f).alpha(0.85f).col(VfxTune.WHITE, VfxGraph.NONE, VfxGraph.C).at(0.0f, 1.25f, 0.3f).normalDir(),
+                        m(VfxGraph.MLIGHT).t(6).life(5).r(0.0f, 2.6f).alpha(0.4f).grow(1).fx(0).at(0.0f, 1.25f, 0.0f),
                         m(VfxGraph.MLIGHT).t(0).life(8).r(0.0f, 3.0f).alpha(0.4f).grow(1).fx(0).at(0.0f, 1.0f, 0.0f));
     }
 
-    /** a blow on Hierro: one tick of a pale plate facing the attacker and a fan of five sparks thrown back along the blow; a metal tick */
+    /** a blow on Hierro: a pale steel plate facing the attacker with a hard white pin where the blow landed, a thin steel ring, a fan of nine sparks thrown back along the blow and a cold blink; a metal tick */
     private static VfxGraph.Effect eHierroBlock() {
-        return fx("HIERRO_BLOCK", 6, VfxTune.BUDGET_SMALL, VfxTune.HIERRO_STEEL)
-                .layers(p().t(0, 1).spr(28, VfxGraph.FIX, 5, 6, 4).life(3, 3).size(0.3f, 0.36f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_PLANE).glow(),
-                        p().t(0, 1).n(5.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(40.0f).v(-0.32f, -0.2f).drag(0.8f).life(3, 5).size(0.12f, 0.04f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow())
-                .meshes(m(VfxGraph.MSOUND).t(0).snd("bleachmod:technique.hierro", 0.45f, 1.9f));
+        return fx("HIERRO_BLOCK", 8, VfxTune.BUDGET_SMALL, VfxTune.HIERRO_STEEL)
+                .layers(p().t(0, 1).spr(28, VfxGraph.FIX, 5, 6, 4).life(4, 4).size(0.42f, 0.6f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_PLANE).glow(),
+                        p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).life(2, 2).size(0.22f, 0.1f, VfxTune.LINEAR).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.5f).glow(),
+                        p().t(0, 1).n(9.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(50.0f).v(-0.36f, -0.2f).vu(0.02f, 0.08f).drag(0.82f).grav(0.02f).life(4, 7).size(0.15f, 0.04f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow())
+                .meshes(m(VfxGraph.MSOUND).t(0).snd("bleachmod:technique.hierro", 0.45f, 1.9f),
+                        m(VfxGraph.MRING).t(0).life(4).r(0.06f, 0.6f).ease(VfxTune.OUT_CUBIC).w(0.04f).alpha(0.85f).col(VfxTune.WHITE, VfxGraph.NONE, VfxGraph.C).normalDir(),
+                        m(VfxGraph.MLIGHT).t(0).life(3).r(0.0f, 2.0f).alpha(0.4f).grow(1).fx(0));
+    }
+
+    /** Acid Spit in flight: a glossy green gob with a yellow crown and a hard glint riding the shot, a thin slimy streak behind it, drips falling off it and droplets spattered sideways, a faint fume */
+    private static VfxGraph.Effect eAcidTrail() {
+        return fx("ACID_TRAIL", 12, VfxTune.BUDGET_SMALL, VfxTune.ACID).moving()
+                .layers(p().t(0, 12).n(1.0f).spr(32, VfxGraph.FIX, 0, 7, 4).life(2, 2).size(0.22f, 0.2f, VfxTune.LINEAR).col(VfxTune.ACID_YELLOW, VfxGraph.C).a(1.0f, 0.0f, 0.3f).facing(BleachParticle.FACE_TOWARD_DIR).follow().bright(),
+                        p().t(0, 12).every(2).n(1.0f).spr(11, VfxGraph.FIX, 0, 2, 4).life(3, 3).size(0.34f, 0.2f, VfxTune.IN_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.45f, 0.0f, 0.6f).follow().glow(),
+                        p().t(0, 12).every(2).n(1.0f).spr(32, VfxGraph.FIX, 1, 7, 4).shape(VfxGraph.SPHERE, 0.0f, 0.08f).vu(-0.02f, 0.0f).vf(-0.05f, -0.02f).drag(0.96f).grav(0.035f).life(10, 14).size(0.07f, 0.05f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.ACID_DEEP).a(1.0f, 0.0f, 0.3f).bright(),
+                        p().t(0, 12).rate(0.5f).spr(32, VfxGraph.FIX, 2, 7, 4).shape(VfxGraph.SPHERE, 0.05f, 0.12f).v(0.03f, 0.07f).vf(-0.08f, -0.04f).drag(0.94f).grav(0.03f).life(8, 12).size(0.06f, 0.04f, VfxTune.LINEAR).col(VfxTune.ACID_YELLOW, VfxGraph.C).a(1.0f, 0.0f, 0.3f).sec().bright(),
+                        p().t(0, 12).rate(0.3f).spr(7, VfxGraph.AGE, 0, 4, 4).shape(VfxGraph.SPHERE, 0.0f, 0.1f).vu(0.01f, 0.03f).drag(0.95f).curl(0.4f).life(12, 18).size(0.08f, 0.22f, VfxTune.OUT_CUBIC).col(VfxGraph.C, VfxTune.SMOKE).a(0.3f, 0.1f, 0.6f).sec())
+                .meshes(m(VfxGraph.MRIBBON).t(0).w(0.06f).alpha(0.85f).scroll(0.0f).points(3.0f).col(VfxGraph.C, VfxTune.ACID_YELLOW, VfxTune.ACID_DEEP).band(VfxMesh.BAND_SOFT),
+                        m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 2.5f).alpha(0.5f).grow(1).fx(0).follow().once());
+    }
+
+    /** Acid Spit lands: a green-white pop, a splash star and droplets thrown up and raining back, a ragged corrosive stain that hisses with bubbles and a thin fume, then dries (4 s) */
+    private static VfxGraph.Effect eAcidSplash() {
+        return fx("ACID_SPLASH", 80, VfxTune.BUDGET_MEDIUM, VfxTune.ACID)
+                .layers(p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).life(2, 2).size(0.36f, 0.44999999999999996f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.6f).reduced().glow(),
+                        p().t(0, 1).spr(19, VfxGraph.AGE, 0, 5, 4).life(7, 7).size(0.21f, 0.39f, VfxTune.OUT_CUBIC).col(VfxGraph.C_LIGHT, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.45f).roll(true, 0.0f, 0.0f).glow(),
+                        p().t(0, 1).spr(32, VfxGraph.FIX, 3, 7, 4).life(6, 6).size(0.2f, 0.5f, VfxTune.OUT_CUBIC).col(VfxTune.ACID_YELLOW, VfxGraph.C).a(1.0f, 0.0f, 0.5f).roll(true, 0.0f, 0.0f).bright(),
+                        p().t(0, 1).n(12.0f).spr(32, VfxGraph.FIX, 2, 7, 4).shape(VfxGraph.SPHERE, 0.0f, 0.15f).v(0.08f, 0.2f).vu(0.15f, 0.32f).drag(0.97f).grav(0.045f).life(10, 16).size(0.07f, 0.05f, VfxTune.LINEAR).col(VfxTune.ACID_YELLOW, VfxGraph.C).a(1.0f, 0.0f, 0.3f).bright(),
+                        p().t(1, 2).n(5.0f).spr(32, VfxGraph.FIX, 1, 7, 4).shape(VfxGraph.SPHERE, 0.0f, 0.1f).v(0.04f, 0.1f).vu(0.2f, 0.3f).drag(0.97f).grav(0.05f).life(12, 16).size(0.06f, 0.05f, VfxTune.LINEAR).col(VfxGraph.C, VfxTune.ACID_DEEP).a(1.0f, 0.0f, 0.3f).sec().bright(),
+                        p().t(0, 1).spr(32, VfxGraph.FIX, 3, 7, 4).life(10, 10).size(0.3f, 0.55f, VfxTune.OUT_CUBIC).col(VfxTune.ACID_YELLOW, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_FLAT).roll(true, 0.0f, 0.0f).ground().bright(),
+                        p().t(2, 3).spr(32, VfxGraph.FIX, 4, 7, 4).life(76, 76).size(0.5f, 0.55f, VfxTune.OUT_CUBIC).col(VfxGraph.C, VfxTune.ACID_DEEP).a(0.9f, 0.05f, 0.45f).facing(BleachParticle.FACE_FLAT).roll(true, 0.0f, 0.0f).ground().bright(),
+                        p().t(3, 60).rate(0.45f).spr(32, VfxGraph.FIX, 5, 7, 4).shape(VfxGraph.DISC, 0.0f, 0.42f).life(7, 11).size(0.03f, 0.1f, VfxTune.OUT_BACK).col(VfxTune.ACID_YELLOW, VfxGraph.C).a(1.0f, 0.05f, 0.2f).facing(BleachParticle.FACE_FLAT).ground().bright(),
+                        p().t(3, 50).rate(0.25f).spr(1, VfxGraph.FIX, 2, 3, 4).shape(VfxGraph.DISC, 0.0f, 0.4f).vu(0.04f, 0.08f).drag(0.94f).grav(0.01f).life(5, 8).size(0.05f, 0.03f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxTune.ACID_YELLOW).a(1.0f, 0.0f, 0.4f).sec().ground().bright(),
+                        p().t(2, 56).rate(0.2f).spr(7, VfxGraph.AGE, 0, 4, 4).shape(VfxGraph.DISC, 0.0f, 0.4f).vu(0.02f, 0.04f).drag(0.96f).curl(0.4f).life(20, 30).size(0.15f, 0.45f, VfxTune.OUT_CUBIC).col(VfxGraph.C, VfxTune.SMOKE).a(0.32f, 0.1f, 0.6f).sec().ground())
+                .meshes(m(VfxGraph.MSOUND).t(0).snd("entity.slime.squish", 0.8f, 1.3f),
+                        m(VfxGraph.MSOUND).t(1).snd("block.lava.extinguish", 0.45f, 1.7f),
+                        m(VfxGraph.MDECAL).t(1).life(90).r(0.9f, 0.9f).alpha(0.6f).col(VfxTune.ACID_DEEP, VfxGraph.NONE, VfxGraph.NONE).decal(VfxMesh.DECAL_SCORCH).blend().sec(),
+                        m(VfxGraph.MLIGHT).t(0).life(10).r(0.0f, 3.0f).alpha(0.6f).grow(1).fx(0));
+    }
+
+    /** Acid Spit leaves the mouth: a spray of drops flung along the shot, a few droplets falling short, a small wet ring and a puff of fume */
+    private static VfxGraph.Effect eAcidMuzzle() {
+        return fx("ACID_MUZZLE", 10, VfxTune.BUDGET_SMALL, VfxTune.ACID)
+                .layers(p().t(0, 1).spr(32, VfxGraph.FIX, 6, 7, 4).life(5, 5).size(0.26f, 0.42f, VfxTune.OUT_CUBIC).col(VfxTune.ACID_YELLOW, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_TOWARD_DIR).bright(),
+                        p().t(0, 1).n(10.0f).spr(32, VfxGraph.FIX, 2, 7, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(25.0f).vu(0.02f, 0.06f).vf(0.12f, 0.3f).drag(0.9f).grav(0.04f).life(6, 10).size(0.07f, 0.05f, VfxTune.LINEAR).col(VfxTune.ACID_YELLOW, VfxGraph.C).a(1.0f, 0.0f, 0.3f).bright(),
+                        p().t(0, 1).n(3.0f).spr(7, VfxGraph.AGE, 0, 4, 4).shape(VfxGraph.SPHERE, 0.0f, 0.08f).vu(0.01f, 0.03f).vf(0.02f, 0.05f).drag(0.9f).life(10, 14).size(0.08f, 0.22f, VfxTune.OUT_CUBIC).col(VfxGraph.C, VfxTune.SMOKE).a(0.35f, 0.05f, 0.6f).sec())
+                .meshes(m(VfxGraph.MRING).t(0).life(5).r(0.05f, 0.42f).w(0.04f).alpha(0.85f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxTune.ACID_DEEP).normalDir());
     }
 
     /** a kill eaten: the remains break into motes that curve into the eater's chest over 10 ticks, then a red flash there (direction = to the eater's chest, its length the distance; colour HOLLOW_RED or pale gold) */
@@ -2680,9 +2749,9 @@ final class VfxGraphData {
                         p().t(0, 1).spr(11, VfxGraph.FIX, 0, 2, 4).life(4, 4).size(0.19f, 0.3f, VfxTune.OUT_CUBIC).col(VfxGraph.C_DARK, Integer.MIN_VALUE).a(0.95f, 0.0f, 0.6f).bright(),
                         p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).life(4, 4).size(0.12f, 0.04f, VfxTune.IN_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.4f).glow(),
                         p().t(0, 1).spr(30, VfxGraph.FIX, 0, 11, 4).life(5, 5).size(0.26f, 0.36f, VfxTune.OUT_CUBIC).col(VfxTune.HOLLOW_BONE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_PLANE).roll(true, 0.0f, 0.0f).glow(),
-                        p().t(0, 1).n(5.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(55.0f).v(0.0f, 0.0f).vf(0.16f, 0.3f).drag(0.8f).life(3, 5).size(0.09f, 0.027f, VfxTune.LINEAR).col(VfxTune.HOLLOW_BONE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
+                        p().t(0, 1).n(7.0f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.CONE, 0.0f, 0.05f).cone(55.0f).v(0.0f, 0.0f).vf(0.18f, 0.34f).drag(0.8f).life(3, 6).size(0.11f, 0.033f, VfxTune.LINEAR).col(VfxTune.HOLLOW_BONE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_VEL).glow(),
                         p().t(1, 2).n(2.0f).spr(4, VfxGraph.RANDF, 0, 4, 4).shape(VfxGraph.SPHERE, 0.0f, 0.05f).v(0.08f, 0.14f).vu(0.03f, 0.08f).drag(0.92f).grav(0.03f).life(5, 7).size(0.04f, 0.03f, VfxTune.LINEAR).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.4f).roll(true, 0.0f, 0.4f).sec())
-                .meshes(m(VfxGraph.MRING).t(0).life(6).r(0.08f, 0.42f).ease(VfxTune.OUT_CUBIC).w(0.05f).alpha(0.8f).col(VfxTune.HOLLOW_BONE, VfxGraph.NONE, VfxGraph.C_DARK).normalDir(),
+                .meshes(m(VfxGraph.MRING).t(0).life(6).r(0.08f, 0.58f).ease(VfxTune.OUT_CUBIC).w(0.06f).alpha(0.85f).col(VfxTune.HOLLOW_BONE, VfxGraph.NONE, VfxGraph.C_DARK).normalDir(),
                         m(VfxGraph.MSHAKE).t(0).life(2).r(5.0f, 5.0f).alpha(0.3f).at(0.0f, 1.0f, 0.0f));
     }
 
@@ -3371,10 +3440,13 @@ final class VfxGraphData {
     /** a Heilig Pfeil striking (position = where it hit, direction = its flight; played by the client when an arrow ends against something, so every arrow of Licht Regen lands): a blue-white star, a thin ring, a few shards */
     private static VfxGraph.Effect eReishiImpact() {
         return fx("REISHI_IMPACT", 10, VfxTune.BUDGET_SMALL, VfxTune.QUINCY_BLUE)
-                .layers(p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).life(2, 2).size(0.5f, 0.6f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.6f).reduced().glow(),
-                        p().t(0, 1).spr(29, VfxGraph.FIX, 1, 8, 4).life(5, 5).size(0.3f, 0.7f, VfxTune.OUT_QUART).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_PLANE).glow(),
-                        p().t(0, 1).n(4.0f).spr(29, VfxGraph.FIX, 3, 8, 4).shape(VfxGraph.SPHERE, 0.0f, 0.1f).v(0.15f, 0.3f).vu(0.05f, 0.12f).drag(0.9f).grav(0.02f).life(6, 9).size(0.1f, 0.05f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.4f).facing(BleachParticle.FACE_VEL).glow())
-                .meshes(m(VfxGraph.MRING).t(0).life(5).r(0.1f, 0.9f).ease(VfxTune.OUT_QUART).w(0.04f).alpha(0.9f).col(VfxTune.QUINCY_WHITE, VfxGraph.NONE, VfxTune.BLUT_BLUE).normalDir(),
+                .layers(p().t(0, 1).spr(11, VfxGraph.FIX, 1, 2, 4).life(2, 2).size(0.6f, 0.75f, VfxTune.OUT_CUBIC).col(VfxTune.WHITE, Integer.MIN_VALUE).a(1.0f, 0.0f, 0.6f).reduced().glow(),
+                        p().t(0, 1).spr(29, VfxGraph.FIX, 1, 8, 4).life(6, 6).size(0.4f, 0.95f, VfxTune.OUT_QUART).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.5f).facing(BleachParticle.FACE_PLANE).glow(),
+                        p().t(0, 1).spr(11, VfxGraph.FIX, 0, 2, 4).life(4, 4).size(0.7f, 0.3f, VfxTune.IN_CUBIC).col(VfxGraph.C, Integer.MIN_VALUE).a(0.7f, 0.0f, 0.6f).sec().glow(),
+                        p().t(0, 1).n(7.0f).spr(29, VfxGraph.FIX, 3, 8, 4).shape(VfxGraph.SPHERE, 0.0f, 0.1f).v(0.15f, 0.32f).vu(0.05f, 0.12f).drag(0.9f).grav(0.02f).life(6, 10).size(0.13f, 0.05f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(1.0f, 0.0f, 0.4f).facing(BleachParticle.FACE_VEL).glow(),
+                        p().t(1, 2).n(4.0f).spr(1, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.SPHERE, 0.0f, 0.25f).vu(0.02f, 0.05f).drag(0.92f).life(8, 12).size(0.06f, 0.02f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C).a(0.9f, 0.0f, 0.5f).sec().glow())
+                .meshes(m(VfxGraph.MRING).t(0).life(6).r(0.1f, 1.1f).ease(VfxTune.OUT_QUART).w(0.05f).alpha(0.9f).col(VfxTune.QUINCY_WHITE, VfxGraph.NONE, VfxTune.BLUT_BLUE).normalDir(),
+                        m(VfxGraph.MLIGHT).t(0).life(4).r(0.0f, 2.4f).alpha(0.45f).grow(1).fx(0),
                         m(VfxGraph.MLIGHT).t(0).life(4).r(0.0f, 3.0f).alpha(0.6f).grow(1).fx(0));
     }
 
@@ -4196,6 +4268,47 @@ final class VfxGraphData {
                         m(VfxGraph.MRING).t(42).life(7).r(2.4f, 0.2f).ease(VfxTune.IN_CUBIC).w(0.1f).alpha(0.9f).col(VfxTune.QUINCY_WHITE, VfxGraph.NONE, VfxGraph.C).at(0.0f, 1.1f, 0.0f).normalDir(),
                         m(VfxGraph.MLIGHT).t(0).life(30).r(0.0f, 6.5f).alpha(1.2f).grow(2).fx(2).halo(0.3f),
                         m(VfxGraph.MLIGHT).t(0).life(12).r(0.0f, 7.0f).alpha(1.5f).grow(40).fx(0).halo(0.4f).at(0.0f, 1.1f, 0.0f));
+    }
+
+    /** (variant) spiritual-pressure aura, tier 0 Faint: what the aura shell does round it */
+    private static VfxGraph.Effect ePressureAura0() {
+        return fx("PRESSURE_AURA_0", 20, VfxTune.BUDGET_PRESSURE, VfxTune.SHIKAI_BLUE).loop()
+                .layers()
+                .meshes();
+    }
+
+    /** (variant) spiritual-pressure aura, tier 1 Present: what the aura shell does round it */
+    private static VfxGraph.Effect ePressureAura1() {
+        return fx("PRESSURE_AURA_1", 20, VfxTune.BUDGET_PRESSURE, VfxTune.SHIKAI_BLUE).loop()
+                .layers(p().t(0, 20).n(0.05f).spr(1, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.RING, 0.1f, 0.4f).h(1.9000000000000001f, 2.6f).vu(0.015f, 0.03f).drag(0.97f).curl(0.5f).life(22, 32).size(0.06f, 0.03f, VfxTune.LINEAR).col(VfxGraph.C_LIGHT, VfxTune.WHITE).a(0.8f, 0.15f, 0.5f).sec().noFirst().glow())
+                .meshes();
+    }
+
+    /** (variant) spiritual-pressure aura, tier 2 Heavy: what the aura shell does round it */
+    private static VfxGraph.Effect ePressureAura2() {
+        return fx("PRESSURE_AURA_2", 20, VfxTune.BUDGET_PRESSURE, VfxTune.SHIKAI_BLUE).loop()
+                .layers(p().t(0, 20).n(0.1f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.RING, 0.25f, 0.5f).h(0.1f, 1.4f).v(0.0f, 0.01f).vu(0.18000000000000002f, 0.28f).drag(0.95f).life(10, 16).size(0.07f, 0.03f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C_LIGHT).a(0.95f, 0.05f, 0.5f).facing(BleachParticle.FACE_VEL).noFirst().glow(),
+                        p().t(0, 20).n(0.05f).spr(1, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.RING, 0.1f, 0.4f).h(2.2f, 3.0f).vu(0.015f, 0.03f).drag(0.97f).curl(0.5f).life(22, 32).size(0.06f, 0.03f, VfxTune.LINEAR).col(VfxGraph.C_LIGHT, VfxTune.WHITE).a(0.8f, 0.15f, 0.5f).sec().noFirst().glow())
+                .meshes();
+    }
+
+    /** (variant) spiritual-pressure aura, tier 3 Crushing: what the aura shell does round it */
+    private static VfxGraph.Effect ePressureAura3() {
+        return fx("PRESSURE_AURA_3", 20, VfxTune.BUDGET_PRESSURE, VfxTune.SHIKAI_BLUE).loop()
+                .layers(p().t(0, 1).n(1.0f).spr(3, VfxGraph.AGE, 0, 4, 4).life(20, 20).size(0.6f, 1.6f, VfxTune.OUT_CUBIC).col(VfxGraph.C_LIGHT, VfxGraph.C).a(0.5f, 0.05f, 0.7f).facing(BleachParticle.FACE_FLAT).ground().glow(),
+                        p().t(0, 20).n(0.2f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.RING, 0.25f, 0.5f).h(0.1f, 1.4f).v(0.0f, 0.01f).vu(0.2f, 0.31f).drag(0.95f).life(10, 16).size(0.07f, 0.03f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C_LIGHT).a(0.95f, 0.05f, 0.5f).facing(BleachParticle.FACE_VEL).noFirst().glow(),
+                        p().t(0, 20).n(0.05f).spr(1, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.RING, 0.1f, 0.4f).h(2.5f, 3.4000000000000004f).vu(0.015f, 0.03f).drag(0.97f).curl(0.5f).life(22, 32).size(0.06f, 0.03f, VfxTune.LINEAR).col(VfxGraph.C_LIGHT, VfxTune.WHITE).a(0.8f, 0.15f, 0.5f).sec().noFirst().glow())
+                .meshes();
+    }
+
+    /** (variant) spiritual-pressure aura, tier 4 Overwhelming: what the aura shell does round it */
+    private static VfxGraph.Effect ePressureAura4() {
+        return fx("PRESSURE_AURA_4", 20, VfxTune.BUDGET_PRESSURE, VfxTune.SHIKAI_BLUE).loop()
+                .layers(p().t(0, 1).n(1.0f).spr(3, VfxGraph.AGE, 0, 4, 4).life(20, 20).size(0.8f, 2.4f, VfxTune.OUT_CUBIC).col(VfxGraph.C_LIGHT, VfxGraph.C).a(0.7f, 0.05f, 0.7f).facing(BleachParticle.FACE_FLAT).ground().glow(),
+                        p().t(0, 20).n(0.15f).spr(7, VfxGraph.AGE, 0, 4, 4).shape(VfxGraph.RING, 0.5f, 0.8f).at(0.0f, 0.1f, 0.0f).v(0.08f, 0.14f).vu(0.0f, 0.01f).drag(0.9f).life(18, 26).size(0.2f, 0.45f, VfxTune.OUT_CUBIC).col(VfxTune.DUST, Integer.MIN_VALUE).a(0.45f, 0.1f, 0.6f).roll(true, 0.0f, 0.02f).sec().ground(),
+                        p().t(0, 20).n(0.25f).spr(6, VfxGraph.RANDF, 0, 2, 4).shape(VfxGraph.RING, 0.25f, 0.5f).h(0.1f, 1.4f).v(0.0f, 0.01f).vu(0.22000000000000003f, 0.33999999999999997f).drag(0.95f).life(10, 16).size(0.07f, 0.03f, VfxTune.LINEAR).col(VfxTune.WHITE, VfxGraph.C_LIGHT).a(0.95f, 0.05f, 0.5f).facing(BleachParticle.FACE_VEL).noFirst().glow(),
+                        p().t(0, 20).n(0.05f).spr(1, VfxGraph.RANDF, 0, 3, 4).shape(VfxGraph.RING, 0.1f, 0.4f).h(2.8f, 3.8000000000000003f).vu(0.015f, 0.03f).drag(0.97f).curl(0.5f).life(22, 32).size(0.06f, 0.03f, VfxTune.LINEAR).col(VfxGraph.C_LIGHT, VfxTune.WHITE).a(0.8f, 0.15f, 0.5f).sec().noFirst().glow())
+                .meshes();
     }
 
     private VfxGraphData() {

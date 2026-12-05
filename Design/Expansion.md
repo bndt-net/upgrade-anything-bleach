@@ -152,9 +152,13 @@ Ability keys move to **Z, X, C, V**, with modifier combinations for the rest, re
 | --- | --- |
 | Release (cycle form) | Z |
 | Special technique | X |
-| Second technique | Sneak + X |
-| Hollow Mask / Blut Vene | C |
-| Shunpo / Hirenkyaku / Bringer Light | V |
+| Second technique (Soul Reaper only) | X on ability set II. Only a Soul Reaper has two sets (the sword's second technique, Bakudo, the Visored's mask): tap Sneak (or the "Switch ability set" key) to switch between set I and set II; it stays until switched back. The Quincy, the Fullbringer and the Hollow have one set since 2026-12-05: stage, form and the held item pick what a key does (`Paths.md`, "Keys by role") |
+| Fourth move: Kido / Blut Vene (Sankt Zwinger in Vollständig) / the Fullbringer's Soul Pull or its form's heavy blow / Acid Spit, Pounce, Hierro | C |
+| Shunpo / Hirenkyaku / Bringer Light / Lunge, Sonído | V |
+| Vollständig (Quincy, stage 3) | Z with the bow in hand |
+| Resurrección (Hollow, stage 4) | Z with the Sealed Blade in hand |
+| Cero Doble, Descorrer (Arrancar) | use the Sealed Blade; sneak and use it |
+| Change the Fullbring | sneak and use the Fullbring Focus, out of a form |
 | Charm screen | Sneak + C |
 
 All are rebindable in Controls. Check for clashes with vanilla and JourneyMap defaults and report any.
@@ -528,24 +532,30 @@ The plain `hollow_bait` (one random ordinary Hollow, 20–60 s, not in Soul Soci
 - On top of that, unchanged: player-on-player pressure needs the pvp rule, the pack's opt-in (`pvpAllowed`) and band 1 at most; the Sekkiseki Pendant takes one band off; Sekkiseki suppression and cuffs make a rating 0; sneaking and the Menos Cloak make your pressing rating 0.
 - Mobs keep feeling pressure as in `Progression.md` (Slowness and Weakness from a Spiritual Pressure player in reach, no fight from band 3, flee from gap 70; Hollows and Arrancar never refuse a fight; bosses only press). A player off the path never presses anything: their rating is latent Reiatsu, 10 at most, below every band.
 
-### 24.2 The outrank indicator
+### 24.2 The outrank indicator: how a being's pressure stands against yours
 
-Gap tiers (`SpiritPressure.STRONGER_GAP`, `MAX_GAP_TIER`, bands from `BAND_GAP`), from the being's rating minus yours:
+Redesigned 2026-12-05 (owner: the old red triangle over a dot row was cryptic and said nothing about the player; then "it should be evident with the colors the strength", no arrows, "=" or other symbols; then "lets just do the flame but make the flame also size differently per level, also add like small distinctions for each level"). Everything says one thing, **how this being compares to you**, with one icon, the **relation icon**: a reiatsu flame. Its **colour** carries the strength; it also **grows taller** with the gap (all flames stand on the same base) and each level has **its own small mark**.
 
-| Tier | Gap | Word | Colour | Ticks |
+Gap tiers (`SpiritPressure.STRONGER_GAP`, `MAX_GAP_TIER`, bands from `BAND_GAP`), from the being's rating minus yours, and the two relations below them:
+
+| Relation | Gap (theirs minus yours) | Words | Colour | Flame |
 | --- | --- | --- | --- | --- |
-| 1 | 1 to 14 | Stronger | pale blue-white | 1 |
-| 2 | 15 to 29 | Far stronger | gold | 2 |
-| 3 | 30 to 49 | Crushing | orange | 3 |
-| 4 | 50 or more | Overwhelming | red | 4 |
+| Weaker | yours is 15 or more above theirs (you press on it) | Weaker than you | calm blue-grey | a single still ember, 5 pixels tall |
+| Even | anything between | Even with you | white | a steady teardrop, 8 tall |
+| Tier 1 | 1 to 14 | Stronger than you | yellow | a flame with one lick (tip curling right), 10 tall |
+| Tier 2 | 15 to 29 | Far stronger than you | orange | two tongues, 12 tall |
+| Tier 3 | 30 to 49 | Crushing pressure | red-orange | three tongues and rising sparks, 12 tall and wider |
+| Tier 4 | 50 or more | Overwhelming pressure | deep red, pulsing | wide, white-hot core, sparks, 14 tall |
 
-Tiers 2 to 4 start exactly at the pressure bands, so from "Far stronger" on the being also weighs on a Spiritual Pressure player within 8 blocks.
+Tiers 2 to 4 start exactly at the pressure bands, so from "Far stronger" on the being also weighs on a Spiritual Pressure player within 8 blocks. Weaker and Even are only ever shown in the goggles' panel (they carry no mark).
 
 - **Marked beings:** anything in `#bleachmod:hollows`, every other mob of this mod with a rating (Arrancar, Espada, captains, Soul Reapers, Urahara, exiles), and other mods' mobs given a rating with `setRating` (the pack's mobs, `compat/PackCompat`). Never players, never invisible mobs, never a being weaker than or equal to you.
-- **Who sees marks:** a player who is not a spectator and is Creative or `noticeable` (a player who cannot sense Hollows learns nothing). A player on another path who can see may read the marks as information; they are never debuffed.
-- **Server decides:** once a second the server works out the tier of each marked being within `INDICATOR_RANGE` (24 blocks) and sends the list (entity id, tier, "targets you") to that player only, and only when it changed (`core/pressure/PressureGapPayload`). The client never computes a rating.
-- **Under the crosshair:** when the crosshair is on a marked being (else on the strongest marked being targeting you), its glyph and tier word in the tier colour.
-- **Over the head:** the same glyph above each marked being in line of sight, fading from 16 to 24 blocks (drawn from the HUD by projecting with the last frame's camera; no renderer changes).
+- **Who sees marks:** a player who is not a spectator, has the Reiatsu awakening, and is Creative or `noticeable`; nobody else, Creative included (owner rule 2026-12-05). One indicator per being: the goggles' look-at panel replaces the crosshair marker and that being's above-head icon; without the panel, the being under the crosshair shows only the crosshair marker; every other marked being shows one above-head icon. The goggles' panel itself works with or without the awakening. A player on another path who can see may read the marks as information; they are never debuffed.
+- **Server decides:** once a second the server works out the tier of each marked being within `INDICATOR_RANGE` (24 blocks) and sends the list (entity id, tier, "targets you"), with the player's own rating, to that player only, and only when it changed (`core/pressure/PressureGapPayload`). The client never computes a rating; the player's own rating is used only to name the relation in the goggles' panel and is never shown.
+- **Under the crosshair:** when the crosshair is on a marked being (else on the strongest marked being targeting you), its flame and the words ("Far stronger than you"), both in the relation colour.
+- **Over the head:** the flame alone, small (three quarters of full size up close), shrinking with distance to about two fifths at 24 blocks and fading from 16 blocks; drawn on whole screen pixels so it stays crisp at any GUI scale (from the HUD, by projecting with the last frame's camera; no renderer changes).
+- **Goggles panel** (beside the crosshair; owner 2026-12-05: "make sure the goggles also use the new aura"): the being's aura flame on the left, its base level with the bar; beside it the name, one line with the rating and the relation, both in the relation colour ("80 · Overwhelming pressure"), and one thin bar in that colour (full at 80); under it all the "hidden" line. No comparison numbers. With no pressure at all the line says "No pressure" and there is no flame. Until the server has sent your own rating it shows the class word (Faint ... Overwhelming) instead of the relation, without a flame.
 - **Overwhelming nearby:** a thin pulsing red screen edge while a tier-4 being is within 16 blocks (not while you are already being pressed).
-- **Being pressed:** a Spiritual Pressure player under pressure sees "Crushed by spiritual pressure: <tier of the strongest source>" under the crosshair marker, the dark pressure vignette at the felt band (VFX lane's `VfxClient.pressure`) and, as before, the felt icon beside the Reiatsu bar.
-- Glyphs: `textures/gui/pressure/mark_1..4.png`, drawn by `tools/textures/pressure_glyphs.py`. Numbers: `SpiritPressure` (server), `client/hud/PressureHud` (drawing).
+- **Being pressed:** a Spiritual Pressure player under pressure sees "Spiritual pressure weighs on you" under the crosshair marker (with the source's flame when no marker is drawn; no repeated tier word), the dark pressure vignette at the felt band (VFX lane's `VfxClient.pressure`) and, as before, the felt icon beside the Reiatsu bar.
+- **Settings** (client, `config/bleachmod-hud-client.toml`, also on the mod's config screen, Mods > Shonen Awakening: Bleach > Config): over-head icons on/off, their size (25 to 100 percent up close, default 75) and distance (4 to 24 blocks), the crosshair marker on/off, its words on/off, the "weighs on you" line on/off, and the red Overwhelming edge on/off. Display only: the server marks and pressure effects are unchanged.
+- Icons: `textures/gui/pressure/flame_0..5.png`, drawn by `tools/textures/pressure_glyphs.py` (the three weakest typed in pixel by pixel; Far stronger to Overwhelming built from curling tongues, each widest low and pointed at the tip, after the owner found the first try of those three crown-like), which also keeps the rejected `burst`, `ring` and `seal` shapes; `PressureHud.ICON_STYLE` picks one. Mocks: `ToTest/shots/pressure_hud/v4_*.png` (`tools/textures/pressure_hud_mock.py`; `v3_*` are the rejected shapes). Numbers: `SpiritPressure` (server), `client/hud/PressureHud` (drawing), `client/hud/HudConfig` (settings).

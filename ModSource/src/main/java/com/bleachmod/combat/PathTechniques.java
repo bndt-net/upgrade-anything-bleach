@@ -60,7 +60,8 @@ final class PathTechniques {
         if (technique.check != null && !technique.check.ok(player, level)) {
             return false;
         }
-        float cost = technique.arrow && Quincy.sklavereiActive(player) ? 0f : technique.cost();
+        float cost = technique.arrow && Quincy.sklavereiActive(player) ? 0f
+                : technique.path() == com.bleachmod.progression.SoulData.PATH_FULLBRINGER ? Fullbring.cost(player, technique) : technique.cost();
         if (technique.airCost && !player.onGround()) {
             cost *= PathStats.HOLLOW_AIR_COST_MULTIPLIER; // Lunge, Sonído
         }
@@ -81,8 +82,8 @@ final class PathTechniques {
             cost *= Skills.bonus(player, flash ? SkillStat.FLASH_COST : technique.arrow ? SkillStat.ARROW_COST : SkillStat.TECHNIQUE_COST);
         }
         cost *= Hollow.costMultiplier(player, technique); // the Hollow tab's Cero, Bala and Gonzui nodes; 1 for anything else
-        boolean paid = !Unbound.active(player) && cost > 0f;
-        if (!Unbound.pay(player, cost)) { // free in Creative (Unbound), also for a player who is not awakened
+        boolean paid = !Unbound.free(player) && cost > 0f;
+        if (!Unbound.pay(player, cost)) { // free only for a Creative player with no Reiatsu bar (Unbound.free)
             return false;
         }
         if (technique.cooldown() > 0) {

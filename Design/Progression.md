@@ -8,7 +8,7 @@ The spec for the Combat lane. Numbers here are the starting values; keep them as
 | --- | --- | --- |
 | Human | start | Cannot see, hear or touch Hollows (or Plus souls) until latent Reiatsu reaches 5 (spirit sense); from then on can see and fight them with ordinary weapons. See `Expansion.md` section 2 |
 | Soul Reaper | use an **Asauchi** for the first time (it binds to you) | Reiatsu bar, spirit levels, Shunpo |
-| (own Zanpakuto) | the Asauchi's **Imprint** reaches 1000 | The Asauchi becomes your sealed Zanpakuto |
+| (own Zanpakuto) | the Asauchi's **Imprint** reaches 200 (server option `asauchiImprintToAwaken`) | The Asauchi becomes your sealed Zanpakuto |
 | Shikai | spirit level 10 + 60 seconds of **Jinzen** with the sealed Zanpakuto | Your sword's Shikai form and its special (see `Zanpakuto.md`) |
 | Bankai | spirit level 30 + kill a Vasto Lorde (or use a **Tenshintai**, level 33) | Your sword's Bankai form and its stronger special |
 | Visored | spirit level 40 + kill the Horned Hollow | Hollow Mask mode, Cero |
@@ -65,7 +65,7 @@ A player has **one Zanpakuto at a time**: the inventory (hotbar, main, off hand,
 
 ## Asauchi → Zanpakuto (Imprint)
 
-The Asauchi is a blank sword. It stores an **Imprint** value (0 to 1000) and its owner. Only the owner's actions grow it. A bar on the item tooltip shows progress.
+The Asauchi is a blank sword. It stores an **Imprint** value (0 to 200 by default; the server option `asauchiImprintToAwaken` in `bleachmod-balance.toml` sets the total, 10 to 100000) and its owner. Only the owner's actions grow it. A bar on the item tooltip shows progress.
 
 | Source | Imprint |
 | --- | --- |
@@ -94,7 +94,7 @@ Keys are rebindable (category "Bleach: Soul Reaper", `client/hud/AbilityKeys.jav
 | --- | --- | --- | --- |
 | Z | Release: sealed → Shikai → Bankai → sealed. Swaps the held sword between its three forms. | stage reached | 10 to release Shikai, 40 for Bankai |
 | X | Special: the sword's own technique (Zangetsu: Getsuga Tensho). Cero while masked. | Shikai or mask | per sword, see `Zanpakuto.md`; Cero 30 |
-| Sneak + X | Second technique on swords that have one | Shikai | per sword |
+| X on set II | Second technique on swords that have one. Only a Soul Reaper has a second set; a tap of Sneak switches it (`Paths.md`, "Keys by role") | Shikai | per sword |
 | C | Hollow Mask on/off (Blut Vene for a Quincy) | Visored + mask in inventory | mask drains 6 per second |
 | V | Shunpo: flash step about 8 blocks the way you look (12 in Bankai). Hirenkyaku for a Quincy, Bringer Light for a Fullbringer | Soul Reaper | 10, doubled when not on the ground; cooldown 1 s |
 | Sneak + C | Charm screen (`client/charm/CharmClient.java`) | any | none |
@@ -113,9 +113,9 @@ Regeneration stops while in Bankai or masked (the drain is the net rate). Runnin
 
 ### Creative mode
 
-Owner request (2026-12-03): in Creative any of the nine Zanpakuto, in any form, from the creative tab or anywhere else, answers to anyone. Release cycles all three forms whatever the owner, stage, level, flags or path; special and Sneak + special fire that sword's techniques; Shunpo works; the held form's passives apply; abilities cost nothing; the mask key ignores the Visored stage. A player who is not a Soul Reaper (Human, Quincy, Fullbringer) gets the Soul Reaper keys while holding a Zanpakuto; a Quincy or Fullbringer keeps their own keys otherwise. The rule lives in one place, `combat/Unbound.java`. It never writes stage, level, flags, Imprint, ownership or XP, and quest triggers fire only for what the player has also earned. A non-Soul Reaper's release is kept in memory, not in `SoulData`. Out of Creative, an unearned release or mask drops to sealed on the next tick. A sword nobody owns says so in its tooltip when seen in Creative.
+Owner request (2026-12-03): in Creative any of the nine Zanpakuto, in any form, from the creative tab or anywhere else, answers to anyone. Release cycles all three forms whatever the owner, stage, level, flags or path; special and Sneak + special fire that sword's techniques; Shunpo works; the held form's passives apply; abilities cost Reiatsu as always if the player has a Reiatsu bar (see the next paragraph); the mask key ignores the Visored stage. A player who is not a Soul Reaper (Human, Quincy, Fullbringer) gets the Soul Reaper keys while holding a Zanpakuto; a Quincy or Fullbringer keeps their own keys otherwise. The rule lives in one place, `combat/Unbound.java`. It never writes stage, level, flags, Imprint, ownership or XP, and quest triggers fire only for what the player has also earned. A non-Soul Reaper's release is kept in memory, not in `SoulData`. Out of Creative, an unearned release or mask drops to sealed on the next tick. A sword nobody owns says so in its tooltip when seen in Creative.
 
-The same rule for every path: in Creative the held item picks the key set, whatever the player's path: a Zanpakuto gives the Soul Reaper's keys; a Quincy Cross, Reishi bow or Seele Schneider gives the Quincy's; the Fullbring Focus gives the Fullbringer's; the Bound Mask or the Sealed Blade (`bound_mask`, `arrancar_zanpakuto`) gives the Hollow's, once that path is built (`Paths.md`, "Hollow (Arrancar)"). Every stage, level and awakening gate is open and nothing costs Reiatsu; cooldowns and holding the right item stay. A player borrowing another path's forms keeps them only in memory: they end when the item leaves the hand or Creative ends. Leaving Creative also drops any form of the player's own path that their stage has not earned. Creative use never awards XP, Imprint, flags, stage or quest progress unless the player could have done it outside Creative. Skill-tree nodes can be bought on every tab for free in Creative.
+The same rule for every path: in Creative the held item picks the key set, whatever the player's path: a Zanpakuto gives the Soul Reaper's keys; a Quincy Cross, Reishi bow or Seele Schneider gives the Quincy's; the Fullbring Focus gives the Fullbringer's; the Bound Mask or the Sealed Blade (`bound_mask`, `arrancar_zanpakuto`) gives the Hollow's, once that path is built (`Paths.md`, "Hollow (Arrancar)"). Every stage, level and awakening gate is open; cooldowns and holding the right item stay. **Reiatsu in Creative** (owner report 2026-12-05, "when the bar runs out I'm still able to use my abilities and my Resurrección stays released"): a Creative player whose soul is awakened has a Reiatsu bar and pays from it like anyone: an ability they cannot pay for does not happen, forms drain it, and an empty bar ends every form (Shikai, Bankai, mask, Vollständig, Fullbring, Resurrección, Hierro, Blut Vene, borrowed ones included). Only a Creative player with no awakened soul, who has no bar, pays nothing (`Unbound.free`). A player borrowing another path's forms keeps them only in memory: they end when the item leaves the hand or Creative ends. Leaving Creative also drops any form of the player's own path that their stage has not earned. Creative use never awards XP, Imprint, flags, stage or quest progress unless the player could have done it outside Creative. Skill-tree nodes can be bought on every tab for free in Creative.
 
 ## Items the Combat lane registers
 
@@ -158,7 +158,7 @@ Within 4 blocks of a `sekkiseki` block a player is **suppressed**: no release (f
 
 ## Paths and ranks
 
-`SoulData.path` says what kind of spirit user a player is: Soul Reaper (bind an Asauchi), Quincy or Fullbringer (see `Paths.md`). A player has one path; `/bleach reset` clears it. `SoulData.rank` is the Gotei 13 rank (see `Factions.md`). Stages 1 to 4 mean the same step of power on every path; only their names and gear differ. A fourth path, the Hollow (`SoulData.PATH_HOLLOW = 4`: Hollow, Adjuchas, Arrancar, Resurrección), is designed in `Paths.md` and not built yet.
+`SoulData.path` says what kind of spirit user a player is: Soul Reaper (bind an Asauchi), Quincy or Fullbringer (see `Paths.md`). A player has one path; `/bleach reset` clears it. Every path change, in play or by command (`/bleach path`, `reset`, `stage 0`), goes through `Progression.changePath`: the old path's items (`PathKit`: bound Asauchi and Zanpakuto, Quincy Cross and Reishi bow, Fullbring Focus, Bound Mask and Sealed Blade) are taken from the inventory and charm slots, release and mask end, the skill tree is wiped and refunded, and the new path starts at stage 1 with a full pool and its starter item (owner report 2026-12-05). Every form (release, mask, Vollständig, Fullbring) ends on death. `SoulData.rank` is the Gotei 13 rank (see `Factions.md`). Stages 1 to 4 mean the same step of power on every path; only their names and gear differ. A fourth path, the Hollow (`SoulData.PATH_HOLLOW = 4`: Hollow, Adjuchas, Arrancar, Resurrección), is designed in `Paths.md` and not built yet.
 
 ## One ability path in the pack
 
@@ -172,11 +172,11 @@ The pack's main mod, Upgrade Arsenal, gives each player one awakened power: Curs
   | Soul Reaper | 45 | 35 | an Asauchi bound to the player, Imprint 0 |
   | Fullbringer | 30 | 25 | a Fullbring Focus (the 8 Hollow Fragments are not asked for) |
   | Quincy | 25 | 20 | a Quincy Cross |
-  | Hollow | not rollable until the path is built | 20 | a Bound Mask (the Encroachment is skipped) |
+  | Hollow | not rollable until the path is built | 20 | nothing: a Hollow is born with its mask (owner ruling 2026-12-05; the Encroachment is skipped) |
 
   - A role's share is its weight over the sum of the weights. The three weights in use stay as they are until the Hollow path exists; the four-role weights are a proposal that keeps the first three close to their present proportion.
   - With the first roll the player also gets one Upgrade Arsenal Fate Die, when the patched jar has the reroll hook.
-  - **The Fate Die rerolls the role.** Never the same role again; the others keep their weights among themselves. The old role's items are taken (bound swords; the Focus; the Cross; for a Hollow the Bound Mask, a drawn Sealed Blade and the Devoured points), and `Progression.forsake` clears stage, release, mask, rank and the skill tree (points refunded). Spirit level and XP are kept. The new role starts at stage 1 with a full pool and its starter.
+  - **The Fate Die rerolls the role.** Never the same role again; the others keep their weights among themselves. The old role's items are taken (bound swords; the Focus; the Cross; for a Hollow a drawn Sealed Blade, any retired Bound Mask and the Devoured points), and `Progression.forsake` clears stage, release, mask, rank and the skill tree (points refunded). Spirit level and XP are kept. The new role starts at stage 1 with a full pool and its starter.
   - A player who picked the card before the roll existed (not awakened, or awake with no discipline) is rolled at their next login. An older patched jar still rolls, shows the result in chat only, and its Fate Die does not reroll.
   - **This is pack-only, and there it departs from discipline 10** ("no crafting for earned things", which also means an Asauchi, a Cross and a Focus are earned): by the owner's ruling of 2026-12-04 the pack hands the role and its first item out by chance. The standalone mod is unchanged: with no Upgrade Arsenal there is no card and no roll, and a role is still earned by an Asauchi, a Quincy Cross, a Memento or the Broken Chain.
 - **Awakened, no discipline yet** (`SoulData.isUndecided()`: stage 1, no path, `FLAG_UNDECIDED`): since the role roll above, the card no longer leaves anyone in this state; it remains for `/bleach path undecided` and as the rule for what such a player can do. Before the roll: the card hands out nothing (rule 10). An Asauchi, a Quincy Cross or a Memento is still earned, and binding one decides Soul Reaper, Quincy or Fullbringer, with no refusal and no second awakening; Reiatsu, level and XP carry over. Until then the player has no path's abilities (the ability keys only say so; no Shunpo, release, mask, bow or Fullbring), no rank (a rank earned as a Human waits for a Soul Reaper), no stage above 1 and no "become a Soul Reaper" quest step. Items that only need Reiatsu work as for any awakened player. A save from before paths existed (stage 1 or more, no path, no flag) is still a Soul Reaper.

@@ -138,9 +138,10 @@ public final class Imprint {
             float scaled = amount * bond;
             amount = (int) scaled + (player.getRandom().nextFloat() < scaled - (int) scaled ? 1 : 0);
         }
-        int value = Math.min(CombatStats.IMPRINT_MAX, get(stack) + amount);
+        int max = CombatStats.imprintMax();
+        int value = Math.min(max, get(stack) + amount);
         stack.set(CombatComponents.IMPRINT.get(), value);
-        if (value >= CombatStats.IMPRINT_MAX) {
+        if (value >= max) {
             complete(player, slot, stack);
         }
     }

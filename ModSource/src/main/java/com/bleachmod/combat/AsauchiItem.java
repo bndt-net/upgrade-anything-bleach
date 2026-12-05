@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * The blank sword. First use binds it to the player and makes them a Soul Reaper. It grows ({@link Imprint}) from its
- * owner's fighting and rituals and becomes the sealed Zanpakuto at {@link CombatStats#IMPRINT_MAX}.
+ * owner's fighting and rituals and becomes the sealed Zanpakuto at {@link CombatStats#imprintMax()}.
  */
 public class AsauchiItem extends BladeItem {
     private static final int BAR_COLOR = 0x7FD4FF;
@@ -72,7 +72,7 @@ public class AsauchiItem extends BladeItem {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Mth.clamp(Math.round(BAR_PIXELS * (float) Imprint.get(stack) / CombatStats.IMPRINT_MAX), 0, BAR_PIXELS);
+        return Mth.clamp(Math.round(BAR_PIXELS * (float) Imprint.get(stack) / CombatStats.imprintMax()), 0, BAR_PIXELS);
     }
 
     @Override
@@ -84,14 +84,14 @@ public class AsauchiItem extends BladeItem {
     @SuppressWarnings("deprecation")
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
         int imprint = Imprint.get(stack);
-        int filled = Math.max(0, Math.min(TOOLTIP_BAR_LENGTH, imprint * TOOLTIP_BAR_LENGTH / CombatStats.IMPRINT_MAX));
+        int filled = Math.max(0, Math.min(TOOLTIP_BAR_LENGTH, imprint * TOOLTIP_BAR_LENGTH / CombatStats.imprintMax()));
         builder.accept(Component.translatable("tooltip.bleachmod.imprint",
                 Component.literal("|".repeat(filled)).withStyle(ChatFormatting.AQUA)
                         .append(Component.literal("|".repeat(TOOLTIP_BAR_LENGTH - filled)).withStyle(ChatFormatting.DARK_GRAY)),
-                imprint, CombatStats.IMPRINT_MAX).withStyle(ChatFormatting.GRAY));
+                imprint, CombatStats.imprintMax()).withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable(stack.has(CombatComponents.OWNER.get()) ? "tooltip.bleachmod.bound" : "tooltip.bleachmod.unbound")
                 .withStyle(ChatFormatting.DARK_AQUA));
-        if (imprint >= CombatStats.AFFINITY_HINT_IMPRINT && stack.has(CombatComponents.OWNER.get())) {
+        if (imprint >= CombatStats.imprintMax() * CombatStats.AFFINITY_HINT_SHARE && stack.has(CombatComponents.OWNER.get())) {
             ZanpakutoSpirit leading = SoulAffinity.outcome(stack, stack.get(CombatComponents.OWNER.get()));
             builder.accept(Component.translatable(leading.hintKey()).withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
         }

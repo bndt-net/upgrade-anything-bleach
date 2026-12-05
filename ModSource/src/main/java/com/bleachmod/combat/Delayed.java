@@ -183,6 +183,12 @@ final class Delayed {
         }
     }
 
+    /** True while this player gathers a charge started by {@code key}: a repeated press of that key must not restart it. */
+    static boolean holdingKey(ServerPlayer player, Ability key) {
+        Hold hold = HOLDS.get(player.getUUID());
+        return hold != null && hold.key == key;
+    }
+
     /**
      * The client says the key that started a charge is up ({@code net.ChargeReleasePayload}): the charge fires (or fizzles)
      * now. A release of another key, or with no charge held, does nothing.

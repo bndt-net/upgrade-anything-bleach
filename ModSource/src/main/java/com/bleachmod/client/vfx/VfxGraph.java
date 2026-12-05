@@ -51,7 +51,7 @@ final class VfxGraph {
             VfxParticles.PETAL, VfxParticles.FLAKE, VfxParticles.FLAME, VfxParticles.BOLT, VfxParticles.BURST, VfxParticles.WING,
             VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH, VfxParticles.ICEWING,
             VfxParticles.PETAL2, VfxParticles.BLADE, VfxParticles.SEGMENT, VfxParticles.HITMARK,
-            VfxParticles.HOLLOWMARK, VfxParticles.MOBMARK};
+            VfxParticles.HOLLOWMARK, VfxParticles.MOBMARK, VfxParticles.ACID};
 
     // ------------------------------------------------------------------------------------------------ data
 
@@ -605,6 +605,8 @@ final class VfxGraph {
         if (b == null) {
             return false;
         }
+        // the caster's own first-person view: faded near the eye, never grown over the view (VfxOwnView)
+        b.nearFade = e.own;
         // velocity
         float v = range(p.v0, p.v1) * s, vu = range(p.vu0, p.vu1) * s, vf = range(p.vf0, p.vf1) * s, vt = range(p.vt0, p.vt1) * s;
         double vx = rx * v + fx * vf + tx * vt, vy = ry * v + vu + fy * vf + ty * vt, vz = rz * v + fz * vf + tz * vt;
@@ -741,14 +743,33 @@ final class VfxGraph {
         int ca = resolve(e, m.colA), cb = m.colB == NONE ? NONE : resolve(e, m.colB), cc = m.colC == NONE ? NONE : resolve(e, m.colC);
         switch (m.type) {
             case MRING -> {
+                float r0 = m.r0 * s, r1 = m.r1 * s, w = m.w * s, alpha = m.alpha;
+                if (e.own && (m.normalDir || (!m.ground
+                        && Math.abs(oy - Minecraft.getInstance().gameRenderer.mainCamera().position().y) < VfxTune.OWN_RING_PLANE))) {
+                    // the caster's own view: a ring facing the eye, or level with it, would wrap the camera
+                    float k = VfxOwnView.fit(VfxOwnView.fromCamera(ox, oy, oz), Math.max(r0, r1));
+                    if (k <= 0f) {
+                        return;
+                    }
+                    if (k < 1f) {
+                        r0 *= k;
+                        r1 *= k;
+                        w *= k;
+                        alpha *= VfxTune.OWN_MESH_THIN;
+                    }
+                }
                 if (m.normalDir) {
-                    VfxMesh.ring(ox, oy, oz, fx, fy, fz, m.r0 * s, m.r1 * s, m.w * s, m.ease, L(m.life), ca, cc, m.alpha);
+                    VfxMesh.ring(ox, oy, oz, fx, fy, fz, r0, r1, w, m.ease, L(m.life), ca, cc, alpha);
                 } else {
-                    VfxMesh.ring(ox, oy, oz, 0, 1, 0, m.r0 * s, m.r1 * s, m.w * s, m.ease, L(m.life), ca, cc, m.alpha);
+                    VfxMesh.ring(ox, oy, oz, 0, 1, 0, r0, r1, w, m.ease, L(m.life), ca, cc, alpha);
                 }
             }
             case MBEAM -> {
                 float len = m.len > 0f ? m.len * s : e.beamLength();
+                if (e.own && VfxOwnView.fromCamera(ox, oy, oz, ox + fx * len, oy + fy * len, oz + fz * len)
+                        < m.w * s * VfxTune.OWN_BEAM_HALO + 0.25) {
+                    return;      // the caster's own view: a column round the eye (a release) would fill it
+                }
                 VfxMesh.Beam b = VfxMesh.beam(ox, oy, oz, ox + fx * len, oy + fy * len, oz + fz * len, m.w * s, L(m.life), L(m.grow), ca,
                         cb == NONE ? VfxTune.WHITE : cb, cc, m.alpha, m.band);
                 if (b != null) {
@@ -766,8 +787,12 @@ final class VfxGraph {
                 float c0 = Mth.cos(start), s0 = Mth.sin(start);
                 float uxx = -px * c0 + fx * s0, uyy = -py * c0 + fy * s0, uzz = -pz * c0 + fz * s0;
                 float vxx = px * s0 + fx * c0, vyy = py * s0 + fy * c0, vzz = pz * s0 + fz * c0;
-                VfxMesh.arc(ox, oy, oz, uxx, uyy, uzz, vxx, vyy, vzz, m.r1 * s, m.w * s, span, L(m.sweep), L(m.life), ca,
-                        cb == NONE ? VfxTune.WHITE : cb, cc, m.alpha);
+                float k = e.own ? VfxOwnView.fit(VfxOwnView.fromCamera(ox, oy, oz), m.r1 * s) : 1f;
+                if (k <= 0f) {
+                    return;
+                }
+                VfxMesh.arc(ox, oy, oz, uxx, uyy, uzz, vxx, vyy, vzz, m.r1 * s * k, m.w * s * k, span, L(m.sweep), L(m.life), ca,
+                        cb == NONE ? VfxTune.WHITE : cb, cc, k < 1f ? m.alpha * VfxTune.OWN_MESH_THIN : m.alpha);
             }
             case MDECAL -> {
                 double gy = groundBelow(ox, oy + 0.5, oz, 4);
@@ -784,6 +809,7 @@ final class VfxGraph {
                 }
                 rb.fixed = true;
                 rb.owner = e;
+                rb.nearFade = e.own;
                 rb.reveal = L(m.reveal);
                 rb.life = L(m.life);
                 rb.feeding = false;
@@ -807,6 +833,7 @@ final class VfxGraph {
                 }
                 rb.scroll = m.scroll;
                 rb.owner = e;
+                rb.nearFade = e.own;
                 if (m.normalDir) {
                     // a sheet: the side vector stays the horizontal side, so the trail is a flat swept band
                     rb.sx = sx;
@@ -834,6 +861,7 @@ final class VfxGraph {
                 }
                 rb.fixed = true;
                 rb.owner = e;
+                rb.nearFade = e.own;
                 rb.reveal = L(m.reveal);
                 rb.life = L(m.life);
                 rb.feeding = false;
@@ -843,6 +871,13 @@ final class VfxGraph {
                 float a0 = m.roll * Mth.DEG_TO_RAD;
                 // the axis is up, or the direction when normalDir; the circle is spanned by S and (axis x S)
                 float axx = m.normalDir ? fx : 0f, axy = m.normalDir ? fy : 1f, axz = m.normalDir ? fz : 0f;
+                if (e.own && VfxOwnView.fromCamera(ox, oy, oz, ox + axx * len, oy + axy * len, oz + axz * len)
+                        < Math.max(m.r0, m.r1) * s + VfxTune.OWN_HELIX_CLEAR) {
+                    // the caster's own view: a helix wound round the eye (a shot just leaving it, a release round the
+                    // body) would be drawn as huge arcs across the view
+                    rb.live = false;
+                    return;
+                }
                 float bx = axy * sz, by = axz * sx - axx * sz, bz = -axy * sx;
                 for (int i = 0; i < pts; i++) {
                     float f = (float) i / (pts - 1);
@@ -853,8 +888,29 @@ final class VfxGraph {
                             VfxMesh.clock());
                 }
             }
-            case MDOME -> VfxMesh.dome(ox, oy, oz, m.r0 * s, m.r1 * s, m.ease, L(m.life), ca, cc, m.alpha, m.ground, m.glow);
-            case MSCREEN -> VfxScreen.near(ox, oy, oz, m.r1 * Math.max(1f, s), e.local, m.fxKind, ca, m.alpha, L(m.life));
+            case MDOME -> {
+                float k = 1f;
+                if (e.own) {
+                    // the caster's own view: never a dome round the eye; one in front is kept small
+                    float rad = Math.max(m.r0, m.r1) * s;
+                    double d = VfxOwnView.fromCamera(ox, oy, oz);
+                    k = d < rad * VfxTune.OWN_DOME_CLEAR ? 0f : VfxOwnView.fit(d, rad);
+                    if (k <= 0f) {
+                        return;
+                    }
+                }
+                VfxMesh.dome(ox, oy, oz, m.r0 * s * k, m.r1 * s * k, m.ease, L(m.life), ca, cc,
+                        k < 1f ? m.alpha * VfxTune.OWN_MESH_THIN : m.alpha, m.ground, m.glow);
+            }
+            case MSCREEN -> {
+                if (e.own) {
+                    // the caster's own view: a short, translucent touch, not seconds of tint
+                    VfxScreen.near(ox, oy, oz, m.r1 * Math.max(1f, s), e.local, m.fxKind, ca, m.alpha * VfxTune.OWN_SCREEN_STRENGTH,
+                            Math.min(L(m.life), VfxTune.OWN_SCREEN_TICKS));
+                } else {
+                    VfxScreen.near(ox, oy, oz, m.r1 * Math.max(1f, s), e.local, m.fxKind, ca, m.alpha, L(m.life));
+                }
+            }
             case MSOUND -> {
                 // r0 = the smallest effect scale this sound plays at (0 = always): the boom of a crater, not of a chip
                 if (s >= m.r0) {
@@ -900,7 +956,8 @@ final class VfxGraph {
             case MPRESS -> VfxScreen.pressurePulseNear(ox, oy, oz, m.r1 * s, Math.max(1, (int) m.w), L(m.life));
             case MFLASH -> {
                 if (!VfxConfig.reducedMotion()) {
-                    VfxScreen.flashNear(ox, oy, oz, m.r1 * s, ca, m.alpha, L(m.life));
+                    VfxScreen.flashNear(ox, oy, oz, m.r1 * s, ca, e.own ? m.alpha * VfxTune.OWN_SCREEN_STRENGTH : m.alpha,
+                            e.own ? Math.min(L(m.life), VfxTune.OWN_SCREEN_TICKS) : L(m.life));
                 }
             }
             default -> {

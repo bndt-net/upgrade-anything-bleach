@@ -2,6 +2,7 @@ package com.bleachmod.client.vfx;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.client.VfxClient;
+import com.bleachmod.combat.CombatStats;
 import com.bleachmod.vfx.VfxKind;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.File;
@@ -68,7 +69,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * pass and screen pass):
  * <pre>
  * window &lt;w&gt; &lt;h&gt;        size of the game window (pictures have this size)
- * time noon|midnight      a world pass at that time; noon saves three pictures per kind, midnight the peak only
+ * time noon|midnight|none a world pass at that time; noon saves three pictures per kind, midnight the peak only;
+ *                         none: no world pass
  * self on|off             the first-person pass of the kinds (default on)
  * screen on|off           the screen-treatment pass (default on)
  * only KIND,KIND          only these kinds (for a quick second look)
@@ -81,6 +83,17 @@ import net.neoforged.neoforge.common.NeoForge;
  * weather NAME            that Bankai's weather (daiguren, hakka, kageyoshi, zanka, tensa) on the camera player in every job;
  *                         {@code weather NAME KIND} for that kind's jobs only
  * keep                    leave the game open at the end
+ * selfhold KIND scale color fire SHOT shotScale a b c
+ *                         a first-person job played as the server plays a held charge (a Cero, Gran Rey Cero): KIND held
+ *                         on the camera player at that scale and colour (hex, or -1), fired at tick {@code fire}, when the
+ *                         shot's trail SHOT ({@code -} for none) leaves the eyes along the look at Cero speed, drawn at
+ *                         shotScale and owned by the player; pictures at ages a b c, saved as {@code <kind>_hold_1.png ..}
+ * ownview on|off|both     the caster's own first-person rules ({@link VfxOwnView}); both: every first-person job twice,
+ *                         first with them off (file suffix {@code _before}), then on
+ * pressure R R ..         per rating R, a job that stands in for the server's Reikaku / goggles pass: the plain
+ *                         {@code AURA} call sent every {@code SENSE_INTERVAL} ticks at the stand, at the scale and colour
+ *                         {@code Stances.render} gives a spirit of that rating, through {@link VfxClient#serverPlay};
+ *                         saved as {@code pressure_<R>_1.png ..} from the pressure camera
  * </pre>
  *
  * <p>Files, all in {@code <game folder>/vfxshots/out/}: {@code <kind>_1.png .. _3.png}, {@code <kind>_night_1.png},
@@ -120,6 +133,10 @@ final class VfxShots {
     private static final float[] CAM_NEAR = {2f, 3f, -7f, 0f, 20f};
     private static final float[] CAM_REACH = {7f, 3f, -16f, 0f, 6f};
     private static final float[] CAM_SELF = {2f, 0f, -13f, 0f, 0f};
+    /** Script {@code pressure}: close enough to read the aura, far enough for the tallest column and its ground ring. */
+    private static final float[] CAM_PRESSURE = {1f, 2f, -8f, 0f, 8f};
+    /** Script {@code pressure}: the ages photographed (a few re-sends in, as a viewer would see it standing there). */
+    private static final int[] AGES_PRESSURE = {10, 30, 55};
     /** The camera spots by index: the four above, then one per {@code camera} script line. */
     private static final List<float[]> CAMS = new ArrayList<>(List.of(CAM_FAR, CAM_NEAR, CAM_REACH, CAM_SELF));
     private static final int FAR = 0, NEAR = 1, REACH = 2, SELF = 3;
@@ -179,6 +196,15 @@ final class VfxShots {
         int[] ages;
         /** Played with {@link VfxMoment} switched off (the compare run's "before"). */
         boolean noMoment;
+        /** Script {@code pressure}: the spiritual-pressure rating whose server aura is stood in for, or -1. */
+        int rating = -1;
+        /** Script {@code selfhold}: the held charge, its scale and colour, the tick it fires, its shot and the shot's scale. */
+        boolean hold;
+        float holdScale = 1f, shotScale = 1f;
+        int holdColor = -1, fire;
+        VfxKind shot;
+        /** Played with the own-view rules off (script {@code ownview off}, or the "before" of {@code ownview both}). */
+        boolean noOwn;
         int peakParticles, peakEffects, peakMeshes, shots;
         long worstNs;
         String error;
@@ -196,12 +222,20 @@ final class VfxShots {
     private static final EnumMap<VfxKind, int[]> SELF_AGES = new EnumMap<>(VfxKind.class);
     private static final EnumMap<VfxKind, Integer> SCRIPT_CAMS = new EnumMap<>(VfxKind.class);
     private static boolean selfPass = true, screenPass = true, keepOpen, compare;
+    /** Script {@code selfhold}: the held-charge jobs, as parsed. Script {@code ownview}: "on", "off" or "both". */
+    private static final List<Job> HOLDS = new ArrayList<>();
+    private static String ownView = "on";
+    /** Script {@code time none}: no world pass at all (first-person and hold jobs only). */
+    private static boolean worldPass = true;
     /** Script {@code weather NAME}: that Bankai's weather on the camera player in every job ({@link VfxWeather#NAMES} index), or -1. */
     private static int forceWeather = -1;
     /** Script {@code weather NAME KIND}: that weather for that kind's jobs only. */
     private static final java.util.EnumMap<VfxKind, Integer> KIND_WEATHER = new java.util.EnumMap<>(VfxKind.class);
     private static int windowW, windowH;
     private static String floorBlock;
+    /** Script {@code pressure}: the ratings, and the index of the pressure camera in {@link #CAMS} (-1 until asked). */
+    private static final List<Integer> PRESSURE_RATINGS = new ArrayList<>();
+    private static int pressureCam = -1;
 
     // stage
     private static final ArrayDeque<String> SETUP = new ArrayDeque<>();
@@ -410,6 +444,7 @@ final class VfxShots {
                         if ((t.equals("noon") || t.equals("midnight")) && !TIMES.contains(t)) {
                             TIMES.add(t);
                         }
+                        worldPass &= !t.equals("none");
                     }
                     case "self" -> selfPass = a[1].equalsIgnoreCase("on");
                     case "screen" -> screenPass = a[1].equalsIgnoreCase("on");
@@ -455,13 +490,43 @@ final class VfxShots {
                         }
                     }
                     case "compare" -> compare = a[1].equalsIgnoreCase("on");
+                    case "ownview" -> ownView = a[1].toLowerCase(Locale.ROOT);
+                    case "selfhold" -> {
+                        Job j = new Job();
+                        j.kind = VfxKind.valueOf(a[1].toUpperCase(Locale.ROOT));
+                        j.hold = true;
+                        j.holdScale = Float.parseFloat(a[2]);
+                        j.holdColor = a[3].equals("-1") ? -1 : Integer.parseInt(a[3], 16);
+                        j.fire = Integer.parseInt(a[4]);
+                        j.shot = a[5].equals("-") ? null : VfxKind.valueOf(a[5].toUpperCase(Locale.ROOT));
+                        j.shotScale = Float.parseFloat(a[6]);
+                        int[] ages = new int[a.length - 7];
+                        for (int i = 0; i < ages.length; i++) {
+                            ages[i] = Integer.parseInt(a[i + 7]);
+                        }
+                        j.ages = ordered(ages.length > 0 ? ages : new int[] {j.fire - 1, j.fire + 3});
+                        j.name = j.kind.name();
+                        j.pass = "hold";
+                        j.file = j.kind.name().toLowerCase(Locale.ROOT) + "_hold";
+                        j.cam = SELF;
+                        HOLDS.add(j);
+                    }
+                    case "pressure" -> {
+                        for (int i = 1; i < a.length; i++) {
+                            PRESSURE_RATINGS.add(Math.max(0, Integer.parseInt(a[i])));
+                        }
+                        if (pressureCam < 0) {
+                            CAMS.add(CAM_PRESSURE);   // listed now, so the stage setup puts a barrier under it
+                            pressureCam = CAMS.size() - 1;
+                        }
+                    }
                     default -> BleachMod.LOGGER.warn("VFXSHOTS unknown script line: {}", row);
                 }
             } catch (RuntimeException e) {
                 BleachMod.LOGGER.warn("VFXSHOTS bad script line: {}", row, e);
             }
         }
-        if (TIMES.isEmpty()) {
+        if (TIMES.isEmpty() && worldPass) {
             TIMES.add("noon");
         }
     }
@@ -618,6 +683,18 @@ final class VfxShots {
                     JOBS.add(c);
                 }
             }
+            for (int rating : PRESSURE_RATINGS) {
+                Job j = new Job();
+                j.kind = VfxKind.AURA;
+                j.rating = rating;
+                j.name = "PRESSURE_" + rating;
+                j.pass = night ? "night" : "noon";
+                j.time = time;
+                j.file = "pressure_" + rating + (night ? "_night" : "");
+                j.cam = pressureCam;
+                j.ages = night ? new int[] {AGES_PRESSURE[1]} : AGES_PRESSURE;
+                JOBS.add(j);
+            }
         }
         if (selfPass) {
             for (VfxKind kind : kinds) {
@@ -635,6 +712,27 @@ final class VfxShots {
                 j.ages = SELF_AGES.containsKey(kind) ? SELF_AGES.get(kind) : new int[] {beat + SELF_AFTER_BEAT_A, beat + SELF_AFTER_BEAT_B};
                 JOBS.add(j);
             }
+        }
+        JOBS.addAll(HOLDS);
+        if (!ownView.equals("on")) {
+            // the first-person jobs with the own-view rules off: alone ("off"), or each as the "before" of its pair ("both")
+            List<Job> out = new ArrayList<>();
+            for (Job j : JOBS) {
+                if (j.cam == SELF && j.kind != null) {
+                    if (ownView.equals("both")) {
+                        Job b = copy(j);
+                        b.noOwn = true;
+                        b.pass = j.pass + "-before";
+                        b.file = j.file + "_before";
+                        out.add(b);
+                    } else {
+                        j.noOwn = true;
+                    }
+                }
+                out.add(j);
+            }
+            JOBS.clear();
+            JOBS.addAll(out);
         }
         if (screenPass) {
             for (int i = 0; i < VfxScreen.NAMES.length; i++) {
@@ -689,6 +787,25 @@ final class VfxShots {
                 + VfxConfig.fancyGlow() + " bigMoments=" + VfxConfig.bigMoments() + " window=" + mc.getWindow().getWidth() + "x"
                 + mc.getWindow().getHeight() + " wielder=" + (stand != null ? "armour stand" : "none"));
         line("# columns: kind pass peakParticles peakEffects peakMeshes worstFrameMs shots ages sounds error");
+    }
+
+    private static Job copy(Job j) {
+        Job c = new Job();
+        c.name = j.name;
+        c.pass = j.pass;
+        c.file = j.file;
+        c.time = j.time;
+        c.kind = j.kind;
+        c.cam = j.cam;
+        c.ages = j.ages;
+        c.noMoment = j.noMoment;
+        c.hold = j.hold;
+        c.holdScale = j.holdScale;
+        c.shotScale = j.shotScale;
+        c.holdColor = j.holdColor;
+        c.fire = j.fire;
+        c.shot = j.shot;
+        return c;
     }
 
     /** The tick of an effect's hit: its strongest shake, or failing that its first screen beat after the start. */
@@ -836,6 +953,12 @@ final class VfxShots {
             }
             case WATCH -> {
                 jobTick++;
+                if (job.rating >= 0 && jobTick % CombatStats.SENSE_INTERVAL == 0) {
+                    serverAura(job.rating);   // the server's next pass
+                }
+                if (job.hold && jobTick == job.fire) {
+                    fireHeld(mc);             // the key let go: the server's end message and its shot
+                }
                 sample();
                 if (job.error != null) {
                     endJob(mc);
@@ -911,13 +1034,24 @@ final class VfxShots {
 
     private static void play(Minecraft mc) {
         VfxMoment.enabled = !job.noMoment;
+        VfxOwnView.enabled = !job.noOwn;
         int weather = job.kind != null ? KIND_WEATHER.getOrDefault(job.kind, forceWeather) : forceWeather;
         if (weather >= 0) {
             VfxWeather.force(weather, 1_000_000);
         }
-        if (job.kind != null) {
+        if (job.rating >= 0) {
+            serverAura(job.rating);
+        } else if (job.kind != null) {
             if (VfxGraphData.forKind(job.kind) == null) {
                 job.error = "no effect graph";
+            } else if (job.hold && job.fire <= 0) {
+                fireHeld(mc);                 // no charge (a Bala): the shot alone, at once
+            } else if (job.hold) {
+                // as the server's Vfx.chargeHold: from the eyes along the look, held up to the Cero's longest hold
+                Vec3 eye = mc.player.getEyePosition();
+                Vec3 look = mc.player.getLookAngle();
+                VfxTimeline.playChargeHeld(job.kind, mc.player, eye.x, eye.y, eye.z, (float) look.x, (float) look.y, (float) look.z,
+                        job.holdScale, job.holdColor, CombatStats.CERO_HOLD_MAX_TICKS);
             } else if (job.cam == SELF) {
                 VfxClient.preview(job.kind);
             } else {
@@ -932,6 +1066,37 @@ final class VfxShots {
         } else {
             VfxScreen.pressure(job.pressure);
         }
+    }
+
+    /**
+     * A held charge let go: the server's end message (fired), then the shot's trail as {@code VfxTrails} would attach it
+     * to the projectile, which leaves the eyes (0.1 below, as {@code Projectiles.shoot}) along the look at Cero speed.
+     */
+    private static void fireHeld(Minecraft mc) {
+        if (job.fire > 0) {
+            VfxTimeline.endCharge(mc.player.getId(), true);
+        }
+        if (job.shot == null) {
+            return;
+        }
+        Vec3 look = mc.player.getLookAngle();
+        // a moving graph goes its direction's length times its scale a tick
+        Vec3 v = look.scale(CombatStats.CERO_SPEED / Math.max(0.1f, job.shotScale));
+        VfxTimeline.nextShooter = mc.player;
+        VfxClientHooks.playHeld(job.shot, mc.player.getX(), mc.player.getEyeY() - 0.1, mc.player.getZ(), (float) v.x, (float) v.y,
+                (float) v.z, job.shotScale, job.holdColor, 200);
+    }
+
+    /**
+     * Stands in for one server pass of Reikaku / the goggles ({@code Stances.render}) seen by this player: the plain
+     * {@code AURA} at the stand's feet, sized as {@code Stances.senseScale} sizes it, in the colour of a spirit of this
+     * mod ({@link CombatStats#SENSE_SPIRIT_COLOR}).
+     */
+    private static void serverAura(int rating) {
+        float share = Math.clamp(rating / CombatStats.SENSE_RATING_FULL, 0f, 1f);
+        float scale = CombatStats.SENSE_SCALE_MIN
+                + (CombatStats.SENSE_SCALE_MAX - CombatStats.SENSE_SCALE_MIN) * (float) Math.pow(share, 0.8);
+        VfxClient.serverPlay(VfxKind.AURA, standFeet.x, standFeet.y, standFeet.z, 0f, 0f, 0f, scale, CombatStats.SENSE_SPIRIT_COLOR);
     }
 
     private static void sample() {
@@ -950,6 +1115,7 @@ final class VfxShots {
         job = null;
         measuring = false;
         VfxMoment.enabled = true;
+        VfxOwnView.enabled = true;
         j.worstNs = worstNs;
         StringBuilder ages = new StringBuilder();
         for (int a : j.ages) {

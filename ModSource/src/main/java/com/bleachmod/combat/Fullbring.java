@@ -10,6 +10,8 @@ import com.bleachmod.net.Ability;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
 import com.bleachmod.progression.Stage;
+import com.bleachmod.quest.QuestEvent;
+import com.bleachmod.quest.Quests;
 import com.bleachmod.skill.SkillStat;
 import com.bleachmod.skill.Skills;
 import com.bleachmod.vfx.Vfx;
@@ -23,7 +25,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -40,9 +44,16 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
 
 /**
- * The Fullbringer path (Design/Paths.md): what each ability key does for a Fullbringer, the stage 1 passives, Bringer
- * Light and Bringer Blast, the Clad and Completed forms ({@code SoulData.release} 1 and 2, so the HUD and VFX that
- * watch {@code release} keep working), Soul Pull, absorbing through the Focus, and the stage ladder. Server only.
+ * The Fullbringer path (Design/Paths.md, reworked 2026-12-05): one set of keys, and the form picks the kit.
+ * <ul>
+ * <li>Out of a form every Fullbringer works the soul of matter the same way: Dirty Boots (Z at stage 1, before the forms),
+ * Bringer Blast (V), Soul Pull (N). Bringer Light is on B always.</li>
+ * <li>In Clad, Completed and True Fullbring ({@code SoulData.release} 1 and 2, so the HUD and VFX that watch
+ * {@code release} keep working; True is the Completed form at stage 4) V and N are the player's own Fullbring
+ * ({@link FullbringKind}): Cross of Scaffold, Brazo Derecha de Gigante or Dirty Boots, each with its passive.</li>
+ * </ul>
+ * Also the stage 1 passives, absorbing through the Focus, changing the Fullbring, and the stage ladder. Server only,
+ * except the routing methods the HUD shares ({@link KeySlots}).
  */
 final class Fullbring {
     static final int CLAD = 1;
@@ -54,14 +65,18 @@ final class Fullbring {
 
     private static final Identifier SAFE_FALL_ID = BleachMod.id("fullbring_safe_fall");
     private static final Identifier MINING_ID = BleachMod.id("fullbring_mining");
+    private static final Identifier JUMP_ID = BleachMod.id("fullbring_jump");
     private static final Identifier ARMOR_ID = BleachMod.id("fullbring_armor");
     private static final Identifier SPEED_ID = BleachMod.id("fullbring_speed");
     private static final Identifier DAMAGE_ID = BleachMod.id("fullbring_damage");
+    private static final Identifier STEADY_ID = BleachMod.id("fullbring_steady");
 
     /** Bringer Light steps taken since the player last stood on the ground. */
     private static final Map<UUID, Integer> AIR_CHAIN = new HashMap<>();
     /** Ticks spent running on water since last touching solid ground. */
     private static final Map<UUID, Integer> WATER_TICKS = new HashMap<>();
+    /** Game time of the last melee blow that took Reiatsu back (Cross of Scaffold). */
+    private static final Map<UUID, Long> STOLE_AT = new HashMap<>();
 
     // ------------------------------------------------------------------ keys
 
@@ -73,10 +88,9 @@ final class Fullbring {
         int form = Unbound.pathForm(player, SoulData.PATH_FULLBRINGER);
         boolean creative = Unbound.active(player);
         int stage = stage(player);
-        boolean sneak = player.isShiftKeyDown();
         switch (ability) {
             case RELEASE -> {
-                PathTechnique art = release(player, sneak);
+                PathTechnique art = release(player);
                 if (art != null) {
                     PathTechniques.use(player, art);
                     return 0;
@@ -90,15 +104,11 @@ final class Fullbring {
                     PathTechniques.use(player, form == CLAD ? PathTechnique.COMPLETED_FULLBRING : PathTechnique.CLAD_FULLBRING);
                     return CombatStats.COOLDOWN_RELEASE;
                 }
-                if (stage < Stage.SHIKAI) {
-                    player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.form_locked"));
-                    return 0;
-                }
                 PathTechniques.use(player, stage >= Stage.BANKAI ? PathTechnique.COMPLETED_FULLBRING : PathTechnique.CLAD_FULLBRING);
                 return CombatStats.COOLDOWN_RELEASE;
             }
             case SPECIAL -> {
-                PathTechniques.use(player, special(player, sneak));
+                PathTechniques.use(player, special(player));
                 return 0;
             }
             case SHUNPO -> {
@@ -106,7 +116,7 @@ final class Fullbring {
                 return 0;
             }
             case MASK -> {
-                PathTechniques.use(player, mask(player, sneak));
+                PathTechniques.use(player, mask(player));
                 return 0;
             }
         }
@@ -114,66 +124,167 @@ final class Fullbring {
     }
 
     /**
-     * The stage the Fullbring keys answer to. In Creative every stage gate is open and the form, not the stage, picks
-     * the wave (none: Bringer Blast, Clad: Bringer Blade, Completed: the piercing wave), so release cycles Clad,
-     * Completed, off and every attack is reachable.
+     * The stage the Fullbring keys answer to. In Creative every stage gate is open and the form stands for the stage
+     * (none: stage 1, Clad: stage 2, Completed: the top of the ladder, True Fullbring), so release cycles Clad,
+     * Completed, off.
      */
     static int stage(Player player) {
-        return Unbound.active(player) ? Stage.SOUL_REAPER + Unbound.pathForm(player, SoulData.PATH_FULLBRINGER) : Progression.get(player).stage();
+        if (!Unbound.active(player)) {
+            return Progression.get(player).stage();
+        }
+        int form = Unbound.pathForm(player, SoulData.PATH_FULLBRINGER);
+        return form == COMPLETED ? Stage.VISORED : form == CLAD ? Stage.SHIKAI : Stage.SOUL_REAPER;
     }
 
-    /** Z: Dirty Boots before the forms are open, and on Sneak + Z always; null means the form toggle. */
-    static PathTechnique release(Player player, boolean sneak) {
-        return sneak || (!Unbound.active(player) && stage(player) < Stage.SHIKAI) ? PathTechnique.DIRTY_BOOTS : null;
+    /** The form the kit follows: 0 none, {@link #CLAD}, {@link #COMPLETED}. Safe on either side. */
+    static int form(Player player) {
+        return Math.clamp(Unbound.pathForm(player, SoulData.PATH_FULLBRINGER), 0, COMPLETED);
     }
 
-    /** V: the stage's wave; Sneak + V: Soul Pull from stage 2. */
-    static PathTechnique special(Player player, boolean sneak) {
-        int stage = stage(player);
-        if (sneak && (Unbound.active(player) || stage >= Stage.SHIKAI)) {
+    /** True Fullbring: the Completed form at stage 4. */
+    static boolean trueForm(Player player) {
+        return form(player) == COMPLETED && stage(player) >= Stage.VISORED;
+    }
+
+    /** Index into the "by form" arrays of {@link PathStats}: 0 Clad, 1 Completed, 2 True; -1 out of a form. */
+    static int tier(Player player) {
+        int form = form(player);
+        return form == 0 ? -1 : trueForm(player) ? 2 : form == COMPLETED ? 1 : 0;
+    }
+
+    /** Z: Dirty Boots before the forms are open (stage 1); null means the form toggle (stage 2 and up, and in Creative). */
+    static @org.jspecify.annotations.Nullable PathTechnique release(Player player) {
+        return !Unbound.active(player) && stage(player) < Stage.SHIKAI ? PathTechnique.DIRTY_BOOTS : null;
+    }
+
+    /** V: Bringer Blast out of a form; in one, the Fullbring's own: the blade's crescent, El Directo or Dirty Kick. */
+    static PathTechnique special(Player player) {
+        int form = form(player);
+        if (form == 0) {
+            return PathTechnique.BRINGER_BLAST;
+        }
+        return switch (FullbringKind.of(player)) {
+            case SCAFFOLD -> form == COMPLETED ? PathTechnique.BRINGER_BLAST_COMPLETED : PathTechnique.BRINGER_BLADE;
+            case GIANT -> PathTechnique.EL_DIRECTO;
+            case BOOTS -> PathTechnique.DIRTY_KICK;
+        };
+    }
+
+    /** N: Soul Pull out of a form; in one, the Fullbring's own: Scaffold Rush, La Muerte or the stomp. */
+    static PathTechnique mask(Player player) {
+        if (form(player) == 0) {
             return PathTechnique.SOUL_PULL;
         }
-        return stage >= Stage.BANKAI ? PathTechnique.BRINGER_BLAST_COMPLETED
-                : stage >= Stage.SHIKAI ? PathTechnique.BRINGER_BLADE : PathTechnique.BRINGER_BLAST;
+        return switch (FullbringKind.of(player)) {
+            case SCAFFOLD -> PathTechnique.SCAFFOLD_RUSH;
+            case GIANT -> PathTechnique.LA_MUERTE;
+            case BOOTS -> PathTechnique.DIRTY_BOOTS;
+        };
     }
 
-    /** N: El Directo, La Muerte from stage 3 (Completed in Creative); Sneak + N: El Directo always. */
-    static PathTechnique mask(Player player, boolean sneak) {
-        return !sneak && stage(player) >= Stage.BANKAI ? PathTechnique.LA_MUERTE : PathTechnique.EL_DIRECTO;
+    /**
+     * What a Fullbring technique costs this player now: the moves of a form cost by form ({@link PathStats}), and the
+     * boots make Bringer Light cheaper. Anything else: the technique's own cost. Safe on either side (the HUD shows it).
+     */
+    static float cost(Player player, PathTechnique technique) {
+        if (technique == PathTechnique.BRINGER_LIGHT) {
+            return FullbringKind.of(player) == FullbringKind.BOOTS ? PathStats.BOOTS_LIGHT_COST : technique.cost();
+        }
+        int tier = tier(player);
+        if (tier < 0) {
+            return technique.cost();
+        }
+        return switch (technique) {
+            case SCAFFOLD_RUSH -> PathStats.SCAFFOLD_RUSH_COST[tier];
+            case EL_DIRECTO -> PathStats.EL_DIRECTO_COST[tier];
+            case LA_MUERTE -> PathStats.LA_MUERTE_COST[tier];
+            case DIRTY_KICK -> PathStats.DIRTY_KICK_COST[tier];
+            case DIRTY_BOOTS -> PathStats.STOMP_COST[tier];
+            default -> technique.cost();
+        };
+    }
+
+    // ------------------------------------------------------------------ changing the Fullbring
+
+    /**
+     * Every second for a Fullbringer: a Fullbring not chosen yet is fixed to the one the player's id gives, and named
+     * once, so it is saved and the client knows it.
+     */
+    private static void settleKind(ServerPlayer player) {
+        if (player.getData(CombatAttachments.FULLBRING_KIND) == 0) {
+            FullbringKind kind = FullbringKind.of(player);
+            player.setData(CombatAttachments.FULLBRING_KIND, kind.number());
+            player.sendSystemMessage(Component.translatable("message.bleachmod.fullbring.kind", Component.translatable(kind.nameKey()))
+                    .withStyle(ChatFormatting.GREEN));
+        }
+    }
+
+    /**
+     * Sneak-using the Focus: the next Fullbring. Only out of a form. From stage 2 the Focus has to be emptied and
+     * filled again, which takes the whole Reiatsu bar (nothing in Creative). Returns true if it changed.
+     */
+    static boolean retune(ServerPlayer player) {
+        if (form(player) != 0) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.retune_in_form"));
+            return false;
+        }
+        FullbringKind next = FullbringKind.of(player).next();
+        player.setData(CombatAttachments.FULLBRING_KIND, next.number());
+        SoulData data = Progression.get(player);
+        if (!Unbound.active(player) && data.stage() >= PathStats.FULLBRING_RETUNE_FREE_BELOW_STAGE) {
+            Progression.set(player, data.withReiatsu(0f));
+        }
+        player.sendSystemMessage(Component.translatable("message.bleachmod.fullbring.kind", Component.translatable(next.nameKey()))
+                .withStyle(ChatFormatting.GREEN));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, player.getSoundSource(), 1f, 0.8f);
+        return true;
     }
 
     // ------------------------------------------------------------------ technique effects (PathTechnique acts)
 
+    private static double lightDistance(ServerPlayer player) {
+        int tier = tier(player);
+        double base = tier < 0 ? PathStats.BRINGER_LIGHT_DISTANCE : PathStats.BRINGER_LIGHT_FORM_DISTANCE[tier];
+        if (FullbringKind.of(player) == FullbringKind.BOOTS) {
+            base += PathStats.BOOTS_LIGHT_DISTANCE_BONUS;
+        }
+        return base + Skills.bonus(player, SkillStat.FLASH_RANGE);
+    }
+
     static boolean canBringerLight(ServerPlayer player, ServerLevel level) {
-        if (!player.onGround() && AIR_CHAIN.getOrDefault(player.getUUID(), 0)
-                >= PathStats.BRINGER_LIGHT_AIR_CHAIN + Math.round(Skills.bonus(player, SkillStat.BRINGER_CHAIN))) {
+        int tier = tier(player);
+        int chain = (tier < 0 ? PathStats.BRINGER_LIGHT_AIR_CHAIN : PathStats.BRINGER_LIGHT_FORM_AIR_CHAIN[tier])
+                + (FullbringKind.of(player) == FullbringKind.BOOTS ? PathStats.BOOTS_LIGHT_CHAIN_BONUS : 0)
+                + Math.round(Skills.bonus(player, SkillStat.BRINGER_CHAIN));
+        if (!player.onGround() && AIR_CHAIN.getOrDefault(player.getUUID(), 0) >= chain) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.chain_spent"));
             return false;
         }
-        return PathTechniques.canDash(player, player.getLookAngle(), PathStats.BRINGER_LIGHT_DISTANCE + Skills.bonus(player, SkillStat.FLASH_RANGE));
+        return PathTechniques.canDash(player, player.getLookAngle(), lightDistance(player));
     }
 
     static void bringerLight(ServerPlayer player, ServerLevel level) {
         if (!player.onGround()) {
             AIR_CHAIN.merge(player.getUUID(), 1, Integer::sum);
         }
-        PathTechniques.dash(player, player.getLookAngle(), PathStats.BRINGER_LIGHT_DISTANCE + Skills.bonus(player, SkillStat.FLASH_RANGE),
-                VfxKind.BRINGER_LIGHT, GREEN);
+        PathTechniques.dash(player, player.getLookAngle(), lightDistance(player), VfxKind.BRINGER_LIGHT, GREEN);
     }
 
     static void bringerBlast(ServerPlayer player, ServerLevel level) {
         wave(player, level, ProjectileKind.BRINGER_BLAST, PathStats.BRINGER_BLAST_DAMAGE, false);
     }
 
+    /** Cross of Scaffold in Clad: the blade's crescent. */
     static void bringerBlade(ServerPlayer player, ServerLevel level) {
-        wave(player, level, ProjectileKind.BRINGER_BLADE, PathStats.BRINGER_BLADE_DAMAGE, false);
+        wave(player, level, ProjectileKind.BRINGER_BLADE, PathStats.BRINGER_BLADE_DAMAGE[Math.max(0, tier(player))], false);
     }
 
-    /** Completed Fullbring's piercing blast: gathered first (the stage 1 and 2 waves leave at once). */
+    /** Cross of Scaffold in Completed and True Fullbring: the piercing crescent, gathered first. */
     static void bringerCompleted(ServerPlayer player, ServerLevel level) {
+        float damage = PathStats.BRINGER_BLADE_DAMAGE[Math.max(1, tier(player))];
         // BRINGER_CHARGE: a green hexagon with a black edge swells on the fist.
         Delayed.charge(player, PathStats.BRINGER_COMPLETED_CHARGE_TICKS, VfxKind.BRINGER_CHARGE, PathStats.BRINGER_COMPLETED_CHARGE_SCALE, GREEN,
-                () -> wave(player, level, ProjectileKind.BRINGER_BLADE, PathStats.BRINGER_COMPLETED_DAMAGE, true));
+                () -> wave(player, level, ProjectileKind.BRINGER_BLADE, damage, true));
     }
 
     private static void wave(ServerPlayer player, ServerLevel level, ProjectileKind kind, float damage, boolean pierce) {
@@ -186,35 +297,117 @@ final class Fullbring {
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 1f, 0.7f);
     }
 
-    // ---- the keyed arts (appended 2026-12-04)
-
     private static float fullbringDamage(ServerPlayer player, float base) {
         return base * Skills.bonus(player, SkillStat.FULLBRING_DAMAGE);
     }
 
-    /** Dirty Boots: a stomp through the soul of the ground; everything round the Fullbringer is hit and thrown up. */
+    /**
+     * The shared quest counters for a form's move whose technique does not carry them itself: {@code shikai_special} in
+     * Clad, {@code bankai_special} in Completed. {@code finisher}: the N move of a Completed form also counts as
+     * {@code la_muerte}, so the Fullbringer chapter's last quest (written for La Muerte) can be done with any Fullbring.
+     */
+    private static void formQuests(ServerPlayer player, PathTechnique technique, boolean finisher) {
+        if (!Unbound.earned(player, technique)) {
+            return;
+        }
+        int form = form(player);
+        if (form == CLAD && technique.tier != PathTechnique.Tier.SHIKAI) {
+            Quests.trigger(player, QuestEvent.ABILITY, PathTechnique.Tier.SHIKAI.questId, 1);
+        } else if (form == COMPLETED) {
+            if (technique.tier != PathTechnique.Tier.BANKAI) {
+                Quests.trigger(player, QuestEvent.ABILITY, PathTechnique.Tier.BANKAI.questId, 1);
+            }
+            if (finisher && technique != PathTechnique.LA_MUERTE) {
+                Quests.trigger(player, QuestEvent.ABILITY, PathTechnique.LA_MUERTE.id(), 1);
+            }
+        }
+    }
+
+    /**
+     * Dirty Boots: a stomp through the soul of the ground; everything round the Fullbringer is hit and thrown up. The
+     * basic one out of a form (Z at stage 1); the boots' own, grown by form, on N in one.
+     */
     static void dirtyBoots(ServerPlayer player, ServerLevel level) {
+        int tier = tier(player);
+        double radius = tier < 0 ? PathStats.DIRTY_BOOTS_RADIUS : PathStats.STOMP_RADIUS[tier];
+        float base = tier < 0 ? PathStats.DIRTY_BOOTS_DAMAGE : PathStats.STOMP_DAMAGE[tier];
+        if (tier >= 0) {
+            formQuests(player, PathTechnique.DIRTY_BOOTS, true);
+        }
         Vec3 centre = player.position();
-        for (var target : Techniques.around(player, centre.add(0, 0.5, 0), PathStats.DIRTY_BOOTS_RADIUS)) {
-            if (Techniques.hurt(player, target, fullbringDamage(player, PathStats.DIRTY_BOOTS_DAMAGE))) {
+        // The dirtier the boots, the harder the kick: more on dirt, mud, sand or gravel (Jackie's Fullbring).
+        BlockState ground = level.getBlockState(BlockPos.containing(centre.x, centre.y - 0.2, centre.z));
+        boolean dirty = ground.is(BlockTags.DIRT) || ground.is(BlockTags.SAND) || ground.is(Blocks.GRAVEL);
+        float damage = fullbringDamage(player, base) * (dirty ? PathStats.DIRTY_BOOTS_DIRT_BONUS : 1f);
+        for (var target : Techniques.around(player, centre.add(0, 0.5, 0), radius)) {
+            if (Techniques.hurt(player, target, damage)) {
                 Techniques.launch(target, target.getDeltaMovement().add(0, PathStats.DIRTY_BOOTS_LIFT, 0));
             }
         }
         // DIRTY_BOOTS: the ground kicked up in a ring, in Fullbring green.
-        Vfx.play(level, centre, VfxKind.DIRTY_BOOTS, Vec3.ZERO, (float) (PathStats.DIRTY_BOOTS_RADIUS / 3), GREEN);
+        Vfx.play(level, centre, VfxKind.DIRTY_BOOTS, Vec3.ZERO, (float) (radius / 3), GREEN);
         TerrainMarks.dirtyBoots(player, level);
         level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND, player.getSoundSource(), 0.7f, 0.6f);
     }
 
-    /** El Directo: a gathered straight punch of Reishi that flies down the look and knocks foes far back. */
+    static boolean hasKickTarget(ServerPlayer player, ServerLevel level) {
+        return Arts.needTarget(player, PathStats.DIRTY_KICK_RANGE);
+    }
+
+    /** Dirty Kick (the boots, V in a form): a Bringer Light leap onto the foe in sight and a kick that sends it flying. */
+    static void dirtyKick(ServerPlayer player, ServerLevel level) {
+        LivingEntity target = Arts.lineTarget(player, PathStats.DIRTY_KICK_RANGE);
+        if (target == null) {
+            PathTechniques.abort();
+            return;
+        }
+        formQuests(player, PathTechnique.DIRTY_KICK, false);
+        Vec3 start = player.position();
+        Vec3 toward = target.position().subtract(start);
+        double reach = Math.max(0, toward.length() - (target.getBbWidth() / 2 + 0.6));
+        Vec3 offset = toward.lengthSqr() < 1.0E-4 ? Vec3.ZERO : Abilities.clearPath(player, toward.normalize(), reach);
+        player.teleportTo(start.x + offset.x, start.y + offset.y, start.z + offset.z);
+        player.resetFallDistance();
+        // BRINGER_LIGHT along the leap, FULLBRING_IMPACT where the boot lands.
+        Vfx.play(level, start, VfxKind.BRINGER_LIGHT, offset, 1f, GREEN);
+        if (Techniques.hurt(player, target, fullbringDamage(player, PathStats.DIRTY_KICK_DAMAGE[Math.max(0, tier(player))]))) {
+            Techniques.push(target, Arts.flat(toward).scale(PathStats.DIRTY_KICK_KNOCKBACK).add(0, 0.4, 0));
+        }
+        Vfx.play(level, new Vec3(target.getX(), target.getY(0.5), target.getZ()), VfxKind.FULLBRING_IMPACT, toward, 1f, GREEN);
+        level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, player.getSoundSource(), 1.2f, 0.8f);
+    }
+
+    static boolean canScaffoldRush(ServerPlayer player, ServerLevel level) {
+        return PathTechniques.canDash(player, player.getLookAngle(), PathStats.SCAFFOLD_RUSH_DISTANCE);
+    }
+
+    /** Scaffold Rush (the blade, N in a form): a Bringer Light step with the blade out; everything on the path is cut. */
+    static void scaffoldRush(ServerPlayer player, ServerLevel level) {
+        formQuests(player, PathTechnique.SCAFFOLD_RUSH, true);
+        Vec3 from = player.position().add(0, player.getBbHeight() * 0.5, 0);
+        Vec3 look = player.getLookAngle();
+        PathTechniques.dash(player, look, PathStats.SCAFFOLD_RUSH_DISTANCE, VfxKind.BRINGER_LIGHT, GREEN);
+        Vec3 to = player.position().add(0, player.getBbHeight() * 0.5, 0);
+        float damage = fullbringDamage(player, PathStats.SCAFFOLD_RUSH_DAMAGE[Math.max(0, tier(player))]);
+        for (var target : Techniques.onLine(player, from, to, PathStats.SCAFFOLD_RUSH_WIDTH)) {
+            Techniques.hurt(player, target, damage);
+        }
+        // BRINGER_BLAST as the cut's flash along the path.
+        Vfx.play(level, from, VfxKind.BRINGER_BLAST, look, 1.2f, GREEN);
+        level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 1f, 0.9f);
+    }
+
+    /** El Directo (the arm, V in a form): a gathered straight punch of Reishi that flies down the look and knocks foes far back. */
     static void elDirecto(ServerPlayer player, ServerLevel level) {
+        formQuests(player, PathTechnique.EL_DIRECTO, false);
+        float damage = fullbringDamage(player, PathStats.EL_DIRECTO_DAMAGE[Math.max(0, tier(player))]);
         // BRINGER_CHARGE (small) in Fullbring green at the fist.
         Delayed.charge(player, PathStats.EL_DIRECTO_CHARGE_TICKS, VfxKind.BRINGER_CHARGE, 0.6f, GREEN, () -> {
             Vec3 from = player.getEyePosition();
             Vec3 to = Techniques.blockEnd(player, PathStats.EL_DIRECTO_RANGE);
             Vec3 push = Arts.flat(player.getLookAngle());
             for (var target : Techniques.onLine(player, from, to, PathStats.EL_DIRECTO_WIDTH)) {
-                if (Techniques.hurt(player, target, fullbringDamage(player, PathStats.EL_DIRECTO_DAMAGE))) {
+                if (Techniques.hurt(player, target, damage)) {
                     Techniques.push(target, push.scale(PathStats.EL_DIRECTO_KNOCKBACK).add(0, 0.35, 0));
                 }
             }
@@ -226,19 +419,22 @@ final class Fullbring {
         });
     }
 
-    /** La Muerte: the fist is driven into the ground before the Fullbringer and the spot blows apart. */
+    /** La Muerte (the arm, N in a form): the fist is driven into the ground before the Fullbringer and the spot blows apart. */
     static void laMuerte(ServerPlayer player, ServerLevel level) {
+        formQuests(player, PathTechnique.LA_MUERTE, true);
+        int tier = Math.max(0, tier(player));
+        float damage = fullbringDamage(player, PathStats.LA_MUERTE_DAMAGE[tier]);
         Vec3 spot = Techniques.lookSpot(player, PathStats.LA_MUERTE_RANGE);
         // BRINGER_CHARGE (large) in Fullbring green.
         Delayed.charge(player, PathStats.LA_MUERTE_CHARGE_TICKS, VfxKind.BRINGER_CHARGE, 1.4f, GREEN, () -> {
             for (var target : Techniques.around(player, spot.add(0, 1, 0), PathStats.LA_MUERTE_RADIUS)) {
-                if (Techniques.hurt(player, target, fullbringDamage(player, PathStats.LA_MUERTE_DAMAGE))) {
+                if (Techniques.hurt(player, target, damage)) {
                     Vec3 out = target.position().subtract(spot).multiply(1, 0, 1);
                     Vec3 dir = out.lengthSqr() < 1.0E-4 ? Vec3.ZERO : out.normalize();
                     Techniques.push(target, dir.scale(1.0).add(0, 0.6, 0));
                 }
             }
-            WorldDamage.blast(level, player, spot, PathStats.LA_MUERTE_CRATER);
+            WorldDamage.blast(level, player, spot, PathStats.LA_MUERTE_CRATER[tier]);
             // LA_MUERTE and TERRAIN_DEBRIS in Fullbring green.
             Vfx.play(level, spot, VfxKind.LA_MUERTE, Vec3.ZERO, (float) (PathStats.LA_MUERTE_RADIUS / 2.5), GREEN);
             Vfx.play(level, spot, VfxKind.TERRAIN_DEBRIS, Vec3.ZERO, (float) (PathStats.LA_MUERTE_RADIUS / 2.5), GREEN);
@@ -346,11 +542,20 @@ final class Fullbring {
         int form = Unbound.pathForm(player, SoulData.PATH_FULLBRINGER);
         setModifier(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, PathStats.FULLBRING_SAFE_FALL_BONUS, AttributeModifier.Operation.ADD_VALUE);
         setModifier(player, Attributes.BLOCK_BREAK_SPEED, MINING_ID, PathStats.FULLBRING_MINING_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        int tier = tier(player);
+        FullbringKind kind = FullbringKind.of(player);
+        setModifier(player, Attributes.JUMP_STRENGTH, JUMP_ID, PathStats.FULLBRING_JUMP_BONUS, AttributeModifier.Operation.ADD_VALUE);
         setModifier(player, Attributes.ARMOR, ARMOR_ID,
-                form == COMPLETED ? PathStats.COMPLETED_ARMOR : form == CLAD ? PathStats.CLAD_ARMOR : 0, AttributeModifier.Operation.ADD_VALUE);
+                tier < 0 ? 0 : PathStats.FORM_ARMOR[tier] + (kind == FullbringKind.GIANT ? PathStats.GIANT_ARMOR : 0),
+                AttributeModifier.Operation.ADD_VALUE);
         setModifier(player, Attributes.MOVEMENT_SPEED, SPEED_ID,
-                form == COMPLETED ? PathStats.COMPLETED_SPEED : form == CLAD ? PathStats.CLAD_SPEED : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        setModifier(player, Attributes.ATTACK_DAMAGE, DAMAGE_ID, form == COMPLETED ? PathStats.COMPLETED_DAMAGE : 0, AttributeModifier.Operation.ADD_VALUE);
+                tier < 0 ? 0 : PathStats.FORM_SPEED[tier] + (kind == FullbringKind.BOOTS ? PathStats.BOOTS_SPEED : 0),
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        setModifier(player, Attributes.ATTACK_DAMAGE, DAMAGE_ID,
+                tier < 0 ? 0 : PathStats.FORM_DAMAGE[tier] * (kind == FullbringKind.SCAFFOLD ? 1 : PathStats.UNBLADED_MELEE_SHARE),
+                AttributeModifier.Operation.ADD_VALUE);
+        setModifier(player, Attributes.KNOCKBACK_RESISTANCE, STEADY_ID,
+                tier >= 0 && kind == FullbringKind.GIANT ? PathStats.GIANT_KNOCKBACK_RESISTANCE : 0, AttributeModifier.Operation.ADD_VALUE);
 
         if (player.onGround()) {
             AIR_CHAIN.remove(player.getUUID());
@@ -360,17 +565,20 @@ final class Fullbring {
         if (player.tickCount % SECOND != 0 || !own) {
             return; // borrowed in Creative: free, and the ladder is not this player's
         }
+        settleKind(player);
         float drain = form == COMPLETED ? Paths.extraDrain(player, data, PathStats.COMPLETED_DRAIN, false)
                 : form == CLAD ? Paths.extraDrain(player, data, PathStats.CLAD_DRAIN, true) : 0f;
         data = Paths.drain(player, data, drain);
-        if (data.reiatsu() <= 0f && !player.isCreative() && data.release() != 0) {
+        if (data.reiatsu() <= 0f && data.release() != 0) {
             Progression.set(player, data.withRelease(0));
             player.sendOverlayMessage(Component.translatable("message.bleachmod.exhausted"));
         }
         PathData counters = CombatAttachments.get(player);
+        SoulData now = Progression.get(player);
         Paths.advance(player, next -> switch (next) {
             case Stage.SHIKAI -> counters.fragments() >= PathStats.FULLBRINGER_STAGE2_FRAGMENTS;
             case Stage.BANKAI -> counters.core();
+            case Stage.VISORED -> now.hasFlag(SoulData.FLAG_INNER_HOLLOW); // True Fullbring: the Horned Hollow, as the other paths
             default -> false;
         });
     }
@@ -392,10 +600,43 @@ final class Fullbring {
         }
     }
 
-    /** Clad and Completed Fullbring take less damage (Balance.md finding 13). Returns the damage to take. */
+    /** A form takes less damage (Balance.md finding 13), the arm a little less again. Returns the damage to take. */
     static float onHurt(Player victim, float amount) {
-        int form = Unbound.pathForm(victim, SoulData.PATH_FULLBRINGER);
-        return form == COMPLETED ? amount * PathStats.COMPLETED_DAMAGE_TAKEN : form == CLAD ? amount * PathStats.CLAD_DAMAGE_TAKEN : amount;
+        int tier = tier(victim);
+        if (tier < 0) {
+            return amount;
+        }
+        return amount * PathStats.FORM_DAMAGE_TAKEN[tier] * (FullbringKind.of(victim) == FullbringKind.GIANT ? PathStats.GIANT_DAMAGE_TAKEN : 1f);
+    }
+
+    /**
+     * Cross of Scaffold takes what it cuts (Ginjo's Fullbring), from Completed Fullbring: Reiatsu back for each foe the
+     * form's techniques and waves hurt, and for melee blows at most once per {@link PathStats#SCAFFOLD_STEAL_MELEE_TICKS}.
+     * From an awakened player it is taken out of their bar, and never more than they have. Called for damage about to land.
+     */
+    static void onDealt(ServerPlayer attacker, LivingEntity victim, boolean melee) {
+        int tier = tier(attacker);
+        if (tier < 0 || FullbringKind.of(attacker) != FullbringKind.SCAFFOLD || Unbound.free(attacker)) {
+            return;
+        }
+        float stolen = melee ? PathStats.SCAFFOLD_STEAL_MELEE[tier] : PathStats.SCAFFOLD_STEAL_TECHNIQUE[tier];
+        if (stolen <= 0f) {
+            return;
+        }
+        if (melee) {
+            long now = attacker.level().getGameTime();
+            Long last = STOLE_AT.get(attacker.getUUID());
+            if (last != null && now - last < PathStats.SCAFFOLD_STEAL_MELEE_TICKS) {
+                return;
+            }
+            STOLE_AT.put(attacker.getUUID(), now);
+        }
+        if (victim instanceof ServerPlayer other && Progression.get(other).isAwakened()) {
+            SoulData theirs = Progression.get(other);
+            stolen = Math.min(stolen, theirs.reiatsu());
+            Progression.set(other, theirs.withReiatsu(theirs.reiatsu() - stolen));
+        }
+        PathTechniques.refund(attacker, stolen);
     }
 
     /** Sprinting over water holds the Fullbringer up for {@link PathStats#WATER_WALK_TICKS}, renewed on solid ground. */
@@ -422,9 +663,9 @@ final class Fullbring {
 
     /** Removes every Fullbring modifier (a player who is no longer a Fullbringer). */
     static void clear(ServerPlayer player) {
-        for (Identifier id : new Identifier[] {SAFE_FALL_ID, MINING_ID, ARMOR_ID, SPEED_ID, DAMAGE_ID}) {
-            for (Holder<Attribute> attribute : new Holder[] {Attributes.SAFE_FALL_DISTANCE, Attributes.BLOCK_BREAK_SPEED, Attributes.ARMOR,
-                    Attributes.MOVEMENT_SPEED, Attributes.ATTACK_DAMAGE}) {
+        for (Identifier id : new Identifier[] {SAFE_FALL_ID, MINING_ID, JUMP_ID, ARMOR_ID, SPEED_ID, DAMAGE_ID, STEADY_ID}) {
+            for (Holder<Attribute> attribute : new Holder[] {Attributes.SAFE_FALL_DISTANCE, Attributes.BLOCK_BREAK_SPEED, Attributes.JUMP_STRENGTH,
+                    Attributes.ARMOR, Attributes.MOVEMENT_SPEED, Attributes.ATTACK_DAMAGE, Attributes.KNOCKBACK_RESISTANCE}) {
                 AttributeInstance instance = player.getAttribute(attribute);
                 if (instance != null && instance.hasModifier(id)) {
                     instance.removeModifier(id);
@@ -448,6 +689,7 @@ final class Fullbring {
     static void forget(Player player) {
         AIR_CHAIN.remove(player.getUUID());
         WATER_TICKS.remove(player.getUUID());
+        STOLE_AT.remove(player.getUUID());
     }
 
     private Fullbring() {

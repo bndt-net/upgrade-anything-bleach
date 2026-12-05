@@ -21,7 +21,7 @@ public final class CombatComponents {
     static final DeferredRegister.DataComponents REGISTER =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, BleachMod.MODID);
 
-    /** Asauchi growth, 0..{@link CombatStats#IMPRINT_MAX}. */
+    /** Asauchi growth, 0..{@link CombatStats#imprintMax()}. */
     public static final Supplier<DataComponentType<Integer>> IMPRINT = REGISTER.registerComponentType("imprint",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     /** The player the sword is bound to. */

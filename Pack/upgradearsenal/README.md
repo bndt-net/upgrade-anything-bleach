@@ -1,11 +1,11 @@
 # Upgrade Arsenal: bleach-addons
 
-Thirty patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `ed8e1ef`,
+Thirty-two patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `3574477`,
 2026-12-05). Some are additive hooks that Bleach: Soul Reaper uses (with nothing registered, Upgrade Arsenal behaves as
 before); the rest change the pack's own look, quests, structures and creatures. The patches carry their textures and
 models, so they are large (about 23 MB together; `bleach-addons.bundle` is 13 MB).
 
-The jar is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 112 MB, built 2026-12-04 23:42 with a clean build of the working tree whose source is the tip `ed8e1ef`, sha1 `1d335fa60a1e0dcddc26558e8ab48544c1e99440`). `Pack/tools/build_packs.py` puts it in both pack files.
+The jar is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 112 MB, built 2026-12-05 07:41 with a clean build of the working tree whose source is the tip `3574477` (patches 0031 and 0032 are in it; a second build of the committed tip gave the same sha1), sha1 `a5ae11079c3d9a4179356f0be3e8822c2dcef716`). `Pack/tools/build_packs.py` puts it in both pack files.
 
 | Patch | What it does |
 |---|---|
@@ -39,10 +39,57 @@ The jar is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 112 MB
 | `0028` | Wildlife: eight more passive creatures. Hunter x Hunter: Bubble Horse, Hemotropic Butterfly, Small-billed Swan and Fisher Bird. Attack on Titan: Okapi and Paradis Gull. Jujutsu Kaisen: Kogane and Takeru. Each has a GeckoLib model, a spawn egg, drops and natural spawns (`Wild7Hxh`, `Wild8Aot`, `Wild8Jjk`, `tools/wild7_hxh`, `tools/wild8`; `Pack/docs/Wildlife.md`) |
 | `0029` | **Nen hits every creature**: damaging Nen moves hit neutral and passive mobs, villagers and animals as well as hostiles (`Nen.targets`, `Nen.aim`; the caster, pets, allies, armour stands and players outside PvP are spared), and moves that strike or blast into the world leave a crater sized to their power (`Nen.impact`, within `blockDamage` and `Protect`). Puppets, smoke soldiers, healing and sensing keep their old picks. `NenTest` check `passives_hit` |
 | `0030` | **No Empowered Hits tag**: the HUD no longer shows the fists tag (energy, Nen or pact) for an empowered strike, at the owner's request; `ClientPunch.render` draws only the REINFORCED and PVP tags, and Bleach's `PackHud` reads only those two |
+| `0031` | **Wildlife at vanilla spawn rates** (owner report: the modded animals rarely spawn, and come in clusters). Weights and groups like vanilla farm animals: Paradis Boar 10, Wall Stag 8, Great Stamp 8 (2 to 3), Mountain Ram 6, Crane 6, Okapi 6, Bubble Horse 5, Foxbear 2; crows land 2 to 4 at a time. `WildHerd`: the caps that count animals saw nothing at chunk generation (a `WorldGenRegion` has no entities), so they now also count the spawns remembered from this session; boar, ram, stag and crane get a cap for the first time (4 within 32 blocks), Great Stamp and Small-billed Swan go from 6 to 4 within 48. `WildSpawnTest` covers all 21 wild animals; `-Pselftest.only=spawns` runs the spawn checks alone. Numbers below |
+| `0032` | **Districts generate with their shifter altar**: the altar of a Fallen District was put on its square by a server tick when a player came near (the one block of a structure that was placed into an already loaded chunk); `TownPiece.altar` now places it with the chunk. `ShifterDistricts.furnish` stays for districts of older worlds. Every other structure of the mod was already real world generation (see `ToTest/parts/worldgen-structures.md`) |
 
 Patches 0016 to 0022 were committed on 2026-12-04 between 10:40 and 11:10 from the working tree of several sessions.
 Patches 0023 to 0029 were committed later that day and are after `v0.1.0-preview4`; the self-test below has not been
-run on them. Patches 0028 and 0029 have not been run in the game either. Patch 0030 (2026-12-05) was built into the jar but not run in the game.
+run on them. Patches 0028 and 0029 have not been run in the game either. Patch 0030 (2026-12-05) was built into the jar but not run in the game. Patch 0031 (2026-12-05) passed the self-test below and is in the jar; nobody has
+looked at it in the game.
+
+## Self-test (2026-12-05, tip `ffcded1`, working tree; the source edits of patch 0032 may already have been in it)
+
+`gradlew runSelfTest`: **3,373 pass, 91 fail** (`SELFTEST DONE pass=3373 fail=91`). No `wildspawn`, `wild*` or
+`spawnfix` check fails. The 91 are the older groups (titans 15, loot 14, quests 6, scout_npc 5 and smaller ones).
+Run again at the committed tip `3574477` (patch 0032): the same 3,373 pass and 91 fail; `towns district for Scouts`
+(altar generated with the district) and all 20 `apart` checks pass.
+
+`gradlew runSelfTest -Pselftest.only=spawns` runs only the spawn checks (34 checks, under two minutes).
+The self-test sometimes does not start at all: the game-test server stops as soon as its one game test has passed,
+and now and then that is before the self-test's 40-tick delay is over. The log then has no `SELFTEST` line; run it again.
+
+Natural spawning, before and after patch 0031 (`WildSpawnTest`: 11 biome sites of 25 chunks, each generated 200
+times with the animals cleared in between, so 55,000 chunk generations; animals placed):
+
+| Animal | Weight (group) before | after | Placed before | after | Biggest herd within 32 blocks before | after |
+|---|---|---|---|---|---|---|
+| Paradis Boar | 4 (2 to 4) | 10 (2 to 4) | 156 | 415 | 4 | 4 |
+| Wall Stag | 4 (2 to 4) | 8 (2 to 4) | 293 | 422 | 6 | 4 |
+| Mountain Ram | 4 (1 to 3) | 6 (2 to 3) | 258 | 440 | 5 | 5 (4 within 16) |
+| Great Stamp | 5 (2 to 4) | 8 (2 to 3) | 30 | 37 | 3 | 3 |
+| Crane | 3 (1 to 3) | 6 (1 to 3) | 194 | 243 | 4 | 4 |
+| Bubble Horse | 3 (1) | 5 (1 to 2) | 20 | 39 | 1 | 2 |
+| Okapi | 4 (1 to 2) | 6 (1 to 2) | 0 | 1 | - | 1 |
+| Foxbear | 1 (2) | 2 (2) | 16 | 19 | 2 | 2 |
+| Small-billed Swan | 6 (2 to 4) | same, cap 6 to 4 | 87 | 71 | 6 | 4 |
+| Takeru | 2 (2 to 3) | same | 36 | 20 | 3 | 2 |
+| for comparison: pig | 10 (4) | | 1,031 | 822 | 10 | 8 |
+| sheep | 12 (4) | | 1,283 | 1,025 | 9 | 11 |
+| cow | 8 (4) | | 685 | 515 | 8 | 6 |
+| chicken | 10 (4) | | 1,016 | 901 | 12 | 11 |
+
+- All creatures placed: vanilla 5,114 and wild 1,090 before; vanilla 4,108 and wild 1,714 after. The vanilla animals
+  give up about a fifth, because the biome lists are shared.
+- The Great Stamp and the Okapi stay low in this sample for reasons the patch does not touch: only two sites list
+  the Stamp (taiga, where half of all columns are refused for every animal, and swamp), and in the jungle only one
+  column in ten has room for any ground animal (pig 10%, okapi 7%).
+- The "fit" lines of the log show that each wild animal finds a place about as often as the vanilla animals of the
+  same biome (plains: pig 65%, boar 65%, stag 64%; taiga: pig 32%, Great Stamp 29%; swamp: pig 41%, Great Stamp 35%).
+- Birds and insects come from the per-tick spawner and did not change (crow 197 and 187 by day in one minute per
+  site, firefly 1,014 and 946 by night).
+- `wildspawn natural spawn paradis_boar`, failing in the 2026-12-04 run below, was not a broken spawn: that run made
+  each chunk four times, a boar group was 7% of the picks in two biomes, and none happened to be drawn. It passes
+  now (415 placed; before the patch, with the larger sample, 156).
 
 ## Self-test (2026-12-04, tip `38e28f9`, clean checkout)
 

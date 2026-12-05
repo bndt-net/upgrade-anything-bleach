@@ -1,8 +1,46 @@
 # Handoff: Bleach: Soul Reaper (`bleachmod`)
 
-Updated 2026-12-05, 05:00. Read `CLAUDE.md` first: it has the project facts, lanes, roles, model-per-task table, disciplines and shared hooks. This file only says where the work stands.
+Updated 2026-12-05, 08:40. Read `CLAUDE.md` first: it has the project facts, lanes, roles, model-per-task table, disciplines and shared hooks. This file only says where the work stands.
 
-## Checkpoint 2026-12-05, 05:00: release `v0.1.0-preview7` (read this first)
+## Checkpoint 2026-12-05, 08:40: release `v0.1.0-preview8`, pack Shonen Awakening 2.5.3 (read this first)
+
+`CHANGELOG.md` has the details. **Nobody has played any build yet.**
+
+**State.** This is a fixes-and-balance release. Its commit on `main` was built from a private git index
+(HEAD plus only these changes), so the other sessions' uncommitted new content stays in the working tree, not in
+`main`: the Blockbench block models, the Sekkiseki texture, the Great Forge machine, the Soul Society blocks, Squad
+Zero, the Soul King's crystal, the Royal Palace resize and the Spring Water potions. Jars:
+- `UsableMod/bleachmod-0.1.0.jar`: built from an export of the commit, sha1 `ad31d599…`.
+- `ModSource/libs/upgradearsenal-1.5.0-bleach.jar`: from `bleach-addons` at `3574477` (32 patches), sha1 `a5ae1107…`.
+
+The working-tree jar in `UsableMod/` may differ from the committed one: it is built with the new content.
+
+**New:**
+- Damage +7%. The Imprint to awaken is configurable (default 200).
+- Every hit of a multi-shot lands.
+- Fixes:
+  - an empty Reiatsu bar blocks abilities;
+  - holding a key no longer re-presses it;
+  - `/bleach path` swaps the items (`PathKit`);
+  - the Creative skill tree follows prerequisites and points.
+- Ability set II is for Soul Reapers only. The Fullbringer is reworked (three Fullbrings, `FullbringKind`). The
+  Hollow has no mask item.
+- The Cero Doble fallback.
+- Pressure:
+  - an awakened-only server gate;
+  - six flame icons and the HUD config (`HudConfig`, Mods > Config);
+  - the shell aura (`VfxPressure`).
+- The first-person view of your own effects (`VfxOwnView`), Acid Spit.
+- Upgrade Arsenal `0031` (spawn weights) and `0032` (the altar at worldgen).
+- Chunks Fade In removed, the Friends & Foes config.
+
+**Known:**
+- Hollow and NPC multi-hits are still eaten by the hurt cooldown.
+- Ecologics and Naturalist weights are unchanged.
+- No poses for Scaffold Rush and Dirty Kick.
+- The goggles' aura shell keeps the being's reiatsu colour.
+
+## Checkpoint 2026-12-05, 05:00: release `v0.1.0-preview7` (older)
 
 `CHANGELOG.md` has the details. **Nobody has played any build yet.**
 

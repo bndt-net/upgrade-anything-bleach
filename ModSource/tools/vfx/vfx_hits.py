@@ -10,7 +10,7 @@ lengths and VfxTimeline.graphFor picks the graph:
     4  Fullbringer          EMPOWERED_HIT_BRINGER    green
     5  (Hollow, reserved)   plays EMPOWERED_HIT until its own look is built (dark red, a bone-white rim)
 
-Sized like Upgrade Arsenal's cursed-energy punch: at scale 1 about two thirds of a block across, gone in 6 to 8
+Sized like Upgrade Arsenal's cursed-energy punch: at scale 1 about four fifths of a block across, gone in 6 to 8
 ticks. The combat lane plays it at scale STRIKE_VFX_BASE + bonus * STRIKE_VFX_PER_BONUS (about 0.55 to 0.9), at the
 surface of the target facing the attacker. Every hit has the same skeleton, in the order the eye takes it in:
 
@@ -30,7 +30,7 @@ from vfx_releases import shake
 HITS_LENGTH = 8
 
 
-def _flare(col="$c", core="WHITE", size=0.18, glow_core=True):
+def _flare(col="$c", core="WHITE", size=0.22, glow_core=True):
     """The contact: a coloured bloom that pops and shrinks, and a hard white (or black) pin at its heart."""
     return [P(t=(0, 1), spr="GLOW", fr=0, life=3, size=(size, size * 1.8, "OUT_CUBIC"), col=col, a=(0.9, 0, 0.6),
               glow=True),
@@ -40,13 +40,13 @@ def _flare(col="$c", core="WHITE", size=0.18, glow_core=True):
               a=(1, 0, 0.45), glow=True, roll=(True, 0, 0))]
 
 
-def _ring(r=0.42, lead="$cl", trail="$cd", w=0.05, life=6, alpha=0.8, blend=False):
+def _ring(r=0.58, lead="$cl", trail="$cd", w=0.06, life=6, alpha=0.85, blend=False):
     """The thin shock ring, its plane across the hit direction."""
     return M("ring", t=0, r=(0.08, r), w=w, life=life, ease="OUT_CUBIC", normal=True, col=(lead, "NONE", trail),
              alpha=alpha, blend=blend)
 
 
-def _streaks(n=5, col=("WHITE", "$c"), cone=55, speed=(0.16, 0.3), life=(3, 5), size=0.09, sec=False):
+def _streaks(n=7, col=("WHITE", "$c"), cone=55, speed=(0.18, 0.34), life=(3, 6), size=0.11, sec=False):
     """Short sparks thrown on along the swing, through and past the target."""
     return P(t=(0, 1), n=n, spr="SPARK", fr="rand", shape=("cone", 0, 0.05), cone=cone, v=(0, 0), vf=speed,
              drag=0.8, life=life, size=(size, size * 0.3, "LINEAR"), col=col, a=(1, 0, 0.5), glow=True, fc="vel",

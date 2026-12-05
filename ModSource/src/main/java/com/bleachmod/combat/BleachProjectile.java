@@ -91,14 +91,22 @@ public class BleachProjectile extends ThrowableItemProjectile {
     /** A projectile carrying a real stack (a Ginto with its spell, a Seele Schneider, a pulled block). */
     BleachProjectile(LivingEntity owner, ItemStack carried, float damage) {
         super(CombatEntities.PROJECTILE.get(), owner, owner.level(), carried);
-        this.damage = damage;
+        this.damage = forged(owner, damage);
     }
 
     /** A projectile that starts at {@code from} instead of the owner's eyes (Soul Pull). */
     BleachProjectile(LivingEntity owner, Vec3 from, ItemStack carried, float damage) {
         super(CombatEntities.PROJECTILE.get(), from.x, from.y, from.z, owner.level(), carried);
         setOwner(owner);
-        this.damage = damage;
+        this.damage = forged(owner, damage);
+    }
+
+    /**
+     * A player's shot takes the technique bonus of the forged sword in hand (Temper, Cross tsuba) when it is fired, as
+     * {@link Techniques#hurt} gives it to every other technique. 1 for any other item and for mobs.
+     */
+    private static float forged(LivingEntity owner, float damage) {
+        return owner instanceof Player player ? damage * com.bleachmod.forge.ForgeHooks.techniqueMultiplier(player.getMainHandItem()) : damage;
     }
 
     @Override
@@ -359,11 +367,12 @@ public class BleachProjectile extends ThrowableItemProjectile {
 
     private void hurt(ServerLevel server, Entity entity, float amount) {
         ProjectileKind kind = kind();
-        if (kind == ProjectileKind.HEILIG_PFEIL && entity instanceof LivingEntity volleyTarget) {
-            // Licht Regen: every arrow of a volley must land, not only the first in the hurt cooldown (Balance.md).
-            volleyTarget.setInvulnerableTime(0);
-        }
-        if (entity.hurtServer(server, source(), amount)) {
+        // A player's shot follows the multi-hit rule (Balance.md): every arrow of a volley and every shot fired between
+        // sword blows lands in full. A mob's shot keeps the vanilla hurt cooldown.
+        boolean landed = getOwner() instanceof Player && entity instanceof LivingEntity target
+                ? Techniques.hurtFull(server, target, source(), amount)
+                : entity.hurtServer(server, source(), amount);
+        if (landed) {
             dealt += amount;
             if (kind.effect != null && entity instanceof LivingEntity living) {
                 living.addEffect(new MobEffectInstance(kind.effect, kind.effectTicks), this);

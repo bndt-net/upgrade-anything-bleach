@@ -29,6 +29,14 @@ final class VfxInstance {
     boolean local;
     /** ... and the camera is in first person (keep things out of the player's face). */
     boolean firstPerson;
+    /**
+     * The effect belongs to the camera's own player (its charge, its shot, its release) and is seen from its eyes in first
+     * person ({@link VfxOwnView}); refreshed every tick. {@link #shooter}: whose it is when no follow says so.
+     */
+    boolean own;
+    Entity shooter;
+    /** The scale the effect was started at; {@link #scale} is drawn smaller while an own charge is held at the mouth. */
+    float baseScale = 1f;
     int age;
     /** How many times a looping or held instance has restarted at age 0 (0 during the first run). */
     int cycle;

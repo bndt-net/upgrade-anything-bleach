@@ -4,7 +4,7 @@ The spec for the nine Zanpakuto a player's Asauchi can become. It extends `Progr
 
 ## How a sword chooses its name (Soul Affinity)
 
-An Asauchi takes the shape of its wielder's soul. While the Imprint grows, the Asauchi keeps a tally for each spirit. When the Imprint reaches 1000, the spirit with the highest tally becomes the sword. A tie, or an Asauchi with no tallies, falls back to a spirit picked from the player's UUID, so it is always the same for that player.
+An Asauchi takes the shape of its wielder's soul. While the Imprint grows, the Asauchi keeps a tally for each spirit. When the Imprint is full (200 by default, server option `asauchiImprintToAwaken`), the spirit with the highest tally becomes the sword. A tie, or an Asauchi with no tallies, falls back to a spirit picked from the player's UUID, so it is always the same for that player.
 
 | Spirit | What feeds its tally (+1 each unless noted) |
 | --- | --- |
@@ -20,7 +20,7 @@ An Asauchi takes the shape of its wielder's soul. While the Imprint grows, the A
 
 Rules:
 
-- The tooltip of an Asauchi with Imprint 500 or more shows a hint line for the leading spirit ("It hums like cold wind"), never the name.
+- The tooltip of an Asauchi with Imprint at half the total or more shows a hint line for the leading spirit ("It hums like cold wind"), never the name.
 - **Name Slip** (`name_slip`, uncraftable loot): a paper talisman bearing one spirit's name (stored on the stack). Use it while holding your Asauchi in the other hand to fix the outcome to that spirit. Consumed. This is how a player gets the sword they want.
 - The spirit is stored on the sword stack and never changes afterwards.
 - `/bleach spirit <name>` (game masters) sets the held sword's spirit for testing.

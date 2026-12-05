@@ -143,14 +143,22 @@ public final class SideHud {
             return; // no discipline yet: the ability keys do nothing, so there is nothing to show
         }
         // Every key does something for every role at every stage (combat/KeySlots): four pips, each with the cooldown of
-        // the move the key would fire now (the sneak variant while sneak is held), plus the sneak special's own pip.
-        boolean sneaking = player.isShiftKeyDown();
+        // the move the key would fire now (by the ability set toggle), plus the other set's special on its own pip.
+        // Only a Soul Reaper's keys have a second set (KeySlots.twoSets); the other paths show their four moves and no mark.
+        boolean twoSets = KeySlots.twoSets(player);
+        boolean sneaking = KeySlots.second(player); // the second ability set (a toggle)
         int x = left;
         x = keyPip(g, font, player, 0, 0, G_RELEASE, AbilityKeys.RELEASE, sneaking, x, top, s, gs);
         x = keyPip(g, font, player, 1, 1, G_SPECIAL, AbilityKeys.SPECIAL, sneaking, x, top, s, gs);
-        x = keyPip(g, font, player, 1, 2, G_SECOND, AbilityKeys.SPECIAL, !sneaking, x, top, s, gs);
+        if (twoSets) {
+            x = keyPip(g, font, player, 1, 2, G_SECOND, AbilityKeys.SPECIAL, !sneaking, x, top, s, gs);
+        }
         x = keyPip(g, font, player, 2, 3, G_SHUNPO, AbilityKeys.SHUNPO, sneaking, x, top, s, gs);
-        keyPip(g, font, player, 3, 4, G_MASK, AbilityKeys.MASK, sneaking, x, top, s, gs);
+        x = keyPip(g, font, player, 3, 4, G_MASK, AbilityKeys.MASK, sneaking, x, top, s, gs);
+        if (twoSets) {
+            // Which ability set the keys are on.
+            ReiatsuHud.text(g, font, sneaking ? "II" : "I", x, top + (ICON - font.lineHeight * s) / 2f, argb(1f, sneaking ? KEY_TEXT : TEXT_DIM), s);
+        }
     }
 
     /** The pip of key {@code index} (0 Z, 1 V, 2 B, 3 N) as {@code sneak} routes it: the longer of the key's and the move's cooldown. */

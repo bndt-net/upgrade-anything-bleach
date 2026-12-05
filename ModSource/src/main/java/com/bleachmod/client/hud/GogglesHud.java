@@ -22,9 +22,10 @@ import net.neoforged.neoforge.common.NeoForge;
  * The Reiatsu Goggles on screen (Design/MobAttacks.md section 6), client only, display only:
  * <ul>
  *   <li>Readout: a small panel to the right of the crosshair with the looked-at being's name, its pressure as a number
- *       and a word, a bar, and a "hidden" line. Everything but the name comes from the server
- *       ({@link GogglesReadPayload}); the name is the being's own display name on this client. The space under the
- *       crosshair belongs to the stance tags, the pack's tag rows and the pressure marker ({@link StanceTags},
+ *       with how it stands against yours (the aura flame, words and colour of {@link PressureHud}), one bar, and a
+ *       "hidden" line. Everything but the name comes from the server ({@link GogglesReadPayload}, and the player's own
+ *       rating from {@link PressureMarks#yours}); the name is the being's own display name on this client. The space
+ *       under the crosshair belongs to the stance tags, the pack's tag rows and the pressure marker ({@link StanceTags},
  *       {@link PackHud}, {@link PressureHud}), so the panel stays beside it, never below.</li>
  *   <li>Lens: a faint teal tint at the screen edges in first person while the local player wears the goggles.</li>
  * </ul>
@@ -40,6 +41,8 @@ public final class GogglesHud {
     private static final int BAR_W = 56;
     private static final int BAR_H = 2;
     private static final float BAR_FULL = 80f;
+    /** Space between the aura flame and the text column. */
+    private static final int ICON_GAP = 3;
     /** Colours: panel back, teal frame, name, bar track, "hidden" line, and each word (none, Faint .. Overwhelming). */
     private static final int BACK = 0x05141A;
     private static final float BACK_ALPHA = 0.62f;
@@ -83,35 +86,74 @@ public final class GogglesHud {
 
     // ---------------------------------------------------------------- readout
 
-    private static void renderReadout(GuiGraphicsExtractor g, DeltaTracker delta) {
+    /**
+     * The being the readout panel is showing this frame, or null when no panel is drawn. {@link PressureHud} asks this
+     * so a being with a panel gets no second marker (one indicator per target).
+     */
+    public static Entity panelEntity() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         GogglesReadPayload read = reading;
         if (read.entity() == GogglesReadPayload.NOTHING || !shown(mc, player) || !Goggles.worn(player)) {
-            return;
+            return null;
         }
         Entity entity = mc.level.getEntity(read.entity());
-        if (entity == null || !entity.isAlive()) {
+        return entity != null && entity.isAlive() ? entity : null;
+    }
+
+    /**
+     * The panel: the being's aura flame (the relation icon of {@link PressureHud}) on the left; beside it, top to bottom,
+     * the name, one line with the rating and how it stands against yours, both in the relation colour (the rating, a
+     * middle dot, "Overwhelming pressure"), and one thin bar in that colour; under it all, the "hidden" line. With no
+     * pressure at all the line just says so and there is no flame. Before the server has sent the player's own rating
+     * the panel falls back to the class word (Faint .. Overwhelming), without a flame.
+     */
+    private static void renderReadout(GuiGraphicsExtractor g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        GogglesReadPayload read = reading;
+        Entity entity = panelEntity();
+        if (entity == null || entity.getId() != read.entity()) {
             return;
         }
         Font font = mc.font;
-        // Trimmed to the space right of the crosshair, so a long name tag never runs off a small window.
-        int maxNameW = Math.max(40, Math.round((g.guiWidth() / 2 - OFFSET_X - PAD * 2 - 8) / SCALE));
-        String name = font.plainSubstrByWidth(entity.getDisplayName().getString(), maxNameW);
-        int word = read.word();
-        String wordText = word < 0 ? I18n.get("hud.bleachmod.goggles.none")
-                : I18n.get("hud.bleachmod.goggles.word." + word);
-        int wordColor = word < 0 ? NO_WORD : WORD_COLOR[Math.min(word, WORD_COLOR.length - 1)];
-        String number = Integer.toString(read.rating());
-        String hidden = read.hidden() ? I18n.get("hud.bleachmod.goggles.hidden") : null;
+        int theirs = read.rating();
+        int mine = PressureMarks.yours();
+        boolean none = read.word() < 0;
+        // The relation: the server's mark when it sent one (it is the same rating the markers use), else worked out
+        // from the being's rating and the player's own, both sent by the server.
+        int markTier = PressureMarks.tier(entity.getId());
+        int rel = none ? -1 : markTier > 0 ? PressureHud.ofTier(markTier) : mine >= 0 ? PressureHud.relation(theirs, mine) : -1;
 
-        float numberW = font.width(number) * SCALE;
-        float gap = 4f;
-        float textW = Math.max(font.width(name) * SCALE, numberW + gap + font.width(wordText) * SCALE);
+        String line;
+        int argb;
+        int rgb;
+        if (none) {
+            line = I18n.get("hud.bleachmod.goggles.none");
+            rgb = NO_WORD;
+            argb = HudStyle.argb(1f, rgb);
+        } else if (rel >= 0) {
+            line = I18n.get("hud.bleachmod.pressure.reading", theirs, PressureHud.word(rel));
+            rgb = PressureHud.REL_COLOR[rel];
+            argb = PressureHud.textArgb(rel, 1f);
+        } else {
+            int word = Math.min(read.word(), WORD_COLOR.length - 1);
+            line = I18n.get("hud.bleachmod.pressure.reading", theirs, I18n.get("hud.bleachmod.goggles.word." + word));
+            rgb = WORD_COLOR[word];
+            argb = HudStyle.argb(1f, rgb);
+        }
+        String hidden = read.hidden() ? I18n.get("hud.bleachmod.goggles.hidden") : null;
+        // The being's aura: the same flame as over its head and under the crosshair, left of the name, line and bar.
+        boolean icon = rel >= 0;
+        int iconW = icon ? PressureHud.ICON + ICON_GAP : 0;
+
+        // Trimmed to the space right of the crosshair, so a long name tag never runs off a small window.
+        int maxNameW = Math.max(40, Math.round((g.guiWidth() / 2 - OFFSET_X - PAD * 2 - 8 - iconW) / SCALE));
+        String name = font.plainSubstrByWidth(entity.getDisplayName().getString(), maxNameW);
+        float textW = iconW + Math.max(Math.max(font.width(name), font.width(line)) * SCALE, BAR_W);
         if (hidden != null) {
             textW = Math.max(textW, font.width(hidden) * SCALE);
         }
-        int innerW = Math.max(BAR_W, Math.round(textW));
+        int innerW = Math.round(textW);
         int lines = hidden != null ? 3 : 2;
         int innerH = Math.round(lines * LINE) + 2 + BAR_H;
         int w = innerW + PAD * 2 + 1;
@@ -122,22 +164,26 @@ public final class GogglesHud {
 
         g.fill(x0, y0, x0 + w, y0 + h, HudStyle.argb(BACK_ALPHA, BACK));
         g.fill(x0, y0, x0 + 1, y0 + h, HudStyle.argb(0.9f, TEAL)); // the lens-rim edge
-        float tx = x0 + 1 + PAD;
+        float left = x0 + 1 + PAD;
+        float tx = left + iconW;
         float ty = y0 + PAD;
         ReiatsuHud.text(g, font, name, tx, ty, HudStyle.argb(1f, NAME), SCALE);
         ty += LINE;
-        ReiatsuHud.text(g, font, number, tx, ty, HudStyle.argb(1f, TEAL), SCALE);
-        ReiatsuHud.text(g, font, wordText, tx + numberW + gap, ty, HudStyle.argb(1f, wordColor), SCALE);
+        ReiatsuHud.text(g, font, line, tx, ty, argb, SCALE);
         ty += LINE + 1;
         int bx = Math.round(tx);
         int by = Math.round(ty);
-        int fillW = Math.round(BAR_W * Math.clamp(read.rating() / BAR_FULL, 0f, 1f));
+        int fillW = Math.round(BAR_W * Math.clamp(theirs / BAR_FULL, 0f, 1f));
         g.fill(bx, by, bx + BAR_W, by + BAR_H, HudStyle.argb(1f, TRACK));
         if (fillW > 0) {
-            g.fill(bx, by, bx + fillW, by + BAR_H, HudStyle.argb(1f, read.hidden() ? HIDDEN : wordColor));
+            g.fill(bx, by, bx + fillW, by + BAR_H, HudStyle.argb(1f, read.hidden() ? HIDDEN : rgb));
+        }
+        if (icon) {
+            // the flames stand on the bottom of their texture: line the base up with the bar
+            PressureHud.drawIcon(g, rel, Math.round(left), by + BAR_H - PressureHud.ICON + 1, 1f);
         }
         if (hidden != null) {
-            ReiatsuHud.text(g, font, hidden, tx, by + BAR_H + 2, HudStyle.argb(0.95f, HIDDEN), SCALE);
+            ReiatsuHud.text(g, font, hidden, left, by + BAR_H + 2, HudStyle.argb(0.95f, HIDDEN), SCALE);
         }
     }
 

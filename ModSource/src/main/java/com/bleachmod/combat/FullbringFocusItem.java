@@ -30,6 +30,10 @@ public class FullbringFocusItem extends Item {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.SUCCESS;
         }
+        if (player.isShiftKeyDown() && (Progression.get(serverPlayer).isFullbringer() || Unbound.active(serverPlayer))) {
+            // Sneak + use: the Focus takes the next Fullbring (Fullbring.retune).
+            return Fullbring.retune(serverPlayer) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        }
         if (!Progression.get(serverPlayer).isFullbringer()) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.fullbring.not_yours"));
             return InteractionResult.FAIL;

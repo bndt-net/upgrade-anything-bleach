@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import com.bleachmod.BleachMod;
 import com.bleachmod.core.SpiritPressure;
+import com.bleachmod.progression.Progression;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,7 +37,7 @@ public final class PressureIndicator {
     /** Most marks sent at once (nearest first). */
     public static final int MAX_MARKS = 32;
 
-    private record Sent(int feltTier, int[] marks) {
+    private record Sent(int feltTier, int yours, int[] marks) {
     }
 
     /** What each player was last sent. Server thread only. */
@@ -48,28 +49,31 @@ public final class PressureIndicator {
 
     @SubscribeEvent
     static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(PressureGapPayload.TYPE, PressureGapPayload.STREAM_CODEC); // handler: client.HudClient
+        event.registrar("2").playToClient(PressureGapPayload.TYPE, PressureGapPayload.STREAM_CODEC); // handler: client.HudClient
     }
 
     /**
-     * Called once a second per player by the pressure scan. {@code mine} is the player's rating; {@code feltTier} the gap
-     * tier of the strongest being weighing on them right now (0 if none, always 0 off the Spiritual Pressure path).
+     * Called once a second per player by the pressure scan. {@code mine} is the player's rating (sent along so the HUD can
+     * set a goggles reading against it); {@code feltTier} the gap tier of the strongest being weighing on them right now
+     * (0 if none, always 0 off the Spiritual Pressure path).
      */
     public static void update(ServerPlayer player, ServerLevel level, int mine, int feltTier) {
         int[] marks = NONE;
-        if (!player.isSpectator() && (player.isCreative() || SpiritPressure.noticeable(player))) {
+        // Only a player with the Reiatsu awakening senses other beings' pressure (owner rule 2026-12-05).
+        if (!player.isSpectator() && Progression.get(player).isAwakened()
+                && (player.isCreative() || SpiritPressure.noticeable(player))) {
             marks = scan(player, level, mine);
         }
         Sent last = SENT.get(player.getUUID());
-        if (last != null && last.feltTier() == feltTier && Arrays.equals(last.marks(), marks)) {
+        if (last != null && last.feltTier() == feltTier && last.yours() == mine && Arrays.equals(last.marks(), marks)) {
             return;
         }
-        SENT.put(player.getUUID(), new Sent(feltTier, marks));
+        SENT.put(player.getUUID(), new Sent(feltTier, mine, marks));
         List<Integer> list = new ArrayList<>(marks.length);
         for (int v : marks) {
             list.add(v);
         }
-        PacketDistributor.sendToPlayer(player, new PressureGapPayload(feltTier, list));
+        PacketDistributor.sendToPlayer(player, new PressureGapPayload(feltTier, mine, list));
     }
 
     private static int[] scan(ServerPlayer player, ServerLevel level, int mine) {

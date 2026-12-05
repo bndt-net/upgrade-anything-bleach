@@ -71,6 +71,18 @@ public final class VfxRender {
     public static final RenderType MESH_BLEND = RenderType.create("bleachmod_vfx_mesh_alpha",
             RenderSetup.builder(MESH_ALPHA).withTexture("Sampler0", MESH_SHEET, () -> RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR))
                     .useLightmap().setOitPipelines(OIT_MESH_ALPHA).createRenderSetup());
+    /**
+     * The spiritual-pressure aura shell ({@link VfxPressure}): its flipbook sheet, drawn by tools/vfx/draw_particles.py
+     * ({@code write_aura_sheet}), sampled NEAREST so the hard pixel edges stay hard; additive, or alpha-blended when
+     * fancyGlow is off. Same pipelines as the meshes.
+     */
+    public static final Identifier AURA_SHEET = BleachMod.id("textures/particle/mesh/aura_shell.png");
+    public static final RenderType AURA_ADD = RenderType.create("bleachmod_vfx_aura_add",
+            RenderSetup.builder(MESH_ADDITIVE).withTexture("Sampler0", AURA_SHEET, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))
+                    .useLightmap().setOitPipelines(OIT_MESH_ADDITIVE).createRenderSetup());
+    public static final RenderType AURA_BLEND = RenderType.create("bleachmod_vfx_aura_alpha",
+            RenderSetup.builder(MESH_ALPHA).withTexture("Sampler0", AURA_SHEET, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))
+                    .useLightmap().setOitPipelines(OIT_MESH_ALPHA).createRenderSetup());
     /** Fallback when fancyGlow is off: the mesh's additive parts are drawn alpha-blended instead. */
 
     static void register(RegisterRenderPipelinesEvent event) {
@@ -94,6 +106,11 @@ public final class VfxRender {
     /** The render type for a mesh's glowing parts right now. */
     static RenderType meshGlow() {
         return VfxConfig.fancyGlow() ? MESH_ADD : MESH_BLEND;
+    }
+
+    /** The render type for the pressure aura shell right now. */
+    static RenderType auraGlow() {
+        return VfxConfig.fancyGlow() ? AURA_ADD : AURA_BLEND;
     }
 
     private VfxRender() {

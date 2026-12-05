@@ -56,7 +56,7 @@ Minutes and hours of play after the first Hollow kill.
 | Step | Target | As coded | As coded, with every shortcut | Proposed | Proposed, with every shortcut |
 | --- | --- | --- | --- | --- | --- |
 | Soul Reaper | first night | 2 min | 2 min | 2 min | 2 min |
-| Own Zanpakuto (Imprint 1000) | 45 to 60 min | 55 min | 5 to 10 min (Jinzen, Resonance) | 50 min | 30 min |
+| Own Zanpakuto (Imprint 1000 when this was worked out; now 200 by default, option `asauchiImprintToAwaken`) | 45 to 60 min | 55 min | 5 to 10 min (Jinzen, Resonance) | 50 min | 30 min |
 | Shikai (level 10) | 2.5 to 3 h, the first evening | about 20 h | about 2 h (Konso) | 2.5 to 3 h | 1.5 h |
 | Bankai (level 30) | 10 to 14 h, four or five sessions | about 34 h | about 8 h (Konso in Soul Society, quest Tenshintai) | 11.5 h | 6.5 h |
 | Stage 4 (level 40) | 16 to 20 h | about 44 h | about 16 h | 18 h | 10.5 h |
@@ -82,6 +82,8 @@ A shortcut should save about 40%, not 90%.
 **Level 40 to 50 proposed.** 84,190 XP. Quests, Yamamoto and four Espada 12,000, the remaining 72,000 at 230 a minute: 5.2 hours of hunting, 8 hours of play.
 
 **The Imprint today.** Jinzen at level 0: the 100 Reiatsu pool lasts 200 s at a net cost of 0.5 a second (400 Imprint), then regeneration pays for 75% of each second (1.5 Imprint a second): 1000 Imprint in 600 s. With a Spirit Thread, 300 s.
+
+**Since 2026-12-05** (owner request) the Imprint an Asauchi needs is the server option `asauchiImprintToAwaken` in `bleachmod-balance.toml`: default 200, range 10 to 100000 (`CombatStats.IMPRINT_MAX` is the default, `CombatStats.imprintMax()` the value in use). The gains are unchanged, so at 200 every time in this section and in the table of section 2 is about a fifth of what is written: Jinzen alone takes about 100 s, and one Tempering Stone (+400) or one Vasto Lorde kill (+400) is enough by itself.
 
 **The Imprint proposed**, first 50 minutes: eight Hollows × (15 + 6 for hits + 12 from crystal drops) = 265; 35 vanilla mobs × 7 = 245; six Konso × 25 = 150; six quest crystals × 50 = 300; carrying 50. Jinzen adds about 20 a minute during daylight, when there is nothing to hunt.
 
@@ -190,7 +192,7 @@ Damage a second on one target, same model as section 5.
 | 1 | Asauchi or sealed sword: 8 to 11 | bow 6, at 40 blocks | bow 7 | own weapon (iron sword 9.6) + Bringer Blast |
 | 2 (level 20, 10 armour) | 17.8 | 7.0 bow + 7.3 Licht Regen = 14.3 (80%) | 8.6 + 7.3 = 15.9 (89%) | netherite sword 15 + blade wave 3 = 18 (100%), +8 armour |
 | 3 (level 40, 18 armour) | 23.2 | 8.1 + 5.5 = 13.6 (59%) | 12.2 + 5.5 = 17.7 (76%) | netherite sword with +4: 20 + wave 5 = 25 (108%), +14 armour |
-| 4 (level 40+) | × 1.5 with the mask | Sklaverei: × 1.5 for 10 s a minute | same | nothing |
+| 4 (level 40+) | × 1.5 with the mask | Sklaverei: × 1.5 for 10 s a minute | same | True Fullbring (2026-12-05): the Completed form's moves about × 1.25, melee +6.42 (Cross of Scaffold; half for the others), 8 armour, 25% less damage taken |
 
 - **Quincy** falls behind at stage 3: many small arrows lose most to armour. 76% of melee damage from 40 blocks away while flying is a fair trade; 59% is not. Its real advantages are elsewhere: no Asauchi hour, +25% XP from Hollows, and distance from mobs that kill in melee. Stage 2 also needs 500 arrow hits, which takes no longer than level 10 does.
 - **Sklaverei's price is not a price.** Weakness lowers melee attack damage; the bow does not use it. [A: arrow damage does not read the attack attribute.]
@@ -273,6 +275,101 @@ One group per lane. "Current" is the code unless marked (design). Apply the "Rec
 | `Progression` level bonuses, pool, regeneration, `SHIKAI_UPKEEP`, `BANKAI_UPKEEP`, `MASK_UPKEEP`, rank bonuses | | keep | Checked in section 6 |
 | New shared rule | a player may release any Zanpakuto they own | owner decision 3; recommended: `SoulData` remembers one spirit, only that sword releases, reforging changes it | Finding 17 |
 
+### Player attack damage +7% (owner request 2026-12-05)
+
+Every damage value of a player's own attacks was raised by 7% (x 1.07, rounded to 0.01; the owner first asked for 15%, then settled on 7%): the four sword forms, every
+sword technique, Kido and Bankai move, the Quincy, Fullbring and Hollow-path attacks, the dagger, the Shunko Wraps and
+the bone weapons. Not changed: multipliers (mask, Sklaverei, Limiter), damage-taken factors, thresholds (Espada Sigil
+5, Bound break), flat bonuses (Fang Necklace, Adjuchas Hide, forge, whetstone, level), the Bokken, self-damage
+(Encroachment) and every mob's and NPC's damage. Where a row further down quotes one of these constants, this table has
+the current one.
+
+| Constant | Before | Now |
+| --- | --- | --- |
+| `CombatStats.ASAUCHI_DAMAGE` | 5 | 5.35 |
+| `CombatStats.SEALED_DAMAGE` | 7 | 7.49 |
+| `CombatStats.SHIKAI_DAMAGE` | 10 | 10.7 |
+| `CombatStats.BANKAI_DAMAGE` | 13 | 13.91 |
+| `CombatStats.GETSUGA_DAMAGE` | 14 | 14.98 |
+| `CombatStats.GETSUGA_BLACK_DAMAGE` | 24 | 25.68 |
+| `CombatStats.PLAYER_CERO_DAMAGE` | 20 | 21.4 |
+| `CombatStats.COUNTER_DAMAGE` | 12 | 12.84 |
+| `CombatStats.ZANJUTSU_CUT_DAMAGE` | 10 | 10.7 |
+| `CombatStats.SENKA_DAMAGE` | 10 | 10.7 |
+| `CombatStats.BYAKURAI_DAMAGE` | 9 | 9.63 |
+| `CombatStats.SHAKKAHO_DAMAGE` | 14 | 14.98 |
+| `CombatStats.SOKATSUI_DAMAGE` | 18 | 19.26 |
+| `CombatStats.HAINAWA_DAMAGE` | 4 | 4.28 |
+| `CombatStats.RIKUJOKORO_DAMAGE` | 6 | 6.42 |
+| `CombatStats.RUSHING_CUT_DAMAGE` | 12 | 12.84 |
+| `CombatStats.JUJISHO_DAMAGE` | 14 | 14.98 |
+| `CombatStats.TSURARA_DAMAGE` | 5 | 5.35 |
+| `CombatStats.SENNEN_HYORO_DAMAGE` | 20 | 21.4 |
+| `CombatStats.SHIRAFUNE_DAMAGE` | 16 | 17.12 |
+| `CombatStats.GOKEI_DAMAGE` | 6 | 6.42 |
+| `CombatStats.WHIP_SWEEP_DAMAGE` | 10 | 10.7 |
+| `CombatStats.HIGA_ZEKKO_DAMAGE` | 9 | 9.63 |
+| `CombatStats.JOKAKU_ENJO_DAMAGE` | 3 | 3.21 |
+| `CombatStats.TENCHI_KAIJIN_DAMAGE` | 34 | 36.38 |
+| `CombatStats.EXTENDING_SWEEP_DAMAGE` | 9 | 9.63 |
+| `CombatStats.NIGEKI_FIRST_DAMAGE` | 6 | 6.42 |
+| `CombatStats.NIGEKI_SECOND_DAMAGE` | 15 | 16.05 |
+| `CombatStats.SHUNKO_STRIKE_DAMAGE` | 14 | 14.98 |
+| `CombatStats.ICE_DRAGON_DAMAGE` | 10 | 10.7 |
+| `CombatStats.RYUSENKA_DAMAGE` | 18 | 19.26 |
+| `CombatStats.TSUKISHIRO_DAMAGE` | 10 | 10.7 |
+| `CombatStats.HAKUREN_DAMAGE` | 6 | 6.42 |
+| `CombatStats.HAKKA_DAMAGE` | 16 | 17.12 |
+| `CombatStats.SCATTER_DAMAGE` | 3.0 | 3.21 |
+| `CombatStats.KAGEYOSHI_DAMAGE` | 3 | 3.21 |
+| `CombatStats.SENKEI_DAMAGE` | 4 | 4.28 |
+| `CombatStats.HOWL_DAMAGE` | 10 | 10.7 |
+| `CombatStats.HIKOTSU_DAMAGE` | 26 | 27.82 |
+| `CombatStats.FLAME_WAVE_DAMAGE` | 9 | 9.63 |
+| `CombatStats.KYOKUJITSUJIN_DAMAGE` | 24 | 25.68 |
+| `CombatStats.SHOOT_TO_KILL_DAMAGE` | 9 | 9.63 |
+| `CombatStats.KAMISHINI_DAMAGE` | 14 | 14.98 |
+| `CombatStats.BUTO_DAMAGE` | 12 | 12.84 |
+| `CombatStats.NAKE_DAMAGE` | 10 | 10.7 |
+| `CombatStats.NAKE_BANKAI_DAMAGE` | 16 | 17.12 |
+| `CombatStats.RAIKOBEN_DAMAGE` | 30 | 32.1 |
+| `CombatStats.DAGGER_DAMAGE` | 4 | 4.28 |
+| `CombatStats.SHUNKO_DAMAGE` | 8 | 8.56 |
+| `CombatStats.SHUNKO_BURST_DAMAGE` | 6 | 6.42 |
+| `CombatStats.BONE_KNIFE_DAMAGE` | 4 | 4.28 |
+| `CombatStats.BONE_SPEAR_MELEE_DAMAGE` | 5 | 5.35 |
+| `CombatStats.BONE_SPEAR_THROWN_DAMAGE` | 7 | 7.49 |
+| `PathStats.HEILIG_DAMAGE` | {0, 7, 11, 16, 16} | {0, 7.49, 11.77, 17.12, 17.12} |
+| `PathStats.LICHT_REGEN_DAMAGE` | 4 | 4.28 |
+| `PathStats.SEELE_SLASH_DAMAGE` | 11 | 11.77 |
+| `PathStats.GRITZ_ART_DAMAGE` | 4 | 4.28 |
+| `PathStats.SANKT_ZWINGER_DAMAGE` | 5 | 5.35 |
+| `PathStats.SEELE_SCHNEIDER_DAMAGE` | 7 | 7.49 |
+| `PathStats.SEELE_SCHNEIDER_ARROW_DAMAGE` | 16 | 17.12 |
+| `PathStats.HEIZEN_DAMAGE` | 10 | 10.7 |
+| `PathStats.SPRENGER_DAMAGE` | 24 | 25.68 |
+| `PathStats.BRINGER_BLAST_DAMAGE` | 8 | 8.56 |
+| `PathStats.BRINGER_BLADE_DAMAGE` | 12 | 12.84 |
+| `PathStats.BRINGER_COMPLETED_DAMAGE` | 18 | 19.26 |
+| `PathStats.COMPLETED_DAMAGE` | 4 | 4.28 |
+| `PathStats.DIRTY_BOOTS_DAMAGE` | 8 | 8.56 |
+| `PathStats.EL_DIRECTO_DAMAGE` | 16 | 17.12 |
+| `PathStats.LA_MUERTE_DAMAGE` | 26 | 27.82 |
+| `PathStats.SOUL_PULL_DAMAGE` | 10 | 10.7 |
+| `PathStats.CLAW_DAMAGE` | {0, 6, 8, 8, 8} | {0, 6.42, 8.56, 8.56, 8.56} |
+| `PathStats.SEALED_BLADE_DAMAGE` | 11 | 11.77 |
+| `PathStats.RESURRECCION_CLAW_DAMAGE` | 15 | 16.05 |
+| `PathStats.REND_DAMAGE` | 6 | 6.42 |
+| `PathStats.REND_DAMAGE_ADJUCHAS` | 8 | 8.56 |
+| `PathStats.HOLLOW_CERO_DAMAGE` | {0, 0, Cero, 26, 30} | {0, 0, Cero, 27.82, 32.1} |
+| `PathStats.HOLLOW_ROAR_DAMAGE` | 4 | 4.28 |
+| `PathStats.ACID_SPIT_DAMAGE` | 6 | 6.42 |
+| `PathStats.POUNCE_DAMAGE` | 9 | 9.63 |
+| `PathStats.CERO_DOBLE_MIN_DAMAGE` | 16 | 17.12 |
+| `PathStats.CERO_DOBLE_MAX_DAMAGE` | 40 | 42.8 |
+| `PathStats.BALA_DAMAGE` | 8 | 8.56 |
+| `PathStats.GRAN_REY_CERO_DAMAGE` | 36 | 38.52 |
+
 ### Combat Designer
 
 Imprint, rituals, shared rules:
@@ -347,8 +444,8 @@ Other paths (`PathStats`):
 | `CLAD_DRAIN` | 1.5, on top of `Progression`'s 0.5 | 1.0 | Total 1.5 as `Paths.md` says |
 | `CLAD_ARMOR` | 8 | 4, and 10% less damage taken | Finding 13 |
 | `COMPLETED_ARMOR` | 14 | 6, and 20% less damage taken | Finding 13 |
-| `COMPLETED_DAMAGE` | 4 | keep; owner decision 5 on a level 40 step | No stage 4 |
-| Licht Regen | 12 or 24 arrows at one target | check that each arrow lands (reset the hit cooldown as `Techniques.hurt` does), otherwise only the first counts | Not verified |
+| `COMPLETED_DAMAGE` | 4 | superseded 2026-12-05: `FORM_DAMAGE` 2.14 / 4.28 / 6.42 by form, halved for the two Fullbrings that are not a blade; stage 4 is True Fullbring | Fullbringer rework, `Paths.md` |
+| Licht Regen | 12 or 24 arrows at one target; only the first counted | every arrow lands ("Multi-hit rule" below, applied 2026-12-05), at 2.14 an arrow ("Balance pass" below) | The reset used the wrong timer |
 | Blut Vene, Hirenkyaku, Bringer Light, Soul Pull, Ginto, Seele Schneider, uniform, haori, Royal Guard robes (20 armour, 10.5 toughness) | | keep | Robes sit level with netherite, under the pack's voidite |
 
 #### Key powers (applied 2026-12-04)
@@ -358,7 +455,7 @@ Every role has at least two attacks at stage 1 and four by stage 2 on the four m
 | Move | Role, key | Cost | Cooldown | Damage and effect |
 | --- | --- | --- | --- | --- |
 | Counter Stance | Soul Reaper, Z off the sword | 8 | 3 s | 1 s window: the next melee blow is cancelled, the attacker takes 12 and is thrown back |
-| Zanjutsu Cut | Soul Reaper, V sealed | 6 | 2 s | 10 in a 4.5-block, 80° cone |
+| Zanjutsu Cut | Soul Reaper, V sealed | 8 | 2 s | 10 in a 4.5-block, 80° cone |
 | Senka | Soul Reaper, Sneak + V sealed | 10 | 4 s | step behind a foe within 10, 10 damage, Slowness II 2 s |
 | Byakurai (Hado 4) | Soul Reaper, N stage 1 | 10 | 1.5 s | 9 to everything on a 24-block line |
 | Shakkaho (Hado 31) | Soul Reaper, N stage 2 | 15 | 2 s | ball, 14, burst 2.5 |
@@ -378,19 +475,137 @@ Every role has at least two attacks at stage 1 and four by stage 2 on the four m
 | Tenchi Kaijin | Zanka no Tachi, Sneak + V | 50 | 20 s | 12-tick charge, 34 on a 16-block line |
 | Extending Sweep | Shinso, Sneak + V | 16 | 3 s | 9 in a 10-block, 70° cone |
 | Nigeki Kessatsu | Suzumebachi, Sneak + V | 14 | 4 s | 6, then 15 six ticks later if the first landed |
-| Shunko | Jakuho Raikoben, Sneak + V | 30 | 8 s | 14 in radius 4, knockback |
-| Pfeil Burst | Quincy, V stage 1 | 6 | 1.5 s | 3 arrows at 70% of `HEILIG_DAMAGE` |
-| Seele Schneider Slash | Quincy, Sneak + V | 10 | 2.5 s | 11 in a 4-block, 90° cone, 3 Reiatsu back on a hit |
-| Heizen | Quincy, Sneak + B stage 2, N below level 20 | 14 | 3 s | Ginto Heizen from the hand (`HEIZEN_DAMAGE` 10, 10 long) |
-| Gritz | Quincy, Sneak + N | 15 | 8 s | range 16, 4, hold 3 s |
-| Sankt Zwinger | Quincy, Sneak + B stage 3+ | 30 | 15 s | 10-tick charge, radius 4.5 at range 16, 10 pulses of 5, Slowness III |
-| Dirty Boots | Fullbringer, Z stage 1 and Sneak + Z | 10 | 3 s | 8 in radius 4, thrown up |
-| El Directo | Fullbringer, N (Sneak + N always) | 14 | 3 s | 10-tick charge, 16 on a 12-block line, knockback 1.6 |
-| La Muerte | Fullbringer, N stage 3+ | 35 | 15 s | 14-tick charge, 26 in radius 3.5 at range 6, crater 2.5 |
-| Roar | Hollow, Z stages 1-2, Sneak + Z stage 3, Z in Resurrección | 8 | 5 s | 4 in an 8-block, 80° cone, Slowness II and Weakness 3 s; × 1.6 in Resurrección |
-| Acid Spit | Hollow, N stages 1-2 | 6 | 1.5 s | 6 and poison (the Hollow mobs' shot) |
-| Pounce | Hollow, Sneak + N stages 1-2 | 8 | 3 s | leap to a foe within 10, 9 |
-| Cero Doble | Hollow, Sneak + N stage 3+ | 20 | 10 s | 1.5 s window: the next shot is swallowed and fired back as a Cero (1.2 × its damage, 16 to 40) |
+| Shunko | Jakuho Raikoben, Sneak + V | 30 | 8 s | 20 in radius 4, knockback |
+| Pfeil Burst | Quincy, V stage 1 | 8 | 1.5 s | 3 arrows at 50% of `HEILIG_DAMAGE` |
+| Seele Schneider Slash | Quincy, V with a Seele Schneider in the main hand | 10 | 2.5 s | 11 in a 4-block, 90° cone, 3 Reiatsu back on a hit |
+| Heizen | Quincy, N below level 20 (then Blut Vene) | 14 | 3 s | Ginto Heizen from the hand (`HEIZEN_DAMAGE` 10, 10 long) |
+| Gritz | Quincy: off the keys since 2026-12-05, the Ginto tube only (`PathTechnique.GRITZ` is kept) | 15 | 8 s | range 16, 4, hold 3 s |
+| Sankt Zwinger | Quincy, N in Vollständig (stage 3+) | 30 | 15 s | 10-tick charge, radius 4.5 at range 16, 10 pulses of 5, Slowness III |
+| Dirty Boots | Fullbringer, Z at stage 1 (basic); N in a form for the Dirty Boots Fullbring | 10; 12 / 20 / 20 by form | 3 s | 10 in radius 4, thrown up; by form 14 / 20 / 26 in radius 4 / 5 / 5; x 1.25 on dirt, mud, sand or gravel |
+| El Directo | Fullbringer (Brazo Derecha de Gigante), V in a form | 14 / 20 / 20 | 3 s | 10-tick charge, 16 / 22 / 28 on a 12-block line, knockback 1.6 |
+| La Muerte | Fullbringer (Brazo Derecha de Gigante), N in a form | 25 / 35 / 35 | 12 s | 14-tick charge, 20 / 30 / 36 in radius 3.5 at range 6, crater 1.5 / 2.5 / 2.5 |
+| Bringer Blast | Fullbringer, V out of a form | 12 | 1.5 s | wave, 12, first foe, knockback |
+| Soul Pull | Fullbringer, N out of a form (from stage 1) | 10 | 1.5 s | the block looked at (10 blocks) thrown, 10 |
+| Blade wave | Fullbringer (Cross of Scaffold), V in a form | 15 / 25 / 25 | 1.5 s | crescent 15 / 24 / 30; gathered 8 ticks and piercing from Completed |
+| Scaffold Rush | Fullbringer (Cross of Scaffold), N in a form | 15 / 22 / 22 | 3 s | step 8 blocks, 14 / 20 / 26 to everything on the path |
+| Dirty Kick | Fullbringer (Dirty Boots), V in a form | 14 / 20 / 20 | 2.5 s | leap to the foe in sight within 10, 15 / 22 / 28, knockback 1.2 |
+| Roar | Hollow, Z stages 1-2 | 8 | 5 s | 4 in an 8-block, 80° cone, Slowness II and Weakness 3 s |
+| Acid Spit | Hollow, N stage 1 | 6 | 1.5 s | 6 and poison (the Hollow mobs' shot) |
+| Pounce | Hollow, N stage 2 | 8 | 3 s | leap to a foe within 10, 9 |
+| Cero Doble | Hollow, use (right click) the Sealed Blade, stage 3+ | 20 | 10 s | 1.5 s window: the next shot is swallowed and fired back as a Cero (1.2 × its damage, 16 to 40) |
+
+#### Multi-hit rule (applied 2026-12-05)
+
+**The rule.** Every hit of a player's technique or shot lands in full and leaves the target's hurt cooldown as it found it. One helper does it, `Techniques.hurtFull`: it is behind `Techniques.hurt` (every cone, line, area and pulse) and behind every `BleachProjectile` a player owns (other lanes: `CombatHooks.hurtIgnoringCooldown`). A multi-hit technique's damage on one target is therefore hits x damage a hit, as its row says. Sword blows, mobs' attacks and mobs' shots keep the vanilla cooldown, and a technique no longer eats the sword blow that follows it. One shot hurts one target once: what it strikes takes the direct hit and is left out of that shot's burst.
+
+**Why it was needed.** Vanilla ignores a hit that arrives within 10 ticks of the last one unless it is larger, and then deals only the difference. In 26.3 that timer is `LivingEntity.damageCooldownTime`. The code reset `Entity.setInvulnerableTime(0)`, which is a different timer (spawn protection), so nothing was reset: hits closer than 10 ticks were dropped, and any technique used within half a second of a sword blow lost that blow's damage. The Training Dummy has no cooldown of its own, so it always showed the full figures. "Landed before" below is one fresh target with no sword blows; "Now" is the design total.
+
+**On a crowd.** Cones, lines and areas hit every foe in the shape on every pulse, with no cap and no falloff. A piercing shot hits each foe on its path once. Any other shot stops at the first foe; a burst gives the others in its radius 60% (Cero, Gran Rey Cero) or the full damage (Shakkaho, Nake, Hikotsu Taiho, Jakuho Raikoben). The arrows of Licht Regen and Pfeil Burst are separate shots, so a crowd shares them and one large or close target can take all of them.
+
+**Also made the same for all:** a player's shots now take the forged sword's technique bonus (Temper +4% a level, Cross tsuba) when fired, as the other techniques already did. The mask (x 1.5), the Limiter Seal (x 0.8), the skill tree's technique damage and the pack factors were already applied to every technique hit and every shot in one place (`CombatEvents.onIncomingDamage`, `CharmEffects.onIncomingDamage`).
+
+Damage before armour and bonuses, after the +7%. "A Reiatsu" and "a second" divide the total by the cost and by the cooldown.
+
+| Attack | Role, stage | Cost | Cooldown | Hits x damage | Landed before | Now (design total) | A Reiatsu | A second of cooldown | Reaches |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Counter Stance | Soul Reaper 1 | 8 | 3 s | 1 x 12.84 | same | 12.84 | 1.6 | 4.28 | the attacker whose blow it turns |
+| Zanjutsu Cut | Soul Reaper 1, sealed | 8 | 2 s | 1 x 10.7 | same | 10.7 | 1.34 | 5.35 | cone 4.5, all in it |
+| Senka | Soul Reaper 1, sealed | 10 | 4 s | 1 x 10.7 | same | 10.7 | 1.07 | 2.67 | one foe, step behind |
+| Byakurai | Soul Reaper 1 | 10 | 1.5 s | 1 x 9.63 | same | 9.63 | 0.96 | 6.42 | line 24, all on it |
+| Shakkaho | Soul Reaper 2 | 15 | 2 s | 1 x 14.98 | same | 14.98 | 1 | 7.49 | ball; burst 2.5 at full damage to the rest |
+| Hainawa | Soul Reaper 2 | 12 | 5 s | 1 x 4.28 | same | 4.28 | 0.36 | 0.86 | one foe; control |
+| Sokatsui | Soul Reaper 3 | 22 | 3 s | 1 x 19.26 | same | 19.26 | 0.88 | 6.42 | cone 10, all in it |
+| Rikujokoro | Soul Reaper 3 | 20 | 8 s | 1 x 6.42 | same | 6.42 | 0.32 | 0.8 | one foe; control |
+| Getsuga Tensho | Zangetsu Shikai | 15 | 1.5 s | 1 x 14.98 | same | 14.98 | 1 | 9.99 | piercing crescent |
+| Rushing Cut | Zangetsu Shikai | 15 | 3 s | 1 x 12.84 | same | 12.84 | 0.86 | 4.28 | dash line 8 |
+| Ice Dragon | Hyorinmaru Shikai | 18 | 5 s | 1 x 10.7 | same | 10.7 | 0.59 | 2.14 | first foe; freeze 3 s |
+| Guncho Tsurara | Hyorinmaru Shikai | 20 | 4 s | 3 x 5.35 | **5.35** | 16.05 | 0.8 | 4.01 | cone 10, all in it each volley |
+| Tsukishiro | Sode no Shirayuki Shikai | 16 | 4 s | 1 x 10.7 | same | 10.7 | 0.67 | 2.67 | radius 2.5; freeze 2 s |
+| Hakuren | Sode no Shirayuki Shikai | 20 | 6 s | 1 x 6.42 | same | 6.42 | 0.32 | 1.07 | cone 10, one wave; control |
+| Scatter | Senbonzakura Shikai | 14 | 1.5 s | 5 x 3.21 | **6.42** | 16.05 | 1.15 | 10.7 | cone 9, all in it each hit; half armour |
+| Gokei | Senbonzakura Shikai | 25 | 6 s | 3 x 6.42 | **12.84** | 19.26 | 0.77 | 3.21 | radius 3 at range 16; half armour |
+| Howl | Zabimaru Shikai | 12 | 1.5 s | 1 x 10.7 | same | 10.7 | 0.89 | 7.13 | line 8, all on it |
+| Whip Sweep | Zabimaru Shikai | 18 | 3 s | 1 x 10.7 | same | 10.7 | 0.59 | 3.57 | arc 7, all in it |
+| Flame Wave | Ryujin Jakka Shikai | 20 | 1.5 s | 1 x 12.84 | same | 12.84 | 0.64 | 8.56 | piercing crescent; burns 5 s |
+| Jokaku Enjo | Ryujin Jakka Shikai | 30 | 10 s | 6 x 3.21 | same | 19.26 | 0.64 | 1.93 | radius 6 round the caster, 3 s |
+| Shoot to Kill | Shinso Shikai | 12 | 2 s | 1 x 9.63 | same | 9.63 | 0.8 | 4.82 | line 24, all on it |
+| Extending Sweep | Shinso Shikai | 16 | 3 s | 1 x 9.63 | same | 9.63 | 0.6 | 3.21 | cone 10, all in it |
+| Nake | Benihime Shikai | 15 | 1.5 s | 1 x 10.7 | same | 10.7 | 0.71 | 7.13 | shot; burst 2 at full damage to the rest |
+| Nigeki Kessatsu | Suzumebachi Shikai | 14 | 4 s | 6.42 + 16.05 | **16.05** | 22.47 | 1.6 | 5.62 | one foe: 6.42, then 16.05 |
+| Black Getsuga | Tensa Zangetsu | 25 | 1.5 s | 1 x 25.68 | same | 25.68 | 1.03 | 17.12 | piercing crescent |
+| Getsuga Jujisho | Tensa Zangetsu | 30 | 4 s | 2 x 14.98 | **14.98** | 29.96 | 1 | 7.49 | cone 6, all in it each cut |
+| Ryusenka | Daiguren Hyorinmaru | 30 | 8 s | 1 x 19.26 | same | 19.26 | 0.64 | 2.41 | piercing dragon; freeze 5 s |
+| Sennen Hyoro | Daiguren Hyorinmaru | 35 | 10 s | 1 x 21.4 | same | 21.4 | 0.61 | 2.14 | radius 3.5 at range 16; freeze 3 s |
+| Hakka no Togame | Hakka no Togame | 45 | 20 s | 1 x 17.12 | same | 17.12 | 0.38 | 0.86 | radius 7; freeze 5 s |
+| Shirafune | Hakka no Togame | 25 | 5 s | 1 x 17.12 | same | 17.12 | 0.68 | 3.42 | line 14, all on it |
+| Kageyoshi | Senbonzakura Kageyoshi | 32 | 4 s | 12 x 3.21 | **19.26** | 38.52 | 1.2 | 9.63 | radius 5 at range 20, 3 s; half armour |
+| Hikotsu Taiho | Hihio Zabimaru | 30 | 2 s | 1 x 27.82 | same | 27.82 | 0.93 | 13.91 | beam; burst 4 at full damage to the rest |
+| Higa Zekko | Hihio Zabimaru | 35 | 8 s | 3 x 9.63 | **19.26** | 28.89 | 0.83 | 3.61 | radius 4 at range 18 |
+| Kyokujitsujin | Zanka no Tachi | 45 | 6 s | 1 x 25.68 | same | 25.68 | 0.57 | 4.28 | cone 6, all in it; burns |
+| Tenchi Kaijin | Zanka no Tachi | 50 | 20 s | 1 x 36.38 | same | 36.38 | 0.73 | 1.82 | line 16, all on it |
+| Kamishini no Yari | Kamishini no Yari | 22 | 2 s | 1 x 14.98 | same | 14.98 | 0.68 | 7.49 | line 48, all on it; Wither II 5 s |
+| Buto | Kamishini no Yari | 30 | 6 s | 3 x 12.84 | **25.68** | 38.52 | 1.28 | 6.42 | line 48, all on it each thrust |
+| Nake (Bankai) | Benihime Aratame | 15 | 1.5 s | 1 x 17.12 | same | 17.12 | 1.14 | 11.41 | shot; burst 3 at full damage to the rest |
+| Jakuho Raikoben | Jakuho Raikoben | 50 | 30 s | 1 x 32.1 | same | 32.1 | 0.64 | 1.07 | missile; burst 6 at full damage to the rest |
+| Shunko | Jakuho Raikoben | 30 | 8 s | 1 x 21.4 | same | 21.4 | 0.71 | 2.68 | radius 4 round the caster |
+| Shunko Wraps burst | artifact | 12 | 3 s | 1 x 6.42 | same | 6.42 | 0.54 | 2.14 | cone 4, all in it |
+| Heilig Pfeil | Quincy 1 / 2 / 3+ | 2 | 1 s | 1 x 7.49 / 11.77 / 17.12 | same | 7.49 / 11.77 / 17.12 | 3.75 / 5.89 / 8.56 | 7.49 / 11.77 / 17.12 | one arrow a full draw (1 s): 7.49 / 11.77 / 17.12 |
+| Pfeil Burst | Quincy 1 | 8 | 1.5 s | 3 x 3.75 | **3.75** | 11.24 | 1.4 | 7.49 | 3 arrows down the look, each stops at the first foe |
+| Seele Schneider Slash | Quincy 1+, blade in hand | 10 | 2.5 s | 1 x 11.77 | same | 11.77 | 1.18 | 4.71 | cone 4, all in it |
+| Heizen | Quincy 1, below level 20 | 14 | 3 s | 1 x 10.7 | same | 10.7 | 0.76 | 3.57 | line 10, all on it |
+| Gritz | Quincy (the Ginto tube; off the keys) | 15 | 8 s | 1 x 4.28 | same | 4.28 | 0.29 | 0.54 | one foe; control |
+| Licht Regen | Quincy 2 | 20 | 2 s | 12 x 2.14 | **2.14** | 25.68 | 1.28 | 12.84 | 12 arrows in a 14 degree cone, each stops at the first foe |
+| Licht Regen (Vollstandig) | Quincy 3+ | 20 | 2 s | 24 x 2.14 | **2.14** | 51.36 | 2.57 | 25.68 | 24 piercing arrows in the same cone |
+| Sankt Zwinger | Quincy 3+, in Vollstandig | 30 | 15 s | 10 x 5.35 | same | 53.5 | 1.78 | 3.57 | radius 4.5 at range 16, 5 s |
+| Bringer Blast | Fullbringer, out of a form | 12 | 1.5 s | 1 x 12.84 | same | 12.84 | 1.07 | 8.56 | wave, first foe; knockback |
+| Dirty Boots (basic) | Fullbringer 1 | 10 | 3 s | 1 x 10.7 | same | 10.7 (13.38 on dirt) | 1.07 | 3.57 | radius 4 round the caster |
+| Soul Pull | Fullbringer, out of a form | 10 | 1.5 s | 1 x 10.7 | same | 10.7 | 1.07 | 7.13 | thrown block, first foe |
+| Blade wave | Cross of Scaffold: Clad / Completed / True | 15 / 25 / 25 | 1.5 s | 1 x 16.05 / 25.68 / 32.1 | same | 16.05 / 25.68 / 32.1 | 1.07 / 1.03 / 1.28 | 10.7 / 17.12 / 21.4 | wave, first foe; piercing from Completed |
+| Scaffold Rush | Cross of Scaffold: Clad / Completed / True | 15 / 22 / 22 | 3 s | 1 x 14.98 / 21.4 / 27.82 | new | 14.98 / 21.4 / 27.82 | 1 / 0.97 / 1.26 | 4.99 / 7.13 / 9.27 | step 8, all on the path |
+| El Directo | Brazo Derecha de Gigante: Clad / Completed / True | 14 / 20 / 20 | 3 s | 1 x 17.12 / 23.54 / 29.96 | same | 17.12 / 23.54 / 29.96 | 1.22 / 1.18 / 1.5 | 5.71 / 7.85 / 9.99 | line 12, all on it |
+| La Muerte | Brazo Derecha de Gigante: Clad / Completed / True | 25 / 35 / 35 | 12 s | 1 x 21.4 / 32.1 / 38.52 | same | 21.4 / 32.1 / 38.52 | 0.86 / 0.92 / 1.1 | 1.78 / 2.68 / 3.21 | radius 3.5 at range 6 |
+| Dirty Kick | Dirty Boots: Clad / Completed / True | 14 / 20 / 20 | 2.5 s | 1 x 16.05 / 23.54 / 29.96 | new | 16.05 / 23.54 / 29.96 | 1.15 / 1.18 / 1.5 | 6.42 / 9.42 / 11.98 | one foe in sight within 10, leap |
+| Stomp (Dirty Boots) | Dirty Boots: Clad / Completed / True | 12 / 20 / 20 | 3 s | 1 x 14.98 / 21.4 / 27.82 | new | 14.98 / 21.4 / 27.82 (x 1.25 on dirt) | 1.25 / 1.07 / 1.39 | 4.99 / 7.13 / 9.27 | radius 4 / 5 / 5 round the caster |
+| Rend | Hollow 1 | 8 | 3 s | 1 x 6.42 | same | 6.42 | 0.8 | 2.14 | cone 3.5, all in it |
+| Roar | Hollow 1-2 | 8 | 5 s | 1 x 4.28 | same | 4.28 | 0.54 | 0.86 | cone 8; control |
+| Acid Spit | Hollow 1 | 6 | 1.5 s | 1 x 6.42 | same | 6.42 | 1.07 | 4.28 | lobbed, first foe; poison 4 s |
+| Pounce | Hollow 2 | 8 | 3 s | 1 x 9.63 | same | 9.63 | 1.2 | 3.21 | one foe, leap |
+| Bala | Hollow 3+ (bare fist; N in Resurrección) | 6 | 0.5 s | 1 x 8.56 | same | 8.56 | 1.43 | 17.12 | bolt, first foe |
+| Cero (masked) | Soul Reaper 4 | 30 | 2.5 s | 1 x 21.4 x hold | same | 8.56 to 32.1 (x 1.5 mask: 12.84 to 48.15) | 0.29 to 1.07 | 3.42 to 12.84 | first foe; burst 2.5 x hold at 60% |
+| Cero | Hollow 2 / 3 / 4 | 30 | 2.5 s | 1 x 21.4 / 27.82 / 32.1 x hold | same | full hold 32.1 / 41.73 / 48.15 | 1.07 / 1.39 / 1.61 | 12.84 / 16.69 / 19.26 | first foe; burst 2.5 x size x hold at 60% |
+| Cero Doble | Hollow 3+ | 20 | 10 s | 1 x (1.2 x the shot swallowed) | same | 17.12 to 42.8 | 0.86 to 2.14 | 1.71 to 4.28 | first foe; burst 2.5 at 60% |
+| Gran Rey Cero | Hollow 4, released | 60 + 4 health | 20 s | 1 x 38.52 x hold | same | 15.41 to 57.78 | 0.26 to 0.96 | 0.77 to 2.89 | first foe; burst 5 x hold at 60% |
+
+Not in the table: Flash Sting (a sword blow's damage, doubled on a marked target), Sai, Senkei, Chikasumi no Tate and Restructure (no damage), the thrown Seele Schneider (17.12, piercing) and Ginto Sprenger (25.68), which are items.
+
+**Changed by the rule** (one target): Guncho Tsurara 5.35 to 16.05, Scatter 6.42 to 16.05, Gokei 12.84 to 19.26, Nigeki Kessatsu 16.05 to 22.47, Getsuga Jujisho 14.98 to 29.96, Kageyoshi 19.26 to 38.52, Higa Zekko 19.26 to 28.89, Buto 25.68 to 38.52, Pfeil Burst 5.24 to 15.73, Licht Regen 4.28 to as much as 51.36 (102.72 in Vollstandig). Jokaku Enjo and Sankt Zwinger pulse every 10 ticks and always landed in full. No damage constant was changed: each total is what its row in "Key powers", `Zanpakuto.md` or `Paths.md` already described.
+
+**Balance pass (applied 2026-12-05, owner: "apply the best balances").** The outliers the rule showed up, and what was done. The tables above already carry the new numbers. Rule of thumb used: on one target, moves of the same stage and cost within about 25% of each other in damage a Reiatsu. Nothing here is play-tested.
+
+| Attack | What stood out | Before | After | Constant |
+| --- | --- | --- | --- | --- |
+| Licht Regen | 2.57 damage a Reiatsu at stage 2 when every arrow found one target, against about 1 for its peers | 12 x 4.28 = 51.36 (24 x = 102.72) for 20 | 12 x 2.14 = 25.68 (24 x = 51.36) for 20; cooldown stays 2 s | `PathStats.LICHT_REGEN_DAMAGE` 4.28 to 2.14 |
+| Pfeil Burst | 2.62 a Reiatsu at stage 1, more than a stage-2 special | 3 x 5.24 = 15.73 for 6 | 3 x 3.75 = 11.24 for 8 (1.4 a Reiatsu) | `PFEIL_BURST_SHARE` 0.7 to 0.5, `COST_PFEIL_BURST` 6 to 8 |
+| El Directo | 17.12 at stage 1, where the other paths had 9 to 13 | N at stage 1 | a move of the Clad form (stage 2) of one Fullbring; stage 1 has Bringer Blast 12.84 and Soul Pull 10.7 | the Fullbringer rework, `Paths.md` |
+| Fang Necklace | +2 on every hit: +24 to Kageyoshi and Licht Regen | every hit | every sword blow; a technique or shot on one target at most once in 1.5 s (Licht Regen +2, Kageyoshi +4, Sankt Zwinger +8, Getsuga +2 each cast) | `CombatStats.FANG_TECHNIQUE_INTERVAL` 30 ticks, `CharmEffects.fangApplies` |
+| Shunko (Jakuho Raikoben) | half of the other Bankai second techniques | 14.98 | 21.4 | `SHUNKO_STRIKE_DAMAGE` |
+| Flame Wave | the weakest Shikai special for its cost (0.48 a Reiatsu) | 9.63 for 20 | 12.84 for 20 (0.64, about 0.9 with the burn) | `FLAME_WAVE_DAMAGE` |
+| Zanjutsu Cut | 1.78 a Reiatsu, the cheapest damage a Soul Reaper had | cost 6 | cost 8 (1.34) | `COST_ZANJUTSU_CUT` |
+| Bala | 2.14 a Reiatsu twice a second, and it now always lands between sword blows | cost 4 | cost 6 (1.43); also off the Sealed Blade's kit: V is Bala from the bare fist and Cero with the blade drawn | `COST_BALA` |
+| Fullbringer | lowest of the paths at every stage and nothing at stage 4 | Blast 8.56, blade wave 12.84 / 19.26 for 12, La Muerte 27.82 | three Fullbrings with their own moves, a stage 4; see the rows above | `PathStats`, Fullbringer block |
+
+Left as they are, on purpose: Black Getsuga (the reference point by ruling), Jakuho Raikoben and Tenchi Kaijin (finishers with large areas), the held Cero (owner ruling 2026-12-04), Sklaverei giving +50% to arrows only (matches "free arrows"; `Paths.md` now says so).
+
+| Best single cast on one target | Soul Reaper | Quincy | Fullbringer | Hollow |
+| --- | --- | --- | --- | --- |
+| Stage 1 | 10.7 to 12.84 | 11.24 | 12.84 (13.38 stomp on dirt) | 6.42 |
+| Stage 2 | 16 to 22 | up to 25.68 | 16.05 to 17.12 (21.4 La Muerte on 12 s) | up to 32.1 (held Cero) |
+| Stage 3 | 26 to 39 | 53.5 over 5 s (Sankt Zwinger), up to 51.36 a volley | 23.54 to 32.1 | up to 41.73 |
+| Stage 4 | x 1.5 with the mask | arrows x 1.5 for 10 s on entering Vollständig | 29.96 to 38.52 | 57.78 |
+
+The Fullbringer sits a little under the Soul Reaper on a single cast at stages 3 and 4 because its form also gives armour, damage reduction, speed and melee damage with whatever weapon the pack provides (section 7), and Bringer Light is the cheapest step in the mod (4 Reiatsu, 0.4 s).
+
+Not verified in game: every figure above is arithmetic from the constants and the 26.3 source. Each hit now also gives its own knockback and hurt flash, which may push a target out of a pulsing area sooner than before.
 
 #### Cero craters
 
@@ -912,6 +1127,7 @@ The same model from our own numbers (`Balance`), so a world plays the same with 
 | `scaling` | true | | Off: every enemy has its table values for everyone, the base shares are not applied, and in the pack spiritual pressure counts for nothing in Upgrade Arsenal and our bosses lose its boss tag. |
 | `scalingStrengthPerLevel` | 0.4 | 0 to 2 | Strength a spirit level is worth; also what the pack is told. |
 | `scalingHealthCap` | 1.5 | 0 to 10 | Highest health bonus; damage stops at 0.6 of it. Not used in the pack. |
+| `asauchiImprintToAwaken` | 200 | 10 to 100000 | Imprint an Asauchi needs to awaken (not a scaling option; listed here with the rest of the file). |
 
 When the bridge is running (`Balance.scaledBy`), our own buff and boss factor are off and Upgrade Arsenal's are used: one system at a time. A stock Upgrade Arsenal without `Scaling.addStrength` leaves ours running for our mobs (they carry `upgradearsenal.scaled`, so nothing is buffed twice) and sees a Soul Reaper through gear only, as before.
 

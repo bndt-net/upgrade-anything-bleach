@@ -82,6 +82,18 @@ public final class CombatAttachments {
                     .sync((holder, to) -> holder == to, ByteBufCodecs.VAR_INT)
                     .build());
 
+    /**
+     * Which Fullbring a Fullbringer's Focus holds ({@link FullbringKind}): 0 not chosen yet (the kind then follows the
+     * player's id), else the kind's number. Saved, kept through death, synced to everyone who sees the player (the HUD
+     * reads the owner's; a look per kind may read the others').
+     */
+    public static final Supplier<AttachmentType<Integer>> FULLBRING_KIND = REGISTER.register("fullbring_kind",
+            () -> AttachmentType.builder(() -> 0)
+                    .serialize(Codec.INT.fieldOf("kind"))
+                    .copyOnDeath()
+                    .sync(ByteBufCodecs.VAR_INT)
+                    .build());
+
     /** A Hollow player's Devoured points (0 for anyone else). Safe on either side: synced to the owner. */
     public static int devoured(Player player) {
         return player.getData(DEVOURED);

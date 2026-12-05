@@ -575,36 +575,35 @@ def senkaimon_threshold_top():
 
 
 def shoji_door():
-    """Washi paper behind a dark kumiko lattice: 3 x 4 panes, seamless."""
+    """Washi paper behind a dark kumiko lattice: 3 x 4 panes, seamless. The lattice is opaque; the paper is alpha
+    SHOJI_DOOR_PAPER_ALPHA so the door renders translucent like the shoji screen and light shows through it."""
     s = Sprite(N)
     rng = random.Random(1919)
-    paper = ramp("e2d2ae", "efe2c2", "f8eed4", "fff8e6")
+    paper = ramp("d9c8a2", "ead9b4", "f6ead0", "fff6e2")
     cols, rows = (0, 5, 11), (0, 4, 8, 12)
     for y in range(N):
         for x in range(N):
-            # distance to nearest bar for a soft lamp-lit centre in each pane
             dx = min((x - c) % N for c in cols)
             dy = min((y - r) % N for r in rows)
-            k = 2
+            k = 2                            # flat washi
+            if dx == 1 or dy == 1:
+                k = 1                        # one hard pixel of shadow along the lattice
             if dx == 1 and dy == 1:
-                k = 0                        # soft shadow in the pane corner
-            elif dx == 1 or dy == 1:
-                k = 1                        # shadow cast by the lattice
-            elif dx >= 2 and dy >= 2 and rng.random() < 0.35:
-                k = 3                        # warm light glowing through
-            if k == 2 and rng.random() < 0.08:
-                k = 1
-            s.put(x, y, paper[k])
+                k = 0                        # darker in the pane corner
+            elif k == 2 and rng.random() < 0.07:
+                k = 3                        # bright paper fibre
+            c = paper[k]
+            s.put(x, y, c[:3] + (SHOJI_DOOR_PAPER_ALPHA,))
     for y in range(N):
         for x in range(N):
             if x in cols or y in rows:
                 c = DWOOD[3]
                 if x in cols and y in rows:
-                    c = DWOOD[1]
+                    c = DWOOD[1]             # joint
                 elif y in rows and (x + 1) % N in cols:
                     c = DWOOD[2]
                 elif x in cols and y % 4 == 1:
-                    c = DWOOD[4]
+                    c = DWOOD[4]             # lit top of each vertical bar segment
                 s.put(x, y, c)
     return s
 
@@ -612,6 +611,9 @@ def shoji_door():
 def shoji_door_edge():
     s = Sprite(N)
     rng = random.Random(2020)
+SHOJI_DOOR_PAPER_ALPHA = 200    # same as the shoji screen: partial alpha makes the paper render translucent
+
+
     for y in range(N):
         for x in range(N):
             g = math.sin(y * 0.0 + x * 1.9 + math.sin(2 * math.pi * y / N) * 1.5) + rng.random() * 0.5

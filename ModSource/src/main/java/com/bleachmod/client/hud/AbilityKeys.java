@@ -5,6 +5,7 @@ import com.bleachmod.combat.Unbound;
 import com.bleachmod.net.Ability;
 import com.bleachmod.net.AbilityKeyPayload;
 import com.bleachmod.net.ChargeReleasePayload;
+import com.bleachmod.net.KeySet;
 import com.bleachmod.progression.Progression;
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -36,7 +37,11 @@ import net.neoforged.neoforge.client.settings.KeyModifier;
  * ({@code consumeClick}, {@code isUnbound}, the HUD key caps) behaves as it does for an unset key.
  * {@code -Dbleachmod.keys=own} lists them in the pack as well.
  *
- * <p>There is no separate "second technique" key: the server reads Sneak + special as the second technique.
+ * <p>There is no separate "second technique" key. A Soul Reaper's four moves have two sets (the sword's second
+ * technique, Bakudo, the Visored's mask), and the set is a toggle (owner request 2026-12-05, it used to be Sneak held):
+ * a short tap of the Sneak key, or the {@link #SWAP} key, switches it and it stays ({@link KeySet}). The Quincy, the
+ * Fullbringer and the Hollow have one set and no toggle (owner ruling 2026-12-05, {@code KeySlots.twoSets}): their
+ * stage, form and held item pick what a key does. Holding Sneak to crouch changes nothing, and Sneak still crouches.
  * IN_GAME conflict context so the keys never fire inside screens.
  */
 public final class AbilityKeys {
@@ -52,6 +57,8 @@ public final class AbilityKeys {
     public static final KeyMapping GUARD = key("guard");
     /** Reikaku (spirit sense) on or off. */
     public static final KeyMapping SENSE = key("sense");
+    /** Switches between the two ability sets (a tap of Sneak does the same). */
+    public static final KeyMapping SWAP = key("swap_set");
 
     /** {@code -Dbleachmod.keys=own}: list this mod's own keys in Options > Controls even where the pack's keys drive it. */
     private static final boolean FORCE_OWN = "own".equalsIgnoreCase(System.getProperty("bleachmod.keys"));
@@ -71,6 +78,7 @@ public final class AbilityKeys {
             event.register(STRIKE);
             event.register(GUARD);
             event.register(SENSE);
+            event.register(SWAP);
         }
         linkPackHud();
     }
@@ -151,7 +159,7 @@ public final class AbilityKeys {
         boolean send = ability != null && canSend();
         BleachMod.LOGGER.debug("Pack ability key {}: {}{}", slot, ability, send ? "" : " (not sent)");
         if (send) {
-            ClientPacketDistributor.sendToServer(new AbilityKeyPayload(ability));
+            ClientPacketDistributor.sendToServer(new AbilityKeyPayload(ability, KeySet.local()));
             // a move key, or "use selected move" (which also arrives as the selected move's number)
             String cast = "key.upgradearsenal.cast_selected";
             if (slot >= 0 && slot <= 3) {
@@ -227,6 +235,7 @@ public final class AbilityKeys {
     /** Every client tick: one packet per press. Presses made while a screen is open are dropped. */
     public static void tick() {
         checkRelease(); // before this tick's presses, so a new press is watched from the next tick on
+        pollSet();
         poll(RELEASE, Ability.RELEASE);
         poll(SPECIAL, Ability.SPECIAL);
         poll(SHUNPO, Ability.SHUNPO);
@@ -248,6 +257,45 @@ public final class AbilityKeys {
             linksLogged = true;
             logPackLinks();
         }
+    }
+
+    /** A Sneak press let go within this many ticks is a tap: it switches the ability set. Longer is just crouching. */
+    private static final int SNEAK_TAP_TICKS = 5;
+    private static int clock;
+    private static boolean sneakWasDown;
+    private static int sneakDownAt;
+
+    /**
+     * The ability set toggle: the {@link #SWAP} key, or a short tap of the Sneak key (the pack lists none of this mod's
+     * keys, and Sneak was the modifier before). Sneak itself is left alone: it is only read, never consumed. With the
+     * "toggle crouch" option a tap is a quick on and off.
+     */
+    private static void pollSet() {
+        clock++;
+        boolean ready = canSend();
+        while (SWAP.consumeClick()) {
+            if (ready) {
+                swapSet();
+            }
+        }
+        boolean down = ready && Minecraft.getInstance().options.keyShift.isDown();
+        if (down && !sneakWasDown) {
+            sneakDownAt = clock;
+        } else if (!down && sneakWasDown && ready && clock - sneakDownAt <= SNEAK_TAP_TICKS) {
+            swapSet();
+        }
+        sneakWasDown = down;
+    }
+
+    private static void swapSet() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !com.bleachmod.combat.KeySlots.twoSets(player)) {
+            // Only a Soul Reaper's keys have a second set; the other paths have one, and a tap of Sneak is only a crouch.
+            KeySet.setLocal(false);
+            return;
+        }
+        KeySet.setLocal(!KeySet.local());
+        player.sendOverlayMessage(Component.translatable(KeySet.local() ? "hud.bleachmod.set.second" : "hud.bleachmod.set.first"));
     }
 
     private static boolean packGlueFailed;
@@ -278,6 +326,7 @@ public final class AbilityKeys {
 
     /** On joining a world: one chat line while any of the four ability keys is listed and has no key (never in the pack). */
     public static void hintIfUnbound(LocalPlayer player) {
+        KeySet.setLocal(false); // a new world starts on the first ability set
         if (!listed()) {
             return; // the pack's ability keys drive them; this mod's own are not listed
         }
@@ -316,12 +365,27 @@ public final class AbilityKeys {
         return out.length() > 3 ? out.substring(0, 3) : out.toString();
     }
 
+    /** Ability keys that were down at the end of the last poll: their clicks now are the OS's auto-repeat, not presses. */
+    private static final java.util.Set<KeyMapping> HELD = new java.util.HashSet<>();
+
+    /**
+     * One press per physical key-down. Holding a key makes the OS repeat it and Minecraft counts every repeat as a
+     * click, which restarted a held Cero's charge, recast wind-ups and flipped toggles (owner report 2026-12-05).
+     */
     private static void poll(KeyMapping mapping, Ability ability) {
+        boolean wasDown = HELD.contains(mapping);
+        boolean pressed = false;
         while (mapping.consumeClick()) {
-            if (canSend()) {
-                ClientPacketDistributor.sendToServer(new AbilityKeyPayload(ability));
-                watchRelease(ability, mapping);
-            }
+            pressed = true;
+        }
+        if (pressed && !wasDown && canSend()) {
+            ClientPacketDistributor.sendToServer(new AbilityKeyPayload(ability, KeySet.local()));
+            watchRelease(ability, mapping);
+        }
+        if (mapping.isDown()) {
+            HELD.add(mapping);
+        } else {
+            HELD.remove(mapping);
         }
     }
 

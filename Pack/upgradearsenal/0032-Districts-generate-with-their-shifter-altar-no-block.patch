@@ -1,0 +1,94 @@
+From 35744778c4d2f24145fa595b71f185643e89c9d7 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 07:41:13 -0800
+Subject: [PATCH] Districts generate with their shifter altar (no block placed
+ into a loaded chunk)
+
+The altar of a Fallen District was put on its square by a server tick when a player
+came near (ShifterDistricts.furnish). TownPiece now places it with the chunk, like the
+rest of the town; furnish stays for districts of older worlds.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ShifterDistricts.java    |  5 ++++-
+ .../java/com/upgradearsenal/TitanTownsTest.java |  5 +++--
+ src/main/java/com/upgradearsenal/TownPiece.java | 17 +++++++++++++++++
+ 3 files changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ShifterDistricts.java b/src/main/java/com/upgradearsenal/ShifterDistricts.java
+index 298992f..44dddf6 100644
+--- a/src/main/java/com/upgradearsenal/ShifterDistricts.java
++++ b/src/main/java/com/upgradearsenal/ShifterDistricts.java
+@@ -42,7 +42,10 @@ final class ShifterDistricts {
+         }
+     }
+ 
+-    /** Puts the altar on the square of a district that is loaded around this place. */
++    /**
++     * Puts the altar on the square of a district that is loaded around this place. Districts generate with their altar
++     * (TownPiece.altar); this is for districts of worlds made before that, and for a square whose altar was lost.
++     */
+     static boolean furnish(ServerLevel l, BlockPos near) {
+         BlockPos at = square(l, near, 96);
+         if (at == null || !l.isLoaded(at) || l.getBlockState(at).getBlock() instanceof ShifterAltarBlock) return false;
+diff --git a/src/main/java/com/upgradearsenal/TitanTownsTest.java b/src/main/java/com/upgradearsenal/TitanTownsTest.java
+index 6d096bb..456dd58 100644
+--- a/src/main/java/com/upgradearsenal/TitanTownsTest.java
++++ b/src/main/java/com/upgradearsenal/TitanTownsTest.java
+@@ -951,7 +951,8 @@ final class TitanTownsTest {
+         if (k == TownKind.DISTRICT) {
+             TownData.get(level).add(k, piece.seed, piece.origin, piece.rotation); // drain() only knows registered levels
+             BlockPos square = t.world(p.facts.altar);
+-            boolean put = ShifterDistricts.furnish(level, square);
++            // The altar is part of the generated district; furnish only fills in districts of older worlds.
++            boolean put = level.getBlockState(square).is(Shifters.ALTAR.get()) && !ShifterDistricts.furnish(level, square);
+             boolean shut = !ShifterDistricts.cleared(level, square);
+             int guns = 0;
+             for (int x : new int[] {-20, 20}) for (int z : new int[] {-54, 54}) {
+@@ -965,7 +966,7 @@ final class TitanTownsTest {
+                 if (s.is(ScoutGear.TANK.get())) tanks++;
+             }
+             ok("district for Scouts", put && shut && level.getBlockState(square).is(Shifters.ALTAR.get()) && guns == 4 && desks == 1 && tanks == 1,
+-                    "altar put " + put + ", sleeps until the town is cleared " + shut + ", wall guns " + guns + ", desks " + desks + ", gas tanks " + tanks);
++                    "altar generated " + put + ", sleeps until the town is cleared " + shut + ", wall guns " + guns + ", desks " + desks + ", gas tanks " + tanks);
+         }
+         if (k == TownKind.CAMP) forest(level, start, piece);
+         int all = Arrays.stream(steps).sum();
+diff --git a/src/main/java/com/upgradearsenal/TownPiece.java b/src/main/java/com/upgradearsenal/TownPiece.java
+index d1f1ca4..696c2d5 100644
+--- a/src/main/java/com/upgradearsenal/TownPiece.java
++++ b/src/main/java/com/upgradearsenal/TownPiece.java
+@@ -3,6 +3,7 @@ package com.upgradearsenal;
+ import java.util.concurrent.ConcurrentLinkedQueue;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.resources.ResourceKey;
+@@ -77,6 +78,22 @@ public final class TownPiece extends StructurePiece {
+             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
+         FOUND.add(new Found(level.getLevel().dimension(), kind, seed, origin, rotation));
+         draw(level, chunkBB);
++        altar(level, chunkBB);
++    }
++
++    /**
++     * The shifter altar of a district stands on its square from the moment the chunk is generated, like every other block
++     * of the town. (ShifterDistricts.furnish still puts one into districts generated before this, when a player is near.)
++     * The block is looked up by name: without the Shifters module the square stays empty.
++     */
++    private void altar(WorldGenLevel level, BoundingBox bb) {
++        if (kind != TownKind.DISTRICT) return;
++        BlockPos a = TownPlan.of(kind, seed).facts.altar;
++        if (a == null) return;
++        BlockPos at = origin.offset(TownCanvas.turnX(rotation, a.getX(), a.getZ()), a.getY(), TownCanvas.turnZ(rotation, a.getX(), a.getZ()));
++        if (!bb.isInside(at) || !level.getBlockState(at).canBeReplaced()) return;
++        Block block = BuiltInRegistries.BLOCK.getOptional(UpgradeArsenal.id("shifter_altar")).orElse(null);
++        if (block != null) level.setBlock(at, block.defaultBlockState(), Block.UPDATE_CLIENTS);
+     }
+ 
+     private static void put(WorldGenLevel level, BlockPos p, BlockState s) {
+-- 
+2.49.0.windows.1
+

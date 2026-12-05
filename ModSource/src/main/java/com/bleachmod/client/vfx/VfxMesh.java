@@ -76,6 +76,8 @@ final class VfxMesh {
         boolean feeding;
         /** Who feeds it (an instance or a swing); a pooled ribbon may be reused by another owner after it dies. */
         Object owner;
+        /** The caster's own first-person view ({@link VfxOwnView}): faded near the eye, never wider than its distance allows. */
+        boolean nearFade;
 
         void push(double x, double y, double z, float time) {
             if (count == MAX_POINTS) {
@@ -249,6 +251,7 @@ final class VfxMesh {
                 r.life = 20 * 60;
                 r.feeding = true;
                 r.owner = null;
+                r.nearFade = false;
                 return r;
             }
         }
@@ -877,6 +880,12 @@ final class VfxMesh {
             SA[i] = (1f - life) * (1f - life) * fade * Math.min(1f, along * 3f + 0.15f);
             SW[i] = r.width * (r.fixed ? 1f - 0.5f * along : (0.25f + 0.75f * along) * (1f - 0.6f * life));
             SU[i] = dist / Math.max(0.3f, r.width * 4f) - now * r.scroll;
+            if (r.nearFade) {
+                double cx = SX[i] - camX, cy = SY[i] - camY, cz = SZ[i] - camZ;
+                double d = Math.sqrt(cx * cx + cy * cy + cz * cz);
+                SA[i] *= VfxOwnView.nearAlpha(d);
+                SW[i] = Math.min(SW[i], VfxOwnView.sizeCap(d));
+            }
         }
         if (glowPass) {
             strip(b, n, 1f, r.mid, r.alpha, r.band, r);
@@ -1093,6 +1102,14 @@ final class VfxMesh {
         float radius = Mth.lerp(VfxTune.ease(bl.ease, Math.min(1f, t / bl.grow)), bl.r0, bl.r1);
         float fade = t <= bl.fadeFrom ? 1f : 1f - VfxTune.ease(VfxTune.SMOOTH, (t - bl.fadeFrom) / Math.max(1f, bl.life - bl.fadeFrom));
         float a = bl.alpha * fade * Math.min(1f, 0.4f + t * 0.6f);
+        if (bl.owner != null && bl.owner.own && !bl.pivot && bl.owner.graph != null && bl.owner.graph.moving) {
+            // the caster's own crescent leaving the eyes: faded in as it gets clear, instead of a band through the view
+            double ex = bl.x - camX, ey = bl.y - camY, ez = bl.z - camZ;
+            float d = (float) Math.sqrt(ex * ex + ey * ey + ez * ez);
+            float k = Mth.clamp((d - radius * VfxTune.OWN_BLADE_HIDE) / (radius * (VfxTune.OWN_BLADE_FULL - VfxTune.OWN_BLADE_HIDE)),
+                    0f, 1f);
+            a *= k * k * (3f - 2f * k);
+        }
         if (a <= 0.01f || radius <= 0.01f) {
             return;
         }

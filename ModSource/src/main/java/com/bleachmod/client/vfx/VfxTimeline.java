@@ -18,6 +18,11 @@ public final class VfxTimeline {
     private static final ArrayList<VfxInstance> LIVE = new ArrayList<>();
     /** True while the client tick runs after {@link #tick()}: effects started then must not be skipped next tick. */
     static boolean afterTick;
+    /**
+     * Dev only: the next started effect is a shot fired by this entity (the screenshot run plays a Cero's trail with no
+     * projectile to ride); used once.
+     */
+    static Entity nextShooter;
     private static int clock;
 
     /**
@@ -125,6 +130,8 @@ public final class VfxTimeline {
 
     private static VfxInstance play(VfxKind kind, VfxGraph.Effect graph, double x, double y, double z, float dx, float dy, float dz,
                                     float scale, int color, Entity follow, int windup) {
+        Entity shooter = nextShooter;
+        nextShooter = null;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || graph == null) {
             return null;
@@ -171,6 +178,14 @@ public final class VfxTimeline {
         e.trackVelocity = e.followMid;
         e.local = follow != null && follow == mc.player;
         e.firstPerson = e.local && mc.options.getCameraType().isFirstPerson();
+        e.baseScale = e.scale;
+        // whose it is: a shot the screenshot run stands in for names its shooter; a server effect with no one to follow,
+        // standing at the camera player's feet (a borrowed release), is that player's own
+        e.shooter = shooter;
+        if (e.shooter == null && follow == null && !graph.moving) {
+            e.shooter = VfxOwnView.atFeet(x, y, z);
+        }
+        VfxOwnView.update(e);
         e.secondary = dist <= VfxTune.SECONDARY_DISTANCE && !VfxSpawn.minimal();
         e.density = VfxSpawn.density();
         e.budget = e.graph.budget;
@@ -234,7 +249,26 @@ public final class VfxTimeline {
         e.dz = (float) look.z;
         e.dirLen = 1f;
         e.firstPerson = e.local && mc.options.getCameraType().isFirstPerson();
-        if (e.firstPerson) {
+        e.scale = e.baseScale;
+        if (e.own) {
+            // the caster's own view: held out at the mouth, under the crosshair at any pitch (down measured square to the
+            // look), and drawn smaller, so the charge reads without covering the view
+            double ux = -look.x * look.y, uy = 1.0 - look.y * look.y, uz = -look.z * look.y;
+            double ul = Math.sqrt(ux * ux + uy * uy + uz * uz);
+            if (ul < 1.0e-4) {
+                ux = 0;
+                uy = 0;
+                uz = 0;
+            } else {
+                ux /= ul;
+                uy /= ul;
+                uz /= ul;
+            }
+            e.x = eye.x + look.x * VfxTune.OWN_CHARGE_REACH - ux * VfxTune.OWN_CHARGE_DOWN;
+            e.y = eye.y + look.y * VfxTune.OWN_CHARGE_REACH - uy * VfxTune.OWN_CHARGE_DOWN;
+            e.z = eye.z + look.z * VfxTune.OWN_CHARGE_REACH - uz * VfxTune.OWN_CHARGE_DOWN;
+            e.scale = e.baseScale * VfxTune.OWN_CHARGE_SCALE;
+        } else if (e.firstPerson) {
             // keep the orb off the crosshair: a hand's breadth down and to the right (the frame's S is the right side)
             float h = Mth.sqrt(e.dx * e.dx + e.dz * e.dz);
             if (h > 1.0e-4f) {
@@ -246,6 +280,7 @@ public final class VfxTimeline {
     }
 
     private static void step(VfxInstance e) {
+        VfxOwnView.update(e);    // the camera may have changed view since the last tick
         if (e.aim) {
             if (e.follow == null || e.follow.isRemoved() || !e.follow.isAlive()) {
                 // the caster is gone or dead: the charge is broken, nothing is released

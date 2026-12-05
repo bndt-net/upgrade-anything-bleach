@@ -36,6 +36,7 @@ The spec for the VFX lane. The goal: every signature moment from the anime reads
 | `release_bankai` | a player's form changes to Bankai | Black pillar with crimson edge, wider and taller, then collapsing inward | Dust ring, floating debris motes, black-red embers for 3 s, brief darkening around the player | shake for players within 16 blocks |
 | `release_seal` | form drops to sealed | Aura snuffs out downward | a few fading motes | none |
 | `aura` | continuous while a player is in Shikai, Bankai or masked | Flame-like Reiatsu licking upward from the body in the form's colour | none; density scales down with distance | none |
+| pressure aura (`AURA` from the server, no direction) | Reikaku and the Reiatsu Goggles see a being, a raised guard, an awakening | One glowing shell enveloping the body in its Reiatsu colour: a teardrop hugging the figure, closing over the head into flame tongues that lick upward; thin and faint for a weak presence, tall, thick and flickering for a crushing one | Crushing and up: a ground ripple once a second; Overwhelming: dust pushed out along the ground; Heavy and up: rising sparks | none |
 | `mask_on` | Hollowfication starts | White shards converging on the face | red-black pulse ring, eye glow | small shake for the player |
 | `mask_break` | mask ends or shatters | Shards bursting outward from the face | fading white dust | none |
 | `getsuga_trail` | while a Getsuga Tensho flies | Trail of crescent afterimages behind the projectile | sparks shed sideways, ground scuff if low | FOV kick on firing |
@@ -731,3 +732,69 @@ Pass 7 was only a particle field, and it never played for Tensa Zangetsu or for 
 | Tensa Zangetsu | dark red-black `0x2C080B` (85 %), 80 % hidden | dark `0x180507`, 2 to 30 | none | x1.4, no wider copy |
 
 Not done yet: Hyoten Hyakkaso's ring-shaped hole in the clouds; a real heat-shimmer distortion for Zanka. Vanilla draws snow columns only within 16 blocks of the camera, so a viewer farther off sees the sky and fog only.
+
+## Pressure aura (2026-12-05)
+
+The owner, with the goggles on: the aura "looks the same as the fullbring_clad vfx just like stacked on each other". Cause: Reikaku and the goggles (`Stances.render`) send a plain `AURA` for every being every 20 ticks, and the client played the Shikai flame aura for each call: a new looping copy every time, unattached, kept 40 ticks (so two or three copies at once, `peakEffects=3`), with every size multiplied by the call's scale (2.6 at rating 80), so the flame tongues (`WISP`, the same sprite and ring-and-curl motion as `FULLBRING_CLAD`) grew huge and piled up.
+
+Now a server `AURA` with no direction (Reikaku, the goggles, the guard shimmer, the awakening) is the **pressure aura** (`client/vfx/VfxPressure.java`); the Shikai/Bankai form aura (`VfxWatch`) and the Kakaku cannon glow (which sends a direction) keep the flame look. A first version (strands of particles in a column with a ground ring) read too sparse; the owner asked for an aura "like in frieren or dbz", so the aura is now one shell.
+
+- **One per being.** The call is attached to the living thing at its position; the next call only keeps it alive (`PRESSURE_KEEP` 45 ticks) and takes its colour. A lighter call for a being that already shows a heavier aura is ignored; a heavier one grows the same shell into the new class. Never two auras on one body. A call with nobody this client can see there draws nothing.
+- **The shell.** Camera-facing quads (turned about Y) stood at the being's feet, textured with the flipbook `textures/particle/mesh/aura_shell.png` (`draw_particles.write_aura_sheet`, 3 rows of 8 frames, 32 x 64, hard alpha steps, sampled NEAREST): one plane just behind the body (the shell; Heavy and up also its one-pixel hot rim near-white), one fainter in front of it (mirrored, half a loop on), so the body stands inside the light. Additive (alpha-blended when fancyGlow is off). 2 or 3 quads per being, no particles, no mesh pool used. Not drawn round the camera in the wearer's own first person.
+- **Tiers.** The call's scale is read back through Reikaku's size curve into a rating, and the goggles' words pick the class. Numbers in `VfxTune.PRESSURE_*`:
+
+| Class | Sheet row | Height (x body) | Alpha | Flicker | Frame ticks | Under it (`PRESSURE_AURA_n`, `tools/vfx/vfx_pressure.py`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Faint | thin outline | 1.3 | 0.45 | 0 | 3 | nothing |
+| Present | thin outline | 1.4 | 0.65 | 0.04 | 3 | a mote now and then |
+| Heavy | shell + rim | 1.7 | 0.75 | 0.08 | 2 | rising sparks, motes |
+| Crushing | shell + rim | 1.9 | 0.88 | 0.14 | 2 | ground ripple, more sparks |
+| Overwhelming | shell + rim | 2.1 | 1.0 | 0.2 | 1 | wide ground ripple, dust, sparks |
+
+  The quad is half as wide as tall (square pixels); the whole shell scales with the body (`max(width / 0.6, height / 1.8)`, 0.6 to 3). It fades in over 6 ticks and out over 8.
+- **Budget.** The shell is a handful of quads; the graphs under it spend at most about 10 spawns a second (`BUDGET_PRESSURE` 12, the Continuous row). Their steady layers use `n` (a chance per tick), not `rate`.
+- **Engine note.** Layers with `rate` share one carry-over per instance (`VfxInstance.take`), so when the rates of an effect add up to a round number every spawn can land on its last layer (a first try of the Crushing column drew only motes). Other effects with several `rate` layers may skew the same way; not changed.
+- **Screenshots.** Script line `pressure R R ..` in the `VfxShots` harness stands in for the server's pass at that rating (`pressure_<R>_1..3.png`). Pictures in `ToTest/shots/aura/`: `before_*` the stacked flames, `aura2_before_*` the strand column, `aura2_after_*` the shell.
+
+## The caster's own first-person view (2026-12-05)
+
+The owner's video: firing Gran Rey Cero from Resurrección in first person, a huge pale-red disc with a black and white segmented ring filled the screen for seconds while charging and holding, and the release washed the screen white-red. Cause: the effects were sized for a watcher a few blocks off, and the caster's own camera sits inside them. The held charge rode 0.9 blocks in front of the eyes at full size; the charge's camera-facing rings (`MRING`) and its domes wrapped the camera; the big-moment pass drew the charge vortex and, after firing, the grand beam (shape 16) with its own radius from the eye outward, so the beam was seen end-on as a disc; the trail's helix ribbons were wound round the camera; the white-out, dim and desaturate ran at full strength for the caster. The same held for every charge, shot and release that rides its own caster (Cero, Getsuga, ice and fire charges, Kido, Bala, releases).
+
+Now an effect belongs to the **own view** (`client/vfx/VfxOwnView.java`, flag `VfxInstance.own`) when the camera entity is in first person and the effect follows it, is a projectile it owns, was played with it as the shooter (`VfxTimeline.nextShooter`), or is a server effect at its feet (within `OWN_FEET` 0.6). Third person and other players see exactly what they saw before. Numbers in `VfxTune.OWN_*`:
+
+| Rule | What |
+|---|---|
+| Charge point | held charges ride `OWN_CHARGE_REACH` 1.7 ahead and `OWN_CHARGE_DOWN` 0.55 below the crosshair (square to the aim), at `OWN_CHARGE_SCALE` 0.5 |
+| Particles, ribbons | fade out nearer than `OWN_NEAR_FULL` 2 blocks, gone at `OWN_NEAR_HIDE` 0.5; half size at most `OWN_SIZE_FIT` 0.15 x distance |
+| Rings, arcs | facing the camera or in its plane (`OWN_RING_PLANE` 0.6): shrunk to fit `OWN_MESH_FIT` 0.2 x distance, alpha x `OWN_MESH_THIN` 0.6; skipped nearer than `OWN_MESH_SKIP` 1 when they would wrap the camera |
+| Domes | skipped while the camera is within `OWN_DOME_CLEAR` 1.2 x radius, else fitted as rings |
+| Beams, helixes | skipped while their axis passes within `OWN_BEAM_HALO` 2.4 x half width (helix: radius + `OWN_HELIX_CLEAR` 0.6) of the eye |
+| Flying crescents | (Getsuga in flight) hidden nearer than `OWN_BLADE_HIDE` 0.8 x radius, whole from `OWN_BLADE_FULL` 2.2 x radius; cuts round the wielder unchanged |
+| Screen tints, flashes | alpha x `OWN_SCREEN_STRENGTH` 0.55, at most `OWN_SCREEN_TICKS` 8 |
+| Big moment | vortex radius x `OWN_VORTEX` 0.35; no grand beam; the shot's beam starts at the held orb (the charge point) and runs up into the head on the crosshair, radius x `OWN_BEAM_RADIUS` 0.2, at most `OWN_BEAM_FIT` 0.06 x the head's distance and `OWN_BEAM_TAIL_FIT` 0.08 x its near end's distance, so it reads as the shot leaving under the crosshair toward the aim; in the shader a circle round the crosshair is kept clear (cover x 0.3 at the middle), dim x 0.5, desaturate x 0.6, flash x 0.6, white-out edge x 0.4 |
+
+Harness: `selfhold KIND scale colour fire SHOT shotScale ages..` plays a held charge on the camera player and fires its shot (owned by the player); `ownview both` takes every first-person job twice, `_before` with the own rules off; `time none` skips the world pass. Pictures in `ToTest/shots/granrey_fp/` (`sheet_granrey_cero_getsuga.png`, `sheet_cero_bala_resurreccion.png`).
+
+## Pass 12: Acid Spit, and the weakest player moves (2026-12-05)
+
+The owner found Acid Spit "lack lustre": it flew as the Quincy arrow streak tinted green and had no impact at all (the server sends none). Now it has its own look, drawn hard-edged like the rest:
+
+- **Sprites.** `acid` (7 frames, `draw_particles.acid`): 0 the glossy gob (yellow crown, green body, dark rim, a white glint), 1 a drip, 2 droplets, 3 the splash star, 4 the ragged stain, 5 a bubble ring, 6 the spray. Colours `ACID` (green), `ACID_YELLOW` `0xD8E04A`, `ACID_DEEP` `0x2E4A10`.
+- **`ACID_TRAIL`** (SMALL, moving): the gob facing its flight and riding the projectile, a faint glow, a thin slimy ribbon, drips that fall off it, spatter to the sides, a little fume, a point light. Peak 16 particles.
+- **`ACID_SPLASH`** (MEDIUM, 4 s, played by the client when the spit lands, `VfxTrails.landed`): a green-white pop, the splash star in the air and flat on the ground, 12 droplets thrown up and raining back, a stain that eats in and dries over 76 ticks with an acid scorch decal under it (90 ticks), bubbles that swell and pop, white flecks, a thin fume; slime squish and a lava hiss. Peak 27 particles.
+- **`ACID_MUZZLE`** (SMALL): on the shot's first ticks, a spray flung along the shot, 10 droplets, a small wet ring and a puff at the mouth (the shooter's own, so faded near the camera in first person).
+
+The review (every player-facing kind in the noon harness pass, `ToTest/shots/vfx_pass12/report_before.txt`) found these the weakest, now upgraded within their budgets:
+
+| Kind | Was | Now |
+|---|---|---|
+| `REND` | three thin arcs, a small mark, 7 particles | broader arcs (w 0.2, 95 degrees, 10 ticks), a big claw rake, glow, 8 sparks, bone chips, dark-red mist, light, a little more shake; 18 particles |
+| `BALA_TRAIL` | a thin bolt | thicker ribbon, a white core and a red star riding the shot, sparks shed behind |
+| `BALA_IMPACT` | a white point and a tiny star | a bigger star and glow, a shock ring facing the shot, 10 sparks, a red light; still no decal |
+| `HIERRO_ON` | a ring and a small plate | a steel band closing at the feet, a bigger chest plate with a ripple ring, a cold light |
+| `HIERRO_BLOCK` | one plate, five sparks | a bigger plate with a white pin, a steel ring, nine sparks, a blink of light |
+| `QUINCY_ARROW_TRAIL` | a thin streak | a hard white arrowhead riding the arrow, a blue bloom, more motes (also Leech Bomb's trail) |
+| `REISHI_IMPACT` | a small star | bigger star, glow, ring, 7 shards, motes, a light |
+| `EMPOWERED_HIT` (all roles) | about two thirds of a block | the shared skeleton about four fifths of a block: larger flare and ring, 7 streaks |
+
+Not changed but noted: the sound ids `bleachmod:technique.hierro` and `technique.sonido` are not in `sounds.json` (the harness marks them MISSING). Pictures: `ToTest/shots/vfx_pass12/`.

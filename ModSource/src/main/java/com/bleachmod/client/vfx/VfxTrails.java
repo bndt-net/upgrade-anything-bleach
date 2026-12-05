@@ -69,6 +69,14 @@ final class VfxTrails {
                     // the shooter's own cut: speed lines at the border for a third of a second
                     VfxScreen.start(VfxScreen.SPEED, kind == ProjectileKind.GETSUGA_BLACK ? VfxTune.TENSA_RED : VfxTune.SHIKAI_PALE, 0.8f, 7);
                 }
+                if (kind == ProjectileKind.ACID_SPIT && p.tickCount < 6
+                        && p.distanceToSqr(cam) < VfxTune.CULL_DISTANCE * VfxTune.CULL_DISTANCE) {
+                    // pass 12: the spray off the mouth where the gob left (the shooter's own, in first person, kept small)
+                    Vec3 v = p.getDeltaMovement();
+                    VfxTimeline.nextShooter = p.getOwner();
+                    VfxTimeline.play(VfxKind.ACID_MUZZLE, p.xo, p.yo + p.getBbHeight() * 0.5, p.zo, (float) v.x, (float) v.y,
+                            (float) v.z, 1f, -1, null);
+                }
             }
             if (p.distanceToSqr(cam) > VfxTune.CULL_DISTANCE * VfxTune.CULL_DISTANCE) {
                 p.trailShown = false;      // out of the trail's range: the shot shows its own sprite
@@ -94,7 +102,7 @@ final class VfxTrails {
             case CERO -> attach(p, VfxKind.CERO_TRAIL, p.tint() != -1 ? p.tint() : VfxTune.CERO_RED, 1f);
             case CERO_GREEN -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_GREEN, 1f);
             case CERO_BLACK -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_BLACK, 1.2f);
-            case ACID_SPIT -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.ACID, 1.4f);
+            case ACID_SPIT -> attach(p, VfxKind.ACID_TRAIL, -1, 1f);
             case LEECH_BOMB -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.LEECH, 1.6f);
             case ICE_DRAGON -> attach(p, VfxKind.ICE_DRAGON_TRAIL, -1, 1.4f);
             case RYUSENKA -> attach(p, VfxKind.RYUSENKA_TRAIL, -1, 1f);
@@ -139,6 +147,7 @@ final class VfxTrails {
         VfxKind effect = switch (kind) {
             case BRINGER_BLAST, BRINGER_BLADE -> VfxKind.FULLBRING_IMPACT;
             case HEILIG_PFEIL -> VfxKind.REISHI_IMPACT;
+            case ACID_SPIT -> VfxKind.ACID_SPLASH;      // pass 12: the server has no burst of its own for it
             default -> null;
         };
         if (effect == null || mc.level == null || p.distanceToSqr(mc.gameRenderer.mainCamera().position()) > VfxTune.CULL_DISTANCE * VfxTune.CULL_DISTANCE) {
@@ -151,7 +160,8 @@ final class VfxTrails {
         if (!touching) {
             return;
         }
-        int color = kind == ProjectileKind.HEILIG_PFEIL ? -1 : kind == ProjectileKind.BRINGER_BLADE ? VfxTune.HOLLOW_BONE : VfxTune.FULLBRING_GREEN;
+        int color = kind == ProjectileKind.HEILIG_PFEIL || kind == ProjectileKind.ACID_SPIT ? -1
+                : kind == ProjectileKind.BRINGER_BLADE ? VfxTune.HOLLOW_BONE : VfxTune.FULLBRING_GREEN;
         VfxTimeline.play(effect, p.getX(), p.getY() + p.getBbHeight() * 0.5, p.getZ(), (float) v.x, (float) v.y, (float) v.z,
                 Math.max(0.6f, p.size()), color, null);
     }

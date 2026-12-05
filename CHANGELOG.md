@@ -10,6 +10,7 @@ changes as patches).
 
 | Release | Date | Pack | Bleach mod | Upgrade Arsenal | Minecraft / NeoForge |
 |---|---|---|---|---|---|
+| `v0.1.0-preview8` | 2026-12-05 | Shonen Awakening 2.5.3 | 0.1.0 | 1.5.0 + `bleach-addons` (32 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview7` | 2026-12-05 | Shonen Awakening 2.5.2 | 0.1.0 | 1.5.0 + `bleach-addons` (30 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview6` | 2026-12-04 | Shonen Awakening 2.5.2 | 0.1.0 | 1.5.0 + `bleach-addons` (29 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview5` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` (27 patches) | 26.3 / 26.3.0.118 |
@@ -19,6 +20,107 @@ changes as patches).
 | `v0.1.0-preview1` | 2026-12-03 | Upgrade Anything 2.4.1 (PvP) | 0.1.0 | 1.4.1 (stock) | 26.3 / 26.3.0.118 |
 
 The Bleach mod's version number stays 0.1.0 through the previews; the release name tells builds apart.
+
+---
+
+## v0.1.0-preview8 (2026-12-05)
+
+A fixes and balance release. Player attacks hit 7% harder. The Reiatsu bar really limits abilities. Only a Soul
+Reaper has a second ability set. The Fullbringer is reworked after the anime, and the Hollow has no mask item. Every
+hit of a multi-shot attack lands. The spiritual pressure readout is six flames, and the pressure aura is a
+shell. Your own effects no longer cover your screen in first person. Passive animals spawn at vanilla-like rates,
+and Chunks Fade In is out. New content (the Blockbench block models, the Sekkiseki texture, new blocks and NPCs, the
+potions) is left for the next release. What to try: `ToTest/README.md` rows 22 to 26. Nobody has played this build.
+
+### Shonen Awakening: Bleach
+
+**Balance**
+- Player attack damage is up 7% across the board: swords, techniques, shots, Cero and the bone weapons.
+  `CombatStats`, `PathStats`; the table is in `Design/Balance.md`, "Player attack damage +7%".
+- The Imprint an Asauchi needs to awaken is now a server option, `asauchiImprintToAwaken` in `bleachmod-balance.toml`.
+  The default is 200 (was 1000).
+- **Multi-shot attacks:** every hit of a technique or shot now lands in full. Before, the target's hurt cooldown ate
+  the extra hits. The Fang Necklace bonus from a technique or shot applies to one target at most once every 1.5
+  seconds; sword blows always get it.
+- **Cero Doble:** if no Cero is caught before the window closes, you fire your own Cero (12.84 damage).
+
+**Fixes**
+- **Empty Reiatsu bar:** abilities no longer work once the bar is empty, and Resurrección ends. The cause was a
+  Creative-only bypass that also applied to awakened players.
+- **Holding a key** no longer restarts a held Cero or another charge, recasts a wind-up or flips a toggle. Key
+  auto-repeat was sending fresh presses.
+- **`/bleach path`** swaps the role items: the old path's item goes and the new one's arrives. The same fix covers
+  path changes on death and on shedding a path (`PathKit`).
+- **Skill tree in Creative:** you can only buy a node after the one it needs, and points can't go negative. Creative
+  skips only the path and level requirements.
+- **Shoji door** texture redrawn: the paper is see-through, as intended.
+
+**Keys and roles** (`Design/Paths.md`, "Keys by role")
+- Only a Soul Reaper has ability set II. A tap of Sneak or the new "switch ability set" key toggles it, so there is
+  no more holding Shift. Quincy, Fullbringer and Hollow have one set of four moves.
+- **Fullbringer rework:** each player has one of three Fullbrings, named in chat: Cross of Scaffold, Brazo Derecha de
+  Gigante or Dirty Boots. Sneak and use the Focus to change it. Clad Fullbring (stage 2) and Completed Fullbring
+  (stage 3) give V and N your Fullbring's own moves. New moves are Scaffold Rush and Dirty Kick. Stage 4 is True
+  Fullbring. Bringer Light is faster and longer.
+- **Hollow:** no Bound Mask item; a Hollow is born with its mask.
+
+**Spiritual pressure**
+- Only a player with the Reiatsu awakening senses other beings' pressure. Nothing shows without it.
+- **Readout redesigned:** one icon, a reiatsu flame, says how a being compares to you. Its colour and size grow with
+  the gap, and each level has its own small detail. The six levels are Weaker (blue ember), Even (white), Stronger
+  (yellow), Far stronger (orange), Crushing (red-orange, sparks) and Overwhelming (deep red, white-hot core, pulsing).
+  The flame shows over heads, under the crosshair with words, and on the goggles panel. The settings are under
+  Mods > Shonen Awakening: Bleach > Config (`bleachmod-hud-client.toml`). That screen lists every Bleach config file.
+- **The pressure aura** (Reikaku, goggles, guard, awakening) is now an enveloping shell of rising energy, brighter and
+  denser at higher tiers, in the style of DBZ or Frieren. It no longer looks like Fullbring Clad.
+
+**Effects** (VFX pass 12, `Design/VFX.md`)
+- In first person, your own charges, shots and releases (the Gran Rey Cero and the rest) no longer fill your screen.
+  Other players still see them full size.
+- Acid Spit has its own gob, spray and splash. Eight small moves have stronger looks.
+
+### Upgrade Arsenal (`bleach-addons`)
+
+- `0031`: the pack's land animals get vanilla-like spawn weights and group sizes, at most one herd per kind (no more
+  clusters of 7 Great Stamps).
+- `0032`: a district's shifter altar generates with its chunk. It is no longer placed into a chunk that has already
+  loaded. Tip `3574477`.
+
+### Pack
+
+- **Chunks Fade In removed** (Distant Horizons stays). It moved to `left_out_after_testing` in `extra_mods.json`, and
+  its bundled jar and licence files are gone.
+- **Friends & Foes:** a new config with vanilla-like spawn rates (`overrides/config/friendsandfoes.json`).
+- Version 2.5.3.
+
+### Modpack files changed since preview 7
+
+| File (under `Pack/` unless noted) | Change |
+|---|---|
+| `overrides/mods/chunksfadein-*.jar`, `overrides/licenses/chunksfadein/` | Removed |
+| `tools/extra_mods.json`, `tools/extra_mods.pending.json` | Chunks Fade In out (`bundled_builds` empty) |
+| `overrides/config/friendsandfoes.json` | New: vanilla-like spawn rates |
+| `upgradearsenal/0031-*.patch`, `0032-*.patch`, `bleach-addons.bundle`, `README.md` | Two new patches, tip `3574477` |
+| `tools/build_packs.py`, `README.md`, `docs/Wildlife.md` | Version 2.5.3, the spawn notes |
+| `UsableMod/bleachmod-0.1.0.jar` (repo root) | Rebuilt from this release's sources (27,032,064 bytes, sha1 `ad31d599…`) |
+| Inside the pack file: `overrides/mods/upgradearsenal-1.5.0-bleach.jar` | Rebuilt with patches 0031 and 0032 (sha1 `a5ae1107…`) |
+| Release files | `Shonen-Awakening-2.5.3-CurseForge.zip`, `Shonen-Awakening-2.5.3.mrpack`, `Shonen-Awakening-2.5.3-Server.zip`, `Shonen-Awakening-2.5.3-Server.mrpack`, `bleachmod-0.1.0.jar` |
+
+### Tested
+
+- **Compiles, and builds cleanly** from exactly the files this release commits (an export of the commit, without the
+  uncommitted new content). All 28 game tests pass.
+- The flames, the aura shell, the first-person view and Acid Spit were photographed in the game client while they
+  were being made. The spawn rates were counted on a server with no player (`Pack/upgradearsenal/README.md`).
+
+### Known issues
+
+- **Nobody has played this build.**
+- Hollow and NPC multi-hit moves still lose hits to the hurt cooldown. Only player attacks were changed.
+- Ecologics and Naturalist keep their own spawn weights (they need a data pack).
+- Scaffold Rush and Dirty Kick have no poses of their own yet.
+- The goggles' aura shell uses the being's own reiatsu colour, not the flame colours.
+- The new spawn rates and the altar fix show only in newly generated chunks.
 
 ---
 

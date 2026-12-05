@@ -93,25 +93,35 @@ HOLLOW = [
           vu=(0.1, 0.18), grav=0.04, drag=0.95, life=(8, 10), size=(0.05, 0.04, "LINEAR"), col="WHITE",
           a=(1, 0, 0.4), roll=(True, 0, 0.4), sec=True),
       ]),
-    E("REND", 14, "SMALL", "HOLLOW_RED",
-      doc="Rend: a glint at the drawn-back hand, then three bone-white claw arcs with dark-red trailing edges sweep "
-          "90 degrees; three red score lines hang in the air (scale = reach / 3.5)", layers=[
+    E("REND", 16, "SMALL", "HOLLOW_RED",
+      doc="Rend: a glint at the drawn-back hand, then three broad bone-white claw arcs with dark-red trailing edges "
+          "sweep 95 degrees; a big red claw rake hangs in the air, bone chips and a puff of dark-red mist fall from "
+          "it (scale = reach / 3.5)", layers=[
         near_snd(1, T + "slash", 0.8, 0.65),
-        glint(0, (0.4, 0.15, -0.25), 0.35, "HOLLOW_BONE", 3),
+        glint(0, (0.4, 0.15, -0.25), 0.5, "HOLLOW_BONE", 3),
         # the three claws, side by side across the sweep (offset up the swing's plane), one tick apart in reach
-        M("arc", t=2, r=(2.2, 2.2), w=0.11, span=90, sweep=3, life=7, at=(0, 0.28, -0.2), roll=(-18, 0),
+        M("arc", t=2, r=(2.2, 2.2), w=0.2, span=95, sweep=3, life=10, at=(0, 0.3, -0.2), roll=(-18, 0),
           col=("HOLLOW_BONE", "WHITE", "HOLLOW_RED"), alpha=1.0),
-        M("arc", t=2, r=(2.35, 2.35), w=0.11, span=90, sweep=3, life=7, at=(0, 0.0, -0.2), roll=(-18, 0),
+        M("arc", t=2, r=(2.35, 2.35), w=0.22, span=95, sweep=3, life=10, at=(0, 0.0, -0.2), roll=(-18, 0),
           col=("HOLLOW_BONE", "WHITE", "HOLLOW_RED"), alpha=1.0),
-        M("arc", t=2, r=(2.2, 2.2), w=0.11, span=90, sweep=3, life=7, at=(0, -0.28, -0.2), roll=(-18, 0),
+        M("arc", t=2, r=(2.2, 2.2), w=0.2, span=95, sweep=3, life=10, at=(0, -0.3, -0.2), roll=(-18, 0),
           col=("HOLLOW_BONE", "WHITE", "HOLLOW_RED"), alpha=1.0),
-        # the score lines left hanging where the claws passed
-        P(t=(4, 5), spr=HM, fr=CLAW, fc="plane", at=(0, 0, 1.7), life=8, size=(0.55, 0.6, "LINEAR"),
-          col=("CERO_RED", "HOLLOW_RED"), a=(0.95, 0, 0.6), bright=True, roll=(False, 35, 0)),
-        P(t=(3, 4), n=5, spr="SPARK", fr="rand", shape=("cone", 1.6, 2.0), cone=40, v=(0.08, 0.16), drag=0.85,
-          life=(4, 7), size=(0.09, 0.03, "LINEAR"), col=("HOLLOW_BONE", "$c"), a=(1, 0, 0.5), glow=True, fc="vel",
+        # the claw rake left hanging where the claws passed
+        P(t=(4, 5), spr=HM, fr=CLAW, fc="plane", at=(0, 0, 1.7), life=12, size=(0.8, 1.05, "OUT_CUBIC"),
+          col=("CERO_RED", "HOLLOW_RED"), a=(1, 0.05, 0.55), bright=True, roll=(False, 35, 0)),
+        P(t=(4, 5), spr="GLOW", fr=0, at=(0, 0, 1.7), life=4, size=(0.7, 0.4, "IN_CUBIC"), col="HOLLOW_RED",
+          a=(0.6, 0, 0.6), glow=True, sec=True),
+        P(t=(3, 4), n=8, spr="SPARK", fr="rand", shape=("cone", 1.6, 2.0), cone=45, v=(0.1, 0.2), drag=0.85,
+          life=(4, 8), size=(0.14, 0.04, "LINEAR"), col=("HOLLOW_BONE", "$c"), a=(1, 0, 0.5), glow=True, fc="vel"),
+        # bone chips and a puff of dried-blood mist, falling off the rake
+        P(t=(4, 5), n=4, spr="SHARD", fr="rand", shape=("sphere", 0, 0.35), at=(0, 0, 1.7), v=(0.04, 0.1),
+          vu=(0.04, 0.1), grav=0.04, drag=0.94, life=(10, 14), size=(0.09, 0.06, "LINEAR"),
+          col=("HOLLOW_BONE", "HOLLOW_BONE"), a=(1, 0, 0.3), bright=True, roll=(True, 0, 0.3), sec=True),
+        P(t=(4, 5), n=3, spr="DUST", fr="age", shape=("sphere", 0, 0.3), at=(0, 0, 1.7), v=(0.02, 0.05), drag=0.9,
+          life=(12, 16), size=(0.25, 0.6, "OUT_CUBIC"), col=("HOLLOW_RED", "CERO_BLACK"), a=(0.45, 0.05, 0.6),
           sec=True),
-        shake(2, 0.3, 4, 3),
+        M("light", t=2, life=6, r=(0, 3.0), alpha=0.45, grow=1, fx="point"),
+        shake(2, 0.4, 4, 3),
       ]),
 
     # ==================================================================================== Bala
@@ -120,21 +130,30 @@ HOLLOW = [
           "the fist on the first tick only; no smoke", layers=[
         near_snd(0, T + "cero_fire", 0.45, 1.9, once=True),
         M("ring", t=0, r=(0.05, 0.4), w=0.05, life=5, normal=True, col=("$cl", "NONE", "$cd"), alpha=0.9, once=True),
-        M("ribbon", t=0, w=0.11, points=3, band="SOFT", scroll=0, col=("$c", "WHITE", "HOLLOW_RED"), alpha=1.0),
-        P(t=(0, 12), n=1, spr="GLOW", fr=1, life=2, size=(0.16, 0.14, "LINEAR"), col="WHITE", a=(1, 0, 0.4),
+        M("ribbon", t=0, w=0.16, points=3, band="SOFT", scroll=0, col=("$c", "WHITE", "HOLLOW_RED"), alpha=1.0),
+        P(t=(0, 12), n=1, spr="GLOW", fr=1, life=2, size=(0.26, 0.22, "LINEAR"), col="WHITE", a=(1, 0, 0.4),
           glow=True),
-        P(t=(0, 12), every=2, n=1, spr="GLOW", fr=0, life=3, size=(0.3, 0.12, "IN_CUBIC"), col="$c", a=(0.8, 0, 0.6),
+        P(t=(0, 12), n=1, spr=HM, fr=STAR, fc="dir", life=2, size=(0.3, 0.26, "LINEAR"), col=("WHITE", "$c"),
+          a=(0.9, 0, 0.4), glow=True, follow=True),
+        P(t=(0, 12), every=2, n=1, spr="GLOW", fr=0, life=3, size=(0.45, 0.16, "IN_CUBIC"), col="$c", a=(0.8, 0, 0.6),
           glow=True),
-      ]),
-    E("BALA_IMPACT", 6, "SMALL", "CERO_RED",
-      doc="a Bala hits: one tick of a white point, a red four-point star and six sparks; no scorch, no decal", layers=[
-        near_snd(0, T + "cero_impact", 0.35, 1.9),
-        P(t=(0, 1), spr="GLOW", fr=1, life=2, size=(0.22, 0.3, "OUT_CUBIC"), col="WHITE", a=(1, 0, 0.5), glow=True),
-        P(t=(1, 2), spr=HM, fr=STAR, fc="plane", life=4, size=(0.18, 0.32, "OUT_CUBIC"), col=("WHITE", "$c"),
-          a=(1, 0, 0.5), glow=True),
-        P(t=(1, 2), spr="GLOW", fr=0, life=3, size=(0.3, 0.2, "IN_CUBIC"), col="$c", a=(0.7, 0, 0.6), glow=True,
+        P(t=(0, 12), rate=0.5, spr="SPARK", fr="rand", shape=("sphere", 0, 0.08), v=(0.02, 0.05), vf=(-0.12, -0.06),
+          drag=0.85, life=(3, 5), size=(0.08, 0.03, "LINEAR"), col=("WHITE", "$c"), a=(1, 0, 0.5), glow=True, fc="vel",
           sec=True),
-        sparks(0, 6, col=("WHITE", "$c"), speed=(0.15, 0.28), life=(3, 5), size=0.08, grav=0.01, sec=False),
+      ]),
+    E("BALA_IMPACT", 8, "SMALL", "CERO_RED",
+      doc="a Bala hits: one tick of a white point, a hard red four-point star, a thin red shock ring facing the shot, "
+          "ten sparks and a red blink of light; no scorch, no decal", layers=[
+        near_snd(0, T + "cero_impact", 0.35, 1.9),
+        P(t=(0, 1), spr="GLOW", fr=1, life=2, size=(0.34, 0.42, "OUT_CUBIC"), col="WHITE", a=(1, 0, 0.5), glow=True),
+        P(t=(1, 2), spr=HM, fr=STAR, fc="plane", life=5, size=(0.3, 0.6, "OUT_CUBIC"), col=("WHITE", "$c"),
+          a=(1, 0, 0.5), glow=True),
+        P(t=(1, 2), spr="GLOW", fr=0, life=3, size=(0.5, 0.3, "IN_CUBIC"), col="$c", a=(0.75, 0, 0.6), glow=True,
+          sec=True),
+        M("ring", t=0, r=(0.08, 0.75), w=0.05, life=5, ease="OUT_CUBIC", normal=True, col=("$cl", "NONE", "$cd"),
+          alpha=0.9),
+        sparks(0, 10, col=("WHITE", "$c"), speed=(0.18, 0.34), life=(3, 6), size=0.11, grav=0.01, sec=False),
+        M("light", t=0, life=4, r=(0, 2.4), alpha=0.5, grow=1, fx="point"),
       ]),
 
     # ==================================================================================== Sonido
@@ -173,26 +192,103 @@ HOLLOW = [
           col=("$c", "$c"), a=(0.6, 0.1, 0.3), glow=True, sec=True),
         P(t=(0, 6), n=1, spr="STREAK", fr=1, shape=("ring", 0.32, 0.36), h=(0.1, 0.3), vu=0.28, life=(4, 6),
           size=(0.18, 0.08, "LINEAR"), col=("WHITE", "$c"), a=(0.8, 0, 0.5), glow=True, fc="y"),
-        # the plate at the chest
-        P(t=(6, 7), spr="SEGMENT", fr=5, fc="y", at=(0, 1.25, 0.28), life=6, size=(0.24, 0.32, "OUT_CUBIC"),
+        # the steel band closing in at the feet as the sheen starts to climb
+        M("ring", t=0, r=(0.55, 0.42), w=0.05, life=7, ease="OUT_CUBIC", at=(0, 0.1, 0), col=("WHITE", "NONE", "$c"),
+          alpha=0.8, ground=True),
+        # the plate at the chest, and the hardening rippling out from it
+        P(t=(6, 7), spr="SEGMENT", fr=5, fc="y", at=(0, 1.25, 0.28), life=7, size=(0.32, 0.46, "OUT_CUBIC"),
           col=("WHITE", "$c"), a=(1, 0, 0.5), glow=True),
+        M("ring", t=6, r=(0.1, 0.9), w=0.04, life=6, ease="OUT_CUBIC", at=(0, 1.25, 0.3), normal=True,
+          col=("WHITE", "NONE", "$c"), alpha=0.85),
+        M("light", t=6, life=5, r=(0, 2.6), alpha=0.4, grow=1, fx="point", at=(0, 1.25, 0)),
         P(t=(6, 7), spr="GLOW", fr=1, at=(0, 1.25, 0.3), life=2, size=(0.3, 0.35, "LINEAR"), col="WHITE",
           a=(0.9, 0, 0.5), glow=True, reduced=True),
         # grit off the shoulders
         P(t=(7, 8), n=4, spr="MOTE", fr=1, shape=("box", 0.22, 0.36), h=(1.4, 1.5), vj=0.01, grav=0.02, drag=0.96,
           life=(10, 14), size=(0.04, 0.03, "LINEAR"), col=("$c", "DUST"), a=(1, 0, 0.4), bright=True),
       ]),
-    E("HIERRO_BLOCK", 6, "SMALL", "HIERRO_STEEL",
-      doc="a blow on Hierro: one tick of a pale plate facing the attacker and a fan of five sparks thrown back along "
-          "the blow; a metal tick", layers=[
+    E("HIERRO_BLOCK", 8, "SMALL", "HIERRO_STEEL",
+      doc="a blow on Hierro: a pale steel plate facing the attacker with a hard white pin where the blow landed, a "
+          "thin steel ring, a fan of nine sparks thrown back along the blow and a cold blink; a metal tick", layers=[
         near_snd(0, T + "hierro", 0.45, 1.9),
-        P(t=(0, 1), spr="SEGMENT", fr=5, fc="plane", life=3, size=(0.3, 0.36, "LINEAR"), col=("WHITE", "$c"),
+        P(t=(0, 1), spr="SEGMENT", fr=5, fc="plane", life=4, size=(0.42, 0.6, "OUT_CUBIC"), col=("WHITE", "$c"),
           a=(1, 0, 0.5), glow=True),
-        P(t=(0, 1), n=5, spr="SPARK", fr="rand", shape=("cone", 0, 0.05), cone=40, v=(-0.32, -0.2), drag=0.8,
-          life=(3, 5), size=(0.12, 0.04, "LINEAR"), col=("WHITE", "$c"), a=(1, 0, 0.5), glow=True, fc="vel"),
+        P(t=(0, 1), spr="GLOW", fr=1, life=2, size=(0.22, 0.1, "LINEAR"), col="WHITE", a=(1, 0, 0.5), glow=True),
+        M("ring", t=0, r=(0.06, 0.6), w=0.04, life=4, ease="OUT_CUBIC", normal=True, col=("WHITE", "NONE", "$c"),
+          alpha=0.85),
+        P(t=(0, 1), n=9, spr="SPARK", fr="rand", shape=("cone", 0, 0.05), cone=50, v=(-0.36, -0.2), vu=(0.02, 0.08),
+          grav=0.02, drag=0.82, life=(4, 7), size=(0.15, 0.04, "LINEAR"), col=("WHITE", "$c"), a=(1, 0, 0.5),
+          glow=True, fc="vel"),
+        M("light", t=0, life=3, r=(0, 2.0), alpha=0.4, grow=1, fx="point"),
       ]),
 
     # ==================================================================================== devouring
+    # ==================================================================================== Acid Spit (pass 12)
+    E("ACID_TRAIL", 12, "SMALL", "ACID", moving=True,
+      doc="Acid Spit in flight: a glossy green gob with a yellow crown and a hard glint riding the shot, a thin slimy "
+          "streak behind it, drips falling off it and droplets spattered sideways, a faint fume", layers=[
+        # the gob, facing its flight, over a small sickly glow
+        P(t=(0, 12), n=1, spr="ACID", fr=0, fc="dir", life=2, size=(0.22, 0.2, "LINEAR"), col=("ACID_YELLOW", "$c"),
+          a=(1, 0, 0.3), bright=True, follow=True),
+        P(t=(0, 12), every=2, n=1, spr="GLOW", fr=0, life=3, size=(0.34, 0.2, "IN_CUBIC"), col="$c", a=(0.45, 0, 0.6),
+          glow=True, follow=True),
+        M("ribbon", t=0, w=0.06, points=3, band="SOFT", scroll=0, col=("$c", "ACID_YELLOW", "ACID_DEEP"), alpha=0.85),
+        # drips: teardrops that fall off the gob
+        P(t=(0, 12), every=2, n=1, spr="ACID", fr=1, shape=("sphere", 0, 0.08), vf=(-0.05, -0.02), vu=(-0.02, 0),
+          grav=0.035, drag=0.96, life=(10, 14), size=(0.07, 0.05, "LINEAR"), col=("$c", "ACID_DEEP"), a=(1, 0, 0.3),
+          bright=True),
+        # spatter thrown off to the sides
+        P(t=(0, 12), rate=0.5, spr="ACID", fr=2, shape=("sphere", 0.05, 0.12), v=(0.03, 0.07), vf=(-0.08, -0.04),
+          grav=0.03, drag=0.94, life=(8, 12), size=(0.06, 0.04, "LINEAR"), col=("ACID_YELLOW", "$c"), a=(1, 0, 0.3),
+          bright=True, sec=True),
+        P(t=(0, 12), rate=0.3, spr="DUST", fr="age", shape=("sphere", 0, 0.1), vu=(0.01, 0.03), drag=0.95, curl=0.4,
+          life=(12, 18), size=(0.08, 0.22, "OUT_CUBIC"), col=("$c", "SMOKE"), a=(0.3, 0.1, 0.6), sec=True),
+        M("light", t=0, life=6, r=(0, 2.5), alpha=0.5, grow=1, fx="point", follow=True, once=True),
+      ]),
+    E("ACID_SPLASH", 80, "MEDIUM", "ACID",
+      doc="Acid Spit lands: a green-white pop, a splash star and droplets thrown up and raining back, a ragged corrosive "
+          "stain that hisses with bubbles and a thin fume, then dries (4 s)", layers=[
+        near_snd(0, "entity.slime.squish", 0.8, 1.3),
+        near_snd(1, "block.lava.extinguish", 0.45, 1.7),
+        impact_frame(0, 0.3, "$cl"),
+        P(t=(0, 1), spr="ACID", fr=3, life=6, size=(0.2, 0.5, "OUT_CUBIC"), col=("ACID_YELLOW", "$c"), a=(1, 0, 0.5),
+          bright=True, roll=(True, 0, 0)),
+        # droplets thrown up and raining back
+        P(t=(0, 1), n=12, spr="ACID", fr=2, shape=("sphere", 0, 0.15), v=(0.08, 0.2), vu=(0.15, 0.32), grav=0.045,
+          drag=0.97, life=(10, 16), size=(0.07, 0.05, "LINEAR"), col=("ACID_YELLOW", "$c"), a=(1, 0, 0.3), bright=True),
+        P(t=(1, 2), n=5, spr="ACID", fr=1, shape=("sphere", 0, 0.1), v=(0.04, 0.1), vu=(0.2, 0.3), grav=0.05,
+          drag=0.97, life=(12, 16), size=(0.06, 0.05, "LINEAR"), col=("$c", "ACID_DEEP"), a=(1, 0, 0.3), bright=True,
+          sec=True),
+        # the splash on the ground and the stain it eats in
+        P(t=(0, 1), spr="ACID", fr=3, fc="flat", ground=True, life=10, size=(0.3, 0.55, "OUT_CUBIC"),
+          col=("ACID_YELLOW", "$c"), a=(1, 0, 0.5), bright=True, roll=(True, 0, 0)),
+        P(t=(2, 3), spr="ACID", fr=4, fc="flat", ground=True, life=76, size=(0.5, 0.55, "OUT_CUBIC"),
+          col=("$c", "ACID_DEEP"), a=(0.9, 0.05, 0.45), bright=True, roll=(True, 0, 0)),
+        decal(1, 0.9, "scorch", col="ACID_DEEP", life=90, alpha=0.6),
+        # hissing: bubbles swell and pop on the stain, white flecks jump
+        P(t=(3, 60), rate=0.45, spr="ACID", fr=5, fc="flat", shape=("disc", 0, 0.42), ground=True, life=(7, 11),
+          size=(0.03, 0.1, "OUT_BACK"), col=("ACID_YELLOW", "$c"), a=(1, 0.05, 0.2), bright=True),
+        P(t=(3, 50), rate=0.25, spr="MOTE", fr=2, shape=("disc", 0, 0.4), ground=True, vu=(0.04, 0.08), drag=0.94,
+          grav=0.01, life=(5, 8), size=(0.05, 0.03, "LINEAR"), col=("WHITE", "ACID_YELLOW"), a=(1, 0, 0.4), bright=True,
+          sec=True),
+        # a thin corrosive fume
+        P(t=(2, 56), rate=0.2, spr="DUST", fr="age", shape=("disc", 0, 0.4), ground=True, vu=(0.02, 0.04), drag=0.96,
+          curl=0.4, life=(20, 30), size=(0.15, 0.45, "OUT_CUBIC"), col=("$c", "SMOKE"), a=(0.32, 0.1, 0.6), sec=True),
+        M("light", t=0, life=10, r=(0, 3.0), alpha=0.6, grow=1, fx="point"),
+      ]),
+    E("ACID_MUZZLE", 10, "SMALL", "ACID",
+      doc="Acid Spit leaves the mouth: a spray of drops flung along the shot, a few droplets falling short, a small wet "
+          "ring and a puff of fume", layers=[
+        P(t=(0, 1), spr="ACID", fr=6, fc="dir", life=5, size=(0.26, 0.42, "OUT_CUBIC"), col=("ACID_YELLOW", "$c"),
+          a=(1, 0, 0.5), bright=True),
+        P(t=(0, 1), n=10, spr="ACID", fr=2, shape=("cone", 0, 0.05), cone=25, vf=(0.12, 0.3), vu=(0.02, 0.06),
+          grav=0.04, drag=0.9, life=(6, 10), size=(0.07, 0.05, "LINEAR"), col=("ACID_YELLOW", "$c"), a=(1, 0, 0.3),
+          bright=True),
+        M("ring", t=0, r=(0.05, 0.42), w=0.04, life=5, normal=True, col=("$cl", "NONE", "ACID_DEEP"), alpha=0.85),
+        P(t=(0, 1), n=3, spr="DUST", fr="age", shape=("sphere", 0, 0.08), vf=(0.02, 0.05), vu=(0.01, 0.03), drag=0.9,
+          life=(10, 14), size=(0.08, 0.22, "OUT_CUBIC"), col=("$c", "SMOKE"), a=(0.35, 0.05, 0.6), sec=True),
+      ]),
+
     E("DEVOUR", 16, "SMALL", "HOLLOW_RED",
       doc="a kill eaten: the remains break into motes that curve into the eater's chest over 10 ticks, then a red "
           "flash there (direction = to the eater's chest, its length the distance; colour HOLLOW_RED or pale gold)",

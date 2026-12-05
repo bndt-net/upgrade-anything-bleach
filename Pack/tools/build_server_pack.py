@@ -154,7 +154,7 @@ def main():
             if n.startswith(("overrides/", "server-overrides/")) and not n.endswith("/"):
                 rel = n.split("/", 1)[1]
                 if rel in skip:
-                    continue  # a client-only bundled jar (Chunks Fade In)
+                    continue  # a client-only bundled jar (extra_mods.json bundled_builds)
                 out.writestr(rel, src.read(n))
         out.writestr("SERVER-README.txt", README.replace("\n", "\r\n"))
         out.writestr("client-only-mods.txt", "\r\n".join(sorted(client_only, key=str.lower)) + "\r\n")

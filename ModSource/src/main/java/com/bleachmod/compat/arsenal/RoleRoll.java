@@ -7,14 +7,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
 
 import com.bleachmod.BleachMod;
-import com.bleachmod.charm.Charms;
-import com.bleachmod.combat.CombatComponents;
-import com.bleachmod.combat.CombatItems;
-import com.bleachmod.combat.ReishiBowItem;
-import com.bleachmod.core.ModKeys;
+import com.bleachmod.progression.PathKit;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
 
@@ -25,7 +20,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -47,11 +41,19 @@ final class RoleRoll {
      *   name     the name in the reveal reel and title (Upgrade Arsenal's reels are plain English too)
      *   color    0xRRGGBB of the reveal and the chat line
      *   weight   share of rolls: weight / sum of all weights
-     *   starter  what the player is handed at once so the role can be used straight away
-     *   clear    what of the role's items a Fate Die takes away before the next role is given
+     * What the player is handed at once (the starter) and what of the role's items a Fate Die takes away before the
+     * next role is given are the path's rows in {@link PathKit}, shared with {@code /bleach path}.
      */
-    record Role(String id, int path, String name, int color, int weight, Consumer<ServerPlayer> starter,
-                Consumer<ServerPlayer> clear) {
+    record Role(String id, int path, String name, int color, int weight) {
+        /** Hands over the role's starter so it can be used straight away. */
+        void starter(ServerPlayer player) {
+            PathKit.give(player, path);
+        }
+
+        /** Takes the role's items, charm slots included. */
+        void clear(ServerPlayer player) {
+            PathKit.clear(player, path);
+        }
     }
 
     /**
@@ -63,17 +65,11 @@ final class RoleRoll {
      * Weights: Design/Progression.md, "The role is rolled" (four roles: 35 / 25 / 20 / 20).
      */
     static final List<Role> ROLES = List.of(
-            new Role("soul_reaper", SoulData.PATH_SOUL_REAPER, "Soul Reaper", 0x4FA8FF, 35, RoleRoll::asauchi, RoleRoll::clearSwords),
-            new Role("fullbringer", SoulData.PATH_FULLBRINGER, "Fullbringer", 0x6BE36B, 25, RoleRoll::focus, RoleRoll::clearFocus),
-            new Role("quincy", SoulData.PATH_QUINCY, "Quincy", 0xCFE8FF, 20, RoleRoll::cross, RoleRoll::clearCross),
+            new Role("soul_reaper", SoulData.PATH_SOUL_REAPER, "Soul Reaper", 0x4FA8FF, 35),
+            new Role("fullbringer", SoulData.PATH_FULLBRINGER, "Fullbringer", 0x6BE36B, 25),
+            new Role("quincy", SoulData.PATH_QUINCY, "Quincy", 0xCFE8FF, 20),
             // Cero red (Design/Paths.md: the Hollow's stance colour; the Visored's mask Cero in combat.Abilities).
-            new Role("hollow", SoulData.PATH_HOLLOW, "Hollow", 0xFF2A2A, 20, RoleRoll::boundMask, RoleRoll::clearHollow));
-
-    /** The Hollow's items, registered by the Combat lane and looked up by id at use time (never imported). */
-    private static final Identifier BOUND_MASK = BleachMod.id("bound_mask");
-    private static final Identifier SEALED_BLADE = BleachMod.id("arrancar_zanpakuto");
-    /** The missing-Bound-Mask warning is logged once per run. */
-    private static boolean warnedNoMask;
+            new Role("hollow", SoulData.PATH_HOLLOW, "Hollow", 0xFF2A2A, 20));
 
     private static final String KEY = PathBridge.KEY + "role.";
     /** Upgrade Arsenal's Fate Die: one comes with the first roll, as with its own awakenings. */
@@ -184,7 +180,7 @@ final class RoleRoll {
             return false;
         }
         if (old != null) {
-            old.clear().accept(player);
+            old.clear(player);
         }
         // The path stays Reiatsu throughout: Upgrade Arsenal is neither told it ended nor told it began again.
         boolean[] taken = {false};
@@ -254,7 +250,7 @@ final class RoleRoll {
         if (!Progression.choosePath(player, role.path())) {
             return false;
         }
-        role.starter().accept(player);
+        role.starter(player);
         return true;
     }
 
@@ -304,39 +300,7 @@ final class RoleRoll {
         }
     }
 
-    // ------------------------------------------------------------------ starters (mirror the found items' binding)
-
-    /** Soul Reaper: an Asauchi bound to the player, Imprint 0 (as AsauchiItem binds a found one). */
-    private static void asauchi(ServerPlayer player) {
-        ItemStack sword = new ItemStack(CombatItems.ASAUCHI.get());
-        sword.set(CombatComponents.OWNER.get(), player.getUUID());
-        sword.set(CombatComponents.IMPRINT.get(), 0);
-        give(player, sword);
-    }
-
-    /** Fullbringer: the Fullbring Focus a memento becomes (MementoItem), without the Hollow Fragments. */
-    private static void focus(ServerPlayer player) {
-        give(player, new ItemStack(CombatItems.FULLBRING_FOCUS.get()));
-    }
-
-    /** Quincy: a Quincy Cross. A found Cross carries no owner: using it is what makes a Quincy, and choosePath did that. */
-    private static void cross(ServerPlayer player) {
-        give(player, new ItemStack(CombatItems.QUINCY_CROSS.get()));
-    }
-
-    /**
-     * Hollow: a Bound Mask (the Encroachment is skipped). Looked up by id: while the Combat lane has not registered it
-     * the role stays rolled with no starter, and one warning is logged.
-     */
-    private static void boundMask(ServerPlayer player) {
-        var mask = BuiltInRegistries.ITEM.getOptional(BOUND_MASK);
-        if (mask.isPresent()) {
-            give(player, new ItemStack(mask.get()));
-        } else if (!warnedNoMask) {
-            warnedNoMask = true;
-            BleachMod.LOGGER.warn("Reiatsu role: Hollow rolled but item {} is not registered; no starter handed over", BOUND_MASK);
-        }
-    }
+    // ------------------------------------------------------------------ starters and what a Fate Die takes: PathKit
 
     /** Into the inventory, or at the player's feet when it is full (as Upgrade Arsenal's Starter.give). */
     private static void give(ServerPlayer player, ItemStack stack) {
@@ -345,65 +309,16 @@ final class RoleRoll {
         }
     }
 
-    // ------------------------------------------------------------------ what a Fate Die takes away
-
-    /** Every Asauchi or Zanpakuto bound to the player (forsake would leave them as blank bound Asauchi). */
-    private static void clearSwords(ServerPlayer player) {
-        Inventory inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            if ((stack.is(CombatItems.ASAUCHI.get()) || stack.is(ModKeys.ZANPAKUTO))
-                    && player.getUUID().equals(stack.get(CombatComponents.OWNER.get()))) {
-                inventory.setItem(slot, ItemStack.EMPTY);
-            }
-        }
-    }
-
-    /** Every Fullbring Focus in the inventory and the charm slots. */
-    private static void clearFocus(ServerPlayer player) {
-        remove(player, CombatItems.FULLBRING_FOCUS.get().asItem());
-    }
-
-    /** Every Quincy Cross in the inventory and the charm slots, and every drawn Reishi bow. */
-    private static void clearCross(ServerPlayer player) {
-        remove(player, CombatItems.QUINCY_CROSS.get().asItem());
-        Inventory inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            if (inventory.getItem(slot).getItem() instanceof ReishiBowItem) {
-                inventory.setItem(slot, ItemStack.EMPTY);
-            }
-        }
-    }
-
-    /**
-     * Every Bound Mask and Sealed Blade in the inventory and the charm slots (by id; nothing to do while unregistered).
-     * The Devoured points are the Combat lane's: they reset through {@code Progression.onForsake}.
-     */
-    private static void clearHollow(ServerPlayer player) {
-        BuiltInRegistries.ITEM.getOptional(BOUND_MASK).ifPresent(item -> remove(player, item));
-        BuiltInRegistries.ITEM.getOptional(SEALED_BLADE).ifPresent(item -> remove(player, item));
-    }
-
     /**
      * Upgrade Arsenal ends the Reiatsu path (its {@code /arsenal reset} or a switch item): the current role's items go
      * exactly as a Fate Die takes them ({@link Role#clear}, charm slots included), so a leftover Cross, Focus or Mask
-     * cannot take the same role again without a roll. Called before {@code Progression.forsake}. Not used by
-     * {@code /bleach reset} or the standalone mod.
+     * cannot take the same role again without a roll. Called before {@code Progression.forsake}. The operator commands
+     * ({@code /bleach path}, {@code /bleach reset}) take the same items through {@code Progression.changePath}.
      */
     static void clearCurrent(ServerPlayer player) {
         Role role = byPath(Progression.path(player));
         if (role != null) {
-            role.clear().accept(player);
+            role.clear(player);
         }
-    }
-
-    private static void remove(ServerPlayer player, net.minecraft.world.item.Item item) {
-        Inventory inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            if (inventory.getItem(slot).is(item)) {
-                inventory.setItem(slot, ItemStack.EMPTY);
-            }
-        }
-        Charms.remove(player, item);
     }
 }

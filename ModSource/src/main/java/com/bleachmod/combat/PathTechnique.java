@@ -30,13 +30,14 @@ public enum PathTechnique {
             Fullbring::bringerLight, Fullbring::canBringerLight),
     BRINGER_BLAST("bringer_blast", PathStats.COST_BRINGER_BLAST, PathStats.COOLDOWN_BRINGER_BLAST, Tier.NONE, false, Fullbring::bringerBlast, null),
     /** Clad Fullbring's blade wave: same id, counts as a stage-2 special. */
-    BRINGER_BLADE("bringer_blast", PathStats.COST_BRINGER_BLAST, PathStats.COOLDOWN_BRINGER_BLAST, Tier.SHIKAI, false, Fullbring::bringerBlade, null),
+    BRINGER_BLADE("bringer_blast", PathStats.COST_BRINGER_BLADE, PathStats.COOLDOWN_BRINGER_BLAST, Tier.SHIKAI, false, Fullbring::bringerBlade, null),
     /** Completed Fullbring's piercing wave: same id, counts as a stage-3 special. */
-    BRINGER_BLAST_COMPLETED("bringer_blast", PathStats.COST_BRINGER_BLAST, PathStats.COOLDOWN_BRINGER_BLAST, Tier.BANKAI, false,
+    BRINGER_BLAST_COMPLETED("bringer_blast", PathStats.COST_BRINGER_COMPLETED, PathStats.COOLDOWN_BRINGER_BLAST, Tier.BANKAI, false,
             Fullbring::bringerCompleted, null),
     CLAD_FULLBRING("clad_fullbring", PathStats.COST_CLAD, PathStats.COOLDOWN_TOGGLE, Tier.NONE, false, Fullbring::cladOn, null),
     COMPLETED_FULLBRING("completed_fullbring", PathStats.COST_COMPLETED, PathStats.COOLDOWN_TOGGLE, Tier.NONE, false, Fullbring::completedOn, null),
-    SOUL_PULL("soul_pull", PathStats.COST_SOUL_PULL, PathStats.COOLDOWN_SOUL_PULL, Tier.SHIKAI, false, Fullbring::soulPull, Fullbring::canSoulPull),
+    /** N out of the forms, from stage 1 (reworked 2026-12-05). */
+    SOUL_PULL("soul_pull", PathStats.COST_SOUL_PULL, PathStats.COOLDOWN_SOUL_PULL, Tier.NONE, false, Fullbring::soulPull, Fullbring::canSoulPull),
 
     // ------------------------------------------------------------------ Hollow (Design/Paths.md, "Hollow (Arrancar)")
     /** V at stages 1 and 2: the beast's leap. Double cost in the air. */
@@ -74,13 +75,22 @@ public enum PathTechnique {
     SANKT_ZWINGER("sankt_zwinger", PathStats.COST_SANKT_ZWINGER, PathStats.COOLDOWN_SANKT_ZWINGER, Tier.BANKAI, false, Quincy::sanktZwinger, null),
     // Fullbringer
     DIRTY_BOOTS("dirty_boots", PathStats.COST_DIRTY_BOOTS, PathStats.COOLDOWN_DIRTY_BOOTS, Tier.NONE, false, Fullbring::dirtyBoots, null),
-    EL_DIRECTO("el_directo", PathStats.COST_EL_DIRECTO, PathStats.COOLDOWN_EL_DIRECTO, Tier.NONE, false, Fullbring::elDirecto, null),
-    LA_MUERTE("la_muerte", PathStats.COST_LA_MUERTE, PathStats.COOLDOWN_LA_MUERTE, Tier.BANKAI, false, Fullbring::laMuerte, null),
+    EL_DIRECTO("el_directo", PathStats.EL_DIRECTO_COST[0], PathStats.COOLDOWN_EL_DIRECTO, Tier.NONE, false, Fullbring::elDirecto, null),
+    // The Fullbringer's costs here are the lowest (Clad) ones; a form's move costs by form (Fullbring.cost).
+    LA_MUERTE("la_muerte", PathStats.LA_MUERTE_COST[0], PathStats.COOLDOWN_LA_MUERTE, Tier.NONE, false, Fullbring::laMuerte, null),
     // Hollow
     HOLLOW_ROAR("hollow_roar", PathStats.COST_HOLLOW_ROAR, PathStats.COOLDOWN_HOLLOW_ROAR, Tier.NONE, false, Hollow::roar, null),
     ACID_SPIT("acid_spit", PathStats.COST_ACID_SPIT, PathStats.COOLDOWN_ACID_SPIT, Tier.NONE, false, Hollow::acidSpit, null),
     POUNCE("pounce", PathStats.COST_POUNCE, PathStats.COOLDOWN_POUNCE, Tier.NONE, false, Hollow::pounce, Hollow::hasPounceTarget),
-    CERO_DOBLE("cero_doble", PathStats.COST_CERO_DOBLE, PathStats.COOLDOWN_CERO_DOBLE, Tier.NONE, false, Hollow::ceroDoble, Hollow::canCero);
+    CERO_DOBLE("cero_doble", PathStats.COST_CERO_DOBLE, PathStats.COOLDOWN_CERO_DOBLE, Tier.NONE, false, Hollow::ceroDoble, Hollow::canCero),
+
+    // ------------------------------------------------------------------ appended 2026-12-05: the Fullbrings' own moves
+    /** Cross of Scaffold, N in a form: a step with the blade out that cuts what it passes. */
+    SCAFFOLD_RUSH("scaffold_rush", PathStats.SCAFFOLD_RUSH_COST[0], PathStats.COOLDOWN_SCAFFOLD_RUSH, Tier.NONE, false, Fullbring::scaffoldRush,
+            Fullbring::canScaffoldRush),
+    /** Dirty Boots, V in a form: a leap onto the foe in sight and a kick. */
+    DIRTY_KICK("dirty_kick", PathStats.DIRTY_KICK_COST[0], PathStats.COOLDOWN_DIRTY_KICK, Tier.NONE, false, Fullbring::dirtyKick,
+            Fullbring::hasKickTarget);
 
     /** Which shared quest counter a technique also fires: none, {@code shikai_special} or {@code bankai_special}. */
     public enum Tier {
@@ -144,7 +154,7 @@ public enum PathTechnique {
         return switch (this) {
             case COUNTER_STANCE, ZANJUTSU_CUT, SENKA, BYAKURAI, SHAKKAHO, SOKATSUI, SAI, HAINAWA, RIKUJOKORO -> SoulData.PATH_SOUL_REAPER;
             case PFEIL_BURST, SEELE_SLASH, HEIZEN, GRITZ, SANKT_ZWINGER -> SoulData.PATH_QUINCY;
-            case DIRTY_BOOTS, EL_DIRECTO, LA_MUERTE -> SoulData.PATH_FULLBRINGER;
+            case DIRTY_BOOTS, EL_DIRECTO, LA_MUERTE, SCAFFOLD_RUSH, DIRTY_KICK -> SoulData.PATH_FULLBRINGER;
             case HOLLOW_ROAR, ACID_SPIT, POUNCE, CERO_DOBLE -> SoulData.PATH_HOLLOW;
             default -> ordinal() <= SKLAVEREI.ordinal() ? SoulData.PATH_QUINCY
                     : ordinal() <= SOUL_PULL.ordinal() ? SoulData.PATH_FULLBRINGER : SoulData.PATH_HOLLOW;
@@ -154,9 +164,10 @@ public enum PathTechnique {
     /** The lowest stage at which the path's keys offer it outside Creative (Abilities, Quincy.key, Fullbring.key, Hollow.key). */
     public int stage() {
         return switch (this) {
-            case LICHT_REGEN, BRINGER_BLADE, CLAD_FULLBRING, SOUL_PULL, HOLLOW_CERO, SHAKKAHO, HAINAWA -> Stage.SHIKAI;
+            case LICHT_REGEN, BRINGER_BLADE, CLAD_FULLBRING, EL_DIRECTO, LA_MUERTE, SCAFFOLD_RUSH, DIRTY_KICK, HOLLOW_CERO, POUNCE, SHAKKAHO,
+                    HAINAWA -> Stage.SHIKAI;
             case LICHT_REGEN_VOLLSTANDIG, VOLLSTANDIG, BRINGER_BLAST_COMPLETED, COMPLETED_FULLBRING, BALA, SONIDO, HIERRO, DESCORRER, SOKATSUI,
-                    RIKUJOKORO, SANKT_ZWINGER, LA_MUERTE, CERO_DOBLE -> Stage.BANKAI;
+                    RIKUJOKORO, SANKT_ZWINGER, CERO_DOBLE -> Stage.BANKAI;
             case SKLAVEREI, RESURRECCION, GRAN_REY_CERO -> Stage.VISORED;
             default -> Stage.SOUL_REAPER;
         };

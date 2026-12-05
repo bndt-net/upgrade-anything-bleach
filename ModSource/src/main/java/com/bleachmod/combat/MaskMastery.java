@@ -57,7 +57,7 @@ final class MaskMastery {
             if (Charms.has(player, CombatItems.MASK_FRAGMENT_CHARM.get())) {
                 refund -= CombatStats.MASK_FRAGMENT_REFUND_PER_SECOND;
             }
-            if (!player.isCreative() && refund > 0f) {
+            if (!Unbound.free(player) && refund > 0f) {
                 float max = Progression.maxReiatsu(player, data);
                 Progression.set(player, data.withReiatsu(Math.min(max, data.reiatsu() + refund)));
             }

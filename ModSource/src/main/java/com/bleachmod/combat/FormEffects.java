@@ -106,7 +106,7 @@ final class FormEffects {
                 // The wings themselves are drawn by the client (ICE_WINGS, while Daiguren Hyorinmaru is held).
             }
         }
-        if (form.has(ZanpakutoSpirit.Trait.EXTRA_DRAIN) && player.tickCount % 20 == 0 && !player.isCreative()) {
+        if (form.has(ZanpakutoSpirit.Trait.EXTRA_DRAIN) && player.tickCount % 20 == 0 && !Unbound.free(player)) {
             SoulData data = Progression.get(player);
             Progression.set(player, data.withReiatsu(Math.max(0f, data.reiatsu() - CombatStats.ZANKA_EXTRA_DRAIN)));
         }

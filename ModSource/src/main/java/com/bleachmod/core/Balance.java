@@ -113,6 +113,9 @@ public final class Balance {
     private static final ModConfigSpec.DoubleValue HOLLOW_SPAWN_RATE;
     private static final ModConfigSpec.BooleanValue SCALING;
     private static final ModConfigSpec.DoubleValue SCALING_PER_LEVEL, SCALING_CAP;
+    private static final ModConfigSpec.IntValue IMPRINT_TO_AWAKEN;
+    /** Range of {@code asauchiImprintToAwaken}; its default is {@code CombatStats.IMPRINT_MAX}. */
+    private static final int IMPRINT_MIN = 10, IMPRINT_LIMIT = 100000;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -147,6 +150,10 @@ public final class Balance {
         SCALING_CAP = b.comment("Highest health bonus from scaling (1.5 = +150%); the damage bonus stops at 0.6 of it.",
                         "Not used with Upgrade Arsenal, which has its own caps.")
                 .translation("bleachmod.configuration.scalingHealthCap").defineInRange("scalingHealthCap", 1.5, 0.0, 10.0);
+        IMPRINT_TO_AWAKEN = b.comment("Imprint an Asauchi needs to awaken as its owner's Zanpakuto. What gives Imprint is unchanged, so lower is faster.",
+                        "An Asauchi already at or past the number awakens the next time it gains Imprint.")
+                .translation("bleachmod.configuration.asauchiImprintToAwaken")
+                .defineInRange("asauchiImprintToAwaken", com.bleachmod.combat.CombatStats.IMPRINT_MAX, IMPRINT_MIN, IMPRINT_LIMIT);
         SPEC = b.build();
     }
 
@@ -198,6 +205,14 @@ public final class Balance {
     /** Factor on Cero crater radii. */
     public static float craterSize() {
         return SPEC.isLoaded() ? (float) CRATER_SIZE.getAsDouble() : 1f;
+    }
+
+    /**
+     * Imprint at which an Asauchi awakens ({@code combat.Imprint}); the default before the config is loaded. Synced, so
+     * a client's item bar and tooltip show the server's number.
+     */
+    public static int imprintToAwaken() {
+        return SPEC.isLoaded() ? IMPRINT_TO_AWAKEN.getAsInt() : com.bleachmod.combat.CombatStats.IMPRINT_MAX;
     }
 
     /** Factor on how often ambient Hollow groups come in Hueco Mundo ({@code entity.SpawnStats}); 0 = none. */

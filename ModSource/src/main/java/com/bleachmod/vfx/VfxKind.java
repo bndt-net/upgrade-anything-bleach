@@ -370,7 +370,14 @@ public enum VfxKind {
     BOSS_PUNCH_FLURRY,
     BOSS_DRAGON_FIST,
     /** Pass 9: Sklaverei, the Quincy pulling Reishi in from the ground and everything round them (Quincy.sklaverei). */
-    SKLAVEREI;
+    SKLAVEREI,
+    // ---- pass 12 (2026-12-05): the Hollow's Acid Spit, drawn by the client from the shot itself (client/vfx/VfxTrails)
+    /** Acid Spit in flight: a glossy green gob with a dripping, spattering trail (rides the shot). */
+    ACID_TRAIL,
+    /** Acid Spit lands (position = where; direction = its flight): a splash, hissing droplets, a corrosive stain, smoke. */
+    ACID_SPLASH,
+    /** Acid Spit leaves the mouth (position = the shot's start; direction = its flight): a spray of drops and a wet puff. */
+    ACID_MUZZLE;
 
     /** {@link #ENCROACHMENT}: the direction's length that means "the trial failed" (anything from 1.5 up). */
     public static final float ENCROACHMENT_FAILED = 2f;

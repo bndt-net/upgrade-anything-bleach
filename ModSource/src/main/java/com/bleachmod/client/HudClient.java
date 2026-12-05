@@ -10,10 +10,13 @@ import com.bleachmod.client.hud.SoulWatch;
 import com.bleachmod.net.CooldownSyncPayload;
 
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -22,8 +25,13 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class HudClient {
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent event) -> AbilityKeys.register(event));
-        // Spiritual pressure: the outrank indicator, the "crushed" line and the pressure vignette (Systems lane).
+        // Spiritual pressure: the relation icons and words, the "pressure weighs on you" line and the pressure vignette.
         com.bleachmod.client.hud.PressureHud.init(modBus);
+        // Their client settings (config/bleachmod-hud-client.toml), and the mod's config screen (Mods > Config), which
+        // shows every Bleach config file, this one and the other lanes' included.
+        com.bleachmod.client.hud.HudConfig.init();
+        ModList.get().getModContainerById(BleachMod.MODID).ifPresent(container ->
+                container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new));
         com.bleachmod.client.hud.GogglesHud.init(modBus); // Reiatsu Goggles: readout beside the crosshair, lens tint
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             // Screen-edge effects sit right after the vanilla camera overlays, under the crosshair and hotbar.

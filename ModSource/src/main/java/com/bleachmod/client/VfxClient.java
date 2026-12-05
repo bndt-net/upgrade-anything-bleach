@@ -43,7 +43,7 @@ public final class VfxClient {
                     VfxParticles.SILHOUETTE, VfxParticles.PETAL, VfxParticles.FLAKE, VfxParticles.FLAME, VfxParticles.BOLT,
                     VfxParticles.BURST, VfxParticles.WING, VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH,
                     VfxParticles.ICEWING, VfxParticles.PETAL2, VfxParticles.BLADE, VfxParticles.SEGMENT, VfxParticles.HITMARK,
-                    VfxParticles.HOLLOWMARK, VfxParticles.MOBMARK}) {
+                    VfxParticles.HOLLOWMARK, VfxParticles.MOBMARK, VfxParticles.ACID}) {
                 event.registerSpriteSet((SimpleParticleType) type.get(), BleachParticle.Provider::new);
             }
         });
@@ -70,18 +70,8 @@ public final class VfxClient {
                         payload.scale(), payload.color(), payload.ticks());
                 return;
             }
-            // Hyorinmaru's moves also get real 3D ice (client/vfx/VfxIce); every other kind returns at once
-            com.bleachmod.client.vfx.VfxIce.onPlay(VfxClientHooks.serverRelease(kind, payload.color()), payload.x(), payload.y(),
-                    payload.z(), payload.dx(), payload.dy(), payload.dz(), payload.scale(), payload.color(), null);
-            // ice wings are worn: a server call attaches them to whoever stands there (Captain Hitsugaya)
-            if (kind == VfxKind.ICE_WINGS
-                    && VfxClientHooks.attachWings(payload.x(), payload.y(), payload.z(), payload.scale(), payload.color())) {
-                return;
-            }
-            // a plain Bankai sent in a spirit's colour (captain bosses) plays that sword's own Bankai
-            kind = VfxClientHooks.serverRelease(kind, payload.color());
-            VfxTimeline.play(kind, payload.x(), payload.y(), payload.z(),
-                    payload.dx(), payload.dy(), payload.dz(), payload.scale(), payload.color(), null);
+            serverPlay(kind, payload.x(), payload.y(), payload.z(), payload.dx(), payload.dy(), payload.dz(), payload.scale(),
+                    payload.color());
         }));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> VfxClientHooks.tick());
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> VfxClientHooks.onJoin(event));
@@ -108,6 +98,30 @@ public final class VfxClient {
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent event) -> com.bleachmod.client.vfx.VfxIce.onSubmit(event));
         // Dev only: the scripted screenshot run, armed by <game folder>/vfxshots/script.txt (see client/vfx/VfxShots).
         VfxClientHooks.armShotsIfAsked();
+    }
+
+    /**
+     * What a plain {@code Vfx.play} from the server does on this client (not a charge). Public so the screenshot run can
+     * stand in for the server.
+     */
+    public static void serverPlay(VfxKind kind, double x, double y, double z, float dx, float dy, float dz, float scale, int color) {
+        if (kind == null) {
+            return;
+        }
+        // Hyorinmaru's moves also get real 3D ice (client/vfx/VfxIce); every other kind returns at once
+        com.bleachmod.client.vfx.VfxIce.onPlay(VfxClientHooks.serverRelease(kind, color), x, y, z, dx, dy, dz, scale, color, null);
+        // ice wings are worn: a server call attaches them to whoever stands there (Captain Hitsugaya)
+        if (kind == VfxKind.ICE_WINGS && VfxClientHooks.attachWings(x, y, z, scale, color)) {
+            return;
+        }
+        // a plain AURA with no direction is spiritual pressure (Reikaku, the goggles, a guard, an awakening): its own
+        // rising column, one per being, kept alive by the next call (client/vfx/VfxPressure), not the Shikai flame aura
+        if (kind == VfxKind.AURA && dx == 0f && dy == 0f && dz == 0f && VfxClientHooks.pressureAura(x, y, z, scale, color)) {
+            return;
+        }
+        // a plain Bankai sent in a spirit's colour (captain bosses) plays that sword's own Bankai
+        kind = VfxClientHooks.serverRelease(kind, color);
+        VfxTimeline.play(kind, x, y, z, dx, dy, dz, scale, color, null);
     }
 
     /**
@@ -182,7 +196,7 @@ public final class VfxClient {
             case HAKUREN, KYOKUJITSUJIN, BRINGER_BLAST, DUEL_START, DUEL_END, SHUNKO_BURST, SENKEI_CAST -> VfxTimeline.play(kind, feet.x,
                     feet.y, feet.z, (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
             case GETSUGA_TRAIL, CERO_TRAIL, ICE_DRAGON_TRAIL, FLAME_WAVE_TRAIL, RAIKOBEN_TRAIL, QUINCY_ARROW_TRAIL, BONE_SPEAR_TRAIL,
-                 GETSUGA_BLACK_TRAIL, RYUSENKA_TRAIL, HIKOTSU_TRAIL, NAKE_TRAIL, BALA_TRAIL, GRAN_REY_CERO_TRAIL -> {
+                 GETSUGA_BLACK_TRAIL, RYUSENKA_TRAIL, HIKOTSU_TRAIL, NAKE_TRAIL, BALA_TRAIL, GRAN_REY_CERO_TRAIL, ACID_TRAIL -> {
                 // a flying segment: it starts ahead of the player and travels along the look for a second
                 Vec3 at = eye.add(look.scale(2.5)).add(0, -0.3, 0);
                 Vec3 v = look.scale(0.9);
@@ -204,6 +218,13 @@ public final class VfxClient {
             case KOTOTSU_APPROACH -> {
                 Vec3 at = feet.add(flat.scale(14));
                 VfxTimeline.play(kind, at.x, at.y, at.z, (float) -flat.x, 0f, (float) -flat.z, 1f, -1, null);
+            }
+            // pass 12: the spit leaves a mouth at eye height; the gob lands five blocks ahead, falling along the look
+            case ACID_MUZZLE -> VfxTimeline.play(kind, eye.x, eye.y - 0.2, eye.z, (float) look.x, (float) look.y, (float) look.z, 1f,
+                    -1, null);
+            case ACID_SPLASH -> {
+                Vec3 at = feet.add(flat.scale(5)).add(0, 0.2, 0);
+                VfxTimeline.play(kind, at.x, at.y, at.z, (float) flat.x, -0.4f, (float) flat.z, 1f, -1, null);
             }
             case REND -> VfxTimeline.play(kind, feet.x, feet.y + 1.2, feet.z, (float) flat.x, 0f, (float) flat.z, 1f, -1, null);
             case DEVOUR -> {

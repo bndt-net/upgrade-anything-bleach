@@ -787,10 +787,17 @@ EFFECTS = [
         dust_ring(2, 8, r=0.4, speed=(0.15, 0.25), size=(0.25, 0.6), alpha=0.45),
         decal(2, 1.4, "crack", col="BANKAI_BLACK", life=60),
     ]),
-    E("QUINCY_ARROW_TRAIL", 12, "MEDIUM", "QUINCY_BLUE", moving=True, doc="a thin blue-white streak", layers=[
-        M("ribbon", t=0, w=0.13, points=6, band="SOFT", scroll=0, col=("$c", "WHITE", "NONE"), alpha=0.95),
-        P(t=(0, 12), rate=0.6, spr="MOTE", fr="rand", shape=("sphere", 0, 0.1), vj=0.01, life=(6, 10),
-          size=(0.05, 0.02, "LINEAR"), col=("WHITE", "$c"), a=(0.9, 0, 0.5), glow=True, sec=True),
+    E("QUINCY_ARROW_TRAIL", 12, "MEDIUM", "QUINCY_BLUE", moving=True,
+      doc="Heilig Pfeil in flight: a hard white arrowhead over a blue-white bloom, a blue streak behind it shedding "
+          "motes", layers=[
+        M("ribbon", t=0, w=0.15, points=6, band="SOFT", scroll=0, col=("$c", "WHITE", "NONE"), alpha=0.95),
+        # the head: a white streak pointing along the flight and a blue bloom round it
+        P(t=(0, 12), n=1, spr="STREAK", fr=1, fc="dir", life=2, size=(0.42, 0.36, "LINEAR"), col=("WHITE", "$cl"),
+          a=(1, 0, 0.4), glow=True, follow=True),
+        P(t=(0, 12), every=2, n=1, spr="GLOW", fr=0, life=3, size=(0.34, 0.14, "IN_CUBIC"), col="$c",
+          a=(0.75, 0, 0.6), glow=True),
+        P(t=(0, 12), rate=0.9, spr="MOTE", fr="rand", shape=("sphere", 0, 0.1), vj=0.01, life=(6, 10),
+          size=(0.06, 0.02, "LINEAR"), col=("WHITE", "$c"), a=(0.9, 0, 0.5), glow=True, sec=True),
     ]),
     E("LICHT_REGEN", 22, "LARGE", "QUINCY_BLUE", doc="a volley of arrows in a cone", fov=(0.04, 8, True), layers=[
         hot(0, 0.9, 10, grow=False, shrink=True),
@@ -1071,3 +1078,10 @@ augment9(EFFECTS)
 from vfx_pass10 import augment as augment10  # noqa: E402
 
 augment10(EFFECTS)
+
+# The spiritual-pressure aura (vfx_pressure.py, 2026-12-05): what Reikaku, the goggles, a guard and an awakening show
+# round a being, five tiers by class, played by VfxPressure for the server's plain AURA (variants only).
+from vfx_pressure import PRESSURE, PRESSURE_VARIANTS  # noqa: E402
+
+_merge(PRESSURE)
+VARIANTS |= PRESSURE_VARIANTS

@@ -348,14 +348,19 @@ MOVES6 = [
       doc="a Heilig Pfeil striking (position = where it hit, direction = its flight; played by the client when an arrow "
           "ends against something, so every arrow of Licht Regen lands): a blue-white star, a thin ring, a few shards",
       layers=[
-          P(t=(0, 1), spr="GLOW", fr=1, size=(0.5, 0.6, "OUT_CUBIC"), col="WHITE", a=(1, 0, 0.6), glow=True, life=2,
+          P(t=(0, 1), spr="GLOW", fr=1, size=(0.6, 0.75, "OUT_CUBIC"), col="WHITE", a=(1, 0, 0.6), glow=True, life=2,
             reduced=True),
-          P(t=(0, 1), spr="HITMARK", fr=1, fc="plane", life=5, size=(0.3, 0.7, "OUT_QUART"), col=("WHITE", "$c"),
+          P(t=(0, 1), spr="HITMARK", fr=1, fc="plane", life=6, size=(0.4, 0.95, "OUT_QUART"), col=("WHITE", "$c"),
             a=(1, 0, 0.5), glow=True),
-          ring_burst(0, (0.1, 0.9), w=0.04, life=5, col=("QUINCY_WHITE", "NONE", "BLUT_BLUE"), alpha=0.9),
-          P(t=(0, 1), n=4, spr="HITMARK", fr=3, shape=("sphere", 0, 0.1), v=(0.15, 0.3), vu=(0.05, 0.12), grav=0.02,
-            drag=0.9, life=(6, 9), size=(0.1, 0.05, "LINEAR"), col=("WHITE", "$c"), a=(1, 0, 0.4), glow=True,
+          P(t=(0, 1), spr="GLOW", fr=0, life=4, size=(0.7, 0.3, "IN_CUBIC"), col="$c", a=(0.7, 0, 0.6), glow=True,
+            sec=True),
+          ring_burst(0, (0.1, 1.1), w=0.05, life=6, col=("QUINCY_WHITE", "NONE", "BLUT_BLUE"), alpha=0.9),
+          P(t=(0, 1), n=7, spr="HITMARK", fr=3, shape=("sphere", 0, 0.1), v=(0.15, 0.32), vu=(0.05, 0.12), grav=0.02,
+            drag=0.9, life=(6, 10), size=(0.13, 0.05, "LINEAR"), col=("WHITE", "$c"), a=(1, 0, 0.4), glow=True,
             fc="vel"),
+          P(t=(1, 2), n=4, spr="MOTE", fr="rand", shape=("sphere", 0, 0.25), vu=(0.02, 0.05), drag=0.92, life=(8, 12),
+            size=(0.06, 0.02, "LINEAR"), col=("WHITE", "$c"), a=(0.9, 0, 0.5), glow=True, sec=True),
+          M("light", t=0, life=4, r=(0, 2.4), alpha=0.45, grow=1, fx="point"),
       ]),
 ]
 

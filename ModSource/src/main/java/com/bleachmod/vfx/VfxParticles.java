@@ -95,6 +95,12 @@ public final class VfxParticles {
      * wing (root at the left). Tintable.
      */
     public static final Supplier<SimpleParticleType> MOBMARK = simple("mobmark");
+    // ---- pass 12: the Hollow's Acid Spit
+    /**
+     * Acid, hard-edged and glossy: 0 the gob (head up), 1 a drip (point up), 2 three droplets, 3 a splash star, 4 a ragged
+     * corrosive stain, 5 a bubble ring, 6 a spray of drops flung up. Tintable.
+     */
+    public static final Supplier<SimpleParticleType> ACID = simple("acid");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         // overrideLimiter = true: these only ever come from deliberate effects with their own budgets.

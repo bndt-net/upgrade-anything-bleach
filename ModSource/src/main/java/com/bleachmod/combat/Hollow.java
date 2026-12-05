@@ -84,7 +84,7 @@ public final class Hollow {
 
     /**
      * The stage the keys follow: the saved stage, or in Creative the top of the ladder, except that the Bound Mask held
-     * in the main hand in Creative gives the stage-2 set (Lunge, Rend, Cero), so every attack is reachable.
+     * in the main hand in Creative gives the stage-2 set (Roar, Cero, Lunge, Pounce).
      */
     static int stage(Player player) {
         if (Unbound.active(player) && player.getMainHandItem().is(CombatItems.BOUND_MASK.get())) {
@@ -95,36 +95,30 @@ public final class Hollow {
 
     /** Returns the key cooldown to apply, or 0. Techniques keep their own cooldowns. */
     static int key(ServerPlayer player, Ability ability) {
-        if (!Unbound.active(player) && !Paths.carries(player, CombatItems.BOUND_MASK.get())) {
-            player.sendOverlayMessage(Component.translatable("message.bleachmod.hollow.need_mask"));
-            return 0;
-        }
-        int stage = stage(player);
-        boolean form = resurreccion(player);
-        boolean sneak = player.isShiftKeyDown();
+        // No item is asked for: a Hollow's mask is part of it (owner ruling 2026-12-05; the Bound Mask item is retired).
         switch (ability) {
             case RELEASE -> {
-                PathTechnique art = release(player, sneak);
+                PathTechnique art = release(player);
                 if (art != null) {
                     PathTechniques.use(player, art);
                     return 0;
                 }
-                if (sneak && stage >= Stage.VISORED) {
+                if (releaseKey(player)) {
                     toggleResurreccion(player);
                     return CombatStats.COOLDOWN_RELEASE;
                 }
                 return toggleBlade(player) ? CombatStats.COOLDOWN_RELEASE : 0;
             }
             case SPECIAL -> {
-                PathTechniques.use(player, special(player, sneak));
+                PathTechniques.use(player, special(player));
                 return 0;
             }
             case SHUNPO -> {
-                PathTechniques.use(player, shunpo(player, sneak));
+                PathTechniques.use(player, shunpo(player));
                 return 0;
             }
             case MASK -> {
-                PathTechnique art = mask(player, sneak);
+                PathTechnique art = mask(player);
                 if (art == PathTechnique.HIERRO && hierroActive(player)) {
                     HIERRO.remove(player.getUUID());
                     player.sendOverlayMessage(Component.translatable("message.bleachmod.hollow.hierro_off"));
@@ -139,51 +133,59 @@ public final class Hollow {
         }
     }
 
-    /**
-     * Z: the Roar before the Sealed Blade (stages 1-2), in Resurrección, and on Sneak + Z at stage 3; null means the
-     * blade toggle (Z from stage 3) or the Resurrección toggle (Sneak + Z at stage 4).
-     */
-    static @org.jspecify.annotations.Nullable PathTechnique release(Player player, boolean sneak) {
-        int stage = stage(player);
-        if (sneak && stage >= Stage.VISORED) {
-            return null;
-        }
-        if (stage < Stage.BANKAI || resurreccion(player) || sneak) {
-            return PathTechnique.HOLLOW_ROAR;
-        }
-        return null;
+    // One set of keys (reworked 2026-12-05): the stage, the Sealed Blade in the hand and Resurrección pick what a key does.
+
+    /** Z: the Roar before the Sealed Blade (stages 1-2); null means the blade (draw, dismiss) or the release, see {@link #releaseKey}. */
+    static @org.jspecify.annotations.Nullable PathTechnique release(Player player) {
+        return stage(player) < Stage.BANKAI ? PathTechnique.HOLLOW_ROAR : null;
     }
 
-    /** V (unchanged): Rend, Cero, Bala; Gran Rey Cero in Resurrección. */
-    static PathTechnique special(Player player, boolean sneak) {
+    /**
+     * From stage 3, what Z does when it is not the Roar: true for Resurrección (in the form: seal it; at stage 4 with the
+     * Sealed Blade in hand: release it), false for the blade itself (draw it; at stage 3, dismiss it).
+     */
+    static boolean releaseKey(Player player) {
+        return resurreccion(player) || stage(player) >= Stage.VISORED && holdsBlade(player);
+    }
+
+    /**
+     * V: Rend (stage 1), Cero (stage 2). An Arrancar's V follows the hand: Cero with the Sealed Blade drawn, Bala from
+     * the bare fist. Gran Rey Cero in Resurrección.
+     */
+    static PathTechnique special(Player player) {
         int stage = stage(player);
         if (resurreccion(player)) {
-            return sneak ? PathTechnique.BALA : PathTechnique.GRAN_REY_CERO;
+            return PathTechnique.GRAN_REY_CERO;
         }
         if (stage < Stage.SHIKAI) {
             return PathTechnique.REND;
         }
         if (stage == Stage.SHIKAI) {
-            return sneak ? PathTechnique.REND : PathTechnique.HOLLOW_CERO;
+            return PathTechnique.HOLLOW_CERO;
         }
-        return sneak ? PathTechnique.BALA : PathTechnique.HOLLOW_CERO;
+        return holdsBlade(player) ? PathTechnique.HOLLOW_CERO : PathTechnique.BALA;
     }
 
-    /** B (unchanged): the Lunge, Sonido from stage 3, Descorrer on Sneak + B from stage 3. */
-    static PathTechnique shunpo(Player player, boolean sneak) {
+    /** B: the Lunge, Sonído from stage 3. */
+    static PathTechnique shunpo(Player player) {
+        return stage(player) >= Stage.BANKAI ? PathTechnique.SONIDO : PathTechnique.HOLLOW_LUNGE;
+    }
+
+    /** N: Acid Spit (stage 1), Pounce (stage 2), Hierro from stage 3; Bala in Resurrección (the form is its own armour). */
+    static PathTechnique mask(Player player) {
+        if (resurreccion(player)) {
+            return PathTechnique.BALA;
+        }
         int stage = stage(player);
-        if (sneak && stage >= Stage.BANKAI) {
-            return PathTechnique.DESCORRER;
-        }
-        return stage >= Stage.BANKAI ? PathTechnique.SONIDO : PathTechnique.HOLLOW_LUNGE;
+        return stage >= Stage.BANKAI ? PathTechnique.HIERRO : stage == Stage.SHIKAI ? PathTechnique.POUNCE : PathTechnique.ACID_SPIT;
     }
 
-    /** N: Acid Spit (Sneak: Pounce) at stages 1-2; Hierro (Sneak: Cero Doble) from stage 3. */
-    static PathTechnique mask(Player player, boolean sneak) {
-        if (stage(player) < Stage.BANKAI) {
-            return sneak ? PathTechnique.POUNCE : PathTechnique.ACID_SPIT;
-        }
-        return sneak ? PathTechnique.CERO_DOBLE : PathTechnique.HIERRO;
+    /**
+     * Using the Sealed Blade (the item's right click, {@link SealedBladeItem}): held up, it swallows the next shot and
+     * answers with a Cero (Cero Doble); sneaking, it tears a Garganta open (Descorrer).
+     */
+    static void useBlade(ServerPlayer player) {
+        PathTechniques.use(player, player.isShiftKeyDown() ? PathTechnique.DESCORRER : PathTechnique.CERO_DOBLE);
     }
 
     // ------------------------------------------------------------------ claws and the Sealed Blade
@@ -213,13 +215,13 @@ public final class Hollow {
         return Unbound.keys(player) == SoulData.PATH_HOLLOW && clawHand(player);
     }
 
-    /** Who may draw and keep the Sealed Blade: a Hollow of stage 3 or more carrying the Bound Mask, or anyone in Creative. */
+    /** Who may draw and keep the Sealed Blade: a Hollow of stage 3 or more, or anyone in Creative. */
     static boolean mayHoldBlade(Player player) {
         if (Unbound.active(player)) {
             return true;
         }
         SoulData data = Progression.get(player);
-        return data.isHollow() && data.stage() >= Stage.BANKAI && Paths.carries(player, CombatItems.BOUND_MASK.get());
+        return data.isHollow() && data.stage() >= Stage.BANKAI;
     }
 
     /** Draws the Sealed Blade into an empty main hand, or dismisses it if held. Returns true if something changed. */
@@ -289,7 +291,7 @@ public final class Hollow {
     }
 
     static boolean canHierro(ServerPlayer player, ServerLevel level) {
-        if (!Unbound.active(player) && Progression.get(player).reiatsu() < PathStats.HIERRO_DRAIN) {
+        if (!Unbound.free(player) && Progression.get(player).reiatsu() < PathStats.HIERRO_DRAIN) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.no_reiatsu"));
             return false;
         }
@@ -434,6 +436,9 @@ public final class Hollow {
             player.getInventory().setItem(player.getInventory().getSelectedSlot(), ItemStack.EMPTY);
         }
         Unbound.setPathForm(player, SoulData.PATH_HOLLOW, RESURRECCION_RELEASE);
+        if (HIERRO.remove(player.getUUID())) { // the form has no Hierro key: N is Bala there
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.hollow.hierro_off"));
+        }
         level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, player.getSoundSource(), 0.6f, 1.4f);
     }
 
@@ -515,6 +520,25 @@ public final class Hollow {
         // CERO_DOBLE_OPEN: the open mouth waiting to swallow a shot, in Cero red.
         Vfx.play(level, player.getEyePosition().add(player.getLookAngle().scale(0.6)), VfxKind.CERO_DOBLE_OPEN, player.getLookAngle(), 0.7f, CERO_RED);
         level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE, player.getSoundSource(), 0.8f, 1.6f);
+    }
+
+    /**
+     * Cero Doble's window closed with nothing swallowed: the gathered Reiatsu leaves anyway as a weaker Cero along the
+     * look (owner request 2026-12-05: "cero doble isn't doing anything"), so the cast is never wasted.
+     */
+    private static void doubleClosed(ServerPlayer player) {
+        Long until = DOBLE.get(player.getUUID());
+        if (until == null || player.level().getGameTime() <= until) {
+            return;
+        }
+        DOBLE.remove(player.getUUID());
+        if (!player.isAlive() || CombatHooks.bound(player) || SpiritPressure.suppressed(player)) {
+            return;
+        }
+        ServerLevel level = player.level();
+        Projectiles.shoot(player, ProjectileKind.CERO, PathStats.CERO_DOBLE_EMPTY_DAMAGE * Skills.bonus(player, SkillStat.CERO_DAMAGE),
+                CombatStats.CERO_SPEED);
+        level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.7f, 1.5f);
     }
 
     /** A shot striking a Hollow whose Cero Doble is open: swallowed and fired back at the shooter. */
@@ -685,10 +709,7 @@ public final class Hollow {
             return; // refused (the gate or another path, already told); nothing changes
         }
         Paths.take(player, CombatItems.BROKEN_CHAIN.get(), 1);
-        ItemStack mask = new ItemStack(CombatItems.BOUND_MASK.get());
-        if (!player.getInventory().add(mask)) {
-            player.spawnAtLocation(player.level(), mask);
-        }
+        // No mask is handed over: it has grown on the face (the worn look is drawn from the synced path and stage).
         ServerLevel level = player.level();
         Vfx.play(level, player.getEyePosition(), VfxKind.MASK_ON, player.getLookAngle(), 1f, HOLLOW_BONE);
         level.playSound(null, player.blockPosition(), SoundEvents.RAVAGER_ROAR, player.getSoundSource(), 1f, 0.8f);
@@ -732,6 +753,7 @@ public final class Hollow {
      */
     static void tick(ServerPlayer player, SoulData data, boolean own) {
         claws(player);
+        doubleClosed(player);
         if (player.tickCount % SECOND != 0) {
             return;
         }
@@ -745,16 +767,19 @@ public final class Hollow {
                         ? Paths.extraDrain(player, data, PathStats.RESURRECCION_DRAIN * Skills.bonus(player, SkillStat.RELEASE_UPKEEP), false) : 0f);
         data = Paths.drain(player, data, drain);
         if (!own) {
-            return; // borrowed in Creative: free, and the ladder is not this player's
+            // Borrowed in Creative: the ladder is not this player's. An empty Reiatsu bar still ends Hierro (Unbound.settle
+            // ends the borrowed Resurrección).
+            if (hierroActive(player) && !Unbound.free(player) && data.reiatsu() <= 0f) {
+                HIERRO.remove(id);
+                player.sendOverlayMessage(Component.translatable("message.bleachmod.exhausted"));
+            }
+            return;
         }
-        boolean creative = player.isCreative();
-        if (!creative && !Paths.carries(player, CombatItems.BOUND_MASK.get()) && (hierroActive(player) || data.release() != 0)) {
-            // The mask left the player (put in a chest): its power goes with it.
-            HIERRO.remove(id);
-            data = data.withRelease(0);
-            Progression.set(player, data);
+        if (!player.isCreative()) {
+            // The retired Bound Mask of an older save: the inventory copy removes itself (BoundMaskItem), a charm slot's here.
+            com.bleachmod.charm.Charms.remove(player, CombatItems.BOUND_MASK.get());
         }
-        if (data.reiatsu() <= 0f && !creative && (hierroActive(player) || data.release() != 0)) {
+        if (data.reiatsu() <= 0f && (hierroActive(player) || data.release() != 0)) {
             HIERRO.remove(id);
             Progression.set(player, data.withRelease(0));
             player.sendOverlayMessage(Component.translatable("message.bleachmod.exhausted"));

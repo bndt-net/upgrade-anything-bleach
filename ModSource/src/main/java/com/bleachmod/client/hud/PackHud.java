@@ -249,11 +249,12 @@ public final class PackHud {
             // the form while one is on (2 = Vollstandig, combat.Quincy.VOLLSTANDIG_RELEASE), else the role
             name = I18n.get(data.release() == QUINCY_VOLLSTANDIG ? "technique.bleachmod.vollstandig" : "path.bleachmod.quincy");
         } else if (data.isFullbringer()) {
-            // 1 = Clad, 2 = Completed (combat.Fullbring.CLAD / COMPLETED)
+            // 1 = Clad, 2 = Completed (combat.Fullbring.CLAD / COMPLETED), True Fullbring at stage 4; out of a form the
+            // player's own Fullbring (combat.FullbringKind)
             name = I18n.get(switch (data.release()) {
                 case FULLBRING_CLAD -> "technique.bleachmod.clad_fullbring";
-                case FULLBRING_COMPLETED -> "technique.bleachmod.completed_fullbring";
-                default -> "path.bleachmod.fullbringer";
+                case FULLBRING_COMPLETED -> data.stage() >= Stage.VISORED ? "stage.bleachmod.fullbringer.4" : "technique.bleachmod.completed_fullbring";
+                default -> com.bleachmod.combat.FullbringKind.of(player).nameKey();
             });
         } else if (data.isHollow()) {
             // the stage on the Hollow ladder: Hollow, Adjuchas, Arrancar, Resurrección
@@ -264,12 +265,15 @@ public final class PackHud {
         } else {
             name = I18n.get("hud.bleachmod.pack.reiatsu");
         }
+        if (KeySlots.second(player)) {
+            name += " " + I18n.get("hud.bleachmod.set.mark"); // a Soul Reaper's second ability set is on (a toggle)
+        }
         return name + "\t" + I18n.get("hud.bleachmod.pack.level", data.level());
     }
 
     /**
      * {name, icon item id} of pack move {@code i}, or null before a discipline is chosen. Every key of every role does
-     * something at every stage and form, and the sneak variants follow the sneak key as it is held ({@link KeySlots},
+     * something at every stage and form, and the second-set variants follow the ability set toggle ({@link KeySlots},
      * which asks the same routing the server's key handlers use).
      */
     private static String[] slot(int i) {
@@ -281,7 +285,7 @@ public final class PackHud {
         if (!data.isAwakened() || data.isUndecided() && !player.isCreative()) {
             return null; // no discipline yet: the keys do nothing, so the bar shows alone
         }
-        KeySlots.Slot slot = KeySlots.resolve(player, i, player.isShiftKeyDown());
+        KeySlots.Slot slot = KeySlots.resolve(player, i, KeySlots.second(player));
         return slot == null ? null : new String[] {I18n.get(slot.nameKey()), slot.icon()};
     }
 
@@ -291,7 +295,7 @@ public final class PackHud {
         if (player == null || i < 0 || i > 3) {
             return null;
         }
-        KeySlots.Slot slot = KeySlots.resolve(player, i, player.isShiftKeyDown());
+        KeySlots.Slot slot = KeySlots.resolve(player, i, KeySlots.second(player));
         if (slot == null) {
             return null;
         }
@@ -308,19 +312,21 @@ public final class PackHud {
         }
         float frac = left <= 0 ? 0f : Math.clamp(left / (float) Math.max(left, Math.max(1, total)), 0f, 1f);
         boolean usable = left <= 0 && usable(player, Progression.get(player), slot);
-        return new float[] {frac, usable ? 1f : 0f, left / 20f, player.isCreative() ? 0f : slot.cost()};
+        return new float[] {frac, usable ? 1f : 0f, left / 20f, com.bleachmod.combat.Unbound.free(player) ? 0f : slot.cost()};
     }
 
-    /** What this client can tell: not suppressed, the path's item carried, and the Reiatsu asked (free in Creative). */
+    /** What this client can tell: not suppressed, the path's item carried, and the Reiatsu asked (free only in Creative with no Reiatsu bar). */
     private static boolean usable(LocalPlayer player, SoulData data, KeySlots.Slot slot) {
         if (SpiritPressure.suppressed(player)) {
             return false;
         }
-        if (player.isCreative()) {
-            return true;
+        if (com.bleachmod.combat.Unbound.free(player)) {
+            return true; // Creative with no Reiatsu bar: nothing to pay
         }
-        if (data.isHollow() && !carries(player, CombatItems.BOUND_MASK.get())
-                || data.isFullbringer() && !carries(player, CombatItems.FULLBRING_FOCUS.get())) {
+        if (player.isCreative()) {
+            return data.reiatsu() >= slot.cost(); // Creative: the held item lends the keys, the bar still pays
+        }
+        if (data.isFullbringer() && !carries(player, CombatItems.FULLBRING_FOCUS.get())) { // a Hollow needs no item
             return false;
         }
         return data.reiatsu() >= slot.cost();

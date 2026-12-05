@@ -112,6 +112,9 @@ public final class VfxTune {
     public static final int SHINSO_VIOLET = 0xB9A8FF;
     // Acid spit / leech bomb trails (creature attacks; not in the spec's table, kept quiet).
     public static final int ACID = 0x8BD13A;
+    /** Pass 12, Acid Spit: the sickly yellow of its glossy crown and the deep bile green of its eaten stain. */
+    public static final int ACID_YELLOW = 0xD8E04A;
+    public static final int ACID_DEEP = 0x2E4A10;
     public static final int LEECH = 0x6E1030;
     // The Hollow path (Design/VFX.md "Hollow path"): the rusted Chain of Fate of the Encroachment, Hierro's steel sheen.
     public static final int CHAIN_RUST = 0x7C6A5E;
@@ -393,10 +396,97 @@ public final class VfxTune {
     // ------------------------------------------------------------------------------------------------ others
     /** Previews and server calls of continuous effects (aura, rift drift) run this long. */
     public static final int CONTINUOUS_PREVIEW_LENGTH = 40;
+
+    // ------------------------------------------------------------------------------------------------ pressure aura
+    /**
+     * The spiritual-pressure aura (VfxPressure, tools/vfx/vfx_pressure.py): spawns per second per being, the
+     * "Continuous" row of Design/VFX.md's budget table (the Overwhelming tier spends all of it).
+     */
+    public static final int BUDGET_PRESSURE = 12;
+    /** Ticks a pressure aura lives past the last call that kept it (the server re-sends every 20, a guard every 40). */
+    public static final int PRESSURE_KEEP = 45;
+    /** The exponent of Reikaku's aura-size curve (Stances.senseScale), undone to read a call's scale back as a rating. */
+    public static final float PRESSURE_SCALE_CURVE = 0.8f;
+    /** A call is attached to the living thing within this many blocks of its position (the server sends the feet). */
+    public static final double PRESSURE_FIND_RANGE = 1.0;
+    /** The body the shell is sized for (a player); a bigger body gets a bigger shell, within the fit. */
+    public static final float PRESSURE_BODY_WIDTH = 0.6f, PRESSURE_BODY_HEIGHT = 1.8f;
+    public static final float PRESSURE_FIT_MIN = 0.6f, PRESSURE_FIT_MAX = 3f;
+    /**
+     * The aura shell per tier (0 Faint .. 4 Overwhelming). Height: times the body's height (the quad is half as wide as
+     * tall, so the sheet's pixels stay square). Faint and Present use the thin outline (sheet row 0), which closes at
+     * 0.78 of the quad; Heavy and up the full shell (row 1, closing at 0.62, tongues to the top) with its hot rim (row 2).
+     */
+    public static final float[] PRESSURE_SHELL_HEIGHT = {1.3f, 1.4f, 1.7f, 1.9f, 2.1f};
+    /** Shell alpha (the back plane; the front plane gets {@link #PRESSURE_FRONT} of it) and the hot rim's alpha. */
+    public static final float[] PRESSURE_SHELL_ALPHA = {0.45f, 0.65f, 0.75f, 0.88f, 1f};
+    public static final float[] PRESSURE_RIM_ALPHA = {0f, 0f, 0.45f, 0.65f, 0.9f};
+    /** The hot rim's colour: the aura's colour this far toward white. */
+    public static final float PRESSURE_RIM_WHITE = 0.6f;
+    /** Flicker: how much the shell's alpha jumps from frame to frame. */
+    public static final float[] PRESSURE_FLICKER = {0f, 0.04f, 0.08f, 0.14f, 0.2f};
+    /** Client ticks per flipbook frame (8 frames a loop): the heavier, the faster it licks upward. */
+    public static final int[] PRESSURE_FRAME_TICKS = {3, 3, 2, 2, 1};
+    /** The front plane (in front of the body, toward the camera) at this share of the back plane's alpha. */
+    public static final float PRESSURE_FRONT = 0.35f;
+    /** How far in front of and behind the body's middle the two planes stand, times the body's width. */
+    public static final float PRESSURE_PLANE_DEPTH = 0.55f;
+    /** Ticks the shell takes to fade in, and to fade out once no call keeps it. */
+    public static final int PRESSURE_FADE_IN = 6, PRESSURE_FADE_OUT = 8;
     /** A charge on the local player in first person sits this far right of and below the eye (blocks): the hand. */
     public static final float CHARGE_FP_RIGHT = 0.3f, CHARGE_FP_DOWN = 0.32f;
     /** A charge's point: this far along the caster's look from the eyes and this far below them (blocks). */
     public static final float CHARGE_REACH = 0.9f, CHARGE_DROP = 0.2f;
+
+    // ---- the caster's own first-person view (VfxOwnView, 2026-12-05): an effect on or fired by the camera's own player,
+    // seen from its eyes, must not cover the screen. Third person and every other viewer keep the full look.
+    /**
+     * An own charge (Cero, Gran Rey Cero, any aimed charge) sits this far along the look and this far below it, measured
+     * square to the look so it stays under the crosshair at any pitch (blocks): held at the mouth, not in the eye; and the
+     * whole charge graph is drawn at this share of its size there.
+     */
+    public static final float OWN_CHARGE_REACH = 1.7f, OWN_CHARGE_DOWN = 0.55f, OWN_CHARGE_SCALE = 0.5f;
+    /** ... and its vortex (big_moment shape 15) at this share again (replaces {@link #CHARGE_VORTEX_FP} in own view). */
+    public static final float OWN_VORTEX = 0.35f;
+    /**
+     * Own particles and ribbons: nothing nearer the eye than {@code OWN_NEAR_HIDE} shows, full alpha from
+     * {@code OWN_NEAR_FULL} (blocks, smooth between); a particle's half size or a ribbon's half width is never more than
+     * {@code OWN_SIZE_FIT} times its distance (about 17 degrees across), so nothing grows over the view.
+     */
+    public static final float OWN_NEAR_HIDE = 0.5f, OWN_NEAR_FULL = 2.0f, OWN_SIZE_FIT = 0.15f;
+    /**
+     * Own rings, domes, arcs and helices facing the camera: radius at most {@code OWN_MESH_FIT} times their distance
+     * (shrunk with their width), at {@code OWN_MESH_THIN} of their alpha when shrunk; one whose radius would reach the
+     * camera from nearer than {@code OWN_MESH_SKIP} blocks is not drawn (a dome around the camera never is). A beam whose
+     * axis passes nearer the camera than its glow is not drawn.
+     */
+    public static final float OWN_MESH_FIT = 0.2f, OWN_MESH_THIN = 0.6f, OWN_MESH_SKIP = 1.0f;
+    /**
+     * ... a level ring is fitted like that only when its plane is within {@code OWN_RING_PLANE} blocks of the eye; a dome
+     * is left out while the camera is within {@code OWN_DOME_CLEAR} of its radius; a beam's glow reaches
+     * {@code OWN_BEAM_HALO} times its half width.
+     */
+    public static final float OWN_RING_PLANE = 0.6f, OWN_DOME_CLEAR = 1.2f, OWN_BEAM_HALO = 2.4f;
+    /** ... and a helix is left out while its axis passes nearer the eye than its radius and this (blocks). */
+    public static final float OWN_HELIX_CLEAR = 0.6f;
+    /** Own screen treatments (an effect's screen and flash layers): at most this long (ticks) and this strong. */
+    public static final int OWN_SCREEN_TICKS = 8;
+    public static final float OWN_SCREEN_STRENGTH = 0.55f;
+    /**
+     * An own Cero's beam (big_moment shape 14/16, the held comet beam): its tail starts where the charge was held (this far
+     * ahead of where the shot left and this far under the aim, as {@code OWN_CHARGE_REACH} and {@code OWN_CHARGE_DOWN}),
+     * so it rises from the orb at the mouth into the head on the crosshair; drawn plain (no Gran Rey ribbons wound round
+     * it), its radius at most {@code OWN_BEAM_RADIUS} of its size and never more than {@code OWN_BEAM_FIT} times the
+     * head's distance.
+     */
+    public static final float OWN_BEAM_GAP = OWN_CHARGE_REACH, OWN_BEAM_DROP = OWN_CHARGE_DOWN, OWN_BEAM_RADIUS = 0.2f,
+            OWN_BEAM_FIT = 0.06f;
+    /** The own beam's radius at most this times the distance of its near end (the orb under the crosshair). */
+    public static final float OWN_BEAM_TAIL_FIT = 0.08f;
+    /** The own crescent blade (Getsuga in flight): hidden nearer than HIDE times its radius, whole from FULL times. */
+    public static final float OWN_BLADE_HIDE = 0.8f, OWN_BLADE_FULL = 2.2f;
+    /** A server effect played this close (blocks) to the camera player's feet is that player's own (a borrowed release). */
+    public static final float OWN_FEET = 0.6f;
 
     // ---- spirit colours: the tint of auras, swing ribbons and release effects, keyed by the sword's
     // bleachmod:spirit component (copied from the combat lane's ZanpakutoSpirit table; the VFX lane reads the id only).

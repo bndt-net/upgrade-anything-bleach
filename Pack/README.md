@@ -1,11 +1,11 @@
-# Pack side: Shonen Awakening 2.5.2 (formerly Upgrade Anything), by Bands
+# Pack side: Shonen Awakening 2.5.3 (formerly Upgrade Anything), by Bands
 
-The pack is now **Shonen Awakening**, version **2.5.2**, by **Bands**. It was renamed from Upgrade Anything (owner
+The pack is now **Shonen Awakening**, version **2.5.3**, by **Bands**. It was renamed from Upgrade Anything (owner
 ruling 2026-12-04): it is about awakening one anime power (Cursed Energy, Heaven's Pact, Nen or Spiritual Pressure) and
 playing through its worlds and arcs.
 - The name, author and version are three constants at the top of `Pack/tools/build_packs.py` (`PACK_NAME`,
   `PACK_AUTHOR`, `PACK_VERSION`).
-- The output files are named from them: `Shonen-Awakening-2.5.2-CurseForge.zip` and `Shonen-Awakening-2.5.2.mrpack`.
+- The output files are named from them: `Shonen-Awakening-2.5.3-CurseForge.zip` and `Shonen-Awakening-2.5.3.mrpack`.
 - The mods Upgrade Arsenal and Upgrader keep their names, and so do mod ids, config files, the folders here and the
   input zips.
 - The Bleach mod keeps its own version (0.1.0).
@@ -146,13 +146,11 @@ Rules the set follows:
   on paper but has not been run.
 - **Sodium family, current releases:** Sodium 0.9.3, Sodium Extra 0.9.6, Reese's Sodium Options 2.2.6, More Culling
   1.9.2, Better Block Entities 1.4.1. Update them together.
-- **Chunks Fade In is not in the list.** The Modrinth file (3.0.29) crashes on world join with Distant Horizons
-  3.4.0. A patched build that fixes it is in `Pack/patched-mods/chunksfadein/` (jar, patch, source, licence, and a
-  README with what changed and what was tested). **It ships in the pack (owner's decision 2026-12-04):** the jar is
-  in `overrides/mods/`, and because it is GPL-3.0 its patch, source zip and licence are in
-  `overrides/licenses/chunksfadein/`. It is a client mod: keep it out of a server pack. It is not a CurseForge or
-  Modrinth download, so a pack uploaded to CurseForge may have it questioned in review; the fallback is to delete
-  those four files. The pending file names it under `bundled_builds`; `build_packs.py` does not read that key.
+- **Chunks Fade In is not in the pack (owner's decision 2026-12-05: Distant Horizons only).** The Modrinth file
+  (3.0.29) crashes on world join with Distant Horizons 3.4.0. A patched build that fixes it is kept in
+  `Pack/patched-mods/chunksfadein/` (jar, patch, source, licence, README), but it no longer ships: it was bundled in
+  `overrides/mods/` from 2026-12-04 to 2026-12-05 and was taken out with its `overrides/licenses/chunksfadein/`.
+  `extra_mods.json` `bundled_builds` is empty.
 - **Cristel Lib does not manage our two mods.** It comes with Towns and Towers and writes the structure grid of
   every mod to `config/cristellib/<mod>/structure_placement_config.json5` on first launch; from then on that file wins
   over the data files in the jar, so a changed spacing in a new jar would be ignored on every existing install.
@@ -229,8 +227,8 @@ Zoomify). Two fixes, both in the release:
 - **Server zip.** `python Pack/tools/build_server_pack.py` builds `UsableModpack/<stem>-Server.zip` from the `.mrpack`:
   the mods the index marks for a server (`env.server` not `unsupported`, 66 files plus the 4 bundled jars), each taken
   from a local copy with the index's sha1 or downloaded from its pinned URL and checked against its sha512, plus the
-  overrides, `SERVER-README.txt` and `client-only-mods.txt`. `--check` only lists what would go in. It leaves out the
-  bundled jars marked `server: unsupported` in `extra_mods.json` (Chunks Fade In).
+  overrides, `SERVER-README.txt` and `client-only-mods.txt`. `--check` only lists what would go in. It leaves out any
+  bundled jar marked `server: unsupported` in `extra_mods.json` (none since Chunks Fade In left the pack).
 - **Server .mrpack.** The same script writes `UsableModpack/<stem>-Server.mrpack` for a host that installs from a
   Modrinth pack (Modrinth's server hosting): the index with only the files a server loads (66) and the overrides
   without the client-only bundled jars (Bleach, Upgrade Arsenal and the guard stay). Tested 2026-12-05: installed
@@ -250,6 +248,19 @@ Zoomify itself is also out of the pack now (`left_out_after_testing`).
 |---|---|---|
 | `overrides/config/upgrader-common.toml` | Rebased on the 2.5.0 file (every line kept). `blacklist`: the pack's 11 entries, the handoff's three new Special Grade cursed tools (`upgradearsenal:kamutoke`, `okkotsu_katana`, `executioner_sword`), then 139 bleachmod ids: every `#bleachmod:zanpakuto` item (Asauchi and all forms), the 20 Hollow masks, Hollow Mask and shard, Hell Butterfly, Garganta Shard, Asauchi Billet, Vasto core and the relics, quest and story keys (exile key, Hogyoku, Espada sigils, Privaron numbers, vault pieces, Pit gong, the Handbook), path items (Quincy Cross, Kojaku, Ginrei Kojaku, Memento, Fullbring Focus, Substitute Badge), Kan (coin, string, ingot), internal items, and since 2.5.0: Tenshintai, Tempering Stone, Name Slip, Converter Core, Pure Reishi Core, Captain's Haori, Lieutenant's Badge, Kenpachi's eyepatch and bells, the Royal Guard robes and Royal Feast, Arrancar uniform, Reforging Pool, Healing Spring, Kakaku Cannon, Temper Plates 1 to 5, hilt wrap, menuki, tsuba, Mod Soul Pill, Gigai Charm, keyed Hollow bait. `valueOverrides`: the pack's entries plus `bleachmod:hollow_fragment=4`, `menos_shard=16`, `adjuchas_fang=50` (plain mob drops, priced near the pack's mob drops). | Discipline 10, one sword per player, path unlocks, the Kan economy, Balance.md finding P1. |
 | `overrides/config/bleachmod-balance.toml` | Balance lane's file (not edited here). | Balance.md section 13.4. |
+| `overrides/config/friendsandfoes.json` | The owner's file (Friends & Foes 5.0.6 defaults) with four spawn numbers changed: `penguinSpawnMinGroupSize` 4 to 2, `penguinSpawnMaxGroupSize` 8 to 4, `maulerSavannaSpawnWeight` 32 to 10, `maulerBadlandsSpawnWeight` 16 to 10. | Owner request 2026-12-05: passive animals at vanilla rates and in vanilla groups (vanilla farm animals are weight 8 to 12 in groups of 4). Penguins came 4 to 8 at a time; the Mauler outweighed every animal of the savanna (armadillo 10). |
+
+**Animal spawn rates (2026-12-05).** Upgrade Arsenal's own wildlife is fixed in its patch `0031`
+(`Pack/upgradearsenal/README.md`). The other animal mods:
+- Friends & Foes: config above. Left as they were: crab 14 (2 to 4), moobloom 4 (2 to 4), glare, rascal and barnacle
+  (weight 4, alone).
+- Untitled Duck Mod: `untitledduckmod-common.toml` has the numbers and they are already vanilla-like (duck weight 6,
+  goose 4, both 2 to 4), so no file is shipped.
+- Naturalist 2.0.7: no spawn numbers in its config (`naturalist-server.toml` only switches animals off). They are
+  fixed in its code (`NaturalistSpawns`): most land animals weight 10, several kinds per biome. That is vanilla-like for
+  each animal, and it is the main reason an Upgrade Arsenal animal at weight 1 to 5 was rarely picked.
+- Ecologics 2.7.3: no spawn config. Its numbers are data in the jar: squirrel weight 10 (2 to 3) in plains, penguin
+  weight 2 (4 to 5) in frozen ocean, frozen river and snowy plains. Changing them needs a data pack; not done.
 
 **Upgrader blacklist.**
 - The 2.5.0 handoff asks for `kamutoke`, `okkotsu_katana` and `executioner_sword`. They are now added (2026-12-04),

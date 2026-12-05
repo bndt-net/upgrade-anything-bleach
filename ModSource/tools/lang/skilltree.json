@@ -59,7 +59,7 @@
   "skill.bleachmod.state.level": "Needs spirit level %s (you are %s)",
   "skill.bleachmod.state.points": "Not enough skill points",
   "skill.bleachmod.state.unknown": "Unknown skill",
-  "skill.bleachmod.state.creative": "Creative: no cost or limits",
+  "skill.bleachmod.state.creative": "Creative: any path, no level needed",
 
   "skill.bleachmod.respec.nothing": "There is nothing to reset",
   "skill.bleachmod.respec.cost": "Resetting the tree costs %s experience levels",

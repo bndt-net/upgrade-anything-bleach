@@ -246,6 +246,11 @@ final class PathEvents {
                 event.setAmount(Hollow.onHurt(victim, event.getSource(), event.getAmount()));
             }
         }
+        // True Fullbring takes Reiatsu from what it hurts (Fullbring.onDealt: techniques, waves and melee blows).
+        if (event.getSource().getEntity() instanceof ServerPlayer bringer && event.getEntity() != bringer && event.getAmount() > 0f
+                && (Progression.get(bringer).isFullbringer() || Unbound.borrows(bringer, SoulData.PATH_FULLBRINGER))) {
+            Fullbring.onDealt(bringer, event.getEntity(), event.getSource().getDirectEntity() == bringer && !Techniques.dealing);
+        }
         // Gonzui (Hollow skill keystone): a real claw or Sealed Blade blow just after a meal.
         if (event.getSource().getEntity() instanceof ServerPlayer attacker && event.getSource().getDirectEntity() == attacker
                 && event.getEntity() != attacker && !Techniques.dealing) {

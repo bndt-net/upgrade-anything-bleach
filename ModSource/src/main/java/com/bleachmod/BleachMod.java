@@ -39,6 +39,7 @@ public class BleachMod {
         com.bleachmod.core.Balance.init(container);
 
         NeoForge.EVENT_BUS.addListener(Progression::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, Progression::onDeath);
         NeoForge.EVENT_BUS.addListener(BleachCommands::register);
         NeoForge.EVENT_BUS.addListener(SpiritPressure::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(SpiritPressure::onChangeTarget);

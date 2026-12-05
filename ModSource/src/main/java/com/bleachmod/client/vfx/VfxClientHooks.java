@@ -69,6 +69,7 @@ public final class VfxClientHooks {
         VfxLight.clear();
         VfxMoment.clear();
         VfxIce.clear();
+        VfxPressure.clear();
     }
 
     /** Once per client tick: run meshes and timelines, then start what the watcher, the trails and swings want this tick. */
@@ -103,6 +104,7 @@ public final class VfxClientHooks {
             VfxBigMoment.tick();
             VfxLight.tick();
             VfxTimeline.tick();
+            VfxPressure.tick();
         }
         VfxTimeline.afterTick = true;
         try {
@@ -134,10 +136,12 @@ public final class VfxClientHooks {
     public static void onExtract(ExtractLevelRenderStateEvent event) {
         if (guard == null) {
             VfxMesh.onExtract(event);
+            VfxPressure.onExtract(event);
             return;
         }
         try {
             VfxMesh.onExtract(event);
+            VfxPressure.onExtract(event);
         } catch (Throwable t) {
             failed(t);
         }
@@ -146,10 +150,12 @@ public final class VfxClientHooks {
     public static void onSubmit(SubmitCustomGeometryEvent event) {
         if (guard == null) {
             VfxMesh.onSubmit(event);
+            VfxPressure.onSubmit(event);
             return;
         }
         try {
             VfxMesh.onSubmit(event);
+            VfxPressure.onSubmit(event);
         } catch (Throwable t) {
             failed(t);
         }
@@ -201,6 +207,14 @@ public final class VfxClientHooks {
             e.hold = true;
             VfxTimeline.keep(e, ticks);
         }
+    }
+
+    /**
+     * A server's plain AURA with no direction (spiritual pressure: Reikaku, the goggles, a guard, an awakening) as the
+     * pressure column of the being standing there ({@link VfxPressure}); false when it cannot be shown that way.
+     */
+    public static boolean pressureAura(double x, double y, double z, float scale, int color) {
+        return VfxPressure.play(x, y, z, scale, color);
     }
 
     /** A server-called plain Bankai in a spirit's colour plays that sword's own Bankai sequence (captain bosses). */

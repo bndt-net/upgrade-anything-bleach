@@ -1699,6 +1699,121 @@ def mobmark(frame):
     return img
 
 
+def _disc_cells(cx, cy, r, s=32, sx=1.0, sy=1.0):
+    """Pixel centres within an ellipse (radius r, stretched by sx, sy) round (cx, cy)."""
+    out = set()
+    for y in range(s):
+        for x in range(s):
+            if ((x + 0.5 - cx) / sx) ** 2 + ((y + 0.5 - cy) / sy) ** 2 <= r * r:
+                out.add((x, y))
+    return out
+
+
+def _gloss(img, cells, hi=(10, 9), body=0.72, dark=0.38):
+    """A wet blob: a dark outline with a thin reflected rim on the side away from the light, a lighter crown toward the
+    highlight. Hard steps only."""
+    xs = [c[0] for c in cells]
+    ys = [c[1] for c in cells]
+    cx, cy = (min(xs) + max(xs) + 1) / 2, (min(ys) + max(ys) + 1) / 2
+    for (x, y) in cells:
+        edge = any((x + dx, y + dy) not in cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        d = math.hypot(x + 0.5 - hi[0], y + 0.5 - hi[1])
+        if edge:
+            v = 0.62 if (x + 0.5 - cx) + (y + 0.5 - cy) > 2.0 else dark
+        else:
+            v = body + (0.14 if d < 4.5 else 0.0)
+        put(img, x, y, grey(v), 255)
+
+
+def acid(frame):
+    """Acid Spit (2026-12-05), on 32 x 32, tintable greys, hard edges only: 0 the gob, a glossy round blob with a pinched
+    tail trailing down and a hard white glint (head up: drawn facing its flight); 1 a falling drip, a teardrop point up;
+    2 a cluster of three small droplets; 3 the splash, a flat star of thick thrown arms ending in beads; 4 the corrosive
+    stain, a ragged flat puddle with a darker eaten rim and pits; 5 a hissing bubble, a hollow ring with a glint; 6 the
+    spray off the mouth, a fan of drops flung upward (along its direction)."""
+    s = 32
+    img = new(s)
+    if frame == 0:
+        cells = _disc_cells(17.5, 16, 9.5) | _poly_mask([(1, 15), (9, 10), (10, 22), (3, 18)])
+        cells |= _disc_cells(4.5, 16.5, 2.2)
+        _gloss(img, cells, hi=(20, 12))
+        for x, y in ((20, 10), (21, 10), (20, 11), (22, 11)):
+            put(img, x, y, grey(1.0), 255)          # the glint
+        for x, y in ((14, 21), (17, 22), (24, 18)):
+            put(img, x, y, grey(0.5), 255)          # bubbles caught in the gob
+        put(img, 25, 13, grey(1.0), 255)
+    elif frame == 1:
+        cells = _disc_cells(16, 21, 6.5) | _poly_mask([(16, 2), (21, 17), (11, 17)])
+        _gloss(img, cells, hi=(18, 18))
+        for x, y in ((18, 17), (19, 18), (18, 18)):
+            put(img, x, y, grey(1.0), 255)
+    elif frame == 2:
+        for cx, cy, r in ((11, 12, 5.2), (22, 19, 4.2), (13, 25, 2.8)):
+            cells = _disc_cells(cx, cy, r)
+            _gloss(img, cells, hi=(cx + 1.5, cy - 1.5))
+            put(img, int(cx + 1), int(cy - 2), grey(1.0), 255)
+    elif frame == 3:
+        cells = _disc_cells(16, 16, 5.5)
+        rnd = random.Random(1203)
+        tips = []
+        for k in range(7):
+            a = k * math.tau / 7 + rnd.uniform(-0.25, 0.25)
+            ln = rnd.uniform(10.5, 14.5)
+            w = rnd.uniform(2.0, 3.0)
+            ex, ey = 16 + ln * math.cos(a), 16 + ln * math.sin(a)
+            nx, ny = -math.sin(a) * w, math.cos(a) * w
+            cells |= _poly_mask([(16 + nx, 16 + ny), (ex + nx * 0.5, ey + ny * 0.5), (ex - nx * 0.5, ey - ny * 0.5),
+                                 (16 - nx, 16 - ny)])
+            tips.append((16 + (ln + 0.3) * math.cos(a), 16 + (ln + 0.3) * math.sin(a)))
+        for tx, ty in tips:
+            cells |= _disc_cells(tx, ty, 1.8)
+        _gloss(img, cells, hi=(14, 13))
+        for x, y in ((14, 13), (15, 13), (14, 14)):
+            put(img, x, y, grey(1.0), 255)
+    elif frame == 4:
+        rnd = random.Random(4242)
+        cells = set()
+        for cx, cy, r in ((16, 17, 9.5), (9, 13, 5.5), (23, 12, 5.0), (22, 23, 5.5), (8, 22, 4.0)):
+            cells |= _disc_cells(cx, cy, r, sy=0.8)
+        for (x, y) in list(cells):
+            edge = any((x + dx, y + dy) not in cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if edge and rnd.random() < 0.3:
+                cells.discard((x, y))               # the rim is eaten ragged
+        for (x, y) in cells:
+            edge = any((x + dx, y + dy) not in cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            near = sum((x + dx, y + dy) not in cells for dx in (-2, 0, 2) for dy in (-2, 0, 2))
+            v = 0.3 if edge else 0.5 if near else 0.68
+            put(img, x, y, grey(v), 255)
+        for _ in range(9):
+            x, y = rnd.randint(6, 25), rnd.randint(8, 24)
+            if (x, y) in cells:
+                put(img, x, y, grey(0.28), 255)     # pits eaten into it
+                if (x + 1, y) in cells:
+                    put(img, x + 1, y, grey(0.9), 255)
+    elif frame == 5:
+        for y in range(s):
+            for x in range(s):
+                d = math.hypot(x + 0.5 - 16, y + 0.5 - 16)
+                if 8.5 <= d <= 11:
+                    put(img, x, y, grey(0.85 if d < 9.6 else 0.55), 255)
+        for x, y in ((11, 9), (12, 8), (10, 10), (13, 8)):
+            put(img, x, y, grey(1.0), 255)
+    else:
+        rnd = random.Random(77)
+        for k in range(11):
+            a = rnd.uniform(-0.55, 0.55)
+            ln = rnd.uniform(5, 27)
+            cx, cy = 3 + ln * math.cos(a), 16 + ln * math.sin(a)
+            r = 2.8 - ln * 0.07 + rnd.uniform(-0.3, 0.3)
+            cells = _disc_cells(cx, cy, max(0.9, r), sx=1.5)
+            _gloss(img, cells, hi=(cx + 0.5, cy - 1))
+            if r > 1.6:
+                put(img, int(cx), int(cy - r * 0.5), grey(1.0), 255)
+    if frame in (0, 6):
+        img = img.transpose(Image.ROTATE_90)        # drawn pointing right; the sprite's up is its flight
+    return img
+
+
 # ------------------------------------------------------------------------------------------------ output
 
 # name -> list of frames. The order of this dict is the order of VfxParticles.
@@ -1735,6 +1850,7 @@ PARTICLES = {
     "hitmark": [hitmark(i) for i in range(8)],
     "hollowmark": [hollowmark(i) for i in range(11)],
     "mobmark": [mobmark(i) for i in range(8)],
+    "acid": [acid(i) for i in range(7)],
 }
 
 
@@ -1852,6 +1968,101 @@ def write_mesh_sheet():
     big.alpha_composite(img.resize((512, 512), Image.NEAREST))
     big.save(os.path.join(PREVIEW_DIR, "mesh_sheet.png"))
 
+# ------------------------------------------------------------------------------------------------ pressure aura shell
+
+# The spiritual-pressure aura (client/vfx/VfxPressure): one enveloping shell round a being, drawn as camera-facing quads
+# with this flipbook. textures/particle/mesh/aura_shell.png, 256 x 192: three rows of 8 frames, 32 x 64 each, feet at
+# the bottom edge. Row 0 a thin outline closing just over the head (Faint, Present); row 1 the full shell, a teardrop
+# hugging the body with three flame tongues licking up off it (Heavy and up); row 2 that shell's one-pixel edge alone
+# (drawn again near-white, the hot rim). Grey tintable, hard alpha steps only; every bump travels up one cycle per loop,
+# so frame 7 runs back into frame 0. Must match VfxPressure.SHEET_*.
+AURA_FW, AURA_FH, AURA_FR = 32, 64, 8
+
+
+def halfwidth(s, x, t, thin):
+    """Half-width (half-frame units) of the aura at height s (0 bottom .. 1 top) on the side of x, frame time t."""
+    tau = 2 * math.pi
+    side = 1 if x >= 0 else -1
+    body_top = 0.78 if thin else 0.62      # where the teardrop closes; tongues rise above it
+    W = 0.84 if thin else 0.80
+    u = s / body_top
+    w = 0.0
+    if u < 1.0:
+        w = W * math.sin(math.pi * max(0.0, u) ** 0.62) ** 0.75
+        if u > 0.6:   # the closing top gets the same pointed taper as a flame
+            w *= 1 - 0.35 * (u - 0.6) / 0.4
+    bump = 0.07 * math.sin(tau * (2.5 * s - t) + (0.0 if side > 0 else 2.1)) \
+         + 0.04 * math.sin(tau * (5.0 * s - 2 * t) + (1.3 if side > 0 else 0.4))
+    w *= 1 + bump * (0.5 + s)
+    return w
+
+
+def tongues(s, x, t, thin):
+    """Depth (half-frame units, >0 inside) of the flame tongues rising off the top, or a negative number."""
+    tau = 2 * math.pi
+    base = 0.40 if not thin else 0.62
+    best = -1.0
+    specs = ((-0.36, 0.80, 0.0), (0.0, 0.99, 0.37), (0.38, 0.86, 0.71)) if not thin else \
+            ((-0.24, 0.90, 0.0), (0.0, 0.98, 0.5), (0.26, 0.88, 0.25))
+    for cx, top, ph in specs:
+        h = top - 0.07 * (0.5 + 0.5 * math.sin(tau * (t + ph)))        # each tongue flickers on its own beat
+        if s < base or s > h:
+            continue
+        v = (s - base) / (h - base)
+        sway = 0.07 * math.sin(tau * (t + ph) + v * 3.0) * v
+        tw = (0.30 if not thin else 0.20) * (1 - v) ** 0.8
+        best = max(best, tw - abs(x - cx - sway))
+    return best
+
+
+def shell_frame(f, kind):
+    """kind: 'thin' outline, 'shell' body, 'core' bright rim only."""
+    img = Image.new("RGBA", (AURA_FW, AURA_FH), (0, 0, 0, 0))
+    t = f / AURA_FR
+    tau = 2 * math.pi
+    thin = kind == "thin"
+    for py in range(AURA_FH):
+        s = (AURA_FH - 1 - py + 0.5) / AURA_FH
+        for px in range(AURA_FW):
+            x = (px + 0.5 - AURA_FW / 2) / (AURA_FW / 2)
+            d = max(halfwidth(s, x, t, thin) - abs(x), tongues(s, x, t, thin))
+            px_d = d * AURA_FW / 2
+            if kind == "core":
+                if 0 <= px_d < 1.0 and s > 0.02:
+                    put(img, px, py, (255, 255, 255), 255)
+                continue
+            a = v = 0
+            if px_d >= 0:
+                if px_d < 1.0:
+                    a, v = (255, 1.0) if not thin else (235, 1.0)
+                elif px_d < 2.0:
+                    a, v = (170, 0.9) if not thin else (110, 0.85)
+                elif px_d < 4.0:
+                    a, v = (95, 0.8) if not thin else (35, 0.8)
+                elif not thin:
+                    a, v = 45, 0.75
+                    st = math.sin(tau * (3 * s - t) + px * 1.7) * math.sin(px * 2.3 + 1.0)
+                    if st > 0.6:
+                        a, v = 115, 0.9
+            elif px_d > -1.0 and not thin:
+                a, v = 50, 0.7
+            if a:
+                put(img, px, py, grey(v), a)
+    return img
+
+
+def write_aura_sheet():
+    img = Image.new("RGBA", (AURA_FW * AURA_FR, AURA_FH * 3), (0, 0, 0, 0))
+    for r, kind in enumerate(("thin", "shell", "core")):
+        for f in range(AURA_FR):
+            img.paste(shell_frame(f, kind), (f * AURA_FW, r * AURA_FH))
+    os.makedirs(MESH_DIR, exist_ok=True)
+    img.save(os.path.join(MESH_DIR, "aura_shell.png"))
+    big = Image.new("RGBA", (img.width * 4, img.height * 4), (22, 24, 32, 255))
+    big.alpha_composite(img.resize((img.width * 4, img.height * 4), Image.NEAREST))
+    big.save(os.path.join(PREVIEW_DIR, "aura_shell.png"))
+
+
 def preview(name, frames):
     scale = 8
     cell = max(f.width for f in frames) * scale
@@ -1892,6 +2103,7 @@ def main():
         y += s.height
     all_img.save(os.path.join(PREVIEW_DIR, "all.png"))
     write_mesh_sheet()
+    write_aura_sheet()
     print(f"{len(PARTICLES)} particle types, {sum(len(f) for f in PARTICLES.values())} sprites")
 
 

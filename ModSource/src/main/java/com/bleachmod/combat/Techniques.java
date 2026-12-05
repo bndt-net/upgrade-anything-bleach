@@ -23,6 +23,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -411,16 +412,33 @@ final class Techniques {
                 && !SpiritPressure.friendly.test(living);
     }
 
-    /** Technique damage, credited to the player. Ignores the target's hurt cooldown so multi-hit techniques land. */
+    /** Technique damage, credited to the player. Every hit lands in full ({@link #hurtFull}), so multi-hit techniques add up. */
     static boolean hurt(ServerPlayer player, LivingEntity target, float amount) {
         // Forged sword fittings (Temper, Cross tsuba) strengthen techniques (Design/Expansion.md section 10).
         amount *= com.bleachmod.forge.ForgeHooks.techniqueMultiplier(player.getMainHandItem());
-        target.setInvulnerableTime(0);
         dealing = true;
         try {
-            return target.hurtServer(player.level(), player.damageSources().playerAttack(player), amount);
+            return hurtFull(player.level(), target, player.damageSources().playerAttack(player), amount);
         } finally {
             dealing = false;
+        }
+    }
+
+    /**
+     * The multi-hit rule (Design/Balance.md, "Multi-hit rule"): a hit of a player's technique or shot neither waits for
+     * the target's hurt cooldown nor starts one. Vanilla drops a hit that arrives within 10 ticks of the last one unless
+     * it is larger, and then deals only the difference ({@code LivingEntity.hurtServer}); through here every pulse,
+     * petal and arrow lands in full, and the cooldown a sword blow or any other source started runs on untouched. The
+     * cooldown is {@code LivingEntity.damageCooldownTime} in 26.3; {@code Entity.setInvulnerableTime} is another timer
+     * (spawn protection) and does not reset it.
+     */
+    static boolean hurtFull(ServerLevel level, LivingEntity target, DamageSource source, float amount) {
+        int cooldown = target.damageCooldownTime;
+        target.damageCooldownTime = 0;
+        try {
+            return target.hurtServer(level, source, amount);
+        } finally {
+            target.damageCooldownTime = cooldown;
         }
     }
 

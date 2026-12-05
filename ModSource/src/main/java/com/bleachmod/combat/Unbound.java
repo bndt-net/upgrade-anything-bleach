@@ -47,9 +47,18 @@ public final class Unbound {
         return active(player) && ZanpakutoItem.formOf(player.getMainHandItem()) >= 0;
     }
 
-    /** Pays for an ability or technique: free in Creative (also for a player who is not awakened), else {@link Progression#spend}. */
+    /**
+     * True if nothing costs this player Reiatsu: in Creative with no awakened soul, so no Reiatsu bar to pay from. A
+     * Creative player who has a bar pays from it like anyone, and their forms end when it is empty (owner report
+     * 2026-12-05: "when the bar runs out I'm still able to use my abilities"); only the gates stay open ({@link #active}).
+     */
+    public static boolean free(Player player) {
+        return active(player) && !Progression.get(player).isAwakened();
+    }
+
+    /** Pays for an ability or technique: {@link Progression#spend}, or nothing for a Creative player with no Reiatsu bar ({@link #free}). */
     static boolean pay(ServerPlayer player, float cost) {
-        return active(player) || Progression.spend(player, cost);
+        return free(player) || Progression.spend(player, cost);
     }
 
     /** The stage every stage gate on the key paths asks: the top of the ladder in Creative, else the saved stage. */
@@ -230,7 +239,17 @@ public final class Unbound {
         if (BORROWED.containsKey(player.getUUID()) && (!creative || data.isSoulReaper() || held < 0)) {
             BORROWED.remove(player.getUUID());
         }
-        if (creative && held >= 0 && held != release(player)) {
+        // An empty Reiatsu bar ends what Creative lent as well: the borrowed release and the borrowed path form.
+        boolean dry = creative && data.isAwakened() && data.reiatsu() <= 0f;
+        if (dry) {
+            BORROWED.remove(player.getUUID());
+            Lent lent = LENT.get(player.getUUID());
+            if (lent != null && lent.form() != 0) {
+                LENT.put(player.getUUID(), new Lent(lent.path(), 0));
+                player.sendOverlayMessage(Component.translatable("message.bleachmod.exhausted"));
+            }
+        }
+        if (creative && !dry && held >= 0 && held != release(player)) {
             // A Shikai or Bankai taken from the creative tab stays in that form: the release follows the sword.
             setRelease(player, held);
             data = Progression.get(player);

@@ -27,6 +27,7 @@ public final class Net {
     private static void onAbilityKey(AbilityKeyPayload payload, IPayloadContext context) {
         Ability ability = Ability.byId(payload.ability());
         if (ability != null && context.player() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()) {
+            KeySet.set(player, payload.second());
             abilityHandler.accept(player, ability);
         }
     }

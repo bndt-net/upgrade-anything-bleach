@@ -29,6 +29,10 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * {@code /bleach info}, {@code /bleach level <n>}, {@code /bleach stage <0-4>}, {@code /bleach refill}, {@code /bleach reset},
  * {@code /bleach rank <0-6>}, {@code /bleach path <none|soul_reaper|quincy|fullbringer|hollow|undecided>}, {@code /bleach pressure},
  * {@code /bleach spirit <id>}, {@code /bleach charms clear [targets]}, {@code /bleach skills reset [player]}.
+ *
+ * <p>The commands that move a player between paths ({@code path}, {@code reset}, {@code stage 0}, and {@code level} or
+ * {@code stage} used by a Human) go through {@link Progression#changePath}, so the path's items, forms and skill tree
+ * change with it exactly as a change of role does in play.
  */
 public final class BleachCommands {
     public static void register(RegisterCommandsEvent event) {
@@ -36,11 +40,11 @@ public final class BleachCommands {
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("info").executes(BleachCommands::info))
                 .then(Commands.literal("refill").executes(ctx -> update(ctx, d -> d.withReiatsu(Float.MAX_VALUE))))
-                .then(Commands.literal("reset").executes(ctx -> update(ctx, d -> SoulData.DEFAULT)))
+                .then(Commands.literal("reset").executes(ctx -> human(ctx, true)))
                 .then(Commands.literal("level").then(Commands.argument("level", IntegerArgumentType.integer(0, Progression.MAX_LEVEL))
-                        .executes(ctx -> update(ctx, d -> soulReaper(d).withLevel(IntegerArgumentType.getInteger(ctx, "level")).withXp(0)))))
+                        .executes(ctx -> update(awakened(ctx), d -> d.withLevel(IntegerArgumentType.getInteger(ctx, "level")).withXp(0)))))
                 .then(Commands.literal("stage").then(Commands.argument("stage", IntegerArgumentType.integer(Stage.HUMAN, Stage.VISORED))
-                        .executes(ctx -> update(ctx, d -> forStage(d, IntegerArgumentType.getInteger(ctx, "stage"))))))
+                        .executes(ctx -> stage(ctx, IntegerArgumentType.getInteger(ctx, "stage")))))
                 .then(Commands.literal("rank").then(Commands.argument("rank", IntegerArgumentType.integer(0, SoulData.MAX_RANK))
                         .executes(BleachCommands::rank)))
                 .then(pathCommand())
@@ -62,10 +66,62 @@ public final class BleachCommands {
         LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("path");
         for (int path = SoulData.PATH_NONE; path <= SoulData.MAX_PATH; path++) {
             int chosen = path;
-            node.then(Commands.literal(Progression.PATH_KEYS[path]).executes(ctx -> update(ctx, d -> forPath(d, chosen))));
+            node.then(Commands.literal(Progression.PATH_KEYS[path]).executes(ctx -> path(ctx, chosen)));
         }
-        node.then(Commands.literal("undecided").executes(ctx -> update(ctx, BleachCommands::undecided)));
+        node.then(Commands.literal("undecided").executes(BleachCommands::undecided));
         return node;
+    }
+
+    /**
+     * Puts the player on a path through {@link Progression#changePath}, the one rule for a change of role: the old
+     * path's items are taken, forms, sword unlocks and the skill tree go, the new path starts at stage 1 with its
+     * starter; "none" makes them Human (level kept). Raise the stage afterwards with {@code /bleach stage}. Asking for
+     * the path the player is already on changes nothing but hands a missing starter over again.
+     */
+    private static int path(CommandContext<CommandSourceStack> ctx, int path) throws CommandSyntaxException {
+        Progression.changePath(ctx.getSource().getPlayerOrException(), path);
+        return info(ctx);
+    }
+
+    /**
+     * {@code /bleach reset} and {@code /bleach stage 0}: a Human with no path, the old path's items, forms and skill
+     * tree gone as {@code /bleach path none} takes them. {@code wipe} also clears spirit level, XP and every flag.
+     */
+    private static int human(CommandContext<CommandSourceStack> ctx, boolean wipe) throws CommandSyntaxException {
+        Progression.changePath(ctx.getSource().getPlayerOrException(), SoulData.PATH_NONE);
+        return wipe ? update(ctx, d -> SoulData.DEFAULT) : info(ctx);
+    }
+
+    /**
+     * Before a command raises a Human's level or stage: they become a Soul Reaper the normal way first (stage 1 and a
+     * bound Asauchi), not an awakened soul with no sword. Anyone already awakened is left as they are.
+     */
+    private static CommandContext<CommandSourceStack> awakened(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        if (!Progression.get(player).isAwakened()) {
+            Progression.changePath(player, SoulData.PATH_SOUL_REAPER);
+        }
+        return ctx;
+    }
+
+    private static int stage(CommandContext<CommandSourceStack> ctx, int stage) throws CommandSyntaxException {
+        if (stage == Stage.HUMAN) {
+            return human(ctx, true);
+        }
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        if (Progression.get(player).isUndecided() && stage > Stage.SOUL_REAPER) {
+            Progression.changePath(player, SoulData.PATH_SOUL_REAPER); // a stage above 1 needs a discipline
+        }
+        return update(awakened(ctx), d -> forStage(d, stage));
+    }
+
+    /** {@code /bleach path undecided}: {@link #undecided(SoulData)}, and what the path they leave takes with it. */
+    private static int undecided(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        int old = Progression.path(player);
+        int result = update(ctx, BleachCommands::undecided);
+        Progression.shed(player, old);
+        return result;
     }
 
     /**
@@ -74,25 +130,7 @@ public final class BleachCommands {
      */
     private static SoulData undecided(SoulData data) {
         return data.withPath(SoulData.PATH_NONE).withStage(Stage.SOUL_REAPER).withRelease(0).withMasked(false)
-                .withFlag(SoulData.FLAG_UNDECIDED);
-    }
-
-    /**
-     * Puts the player on a path directly. "none" makes them human again (level kept). Changing path drops forms and rank.
-     * Either way the player is no longer undecided ({@code withPath} clears it).
-     */
-    private static SoulData forPath(SoulData data, int path) {
-        if (path == SoulData.PATH_NONE) {
-            return data.withPath(path).withStage(Stage.HUMAN).withRelease(0).withMasked(false).withRank(0);
-        }
-        SoulData result = data.withPath(path).withStage(Math.max(data.stage(), Stage.SOUL_REAPER));
-        if (Progression.effectivePath(data) != path) {
-            result = result.withRelease(0).withMasked(false);
-        }
-        if (path != SoulData.PATH_SOUL_REAPER) {
-            result = result.withRank(0);
-        }
-        return result.withStage(Math.min(result.stage(), Progression.maxStage(result)));
+                .withoutFlag(SoulData.FLAG_JINZEN | SoulData.FLAG_VASTO_SLAIN).withFlag(SoulData.FLAG_UNDECIDED);
     }
 
     private static int rank(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -158,21 +196,11 @@ public final class BleachCommands {
         return 1;
     }
 
-    private static SoulData soulReaper(SoulData data) {
-        return data.isAwakened() ? data : data.withStage(Stage.SOUL_REAPER);
-    }
-
     /**
-     * Sets a stage directly, raising the level and flags to whatever that stage normally needs. A player with no
-     * discipline yet who is set above stage 1 becomes a Soul Reaper, as a Human set to any stage always has.
+     * Sets a stage (1 or higher) directly for an awakened player, raising the level and flags to whatever that stage
+     * normally needs. {@link #stage} has already made a Human, or an undecided player set above stage 1, a Soul Reaper.
      */
     private static SoulData forStage(SoulData data, int stage) {
-        if (stage == Stage.HUMAN) {
-            return SoulData.DEFAULT;
-        }
-        if (data.isUndecided() && stage > Stage.SOUL_REAPER) {
-            data = data.withPath(SoulData.PATH_SOUL_REAPER);
-        }
         SoulData result = data.withStage(Math.min(stage, Progression.maxStage(data))).withLevel(Math.max(data.level(), Stage.LEVEL_REQUIRED[stage]));
         if (stage >= Stage.SHIKAI) {
             result = result.withFlag(SoulData.FLAG_JINZEN);
@@ -206,6 +234,10 @@ public final class BleachCommands {
         }
         Progression.set(player, data);
         Progression.applyAttributes(player, data);
+        // A lowered level or stage earns fewer skill points than are spent: the tree is wiped (refunded), never left negative.
+        if (com.bleachmod.skill.Skills.pointsFree(player) < 0) {
+            com.bleachmod.skill.Skills.reset(player);
+        }
         return info(ctx);
     }
 

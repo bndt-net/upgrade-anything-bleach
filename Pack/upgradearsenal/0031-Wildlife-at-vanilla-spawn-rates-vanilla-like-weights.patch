@@ -1,0 +1,628 @@
+From ffcded18c2b4c9face374338712a9a721e7d2a96 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 07:38:59 -0800
+Subject: [PATCH] Wildlife at vanilla spawn rates: vanilla-like weights and
+ groups, one herd per kind (WildHerd), spawn checks on their own
+
+Owner report: the modded animals rarely spawn, and those that do come in clusters (7 Great Stamps).
+
+- Weights and groups (biome modifiers): Paradis Boar 4 -> 10, Wall Stag 4 -> 8, Mountain Ram 4 (1-3) -> 6 (2-3),
+  Great Stamp 5 (2-4) -> 8 (2-3), Crane 3 -> 6, Bubble Horse 3 (1) -> 5 (1-2), Okapi 4 -> 6, Foxbear 1 -> 2,
+  Crow groups 3-6 -> 2-4. Vanilla farm animals are 8 to 12 in groups of 4.
+- WildHerd: a spawn rule that counts its own kind sees nothing at chunk generation (a WorldGenRegion has no
+  entities), so the caps never applied there. The rules now end with WildHerd.room or WildHerd.gen, which remembers
+  the chunk-generation spawns of the session. Boar, ram, stag and crane get a herd cap (4 within 32 blocks) for the
+  first time; Great Stamp 6 -> 4 within 48, Small-billed Swan 6 -> 4 within 48.
+- WildSpawnTest: all 21 wild animals and a jungle site; 200 independent generation passes per site through a view
+  of the level without entities (as chunk generation has it); biggest herd per kind; how often each creature of a
+  biome finds a place. gradlew runSelfTest -Pselftest.only=spawns runs the spawn checks alone.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ build.gradle                                  |   4 +
+ .../java/com/upgradearsenal/SelfTest.java     |   7 +
+ .../java/com/upgradearsenal/SpawnFixTest.java |   2 +-
+ src/main/java/com/upgradearsenal/Wild3.java   |   7 +-
+ src/main/java/com/upgradearsenal/Wild4.java   |   4 +-
+ .../java/com/upgradearsenal/Wild6Hxh.java     |  10 +-
+ .../java/com/upgradearsenal/Wild7Hxh.java     |   8 +-
+ .../java/com/upgradearsenal/Wild8Aot.java     |   3 +-
+ .../java/com/upgradearsenal/Wild8Jjk.java     |   3 +-
+ .../java/com/upgradearsenal/WildHerd.java     |  67 ++++++++++
+ .../com/upgradearsenal/WildSpawnTest.java     | 124 ++++++++++++++++--
+ .../neoforge/biome_modifier/crane.json        |   2 +-
+ .../neoforge/biome_modifier/wall_stag.json    |   2 +-
+ .../biome_modifier/wild3_mountain_ram.json    |   4 +-
+ .../biome_modifier/wild3_paradis_boar.json    |   2 +-
+ .../biome_modifier/wild6_hxh_foxbear.json     |   2 +-
+ .../biome_modifier/wild6_hxh_great_stamp.json |   4 +-
+ .../wild7_hxh_bubble_horse.json               |   4 +-
+ .../neoforge/biome_modifier/wild8_okapi.json  |   2 +-
+ .../neoforge/biome_modifier/wild_crow.json    |   4 +-
+ 20 files changed, 227 insertions(+), 38 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/WildHerd.java
+
+diff --git a/build.gradle b/build.gradle
+index 1faab5e..dfdb51b 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -76,6 +76,10 @@ neoForge {
+         selfTest {
+             type = "gameTestServer"
+             systemProperty 'upgradearsenal.selftest', 'true'
++            // -Pselftest.only=spawns runs the natural-spawn checks alone
++            if (project.hasProperty('selftest.only')) {
++                systemProperty 'upgradearsenal.selftest.only', project.property('selftest.only').toString()
++            }
+             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+         }
+ 
+diff --git a/src/main/java/com/upgradearsenal/SelfTest.java b/src/main/java/com/upgradearsenal/SelfTest.java
+index f944637..1387a36 100644
+--- a/src/main/java/com/upgradearsenal/SelfTest.java
++++ b/src/main/java/com/upgradearsenal/SelfTest.java
+@@ -70,6 +70,13 @@ public final class SelfTest {
+             check("player_data", PlayerData.get(fake).renown == 42, "attachment round trip");
+             data.renown = 0;
+             WildSpawnTest.run(level, fake); // natural spawning of the 2.4 wild animals
++            if ("spawns".equals(System.getProperty("upgradearsenal.selftest.only"))) {
++                // gradlew runSelfTest -Pselftest.only=spawns : the spawn checks alone (about two minutes)
++                SpawnFix.selfTest(level, fake);
++                UpgradeArsenal.LOG.info("SELFTEST DONE pass={} fail={}", pass, fail);
++                server.halt(false);
++                return;
++            }
+ 
+             // Techniques and weapons may dig (Terrain); keep the shared test world intact while they run.
+             Terrain.suspended = true;
+diff --git a/src/main/java/com/upgradearsenal/SpawnFixTest.java b/src/main/java/com/upgradearsenal/SpawnFixTest.java
+index 692f575..3c65690 100644
+--- a/src/main/java/com/upgradearsenal/SpawnFixTest.java
++++ b/src/main/java/com/upgradearsenal/SpawnFixTest.java
+@@ -218,7 +218,7 @@ final class SpawnFixTest {
+                 net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(x0 - 8, level.getMinY(), z0 - 8, x0 + 24, level.getMinY() + level.getHeight(), z0 + 24);
+                 java.util.Set<net.minecraft.world.entity.Entity> old = new java.util.HashSet<>(level.getEntities((net.minecraft.world.entity.Entity) null, area, e -> true));
+                 net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(20261202L);
+-                for (int i = 0; i < 600; i++) net.minecraft.world.level.NaturalSpawner.spawnMobsForChunkGeneration(level, probe, new net.minecraft.world.level.ChunkPos(x0 >> 4, z0 >> 4), rnd);
++                for (int i = 0; i < 600; i++, WildHerd.clear()) net.minecraft.world.level.NaturalSpawner.spawnMobsForChunkGeneration(level, probe, new net.minecraft.world.level.ChunkPos(x0 >> 4, z0 >> 4), rnd);
+                 Map<String, Integer> got = new TreeMap<>();
+                 for (net.minecraft.world.entity.Entity e : level.getEntities((net.minecraft.world.entity.Entity) null, area, e -> true)) {
+                     if (old.contains(e) || e instanceof ServerPlayer) continue;
+diff --git a/src/main/java/com/upgradearsenal/Wild3.java b/src/main/java/com/upgradearsenal/Wild3.java
+index 921fbcb..eab3d51 100644
+--- a/src/main/java/com/upgradearsenal/Wild3.java
++++ b/src/main/java/com/upgradearsenal/Wild3.java
+@@ -66,6 +66,8 @@ public final class Wild3 {
+         ITEMS.register(modBus);
+         modBus.addListener(Wild3::onAttributes);
+         modBus.addListener(Wild3::onPlacements);
++        // the remembered chunk-generation herds belong to one world
++        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> WildHerd.clear());
+     }
+ 
+     static void onAttributes(EntityAttributeCreationEvent event) {
+@@ -80,9 +82,10 @@ public final class Wild3 {
+                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
+     }
+ 
+-    /** Boars need grass like any animal; rams also take the bare stone, snow and gravel that goats live on. Daylight level light. */
++    /** Boars need grass like any animal; rams also take the bare stone, snow and gravel that goats live on. Daylight level light. One herd (WildHerd). */
+     static boolean canSpawn(EntityType<Wild3Beast> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+-        return Wild3Beast.spawnable(type == RAM_TYPE.get(), level, reason, pos);
++        return Wild3Beast.spawnable(type == RAM_TYPE.get(), level, reason, pos)
++                && WildHerd.room(type, level, reason, pos, WildHerd.HERD_CAP, WildHerd.HERD_RANGE);
+     }
+ 
+     static String idOf(EntityType<?> type) {
+diff --git a/src/main/java/com/upgradearsenal/Wild4.java b/src/main/java/com/upgradearsenal/Wild4.java
+index 86cfe18..032b09a 100644
+--- a/src/main/java/com/upgradearsenal/Wild4.java
++++ b/src/main/java/com/upgradearsenal/Wild4.java
+@@ -96,7 +96,7 @@ public final class Wild4 {
+ 
+     /** Grass under open daylight, like any vanilla grazer. */
+     static boolean stagSpawn(EntityType<? extends Animal> type, ServerLevelAccessor l, EntitySpawnReason why, BlockPos pos, RandomSource r) {
+-        return Animal.checkAnimalSpawnRules(type, l, why, pos, r);
++        return Animal.checkAnimalSpawnRules(type, l, why, pos, r) && WildHerd.room(type, l, why, pos, WildHerd.HERD_CAP, WildHerd.HERD_RANGE);
+     }
+ 
+     /** Grass, sand, mud, clay or gravel at the water's edge, in light. */
+@@ -104,7 +104,7 @@ public final class Wild4 {
+         BlockState below = l.getBlockState(pos.below());
+         boolean ground = below.is(BlockTags.ANIMALS_SPAWNABLE_ON) || below.is(BlockTags.SAND) || below.is(net.minecraft.world.level.block.Blocks.MUD)
+                 || below.is(net.minecraft.world.level.block.Blocks.CLAY) || below.is(net.minecraft.world.level.block.Blocks.GRAVEL);
+-        return ground && l.getRawBrightness(pos, 0) > 8;
++        return ground && l.getRawBrightness(pos, 0) > 8 && WildHerd.room(type, l, why, pos, WildHerd.HERD_CAP, WildHerd.HERD_RANGE);
+     }
+ 
+     public static void selfTest(ServerLevel level, ServerPlayer fake) {
+diff --git a/src/main/java/com/upgradearsenal/Wild6Hxh.java b/src/main/java/com/upgradearsenal/Wild6Hxh.java
+index a8fbf3b..2a37eaf 100644
+--- a/src/main/java/com/upgradearsenal/Wild6Hxh.java
++++ b/src/main/java/com/upgradearsenal/Wild6Hxh.java
+@@ -70,8 +70,8 @@ public final class Wild6Hxh {
+     static final int STAMP_AIM_TICKS = 12, STAMP_CHARGE_TICKS = 40, STAMP_REST_TICKS = 20;
+     /** Weak spot: a critical hit deals this multiple of the base damage; every other hit is multiplied by STAMP_ARMOUR. */
+     static final float STAMP_CRIT_MULTIPLIER = 3f, STAMP_ARMOUR = 0.5f;
+-    /** Most Great Stamps within STAMP_CAP_RANGE blocks of a natural spawn. */
+-    static final int STAMP_CAP = 6, STAMP_CAP_RANGE = 48;
++    /** Most Great Stamps within STAMP_CAP_RANGE blocks of a natural spawn (a vanilla herd; it was 6, and unchecked at chunk generation). */
++    static final int STAMP_CAP = 4, STAMP_CAP_RANGE = 48;
+     /** The sure herd beside the Hunter Exam site: size, distance from the site centre beyond its half width, time to return. */
+     static final int STAMP_HERD_MIN = 2, STAMP_HERD_MAX = 4, STAMP_HERD_GAP = 6;
+     static final long STAMP_HERD_BACK = 3 * DAY;
+@@ -218,13 +218,15 @@ public final class Wild6Hxh {
+     /** Animal ground, daylight, and never more than STAMP_CAP within STAMP_CAP_RANGE blocks. */
+     static boolean stampSpawnOk(EntityType<Wild6HxhStamp> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource r) {
+         if (!groundOk(level, reason, pos)) return false;
+-        return level.getEntitiesOfClass(Wild6HxhStamp.class, new AABB(pos).inflate(STAMP_CAP_RANGE)).size() < STAMP_CAP;
++        return level.getEntitiesOfClass(Wild6HxhStamp.class, new AABB(pos).inflate(STAMP_CAP_RANGE)).size() < STAMP_CAP
++                && WildHerd.gen(type, level, reason, pos, STAMP_CAP, STAMP_CAP_RANGE);
+     }
+ 
+     /** Animal ground, daylight, and never more than FOXBEAR_CAP adults within FOXBEAR_CAP_RANGE blocks. */
+     static boolean foxbearSpawnOk(EntityType<Wild6HxhFoxbear> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource r) {
+         if (!groundOk(level, reason, pos)) return false;
+-        return level.getEntitiesOfClass(Wild6HxhFoxbear.class, new AABB(pos).inflate(FOXBEAR_CAP_RANGE), f -> !f.isBaby()).size() < FOXBEAR_CAP;
++        return level.getEntitiesOfClass(Wild6HxhFoxbear.class, new AABB(pos).inflate(FOXBEAR_CAP_RANGE), f -> !f.isBaby()).size() < FOXBEAR_CAP
++                && WildHerd.gen(type, level, reason, pos, FOXBEAR_CAP, FOXBEAR_CAP_RANGE);
+     }
+ 
+     // ================================================================== Minecraft days
+diff --git a/src/main/java/com/upgradearsenal/Wild7Hxh.java b/src/main/java/com/upgradearsenal/Wild7Hxh.java
+index fbe4475..299a723 100644
+--- a/src/main/java/com/upgradearsenal/Wild7Hxh.java
++++ b/src/main/java/com/upgradearsenal/Wild7Hxh.java
+@@ -85,7 +85,7 @@ public final class Wild7Hxh {
+     static final double SWAN_HEALTH = 10, SWAN_SPEED = 0.2;
+     /** A swan only settles where an ore block lies within this many blocks under the spot (3 x 3 columns, 3 apart). */
+     static final int SWAN_ORE_DEPTH = 12, SWAN_ORE_STEP = 3;
+-    static final int SWAN_CAP = 6, SWAN_CAP_RANGE = 48;
++    static final int SWAN_CAP = 4, SWAN_CAP_RANGE = 48;
+     /**
+      * The dawn flight: it starts between SWAN_DAWN_FROM (late night) and SWAN_DAWN_UNTIL (early morning) on the day clock,
+      * with a small stagger per swan; then the ticks of climb, of the circle and of the whole flight at most.
+@@ -176,7 +176,8 @@ public final class Wild7Hxh {
+         BlockState below = level.getBlockState(pos.below());
+         if (!below.is(BlockTags.ANIMALS_SPAWNABLE_ON) && !below.is(BlockTags.ARMADILLO_SPAWNABLE_ON)) return false;
+         if (!daylight(level, reason, pos)) return false;
+-        return level.getEntitiesOfClass(Wild7HxhHorse.class, new AABB(pos).inflate(HORSE_CAP_RANGE)).size() < HORSE_CAP;
++        return level.getEntitiesOfClass(Wild7HxhHorse.class, new AABB(pos).inflate(HORSE_CAP_RANGE)).size() < HORSE_CAP
++                && WildHerd.gen(type, level, reason, pos, HORSE_CAP, HORSE_CAP_RANGE);
+     }
+ 
+     /** By day, in the open air under the sky, a little above the ground, and never more than BUTTERFLY_CAP close together. */
+@@ -199,7 +200,8 @@ public final class Wild7Hxh {
+         boolean afloat = level.getFluidState(below).is(FluidTags.WATER);
+         if (!afloat && !(level.getBlockState(below).isSolid() && waterNear(level, pos, 4))) return false;
+         if (!oreUnder(level, pos)) return false;
+-        return level.getEntitiesOfClass(Wild7HxhSwan.class, new AABB(pos).inflate(SWAN_CAP_RANGE)).size() < SWAN_CAP;
++        return level.getEntitiesOfClass(Wild7HxhSwan.class, new AABB(pos).inflate(SWAN_CAP_RANGE)).size() < SWAN_CAP
++                && WildHerd.gen(type, level, reason, pos, SWAN_CAP, SWAN_CAP_RANGE);
+     }
+ 
+     /** A solid bank beside water, under the sky, in daylight, and never more than FISHER_CAP close together. */
+diff --git a/src/main/java/com/upgradearsenal/Wild8Aot.java b/src/main/java/com/upgradearsenal/Wild8Aot.java
+index 2f077a0..6ee6a7d 100644
+--- a/src/main/java/com/upgradearsenal/Wild8Aot.java
++++ b/src/main/java/com/upgradearsenal/Wild8Aot.java
+@@ -113,7 +113,8 @@ public final class Wild8Aot {
+     static boolean okapiSpawnOk(EntityType<Wild8AotOkapi> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource r) {
+         if (!level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON)) return false;
+         if (!Wild7Hxh.daylight(level, reason, pos)) return false;
+-        return level.getEntitiesOfClass(Wild8AotOkapi.class, new AABB(pos).inflate(OKAPI_CAP_RANGE)).size() < OKAPI_CAP;
++        return level.getEntitiesOfClass(Wild8AotOkapi.class, new AABB(pos).inflate(OKAPI_CAP_RANGE)).size() < OKAPI_CAP
++                && WildHerd.gen(type, level, reason, pos, OKAPI_CAP, OKAPI_CAP_RANGE);
+     }
+ 
+     /** Solid ground beside water, under the sky, in daylight, and never more than GULL_CAP close together. */
+diff --git a/src/main/java/com/upgradearsenal/Wild8Jjk.java b/src/main/java/com/upgradearsenal/Wild8Jjk.java
+index 5d56368..0450ed2 100644
+--- a/src/main/java/com/upgradearsenal/Wild8Jjk.java
++++ b/src/main/java/com/upgradearsenal/Wild8Jjk.java
+@@ -126,7 +126,8 @@ public final class Wild8Jjk {
+     static boolean takeruSpawnOk(EntityType<Wild8JjkTakeru> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource r) {
+         if (!level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON)) return false;
+         if (!Wild7Hxh.daylight(level, reason, pos)) return false;
+-        return level.getEntitiesOfClass(Wild8JjkTakeru.class, new AABB(pos).inflate(TAKERU_CAP_RANGE)).size() < TAKERU_CAP;
++        return level.getEntitiesOfClass(Wild8JjkTakeru.class, new AABB(pos).inflate(TAKERU_CAP_RANGE)).size() < TAKERU_CAP
++                && WildHerd.gen(type, level, reason, pos, TAKERU_CAP, TAKERU_CAP_RANGE);
+     }
+ 
+     // ================================================================== the Culling Game score
+diff --git a/src/main/java/com/upgradearsenal/WildHerd.java b/src/main/java/com/upgradearsenal/WildHerd.java
+new file mode 100644
+index 0000000..ae09c83
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/WildHerd.java
+@@ -0,0 +1,67 @@
++package com.upgradearsenal;
++
++import java.util.ArrayDeque;
++import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
++import net.minecraft.core.BlockPos;
++import net.minecraft.resources.ResourceKey;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.ServerLevelAccessor;
++import net.minecraft.world.phys.AABB;
++
++/**
++ * Keeps the wild animals in vanilla-sized herds. A spawn rule asks {@link #room} (or {@link #gen}) as its last test:
++ * "may one more of this kind stand here, with at most {@code cap} of them within {@code range} blocks?".
++ *
++ * Two cases, because the two ways animals appear see the world differently:
++ * - The per-tick spawner works in the real level, so the animals standing there are counted.
++ * - Chunk generation works in a WorldGenRegion, which answers every entity query with an empty list. A rule that counts
++ *   its own kind sees nothing there, so two groups in neighbouring chunks made one big bunch. For that case the places
++ *   this class said yes to are remembered (the last KEEP per kind, in memory only) and counted instead.
++ * COMMON class.
++ */
++final class WildHerd {
++    private WildHerd() {}
++
++    /** The most of one kind within HERD_RANGE blocks for the plain grazers (boar, ram, stag, crane): a vanilla group. */
++    static final int HERD_CAP = 4, HERD_RANGE = 32;
++    /** Remembered chunk-generation spawns per kind. */
++    static final int KEEP = 512;
++
++    private record Spot(ResourceKey<Level> dimension, int x, int z) {}
++
++    private static final Map<EntityType<?>, ArrayDeque<Spot>> MADE = new ConcurrentHashMap<>();
++
++    /** Both cases: counted animals for the per-tick spawner, remembered spawns for chunk generation. Spawn eggs and the like always pass. */
++    static boolean room(EntityType<?> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, int cap, int range) {
++        if (reason == EntitySpawnReason.CHUNK_GENERATION) return gen(type, level, reason, pos, cap, range);
++        if (reason != EntitySpawnReason.NATURAL) return true;
++        return level.getEntities(type, new AABB(pos).inflate(range), e -> e.isAlive()).size() < cap;
++    }
++
++    /**
++     * The chunk-generation case alone, for a rule that already counts live animals its own way. Must be the LAST test of
++     * the rule: a yes is remembered as a spawn.
++     */
++    static boolean gen(EntityType<?> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, int cap, int range) {
++        if (reason != EntitySpawnReason.CHUNK_GENERATION) return true;
++        ResourceKey<Level> dimension = level.getLevel().dimension();
++        ArrayDeque<Spot> made = MADE.computeIfAbsent(type, t -> new ArrayDeque<>());
++        synchronized (made) { // chunks generate on several threads
++            int near = 0;
++            for (Spot s : made) {
++                if (s.dimension == dimension && Math.abs(s.x - pos.getX()) <= range && Math.abs(s.z - pos.getZ()) <= range && ++near >= cap) return false;
++            }
++            made.addLast(new Spot(dimension, pos.getX(), pos.getZ()));
++            if (made.size() > KEEP) made.removeFirst();
++        }
++        return true;
++    }
++
++    /** Forgets every remembered spawn (a new world, and the self-test between its generation passes). */
++    static void clear() {
++        MADE.clear();
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/WildSpawnTest.java b/src/main/java/com/upgradearsenal/WildSpawnTest.java
+index 5341148..9f0e61c 100644
+--- a/src/main/java/com/upgradearsenal/WildSpawnTest.java
++++ b/src/main/java/com/upgradearsenal/WildSpawnTest.java
+@@ -73,7 +73,17 @@ final class WildSpawnTest {
+     private WildSpawnTest() {}
+ 
+     static final String[] WILD = {"firefly", "night_moth", "sky_drake", "cloud_manta", "paradis_boar", "mountain_ram", "wall_stag",
+-            "crane", "crow", "river_koi"};
++            "crane", "crow", "river_koi",
++            // the later wildlife: counted and listed, but too rare or too particular about their spot for a must-spawn check
++            "great_stamp", "foxbear", "bubble_horse", "small_billed_swan", "okapi", "takeru", "paradis_gull", "fisher_bird",
++            "hemotropic_butterfly", "kogane", "paradis_lobster"};
++    /** The first MUST of WILD have to show up in the sample; the rest are only counted. */
++    static final int MUST = 10;
++    /** Independent chunk-generation passes per site; the mobs are cleared after each, so every pass is one fresh generation. */
++    static final int PASSES = 200;
++    /** Herd check: the most animals of one kind within HERD_RANGE blocks of one of them after one generation pass (logged for HERD_WIDE too). */
++    static final int HERD_RANGE = 16, HERD_WIDE = 32, HERD_MOST = 4;
++    static final Map<String, Integer> HERD = new TreeMap<>(), WIDE = new TreeMap<>();
+     static final String[] VANILLA = {"cow", "sheep", "pig", "chicken", "rabbit", "horse", "donkey", "goat", "llama", "fox", "wolf",
+             "frog", "bat", "cod", "salmon", "squid", "tropical_fish", "glow_squid", "dolphin", "armadillo"};
+ 
+@@ -83,7 +93,7 @@ final class WildSpawnTest {
+             new Site("plains", Biomes.PLAINS), new Site("forest", Biomes.FOREST), new Site("taiga", Biomes.TAIGA),
+             new Site("river", Biomes.RIVER), new Site("swamp", Biomes.SWAMP), new Site("meadow", Biomes.MEADOW),
+             new Site("windswept_hills", Biomes.WINDSWEPT_HILLS), new Site("savanna", Biomes.SAVANNA), new Site("beach", Biomes.BEACH),
+-            new Site("ocean", Biomes.OCEAN)};
++            new Site("ocean", Biomes.OCEAN), new Site("jungle", Biomes.JUNGLE)};
+     static final MobCategory[] CATS = {MobCategory.CREATURE, MobCategory.AMBIENT, MobCategory.WATER_AMBIENT};
+ 
+     static int made;
+@@ -162,7 +172,7 @@ final class WildSpawnTest {
+         boolean all = true;
+         StringBuilder missing = new StringBuilder();
+         for (String w : WILD) if (!where.containsKey(w)) { all = false; missing.append(w).append(' '); }
+-        ok("every wild animal is on a biome spawn list", all, all ? where.size() + " of 10" : "missing: " + missing);
++        ok("every wild animal is on a biome spawn list", all, all ? where.size() + " of " + WILD.length : "missing: " + missing);
+         if (worstShare >= 0.5) UpgradeArsenal.LOG.warn("WILDSPAWN wild animals hold {}% of the {} spawn list", Math.round(100 * worstShare), worst);
+         ok("wild weight share of every shared creature/water list below 75%", worstShare < 0.75, String.format("worst %.0f%% in %s", 100 * worstShare, worst));
+     }
+@@ -266,7 +276,7 @@ final class WildSpawnTest {
+             level = noiseLevel(server, 20261130L);
+             Map<String, int[]> totals = new TreeMap<>(); // id -> worldgen, chunkgen, tickDay, tickNight, tickCreature
+             for (Site s : SITES) site(level, s, totals);
+-            log("TOTALS (5x5 chunks per site, 10 sites): id worldgen chunkgen_x4 tick_day tick_night creature_cycle");
++            log("TOTALS (5x5 chunks per site, " + SITES.length + " sites): id worldgen chunkgen_x" + PASSES + " tick_day tick_night creature_cycle");
+             for (var e : totals.entrySet()) {
+                 int[] v = e.getValue();
+                 log(String.format("total %-14s %5d %5d %5d %5d %5d%s", e.getKey(), v[0], v[1], v[2], v[3], v[4], wild(e.getKey()) ? "  <- wild" : ""));
+@@ -279,7 +289,8 @@ final class WildSpawnTest {
+                     sb.append(String.format(" %s=%.1f%%", e.getKey(), 100.0 * e.getValue()[slot] / Math.max(1, all)));
+                 log("ambient share " + (slot == 2 ? "day" : "night") + " (" + all + " spawns):" + sb);
+             }
+-            for (String w : WILD) {
++            for (int i = 0; i < MUST; i++) {
++                String w = WILD[i];
+                 if (w.equals("sky_drake")) continue; // the drake comes from its per-player timer (checked above); no player here
+                 int[] v = totals.getOrDefault(w, new int[5]);
+                 int sum = v[0] + v[1] + v[2] + v[3] + v[4];
+@@ -293,6 +304,19 @@ final class WildSpawnTest {
+                 if (wild(e.getKey())) wildC += e.getValue()[0] + e.getValue()[1]; else vanC += e.getValue()[0] + e.getValue()[1];
+             }
+             ok("vanilla creatures not crowded out", vanC > wildC, "worldgen+chunkgen creatures: vanilla " + vanC + ", wild " + wildC);
++            // Herds: the biggest bunch of one kind that a single generation pass left within HERD_RANGE blocks.
++            StringBuilder herds = new StringBuilder();
++            int worstWild = 0;
++            String worstId = "";
++            for (var e : HERD.entrySet()) {
++                herds.append(' ').append(e.getKey()).append('=').append(e.getValue()).append(wild(e.getKey()) ? "*" : "");
++                if (wild(e.getKey()) && e.getValue() > worstWild) { worstWild = e.getValue(); worstId = e.getKey(); }
++            }
++            log("HERD biggest bunch of one creature kind within " + HERD_RANGE + " blocks after one generation pass:" + herds);
++            herds = new StringBuilder();
++            for (var e : WIDE.entrySet()) herds.append(' ').append(e.getKey()).append('=').append(e.getValue()).append(wild(e.getKey()) ? "*" : "");
++            log("HERD the same within " + HERD_WIDE + " blocks:" + herds);
++            ok("wild herds at chunk generation are " + HERD_MOST + " or fewer", worstWild <= HERD_MOST, "biggest " + worstWild + " " + worstId);
+             log("wild mobs by biome where they stand: " + WHERE);
+             ok("wild mobs stand in biomes that list them", unlisted <= WHERE.values().stream().mapToInt(i -> i).sum() / 5,
+                     unlisted + " of " + WHERE.values().stream().mapToInt(i -> i).sum() + " stand just over a biome edge");
+@@ -358,19 +382,26 @@ final class WildSpawnTest {
+         add(totals, Map.of(), gen, 0, sb);
+         log("site " + s.name() + " at " + c.toShortString() + " (" + fit + "/25 chunk centres in the biome) worldgen:" + sb);
+ 
+-        // Extra chunk-generation passes (what a newly generated chunk gets), four per chunk.
++        // Chunk-generation passes (what a newly generated chunk gets). Each pass starts from an empty patch, so it is one
++        // fresh generation of these 25 chunks; the herd figure is taken per pass.
+         RandomSource r = RandomSource.create(s.name().hashCode());
+-        Map<String, Integer> before = census(level, box);
+-        for (int i = 0; i < 4; i++) {
++        Map<String, Integer> sum = new TreeMap<>();
++        for (int i = 0; i < PASSES; i++) {
++            level.getEntities((Entity) null, box, e -> e instanceof Mob).forEach(Entity::discard);
++            WildHerd.clear();
+             for (LevelChunk ch : chunks) {
+                 ChunkPos p = ch.getPos();
+                 BlockPos src = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(p.getMiddleBlockX(), 0, p.getMiddleBlockZ()));
+-                NaturalSpawner.spawnMobsForChunkGeneration(level, src, p, r);
++                NaturalSpawner.spawnMobsForChunkGeneration(genView(level), src, p, r);
+             }
++            for (var e : census(level, box).entrySet()) sum.merge(e.getKey(), e.getValue(), Integer::sum);
++            herds(level, box);
+         }
+         sb = new StringBuilder();
+-        add(totals, before, census(level, box), 1, sb);
+-        log("site " + s.name() + " chunkgen x4:" + sb);
++        add(totals, Map.of(), sum, 1, sb);
++        log("site " + s.name() + " chunkgen x" + PASSES + ":" + sb);
++        fits(level, s, chunks);
++        Map<String, Integer> before;
+ 
+         // Per-tick cycle: ambient and water ambient every tick for one minute, by day and by night.
+         Vec3 player = new Vec3(cp.getMiddleBlockX() + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING, cp.getMiddleBlockX(), cp.getMiddleBlockZ()) + 1, cp.getMiddleBlockZ() + 0.5);
+@@ -443,6 +474,77 @@ final class WildSpawnTest {
+         level.getEntities((Entity) null, box, e -> e instanceof Mob).forEach(Entity::discard);
+     }
+ 
++    /**
++     * The level as chunk generation sees it: a WorldGenRegion answers every entity query with an empty list, so a spawn
++     * rule that counts its own kind nearby never sees anything there. Everything else goes to the real level.
++     */
++    static net.minecraft.world.level.ServerLevelAccessor genView(ServerLevel level) {
++        return (net.minecraft.world.level.ServerLevelAccessor) java.lang.reflect.Proxy.newProxyInstance(WildSpawnTest.class.getClassLoader(),
++                new Class<?>[] {net.minecraft.world.level.ServerLevelAccessor.class}, (proxy, method, args) -> {
++                    if (method.getName().startsWith("getEntities") && List.class.isAssignableFrom(method.getReturnType())) return List.of();
++                    try {
++                        return method.invoke(level, args);
++                    } catch (java.lang.reflect.InvocationTargetException e) {
++                        throw e.getCause();
++                    }
++                });
++    }
++
++    /**
++     * How often a creature of the site's biome list finds a place: of 600 random columns in the chunks whose centre is in
++     * the biome, the share where chunk generation would put one (placement, room for its body, its spawn rule).
++     */
++    static void fits(ServerLevel level, Site s, List<LevelChunk> chunks) {
++        List<LevelChunk> in = new ArrayList<>();
++        for (LevelChunk ch : chunks) {
++            ChunkPos p = ch.getPos();
++            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(p.getMiddleBlockX(), 0, p.getMiddleBlockZ()));
++            if (level.getBiome(top).is(s.biome())) in.add(ch);
++        }
++        if (in.isEmpty()) return;
++        var view = genView(level);
++        RandomSource r = RandomSource.create(s.name().hashCode() + 1);
++        StringBuilder sb = new StringBuilder();
++        for (var w : settings(level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(s.biome())).getMobsToSpawn(MobCategory.CREATURE).unwrap()) {
++            EntityType<?> type = w.value().type();
++            int placed = 0, room = 0, ok = 0, n = 600;
++            for (int i = 0; i < n; i++) {
++                ChunkPos cp = in.get(r.nextInt(in.size())).getPos();
++                int x = cp.getMinBlockX() + r.nextInt(16), z = cp.getMinBlockZ() + r.nextInt(16);
++                BlockPos pos = SpawnPlacements.getPlacementType(type).adjustSpawnPosition(level,
++                        new BlockPos(x, level.getHeight(SpawnPlacements.getHeightmapType(type), x, z), z));
++                if (!SpawnPlacements.isSpawnPositionOk(type, level, pos)) continue;
++                placed++;
++                float width = type.getWidth();
++                double fx = Mth.clamp(x, (double) cp.getMinBlockX() + width, cp.getMinBlockX() + 16.0 - width);
++                double fz = Mth.clamp(z, (double) cp.getMinBlockZ() + width, cp.getMinBlockZ() + 16.0 - width);
++                if (!level.noCollision(type.getSpawnAABB(fx, pos.getY(), fz))) continue;
++                room++;
++                WildHerd.clear();
++                if (SpawnPlacements.checkSpawnRules(type, view, EntitySpawnReason.CHUNK_GENERATION, BlockPos.containing(fx, pos.getY(), fz), r)) ok++;
++            }
++            WildHerd.clear();
++            sb.append(String.format(" %s%s=%d%%(placement %d%%, room %d%%)", id(type), wild(id(type)) ? "*" : "", 100 * ok / n, 100 * placed / n, 100 * room / n));
++        }
++        log("fit " + s.name() + " (" + in.size() + " chunks):" + sb);
++    }
++
++    /** Updates HERD with the biggest bunch of each creature kind now standing in the box. */
++    static void herds(ServerLevel level, AABB box) {
++        List<Entity> all = level.getEntities((Entity) null, box, e -> e instanceof Mob && e.getType().getCategory() == MobCategory.CREATURE);
++        for (Entity a : all) {
++            int n = 0, wide = 0;
++            for (Entity b : all) {
++                if (b.getType() != a.getType()) continue;
++                double d = Math.max(Math.abs(b.getX() - a.getX()), Math.abs(b.getZ() - a.getZ()));
++                if (d <= HERD_RANGE) n++;
++                if (d <= HERD_WIDE) wide++;
++            }
++            HERD.merge(id(a.getType()), n, Math::max);
++            WIDE.merge(id(a.getType()), wide, Math::max);
++        }
++    }
++
+     /** NaturalSpawner.spawnCategoryForChunk + spawnCategoryForPosition, with a virtual player at {@code player}. */
+     static void tickSpawn(MobCategory cat, ServerLevel level, LevelChunk chunk, Vec3 player) {
+         RandomSource rnd = level.getRandom();
+diff --git a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/crane.json b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/crane.json
+index 3b311fb..0d8569f 100644
+--- a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/crane.json
++++ b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/crane.json
+@@ -16,7 +16,7 @@
+         "min_inclusive": 1,
+         "max_inclusive": 3
+       },
+-      "weight": 3
++      "weight": 6
+     }
+   ]
+ }
+diff --git a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wall_stag.json b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wall_stag.json
+index 9f947ea..4b63a8e 100644
+--- a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wall_stag.json
++++ b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wall_stag.json
+@@ -19,7 +19,7 @@
+         "min_inclusive": 2,
+         "max_inclusive": 4
+       },
+-      "weight": 4
++      "weight": 8
+     }
+   ]
+ }
+diff --git a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild3_mountain_ram.json b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild3_mountain_ram.json
+index 3ce3657..964e579 100644
+--- a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild3_mountain_ram.json
++++ b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild3_mountain_ram.json
+@@ -12,10 +12,10 @@
+       "type": "upgradearsenal:mountain_ram",
+       "count": {
+         "type": "minecraft:uniform",
+-        "min_inclusive": 1,
++        "min_inclusive": 2,
+         "max_inclusive": 3
+       },
+-      "weight": 4
++      "weight": 6
+     }
+   ]
+ }
+diff --git a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild3_paradis_boar.json b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild3_paradis_boar.json
+index 7cbac1b..618f098 100644
+--- a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild3_paradis_boar.json
++++ b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild3_paradis_boar.json
+@@ -15,7 +15,7 @@
+         "min_inclusive": 2,
+         "max_inclusive": 4
+       },
+-      "weight": 4
++      "weight": 10
+     }
+   ]
+ }
+diff --git a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild6_hxh_foxbear.json b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild6_hxh_foxbear.json
+index b1482ec..a865630 100644
+--- a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild6_hxh_foxbear.json
++++ b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild6_hxh_foxbear.json
+@@ -14,7 +14,7 @@
+         "min_inclusive": 2,
+         "max_inclusive": 2
+       },
+-      "weight": 1
++      "weight": 2
+     }
+   ]
+ }
+diff --git a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild6_hxh_great_stamp.json b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild6_hxh_great_stamp.json
+index 406fcb0..5b47e9a 100644
+--- a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild6_hxh_great_stamp.json
++++ b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild6_hxh_great_stamp.json
+@@ -13,9 +13,9 @@
+       "count": {
+         "type": "minecraft:uniform",
+         "min_inclusive": 2,
+-        "max_inclusive": 4
++        "max_inclusive": 3
+       },
+-      "weight": 5
++      "weight": 8
+     }
+   ]
+ }
+diff --git a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild7_hxh_bubble_horse.json b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild7_hxh_bubble_horse.json
+index ab3e167..0a640b6 100644
+--- a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild7_hxh_bubble_horse.json
++++ b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild7_hxh_bubble_horse.json
+@@ -14,9 +14,9 @@
+       "count": {
+         "type": "minecraft:uniform",
+         "min_inclusive": 1,
+-        "max_inclusive": 1
++        "max_inclusive": 2
+       },
+-      "weight": 3
++      "weight": 5
+     }
+   ]
+ }
+diff --git a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild8_okapi.json b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild8_okapi.json
+index 41a8a5b..0c1355f 100644
+--- a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild8_okapi.json
++++ b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild8_okapi.json
+@@ -17,7 +17,7 @@
+         "min_inclusive": 1,
+         "max_inclusive": 2
+       },
+-      "weight": 4
++      "weight": 6
+     }
+   ]
+ }
+diff --git a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild_crow.json b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild_crow.json
+index 4343476..5178380 100644
+--- a/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild_crow.json
++++ b/src/main/resources/data/upgradearsenal/neoforge/biome_modifier/wild_crow.json
+@@ -14,8 +14,8 @@
+       "type": "upgradearsenal:crow",
+       "count": {
+         "type": "minecraft:uniform",
+-        "min_inclusive": 3,
+-        "max_inclusive": 6
++        "min_inclusive": 2,
++        "max_inclusive": 4
+       },
+       "weight": 6
+     }
+-- 
+2.49.0.windows.1
+

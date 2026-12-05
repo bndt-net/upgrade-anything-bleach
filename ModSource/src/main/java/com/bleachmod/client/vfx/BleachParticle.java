@@ -105,6 +105,10 @@ public class BleachParticle extends SingleQuadParticle {
     /** The follow offset is in the body's frame (x right, y up, z back), turned with its body yaw every tick. */
     boolean bodyLocal;
     double bodyX, bodyY, bodyZ;
+    /** The caster's own first-person view ({@link VfxOwnView}): faded near the eye, never larger than its distance allows. */
+    boolean nearFade;
+    /** This frame's largest half size (set in {@link #extract} for a near-faded particle). */
+    private float sizeCap = Float.MAX_VALUE;
 
     protected BleachParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
         super(level, x, y, z, sprites.first());
@@ -268,7 +272,7 @@ public class BleachParticle extends SingleQuadParticle {
 
     @Override
     public float getQuadSize(float partial) {
-        return Mth.lerp(VfxTune.ease(sizeEase, life01(partial)), sizeFrom, sizeTo);
+        return Math.min(sizeCap, Mth.lerp(VfxTune.ease(sizeEase, life01(partial)), sizeFrom, sizeTo));
     }
 
     @Override
@@ -303,6 +307,13 @@ public class BleachParticle extends SingleQuadParticle {
         }
         if (fadeOut > 0f && t > 1f - fadeOut) {
             a *= VfxTune.ease(VfxTune.SMOOTH, (1f - t) / fadeOut);
+        }
+        if (nearFade) {
+            Vec3 c = camera.position();
+            double ex = Mth.lerp(partial, xo, x) - c.x, ey = Mth.lerp(partial, yo, y) - c.y, ez = Mth.lerp(partial, zo, z) - c.z;
+            double d = Math.sqrt(ex * ex + ey * ey + ez * ez);
+            a *= VfxOwnView.nearAlpha(d);
+            sizeCap = VfxOwnView.sizeCap(d);
         }
         if (a <= 0.01f) {
             return;

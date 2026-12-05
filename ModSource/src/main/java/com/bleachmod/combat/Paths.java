@@ -85,7 +85,7 @@ public final class Paths {
 
     /** Takes {@code perSecond} Reiatsu (a negative amount gives it back, up to the maximum). Returns the new data. */
     static SoulData drain(ServerPlayer player, SoulData data, float perSecond) {
-        if (perSecond == 0f || player.isCreative()) {
+        if (perSecond == 0f || Unbound.free(player)) {
             return data;
         }
         SoulData next = data.withReiatsu(Math.clamp(data.reiatsu() - perSecond, 0f, Math.max(data.reiatsu(), Progression.maxReiatsu(player))));

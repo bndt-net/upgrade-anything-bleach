@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -75,10 +76,10 @@ public final class Progression {
     private static final int SHUNPO_DISCOUNT_RANK = 3;
     private static final float SHUNPO_DISCOUNT_MULTIPLIER = 0.75f;
     /**
-     * Highest stage per path (Fullbring ends at stage 3; the Hollow goes to Resurrección, stage 4). Index = PATH_
-     * constant: none, Soul Reaper, Quincy, Fullbringer, Hollow.
+     * Highest stage per path: every path goes to stage 4 (the Fullbringer's True Fullbring since 2026-12-05; the Hollow's
+     * Resurrección). Index = PATH_ constant: none, Soul Reaper, Quincy, Fullbringer, Hollow.
      */
-    private static final int[] MAX_STAGE_BY_PATH = {Stage.VISORED, Stage.VISORED, Stage.VISORED, Stage.BANKAI, Stage.VISORED};
+    private static final int[] MAX_STAGE_BY_PATH = {Stage.VISORED, Stage.VISORED, Stage.VISORED, Stage.VISORED, Stage.VISORED};
 
     private static final double DAMAGE_PER_LEVEL = 0.1;
     private static final double HEALTH_PER_LEVEL = 0.2;
@@ -383,6 +384,72 @@ public final class Progression {
     }
 
     /**
+     * Moves a player to {@code path} whatever they were (an operator's {@code /bleach path}; PATH_NONE makes them an
+     * un-awakened Human). Unlike {@link #choosePath} it never refuses, asks no gate and announces nothing, and it does
+     * everything a change of role does in play (the pack's Fate Die, compat.arsenal.RoleRoll):
+     * <ul>
+     * <li>the old path's items are taken ({@link PathKit#clear}: bound swords, Cross and bows, Focus, Bound Mask and
+     * Sealed Blade; inventory and charm slots);</li>
+     * <li>release and mask end, the sword-bound unlocks ({@link SoulData#FLAG_JINZEN}, {@link SoulData#FLAG_VASTO_SLAIN})
+     * are forgotten, the rank goes unless the new path is Soul Reaper, the skill tree is wiped (points refunded) and the
+     * {@link #onForsake} listeners run (Combat: Devoured points, Hierro, claws);</li>
+     * <li>the new path starts at stage 1 with a full pool (a Human: stage 0, Reiatsu 0); spirit level and XP are kept;</li>
+     * <li>the new path's starter is handed over ({@link PathKit#give}).</li>
+     * </ul>
+     * The data is stored once, so {@link #onAwakened} is told only if the awakened state really flipped. A player with
+     * no discipline yet (a Human, or {@link SoulData#isUndecided()}) keeps their skill tree, as with {@link #choosePath}.
+     * Already on {@code path}: nothing changes, except that a missing starter is handed over again. Returns true if the
+     * path changed. Server only.
+     */
+    public static boolean changePath(ServerPlayer player, int path) {
+        path = Math.clamp(path, SoulData.PATH_NONE, SoulData.MAX_PATH);
+        SoulData data = get(player);
+        int old = effectivePath(data);
+        boolean same = path == SoulData.PATH_NONE ? !data.isAwakened() && old == path : data.isAwakened() && old == path;
+        if (same) {
+            if (data.path() != path) {
+                set(player, data.withPath(path)); // old save: store the path it already counted as
+            }
+            if (!PathKit.carries(player, path)) {
+                PathKit.give(player, path);
+            }
+            return false;
+        }
+        SoulData next = data.withPath(path).withoutFlag(SoulData.FLAG_JINZEN | SoulData.FLAG_VASTO_SLAIN)
+                .withRelease(0).withMasked(false);
+        if (path == SoulData.PATH_NONE) {
+            next = next.withStage(Stage.HUMAN).withRank(0).withReiatsu(0f);
+        } else {
+            next = next.withStage(Stage.SOUL_REAPER);
+            if (path != SoulData.PATH_SOUL_REAPER) {
+                next = next.withRank(0);
+            }
+            next = next.withReiatsu(maxReiatsu(player, next));
+        }
+        set(player, next);
+        applyAttributes(player, next);
+        shed(player, old);
+        PathKit.give(player, path);
+        return true;
+    }
+
+    /**
+     * What leaving {@code oldPath} takes besides the data, for a caller that has just stored the new {@link SoulData}
+     * itself ({@link #changePath}, {@code /bleach path undecided}): the path's items ({@link PathKit#clear}), the skill
+     * tree (wiped, points refunded) and the {@link #onForsake} listeners. Nothing for PATH_NONE. Server only.
+     */
+    public static void shed(ServerPlayer player, int oldPath) {
+        if (oldPath == SoulData.PATH_NONE) {
+            return;
+        }
+        PathKit.clear(player, oldPath);
+        Skills.reset(player);
+        for (var listener : FORSAKE_LISTENERS) {
+            listener.accept(player);
+        }
+    }
+
+    /**
      * The Hollow path's own items, by id (Combat registers them; looked up at use time so this lane imports nothing of
      * theirs): the Bound Mask and the Sealed Blade. {@link #forsake} takes them from the inventory and the charm slots.
      */
@@ -444,7 +511,7 @@ public final class Progression {
         }
     }
 
-    /** Highest stage the player's path allows (Fullbring stops at stage 3; no discipline yet stops at stage 1). */
+    /** Highest stage the player's path allows (no discipline yet stops at stage 1). */
     public static int maxStage(SoulData data) {
         if (data.isUndecided()) {
             return Stage.SOUL_REAPER;
@@ -455,9 +522,7 @@ public final class Progression {
     /** Takes {@code cost} Reiatsu if the player has it. Returns false (and changes nothing) otherwise. */
     public static boolean spend(ServerPlayer player, float cost) {
         SoulData data = get(player);
-        if (player.isCreative()) {
-            return data.isAwakened();
-        }
+        // Creative pays like anyone: the bar a Creative player sees is the bar that is spent (owner report 2026-12-05).
         if (!data.isAwakened() || data.reiatsu() < cost) {
             player.sendOverlayMessage(Component.translatable("message.bleachmod.no_reiatsu"));
             return false;
@@ -620,13 +685,27 @@ public final class Progression {
             return;
         }
         float next = Math.clamp(data.reiatsu() + reiatsuPerSecond(player, data) * UPDATE_INTERVAL / 20f, 0f, max);
-        // Creative keeps every form up: upkeep never collapses a release there (combat.Unbound).
-        if (next <= 0f && !player.isCreative() && (data.release() != 0 || data.masked())) {
+        // Creative too: an empty bar ends the form there as well (owner report 2026-12-05).
+        if (next <= 0f && (data.release() != 0 || data.masked())) {
             // Out of energy: every active form collapses.
             data = data.withRelease(0).withMasked(false);
             player.sendOverlayMessage(Component.translatable("message.bleachmod.exhausted"));
         }
         set(player, data.withReiatsu(next));
+    }
+
+    /**
+     * A player died: every form ends (release sealed, mask off), on every path, so nobody respawns still in Bankai,
+     * Vollstandig, a Fullbring form or the mask because {@link SoulData} is kept through death. Reiatsu is left as it
+     * was. Listened at the lowest priority: a death that something cancelled (a skill's death save) ends nothing.
+     */
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            SoulData data = get(player);
+            if (data.release() != 0 || data.masked()) {
+                set(player, data.withRelease(0).withMasked(false));
+            }
+        }
     }
 
     private Progression() {

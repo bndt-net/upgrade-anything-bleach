@@ -8,12 +8,16 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.Level;
 
 /**
  * The Arrancar's Sealed Blade ({@code arrancar_zanpakuto}, Design/Paths.md): drawn into the main hand with the release
@@ -43,6 +47,18 @@ public class SealedBladeItem extends Item {
             stack.setCount(0);
             player.sendOverlayMessage(Component.translatable("message.bleachmod.hollow.blade_fades"));
         }
+    }
+
+    /** Right click: Cero Doble (the blade held up swallows a shot); sneaking: Descorrer (Hollow.useBlade). */
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            Hollow.useBlade(serverPlayer);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override

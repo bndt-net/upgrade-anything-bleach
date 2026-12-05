@@ -59,7 +59,7 @@ final class Quincy {
         int stage = Unbound.stage(player); // every stage gate is open in Creative
         switch (ability) {
             case RELEASE -> {
-                if (player.isShiftKeyDown() && stage >= Stage.BANKAI) {
+                if (releaseKey(player)) {
                     toggleVollstandig(player);
                 } else {
                     toggleBow(player);
@@ -67,15 +67,15 @@ final class Quincy {
                 return CombatStats.COOLDOWN_RELEASE;
             }
             case SPECIAL -> {
-                PathTechniques.use(player, special(player, player.isShiftKeyDown()));
+                PathTechniques.use(player, special(player));
                 return 0;
             }
             case SHUNPO -> {
-                PathTechniques.use(player, shunpo(player, player.isShiftKeyDown()));
+                PathTechniques.use(player, PathTechnique.HIRENKYAKU);
                 return 0;
             }
             case MASK -> {
-                PathTechnique art = mask(player, player.isShiftKeyDown());
+                PathTechnique art = mask(player);
                 if (art == PathTechnique.BLUT_VENE) {
                     return toggleVene(player);
                 }
@@ -97,9 +97,19 @@ final class Quincy {
         return 0;
     }
 
-    /** V: Pfeil Burst at stage 1, Licht Regen from stage 2 (wider in Vollständig); Sneak + V: the Seele Schneider cut. */
-    static PathTechnique special(Player player, boolean sneak) {
-        if (sneak) {
+    // One set of keys (reworked 2026-12-05): the stage, what is in the hand and Vollständig pick what a key does.
+
+    /**
+     * Z: true for Vollständig (from stage 3 with the bow already in hand: enter it, or leave it), false for the bow
+     * (draw it; below stage 3, dismiss it).
+     */
+    static boolean releaseKey(Player player) {
+        return Unbound.stage(player) >= Stage.BANKAI && holdsBow(player);
+    }
+
+    /** V: Pfeil Burst at stage 1, Licht Regen from stage 2 (wider in Vollständig); with a Seele Schneider in the main hand, its cut. */
+    static PathTechnique special(Player player) {
+        if (player.getMainHandItem().is(CombatItems.SEELE_SCHNEIDER.get())) {
             return PathTechnique.SEELE_SLASH;
         }
         if (Unbound.stage(player) < Stage.SHIKAI) {
@@ -108,22 +118,14 @@ final class Quincy {
         return vollstandig(player) ? PathTechnique.LICHT_REGEN_VOLLSTANDIG : PathTechnique.LICHT_REGEN;
     }
 
-    /** B: Hirenkyaku; Sneak + B: Hirenkyaku at stage 1, Heizen at stage 2, Sankt Zwinger from stage 3. */
-    static PathTechnique shunpo(Player player, boolean sneak) {
-        int stage = Unbound.stage(player);
-        if (!sneak || stage < Stage.SHIKAI) {
-            return PathTechnique.HIRENKYAKU;
-        }
-        return stage >= Stage.BANKAI ? PathTechnique.SANKT_ZWINGER : PathTechnique.HEIZEN;
-    }
-
     /**
-     * N: Blut Vene (Heizen while it is still locked below its level); Sneak + N: Gritz, or Sklaverei in Vollständig at
-     * stage 4.
+     * N: Blut Vene (Heizen while it is still locked below its level); in Vollständig, Sankt Zwinger (Blut Vene is still
+     * on the guard key there, {@link Stances}). Gritz is the Ginto tube only. Sklaverei opens Vollständig at stage 4
+     * ({@link #vollstandigOn}).
      */
-    static PathTechnique mask(Player player, boolean sneak) {
-        if (sneak) {
-            return Unbound.stage(player) >= Stage.VISORED && vollstandig(player) ? PathTechnique.SKLAVEREI : PathTechnique.GRITZ;
+    static PathTechnique mask(Player player) {
+        if (vollstandig(player)) {
+            return PathTechnique.SANKT_ZWINGER;
         }
         boolean veneOpen = Unbound.active(player) || Progression.get(player).level() >= PathStats.BLUT_VENE_LEVEL;
         return veneOpen || veneActive(player) ? PathTechnique.BLUT_VENE : PathTechnique.HEIZEN;
@@ -268,10 +270,10 @@ final class Quincy {
 
     static boolean canBlutVene(ServerPlayer player, ServerLevel level) {
         SoulData data = Progression.get(player);
-        if (Unbound.active(player)) {
-            return true; // Creative: no level gate, no Reiatsu floor
+        if (Unbound.free(player)) {
+            return true; // Creative with no Reiatsu bar: no level gate, no Reiatsu floor
         }
-        if (data.level() < PathStats.BLUT_VENE_LEVEL) {
+        if (!Unbound.active(player) && data.level() < PathStats.BLUT_VENE_LEVEL) { // Creative: no level gate
             player.sendOverlayMessage(Component.translatable("message.bleachmod.quincy.vene_locked", PathStats.BLUT_VENE_LEVEL));
             return false;
         }
@@ -316,6 +318,23 @@ final class Quincy {
         Unbound.setPathForm(player, SoulData.PATH_QUINCY, VOLLSTANDIG_RELEASE);
         HOPS.put(player.getUUID(), PathStats.VOLLSTANDIG_HOPS);
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, player.getSoundSource(), 1f, 1.4f);
+        // Letzt Stil (stage 4): the form opens with Sklaverei whenever it is rested and can be paid for; else without it.
+        if (Unbound.stage(player) >= Stage.VISORED) {
+            Delayed.after(1, () -> openWithSklaverei(player)); // a tick later: one technique at a time (PathTechniques.use)
+        }
+    }
+
+    private static void openWithSklaverei(ServerPlayer player) {
+        if (!player.isAlive() || !vollstandig(player) || sklavereiActive(player)) {
+            return;
+        }
+        var ready = PathTechniques.readyTimes(player.getUUID());
+        Long at = ready == null ? null : ready.get(PathTechnique.SKLAVEREI);
+        boolean rested = at == null || player.level().getGameTime() >= at;
+        boolean paid = Unbound.free(player) || Progression.get(player).reiatsu() >= PathStats.COST_SKLAVEREI;
+        if (rested && paid) {
+            PathTechniques.use(player, PathTechnique.SKLAVEREI);
+        }
     }
 
     static void sklaverei(ServerPlayer player, ServerLevel level) {
@@ -442,9 +461,15 @@ final class Quincy {
         }
         data = Paths.drain(player, data, drain);
         if (!own) {
-            return; // borrowed in Creative: free, and the ladder is not this player's
+            // Borrowed in Creative: the ladder is not this player's. An empty Reiatsu bar still ends Blut Vene
+            // (Unbound.settle ends the borrowed Vollständig).
+            if (veneActive(player) && !Unbound.free(player) && data.reiatsu() <= 0f) {
+                VENE.remove(player.getUUID());
+                player.sendOverlayMessage(Component.translatable("message.bleachmod.exhausted"));
+            }
+            return;
         }
-        if (data.reiatsu() <= 0f && !player.isCreative() && (veneActive(player) || data.release() != 0)) {
+        if (data.reiatsu() <= 0f && (veneActive(player) || data.release() != 0)) {
             VENE.remove(player.getUUID());
             Progression.set(player, data.withRelease(0));
             player.sendOverlayMessage(Component.translatable("message.bleachmod.exhausted"));

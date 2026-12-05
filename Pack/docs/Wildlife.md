@@ -51,7 +51,7 @@ The id `cursed_corpse` is already taken by the relic ally (`Relics.CORPSE`), so 
 ### Great Stamp (`great_stamp`)
 
 - **Look**: a boar twice the size of a Paradis Boar with a huge flat snout that covers most of its face, small eyes high on the head.
-- **Where**: herds of 2 to 4 in taiga and swamp biomes (biome modifier). The Paradis Boar already holds the forests and plains (`#minecraft:is_forest`, `#c:is_plains`), so the two do not share ground. One sure herd beside `hxh_exam_site`. Cap: 6 within 48 blocks.
+- **Where**: herds of 2 to 3 in taiga and swamp biomes (biome modifier, weight 8). The Paradis Boar already holds the forests and plains (`#minecraft:is_forest`, `#c:is_plains`), so the two do not share ground. One sure herd beside `hxh_exam_site`. Cap: 4 within 48 blocks (also at chunk generation, `WildHerd`).
 - **Behaviour**: neutral. It grazes until hurt, or until a player sprints within 5 blocks; then it lowers its snout and charges in a straight line (1.8 times speed, 7 damage, knockback 3). It calms down after 10 seconds with no target.
 - **Weak spot**: the snout is armour, the forehead is not. A critical hit (a falling strike) deals 3 times damage; every other hit deals half.
 - **Drops**: 2 to 4 `great_stamp_pork` (3 hunger, 0.3), cooked to `roast_great_stamp` (10 hunger, 0.8). Breeds with carrots.
@@ -106,6 +106,7 @@ The seafood of this mod's Paradis. A lobster is not a fish, but it is the catch 
 ## Rules for all eight
 
 - **Caps are part of the spawn rule**, as in `WildCrowKoi.crowSpawnOk`: count the same kind nearby and refuse above the cap.
+- **Vanilla rates (patch 0031)**: land animals carry vanilla-like weights (Paradis Boar 10, Wall Stag 8, Great Stamp 8, Mountain Ram 6, Crane 6, Okapi 6, Bubble Horse 5, Foxbear 2) and groups of at most 4. A cap that counts animals sees nothing at chunk generation (a `WorldGenRegion` has no entities), so every land animal's rule ends with `WildHerd.room` or `WildHerd.gen`, which remembers the spawns of the session and holds a kind to its cap there too (4 within 32 blocks for boar, ram, stag and crane).
 - **Server decides** bonding, training rewards, card gifts and the fishing fight. The client only animates.
 - **Scaling**: none of these is a hostile mob (`Enemy`), so `Scaling` leaves them alone. Keep it that way for the Great Stamp and the adult Foxbear.
 - **Art is hand-made**: GeckoLib models and textures drawn for this pack; nothing copied from official artwork.
@@ -154,7 +155,7 @@ What to try: `ToTest/parts/hxh-more-passive-mobs.md`.
 ### Bubble Horse (`bubble_horse`)
 
 - **Look**: a slight horse in pale mint with a red zigzag blaze, a tube muzzle that flares like a blowpipe, bulging side eyes and a pale yellow-green cloud of a tail.
-- **Where**: alone in `#minecraft:is_badlands`, `#minecraft:is_savanna` and `#minecraft:is_hill` (weight 3). Cap: 2 within 64 blocks. One is kept beside the `GREED_ISLAND` site (8 blocks outside it), replaced 2 days after the last was placed if none is about.
+- **Where**: alone in `#minecraft:is_badlands`, `#minecraft:is_savanna` and `#minecraft:is_hill` (weight 5, 1 to 2). Cap: 2 within 64 blocks. One is kept beside the `GREED_ISLAND` site (8 blocks outside it), replaced 2 days after the last was placed if none is about.
 - **Behaviour**: it notices a walking player at 9 blocks, a sneaking one at 6 blocks in front and 1.5 behind. It blows for 0.8 s, leaving a bubble cloud (radius 3, 6 s) between itself and the player, then bolts for 6 s. A player who enters the cloud without sneaking bursts it: a bang and Slowness IV for 2.5 s (canon: the pops are a diversion to cover its escape). It can blow again after 5 s.
 - **Use**: right-clicked with an empty hand it turns into a Greed Island card of rank C or lower, like the stag beetle (the card table has no No. 585). Drops 0 to 1 leather. No food, no breeding.
 
@@ -168,7 +169,7 @@ What to try: `ToTest/parts/hxh-more-passive-mobs.md`.
 ### Small-billed Swan (`small_billed_swan`)
 
 - **Look**: a white swan with a long, thin, pale tan bill and no black on the face.
-- **Where**: `#minecraft:is_river`, `#minecraft:is_badlands`, `#c:is_swamp` (weight 6, 2 to 4), on water or on a bank within 4 blocks of it, and only where an ore block (`#c:ores`) lies within 12 blocks below, checked in a 3 x 3 grid of columns 3 blocks apart (canon: it lives only around certain mining areas). Cap: 6 within 48 blocks.
+- **Where**: `#minecraft:is_river`, `#minecraft:is_badlands`, `#c:is_swamp` (weight 6, 2 to 4), on water or on a bank within 4 blocks of it, and only where an ore block (`#c:ores`) lies within 12 blocks below, checked in a 3 x 3 grid of columns 3 blocks apart (canon: it lives only around certain mining areas). Cap: 4 within 48 blocks.
 - **Behaviour**: swims, preens, walks the bank. Once a day at first light (day clock 23200 to 500, so sleeping does not skip it) each grown swan under open sky flies a circle of radius 10, 10 blocks up, out to the east and lands where it took off (canon: the flock flies into the sunrise every morning).
 - **Drops**: 1 to 2 feathers. Breeds with wheat seeds or seagrass. No fall damage.
 
@@ -198,7 +199,7 @@ Compiled, not played, not committed. What to try: `ToTest/parts/aot-jjk-passive-
 ### Okapi (`okapi`)
 
 - **Look**: horse-sized, long thick neck, big leaf-shaped ears, two short horns, large dark eyes, chocolate coat, pale grey cheeks, white stripes across the haunches and the tops of the legs, white lower legs with a dark band over each hoof.
-- **Where**: 1 to 2 in `#minecraft:is_jungle` and `minecraft:dark_forest` (weight 4), on grass in daylight. Cap: 3 within 64 blocks.
+- **Where**: 1 to 2 in `#minecraft:is_jungle` and `minecraft:dark_forest` (weight 6), on grass in daylight. Cap: 3 within 64 blocks.
 - **Behaviour**: moves off from a walking player within 10 blocks (1.3 times its speed, 1.9 times when close) and panics at 2.0 times when hurt. A sneaking player, or one holding leaves, does not frighten it. Browses with its head down now and then.
 - **Use**: follows and breeds with any leaves (`#minecraft:leaves`). Drops 1 to 2 leather.
 

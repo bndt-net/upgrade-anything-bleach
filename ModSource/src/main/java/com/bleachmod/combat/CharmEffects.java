@@ -1,6 +1,7 @@
 package com.bleachmod.combat;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -158,13 +159,35 @@ public final class CharmEffects {
             event.setAmount(event.getAmount() * CombatStats.EYEPATCH_MELEE_MULTIPLIER);
         }
         if (event.getSource().getEntity() instanceof Player attacker && attacker != victim) {
-            if (ModKeys.tierOf(victim) > 0 && Charms.has(attacker, CombatItems.FANG_NECKLACE.get())) {
+            if (ModKeys.tierOf(victim) > 0 && Charms.has(attacker, CombatItems.FANG_NECKLACE.get())
+                    && fangApplies(attacker, victim, !Techniques.dealing && event.getSource().getDirectEntity() == attacker)) {
                 event.setAmount(event.getAmount() + CombatStats.FANG_HOLLOW_DAMAGE);
             }
             if (limiter(attacker)) {
                 event.setAmount(event.getAmount() * CombatStats.LIMITER_DAMAGE_MULTIPLIER);
             }
         }
+    }
+
+    /** Fang Necklace, techniques and shots: attacker and victim to the game time of the last bonus. */
+    private static final Map<Long, Long> FANG_AT = new HashMap<>();
+
+    /** Every sword blow; a technique or shot on one target at most once per {@link CombatStats#FANG_TECHNIQUE_INTERVAL}. */
+    private static boolean fangApplies(Player attacker, LivingEntity victim, boolean melee) {
+        if (melee) {
+            return true;
+        }
+        long now = attacker.level().getGameTime();
+        long key = ((long) attacker.getId() << 32) | (victim.getId() & 0xFFFFFFFFL);
+        Long last = FANG_AT.get(key);
+        if (last != null && now >= last && now - last < CombatStats.FANG_TECHNIQUE_INTERVAL) {
+            return false;
+        }
+        if (FANG_AT.size() > 512) {
+            FANG_AT.clear();
+        }
+        FANG_AT.put(key, now);
+        return true;
     }
 
     /** Remembers when a player last took damage (Chappy Keychain). Called with damage that went through. */

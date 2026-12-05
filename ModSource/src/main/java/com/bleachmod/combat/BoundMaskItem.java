@@ -23,8 +23,9 @@ import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 /**
- * The Hollow's own mask (Design/Paths.md, "Becoming a Hollow, and its items"): soul-bound and kept on death like the
- * Fullbring Focus ({@link PathEvents}), and it must be carried (inventory or a charm slot) for the Hollow keys to work.
+ * The Hollow's own mask as an item. RETIRED for play on 2026-12-05 (owner: a Hollow is born with its mask): nothing
+ * hands it out, no key asks for it, and one found in a survival inventory removes itself. It stays registered as a
+ * Creative tool. It used to be the path's carried item (Design/Paths.md, "Becoming a Hollow, and its items").
  * One item with two looks: the whole mask ("Bound Mask") at stages 1 and 2, the jaw fragment ("Mask Remnant") from
  * stage 3, picked by the first flag of {@code minecraft:custom_model_data}, which the holder's stage sets while the
  * mask is in their inventory. Never worn on the head. In Creative, held in the main hand, it lends the Hollow keys
@@ -65,6 +66,12 @@ public class BoundMaskItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         if (owner instanceof Player player && player.tickCount % 20 == 0) {
+            if (!player.isCreative()) {
+                // Retired 2026-12-05: a Hollow is born with its mask and needs no item. A mask left in an inventory by an
+                // older save goes; in Creative it stays as the tool that lends the Hollow keys (Unbound.lends).
+                stack.setCount(0);
+                return;
+            }
             match(stack, Progression.get(player));
         }
     }

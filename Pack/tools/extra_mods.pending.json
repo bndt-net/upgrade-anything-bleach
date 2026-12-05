@@ -6,24 +6,9 @@
   "iris": "Iris 1.11.7 is the only Iris for 26.3; current Sodium (0.9.3+) declares it incompatible and Distant Horizons 3.4.0 crashes against it.",
   "complementary-reimagined": "Shader pack; needs Iris.",
   "euphoria-patches": "Patches the Complementary shader; needs Iris.",
-  "chunks-fade-in": "Upstream 3.0.29 crashes on world join with Distant Horizons 3.4.0 (its Distant Horizons mixins target the 3.3.x renderer). Not listed as a Modrinth download; a patched build that fixes it is in Pack/patched-mods/chunksfadein/ and can be bundled under overrides/mods (see bundled_builds)."
+  "chunks-fade-in": "Left out (owner request 2026-12-05: \"lets just use distant horizons so remove chunks fade in\"). Upstream 3.0.29 crashes on world join with Distant Horizons 3.4.0; a patched build is kept in Pack/patched-mods/chunksfadein/ but no longer ships."
  },
- "bundled_builds": [
-  {
-   "project": "chunks-fade-in",
-   "title": "Chunks Fade In (patched for Distant Horizons 3.4.0)",
-   "version": "3.0.29-26.3-dh340fix",
-   "file": "chunksfadein-neoforge-3.0.29-26.3-dh340fix.jar",
-   "folder": "Pack/patched-mods/chunksfadein",
-   "target": "overrides/mods",
-   "client": "required",
-   "server": "unsupported",
-   "size": 416148,
-   "sha1": "a836ef28459b12bbccd2bd99b2491a4bb138469b",
-   "license": "GPL-3.0-only (ship the patch or source zip from the same folder)",
-   "note": "Not read by build_packs.py. Client-tested with this set on 2026-12-04; see the folder's README.md."
-  }
- ],
+ "bundled_builds": [],
  "files": [
   {
    "project": "ct-overhaul-village",

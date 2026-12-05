@@ -278,7 +278,8 @@ public final class AwakenTest extends GameTestInstance {
 
     /**
      * Outside Creative the server refuses every purchase and reset from a player who has not awakened. In Creative
-     * every tab is open to anyone, free (owner ruling 2026-12-04: Creative has every attack).
+     * every tab is open to anyone, but points still count (owner report 2026-12-05): a level-0 Creative player has the
+     * awakening's point, so after one purchase a path's node waits for points, and after a reset it is open again.
      */
     private static void unawakenedPurchaseRefused(GameTestHelper helper) {
         Node root = sharedRoot(helper);
@@ -299,9 +300,11 @@ public final class AwakenTest extends GameTestInstance {
         helper.assertTrue(Skills.buy(creative, root.id()) == null, "creative: a shared node is sold before awakening");
         helper.assertValueEqual(Skills.rank(creative, root.id()), 1, "creative: rank after the purchase");
         Node quincy = pathNode(helper, SoulData.PATH_QUINCY);
-        helper.assertValueEqual(Skills.lock(creative, quincy), Skills.Lock.NONE, "creative: a path's node is open before awakening");
+        helper.assertValueEqual(Skills.lock(creative, quincy), Skills.Lock.POINTS, "creative: points still count before awakening");
         helper.assertTrue(Skills.respec(creative) == null, "creative: a reset works before awakening");
         helper.assertTrue(Skills.get(creative).isEmpty(), "creative: no ranks after the reset");
+        helper.assertValueEqual(Skills.lock(creative, quincy), quincy.requires().isEmpty() ? Skills.Lock.NONE : Skills.Lock.REQUIRES,
+                "creative: a path's tab is open before awakening");
         helper.assertFalse(Progression.get(creative).isAwakened(), "creative: buying does not awaken the player");
 
         // Once awakened (no discipline yet) the shared node is sold and a path's node is not.

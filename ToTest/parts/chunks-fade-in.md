@@ -11,6 +11,8 @@ from the profile folder.
 
 ## 1. Chunks Fade In with Distant Horizons (the patched mod)
 
+**Skip this section: Chunks Fade In was taken out of the pack on 2026-12-05 (Distant Horizons only).**
+
 - **Join a world.**
   - Should happen: the world loads normally. This is where the unpatched mod crashed.
   - Failure: crash or a frozen loading screen.

@@ -160,7 +160,7 @@ public final class Stances {
             return 0;
         }
         float cost = strikeCost(player);
-        if (!Unbound.active(player) && Progression.get(player).reiatsu() < cost) {
+        if (!Unbound.free(player) && Progression.get(player).reiatsu() < cost) {
             say(player, "strike_low", name("strike", keys), Math.round(cost));
             return 0;
         }
@@ -230,7 +230,7 @@ public final class Stances {
         }
         int keys = Unbound.keys(player);
         float cost = strikeCost(player);
-        boolean free = Unbound.active(player);
+        boolean free = Unbound.free(player);
         if (!free) {
             SoulData data = Progression.get(player);
             if (data.reiatsu() < cost) {
@@ -332,7 +332,7 @@ public final class Stances {
             say(player, "unawakened");
             return 0;
         }
-        if (!Unbound.active(player) && Progression.get(player).reiatsu() < guardDrain(player, 0) * CombatStats.GUARD_RAISE_SECONDS) {
+        if (!Unbound.free(player) && Progression.get(player).reiatsu() < guardDrain(player, 0) * CombatStats.GUARD_RAISE_SECONDS) {
             say(player, "guard_low", name("guard", keys));
             return 0;
         }
@@ -387,7 +387,7 @@ public final class Stances {
             return; // a Quincy guards with Blut Vene; the tick drops this one
         }
         event.setAmount(event.getAmount() * (1f - guardShare(player)));
-        if (Unbound.active(player)) {
+        if (Unbound.free(player)) {
             return;
         }
         float cost = guardHitCost(player);
@@ -516,7 +516,7 @@ public final class Stances {
                 guardOff(player, "guard_off", SoulData.PATH_SOUL_REAPER); // a Quincy guards with Blut Vene
             } else {
                 long held = level.getGameTime() - since;
-                if (held > 0 && held % 20 == 0 && !Unbound.active(player)) {
+                if (held > 0 && held % 20 == 0 && !Unbound.free(player)) {
                     float cost = guardDrain(player, held / 20);
                     SoulData data = Progression.get(player);
                     if (data.reiatsu() < cost) {

@@ -16,7 +16,7 @@ The pack's other power systems (Upgrade Arsenal: cursed energy, Heavenly pact, N
 | Pannable, zoomable canvas, header with level bar and SKILL POINTS, side panel, tooltip with cost and state | The same layout and wording ("Click a glowing node to learn it", "Not enough skill points", "Reach level N") |
 | Reset: Reversal Talisman (crafted with diamonds and a Sukuna finger) or, for Titan mastery, **5 experience levels**, free in Creative | **5 experience levels**, free in Creative, with a confirm click (Titan mastery's price; the talisman needs an Upgrade Arsenal item, and bleachmod must work without it) |
 
-Where it differs: ranks (most nodes are small ranked passives), two prerequisites for cross-art nodes, a tab per path rather than per art, a confirm step on the reset button inside the screen (Upgrade Arsenal's talisman confirms with a second click too), and Creative can buy anything.
+Where it differs: ranks (most nodes are small ranked passives), two prerequisites for cross-art nodes, a tab per path rather than per art, a confirm step on the reset button inside the screen (Upgrade Arsenal's talisman confirms with a second click too), and Creative can open every path's tab.
 
 ## Points
 
@@ -38,7 +38,7 @@ What a full tree costs (every rank, one Kido doctrine): Zankensoki 75 + own path
 ## Rules
 
 - **Buying** (server-checked on every click): awakened; the node's path matches (`Progression.effectivePath`); spirit level at least the node's level; every prerequisite has at least one rank; no alteration rival learned; rank below the maximum; free points at least the cost per rank. One click = one rank.
-- **Creative**: any node, any rank, any path, no points, no level, no prerequisites, no alteration lock (the owner wants Creative to try everything). Only the ranks are written; nothing else in survival progression changes. Ranks bought in Creative stay; back in survival the counter can go negative and buying stops until a reset.
+- **Creative**: any path's tab and no level gate, but prerequisites, the alteration lock and points still apply (owner report 2026-12-05: Creative let nodes be bought out of order and drove the points negative). A Creative player who has not awakened gets the points an awakened soul of their level would have. Only the ranks are written; nothing else in survival progression changes. A counter left negative by the old rule stops buying until a reset (free in Creative).
 - **Effects** apply while the node has ranks and the player is awakened on the node's path (Zankensoki: any path), or is in Creative.
 - **Reset (respec)**: wipes every rank and refunds every point. Costs 5 experience levels (free in Creative); refused with "A reset costs 5 experience levels" otherwise. Two clicks: the button turns red ("Click again to confirm") for 3 seconds. `Skills.reset(player)` is the free version for other systems (giving up Bleach powers).
 - **Saving**: a data attachment (`bleachmod:skills`, a map of node id to rank), saved, copied on death, synced to its owner only.

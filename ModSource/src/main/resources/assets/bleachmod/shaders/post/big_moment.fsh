@@ -847,6 +847,11 @@ void main() {
         scene = texture(InSampler, texCoord).rgb;
     }
 
+    // the caster's own first-person view (Extra.w + 4, VfxOwnView): a small clear disc round the crosshair, measured in
+    // screen heights, where its own shapes are seen through
+    vec2 fromCross = (texCoord - 0.5) * vec2(aspectRatio, 1.0);
+    float crossClear = smoothstep(0.05, 0.22, length(fromCross));
+
     vec3 color = scene;
     vec3 add = shockCol;
     float white = 0.0;
@@ -874,14 +879,19 @@ void main() {
         int flags = int(Shape[i].w + 0.5);
         float env = smoothstep(0.0, 0.12, age) * (1.0 - smoothstep(len * 0.75, len, age));
         float since = Extra[i].z;
-        bool rides = Extra[i].w > 1.5;
-        bool fired = mod(Extra[i].w, 2.0) > 0.5;
+        float ew = Extra[i].w;
+        bool own = ew > 3.5;
+        ew -= own ? 4.0 : 0.0;
+        bool rides = ew > 1.5;
+        bool fired = mod(ew, 2.0) > 0.5;
+        // own view: its shapes at most this opaque over the crosshair
+        float ownSee = own ? mix(0.3, 1.0, crossClear) : 1.0;
         gRides = rides;
         if (rides || kind == 14 || kind == 15) {
             // a riding shape lasts as long as its effect, then fades (a fired charge snaps shut in the same time)
             env = smoothstep(0.0, 0.06, age) * (since < 0.0 ? 1.0 : 1.0 - sat(since / 0.25));
-            if (kind == 14 && (flags & 4096) != 0) {
-                kind = 16;
+            if (kind == 14 && (flags & 4096) != 0 && !own) {
+                kind = 16;          // (the shooter's own view keeps the plain beam: its ribbons would wind round the eye)
             }
         }
         if (env <= 0.0) {
@@ -900,13 +910,13 @@ void main() {
         if ((flags & 1) != 0 && !reduced) {
             float near = 1.0 - smoothstep(radius * 4.0, radius * 4.0 + 40.0, srcDist);
             // at most 0.45 (VfxTune.BIG_DIM_MAX), and only toward the border of the screen
-            float dim = env * min(0.45, 0.2 + 0.35 * near) * edgeMask;
+            float dim = env * min(0.45, 0.2 + 0.35 * near) * edgeMask * (own ? 0.5 : 1.0);
             color *= 1.0 - dim;
         }
         // --- pass 9, flag 64: the colour drains out of the scene away from the strike (not near it)
         if ((flags & 64) != 0) {
             float lit = 1.0 - smoothstep(radius * 2.0, radius * 2.0 + 18.0, srcDist);
-            float dv = env * 0.7 * (1.0 - lit) * (sky ? 0.8 : 1.0);
+            float dv = env * 0.7 * (1.0 - lit) * (sky ? 0.8 : 1.0) * (own ? 0.6 : 1.0);
             if (dv > desat) {
                 desat = dv;
                 // flag 2048: a warm drain (Zanka's heat), else the cold one
@@ -927,7 +937,7 @@ void main() {
         if ((flags & 1024) != 0) {
             float f = smoothstep(0.0, 0.02, age) * (1.0 - smoothstep(0.04, 0.16, age));
             float near = 1.0 - smoothstep(radius * 3.0, radius * 3.0 + 48.0, length(src));
-            float amount = f * near * (reduced ? 0.1 : 0.32);
+            float amount = f * near * (reduced ? 0.1 : 0.32) * (own ? 0.6 : 1.0);
             if (amount > flash) {
                 flash = amount;
                 flashCol = mix(rim, vec3(1.0), 0.35);
@@ -1047,7 +1057,7 @@ void main() {
                     float arm = rho > ball && x < 1.0 ? 1.0 - step(wdt, off) : 0.0;
                     // only a vortex right at the camera (the shooter's own, in first person) is kept faint in the middle
                     float looming = 1.0 - smoothstep(r * 1.2, r * 3.0, length(src));
-                    float amt = env * mix(1.0, mix(0.35, 1.0, edgeMask), looming);
+                    float amt = env * mix(1.0, mix(0.35, 1.0, edgeMask), looming) * ownSee;
                     vec3 armCol = mix(mix(rim, vec3(1.0), 0.6), rim, smoothstep(0.0, 0.45, x));
                     float coreHit = 1.0 - step(ball, rho);
                     float glowC = crisp(rho / (ball * 3.2)) * (1.0 - coreHit);
@@ -1073,6 +1083,7 @@ void main() {
             if (kind == 9) {
                 cover *= 0.55;      // Zanka's shell is a film of heat, not a wall
             }
+            cover *= ownSee;
             float t = 0.0;
             float minD = 1.0e9;
             bool hit = false;
@@ -1194,7 +1205,7 @@ void main() {
                 // (the Cero beam: a tighter, weaker glow, so a bystander next to it is not washed out)
                 // (the Shikai shapes that ride a shot: a little more, they are small and fast)
                 float gs = kind == 14 || kind == 16 ? 0.3 : rides ? 0.42 : (flags & 256) != 0 ? 0.9 : 0.55;
-                add += rim * g * env * gs * mix(1.0, edgeMask, inside);
+                add += rim * g * env * gs * mix(1.0, edgeMask, inside) * ownSee;
             }
         }
 
@@ -1204,7 +1215,7 @@ void main() {
             float near = 1.0 - smoothstep(radius * 3.0, radius * 3.0 + 48.0, length(src));
             // the border whites out for as long as before; the middle only gets a faint pulse for a tenth of a second
             float pulse = smoothstep(0.0, 0.03, age) * (1.0 - smoothstep(0.08, 0.12, age));
-            white = max(white, near * (w * 0.75 * edgeMask + 0.22 * pulse));
+            white = max(white, near * (w * 0.75 * edgeMask * (own ? 0.4 : 1.0) + 0.22 * pulse));
         }
     }
     if (desat > 0.0) {

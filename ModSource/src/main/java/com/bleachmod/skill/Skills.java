@@ -51,7 +51,13 @@ public final class Skills {
 
     /** Points earned: a pure function of the saved spirit level, stage and path (Design/SkillTree.md, "Points"). */
     public static int pointsEarned(Player player) {
-        return pointsEarned(Progression.get(player));
+        SoulData soul = Progression.get(player);
+        if (!soul.isAwakened() && Unbound.active(player)) {
+            // Creative without the awakening: the points an awakened soul of this level would have, so the tree can
+            // be tried; they still have to be spent in order (owner report 2026-12-05).
+            return SkillTree.AWAKEN_POINTS + Math.max(0, soul.level());
+        }
+        return pointsEarned(soul);
     }
 
     public static int pointsEarned(SoulData data) {
@@ -82,7 +88,7 @@ public final class Skills {
         return spent;
     }
 
-    /** Free points; negative when ranks were bought in Creative beyond what survival has earned. */
+    /** Free points; negative only for ranks bought before 2026-12-05, when Creative cost nothing (a reset clears it). */
     public static int pointsFree(Player player) {
         return pointsEarned(player) - pointsSpent(player);
     }
@@ -180,11 +186,12 @@ public final class Skills {
     }
 
     /**
-     * Why {@code node} cannot take another rank now, or {@link Lock#NONE}. Creative ignores everything but the cap: every
-     * tab, whatever the path, stage, level or awakening, at no cost. Outside Creative a player who has not awakened
-     * learns nothing, and an awakened player with no discipline yet ({@code effectivePath} none) can learn the shared
-     * arts and no path's branch. Ranks bought in Creative stay; outside Creative they work only where {@link #active}
-     * says so (awakened, on the node's path), and {@link #pointsFree} goes negative until Survival has earned them.
+     * Why {@code node} cannot take another rank now, or {@link Lock#NONE}. Creative opens every tab whatever the path,
+     * stage, level or awakening, but still needs the prerequisites, honours the alternative lock and costs points
+     * (owner report 2026-12-05: Creative let any node be bought out of order and drove the points negative). Outside
+     * Creative a player who has not awakened learns nothing, and an awakened player with no discipline yet
+     * ({@code effectivePath} none) can learn the shared arts and no path's branch. Ranks bought in Creative work outside
+     * it only where {@link #active} says so (awakened, on the node's path).
      */
     public static Lock lock(Player player, Node node) {
         SkillData data = get(player);
@@ -192,14 +199,12 @@ public final class Skills {
         if (have >= node.maxRank()) {
             return Lock.MAXED;
         }
-        if (Unbound.active(player)) {
-            return Lock.NONE;
-        }
+        boolean creative = Unbound.active(player);
         SoulData soul = Progression.get(player);
-        if (!soul.isAwakened()) {
+        if (!creative && !soul.isAwakened()) {
             return Lock.NOT_AWAKENED;
         }
-        if (!node.branch().openTo(Progression.effectivePath(soul))) {
+        if (!creative && !node.branch().openTo(Progression.effectivePath(soul))) {
             return Lock.WRONG_PATH;
         }
         if (have == 0 && rival(data, node) != null) {
@@ -210,10 +215,10 @@ public final class Skills {
                 return Lock.REQUIRES;
             }
         }
-        if (soul.level() < node.minLevel()) {
+        if (!creative && soul.level() < node.minLevel()) {
             return Lock.LEVEL;
         }
-        if (pointsEarned(soul) - pointsSpent(data) < node.cost()) {
+        if (pointsEarned(player) - pointsSpent(data) < node.cost()) {
             return Lock.POINTS;
         }
         return Lock.NONE;

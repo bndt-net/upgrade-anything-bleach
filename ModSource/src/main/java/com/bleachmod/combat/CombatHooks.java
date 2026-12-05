@@ -74,6 +74,17 @@ public final class CombatHooks {
         return PathTechniques.readyTimes(player);
     }
 
+    /**
+     * Deals {@code amount} to {@code target} whatever its hurt cooldown, and leaves that cooldown as it was: the mod's
+     * multi-hit rule (Design/Balance.md, "Multi-hit rule"), for attacks whose every hit is meant to land. In 26.3 the
+     * cooldown is {@code LivingEntity.damageCooldownTime}; {@code Entity.setInvulnerableTime(0)} does not reset it.
+     * Server only. Returns what {@code hurtServer} returned.
+     */
+    public static boolean hurtIgnoringCooldown(net.minecraft.server.level.ServerLevel level, LivingEntity target,
+                                               net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return Techniques.hurtFull(level, target, source, amount);
+    }
+
     private CombatHooks() {
     }
 }
