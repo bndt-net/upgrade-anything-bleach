@@ -136,3 +136,91 @@ Other choices made while building:
 | Grand Compendium entries | None written. The Compendium has no Hunter x Hunter chapter yet. |
 | Upgrader blacklist | The `swamp_master` trophy probably belongs on it. |
 | Play test | Nothing has been seen in game: the bobber hitting the fish, the charge, the reel pull and the pond position are untested. |
+
+## Four more Hunter x Hunter creatures (module `Wild7Hxh`, built 2026-12-04)
+
+Added after the eight above, at the owner's request ("a few more passive mobs from hxh, use real references"). Each is
+an animal that appears in the series under this name; the looks and habits were read off its Hunterpedia page
+(sources: `Research/ResearchLibrary.md`, "Hunter x Hunter wildlife references"). Compiled, not played, not committed.
+What to try: `ToTest/parts/hxh-more-passive-mobs.md`.
+
+| Id | Name | Canon source | Hitbox | Health | Speed | Category |
+|---|---|---|---|---|---|---|
+| `bubble_horse` | Bubble Horse | Greed Island monster, card No. 585 (rank C) | 1.1 x 1.8 | 20 | 0.24, bolts at 2.1 times | creature |
+| `hemotropic_butterfly` | Hemotropic Butterfly | Zevil Island, Hunter Exam fourth phase | 0.3 x 0.25 | 2 | flies | ambient |
+| `small_billed_swan` | Small-billed Swan | Spinner Clow's "treasure" (Zodiac election arc) | 0.8 x 1.2 | 10 | 0.20, swims, flies at dawn | creature |
+| `fisher_bird` | Fisher Bird | Zevil Island (the bird Gon learns from) | 0.4 x 0.45 | 4 | 0.25, flies | ambient |
+
+### Bubble Horse (`bubble_horse`)
+
+- **Look**: a slight horse in pale mint with a red zigzag blaze, a tube muzzle that flares like a blowpipe, bulging side eyes and a pale yellow-green cloud of a tail.
+- **Where**: alone in `#minecraft:is_badlands`, `#minecraft:is_savanna` and `#minecraft:is_hill` (weight 3). Cap: 2 within 64 blocks. One is kept beside the `GREED_ISLAND` site (8 blocks outside it), replaced 2 days after the last was placed if none is about.
+- **Behaviour**: it notices a walking player at 9 blocks, a sneaking one at 6 blocks in front and 1.5 behind. It blows for 0.8 s, leaving a bubble cloud (radius 3, 6 s) between itself and the player, then bolts for 6 s. A player who enters the cloud without sneaking bursts it: a bang and Slowness IV for 2.5 s (canon: the pops are a diversion to cover its escape). It can blow again after 5 s.
+- **Use**: right-clicked with an empty hand it turns into a Greed Island card of rank C or lower, like the stag beetle (the card table has no No. 585). Drops 0 to 1 leather. No food, no breeding.
+
+### Hemotropic Butterfly (`hemotropic_butterfly`)
+
+- **Look**: bright red-pink wings with dark red margins and tips, a red body, a dark head. Drawn at 0.6 of its model size.
+- **Where**: `#minecraft:is_forest` and `#minecraft:is_jungle`, by day under open sky (weight 8, 1 to 2). Cap: 4 within 32 blocks. It fades at night unless named.
+- **Behaviour**: any living, non-undead creature within 20 blocks below 80% health draws it; it flies there and sits on it, one butterfly plus one per 20% of health lost (canon: the worse the wound, the more gather; Gon follows one to the wounded Hisoka). It leaves above 90% health and scatters for 5 s when struck. Creative and spectator players do not count. While it sits it cannot be targeted, so blows reach its host.
+- **Drops**: nothing.
+
+### Small-billed Swan (`small_billed_swan`)
+
+- **Look**: a white swan with a long, thin, pale tan bill and no black on the face.
+- **Where**: `#minecraft:is_river`, `#minecraft:is_badlands`, `#c:is_swamp` (weight 6, 2 to 4), on water or on a bank within 4 blocks of it, and only where an ore block (`#c:ores`) lies within 12 blocks below, checked in a 3 x 3 grid of columns 3 blocks apart (canon: it lives only around certain mining areas). Cap: 6 within 48 blocks.
+- **Behaviour**: swims, preens, walks the bank. Once a day at first light (day clock 23200 to 500, so sleeping does not skip it) each grown swan under open sky flies a circle of radius 10, 10 blocks up, out to the east and lands where it took off (canon: the flock flies into the sunrise every morning).
+- **Drops**: 1 to 2 feathers. Breeds with wheat seeds or seagrass. No fall damage.
+
+### Fisher Bird (`fisher_bird`)
+
+- **Look**: a small round blue bird with a crest, a short dark beak, a pale face and belly. Drawn at 0.75 of its model size.
+- **Where**: `#minecraft:is_river`, `#minecraft:is_forest`, `#minecraft:is_jungle`, `#c:is_swamp` (weight 8), on solid ground under open sky within 4 blocks of water. Cap: 3 within 32 blocks.
+- **Behaviour**: perches, and every 15 to 35 s flies out over open water within 8 blocks, dives, and returns with a fish it holds for 8 s. A player who is not sneaking scares it off from 5 blocks; it lands 10 to 14 blocks away.
+- **Use**: right-click it bare-handed (or strike it) while it holds the fish and the fish is yours: raw cod 7 times in 10, else raw salmon (canon: Gon learns to catch the bird at the moment it catches its prey).
+- **Drops**: 0 to 1 feather.
+
+Numbers are the constants at the top of `Wild7Hxh.java`. Models, textures and animations come from `UpgradeArsenal/tools/wild7_hxh/build.py`; eggs, loot tables, spawn tables, lang and guide entries from `gen_data.py` in the same folder.
+
+## Two each for Attack on Titan and Jujutsu Kaisen (modules `Wild8Aot`, `Wild8Jjk`, built 2026-12-04)
+
+Added at the owner's request ("Passive mobs for aot and jujutsu kaisen?"), two per series. Looks and habits were read
+off the wikis (sources: `Research/ResearchLibrary.md`, "Attack on Titan and Jujutsu Kaisen wildlife references").
+Compiled, not played, not committed. What to try: `ToTest/parts/aot-jjk-passive-mobs.md`.
+
+| Id | Name | Series | Source | Hitbox | Health | Speed | Category |
+|---|---|---|---|---|---|---|---|
+| `okapi` | Okapi | Attack on Titan | Canon-inspired (the okapi-shaped Beast Titan) | 1.2 x 1.9 | 24 | 0.22, runs at 1.9 times | creature |
+| `paradis_gull` | Paradis Gull | Attack on Titan | Canon scene (the bird that tightens Mikasa's scarf); species and name are ours | 0.5 x 0.5 | 5 | 0.22, flies | ambient |
+| `kogane` | Kogane | Jujutsu Kaisen | Canon (the Culling Game shikigami) | 0.45 x 0.7 | 6 | flies | ambient |
+| `takeru` | Takeru | Jujutsu Kaisen | Canon (Yaga's forest cursed corpse) | 0.6 x 1.05 | 12 | 0.22 | creature |
+
+### Okapi (`okapi`)
+
+- **Look**: horse-sized, long thick neck, big leaf-shaped ears, two short horns, large dark eyes, chocolate coat, pale grey cheeks, white stripes across the haunches and the tops of the legs, white lower legs with a dark band over each hoof.
+- **Where**: 1 to 2 in `#minecraft:is_jungle` and `minecraft:dark_forest` (weight 4), on grass in daylight. Cap: 3 within 64 blocks.
+- **Behaviour**: moves off from a walking player within 10 blocks (1.3 times its speed, 1.9 times when close) and panics at 2.0 times when hurt. A sneaking player, or one holding leaves, does not frighten it. Browses with its head down now and then.
+- **Use**: follows and breeds with any leaves (`#minecraft:leaves`). Drops 1 to 2 leather.
+
+### Paradis Gull (`paradis_gull`)
+
+- **Look**: white, grey back and wings with black tips and a white trailing edge, a stout yellow bill with a red spot, a yellow ring round each dark eye, pink webbed feet. Drawn at 0.85 of its model size.
+- **Where**: 1 to 3 in `#minecraft:is_beach`, `#minecraft:is_ocean` and `#c:is_stony_shores` (weight 10), on solid ground under the sky with water within 6 blocks. Cap: 4 within 48 blocks.
+- **Behaviour**: rests and walks for 20 to 50 s, then climbs and soars in a circle (radius 7, 8 blocks up) over the nearest open water within 12 blocks for 15 to 30 s, and lands on dry ground with nobody near. A player who is not sneaking scares it up from 4 blocks.
+- **Use**: a player with Mikasa's Scarf in the inventory does not scare it; a gull within 16 blocks flies over, lands a block in front of them and tugs the scarf (a message and hearts, at most once per 2 minutes per gull). Drops 0 to 2 feathers.
+
+### Kogane (`kogane`)
+
+- **Look**: a white skull with deep black sockets (a pale yellow spark in each) and a grin of square teeth, upright feathered wings swept out to a point at the sides of the head, a short ringed body with two stub arms, a thin black tail with one loop and a spade tip. Drawn at 0.8 of its model size.
+- **Where**: 1 in `#minecraft:is_overworld` (weight 1), in open air under the sky within 5 blocks of the ground. Cap: 1 within 96 blocks.
+- **Behaviour**: a wild one hovers about its spot. Right-clicked, it binds to that player (one each, checked within 48 blocks), becomes persistent, and follows at the shoulder; beyond 24 blocks it jumps to them. It does not change dimension.
+- **Use**: it scores its player's kills within 48 blocks: 5 for a player, 1 for anything that is an `Enemy`; it announces each and says so when the total passes a multiple of 100. Right-click: the total. Sneak and right-click: withdraw, points forfeit. Its own player cannot hurt it. Drops 0 to 1 bone.
+
+### Takeru (`takeru`)
+
+- **Look**: a small pale yellow plush dog on two legs, big round head, pointed triangular ears, pink cheeks, a red tie with pale polka dots, black briefs.
+- **Where**: 2 to 3 in `#minecraft:is_forest` (weight 2), on grass in daylight. Cap: 3 within 64 blocks. It does not despawn.
+- **Behaviour**: toddles about, sits down for 10 to 25 s about once every 45 s, panics when hurt.
+- **Use**: patted with an empty hand it cheers for 2.4 s; if that doll has not healed anyone for 2 minutes the player gets Regeneration I for 10 s. Drops 0 to 1 yellow wool.
+
+Numbers are the constants at the top of `Wild8Aot.java` and `Wild8Jjk.java`. Models, textures and animations come from `UpgradeArsenal/tools/wild8/build.py`; eggs, loot tables, spawn tables, lang and guide entries from `gen_data.py` in the same folder.
