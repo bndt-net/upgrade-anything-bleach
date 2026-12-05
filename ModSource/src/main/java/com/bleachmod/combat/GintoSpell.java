@@ -279,6 +279,7 @@ public enum GintoSpell {
             }
         }
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, mid.x, mid.y + 1, mid.z, 1, 0, 0, 0, 0);
+        TerrainMarks.sprenger(level, owner, mid);
         level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4f, 0.8f);
     }
 

@@ -75,15 +75,21 @@ final class Abilities {
         // In Creative the held item picks the set on every path (Unbound.keys): a Zanpakuto the Soul Reaper's, a Quincy
         // item the Quincy's, the Fullbring Focus the Fullbringer's. Outside Creative this is the player's own path.
         int keys = Unbound.keys(player);
-        int cooldown = keys == SoulData.PATH_QUINCY ? Quincy.key(player, ability)
-                : keys == SoulData.PATH_FULLBRINGER ? Fullbring.key(player, ability)
-                : keys == SoulData.PATH_HOLLOW ? Hollow.key(player, ability) : switch (ability) {
-            case RELEASE -> releaseKey(player);
-            case SPECIAL -> special(player);
-            case SHUNPO -> shunpo(player);
-            case MASK -> kido(player);
-            case STRIKE, GUARD, SENSE -> 0; // handled above (Stances)
-        };
+        Delayed.pressing(ability); // a Cero held to charge answers to this key's release
+        int cooldown;
+        try {
+            cooldown = keys == SoulData.PATH_QUINCY ? Quincy.key(player, ability)
+                    : keys == SoulData.PATH_FULLBRINGER ? Fullbring.key(player, ability)
+                    : keys == SoulData.PATH_HOLLOW ? Hollow.key(player, ability) : switch (ability) {
+                case RELEASE -> releaseKey(player);
+                case SPECIAL -> special(player);
+                case SHUNPO -> shunpo(player);
+                case MASK -> kido(player);
+                case STRIKE, GUARD, SENSE -> 0; // handled above (Stances)
+            };
+        } finally {
+            Delayed.pressing(null);
+        }
         if (cooldown > 0) {
             ready[ability.ordinal()] = now + cooldown;
         }
@@ -221,17 +227,29 @@ final class Abilities {
         SoulData data = Progression.get(player);
         ServerLevel level = (ServerLevel) player.level();
         if (data.masked()) {
-            if (!Unbound.pay(player, CombatStats.COST_CERO * Skills.bonus(player, SkillStat.CERO_COST))) {
+            float cost = CombatStats.COST_CERO * Skills.bonus(player, SkillStat.CERO_COST);
+            boolean paid = !Unbound.active(player) && cost > 0f;
+            if (!Unbound.pay(player, cost)) {
                 return 0;
             }
             float damage = CombatStats.PLAYER_CERO_DAMAGE * Skills.bonus(player, SkillStat.CERO_DAMAGE);
             boolean earned = Unbound.earnedMask(data);
-            // The key's cooldown (COOLDOWN_CERO) is longer than the wind-up, so a second press while it gathers does nothing.
-            Delayed.charge(player, CombatStats.CERO_CHARGE_TICKS, VfxKind.CERO_CHARGE, 1f, MASK_CERO_COLOR, () -> {
-                Projectiles.shoot(player, ProjectileKind.CERO, damage, CombatStats.CERO_SPEED);
-                level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.8f, 1.4f);
+            // Held to charge (Delayed.hold): let go to fire; damage, burst and crater grow with the hold. Mask off: dropped.
+            Delayed.hold(player, VfxKind.CERO_CHARGE, 1f, MASK_CERO_COLOR, () -> Progression.get(player).masked(), null, f -> {
+                float power = Delayed.holdPower(f);
+                BleachProjectile shot = Projectiles.shoot(player, ProjectileKind.CERO, damage * power, CombatStats.CERO_SPEED);
+                if (shot != null) {
+                    shot.setBlast(ProjectileKind.CERO.blast * power);
+                    shot.setCrater(WorldDamage.ceroRadius(ProjectileKind.CERO, player) * power);
+                }
+                level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 0.6f + 0.4f * power,
+                        1.6f - 0.4f * power);
                 if (earned) {
                     Quests.trigger(player, QuestEvent.ABILITY, "cero", 1);
+                }
+            }, () -> {
+                if (paid) {
+                    PathTechniques.refund(player, cost * CombatStats.CERO_FIZZLE_REFUND);
                 }
             });
             return CombatStats.COOLDOWN_CERO;

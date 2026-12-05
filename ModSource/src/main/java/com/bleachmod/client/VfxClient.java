@@ -6,6 +6,7 @@ import com.bleachmod.client.vfx.VfxTimeline;
 import com.bleachmod.client.vfx.VfxTune;
 import com.bleachmod.vfx.VfxKind;
 import com.bleachmod.vfx.VfxParticles;
+import com.bleachmod.vfx.VfxChargeEnd;
 import com.bleachmod.vfx.VfxPayload;
 
 import com.bleachmod.BleachMod;
@@ -49,8 +50,18 @@ public final class VfxClient {
         modBus.addListener((RegisterRenderPipelinesEvent event) -> VfxClientHooks.registerPipelines(event));
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
                 BleachMod.id("vfx_screen"), VfxClientHooks::renderScreen));
+        modBus.addListener((RegisterClientPayloadHandlersEvent event) -> event.register(VfxChargeEnd.TYPE,
+                (payload, context) -> VfxTimeline.endCharge(payload.caster(), payload.fired())));
         modBus.addListener((RegisterClientPayloadHandlersEvent event) -> event.register(VfxPayload.TYPE, (payload, context) -> {
             VfxKind kind = VfxKind.byId(payload.kind());
+            if (payload.ticks() < 0) {
+                // a held charge (Vfx.chargeHold): it builds over -ticks and holds until Vfx.chargeEnd
+                Minecraft mc = Minecraft.getInstance();
+                Entity caster = payload.caster() > 0 && mc.level != null ? mc.level.getEntity(payload.caster() - 1) : null;
+                VfxTimeline.playChargeHeld(kind, caster, payload.x(), payload.y(), payload.z(), payload.dx(), payload.dy(),
+                        payload.dz(), payload.scale(), payload.color(), -payload.ticks());
+                return;
+            }
             if (payload.ticks() > 0) {
                 // a charge (Vfx.charge): attached to its caster's hand and look, its wind-up stretched to the server's
                 Minecraft mc = Minecraft.getInstance();

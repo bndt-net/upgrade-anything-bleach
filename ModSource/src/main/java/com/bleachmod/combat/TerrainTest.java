@@ -50,16 +50,18 @@ public final class TerrainTest extends GameTestInstance {
             Codec.STRING.fieldOf("check").forGetter(t -> t.check),
             TestData.CODEC.forGetter(TerrainTest::data)).apply(i, TerrainTest::new));
 
-    private static final Map<String, Consumer<GameTestHelper>> CHECKS = Map.of(
-            "rule_off", TerrainTest::ruleOff,
-            "adventure_refused", TerrainTest::adventureRefused,
-            "protected_untouched", TerrainTest::protectedUntouched,
-            "cap_respected", TerrainTest::capRespected,
-            "freeze_water", TerrainTest::freezeWater,
-            "shred_soft_only", TerrainTest::shredSoftOnly,
-            "bore_thin_only", TerrainTest::boreThinOnly,
-            "spike_shatters", TerrainTest::spikeShatters,
-            "spike_spares_entity", TerrainTest::spikeSparesEntity);
+    private static final Map<String, Consumer<GameTestHelper>> CHECKS = Map.ofEntries(
+            Map.entry("rule_off", TerrainTest::ruleOff),
+            Map.entry("adventure_refused", TerrainTest::adventureRefused),
+            Map.entry("protected_untouched", TerrainTest::protectedUntouched),
+            Map.entry("cap_respected", TerrainTest::capRespected),
+            Map.entry("freeze_water", TerrainTest::freezeWater),
+            Map.entry("shred_soft_only", TerrainTest::shredSoftOnly),
+            Map.entry("bore_thin_only", TerrainTest::boreThinOnly),
+            Map.entry("spike_shatters", TerrainTest::spikeShatters),
+            Map.entry("spike_spares_entity", TerrainTest::spikeSparesEntity),
+            Map.entry("ring_cracks_ring", TerrainTest::ringCracksRing),
+            Map.entry("mob_mark_needs_griefing", TerrainTest::mobMarkNeedsGriefing));
 
     private final String check;
 
@@ -270,6 +272,49 @@ public final class TerrainTest extends GameTestInstance {
             helper.assertBlockPresent(Blocks.AIR, occupied);
             helper.assertBlockPresent(CombatBlocks.SPIRIT_ICE.get(), free);
             helper.succeed();
+        });
+    }
+
+    /** Dirty Boots' ring of cracks: the ground on the ring goes, the ground under the feet stays. */
+    private static void ringCracksRing(GameTestHelper helper) {
+        fill(helper, 0, 0, 0, 8, 0, 8, Blocks.STONE);
+        ServerPlayer player = player(helper, GameType.SURVIVAL);
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 1, 4))));
+        TerrainMarks.dirtyBoots(player, helper.getLevel());
+        int r = (int) CombatStats.DIRTY_BOOTS_RING_RADIUS;
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(4 - r, 0, 4));
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(4 + r, 0, 4));
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 0, 4 + r));
+            helper.assertBlockPresent(Blocks.STONE, new BlockPos(4, 0, 4));
+            helper.assertBlockPresent(Blocks.STONE, new BlockPos(5, 0, 4));
+        });
+    }
+
+    /** A mob's mark (Jidanbo's slam) needs mob griefing: off, the stone stays; on, it craters. */
+    private static void mobMarkNeedsGriefing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        fill(helper, 1, 0, 1, 7, 2, 7, Blocks.STONE);
+        net.minecraft.world.entity.Mob mob = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(4, 4, 4));
+        Vec3 spot = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 3, 4)));
+        var rules = level.getGameRules();
+        boolean before = rules.get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING);
+        try {
+            rules.set(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING, false, level.getServer());
+            helper.assertFalse(WorldDamage.allowed(level, mob, WorldDamage.Cause.TECHNIQUE), "a mob's mark allowed with mob griefing off");
+            TerrainMarks.jidanboSlam(level, mob, spot);
+        } finally {
+            rules.set(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING, before, level.getServer());
+        }
+        helper.runAfterDelay(5, () -> {
+            assertAll(helper, 1, 0, 1, 7, 2, 7, Blocks.STONE, "stone left alone with mob griefing off");
+            rules.set(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING, true, level.getServer());
+            try {
+                TerrainMarks.jidanboSlam(level, mob, spot);
+            } finally {
+                rules.set(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING, before, level.getServer());
+            }
+            helper.succeedWhen(() -> helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 2, 4)));
         });
     }
 

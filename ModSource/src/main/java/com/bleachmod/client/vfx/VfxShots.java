@@ -75,6 +75,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * shot KIND a b c         the effect ages (ticks) to photograph for that kind, instead of the ones worked out
  * selfshot KIND a b c     the same for the first-person pass (a sequence: wind-up, hit, aftermath ...)
  * compare on              every job twice: first without the big-moment director (file suffix _before), then with it
+ * camera KIND dx dy dz yaw pitch   one more noon job for that kind from this camera (blocks from the stand, which looks
+ *                         along +X; yaw and pitch as the player's), saved as {@code <kind>_cam_1.png ..}
  * floor &lt;block id&gt;        replaces the grass under the stage, e.g. minecraft:gray_concrete
  * keep                    leave the game open at the end
  * </pre>
@@ -116,7 +118,8 @@ final class VfxShots {
     private static final float[] CAM_NEAR = {2f, 3f, -7f, 0f, 20f};
     private static final float[] CAM_REACH = {7f, 3f, -16f, 0f, 6f};
     private static final float[] CAM_SELF = {2f, 0f, -13f, 0f, 0f};
-    private static final float[][] CAMS = {CAM_FAR, CAM_NEAR, CAM_REACH, CAM_SELF};
+    /** The camera spots by index: the four above, then one per {@code camera} script line. */
+    private static final List<float[]> CAMS = new ArrayList<>(List.of(CAM_FAR, CAM_NEAR, CAM_REACH, CAM_SELF));
     private static final int FAR = 0, NEAR = 1, REACH = 2, SELF = 3;
     /** Half the size of the floor patch that {@code floor} replaces, in blocks. */
     private static final int FLOOR_HALF = 26;
@@ -170,6 +173,7 @@ final class VfxShots {
     private static final Set<String> ONLY = new TreeSet<>();
     private static final EnumMap<VfxKind, int[]> SCRIPT_AGES = new EnumMap<>(VfxKind.class);
     private static final EnumMap<VfxKind, int[]> SELF_AGES = new EnumMap<>(VfxKind.class);
+    private static final EnumMap<VfxKind, Integer> SCRIPT_CAMS = new EnumMap<>(VfxKind.class);
     private static boolean selfPass = true, screenPass = true, keepOpen, compare;
     private static int windowW, windowH;
     private static String floorBlock;
@@ -401,6 +405,16 @@ final class VfxShots {
                             (a[0].equalsIgnoreCase("shot") ? SCRIPT_AGES : SELF_AGES).put(kind, ordered(ages));
                         }
                     }
+                    case "camera" -> {
+                        VfxKind kind = VfxKind.valueOf(a[1].toUpperCase(Locale.ROOT));
+                        float[] c = new float[5];
+                        for (int i = 0; i < 5; i++) {
+                            c[i] = Float.parseFloat(a[i + 2]);
+                        }
+                        // listed now, so the stage setup puts a barrier under it like the others
+                        CAMS.add(c);
+                        SCRIPT_CAMS.put(kind, CAMS.size() - 1);
+                    }
                     case "floor" -> {
                         if (a[1].matches("[a-z0-9_.:-]+")) {
                             floorBlock = a[1];
@@ -559,6 +573,17 @@ final class VfxShots {
                 // at night only the peak: it is the glow that is being checked
                 j.ages = night ? new int[] {ages[Math.min(1, ages.length - 1)]} : ages;
                 JOBS.add(j);
+                if (!night && SCRIPT_CAMS.containsKey(kind)) {
+                    // the same moments again from the script's camera
+                    Job c = new Job();
+                    c.kind = kind;
+                    c.name = kind.name();
+                    c.pass = "cam";
+                    c.file = kind.name().toLowerCase(Locale.ROOT) + "_cam";
+                    c.cam = SCRIPT_CAMS.get(kind);
+                    c.ages = ages;
+                    JOBS.add(c);
+                }
             }
         }
         if (selfPass) {
@@ -813,7 +838,7 @@ final class VfxShots {
             wait = CAMERA_SETTLE;
             return false;
         }
-        look(mc, CAMS[job.cam][3], CAMS[job.cam][4]);
+        look(mc, CAMS.get(job.cam)[3], CAMS.get(job.cam)[4]);
         // world pictures: no HUD, no hand; first-person passes: the HUD as the player has it
         boolean hide = job.cam != SELF;
         if (mc.gui.hud.isHidden() != hide) {
@@ -825,9 +850,9 @@ final class VfxShots {
     }
 
     private static void camera(Minecraft mc, int cam) {
-        float[] c = CAMS[cam];
-        mc.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.1f %d %.1f %.1f %.1f", baseX + c[0] + 0.5,
-                groundY + (int) c[1], baseZ + c[2] + 0.5, c[3], c[4]));
+        float[] c = CAMS.get(cam);
+        mc.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", baseX + c[0] + 0.5,
+                groundY + c[1], baseZ + c[2] + 0.5, c[3], c[4]));
         curCam = cam;
     }
 

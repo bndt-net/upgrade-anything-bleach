@@ -422,7 +422,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
             Vfx.play(server, centre, VfxKind.TERRAIN_DEBRIS, Vec3.ZERO, dust, vfxColor(kind), this::seenBy);
             Vfx.play(server, centre, VfxKind.TERRAIN_DUST, Vec3.ZERO, dust, vfxColor(kind), this::seenBy);
         }
-        TerrainMarks.impact(server, getOwner(), kind, centre, motion);
+        TerrainMarks.impact(server, getOwner(), kind, centre, motion, radius);
         if (kind.dropsItem()) {
             // The blade or spear is real: it falls where the shot ends, ready to be picked up.
             ItemEntity blade = new ItemEntity(server, getX(), getY(), getZ(), getItem().copyWithCount(1), 0, 0, 0);

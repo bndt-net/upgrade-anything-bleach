@@ -440,7 +440,8 @@ final class VfxGraphData {
                         m(VfxGraph.MRING).t(20).life(6).r(0.15f, 1.75f).w(0.12f).alpha(0.95f).col(VfxTune.WHITE, VfxGraph.NONE, VfxGraph.C_DARK).at(0.0f, 0.0f, 0.25f).normalDir(),
                         m(VfxGraph.MRING).t(21).life(7).r(0.3f, 2.7600000000000002f).w(0.05f).alpha(0.6f).col(VfxTune.WHITE, VfxGraph.NONE, VfxGraph.NONE).at(0.0f, 0.0f, 0.6f).normalDir().sec(),
                         m(VfxGraph.MSHAKE).t(20).life(4).r(4.0f, 4.0f).alpha(0.35f).at(0.0f, 1.0f, 0.0f).self(),
-                        m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 6.0f).alpha(1.4f).grow(20).fx(0).halo(0.3f).follow());
+                        m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 6.0f).alpha(1.4f).grow(20).fx(0).halo(0.3f).follow(),
+                        m(VfxGraph.MBIG).t(0).life(20).r(1.3f, 0.0f).fx(15).flags(0).col(VfxGraph.C_CORE, VfxGraph.C, VfxGraph.NONE));
     }
 
     /** a Cero in flight: a hot white core in a crimson ball, a straight crimson column behind it as wide as the ball at the head, thinning and fading over about 8 blocks, thin rings shed along it, sparks off its edges */
@@ -463,7 +464,8 @@ final class VfxGraphData {
                         m(VfxGraph.MRING).t(3).life(6).r(0.45f, 1.05f).w(0.07f).alpha(0.8f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxGraph.C_DARK).at(0.0f, 0.0f, -0.5f).normalDir(),
                         m(VfxGraph.MRING).t(6).life(6).r(0.45f, 1.05f).w(0.07f).alpha(0.8f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxGraph.C_DARK).at(0.0f, 0.0f, -0.5f).normalDir(),
                         m(VfxGraph.MRING).t(9).life(6).r(0.45f, 1.05f).w(0.07f).alpha(0.8f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxGraph.C_DARK).at(0.0f, 0.0f, -0.5f).normalDir(),
-                        m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 8.0f).alpha(1.3f).grow(1).fx(0).follow().once());
+                        m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 8.0f).alpha(1.3f).grow(1).fx(0).follow().once(),
+                        m(VfxGraph.MBIG).t(0).life(20).r(0.55f, 0.0f).fx(14).flags(0).col(VfxGraph.C_CORE, VfxGraph.C, VfxGraph.NONE).once());
     }
 
     /** a Cero landing: a shell of light, a ring thrown flat along the ground, and a scorch that glows for two seconds */
@@ -1363,7 +1365,7 @@ final class VfxGraphData {
                         m(VfxGraph.MSCREEN).t(20).life(5).r(16.0f, 16.0f).alpha(0.8f).fx(0).col(VfxTune.TENSA_RED, VfxGraph.NONE, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MSHAKE).t(20).life(14).r(22.0f, 22.0f).alpha(2.0f).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MFOV).t(20).life(12).r(10.0f, 10.0f).alpha(0.12f).at(0.0f, 1.0f, 0.0f).self(),
-                        m(VfxGraph.MBIG).t(20).life(26).r(4.5f, 4.5f).fx(2).flags(985).col(VfxTune.BANKAI_BLACK, VfxTune.TENSA_RED, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f),
+                        m(VfxGraph.MBIG).t(20).life(30).r(4.5f, 0.0f).fx(5).flags(761).col(VfxTune.BANKAI_BLACK, VfxTune.TENSA_RED, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MDOME).t(20).life(11).r(0.8f, 9.5f).ease(VfxTune.OUT_QUART).alpha(0.8f).col(VfxTune.TENSA_RED, VfxGraph.NONE, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MDOME).t(20).life(16).r(0.6f, 6.0f).ease(VfxTune.OUT_CUBIC).alpha(0.7f).col(VfxTune.BANKAI_BLACK, VfxGraph.NONE, VfxTune.TENSA_RED).at(0.0f, 1.0f, 0.0f).blend(),
                         m(VfxGraph.MBEAM).t(20).life(30).w(0.5f).len(13.0f).alpha(0.7f).scroll(-2.2f).grow(2).col(VfxTune.TENSA_RED, VfxTune.BANKAI_BLACK, VfxTune.BANKAI_BLACK).band(VfxMesh.BAND_NOISE).vertical(),
@@ -1432,7 +1434,7 @@ final class VfxGraphData {
                         m(VfxGraph.MHELIX).t(40).life(24).r(1.6f, 5.0f).w(0.1f).len(3.2f).alpha(0.5f).reveal(12).turns(1.7f).col(VfxGraph.C, VfxTune.SAKURA_PALE, VfxGraph.NONE).band(VfxMesh.BAND_SOFT).sec(),
                         m(VfxGraph.MHELIX).t(40).life(24).r(1.6f, 5.0f).w(0.1f).len(3.2f).alpha(0.5f).reveal(12).turns(1.7f).col(VfxGraph.C, VfxTune.SAKURA_PALE, VfxGraph.NONE).roll(180.0f, 0.0f).band(VfxMesh.BAND_SOFT).sec(),
                         m(VfxGraph.MRING).t(38).life(16).r(1.0f, 8.0f).ease(VfxTune.OUT_CUBIC).w(0.5f).alpha(0.9f).col(VfxTune.SAKURA_PALE, VfxGraph.NONE, VfxTune.SAKURA_DEEP).ground(),
-                        m(VfxGraph.MBIG).t(38).life(34).r(1.2f, 14.0f).fx(1).flags(985).col(VfxTune.SAKURA_PINK, VfxTune.WHITE, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f));
+                        m(VfxGraph.MBIG).t(24).life(28).r(3.0f, 8.0f).fx(6).flags(849).col(VfxTune.SAKURA_PINK, VfxTune.WHITE, VfxGraph.NONE));
     }
 
     /** Hyorinmaru: water coils up around the wielder, freezes in a beat, and a dragon of water and ice rears overhead */
@@ -1497,12 +1499,11 @@ final class VfxGraphData {
                         m(VfxGraph.MSCREEN).t(18).life(5).r(12.0f, 12.0f).alpha(0.8f).fx(0).col(VfxTune.ICE_WHITE, VfxGraph.NONE, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MSHAKE).t(18).life(12).r(20.0f, 20.0f).alpha(1.6f).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MFOV).t(18).life(12).r(10.0f, 10.0f).alpha(0.1f).at(0.0f, 1.0f, 0.0f).self(),
-                        m(VfxGraph.MDOME).t(18).life(13).r(1.0f, 8.5f).ease(VfxTune.OUT_QUART).alpha(0.7f).col(VfxTune.ICE_WHITE, VfxGraph.NONE, VfxGraph.NONE).ground(),
                         m(VfxGraph.MSOUND).t(24).snd("block.amethyst_block.chime", 0.8f, 1.2f).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MSOUND).t(28).snd("block.amethyst_block.chime", 0.8f, 1.4f).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MSOUND).t(32).snd("block.amethyst_block.chime", 0.8f, 1.6f).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MRING).t(18).life(15).r(0.8f, 8.0f).ease(VfxTune.OUT_CUBIC).w(0.8f).alpha(0.9f).col(VfxTune.ICE_WHITE, VfxGraph.NONE, VfxTune.ICE_DEEP).ground(),
-                        m(VfxGraph.MBIG).t(18).life(34).r(1.4f, 16.0f).fx(1).flags(987).col(VfxTune.ICE_WHITE, VfxTune.ICE_CYAN, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f));
+                        m(VfxGraph.MBIG).t(18).life(34).r(1.4f, 2.6f).fx(7).flags(1945).col(VfxTune.ICE_DEEP, VfxTune.ICE_WHITE, VfxGraph.NONE).at(0.0f, 1.3f, 0.0f));
     }
 
     /** Sode no Shirayuki: the ribbon draws one white circle in the air, a beat, and the circle settles to the ground as snow rises through it. The quiet release. */
@@ -1552,7 +1553,7 @@ final class VfxGraphData {
                         m(VfxGraph.MDECAL).t(24).life(110).r(3.0f, 3.0f).alpha(0.75f).col(VfxTune.ICE_CYAN, VfxGraph.NONE, VfxGraph.NONE).at(-3.6f, 0.0f, -2.0f).decal(VfxMesh.DECAL_FROST).sec(),
                         m(VfxGraph.MSOUND).t(47).snd("bleachmod:technique.ice_crack", 1.0f, 0.7f).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MRING).t(48).life(10).r(6.8f, 7.6f).w(0.3f).alpha(0.7f).col(VfxTune.WHITE, VfxGraph.NONE, VfxGraph.NONE).ground(),
-                        m(VfxGraph.MBIG).t(22).life(36).r(5.0f, 5.0f).fx(2).flags(987).col(VfxTune.ICE_WHITE, VfxTune.ICE_CYAN, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f));
+                        m(VfxGraph.MBIG).t(22).life(36).r(5.0f, 0.0f).fx(13).flags(578).col(VfxTune.ICE_WHITE, VfxTune.ICE_CYAN, VfxGraph.NONE));
     }
 
     /** Zabimaru: a hand runs down the blade, a short beat, the segments snap out one after another and the whip goes round once. Fast and rough. */
@@ -1622,7 +1623,7 @@ final class VfxGraphData {
                         m(VfxGraph.MRING).t(26).life(14).r(0.4f, 8.0f).w(0.25f).alpha(0.5f).col(VfxGraph.C, VfxGraph.NONE, VfxGraph.NONE).at(0.0f, 5.4f, 4.2f).normalDir().sec(),
                         m(VfxGraph.MDOME).t(20).life(12).r(1.0f, 8.0f).ease(VfxTune.OUT_QUART).alpha(0.5f).col(VfxGraph.C, VfxGraph.NONE, VfxGraph.NONE).ground(),
                         m(VfxGraph.MRING).t(20).life(16).r(1.0f, 8.5f).ease(VfxTune.OUT_CUBIC).w(0.9f).alpha(0.9f).col(VfxGraph.C, VfxGraph.NONE, VfxTune.BANKAI_BLACK).ground(),
-                        m(VfxGraph.MBIG).t(20).life(32).r(1.6f, 12.0f).fx(1).flags(989).col(VfxTune.ZABIMARU_RED, VfxTune.HOLLOW_BONE, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f));
+                        m(VfxGraph.MBIG).t(20).life(32).r(1.6f, 9.0f).fx(8).flags(605).col(VfxTune.HOLLOW_BONE, VfxTune.ZABIMARU_RED, VfxGraph.NONE));
     }
 
     /** Ryujin Jakka: embers lift off the ground in a wide ring, a breath, then the blade is fire and a wall of flame rolls outward */
@@ -1683,7 +1684,7 @@ final class VfxGraphData {
                         m(VfxGraph.MDECAL).t(28).life(156).r(4.0f, 4.0f).alpha(0.9f).col(VfxTune.ZANKA_CHAR, VfxGraph.NONE, VfxGraph.NONE).decal(VfxMesh.DECAL_SCORCH).blend(),
                         m(VfxGraph.MDECAL).t(33).life(150).r(6.0f, 6.0f).alpha(0.85f).col(VfxTune.ZANKA_CHAR, VfxGraph.NONE, VfxGraph.NONE).decal(VfxMesh.DECAL_SCORCH).blend(),
                         m(VfxGraph.MDECAL).t(30).life(90).r(3.2f, 3.2f).alpha(0.7f).col(VfxTune.ZANKA_GLOW, VfxGraph.NONE, VfxGraph.NONE).decal(VfxMesh.DECAL_CRACK).sec(),
-                        m(VfxGraph.MBIG).t(24).life(40).r(1.0f, 20.0f).fx(1).flags(2009).col(VfxTune.FIRE_ORANGE, VfxTune.FIRE_WHITE, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f));
+                        m(VfxGraph.MBIG).t(13).life(46).r(1.0f, 0.0f).fx(9).flags(2625).col(VfxTune.FIRE_ORANGE, VfxTune.FIRE_WHITE, VfxGraph.NONE).at(0.0f, 1.1f, 0.0f));
     }
 
     /** Shinso: almost nothing, then the blade is simply somewhere else. A glint, a beat, one white line out and back in four ticks */
@@ -1731,8 +1732,8 @@ final class VfxGraphData {
                         m(VfxGraph.MBLADE).t(17).life(12).r(14.0f, 14.0f).w(0.5f).alpha(0.9f).span(130.0f).sweep(4).col(VfxGraph.C, VfxTune.WHITE, VfxTune.SHINSO_VIOLET).at(0.0f, 1.25f, 0.0f).roll(0.0f, 0.0f).pivot(),
                         m(VfxGraph.MBLADE).t(17).life(10).r(7.0f, 7.0f).w(0.3f).alpha(0.6f).span(130.0f).sweep(4).col(VfxTune.WHITE, VfxTune.WHITE, VfxGraph.NONE).at(0.0f, 1.25f, 0.0f).roll(0.0f, 0.0f).sec().pivot(),
                         m(VfxGraph.MSOUND).t(24).snd("block.brewing_stand.brew", 0.6f, 0.6f).at(0.0f, 1.0f, 0.0f),
-                        m(VfxGraph.MBIG).t(14).life(26).r(1.0f, 0.0f).fx(0).flags(1744).col(VfxTune.SHINSO_WHITE, VfxTune.SHINSO_VIOLET, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f),
-                        m(VfxGraph.MLIGHT).t(14).life(20).r(0.0f, 4.0f).len(48.0f).alpha(1.6f).grow(1).fx(3).at(0.0f, 1.4f, 0.0f));
+                        m(VfxGraph.MLIGHT).t(14).life(20).r(0.0f, 4.0f).len(48.0f).alpha(1.6f).grow(1).fx(3).at(0.0f, 1.4f, 0.0f),
+                        m(VfxGraph.MBIG).t(14).life(26).r(1.0f, 60.0f).fx(10).flags(960).col(VfxTune.SHINSO_WHITE, VfxTune.SHINSO_VIOLET, VfxGraph.NONE).at(0.4f, 1.25f, 0.5f));
     }
 
     /** Benihime: drops of red lift off the blade, a beat, and it sings: a crimson bloom of mist with one crescent standing in it */
@@ -1795,7 +1796,7 @@ final class VfxGraphData {
                         m(VfxGraph.MHELIX).t(26).life(30).r(1.0f, 3.2f).w(0.07f).len(6.0f).alpha(0.9f).reveal(8).turns(1.5f).col(VfxGraph.C, VfxGraph.C_LIGHT, VfxGraph.NONE).roll(120.0f, 0.0f).band(VfxMesh.BAND_SOFT),
                         m(VfxGraph.MHELIX).t(26).life(30).r(1.0f, 3.2f).w(0.07f).len(6.0f).alpha(0.9f).reveal(8).turns(1.5f).col(VfxGraph.C, VfxGraph.C_LIGHT, VfxGraph.NONE).roll(240.0f, 0.0f).band(VfxMesh.BAND_SOFT).sec(),
                         m(VfxGraph.MRING).t(26).life(16).r(0.8f, 8.0f).ease(VfxTune.OUT_CUBIC).w(0.7f).alpha(0.9f).col(VfxGraph.C, VfxGraph.NONE, VfxTune.BENI_MIST).ground(),
-                        m(VfxGraph.MBIG).t(26).life(34).r(4.0f, 4.0f).fx(2).flags(989).col(VfxTune.BENI_CRIMSON, VfxTune.WHITE, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f));
+                        m(VfxGraph.MBIG).t(26).life(36).r(4.0f, 0.0f).fx(11).flags(597).col(VfxTune.BENI_CRIMSON, VfxGraph.C_LIGHT, VfxGraph.NONE).at(0.0f, 0.1f, 0.0f));
     }
 
     /** Suzumebachi: an assassin's release. Gold winds once round the arm, a beat, the stinger is there, and the hornet crest flashes once */
@@ -1848,7 +1849,7 @@ final class VfxGraphData {
                         m(VfxGraph.MSOUND).t(22).snd("block.note_block.pling", 0.5f, 1.5f).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MSOUND).t(25).snd("block.note_block.pling", 0.6f, 2.0f).at(0.0f, 1.0f, 0.0f),
                         m(VfxGraph.MRING).t(19).life(13).r(0.6f, 5.5f).ease(VfxTune.OUT_CUBIC).w(0.6f).alpha(0.9f).col(VfxGraph.C, VfxGraph.NONE, VfxTune.SUZU_DARK).ground(),
-                        m(VfxGraph.MBIG).t(19).life(32).r(1.4f, 14.0f).fx(1).flags(985).col(VfxTune.SUZU_GOLD, VfxTune.FIRE_WHITE, VfxGraph.NONE).at(0.0f, 1.0f, 0.0f));
+                        m(VfxGraph.MBIG).t(19).life(34).r(1.4f, 8.0f).fx(12).flags(985).col(VfxTune.SUZU_GOLD, VfxTune.FIRE_WHITE, VfxGraph.NONE).at(0.0f, 0.0f, -2.4f));
     }
 
     /** Quincy spirit weapon: Reishi is stripped out of the surroundings in straight lines, a beat, and the bow stands drawn out of light with the cross at its grip */
@@ -2460,7 +2461,8 @@ final class VfxGraphData {
                         m(VfxGraph.MRING).t(30).life(7).r(0.2f, 2.6f).w(0.2f).alpha(1.0f).col(VfxTune.WHITE, VfxGraph.NONE, VfxTune.CERO_BLACK).at(0.0f, 0.0f, 0.3f).normalDir(),
                         m(VfxGraph.MRING).t(31).life(8).r(0.4f, 4.0f).w(0.08f).alpha(0.7f).col(VfxGraph.C, VfxGraph.NONE, VfxGraph.NONE).at(0.0f, 0.0f, 0.8f).normalDir(),
                         m(VfxGraph.MSHAKE).t(30).life(7).r(6.0f, 6.0f).alpha(0.9f).at(0.0f, 1.0f, 0.0f).self(),
-                        m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 8.0f).alpha(1.6f).grow(30).fx(0).halo(0.4f).follow());
+                        m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 8.0f).alpha(1.6f).grow(30).fx(0).halo(0.4f).follow(),
+                        m(VfxGraph.MBIG).t(0).life(30).r(2.4f, 0.0f).fx(15).flags(4097).col(VfxGraph.C_CORE, VfxGraph.C, VfxGraph.NONE));
     }
 
     /** Gran Rey Cero in flight: a wider crimson column with a black rim and a black swirl wound tight inside it, a white heart in a dark-ringed ball, heavy rings shed behind, red-black sparks */
@@ -2495,7 +2497,8 @@ final class VfxGraphData {
                         m(VfxGraph.MRING).t(0).life(7).r(0.5f, 1.25f).w(0.09f).alpha(0.85f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxTune.CERO_BLACK).at(0.0f, 0.0f, -0.5f).normalDir(),
                         m(VfxGraph.MRING).t(4).life(7).r(0.5f, 1.25f).w(0.09f).alpha(0.85f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxTune.CERO_BLACK).at(0.0f, 0.0f, -0.5f).normalDir(),
                         m(VfxGraph.MRING).t(8).life(7).r(0.5f, 1.25f).w(0.09f).alpha(0.85f).col(VfxGraph.C_LIGHT, VfxGraph.NONE, VfxTune.CERO_BLACK).at(0.0f, 0.0f, -0.5f).normalDir(),
-                        m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 10.0f).alpha(1.5f).grow(1).fx(0).follow().once());
+                        m(VfxGraph.MLIGHT).t(0).life(6).r(0.0f, 10.0f).alpha(1.5f).grow(1).fx(0).follow().once(),
+                        m(VfxGraph.MBIG).t(0).life(20).r(0.9f, 0.0f).fx(14).flags(4097).col(VfxGraph.C_CORE, VfxGraph.C, VfxGraph.NONE).once());
     }
 
     /** Gran Rey Cero lands: a white point for 2 ticks, then a crimson dome of radius 5 with a black rim that holds and collapses, a flat shock ring to 8 and a slower dark one, red-black wisps for 3 s (scale 1 = blast radius 5) */

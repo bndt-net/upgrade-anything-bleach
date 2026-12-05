@@ -158,6 +158,8 @@ A worn-out sword awakens at Bond / 4 percent, at most 90% (first Bond / 10, at m
 
 **Changed 2026-12-04 (see "Keeping sites apart" below):** the nine Overworld sets now use the placement `bleachmod:apart` with the spacing and separation in this table, and four of the zones in the last column are gone: `soul_burial_ground`, `torii_shrine`, `visored_warehouse` and `quincy_ruins` no longer have one. The rest of the table still holds.
 
+**Changed 2026-12-04, Soul Society (owner: "they're too common"):** the four Soul Society sets are spread out again, spacing times about 1.41, so about half as many per area as the table's "After" column: `rukongai_village` 32 / 13, `academy_dojo` 58 / 23, `senkaimon_shrine` 88 / 35, `shiba_house` 117 / 47. Their exclusion zones are unchanged; `seireitei`, the origins and `royal_palace` are left alone.
+
 Spacing went up by about 1.29 (1/1.29 squared is about 0.6 of the structures per area). Separation is now at least 40% of the new spacing, always below it. Salts are unchanged. Each set may have one `exclusion_zone`; the rarer of two sets that could land side by side excludes the commoner, and overworld sets keep off vanilla villages. A zone rejects a candidate chunk near any *potential* start of the other set (placement only, no biome check), so each zone removes a few more candidates: about 7% for the village zones, about 8% for the 2-chunk shrine zones, about 5% for outpost against camp.
 
 | Set | Before (spacing / separation) | After | Exclusion zone (chunks) |

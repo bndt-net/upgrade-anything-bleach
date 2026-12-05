@@ -21,7 +21,7 @@ public final class Vfx {
     public static final int DEFAULT_COLOR = -1;
 
     /** Protocol version of {@link VfxPayload}; bump when its fields change. */
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     /** Scale passed to clients is clamped to this range so a bad caller cannot blow the particle budget. */
     private static final float MIN_SCALE = 0.1f;
     private static final float MAX_SCALE = 8f;
@@ -33,7 +33,8 @@ public final class Vfx {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         // The client handler is added by VfxClient through RegisterClientPayloadHandlersEvent.
-        event.registrar(PROTOCOL).playToClient(VfxPayload.TYPE, VfxPayload.STREAM_CODEC);
+        event.registrar(PROTOCOL).playToClient(VfxPayload.TYPE, VfxPayload.STREAM_CODEC)
+                .playToClient(VfxChargeEnd.TYPE, VfxChargeEnd.STREAM_CODEC);
     }
 
     /**
@@ -121,6 +122,39 @@ public final class Vfx {
                 PacketDistributor.sendToPlayer(player, payload);
             }
         }
+    }
+
+    /**
+     * A held charge that follows its caster (a Cero held to charge): the client attaches {@code kind} (a charge kind,
+     * e.g. {@link VfxKind#CERO_CHARGE}, {@link VfxKind#GRAN_REY_CERO_CHARGE}) to {@code caster}'s hand and look, and its
+     * charge level rises from 0 to 1 over {@code maxTicks} (the Cero vortex grows and draws in, the ball brightens), then
+     * holds at full. It never fires by itself: end it with {@link #chargeEnd} when the shot fires or the charge is
+     * dropped. A caster holding a charge already has that one cancelled. Call on the server.
+     */
+    public static void chargeHold(ServerLevel level, Entity caster, VfxKind kind, int maxTicks, float scale, int color) {
+        if (level == null || caster == null || kind == null) {
+            return;
+        }
+        Vec3 eye = caster.getEyePosition();
+        Vec3 look = caster.getLookAngle();
+        float s = Float.isFinite(scale) ? Math.clamp(scale, MIN_SCALE, MAX_SCALE) : 1f;
+        // a negative wind-up marks a held charge (VfxClient)
+        VfxPayload payload = new VfxPayload(kind.ordinal(), eye.x, eye.y, eye.z, (float) look.x, (float) look.y, (float) look.z, s,
+                color, caster.getId() + 1, -Math.clamp(maxTicks, 1, MAX_CHARGE_TICKS));
+        PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(BlockPos.containing(eye)), payload);
+    }
+
+    /**
+     * Ends {@code caster}'s held charge ({@link #chargeHold}): {@code fired} = true when the shot is fired (the charge
+     * plays its release flash and snaps into the shot's beam at once), false when it is cancelled (it fades). Harmless when
+     * the caster holds none. Call on the server.
+     */
+    public static void chargeEnd(ServerLevel level, Entity caster, boolean fired) {
+        if (level == null || caster == null) {
+            return;
+        }
+        PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(caster.blockPosition()),
+                new VfxChargeEnd(caster.getId(), fired));
     }
 
     /** Longest wind-up a charge is stretched to (ticks). */

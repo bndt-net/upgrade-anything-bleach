@@ -4,6 +4,7 @@ import com.bleachmod.BleachMod;
 import com.bleachmod.combat.Unbound;
 import com.bleachmod.net.Ability;
 import com.bleachmod.net.AbilityKeyPayload;
+import com.bleachmod.net.ChargeReleasePayload;
 import com.bleachmod.progression.Progression;
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -151,8 +152,59 @@ public final class AbilityKeys {
         BleachMod.LOGGER.debug("Pack ability key {}: {}{}", slot, ability, send ? "" : " (not sent)");
         if (send) {
             ClientPacketDistributor.sendToServer(new AbilityKeyPayload(ability));
+            // a move key, or "use selected move" (which also arrives as the selected move's number)
+            String cast = "key.upgradearsenal.cast_selected";
+            if (slot >= 0 && slot <= 3) {
+                watchRelease(ability, mappingsNamed("key.upgradearsenal.move_" + (slot + 1), cast));
+            } else if (slot == -1) {
+                watchRelease(ability, mappingsNamed(cast));
+            }
         }
         return send;
+    }
+
+    /**
+     * The key that sent the last move press, watched until it is let go: the server holds some moves while their key is
+     * down (a Cero held to charge, {@code combat.Delayed.hold}) and fires them on {@link ChargeReleasePayload}. Every
+     * move press is watched; the server ignores a release for a move that is not charging.
+     */
+    private static Ability watched;
+    private static KeyMapping[] watchedKeys = new KeyMapping[0];
+
+    /** Only the four moves can hold a charge; the toggles never do. No mapping found: the server's cap fires it. */
+    private static void watchRelease(Ability ability, KeyMapping... keys) {
+        boolean move = ability == Ability.RELEASE || ability == Ability.SPECIAL || ability == Ability.SHUNPO || ability == Ability.MASK;
+        watched = move && keys.length > 0 ? ability : null;
+        watchedKeys = watched == null ? new KeyMapping[0] : keys;
+    }
+
+    /** Each client tick: once none of the watched keys is down, tells the server the charge's key was let go. */
+    private static void checkRelease() {
+        if (watched == null) {
+            return;
+        }
+        for (KeyMapping key : watchedKeys) {
+            if (key.isDown()) {
+                return;
+            }
+        }
+        if (Minecraft.getInstance().getConnection() != null) {
+            ClientPacketDistributor.sendToServer(new ChargeReleasePayload(watched));
+        }
+        watched = null;
+        watchedKeys = new KeyMapping[0];
+    }
+
+    private static KeyMapping[] mappingsNamed(String... names) {
+        java.util.List<KeyMapping> found = new java.util.ArrayList<>();
+        for (KeyMapping other : Minecraft.getInstance().options.keyMappings) {
+            for (String name : names) {
+                if (other.getName().equals(name)) {
+                    found.add(other);
+                }
+            }
+        }
+        return found.toArray(new KeyMapping[0]);
     }
 
     /** The pack key standing in for {@code mapping} while it is unbound, or null (no pack keys, or not one of ours). */
@@ -174,6 +226,7 @@ public final class AbilityKeys {
 
     /** Every client tick: one packet per press. Presses made while a screen is open are dropped. */
     public static void tick() {
+        checkRelease(); // before this tick's presses, so a new press is watched from the next tick on
         poll(RELEASE, Ability.RELEASE);
         poll(SPECIAL, Ability.SPECIAL);
         poll(SHUNPO, Ability.SHUNPO);
@@ -267,6 +320,7 @@ public final class AbilityKeys {
         while (mapping.consumeClick()) {
             if (canSend()) {
                 ClientPacketDistributor.sendToServer(new AbilityKeyPayload(ability));
+                watchRelease(ability, mapping);
             }
         }
     }

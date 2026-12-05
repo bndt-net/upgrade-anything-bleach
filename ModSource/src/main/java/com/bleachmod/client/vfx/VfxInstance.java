@@ -59,6 +59,14 @@ final class VfxInstance {
      */
     float rate = 1f;
     float vclock;
+    /**
+     * A held charge ({@link com.bleachmod.vfx.Vfx#chargeHold}): its wind-up runs over {@link #heldTicks} and then holds,
+     * looping its last few graph ticks, until {@link VfxTimeline#endCharge} fires or cancels it. {@link #born}: the
+     * {@link VfxMesh#clock()} it started on.
+     */
+    boolean held;
+    int heldTicks;
+    int born;
     /** The ribbon this instance feeds (MRIBBON layer), released when the instance ends. */
     VfxMesh.Ribbon ribbon;
     /** A field's anchor ({@link VfxField}): chases the origin with a lag; -1 tick = not placed yet. */
@@ -82,6 +90,20 @@ final class VfxInstance {
     /** In a stretched wind-up: lifetimes, velocities and mesh timings are re-timed by {@link #rate}. */
     boolean stretched() {
         return rate != 1f && age < graph.charge;
+    }
+
+    /**
+     * How far a charge has built, 0 to 1: a held charge by the time held over its full length, any other by how far its
+     * (possibly stretched) wind-up has run. 1 for an effect with no wind-up.
+     */
+    float chargeLevel() {
+        if (graph == null || graph.charge <= 0) {
+            return 1f;
+        }
+        if (held) {
+            return Math.min(1f, Math.max(0f, (VfxMesh.clock() - born) / (float) Math.max(1, heldTicks)));
+        }
+        return Math.min(1f, Math.max(vclock, age) / graph.charge);
     }
 
     boolean hasDir() {

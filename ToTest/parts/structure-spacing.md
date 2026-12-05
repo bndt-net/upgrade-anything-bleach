@@ -45,3 +45,12 @@ igloos and every other mod's structures. Before, Bleach sites only kept away fro
 - Should happen: the line `"blacklistedMods": ["bleachmod", "upgradearsenal"]`.
 - Failure: an empty list. Then Cristel Lib has frozen the old structure grid of both mods and the rare Bleach sites
   are rarer than intended.
+
+## Soul Society: fewer structures (2026-12-04, after you said they were too common)
+
+- Do: in a new world, go through a Senkaimon and fly over Rukongai for a few minutes, away from the Seireitei.
+- Should happen: about half as many Rukongai villages, Academy dojos, Senkaimon shrines and Shiba houses as before.
+  A village every 500 blocks or so; a dojo, shrine or Shiba house is a find, not something on every horizon.
+- Failure: still a village in sight wherever you look, or `/locate structure bleachmod:rukongai_village` (run in Soul
+  Society) finds nothing. Only chunks generated with this build change: use a new world or go far into new land.
+- Judge: say if it is now too empty; the grid is in `worldgen/structure_set/` and easy to move again.

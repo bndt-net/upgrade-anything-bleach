@@ -9,6 +9,7 @@ import com.bleachmod.BleachMod;
 import com.bleachmod.combat.BleachProjectile;
 import com.bleachmod.combat.ProjectileKind;
 import com.bleachmod.combat.Projectiles;
+import com.bleachmod.combat.TerrainMarks;
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
 
@@ -445,6 +446,7 @@ final class NpcMoves {
             for (LivingEntity e : lineVictims(n, from, dir, NpcKind.BYAKURAI_LENGTH, NpcKind.BYAKURAI_WIDTH)) {
                 hurt(n, l, e, atk(n, NpcKind.BYAKURAI_MULT));
             }
+            TerrainMarks.byakurai(l, n, from, dir, NpcKind.BYAKURAI_LENGTH);
             CreatureSounds.play(n, CreatureSounds.Cue.STING);
         };
         return begin(npc, m, NpcKind.BYAKURAI_COOLDOWN);
@@ -478,6 +480,7 @@ final class NpcMoves {
                 e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, NpcKind.SENNEN_HYORO_SLOW_TICKS, 2), n);
             }
             CreatureSounds.play(n, mv.aimPoint.x, mv.aimPoint.y, mv.aimPoint.z, CreatureSounds.Cue.ICE_DRAGON);
+            TerrainMarks.sennenHyoro(l, n, mv.aimPoint, NpcKind.SENNEN_HYORO_RADIUS);
         };
         return begin(npc, m, NpcKind.SENNEN_HYORO_COOLDOWN);
     }
@@ -494,6 +497,7 @@ final class NpcMoves {
             for (LivingEntity e : lineVictims(n, from, dir, NpcKind.KENDO_CLEAVE_LENGTH, NpcKind.KENDO_CLEAVE_WIDTH)) {
                 hurt(n, l, e, atk(n, NpcKind.KENDO_CLEAVE_MULT));
             }
+            TerrainMarks.kendoCleave(l, n, dir, n.getBbWidth() * 0.5 + 0.5, NpcKind.KENDO_CLEAVE_LENGTH);
             CreatureSounds.play(n, CreatureSounds.Cue.HEAVY_BLADE);
         };
         return begin(npc, m, NpcKind.KENDO_CLEAVE_COOLDOWN);
@@ -556,6 +560,7 @@ final class NpcMoves {
                 e.igniteForSeconds(NpcKind.ENNETSU_BURN_SECONDS);
                 HollowMoves.fling(e, new Vec3(0, 0.6, 0));
             }
+            for (Vec3 p : mv.points) TerrainMarks.ennetsuPillar(l, n, p);
             CreatureSounds.play(n, mv.aimPoint.x, mv.aimPoint.y, mv.aimPoint.z, CreatureSounds.Cue.FLAME_WAVE);
         };
         return begin(npc, m, NpcKind.ENNETSU_COOLDOWN);
@@ -602,6 +607,8 @@ final class NpcMoves {
                         NpcKind.DESGARRON_LENGTH, NpcKind.DESGARRON_WIDTH));
             }
             for (LivingEntity e : hit) hurt(n, l, e, atk(n, NpcKind.DESGARRON_MULT));
+            TerrainMarks.desgarron(l, n, aim, n.getBbWidth() * 0.5 + 0.5, NpcKind.DESGARRON_LENGTH, NpcKind.DESGARRON_BLADES,
+                    NpcKind.DESGARRON_SPREAD);
             CreatureSounds.play(n, CreatureSounds.Cue.DESGARRON);
         };
         return begin(npc, m, NpcKind.DESGARRON_COOLDOWN);
@@ -662,7 +669,8 @@ final class NpcMoves {
 
     /**
      * Lanza del Relampago (Segunda Etapa): the lance forms (a glow gathers in the hand and where it will land), is thrown
-     * at the hit tick and blows up where the target stood when he took aim: a gated blast, no block damage.
+     * at the hit tick and blows up where the target stood when he took aim: a gated blast (no vanilla block damage) and
+     * the mod's own crater ({@link TerrainMarks#lanza}, under its switches and mob griefing).
      */
     private static int lanza(NpcEntity npc, LivingEntity target, ServerLevel level) {
         Vec3 spot = target.position();
@@ -679,6 +687,7 @@ final class NpcMoves {
                 // BOSS_LANZA is the landing: the lance, the dome and the column, where it lands.
                 fx(n, l, spot, VfxKind.BOSS_LANZA, spot.subtract(hand(n)), (float) (NpcKind.LANZA_RADIUS / 6), NpcKind.ULQ_CERO_COLOR);
                 gatedBlast(n, l, spot.add(0, 0.5, 0), NpcKind.LANZA_RADIUS);
+                TerrainMarks.lanza(l, n, spot);
             }
         };
         return begin(npc, m, NpcKind.LANZA_COOLDOWN);
@@ -861,6 +870,7 @@ final class NpcMoves {
             for (LivingEntity e : lineVictims(n, from, dir, length, width)) {
                 hurt(n, l, e, atk(n, released ? NpcKind.DRAGON_FIST_MULT : NpcKind.DRAGON_FIST_SEALED_MULT));
             }
+            TerrainMarks.dragonFist(l, n, from, dir, length, released);
             CreatureSounds.play(n, CreatureSounds.Cue.DRAGON_FIST);
         };
         return begin(npc, m, NpcKind.DRAGON_FIST_COOLDOWN);
@@ -898,6 +908,7 @@ final class NpcMoves {
                 }
             }
             CreatureSounds.play(n, CreatureSounds.Cue.JIDANBO_SLAM);
+            TerrainMarks.jidanboSlam(l, n, c);
         };
         return begin(npc, m, NpcKind.JIDANBO_SLAM_COOLDOWN);
     }
@@ -1089,6 +1100,7 @@ final class NpcMoves {
                         fx(npc, level, h.pos, VfxKind.BOSS_WOLF_BURST, Vec3.ZERO, 1f);
                         for (LivingEntity e : inside) e.hurtServer(level, npc.damageSources().mobAttack(npc), h.damage);
                         gatedBlast(npc, level, h.pos.add(0, 0.5, 0), NpcKind.WOLF_BLAST_RADIUS);
+                        TerrainMarks.wolfBurst(level, npc, h.pos);
                     }
                 }
             }

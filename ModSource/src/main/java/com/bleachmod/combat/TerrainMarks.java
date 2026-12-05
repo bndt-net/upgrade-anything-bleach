@@ -18,6 +18,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -41,13 +42,21 @@ import net.minecraft.world.phys.Vec3;
  * its walls scorched and glowing (magma), no flames.</li>
  * <li>Senbonzakura (Scatter, Kageyoshi, Senkei): shreds soft blocks only and leaves pink petals on the ground.</li>
  * <li>Zabimaru's whip: chips a line where it lands. Shinso: a clean bore through a thin wall.</li>
- * <li>No mark: Nake and Benihime's other moves, Flash Sting, Heilig Pfeil and the other Quincy and Fullbring shots,
- * Bala. Ceros keep their own craters ({@link WorldDamage#crater}).</li>
+ * <li>Kido: Shakkaho and Nake leave small craters (Nake's Bankai blast a larger one); Byakurai scorches where it
+ * strikes; Sokatsui's blue fire scorches its cone without flames.</li>
+ * <li>Second sword techniques: Getsuga Jujisho cuts an X into the ground; Sennen Hyoro raises a ring of leaning ice
+ * pillars; Higa Zekko pits the spot; Jokaku Enjo scorches a ring and may light it; Tenchi Kaijin slits its whole line;
+ * Shunko scorches round the wielder; Gokei shreds like Kageyoshi.</li>
+ * <li>Fullbring: the Bringer Blade wave cuts a shallow slot; El Directo and La Muerte crater where they land; Dirty
+ * Boots cracks a ring round the feet. Quincy: the Sprenger pentagon craters its middle.</li>
+ * <li>No mark: Benihime's shield and heal, Flash Sting, Nigeki, Heilig Pfeil and the other Quincy arrows, the first
+ * Bringer Blast, Bala, binding Kido, every dash and quick swing. Ceros keep their own craters ({@link WorldDamage#crater}).</li>
  * </ul>
  * NPC bosses that fire the same projectiles (Yamamoto's flame wave, Hitsugaya's dragons) leave the same marks, under the
- * same switches plus mob griefing.
+ * same switches plus mob griefing. The Hollows' and bosses' own moves (entity lane) call the public shapes at the end of
+ * this class; their sizes are in {@link CombatStats} with the rest.
  */
-final class TerrainMarks {
+public final class TerrainMarks {
     private TerrainMarks() {
     }
 
@@ -157,10 +166,18 @@ final class TerrainMarks {
      * Where a flying technique bursts. {@code centre} is half a block into what it struck, {@code motion} its last
      * velocity. Ceros are not handled here (their craters stay in {@link BleachProjectile}).
      */
-    static void impact(ServerLevel level, @Nullable Entity owner, ProjectileKind kind, Vec3 centre, Vec3 motion) {
+    static void impact(ServerLevel level, @Nullable Entity owner, ProjectileKind kind, Vec3 centre, Vec3 motion, double blast) {
         Vec3 dir = motion.lengthSqr() > 1.0E-6 ? motion.normalize() : Vec3.ZERO;
         int color = color(kind);
         switch (kind) {
+            case SHAKKAHO -> crater(level, owner, centre, CombatStats.SHAKKAHO_CRATER, Arts.SHAKKAHO_RED);
+            // Nake's Bankai shot carries the Bankai blast (Techniques.nakeBankai), so its crater is the larger one.
+            case NAKE -> crater(level, owner, centre, blast >= CombatStats.NAKE_BANKAI_BLAST ? CombatStats.NAKE_BANKAI_CRATER
+                    : CombatStats.NAKE_CRATER, ZanpakutoSpirit.BENIHIME.color());
+            case LUZ_DE_LA_LUNA -> slot(level, owner, centre, dir, CombatStats.LUZ_IMPACT_DEPTH, CombatStats.LUZ_IMPACT_HALF_WIDTH,
+                    CombatStats.LUZ_IMPACT_HALF_WIDTH, color);
+            case BRINGER_BLADE -> slot(level, owner, centre, dir, CombatStats.BRINGER_BLADE_IMPACT_DEPTH,
+                    CombatStats.BRINGER_BLADE_IMPACT_HALF_WIDTH, CombatStats.BRINGER_BLADE_IMPACT_HALF_HEIGHT, CombatStats.STANCE_BRINGER_COLOR);
             case GETSUGA -> slot(level, owner, centre, dir, CombatStats.GETSUGA_IMPACT_DEPTH, CombatStats.GETSUGA_GOUGE_HALF_WIDTH,
                     CombatStats.GETSUGA_IMPACT_HALF_HEIGHT, color);
             case GETSUGA_BLACK -> slot(level, owner, centre, dir, CombatStats.GETSUGA_BLACK_IMPACT_DEPTH,
@@ -485,5 +502,290 @@ final class TerrainMarks {
                 bankai ? CombatStats.KAMISHINI_BORE_THICKNESS : CombatStats.SHOOT_TO_KILL_BORE_THICKNESS) > 0) {
             debris(level, wall.getLocation(), 1.0, ZanpakutoSpirit.SHINSO.color());
         }
+    }
+
+    // ================================================================== shared shapes of the marks added 2026-12-04
+
+    /** A crater dug half a block below {@code at} (a spot on the ground or what a shot struck), with debris when it broke. */
+    private static void pit(ServerLevel level, @Nullable Entity owner, Vec3 at, float radius, int color) {
+        crater(level, owner, at.subtract(0, 0.5, 0), radius, color);
+    }
+
+    /** A crater centred on {@code centre} (a shot's burst, already half a block into what it struck), with debris. */
+    private static void crater(ServerLevel level, @Nullable Entity owner, Vec3 centre, float radius, int color) {
+        if (WorldDamage.blast(level, owner, centre, radius) > 0) {
+            debris(level, centre, radius, color);
+        }
+    }
+
+    /**
+     * A trench under the feet along the ground: from {@code feet} plus {@code start} along the level {@code dir}, for
+     * {@code length} blocks, {@code halfWidth} to each side, {@code depth} blocks deep. Nothing at or above the feet goes.
+     */
+    private static void groundCut(ServerLevel level, @Nullable Entity owner, Vec3 feet, Vec3 dir, double start, double length,
+                                  double halfWidth, double depth, int color) {
+        Vec3 h = dir.multiply(1, 0, 1);
+        if (h.lengthSqr() < 1.0E-4) {
+            return;
+        }
+        h = h.normalize();
+        Vec3 from = feet.add(h.scale(start));
+        Vec3 to = from.add(h.scale(length));
+        if (WorldDamage.carve(level, owner, WorldDamage.slab(from, to, halfWidth, depth, 0.4), CombatStats.MARK_MAX_BLOCKS, from) > 0) {
+            Vfx.play(level, from.add(h.scale(length / 2)), VfxKind.TERRAIN_CUT, h, (float) (length / 2), color);
+        }
+    }
+
+    /** A flat ring round {@code c}: the ring line at {@code radius}, {@code halfWidth} to each side, from {@code below} to {@code above}. */
+    private static WorldDamage.Region ring(Vec3 c, double radius, double halfWidth, double below, double above) {
+        double r = radius + halfWidth;
+        BoundingBox bounds = new BoundingBox(Mth.floor(c.x - r), Mth.floor(c.y - below), Mth.floor(c.z - r),
+                Mth.floor(c.x + r), Mth.floor(c.y + above), Mth.floor(c.z + r));
+        return new WorldDamage.Region() {
+            @Override
+            public BoundingBox bounds() {
+                return bounds;
+            }
+
+            @Override
+            public double depth(double x, double y, double z) {
+                if (y < c.y - below || y > c.y + above) {
+                    return 2;
+                }
+                return Math.abs(Math.hypot(x - c.x, z - c.z) - radius) / halfWidth;
+            }
+        };
+    }
+
+    /** A ring of cracked ground round {@code feet}: a trench {@code depth} deep, nothing at or above the feet. */
+    private static void crackRing(ServerLevel level, @Nullable Entity owner, Vec3 feet, double radius, double halfWidth, double depth,
+                                  int color) {
+        if (WorldDamage.carve(level, owner, ring(feet, radius, halfWidth, depth, 0.4), CombatStats.MARK_MAX_BLOCKS, null) > 0) {
+            debris(level, feet, radius, color);
+        }
+    }
+
+    /** Scorch (and maybe fire) in a region, with the scorch effect at {@code at} when anything changed. */
+    private static void scorchAt(ServerLevel level, @Nullable Entity owner, WorldDamage.Region region, boolean fire, Vec3 at, double size,
+                                 int color) {
+        if (WorldDamage.scorch(level, owner, region, fire, CombatStats.MARK_MAX_BLOCKS) > 0) {
+            float scale = (float) (size / 2);
+            Vfx.play(level, at, VfxKind.TERRAIN_SCORCH, Vec3.ZERO, scale, color);
+            Vfx.play(level, at, VfxKind.SCORCH_EMBERS, Vec3.ZERO, scale, color);
+        }
+    }
+
+    /** Where the line from {@code from} along {@code dir} meets a block within {@code length}, or null. */
+    private static @Nullable BlockHitResult struck(ServerLevel level, Entity owner, Vec3 from, Vec3 dir, double length) {
+        BlockHitResult hit = level.clip(new ClipContext(from, from.add(dir.normalize().scale(length)), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, owner));
+        return hit.getType() == HitResult.Type.BLOCK ? hit : null;
+    }
+
+    // ================================================================== Kido and the second sword techniques
+
+    /** Hado 33 Sokatsui: the blue fire scorches the ground in its cone; no flames are left. */
+    static void sokatsui(ServerPlayer player, ServerLevel level) {
+        Vec3 ahead = player.position().add(Techniques.flatLook(player).scale(CombatStats.SOKATSUI_SCORCH_RANGE / 2));
+        scorchAt(level, player, WorldDamage.cone(player.getEyePosition(), player.getLookAngle(), CombatStats.SOKATSUI_SCORCH_RANGE,
+                CombatStats.SOKATSUI_HALF_ANGLE), false, ahead, CombatStats.SOKATSUI_SCORCH_RANGE / 3, Arts.SOKATSUI_BLUE);
+    }
+
+    /** Getsuga Jujisho: cut {@code i} (0 or 1) leaves one arm of an X in the ground ahead. */
+    static void jujisho(ServerPlayer player, ServerLevel level, int i) {
+        Vec3 look = Techniques.flatLook(player);
+        if (look.lengthSqr() < 1.0E-4) {
+            return;
+        }
+        Vec3 arm = look.yRot((float) Math.toRadians(i == 0 ? 45 : -45));
+        Vec3 middle = player.position().add(look.scale(CombatStats.JUJISHO_CUT_CENTRE));
+        groundCut(level, player, middle.subtract(arm.scale(CombatStats.JUJISHO_CUT_LENGTH / 2)), arm, 0, CombatStats.JUJISHO_CUT_LENGTH,
+                CombatStats.JUJISHO_CUT_HALF_WIDTH, CombatStats.JUJISHO_CUT_DEPTH, Arts.TENSA_RED);
+    }
+
+    /** Higa Zekko: one strike of the segments pits the ground near the spot. */
+    static void higaZekko(ServerPlayer player, ServerLevel level, Vec3 spot) {
+        RandomSource random = level.getRandom();
+        double angle = random.nextDouble() * Math.PI * 2, out = random.nextDouble() * CombatStats.HIGA_ZEKKO_PIT_SPREAD;
+        pit(level, player, spot.add(Math.cos(angle) * out, 0, Math.sin(angle) * out), CombatStats.HIGA_ZEKKO_PIT,
+                ZanpakutoSpirit.ZABIMARU.color());
+    }
+
+    /** Jokaku Enjo: the ring of fire scorches a band round the wielder and may catch where fire can stand. */
+    static void jokakuEnjo(ServerPlayer player, ServerLevel level, Vec3 centre) {
+        scorchAt(level, player, ring(centre, CombatStats.JOKAKU_ENJO_RADIUS, CombatStats.JOKAKU_ENJO_RING_HALF_WIDTH, 2, 1), true,
+                centre, CombatStats.JOKAKU_ENJO_RADIUS, ZanpakutoSpirit.RYUJIN_JAKKA.color());
+    }
+
+    /** Tenchi Kaijin: a clean slit along the whole line from {@code from} to {@code to}, its walls scorched and glowing. */
+    static void tenchiKaijin(ServerPlayer player, ServerLevel level, Vec3 from, Vec3 to) {
+        Vec3 dir = to.subtract(from);
+        if (dir.lengthSqr() < 1.0E-4) {
+            return;
+        }
+        dir = dir.normalize();
+        Vec3 start = from.add(dir.scale(CombatStats.TENCHI_KAIJIN_CUT_START));
+        int color = ZanpakutoSpirit.RYUJIN_JAKKA.color();
+        double half = CombatStats.TENCHI_KAIJIN_CUT_HALF_HEIGHT;
+        if (WorldDamage.carve(level, player, WorldDamage.slab(start, to, CombatStats.TENCHI_KAIJIN_CUT_HALF_WIDTH, half, half),
+                CombatStats.MARK_MAX_BLOCKS, start) > 0) {
+            Vfx.play(level, start.add(to).scale(0.5), VfxKind.TERRAIN_CUT, dir, (float) (start.distanceTo(to) / 2), color);
+        }
+        // Queued after the cut, as Kyokujitsujin's: only the walls and floor are left to glow.
+        WorldDamage.scorch(level, player, WorldDamage.slab(start, to, CombatStats.TENCHI_KAIJIN_CUT_HALF_WIDTH + 1, half + 1, half + 1),
+                false, CombatStats.KYOKUJITSUJIN_MAGMA_CHANCE, CombatStats.MARK_MAX_BLOCKS);
+    }
+
+    /** Shunko: the burst scorches the ground round the wielder; no flames. */
+    static void shunko(ServerPlayer player, ServerLevel level) {
+        scorchAt(level, player, WorldDamage.disc(player.position(), CombatStats.SHUNKO_SCORCH_RADIUS, 2, 1), false, player.position(),
+                CombatStats.SHUNKO_SCORCH_RADIUS, ZanpakutoSpirit.SUZUMEBACHI.color());
+    }
+
+    /** Gokei: the closing sphere of petals shreds soft blocks round the spot and leaves petals. */
+    static void gokei(ServerPlayer player, ServerLevel level, Vec3 spot) {
+        WorldDamage.Region ball = WorldDamage.sphere(spot, CombatStats.GOKEI_SHRED_RADIUS, 1.0);
+        int shredded = WorldDamage.shred(level, player, ball, CombatStats.MARK_MAX_BLOCKS);
+        petals(player, level, ball, spot, CombatStats.GOKEI_SHRED_RADIUS, shredded);
+    }
+
+    // ================================================================== Fullbring and Quincy
+
+    /** El Directo: a small crater where the punch meets a block (nothing if it ends in the air). */
+    static void elDirecto(ServerPlayer player, ServerLevel level, double range) {
+        BlockHitResult hit = struck(level, player, player.getEyePosition(), player.getLookAngle(), range);
+        if (hit != null) {
+            pit(level, player, hit.getLocation().add(player.getLookAngle().normalize().scale(0.5)).add(0, 0.5, 0), CombatStats.EL_DIRECTO_CRATER,
+                    CombatStats.STANCE_BRINGER_COLOR);
+        }
+    }
+
+    /** Dirty Boots: the stomp cracks a ring of ground round the Fullbringer. */
+    static void dirtyBoots(ServerPlayer player, ServerLevel level) {
+        crackRing(level, player, player.position(), CombatStats.DIRTY_BOOTS_RING_RADIUS, CombatStats.DIRTY_BOOTS_RING_HALF_WIDTH,
+                CombatStats.DIRTY_BOOTS_RING_DEPTH, CombatStats.STANCE_BRINGER_COLOR);
+    }
+
+    /** Ginto Sprenger: the pentagon's blast craters its middle. {@code owner} null (gone) leaves no mark, as every technique. */
+    static void sprenger(ServerLevel level, @Nullable ServerPlayer owner, Vec3 middle) {
+        pit(level, owner, middle, CombatStats.SPRENGER_CRATER, CombatStats.STANCE_QUINCY_COLOR);
+    }
+
+    // ================================================================== shared with the bosses (player and NPC)
+
+    /** Hado 4 Byakurai: a scorch where the bolt from {@code from} along {@code dir} meets a block within {@code length}. */
+    public static void byakurai(ServerLevel level, Entity owner, Vec3 from, Vec3 dir, double length) {
+        BlockHitResult hit = struck(level, owner, from, dir, length);
+        if (hit != null) {
+            Vec3 at = hit.getLocation();
+            scorchAt(level, owner, WorldDamage.sphere(at, CombatStats.BYAKURAI_SCORCH_RADIUS, 1.0), false, at,
+                    CombatStats.BYAKURAI_SCORCH_RADIUS, Arts.KIDO_WHITE);
+        }
+    }
+
+    /**
+     * Sennen Hyoro: a ring of {@link CombatStats#SENNEN_HYORO_PILLARS} pillars of spirit ice rises {@code radius} round
+     * {@code spot}, each leaning in to close on it, and the ground inside freezes over. Shatters after 8 s.
+     */
+    public static void sennenHyoro(ServerLevel level, Entity owner, Vec3 spot, double radius) {
+        List<List<BlockPos>> layers = new ArrayList<>();
+        int height = CombatStats.SENNEN_HYORO_PILLAR_HEIGHT;
+        double turn = level.getRandom().nextDouble() * Math.PI * 2;
+        for (int i = 0; i < CombatStats.SENNEN_HYORO_PILLARS; i++) {
+            double angle = turn + Math.PI * 2 * i / CombatStats.SENNEN_HYORO_PILLARS;
+            double cos = Math.cos(angle), sin = Math.sin(angle);
+            BlockPos foot = ground(level, spot.x + cos * radius, spot.y, spot.z + sin * radius);
+            if (foot == null) {
+                continue;
+            }
+            for (int y = 0; y < height; y++) {
+                double r = CombatStats.SENNEN_HYORO_PILLAR_BASE * (1.0 - (double) y / height) + 0.45;
+                double in = CombatStats.SENNEN_HYORO_LEAN * y; // toward the centre
+                addDisc(layers, y, foot.getX() + 0.5 - cos * in, foot.getY() + y, foot.getZ() + 0.5 - sin * in, r);
+            }
+        }
+        int color = ZanpakutoSpirit.HYORINMARU.color();
+        if (WorldDamage.raise(level, owner, layers, CombatStats.SENNEN_HYORO_ICE_TICKS) > 0) {
+            Vfx.play(level, spot, VfxKind.ICE_ERUPTION, Vec3.ZERO, height / 3f, color);
+        }
+        WorldDamage.freeze(level, owner, WorldDamage.disc(spot, radius, 2, 2),
+                new WorldDamage.Frost(CombatStats.FREEZE_SNOW_CHANCE, 0f, 0, true), CombatStats.MARK_MAX_BLOCKS);
+    }
+
+    // ================================================================== Hollows and bosses (called from the entity lane)
+    // Every one of these goes through WorldDamage: a mob's mark needs mob griefing as well as the technique switch.
+
+    /** Fishbone D's Skull Cleaver: the shock cracks the ground along its lane from {@code from} along {@code dir}. */
+    public static void skullCleaver(ServerLevel level, Entity mob, Vec3 from, Vec3 dir, double length) {
+        groundCut(level, mob, from, dir, 0, length, CombatStats.CLEAVER_CRACK_HALF_WIDTH, CombatStats.CLEAVER_CRACK_DEPTH, Vfx.DEFAULT_COLOR);
+    }
+
+    /** A Gillian's Quake Stomp: a ring of cracks {@code radius} round its feet. */
+    public static void quakeStomp(ServerLevel level, Entity mob, double radius) {
+        crackRing(level, mob, mob.position(), radius, CombatStats.QUAKE_CRACK_HALF_WIDTH, CombatStats.QUAKE_CRACK_DEPTH, Vfx.DEFAULT_COLOR);
+    }
+
+    /** Harribel's Ola Azul: one tick of the crescent's run, from {@code from} to {@code to} (just above the ground). */
+    public static void olaAzul(ServerLevel level, Entity mob, Vec3 from, Vec3 to) {
+        WorldDamage.carve(level, mob, WorldDamage.slab(from, to, CombatStats.OLA_GOUGE_HALF_WIDTH, CombatStats.OLA_GOUGE_DEPTH, 0),
+                CombatStats.MARK_MAX_BLOCKS, from);
+    }
+
+    /** Harribel's Cascada: the torrent's crater where it falls. */
+    public static void cascada(ServerLevel level, Entity mob, Vec3 at) {
+        pit(level, mob, at, CombatStats.CASCADA_CRATER, Vfx.DEFAULT_COLOR);
+    }
+
+    /** Ulquiorra's Black Wing Dive meeting the ground. */
+    public static void wingDive(ServerLevel level, Entity mob, Vec3 at) {
+        pit(level, mob, at, CombatStats.WING_DIVE_CRATER, Vfx.DEFAULT_COLOR);
+    }
+
+    /** Kenpachi's two-handed strike: the ground splits from his feet along {@code dir} for {@code length} blocks. */
+    public static void kendoCleave(ServerLevel level, Entity npc, Vec3 dir, double start, double length) {
+        groundCut(level, npc, npc.position(), dir, start, length, CombatStats.KENDO_SPLIT_HALF_WIDTH, CombatStats.KENDO_SPLIT_DEPTH,
+                Vfx.DEFAULT_COLOR);
+    }
+
+    /** Yamamoto's Ennetsu Jigoku: one pillar of fire scorches its circle and lights it. */
+    public static void ennetsuPillar(ServerLevel level, Entity npc, Vec3 at) {
+        scorchAt(level, npc, WorldDamage.disc(at, CombatStats.ENNETSU_SCORCH_RADIUS, 2, 2), true, at, CombatStats.ENNETSU_SCORCH_RADIUS,
+                ZanpakutoSpirit.RYUJIN_JAKKA.color());
+    }
+
+    /** Ulquiorra's Lanza del Relampago landing. */
+    public static void lanza(ServerLevel level, Entity npc, Vec3 at) {
+        pit(level, npc, at, CombatStats.LANZA_CRATER, Vfx.DEFAULT_COLOR);
+    }
+
+    /** One of Starrk's wolves bursting. */
+    public static void wolfBurst(ServerLevel level, Entity npc, Vec3 at) {
+        pit(level, npc, at, CombatStats.WOLF_CRATER, Vfx.DEFAULT_COLOR);
+    }
+
+    /** Grimmjow's Desgarron: {@code blades} claw marks fanned {@code spread} degrees apart along {@code aim}, from his feet. */
+    public static void desgarron(ServerLevel level, Entity npc, Vec3 aim, double start, double length, int blades, double spread) {
+        int half = blades / 2;
+        for (int i = -half; i <= half; i++) {
+            groundCut(level, npc, npc.position(), aim.yRot((float) Math.toRadians(spread * i)), start, length,
+                    CombatStats.DESGARRON_GOUGE_HALF_WIDTH, CombatStats.DESGARRON_GOUGE_DEPTH, Vfx.DEFAULT_COLOR);
+        }
+    }
+
+    /** Gantenbainne's Rugir del Dragon: a hole where the beam meets a block (half size while sealed). */
+    public static void dragonFist(ServerLevel level, Entity npc, Vec3 from, Vec3 dir, double length, boolean released) {
+        BlockHitResult hit = struck(level, npc, from, dir, length);
+        if (hit == null) {
+            return;
+        }
+        double share = released ? 1 : CombatStats.DRAGON_FIST_SEALED_SHARE;
+        Vec3 d = dir.normalize();
+        double half = Math.max(0.5, CombatStats.DRAGON_FIST_HOLE_HALF_WIDTH * share);
+        slot(level, npc, hit.getLocation().add(d.scale(0.5)), d, CombatStats.DRAGON_FIST_HOLE_DEPTH * share, half, half, Vfx.DEFAULT_COLOR);
+    }
+
+    /** Jidanbo's Banzai Jidanda Matsuri: both axes crater the ground at {@code at}. */
+    public static void jidanboSlam(ServerLevel level, Entity npc, Vec3 at) {
+        pit(level, npc, at, CombatStats.JIDANBO_SLAM_CRATER, Vfx.DEFAULT_COLOR);
     }
 }

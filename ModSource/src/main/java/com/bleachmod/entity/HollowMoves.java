@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 import com.bleachmod.combat.BleachProjectile;
 import com.bleachmod.combat.ProjectileKind;
+import com.bleachmod.combat.TerrainMarks;
 import com.bleachmod.entity.HollowEntity.Pending;
 import com.bleachmod.entity.HollowKind.Move;
 import com.bleachmod.vfx.Vfx;
@@ -354,6 +355,7 @@ final class HollowMoves {
             if (hurt(mob, e, dmg, level)) fling(e, dir.scale(HollowKind.CLEAVER_PUSH).add(0, HollowKind.CLEAVER_LIFT, 0));
         }
         Vfx.play(level, from.add(0, 0.1, 0), VfxKind.MOB_CLEAVER_SHOCK, dir.scale(len), bodyScale(mob), mob.kind().color(), seen(mob));
+        TerrainMarks.skullCleaver(level, mob, from, dir, len);
         CreatureSounds.playVoiced(mob, CreatureSounds.Cue.HEAVY_CLAW);
     }
 
@@ -437,6 +439,7 @@ final class HollowMoves {
         }
         Vfx.play(level, mob.position().add(0, 0.1, 0), VfxKind.MOB_STOMP_QUAKE, Vec3.ZERO,
                 (float) (radius / HollowKind.Move.QUAKE_STOMP.maxRange), mob.kind().color(), seen(mob));
+        TerrainMarks.quakeStomp(level, mob, radius);
         CreatureSounds.playVoiced(mob, CreatureSounds.Cue.STOMP);
     }
 
@@ -667,6 +670,7 @@ final class HollowMoves {
                 p.step = 2; // broke on a wall
                 return;
             }
+            TerrainMarks.olaAzul(level, mob, p.point, next);
             p.point = next;
             p.travelled += HollowKind.OLA_SPEED;
             if (p.travelled >= p.move.maxRange) p.step = 2;
@@ -695,6 +699,7 @@ final class HollowMoves {
             }
         }
         CreatureSounds.play(mob, at.x, at.y, at.z, CreatureSounds.Cue.WATER_SLASH);
+        TerrainMarks.cascada(level, mob, at);
     }
 
     // ------------------------------------------------------------------ Baraggan
@@ -760,6 +765,7 @@ final class HollowMoves {
         }
         int flying = p.age - p.mark;
         if (flying >= HollowKind.DIVE_MAX_TICKS || (flying > 2 && (mob.onGround() || mob.horizontalCollision || mob.verticalCollision))) {
+            if (flying > 2 && mob.onGround()) TerrainMarks.wingDive(level, mob, mob.position());
             mob.setDeltaMovement(Vec3.ZERO);
             finish(mob);
         }

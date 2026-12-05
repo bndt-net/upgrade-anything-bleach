@@ -12,14 +12,15 @@ Useful commands (cheats on): `/bleach path <soul_reaper|quincy|fullbringer|hollo
 
 - Get there: `/bleach path hollow`, then `/bleach stage 2`, `3`, `4` in turn. Hold the Bound Mask. Press V.
 - Should happen: the Cero is clearly bigger at each stage (about 1.2x, 1.6x and 1.95x the size it had in `v0.1.0-preview4`) and hits harder
-  (20, 26, 30). Each one gathers in front of you first: about half a second at stage 2, a little longer at 3 and 4.
-  In Resurrección the Gran Rey Cero is twice the width and takes a second and a half to gather.
+  (20, 26, 30, at a full charge × 1.5). Since 2026-12-04 it is held to charge (section 14), no longer a fixed wind-up.
+  In Resurrección the Gran Rey Cero is twice the width and is held to charge the same way.
 - Failure: the three stages look the same, the beam leaves from your feet or from where you stood when you pressed
   the key, the Cero fires though you were stunned or killed during the gathering, Reiatsu is taken twice.
 
 ## 2. Charge-ups
 
-- These moves now gather before they fire: masked Cero, Bankai Getsuga Tensho, Ryusenka, Raikoben, Hikotsu Taiho,
+- These moves now gather before they fire (the masked Cero, the Hollow Cero and Gran Rey Cero are held instead, see
+  section 14): Bankai Getsuga Tensho, Ryusenka, Raikoben, Hikotsu Taiho,
   Sennen Hyoro, Tenchi Kaijin, Sokatsui, Licht Regen, Sankt Zwinger, the Completed Fullbring blast, El Directo,
   La Muerte.
 - Should happen: a growing glow at your hand or blade for the wind-up, then the move. Moving during the wind-up is
@@ -185,3 +186,118 @@ Useful commands (cheats on): `/bleach path <soul_reaper|quincy|fullbringer|hollo
   `Design/sheets/vfx_bankai_auras.png`.
 - Failure: a visible ring or circle, the field sliding rigidly with you, particles hanging in mid-air over a cliff
   edge, the view blocked in first person, a frame drop, weather staying after the Bankai ends.
+
+## 13. World damage on more attacks
+
+- Not seen in game; compiled only. Two new game tests (`ring_cracks_ring`, `mob_mark_needs_griefing`) have not been
+  run yet (`gradlew runGameTestServer`). Sizes are in `Design/Balance.md` section 10, "Marks of the other attacks".
+- Get there: a Survival world (Creative is fine too), on open grass or sand, away from generated buildings. Cheats on:
+  `/bleach path <role>`, `/bleach stage 4`, `/bleach refill`. For the bosses, `/test` or find them in the world.
+- Should now mark the ground:
+  - Kido: Shakkaho (small crater), Sokatsui (grass browned in its cone, no fire), Byakurai (scorch where the bolt hits).
+  - Swords: Nake (small crater; larger in Bankai), Getsuga Jujisho (an X cut ahead), Sennen Hyoro (a ring of ice
+    pillars leaning in, gone after 8 s), Higa Zekko (three pits), Jokaku Enjo (a scorched ring, some fire on it),
+    Tenchi Kaijin (a long slit along the line, glowing walls), Shunko Strike (scorched ground round you), Gokei
+    (leaves and glass shredded, petals left).
+  - Fullbring: Bringer Blade (a slot where the wave hits), El Directo (small crater where it hits), Dirty Boots (a
+    ring of cracks round you). Quincy: Sprenger (a crater in the pentagon's middle).
+  - Hollows and bosses: Fishbone D's Skull Cleaver (a crack line), a Gillian's Quake Stomp (a ring of cracks),
+    Harribel's Ola Azul (a gouge along its run) and Cascada (a crater), Ulquiorra's Luz de la Luna (a hole where a
+    javelin hits), Black Wing Dive (a crater on landing) and Lanza (a big crater), Kenpachi's two-handed strike (the
+    ground splits), Yamamoto's Ennetsu Jigoku (five scorched, burning circles), Starrk's wolves (pits), Grimmjow's
+    Desgarron (five claw marks), Gantenbainne's Rugir del Dragon (a hole where it hits), Hitsugaya's and Byakuya's
+    Sennen Hyoro and Byakurai (as the player's), Jidanbo's slam (a crater), an unseated Soul Reaper's Shakkaho.
+- Should not mark: binding Kido, dashes, quick swings and sweeps, arrows, Bala, heals and shields.
+- Failure:
+  - one of the attacks above leaves no mark on open natural ground;
+  - a mark appears inside a generated structure (Urahara Shop, the dojo, Seireitei, Las Noches and the rest) or on
+    Sekkiseki, chests, bedrock or obsidian;
+  - any mark appears with `/gamerule bleachmod:zanpakuto_terrain false`;
+  - a Hollow's or boss's mark appears with `/gamerule mob_griefing false`;
+  - a mark drops items, a crater swallows the caster's own footing (except Dirty Boots' ring, which is around you,
+    not under you), or the server stutters when several bosses fight at once.
+
+## 14. Held Cero: hold to charge, let go to fire
+
+Three Ceros: the masked Soul Reaper's Cero, the Hollow's Cero (V at stage 2+) and Gran Rey Cero (in Resurrección).
+Works with this mod's own keys and with the pack's move keys and "use selected move".
+
+- Get there: `/bleach path hollow`, `/bleach stage 3`, Bound Mask in hand, `/bleach refill`. Build a stone wall 15
+  blocks away. For the masked Cero: a Soul Reaper with the mask on. For Gran Rey: Resurrección.
+- Should happen:
+  - Hold the key: the Cero ball gathers at your hand and grows for up to 3 seconds; you can turn and walk (slowly
+    for Gran Rey). At 3 seconds it fires by itself.
+  - Let go early: it fires at once, smaller. A 3-second Cero is clearly bigger, louder, hits harder and digs a much
+    bigger crater than one let go after a quarter of a second (about 1.5 × against 0.4 × the old Cero).
+  - A quick tap (under a quarter second): no shot, "The Cero fizzles: held too briefly" above the hotbar, half the
+    Reiatsu comes back, the cooldown still runs.
+  - The charge is dropped (no shot, no Reiatsu back) if you die, switch hotbar slot or item, take the mask off
+    (masked Cero), or are bound or sealed while holding.
+- Failure: the Cero fires on the press as before, never fires while you keep holding past 3 seconds, fires twice,
+  keeps gathering after you let go (most likely in the pack: say which key you used), the glow stays where you
+  started, Reiatsu is taken twice, a tap fizzles but gives nothing back, or Gran Rey still roots you in place.
+
+## 14. Each Bankai has its own burst
+
+The big flash at the moment of each named Bankai used to be the same pillar in different colours. Now each one has
+its own shape and movement. Picture: `ToTest/bankai_bursts.png` (made by the preview tool, not a game screenshot). In-game screenshots of the same, from the client: `ToTest/bankai_cero_ingame.png`.
+Release each Bankai in third person (F5) and once in first person. Setting "Big moments" must be on, with no
+shader pack.
+
+- **Tensa Zangetsu**: a black point snaps shut, then one flat black ring with a red edge races out at waist height,
+  with a thinner second ring behind it. One frame of inverted colour at the snap.
+- **Senbonzakura Kageyoshi**: two rows of tall, thin pink blades rise out of the ground around you, the inner row
+  first. They stand, then break into pieces when the petals scatter.
+- **Daiguren Hyorinmaru**: two flat, angular ice wings with saw-toothed back edges snap open behind your back, then
+  a cyan flash. The screen does not go white.
+- **Hakka no Togame**: a faceted white frost dome slowly creeps outward over the ground, holds, then shows dark
+  cracks. The screen border goes white. No ripple and no shock rings: everything is still.
+- **Hihio Zabimaru**: a bone-coloured serpent made of beads coils up around you with a red edge, a bigger skull at its
+  head, rising from the ground.
+- **Zanka no Tachi**: a huge thin orange shell collapses onto the blade in half a second, leaving a white-hot point.
+  Then the air near you wobbles in hard little steps (heat haze), the colours away from you drain to a warm brown, and
+  there is no fire.
+- **Kamishini no Yari**: one very long thin white line runs out along the way you face, with violet rings widening
+  along it.
+- **Kannonbiraki Benihime Aratame**: no shape in the air. Crimson cracks open in a cell pattern across the ground
+  around you, then pale stitches appear across them and they close.
+- **Jakuho Raikoben**: a gold missile with ridged bands and four tail fins slams into being behind you, then rises.
+
+Failure:
+- two Bankai look alike, or any of them is still the plain pillar;
+- the Bankai shape faces a fixed direction when you face another way: Kamishini's line not along your facing, or
+  Daiguren's wings not behind your back;
+- in first person the shape covers the middle of the screen at full strength (it should be faint or only at the
+  border), or the heat haze makes Zanka unplayable;
+- the screen goes black or the shapes stop appearing for the rest of the session (a shader error: send
+  `logs/latest.log`, and look for "big-moment pass disabled" or "did not compile");
+- the plain Bankai (a sword with no spirit) or a Hollow's Resurreccion no longer shows its pillar.
+
+## 15. The Cero is a beam with a comet head, and its charge is a vortex
+
+Picture: `ToTest/cero_beam_charge.png` (made by the preview tool, not a game screenshot). In-game screenshots: `ToTest/bankai_cero_ingame.png` (the Cero rows). Setting "Big moments"
+must be on, with no shader pack. With them off, the Cero looks as before.
+
+- **Charging** (the masked Cero, a Hollow's Cero, Gran Rey Cero, and mob and boss Ceros): a small, nearly white ball
+  with a tight glow in the Cero's colour, inside a wide spinning vortex of thin curved arms. The arms are brightest by
+  the ball and break into ragged tips at the outside. The plain Cero has 8 arms and Gran Rey Cero has 12. The vortex
+  faces where you aim. As the charge builds, the arms reach out, wind tighter and creep inward. When the Cero fires,
+  the vortex snaps shut. When the charge is cancelled, it fades. In your own first-person view it is smaller and faint
+  in the middle of the screen.
+- **In flight**: one continuous beam from where the shot started to a big round head at the shot. It is white in the
+  middle and the Cero's colour at the edges, with a thin dark outline and dark speed lines along its edges. Gran Rey
+  Cero's beam is much wider, dims the screen border, and has three jagged, thorny ribbons twisting round its first
+  stretch near the muzzle. A beam longer than 48 blocks drops its tail behind the head.
+- Mob Ceros keep their own colours (a Gillian's green, Grimmjow's cyan). Cero Oscuras and other dark Ceros are a black
+  beam and a black ball, edged in their colour.
+- A plain or mob Cero only draws the beam and vortex while at least two of the four big-moment slots are free. In a
+  crowded fight some mob Ceros show only their particles. That is intended, so a Bankai burst always has room.
+
+Failure:
+- the vortex faces a fixed direction instead of the aim, or stays on screen after the shot fires;
+- the beam points the wrong way, lags well behind the shot, or stays after the shot hits;
+- a mob's Cero shows in the wrong colour;
+- in first person your own beam or vortex blocks the middle of the screen at full strength;
+- the screen goes black, or the big effects stop for the rest of the session (send `logs/latest.log`).
+- The held charge (hold to charge up to 3 s, release to fire) is built by the combat lane. Until that is in, the
+  charge length is still fixed.

@@ -36,10 +36,17 @@ MESHES = {"ring": "MRING", "beam": "MBEAM", "arc": "MARC", "decal": "MDECAL", "l
 # Screen treatments (VfxScreen ids), big-moment shapes and flags (VfxBigMoment).
 SCREEN_FX = ["pulse", "iris", "frost", "ink", "petals", "heat", "shimmer", "speed", "mist", "crack", "rays", "lightfall",
              "fangs", "pixels"]
-BIG_SHAPES = {"none": 0, "pillar": 1, "sphere": 2, "crescent": 3, "portal": 4}
+BIG_SHAPES = {"none": 0, "pillar": 1, "sphere": 2, "crescent": 3, "portal": 4,
+              # the Bankai pass: one silhouette per named Bankai (vfx_pass9.BANKAI)
+              "disc": 5, "blades": 6, "wings": 7, "serpent": 8, "implode": 9, "spear": 10, "seams": 11, "missile": 12,
+              "frost": 13,
+              # the Cero pass: shapes that ride their effect (a Cero in flight, a Cero charge)
+              "beam": 14, "vortex": 15}
 BIG_FLAGS = {"dim": 1, "white": 2, "split": 4, "rings": 8, "ripple": 16, "invert": 32,
              # pass 9, the railgun look (big_moment.fsh)
-             "desat": 64, "shock": 128, "core": 256, "glow": 512, "flash": 1024}
+             "desat": 64, "shock": 128, "core": 256, "glow": 512, "flash": 1024,
+             # the Bankai pass: heat haze and a warm drain (Zanka); the Cero pass: the full Gran Rey look
+             "heat": 2048, "grand": 4096}
 # Pass 9: attack light shapes (VfxLight).
 LIGHT_SHAPES = {"point": 0, "cone": 1, "ring": 2, "line": 3}
 SOUNDS = os.path.normpath(os.path.join(ROOT, "..", "References", "ModdingDocs", "minecraft-sources-26.3", "net",

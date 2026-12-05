@@ -48,6 +48,21 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 final class VfxBigMoment {
     static final int SLOTS = 4;
     static final int PILLAR = 1, SPHERE = 2, CRESCENT = 3, PORTAL = 4;
+    /**
+     * The Bankai pass: one silhouette per named Bankai, each with its own motion timed in the shader from the slot's start
+     * (tools/vfx/vfx_pass9.py BANKAI): Tensa Zangetsu's flat ring shockwave, Kageyoshi's two rows of blades, Daiguren's
+     * ice wings, Hihio Zabimaru's bone serpent, Zanka's collapsing shell, Kamishini's line to the horizon, Benihime
+     * Aratame's seams on the ground (no body), Raikoben's missile, Hakka's frost dome. From {@link #DISC} up the shape
+     * faces the follower's look when the effect has no direction of its own.
+     */
+    static final int DISC = 5, BLADES = 6, WINGS = 7, SERPENT = 8, IMPLODE = 9, SPEAR = 10, SEAMS = 11, MISSILE = 12, FROST = 13;
+    /**
+     * The Cero pass: shapes that ride their effect instance every frame. {@link #BEAM}: a Cero in flight, one wide beam
+     * from where the shot started to a rounded comet head at the shot. {@link #VORTEX}: a Cero charge, a ball with a
+     * spinning vortex of arms in the plane facing the aim, grown and drawn in by the charge level; it snaps shut when the
+     * charge fires and fades when it is cancelled.
+     */
+    static final int BEAM = 14, VORTEX = 15;
     static final int DIM = 1, WHITE_OUT = 2, SPLIT = 4, RINGS = 8;
     /** Pass 6: a chromatic pressure ripple running out from the middle of the screen (releases). */
     static final int RIPPLE = 16;
@@ -60,6 +75,10 @@ final class VfxBigMoment {
      * picture flashes the rim colour for a moment ({@link #FLASH}).
      */
     static final int DESAT = 64, SHOCK = 128, CORE = 256, GLOW = 512, FLASH = 1024;
+    /** Bankai pass: heat haze round the source after the strike, and a warm tint to its desaturation (Zanka no Tachi). */
+    static final int HEAT = 2048;
+    /** Cero pass: the full look of a riding shape (Gran Rey Cero: the jagged ribbons on the beam, 12 vortex arms not 8). */
+    static final int GRAND = 4096;
     /** Pass 9: what a tier-A attack asks for on top of its shape (a hit: add {@link #WHITE_OUT} or {@link #SPLIT} as fits). */
     static final int RAILGUN = DIM | DESAT | RINGS | SHOCK | CORE | GLOW | FLASH;
     /** Shape 0: no body, only the flags. */
@@ -79,14 +98,30 @@ final class VfxBigMoment {
             .withColorTargetState(ColorTargetState.DEFAULT)
             .build();
 
-    /** std140 size of the BigMoment block: mat4 + vec4 + 5 arrays of 4 vec4 (pass 9 added the screen positions). */
-    private static final int UBO_SIZE = 64 + 16 + 5 * SLOTS * 16;
+    /**
+     * std140 size of the BigMoment block: mat4 + vec4 + 6 arrays of 4 vec4 (pass 9 added the screen positions, the Cero
+     * pass the extras: pitch, charge level, seconds since a riding shape's effect ended, 1 if it fired).
+     */
+    private static final int UBO_SIZE = 64 + 16 + 6 * SLOTS * 16;
 
     // slots (single client thread)
     private static final boolean[] LIVE = new boolean[SLOTS];
     private static final double[] X = new double[SLOTS], Y = new double[SLOTS], Z = new double[SLOTS];
     private static final int[] START = new int[SLOTS], SHAPE = new int[SLOTS], BODY = new int[SLOTS], RIM = new int[SLOTS], FLAGS = new int[SLOTS];
     private static final float[] LENGTH = new float[SLOTS], RADIUS = new float[SLOTS], HEIGHT = new float[SLOTS], YAW = new float[SLOTS];
+    // riding shapes (BEAM, VORTEX): the instance ridden, the tick it ended (-1 while it runs), whether it fired, its head
+    // (the instance's place) last tick and this tick, its direction and charge level
+    private static final VfxInstance[] OWNER = new VfxInstance[SLOTS];
+    private static final int[] END = new int[SLOTS];
+    private static final boolean[] FIRED = new boolean[SLOTS];
+    /** The owner rode a shot when the slot was taken: the beam then ends when the shot is gone. */
+    private static final boolean[] RODE = new boolean[SLOTS];
+    private static final double[] PX = new double[SLOTS], PY = new double[SLOTS], PZ = new double[SLOTS];
+    private static final double[] HX = new double[SLOTS], HY = new double[SLOTS], HZ = new double[SLOTS];
+    private static final float[] DX = new float[SLOTS], DY = new float[SLOTS], DZ = new float[SLOTS], LEVEL = new float[SLOTS];
+    // this frame's values per slot (a riding shape moves between ticks)
+    private static final float[] FX = new float[SLOTS], FY = new float[SLOTS], FZ = new float[SLOTS], FYAW = new float[SLOTS],
+            FPITCH = new float[SLOTS], FHEIGHT = new float[SLOTS], FRADIUS = new float[SLOTS];
 
     private static final Matrix4f INV = new Matrix4f();
     private static final Matrix4f VP = new Matrix4f();
@@ -152,12 +187,45 @@ final class VfxBigMoment {
      */
     static boolean add(double x, double y, double z, float yaw, int shape, int body, int rim, float seconds, float radius, float height,
                     int flags) {
+        return add(null, x, y, z, yaw, shape, body, rim, seconds, radius, height, flags);
+    }
+
+    /**
+     * As {@link #add(double, double, double, float, int, int, int, float, float, float, int)} from an effect graph's
+     * {@code big} layer: a {@link #BEAM} or {@link #VORTEX} rides {@code owner} for as long as it runs (its length in
+     * seconds is then ignored). A riding shape without {@link #GRAND} takes a slot only while
+     * {@link VfxTune#BIG_MINOR_FREE} are free.
+     */
+    static boolean add(VfxInstance owner, double x, double y, double z, float yaw, int shape, int body, int rim, float seconds,
+                       float radius, float height, int flags) {
         if (!enabled()) {
+            return false;
+        }
+        boolean ride = owner != null && (shape == BEAM || shape == VORTEX);
+        if (ride && (flags & GRAND) == 0 && SLOTS - active() < VfxTune.BIG_MINOR_FREE) {
             return false;
         }
         for (int i = 0; i < SLOTS; i++) {
             if (!LIVE[i]) {
                 LIVE[i] = true;
+                OWNER[i] = ride ? owner : null;
+                END[i] = -1;
+                FIRED[i] = false;
+                RODE[i] = ride && owner.follow != null;
+                if (ride) {
+                    // a beam's tail stays where the shot started; the head (and a vortex) rides the instance
+                    x = shape == BEAM ? owner.x0 : owner.x;
+                    y = shape == BEAM ? owner.y0 : owner.y;
+                    z = shape == BEAM ? owner.z0 : owner.z;
+                    seconds = 600f;
+                    PX[i] = HX[i] = owner.x;
+                    PY[i] = HY[i] = owner.y;
+                    PZ[i] = HZ[i] = owner.z;
+                    DX[i] = owner.dx;
+                    DY[i] = owner.dy;
+                    DZ[i] = owner.dz;
+                    LEVEL[i] = owner.chargeLevel();
+                }
                 X[i] = x;
                 Y[i] = y;
                 Z[i] = z;
@@ -177,12 +245,45 @@ final class VfxBigMoment {
         return false;
     }
 
-    /** Frees finished slots; once a tick. */
+    /** Frees finished slots and moves the riding ones; once a tick. */
     static void tick() {
         int now = VfxMesh.clock();
         for (int i = 0; i < SLOTS; i++) {
-            if (LIVE[i] && (now - START[i]) / 20f > LENGTH[i]) {
+            if (!LIVE[i]) {
+                continue;
+            }
+            VfxInstance o = OWNER[i];
+            if (o == null) {
+                if ((now - START[i]) / 20f > LENGTH[i]) {
+                    LIVE[i] = false;
+                }
+                continue;
+            }
+            if (END[i] < 0) {
+                // a charge fires once its release beat has played; a charge or a beam whose effect (or shot) is gone ends
+                boolean fired = SHAPE[i] == VORTEX && o.graph.charge > 0 && o.age > o.graph.charge;
+                boolean gone = o.dead || !VfxTimeline.running(o) || (SHAPE[i] == BEAM && RODE[i] && o.follow == null);
+                if (fired || gone) {
+                    END[i] = now;
+                    FIRED[i] = fired;
+                } else {
+                    PX[i] = HX[i];
+                    PY[i] = HY[i];
+                    PZ[i] = HZ[i];
+                    HX[i] = o.x;
+                    HY[i] = o.y;
+                    HZ[i] = o.z;
+                    if (o.hasDir()) {
+                        DX[i] = o.dx;
+                        DY[i] = o.dy;
+                        DZ[i] = o.dz;
+                    }
+                    LEVEL[i] = o.chargeLevel();
+                }
+            }
+            if (END[i] >= 0 && now - END[i] > VfxTune.BIG_RIDE_FADE_TICKS) {
                 LIVE[i] = false;
+                OWNER[i] = null;
             }
         }
     }
@@ -190,6 +291,7 @@ final class VfxBigMoment {
     static void clear() {
         for (int i = 0; i < SLOTS; i++) {
             LIVE[i] = false;
+            OWNER[i] = null;
         }
     }
 
@@ -254,6 +356,7 @@ final class VfxBigMoment {
         float partial = VfxMesh.partial();
         int now = VfxMesh.clock();
         int count = 0;
+        frameValues(cp, partial);
         try (GpuBufferSlice.MappedView view = ubo.currentBuffer().map(false, true)) {
             Std140Builder b = Std140Builder.intoBuffer(view.data());
             b.putMat4f(INV);
@@ -264,7 +367,7 @@ final class VfxBigMoment {
                     VfxConfig.reducedMotion() || VfxConfig.screenEffects() == 0 ? 1f : 0f);
             for (int i = 0; i < SLOTS; i++) {
                 if (LIVE[i]) {
-                    b.putVec4((float) (X[i] - cp.x), (float) (Y[i] - cp.y), (float) (Z[i] - cp.z), (now - START[i] + partial) / 20f);
+                    b.putVec4(FX[i], FY[i], FZ[i], (now - START[i] + partial) / 20f);
                     count++;
                 }
             }
@@ -281,7 +384,7 @@ final class VfxBigMoment {
                     continue;
                 }
                 n++;
-                float rx = (float) (X[i] - cp.x), ry = (float) (Y[i] - cp.y), rz = (float) (Z[i] - cp.z);
+                float rx = FX[i], ry = FY[i], rz = FZ[i];
                 VP.transform(CLIP.set(rx, ry, rz, 1f));
                 float dist = (float) Math.sqrt(rx * rx + ry * ry + rz * rz);
                 if (CLIP.w > 0.05f) {
@@ -293,6 +396,7 @@ final class VfxBigMoment {
             for (; n < SLOTS; n++) {
                 b.putVec4(0f, 0f, 0f, 0f);
             }
+            putSlots(b, 3);
         }
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "bleachmod big moment",
                 main.getColorTextureView(), Optional.empty(), null, OptionalDouble.empty())) {
@@ -306,7 +410,62 @@ final class VfxBigMoment {
         ubo.rotate();
     }
 
-    /** Writes one per-slot array (0 body, 1 rim, 2 shape) for the live slots, padded to {@link #SLOTS}. */
+    /**
+     * This frame's camera-relative place, yaw, pitch, height and radius of every live slot. A riding shape is drawn
+     * between its last two ticks: a beam from its tail to the shot (at most {@link VfxTune#CERO_BEAM_MAX} long, along
+     * it), a vortex at the charge, facing its aim, smaller in its shooter's own first-person view.
+     */
+    private static void frameValues(Vec3 cp, float partial) {
+        for (int i = 0; i < SLOTS; i++) {
+            if (!LIVE[i]) {
+                continue;
+            }
+            double x = X[i], y = Y[i], z = Z[i];
+            float yaw = YAW[i], pitch = 0f, height = HEIGHT[i], radius = RADIUS[i];
+            VfxInstance o = OWNER[i];
+            if (o != null) {
+                double hx = PX[i] + (HX[i] - PX[i]) * partial, hy = PY[i] + (HY[i] - PY[i]) * partial, hz = PZ[i] + (HZ[i] - PZ[i]) * partial;
+                float dx = DX[i], dy = DY[i], dz = DZ[i];
+                if (SHAPE[i] == BEAM) {
+                    double vx = hx - x, vy = hy - y, vz = hz - z;
+                    double len = Math.sqrt(vx * vx + vy * vy + vz * vz);
+                    if (len > 0.05) {
+                        dx = (float) (vx / len);
+                        dy = (float) (vy / len);
+                        dz = (float) (vz / len);
+                    }
+                    if (len > VfxTune.CERO_BEAM_MAX) {
+                        x = hx - dx * VfxTune.CERO_BEAM_MAX;
+                        y = hy - dy * VfxTune.CERO_BEAM_MAX;
+                        z = hz - dz * VfxTune.CERO_BEAM_MAX;
+                        len = VfxTune.CERO_BEAM_MAX;
+                    }
+                    height = (float) len;
+                } else {
+                    x = hx;
+                    y = hy;
+                    z = hz;
+                    if (o.firstPerson) {
+                        radius *= VfxTune.CHARGE_VORTEX_FP;
+                    }
+                }
+                float d = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+                if (d > 1.0e-4f) {
+                    yaw = (float) Math.atan2(-dx, dz);
+                    pitch = (float) Math.asin(Math.max(-1f, Math.min(1f, dy / d)));
+                }
+            }
+            FX[i] = (float) (x - cp.x);
+            FY[i] = (float) (y - cp.y);
+            FZ[i] = (float) (z - cp.z);
+            FYAW[i] = yaw;
+            FPITCH[i] = pitch;
+            FHEIGHT[i] = height;
+            FRADIUS[i] = radius;
+        }
+    }
+
+    /** Writes one per-slot array (0 body, 1 rim, 2 shape, 3 extras) for the live slots, padded to {@link #SLOTS}. */
     private static void putSlots(Std140Builder b, int which) {
         int n = 0;
         for (int i = 0; i < SLOTS; i++) {
@@ -317,7 +476,9 @@ final class VfxBigMoment {
             switch (which) {
                 case 0 -> b.putVec4(r(BODY[i]), g(BODY[i]), bl(BODY[i]), SHAPE[i]);
                 case 1 -> b.putVec4(r(RIM[i]), g(RIM[i]), bl(RIM[i]), LENGTH[i]);
-                default -> b.putVec4(RADIUS[i], HEIGHT[i], YAW[i], FLAGS[i]);
+                case 2 -> b.putVec4(FRADIUS[i], FHEIGHT[i], FYAW[i], FLAGS[i]);
+                default -> b.putVec4(FPITCH[i], LEVEL[i], END[i] < 0 ? -1f : (VfxMesh.clock() - END[i] + VfxMesh.partial()) / 20f,
+                        FIRED[i] ? 1f : 0f);
             }
         }
         for (; n < SLOTS; n++) {

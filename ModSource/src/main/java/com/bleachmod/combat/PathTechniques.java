@@ -91,6 +91,7 @@ final class PathTechniques {
             ready.put(technique, now + Math.round(technique.cooldown() * cooldown));
         }
         aborted = false;
+        paidNow = paid ? cost : 0f;
         Delayed.beginAct();
         technique.act.run(player, level);
         if (aborted) {
@@ -116,6 +117,22 @@ final class PathTechniques {
             }
         });
         return true;
+    }
+
+    /** Reiatsu paid for the technique whose act runs now (0 when free): what a fizzled held Cero gives part of back. */
+    private static float paidNow;
+
+    static float paidNow() {
+        return paidNow;
+    }
+
+    /** Gives {@code amount} Reiatsu back, never above the maximum (or above what the player had, if that was more). */
+    static void refund(ServerPlayer player, float amount) {
+        if (amount <= 0f) {
+            return;
+        }
+        var data = Progression.get(player);
+        Progression.set(player, data.withReiatsu(Math.min(data.reiatsu() + amount, Math.max(data.reiatsu(), Progression.maxReiatsu(player)))));
     }
 
     /** Sekkiseki: true (and tells the player) while spirit power is sealed, or while Bound by Sekkiseki Cuffs. */

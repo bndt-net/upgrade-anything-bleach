@@ -27,6 +27,7 @@ public final class CombatInit {
         modBus.addListener(CombatEntities::onAttributes);
 
         Net.abilityHandler = Abilities::handle;
+        Net.chargeReleaseHandler = Delayed::release; // a Cero held to charge fires when its key is let go
         ReforgingPoolBlock.reforgeHandler = Reforge::reforge;
 
         NeoForge.EVENT_BUS.addListener(CombatEvents::onPlayerTick);

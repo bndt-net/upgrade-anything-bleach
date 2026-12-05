@@ -361,12 +361,19 @@ public final class Hollow {
         int stage = Math.clamp(stage(player), Stage.SHIKAI, PathStats.HOLLOW_CERO_SIZE.length - 1);
         float size = PathStats.HOLLOW_CERO_SIZE[stage];
         float damage = PathStats.HOLLOW_CERO_DAMAGE[stage] * Skills.bonus(player, SkillStat.CERO_DAMAGE);
-        Delayed.charge(player, PathStats.HOLLOW_CERO_CHARGE_TICKS[stage], VfxKind.CERO_CHARGE, size, CERO_RED, () -> {
+        float refund = PathTechniques.paidNow() * CombatStats.CERO_FIZZLE_REFUND;
+        // Held to charge (Delayed.hold): let go to fire; damage, burst and crater grow with the hold.
+        Delayed.hold(player, VfxKind.CERO_CHARGE, size, CERO_RED, () -> true, null, f -> {
+            float power = Delayed.holdPower(f);
             // the one Cero path every Cero takes (mobs pass their own colour; the player's red is drawn untinted)
-            Projectiles.shootCero(player, null, player.getLookAngle(), damage, CERO_RED, size);
+            BleachProjectile shot = Projectiles.shootCero(player, null, player.getLookAngle(), damage * power, CERO_RED, size);
+            if (shot != null) {
+                shot.setBlast(ProjectileKind.CERO.blast * size * power);
+                shot.setCrater(WorldDamage.ceroRadius(ProjectileKind.CERO, player) * size * power);
+            }
             level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(),
-                    0.8f + 0.4f * (size - 1f), 1.4f - 0.4f * (size - 1f)); // a bigger Cero sounds louder and deeper
-        });
+                    0.8f + 0.4f * (size * power - 1f), 1.4f - 0.4f * (size * power - 1f)); // a bigger Cero sounds louder and deeper
+        }, () -> PathTechniques.refund(player, refund));
     }
 
     static void bala(ServerPlayer player, ServerLevel level) {
@@ -435,18 +442,22 @@ public final class Hollow {
         if (price > 0) {
             player.setHealth(player.getHealth() - price); // taken now, not given back if the charge is broken
         }
-        player.addEffect(new MobEffectInstance(CombatEffects.FROZEN, PathStats.GRAN_REY_CERO_CHARGE_TICKS, 0, false, false, true));
         float damage = PathStats.GRAN_REY_CERO_DAMAGE * Skills.bonus(player, SkillStat.CERO_DAMAGE);
-        Delayed.charge(player, PathStats.GRAN_REY_CERO_CHARGE_TICKS, VfxKind.GRAN_REY_CERO_CHARGE, 1f, GRAN_REY_RED, () -> {
-            BleachProjectile shot = Projectiles.shoot(player, ProjectileKind.GRAN_REY_CERO, damage, PathStats.GRAN_REY_CERO_SPEED,
-                    PathStats.GRAN_REY_CERO_SIZE);
-            if (shot != null) {
-                // Drawn larger than any Cero, but the burst and crater stay Gran Rey Cero's own (not scaled by the size).
-                shot.setBlast(PathStats.GRAN_REY_CERO_BLAST);
-                shot.setCrater(WorldDamage.ceroRadius(ProjectileKind.GRAN_REY_CERO, player));
-            }
-            level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 1.2f, 0.6f);
-        });
+        float refund = PathTechniques.paidNow() * CombatStats.CERO_FIZZLE_REFUND; // the blood price is not given back
+        // Held to charge (Delayed.hold), slowed (no longer rooted) while it gathers; let go to fire.
+        Delayed.hold(player, VfxKind.GRAN_REY_CERO_CHARGE, 1f, GRAN_REY_RED, () -> true,
+                () -> player.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 3, CombatStats.GRAN_REY_HOLD_SLOW_AMPLIFIER, false, false, true)),
+                f -> {
+                    float power = Delayed.holdPower(f);
+                    BleachProjectile shot = Projectiles.shoot(player, ProjectileKind.GRAN_REY_CERO, damage * power, PathStats.GRAN_REY_CERO_SPEED,
+                            PathStats.GRAN_REY_CERO_SIZE);
+                    if (shot != null) {
+                        // Drawn larger than any Cero, but the burst and crater are Gran Rey Cero's own, grown by the hold.
+                        shot.setBlast(PathStats.GRAN_REY_CERO_BLAST * power);
+                        shot.setCrater(WorldDamage.ceroRadius(ProjectileKind.GRAN_REY_CERO, player) * power);
+                    }
+                    level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 1.2f, 0.6f);
+                }, () -> PathTechniques.refund(player, refund));
     }
 
     // ------------------------------------------------------------------ the keyed arts (appended 2026-12-04)

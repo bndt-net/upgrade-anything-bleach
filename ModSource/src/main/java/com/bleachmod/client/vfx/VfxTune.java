@@ -132,6 +132,21 @@ public final class VfxTune {
     public static final float LIGHT_REDUCED = 0.55f;
     /** Pass 9: an attack light's radius grows with the effect's scale, but never past this many times its own. */
     public static final float LIGHT_SCALE_MAX = 2.5f;
+    /**
+     * Cero pass (big_moment.fsh shapes 14 beam and 15 vortex, which ride their effect every frame): a beam is never longer
+     * than this (blocks; past it the tail follows the head); a charge vortex in the shooter's own first-person view is this
+     * much of its size; a riding shape fades out over this many ticks when its effect ends (a charge cancelled; a vortex
+     * that fires snaps shut in the same time); and a riding shape that is not "grand" (a plain Cero, a mob's) only takes a
+     * slot while at least this many are free, so mob Ceros never crowd out the Bankai bursts.
+     */
+    public static final float CERO_BEAM_MAX = 48f;
+    public static final float CHARGE_VORTEX_FP = 0.45f;
+    public static final int BIG_RIDE_FADE_TICKS = 5;
+    public static final int BIG_MINOR_FREE = 2;
+    /** Held charges (Vfx.chargeHold): the wind-up loops over its last this many graph ticks while it is held at full. */
+    public static final int CHARGE_HOLD_WINDOW = 4;
+    /** ... and is dropped when no end message came this many ticks after it reached full. */
+    public static final int CHARGE_HOLD_LIMIT = 200;
     // Kido Shakkaho (pass 6): the red ball's palette.
     public static final int SHAKKAHO_RED = 0xFF3A1E;
     /** Zanjutsu steel (pass 6): the sealed blade's grey, matching the combat lane's ZANJUTSU_STEEL tint. */

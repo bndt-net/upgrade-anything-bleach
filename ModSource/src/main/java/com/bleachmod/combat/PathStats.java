@@ -294,16 +294,16 @@ public final class PathStats {
      * WorldDamage caps. Stage 2 is the Visored's Cero. Gran Rey Cero stays above every step: 36 damage, blast 5, crater 4,
      * drawn at {@link #GRAN_REY_CERO_SIZE}.
      * <pre>
-     * stage            size  damage  blast  crater  wind-up
-     * 2 Adjuchas       1.2   20      3.0    2.4     10
-     * 3 Arrancar       1.6   26      4.0    3.2     12
-     * 4 (not released) 1.95  30      4.9    3.9     14
+     * stage            size  damage  blast  crater
+     * 2 Adjuchas       1.2   20      3.0    2.4
+     * 3 Arrancar       1.6   26      4.0    3.2
+     * 4 (not released) 1.95  30      4.9    3.9
      * </pre>
+     * Damage, blast and crater are then scaled by how long the key was held (CombatStats "Held Cero charge"):
+     * 0.3 x at a tap to 1.5 x at a full 3 s.
      */
     public static final float[] HOLLOW_CERO_SIZE = {1f, 1f, 1.2f, 1.6f, 1.95f};
     public static final float[] HOLLOW_CERO_DAMAGE = {0f, 0f, CombatStats.PLAYER_CERO_DAMAGE, 26f, 30f};
-    /** Ticks between the press and the shot (Delayed.charge); all shorter than the cooldown. */
-    public static final int[] HOLLOW_CERO_CHARGE_TICKS = {0, 0, 10, 12, 14};
 
     // ------------------------------------------------------------------ beast arts (Arts; not in spec)
     /** Hollow's Roar (Z at stages 1 and 2, Sneak + Z at 3, Z in Resurrección): a cone that staggers and slows. */
@@ -381,8 +381,6 @@ public final class PathStats {
     public static final double GRAN_REY_CERO_RANGE = 48;
     public static final float GRAN_REY_CERO_SPEED = CombatStats.CERO_SPEED;
     public static final int GRAN_REY_CERO_LIFETIME = (int) Math.ceil(GRAN_REY_CERO_RANGE / GRAN_REY_CERO_SPEED);
-    /** The charge, rooted (1.5 s). */
-    public static final int GRAN_REY_CERO_CHARGE_TICKS = 30;
     /** Drawn size of the shot and its trail: above the largest ordinary Cero (HOLLOW_CERO_SIZE). Blast and crater stay the ones above. */
     public static final float GRAN_REY_CERO_SIZE = 2.4f;
 

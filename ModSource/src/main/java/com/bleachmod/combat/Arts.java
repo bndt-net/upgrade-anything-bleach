@@ -103,6 +103,7 @@ final class Arts {
         }
         // KIDO_BYAKURAI: a white lightning line as long as the direction, in Kido white.
         Vfx.play(level, from, VfxKind.KIDO_BYAKURAI, to.subtract(from), 1f, KIDO_WHITE);
+        TerrainMarks.byakurai(level, player, from, player.getLookAngle(), CombatStats.BYAKURAI_RANGE);
         sound(level, player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.8f);
     }
 
@@ -129,6 +130,7 @@ final class Arts {
             }
             // SOKATSUI_WAVE: a wall of blue fire rolling out along the look.
             Vfx.play(level, player.position(), VfxKind.SOKATSUI_WAVE, Techniques.flatLook(player), 1f, SOKATSUI_BLUE);
+            TerrainMarks.sokatsui(player, level);
             sound(level, player, SoundEvents.BLAZE_SHOOT, 1f, 0.6f);
         });
     }
@@ -221,6 +223,7 @@ final class Arts {
             // JUJISHO_CUT, one per cut, rolled the other way for the second.
             Vec3 look = player.getLookAngle();
             Vfx.play(level, chest(player).add(look.scale(2)), VfxKind.JUJISHO_CUT, i == 0 ? look : look.scale(-1), 0.9f, TENSA_RED);
+            TerrainMarks.jujisho(player, level, i);
             sound(level, player, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, i == 0 ? 0.55f : 0.45f);
         });
     }
@@ -255,6 +258,7 @@ final class Arts {
             }
             // SENNEN_HYORO_CLOSE: the pillars shoot up and slam shut, in Hyorinmaru blue.
             Vfx.play(level, spot, VfxKind.SENNEN_HYORO_CLOSE, Vec3.ZERO, (float) (CombatStats.SENNEN_HYORO_RADIUS / 2), ZanpakutoSpirit.HYORINMARU.color());
+            TerrainMarks.sennenHyoro(level, player, spot, CombatStats.SENNEN_HYORO_RADIUS);
             sound(level, spot, SoundEvents.GLASS_BREAK, 1.2f, 0.5f);
         });
     }
@@ -286,6 +290,7 @@ final class Arts {
             if (i == 0) {
                 // GOKEI_SPHERE: a sphere of petals closing in three times, in Senbonzakura pink.
                 Vfx.play(level, spot, VfxKind.GOKEI_SPHERE, Vec3.ZERO, (float) CombatStats.GOKEI_RADIUS, ZanpakutoSpirit.SENBONZAKURA.color());
+                TerrainMarks.gokei(player, level, spot);
             }
         });
     }
@@ -317,6 +322,7 @@ final class Arts {
             }
             // HIGA_ZEKKO: bone segments raining on the spot like fangs, in Zabimaru red, one per strike.
             Vfx.play(level, spot.add(0, 1, 0), VfxKind.HIGA_ZEKKO, Vec3.ZERO, 0.8f, ZanpakutoSpirit.ZABIMARU.color());
+            TerrainMarks.higaZekko(player, level, spot);
             sound(level, spot, SoundEvents.IRON_GOLEM_ATTACK, 1f, 0.8f + 0.15f * i);
         });
     }
@@ -338,6 +344,9 @@ final class Arts {
                 Vfx.play(level, centre, VfxKind.JOKAKU_ENJO, Vec3.ZERO, (float) (CombatStats.JOKAKU_ENJO_RADIUS / 3), ZanpakutoSpirit.RYUJIN_JAKKA.color());
                 sound(level, centre, SoundEvents.FIRE_AMBIENT, 1.2f, 0.7f);
             }
+            if (i == 0) {
+                TerrainMarks.jokakuEnjo(player, level, centre);
+            }
         });
     }
 
@@ -354,6 +363,7 @@ final class Arts {
             // TENCHI_KAIJIN_CUT along the line in Zanka orange, FLAME_IMPACT at its end.
             Vfx.play(level, from, VfxKind.TENCHI_KAIJIN_CUT, to.subtract(from), 1.2f, ZanpakutoSpirit.RYUJIN_JAKKA.color());
             Vfx.play(level, to, VfxKind.FLAME_IMPACT, player.getLookAngle(), 1.4f, ZanpakutoSpirit.RYUJIN_JAKKA.color());
+            TerrainMarks.tenchiKaijin(player, level, from, to);
             sound(level, player, SoundEvents.WARDEN_SONIC_BOOM, 1f, 0.5f);
         });
     }
@@ -413,6 +423,7 @@ final class Arts {
         }
         // SHUNKO_STRIKE: force bursting from the back and shoulders, in Suzumebachi gold.
         Vfx.play(level, player.position(), VfxKind.SHUNKO_STRIKE, Techniques.flatLook(player), 1.2f, ZanpakutoSpirit.SUZUMEBACHI.color());
+        TerrainMarks.shunko(player, level);
         sound(level, player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.4f);
     }
 

@@ -84,8 +84,23 @@ public final class CombatStats {
     public static final float PLAYER_CERO_DAMAGE = 20f;
     public static final float GETSUGA_SPEED = 1.6f;
     public static final float CERO_SPEED = 2.0f;
-    /** The masked Soul Reaper's Cero: wind-up (ticks) between the press and the shot (Delayed.charge). Size stays 1. */
-    public static final int CERO_CHARGE_TICKS = 10;
+
+    // ------------------------------------------------------------------ Held Cero charge (Balance.md 10, "Held Cero charge")
+    // The masked Soul Reaper's Cero, the Hollow's Cero and Gran Rey Cero gather while their key is held (Delayed.hold):
+    // the shot leaves when the key is let go, or by itself at the cap. Damage, burst and crater are today's numbers times
+    // CERO_HOLD_BASE + CERO_HOLD_GAIN * f, f = ticks held / CERO_HOLD_MAX_TICKS: 0.3 x at a tap, 0.9 x at 30 ticks
+    // (about the old Gran Rey wind-up), 1.5 x at a full 3 s. Reiatsu is taken at the press, as before.
+    /** Longest hold (3 s): at this many ticks the Cero fires by itself. */
+    public static final int CERO_HOLD_MAX_TICKS = 60;
+    /** Let go before this many ticks and the Cero fizzles: nothing fires, part of the Reiatsu comes back. */
+    public static final int CERO_HOLD_MIN_TICKS = 5;
+    /** The charge curve: multiplier = BASE + GAIN * f. */
+    public static final float CERO_HOLD_BASE = 0.3f;
+    public static final float CERO_HOLD_GAIN = 1.2f;
+    /** Share of the Reiatsu paid at the press that a fizzled Cero gives back (the cooldown stays). */
+    public static final float CERO_FIZZLE_REFUND = 0.5f;
+    /** Gran Rey Cero: while it gathers the Hollow is slowed (Slowness IV) instead of rooted. */
+    public static final int GRAN_REY_HOLD_SLOW_AMPLIFIER = 3;
 
     // ------------------------------------------------------------------ Wind-ups (Delayed.charge; not in spec)
     // The cost and cooldown are taken at the press; every cooldown here is longer than its wind-up. The scale is the
@@ -985,6 +1000,92 @@ public final class CombatStats {
     /** Shinso: bores a 1-block hole through a wall no thicker than this (Shikai / Bankai); a thicker wall keeps its face. */
     public static final int SHOOT_TO_KILL_BORE_THICKNESS = 2;
     public static final int KAMISHINI_BORE_THICKNESS = 5;
+
+    // Marks added 2026-12-04 ("world damage on the attacks that need it"; Balance.md 10, "Marks of the other attacks").
+    // Crater radii go through WorldDamage.blast (the Cero bowl, the technique switch, no drops). A "ground cut" is a
+    // trench under the feet along the ground (depth in blocks below the feet); a "ring" is a trench round a centre.
+    /** Hado 31 Shakkaho (players and the unseated Soul Reaper): a small crater where the ball bursts. */
+    public static final float SHAKKAHO_CRATER = 1.5f;
+    /** Hado 33 Sokatsui: the blue fire scorches the ground in its cone (no flames), this far out. */
+    public static final double SOKATSUI_SCORCH_RANGE = 8;
+    /** Hado 4 Byakurai (the player's and Byakuya's): a scorch where the bolt meets a block. */
+    public static final double BYAKURAI_SCORCH_RADIUS = 1.5;
+    /** Benihime's Nake: a small crater (Shikai), a larger one for the Bankai's blast. */
+    public static final float NAKE_CRATER = 1.5f;
+    public static final float NAKE_BANKAI_CRATER = 2.5f;
+    /** Getsuga Jujisho: each cut leaves one arm of an X in the ground, this far ahead, this long, wide and deep. */
+    public static final double JUJISHO_CUT_CENTRE = 3.5;
+    public static final double JUJISHO_CUT_LENGTH = 7;
+    public static final double JUJISHO_CUT_HALF_WIDTH = 0.6;
+    public static final double JUJISHO_CUT_DEPTH = 2;
+    /** Sennen Hyoro: this many pillars of spirit ice rise round the spot, leaning in to close on it; 8 s. */
+    public static final int SENNEN_HYORO_PILLARS = 6;
+    public static final int SENNEN_HYORO_PILLAR_HEIGHT = 6;
+    public static final double SENNEN_HYORO_PILLAR_BASE = 1.0;
+    /** How far each block of a Sennen Hyoro pillar leans in toward the centre, per block of height. */
+    public static final double SENNEN_HYORO_LEAN = 0.35;
+    public static final int SENNEN_HYORO_ICE_TICKS = 8 * 20;
+    /** Higa Zekko: each strike of the segments leaves a pit this big, up to this far from the spot. */
+    public static final float HIGA_ZEKKO_PIT = 1.5f;
+    public static final double HIGA_ZEKKO_PIT_SPREAD = 2.5;
+    /** Jokaku Enjo: the ring of fire scorches a band this wide (each side of the ring line) and may catch fire. */
+    public static final double JOKAKU_ENJO_RING_HALF_WIDTH = 1.0;
+    /** Tenchi Kaijin: a slit along the whole line, starting this far out; its walls scorched and glowing like Kyokujitsujin's. */
+    public static final double TENCHI_KAIJIN_CUT_START = 1.5;
+    public static final double TENCHI_KAIJIN_CUT_HALF_WIDTH = 0.6;
+    public static final double TENCHI_KAIJIN_CUT_HALF_HEIGHT = 1.5;
+    /** Shunko: the burst scorches the ground round the wielder (no flames). */
+    public static final double SHUNKO_SCORCH_RADIUS = 3.5;
+    /** Senbonzakura's Gokei: the closing sphere shreds soft blocks like Kageyoshi's storm. */
+    public static final double GOKEI_SHRED_RADIUS = 3;
+    /** Fullbring Bringer Blade (stages 2 and 3): a slot where the blade wave strikes, Shikai Getsuga's but shallower. */
+    public static final double BRINGER_BLADE_IMPACT_DEPTH = 1.5;
+    public static final double BRINGER_BLADE_IMPACT_HALF_WIDTH = 0.5;
+    public static final double BRINGER_BLADE_IMPACT_HALF_HEIGHT = 1.0;
+    /** El Directo: a small crater where the punch meets a block. */
+    public static final float EL_DIRECTO_CRATER = 1.5f;
+    /** Dirty Boots: a ring of cracked ground round the Fullbringer, this far out, 1 wide, 1 deep. */
+    public static final double DIRTY_BOOTS_RING_RADIUS = 3;
+    public static final double DIRTY_BOOTS_RING_HALF_WIDTH = 0.5;
+    public static final double DIRTY_BOOTS_RING_DEPTH = 1;
+    /** Ginto Sprenger: the pentagon's blast leaves a crater at its middle. */
+    public static final float SPRENGER_CRATER = 3f;
+    /** Luz de la Luna (Ulquiorra): the javelin punches a 1 x 1 hole this deep into what it strikes. */
+    public static final double LUZ_IMPACT_DEPTH = 2.5;
+    public static final double LUZ_IMPACT_HALF_WIDTH = 0.5;
+
+    // Mob and boss attacks: gated by mob griefing as well (WorldDamage.allowed). Sizes here, shapes in TerrainMarks.
+    /** Fishbone D's Skull Cleaver: the shock cracks a line of ground along its lane. */
+    public static final double CLEAVER_CRACK_HALF_WIDTH = 0.5;
+    public static final double CLEAVER_CRACK_DEPTH = 1;
+    /** Menos Forest Gillian's Quake Stomp: a ring of cracks at the edge of its reach. */
+    public static final double QUAKE_CRACK_HALF_WIDTH = 0.7;
+    public static final double QUAKE_CRACK_DEPTH = 1;
+    /** Harribel's Ola Azul: a gouge along the ground where the crescent of water runs. */
+    public static final double OLA_GOUGE_HALF_WIDTH = 0.8;
+    public static final double OLA_GOUGE_DEPTH = 1.2;
+    /** Harribel's Cascada: the torrent leaves a crater where it falls. */
+    public static final float CASCADA_CRATER = 2.5f;
+    /** Ulquiorra's Black Wing Dive: a crater where the dive meets the ground. */
+    public static final float WING_DIVE_CRATER = 2f;
+    /** Kenpachi's two-handed strike: the ground splits along the line, this wide and deep. */
+    public static final double KENDO_SPLIT_HALF_WIDTH = 0.6;
+    public static final double KENDO_SPLIT_DEPTH = 2;
+    /** Yamamoto's Ennetsu Jigoku: each pillar of fire scorches its circle, with flames. */
+    public static final double ENNETSU_SCORCH_RADIUS = 2;
+    /** Ulquiorra's Lanza del Relampago: the second largest crater in the mod (Raikoben's is the largest). */
+    public static final float LANZA_CRATER = 5f;
+    /** Starrk's Los Lobos: each wolf's burst leaves a pit. */
+    public static final float WOLF_CRATER = 1.5f;
+    /** Grimmjow's Desgarron: each claw blade leaves a claw mark in the ground. */
+    public static final double DESGARRON_GOUGE_HALF_WIDTH = 0.4;
+    public static final double DESGARRON_GOUGE_DEPTH = 1;
+    /** Gantenbainne's Rugir del Dragon: a hole where the beam meets a block (released; half while sealed). */
+    public static final double DRAGON_FIST_HOLE_DEPTH = 3;
+    public static final double DRAGON_FIST_HOLE_HALF_WIDTH = 1.0;
+    public static final double DRAGON_FIST_SEALED_SHARE = 0.5;
+    /** Jidanbo's Banzai Jidanda Matsuri: both axes leave a crater in front of him. */
+    public static final float JIDANBO_SLAM_CRATER = 2f;
 
     // ------------------------------------------------------------------ the pack's shared power keys (Stances)
     // Mirrors Upgrade Arsenal's Punch / Reinforce / Sight so every power in the pack plays by the same numbers.

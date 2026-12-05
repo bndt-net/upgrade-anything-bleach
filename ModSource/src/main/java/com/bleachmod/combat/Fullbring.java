@@ -202,6 +202,7 @@ final class Fullbring {
         }
         // DIRTY_BOOTS: the ground kicked up in a ring, in Fullbring green.
         Vfx.play(level, centre, VfxKind.DIRTY_BOOTS, Vec3.ZERO, (float) (PathStats.DIRTY_BOOTS_RADIUS / 3), GREEN);
+        TerrainMarks.dirtyBoots(player, level);
         level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND, player.getSoundSource(), 0.7f, 0.6f);
     }
 
@@ -220,6 +221,7 @@ final class Fullbring {
             // EL_DIRECTO along the line and FULLBRING_IMPACT at its end, both in Fullbring green.
             Vfx.play(level, from, VfxKind.EL_DIRECTO, player.getLookAngle(), 1f, GREEN);
             Vfx.play(level, to, VfxKind.FULLBRING_IMPACT, player.getLookAngle(), 1f, GREEN);
+            TerrainMarks.elDirecto(player, level, PathStats.EL_DIRECTO_RANGE);
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, player.getSoundSource(), 1.2f, 0.6f);
         });
     }

@@ -15,6 +15,15 @@ Nothing here removes or thins a layer of passes 1 to 8 for a bright tint. augmen
 A few tier-A strikes need the call's colour or scale and stay in VfxBigMoment.start: RELEASE_BANKAI, RESURRECCION,
 Cero Oscuras and any Cero impact of scale >= 1.9 (VfxTune.BIG_CERO_SCALE), HAKKA_NO_TOGAME, KYOKUJITSUJIN.
 
+The Bankai pass (BANKAI): each named Bankai's big layer has its own silhouette and motion (big_moment.fsh shapes 5-13)
+and its own screen flags, so the nine read apart at a glance; Tensa Zangetsu's existing layer (vfx_releases.py) is
+replaced, the other eight are appended. The generic RELEASE_BANKAI stays a pillar in VfxBigMoment.start.
+
+The Cero pass (CERO): a Cero in flight is one wide beam from where it started to a rounded comet head (shape 14, riding
+the trail), and a Cero charge a hot ball in a spinning vortex of arms grown by the charge level (shape 15, riding the
+charge); "grand" for Gran Rey Cero (ribbons on the beam, 12 arms). Mob Ceros take their colours through $core / $c.
+A riding shape without "grand" takes a slot only while two are free (VfxTune.BIG_MINOR_FREE).
+
 Light parameters: light(t, shape, radius, life, power, grow=ramp ticks, halo=size, follow=ride the instance (and stay
 full while a held trail runs), span=cone half-angle, length=line length (default: the reach)).
 """
@@ -66,10 +75,13 @@ RAILGUN = ("dim", "desat", "rings", "shock", "core", "glow", "flash")
 RELEASE = ("dim", "desat", "rings", "ripple", "shock", "core", "glow")
 
 
-def big(t, fx, radius, height, life, body="$cdeep", rim="$cl", flags=RAILGUN, at=(0, 1, 0), end=False, minscale=None):
+def big(t, fx, radius, height, life, body="$cdeep", rim="$cl", flags=RAILGUN, at=(0, 1, 0), end=False, minscale=None,
+        once=False):
     kw = dict(t=t, fx=fx, r=(radius, height), life=life, col=(body, rim, "NONE"), flags=flags, at=at)
     if end:
         kw["end"] = True
+    if once:
+        kw["once"] = True
     if minscale is not None:
         kw["min"] = minscale
     return M("big", **kw)
@@ -77,16 +89,8 @@ def big(t, fx, radius, height, life, body="$cdeep", rim="$cl", flags=RAILGUN, at
 
 # ------------------------------------------------------------------------------------------------ tier A
 LIGHTS_A = {
-    # Soul Reaper: the Bankai releases (the pass-6 ripple folded in at the peak) and each Bankai's biggest technique
-    "REL_KAGEYOSHI": [big(38, "pillar", 1.2, 14, 34, "SAKURA_PINK", "WHITE", RELEASE)],
-    "REL_DAIGUREN": [big(18, "pillar", 1.4, 16, 34, "ICE_WHITE", "ICE_CYAN", RELEASE + ("white",))],
-    "REL_HAKKA": [big(22, "sphere", 5.0, 5.0, 36, "ICE_WHITE", "ICE_CYAN", RELEASE + ("white",))],
-    "REL_HIHIO_ZABIMARU": [big(20, "pillar", 1.6, 12, 32, "ZABIMARU_RED", "HOLLOW_BONE", RELEASE + ("split",))],
-    "REL_ZANKA": [big(24, "pillar", 1.0, 20, 40, "FIRE_ORANGE", "FIRE_WHITE", RELEASE + ("flash",))],
-    "REL_KAMISHINI": [big(14, "none", 1.0, 0, 26, "SHINSO_WHITE", "SHINSO_VIOLET", ("desat", "ripple", "shock", "glow", "flash")),
-                      light(14, "line", 4.0, 20, 1.6, length=48, at=(0, 1.4, 0))],
-    "REL_BENIHIME_ARATAME": [big(26, "sphere", 4.0, 4.0, 34, "BENI_CRIMSON", "WHITE", RELEASE + ("split",))],
-    "REL_JAKUHO_RAIKOBEN": [big(19, "pillar", 1.4, 14, 32, "SUZU_GOLD", "FIRE_WHITE", RELEASE)],
+    # Soul Reaper: the Bankai releases are in BANKAI below (one shape each); here each Bankai's biggest technique
+    "REL_KAMISHINI": [light(14, "line", 4.0, 20, 1.6, length=48, at=(0, 1.4, 0))],
     "GETSUGA_BLACK_IMPACT": [big(0, "sphere", 3.5, 3.5, 24, "BANKAI_BLACK", "$c",
                                  ("dim", "desat", "split", "rings", "shock", "invert", "glow", "flash"), at=(0, 0, 0))],
     "PETAL_STORM": [big(0, "none", 0.5, 0, 30, "SAKURA_PINK", "WHITE", ("dim", "desat", "rings", "shock", "glow"),
@@ -113,9 +117,55 @@ LIGHTS_A = {
     "BOSS_SENESCENCIA": [big(0, "sphere", 6.0, 6.0, 40, flags=("dim", "desat", "rings", "shock", "glow"), at=(0, 0, 0))],
 }
 
+# The Bankai pass: one big layer per named Bankai, its own silhouette and motion (big_moment.fsh shapes 5-13, timed in
+# the shader in seconds from the layer's tick) and its own screen flags. Radius and height are the shape's base sizes
+# (kept near the old pillar / sphere sizes, so the radius-driven flags reach about as far as before).
+BANKAI = {
+    # black point snaps shut, then a flat black ring edged red races out at waist height; the inverted frame on the snap
+    "REL_TENSA_ZANGETSU": big(20, "disc", 4.5, 0, 30, "BANKAI_BLACK", "TENSA_RED",
+                              ("dim", "desat", "rings", "ripple", "shock", "glow", "invert")),
+    # two rows of giant pink blades rise from the ground round the wielder (ticks 24-33), stand, come apart at 38
+    "REL_KAGEYOSHI": big(24, "blades", 3.0, 8.0, 28, "SAKURA_PINK", "WHITE", ("dim", "desat", "ripple", "core", "glow"),
+                         at=(0, 0, 0)),
+    # a pair of faceted ice wings snaps open behind the back; a cyan flash, no white-out (that is Hakka's)
+    "REL_DAIGUREN": big(18, "wings", 1.4, 2.6, 34, "ICE_DEEP", "ICE_WHITE",
+                        ("dim", "rings", "ripple", "shock", "core", "glow", "flash"), at=(0, 1.3, 0)),
+    # stillness: a cut-crystal frost dome creeps outward, holds, cracks at 48; white-out, no ripple, no shock rings
+    "REL_HAKKA": big(22, "frost", 5.0, 0, 36, "ICE_WHITE", "ICE_CYAN", ("white", "desat", "glow"), at=(0, 0, 0)),
+    # a bone serpent coils up round the wielder, skull at its head; bone body, red edge
+    "REL_HIHIO_ZABIMARU": big(20, "serpent", 1.6, 9.0, 32, "HOLLOW_BONE", "ZABIMARU_RED",
+                              ("dim", "desat", "rings", "ripple", "split", "glow"), at=(0, 0, 0)),
+    # an implosion: a great shell collapses onto the blade over the still beat (13-23), then heat haze and a warm drain
+    "REL_ZANKA": big(13, "implode", 1.0, 0, 46, "FIRE_ORANGE", "FIRE_WHITE", ("dim", "desat", "heat", "glow"),
+                     at=(0, 1.1, 0)),
+    # one line of light along the facing to the horizon, rings shed along it; no ripple (no wind-up at all)
+    "REL_KAMISHINI": big(14, "spear", 1.0, 60, 26, "SHINSO_WHITE", "SHINSO_VIOLET", ("desat", "shock", "core", "glow"),
+                         at=(0.4, 1.25, 0.5)),
+    # no body: crimson seams open in cells over the ground round her, then are stitched shut
+    "REL_BENIHIME_ARATAME": big(26, "seams", 4.0, 0, 36, "BENI_CRIMSON", "$cl", ("dim", "desat", "ripple", "split", "glow"),
+                                at=(0, 0.1, 0)),
+    # a heavy gold missile slams into being behind the wielder, plated in bands, and rises
+    "REL_JAKUHO_RAIKOBEN": big(19, "missile", 1.4, 8.0, 34, "SUZU_GOLD", "FIRE_WHITE",
+                               ("dim", "desat", "rings", "ripple", "shock", "core", "glow"), at=(0, 0, -2.4)),
+}
+
+# Bankai whose old mesh dome would hide their shape (seen in game: Daiguren's wings sat inside an 8.5-block ice dome
+# that read as Hakka's frost dome); the dome layer is dropped, the shape is the burst
+BANKAI_NO_DOME = {"REL_DAIGUREN"}
+
+# The Cero pass: a Cero in flight is a beam with a comet head that rides the shot (its tail where the shot started), a
+# Cero charge a vortex that rides the charge; white ($core) in the middle, the Cero's colour ($c) at the edge, so a dark
+# Cero (Oscuras, the black Cero) is a black beam edged in its colour. The plain Cero is narrower, with no ribbons and 8
+# arms; Gran Rey Cero is "grand" (ribbons, 12 arms) and dims the border while it flies.
+CERO = {
+    "CERO_TRAIL": [big(0, "beam", 0.55, 0, 20, "$core", "$c", (), at=(0, 0, 0), once=True)],
+    "GRAN_REY_CERO_TRAIL": [big(0, "beam", 0.9, 0, 20, "$core", "$c", ("grand", "dim"), at=(0, 0, 0), once=True)],
+    "CERO_CHARGE": [big(0, "vortex", 1.3, 0, 20, "$core", "$c", (), at=(0, 0, 0))],
+    "GRAN_REY_CERO_CHARGE": [big(0, "vortex", 2.4, 0, 30, "$core", "$c", ("grand", "dim"), at=(0, 0, 0))],
+}
+
 # Existing big layers whose flags gain the railgun look (kind -> flags added), one layer each.
 UPGRADE_A = {
-    "REL_TENSA_ZANGETSU": ("ripple", "desat", "shock", "core", "glow"),
     "REL_VOLLSTANDIG": ("ripple", "desat", "shock", "core", "glow", "rings"),
     "REL_RESURRECCION": ("ripple", "desat", "shock", "core", "glow", "rings"),
     "RAIKOBEN_EXPLOSION": ("white", "split", "desat", "shock", "core", "glow", "flash"),
@@ -384,9 +434,25 @@ def augment(effects):
         for l in hit:
             l[-1]["tone"] = "bright"
         layers.extend(extra)
-    for table in (LIGHTS_A, LIGHTS_B):
+    for table in (LIGHTS_A, LIGHTS_B, CERO):
         for kind, extra in table.items():
             by[kind]["layers"].extend(extra)
+    for kind, layer in BANKAI.items():
+        layers = by[kind]["layers"]
+        if kind in BANKAI_NO_DOME:
+            kept = [l for l in layers if not (l[0] == "M" and l[1] == "dome")]
+            if len(kept) == len(layers):
+                raise SystemExit("pass 9: %s has no dome layer to drop" % kind)
+            layers[:] = kept
+        old = [i for i, l in enumerate(layers) if l[0] == "M" and l[1] == "big"]
+        if kind == "REL_TENSA_ZANGETSU":
+            if len(old) != 1:
+                raise SystemExit("pass 9: %s should have one big layer, has %d" % (kind, len(old)))
+            layers[old[0]] = layer
+        elif old:
+            raise SystemExit("pass 9: %s already has a big layer" % kind)
+        else:
+            layers.append(layer)
     for kind, flags in UPGRADE_A.items():
         e = by[kind]
         bigs = [l for l in e["layers"] if l[0] == "M" and l[1] == "big"]

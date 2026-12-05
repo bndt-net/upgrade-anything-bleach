@@ -12,10 +12,13 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class Net {
     /** Set by the combat lane: what to do when a player presses an ability key. Runs on the server thread. */
     public static BiConsumer<ServerPlayer, Ability> abilityHandler = (player, ability) -> { };
+    /** Set by the combat lane: what to do when a player lets go of the key holding a charge. Runs on the server thread. */
+    public static BiConsumer<ServerPlayer, Ability> chargeReleaseHandler = (player, ability) -> { };
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(AbilityKeyPayload.TYPE, AbilityKeyPayload.STREAM_CODEC, Net::onAbilityKey);
+        registrar.playToServer(ChargeReleasePayload.TYPE, ChargeReleasePayload.STREAM_CODEC, Net::onChargeRelease);
         registrar.playToServer(OpenCharmsPayload.TYPE, OpenCharmsPayload.STREAM_CODEC, Net::onOpenCharms);
         registrar.playToServer(CharmClickPayload.TYPE, CharmClickPayload.STREAM_CODEC, Net::onCharmClick);
         registrar.playToClient(CooldownSyncPayload.TYPE, CooldownSyncPayload.STREAM_CODEC); // handler: client.HudClient
@@ -25,6 +28,13 @@ public final class Net {
         Ability ability = Ability.byId(payload.ability());
         if (ability != null && context.player() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()) {
             abilityHandler.accept(player, ability);
+        }
+    }
+
+    private static void onChargeRelease(ChargeReleasePayload payload, IPayloadContext context) {
+        Ability ability = Ability.byId(payload.ability());
+        if (ability != null && context.player() instanceof ServerPlayer player) {
+            chargeReleaseHandler.accept(player, ability);
         }
     }
 

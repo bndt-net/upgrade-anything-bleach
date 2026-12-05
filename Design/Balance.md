@@ -411,6 +411,30 @@ Every Cero carves a crater where it bursts (`combat/WorldDamage.java`, constants
 
 Never broken: block entities, unbreakable blocks, the `bleachmod:cero_proof` tag (Sekkiseki, gates and portals, forge and altar parts, structure keys, mask trophies), pieces of this mod's generated structures. A player's Cero breaks only where that player could (no Adventure or Spectator, spawn protection); a mob's only under mob griefing. None in Upgrade Arsenal's arcs; with Upgrade Arsenal 1.5.0 its `blockDamage` switch and protected regions apply too. Config: `ceroCraters` (on) and `craterSize` (1.0), section 13.4.
 
+#### Held Cero charge (added 2026-12-04)
+
+The owner's ruling: a Cero takes at most 3 seconds to charge, can be let go early, and its power and explosiveness follow how long it was held. Three Ceros work this way: the masked Soul Reaper's Cero (`Abilities`), the Hollow player's Cero and Gran Rey Cero (`Hollow`). Holding the key gathers the charge at the hand; letting go fires it along the look the player has then; at the cap it fires by itself. The cost is paid at the press; the key's cooldown starts at the press as before. Mob and boss Ceros are unchanged (fixed wind-ups). Code: `combat/Delayed.hold`; the client sends `net.ChargeReleasePayload` when the key that started it is up. Constants in `CombatStats`, "Held Cero charge".
+
+Multiplier on damage, damage blast and crater: `CERO_HOLD_BASE + CERO_HOLD_GAIN × f`, where f = ticks held / `CERO_HOLD_MAX_TICKS` (0 to 1).
+
+| Held | f | Multiplier |
+|---|---|---|
+| 5 ticks (shortest shot) | 0.08 | 0.40 |
+| 1 s | 0.33 | 0.70 |
+| 1.5 s | 0.5 | 0.90 |
+| 2 s | 0.67 | 1.10 |
+| 3 s (cap, fires by itself) | 1 | 1.50 |
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `CERO_HOLD_MAX_TICKS` | 60 | the cap; the shot goes by itself here (also if no release ever arrives) |
+| `CERO_HOLD_MIN_TICKS` | 5 | let go sooner and it fizzles: no shot |
+| `CERO_HOLD_BASE`, `CERO_HOLD_GAIN` | 0.3, 1.2 | the curve above |
+| `CERO_FIZZLE_REFUND` | 0.5 | share of the paid Reiatsu given back on a fizzle; the cooldown stays. Gran Rey's blood price is never given back |
+| `GRAN_REY_HOLD_SLOW_AMPLIFIER` | 3 | Gran Rey Cero: Slowness IV while it gathers (it used to root the player for its whole fixed wind-up) |
+
+Dropped with no shot and no refund: death, leaving the level, Bound or Sekkiseki-suppressed, switching the held item or hotbar slot, the mask coming off (masked Cero). A full charge (1.5 ×) is stronger than the old fixed Cero (1 ×); a Cero tapped out at once is much weaker. The crater keeps the limits of "Cero craters" (minimum radius 0.75, maximum 12).
+
 #### Technique marks
 
 Techniques change the world where the anime does (`combat/TerrainMarks.java` for the shapes, `combat/WorldDamage.java` for the rules, constants in `CombatStats`, "Technique marks"). Shikai marks are small; Bankai marks are the ones a player remembers. Switch: game rule `bleachmod:zanpakuto_terrain` (on); Ceros keep `ceroCraters`. The protected list, permission checks and Upgrade Arsenal rules above apply to every mark; a mob's or NPC boss's mark also needs mob griefing. Technique marks drop nothing. Raised ice is spirit ice (no drops, no item) that shatters by itself through a saved scheduled tick; ground conversion lasts.
@@ -436,7 +460,43 @@ Techniques change the world where the anime does (`combat/TerrainMarks.java` for
 | Zabimaru whip (Howl) | chips a line of 3 blocks across the face it strikes | `HOWL_CHIP_LENGTH` | 3 |
 | Shinso | a clean 1-block bore through the first wall, only if it is at most 2 (Shikai) / 5 (Kamishini no Yari, Buto) thick | `*_BORE_THICKNESS` | 2; 5 |
 | Raised ice, all | rises one layer a tick; each block shatters after its lifetime plus up to 30 ticks; fallback shatter on 1 random tick in 4 | `SPIKE_RISE_TICKS`, `SPIRIT_ICE_JITTER_TICKS`, `SPIRIT_ICE_RANDOM_SHATTER`, `SPIKE_LEAN` | 1; 30; 4; 0.35 |
-| No mark | Nake, Chikasumi no Tate, Restructure, Flash Sting, Heilig Pfeil, Seele Schneider, Ginto, Fullbring shots, Bala | | |
+| No mark | Chikasumi no Tate, Restructure, Flash Sting, Nigeki Kessatsu, Heilig Pfeil, Licht Regen, Pfeil Burst, Seele Schneider, thrown Ginto, Heizen, Gritz, Sankt Zwinger, the first Bringer Blast, Bala, Acid Spit, binding Kido (Sai, Hainawa, Rikujokoro), every dash, quick swing and sweep (Zanjutsu Cut, Rushing Cut, Whip Sweep, Extending Sweep, Seele Slash, Rend, Pounce), Guncho Tsurara, Shirafune, the Roar, empowered strikes | | |
+
+#### Marks of the other attacks (added 2026-12-04)
+
+The owner asked for world damage on every attack that strikes hard enough to show on the ground. Same rules as above (`WorldDamage`: game rule, protected blocks and structures, player permission, Upgrade Arsenal); a Hollow's or boss's mark also needs mob griefing. Craters are the Cero bowl through `WorldDamage.blast`. A "ground cut" is a trench under the feet (nothing at or above the feet goes); a "ring" is a trench round a centre. Sized to the tier: basic Kido and Shikai arts small, Bankai and boss signatures larger, Raikoben's 7 stays the largest.
+
+| Attack | Mark | Constants | Value |
+| --- | --- | --- | --- |
+| Hado 31 Shakkaho (player, unseated Soul Reaper) | crater where the ball bursts | `SHAKKAHO_CRATER` | 1.5 |
+| Hado 33 Sokatsui | scorch in its cone, no flames | `SOKATSUI_SCORCH_RANGE` (half angle `SOKATSUI_HALF_ANGLE`) | 8 (35 deg) |
+| Hado 4 Byakurai (player, Byakuya) | scorch ball where the bolt meets a block, no flames | `BYAKURAI_SCORCH_RADIUS` | 1.5 |
+| Nake (Benihime) | crater where it bursts; the Bankai blast's is larger | `NAKE_CRATER`, `NAKE_BANKAI_CRATER` | 1.5; 2.5 |
+| Getsuga Jujisho | an X cut into the ground ahead, one arm per cut | `JUJISHO_CUT_*` | centre 3.5 ahead, 7 long, half width 0.6, 2 deep |
+| Sennen Hyoro (player, Hitsugaya) | 6 pillars of spirit ice in a ring at the move's radius, leaning in to close, tapering, 6 tall; ground inside frozen over; 8 s | `SENNEN_HYORO_PILLAR*`, `SENNEN_HYORO_LEAN`, `SENNEN_HYORO_ICE_TICKS` | 6; 6 tall, base 1.0; 0.35; 160 ticks |
+| Higa Zekko | a pit per strike (3), up to 2.5 from the spot | `HIGA_ZEKKO_PIT`, `HIGA_ZEKKO_PIT_SPREAD` | 1.5; 2.5 |
+| Jokaku Enjo | scorched ring at its radius (6), 2 wide, fire on 15% of open spots on the ring line | `JOKAKU_ENJO_RING_HALF_WIDTH` | 1.0 |
+| Tenchi Kaijin | slit along the whole 16-block line from 1.5 out, 1 wide x 3 tall; walls scorched, 40% of their stone to magma | `TENCHI_KAIJIN_CUT_*` | start 1.5, half width 0.6, half height 1.5 |
+| Shunko Strike | scorch round the wielder, no flames | `SHUNKO_SCORCH_RADIUS` | 3.5 |
+| Gokei | shreds soft blocks like Kageyoshi, then petals | `GOKEI_SHRED_RADIUS` | 3 |
+| Bringer Blade (Fullbring stages 2, 3) | slot where the wave strikes | `BRINGER_BLADE_IMPACT_*` | 1.5 deep, half width 0.5, half height 1 |
+| El Directo | crater where the punch meets a block | `EL_DIRECTO_CRATER` | 1.5 |
+| Dirty Boots | ring of cracks round the feet | `DIRTY_BOOTS_RING_*` | radius 3, 1 wide, 1 deep |
+| Ginto Sprenger | crater in the pentagon's middle (none if the Quincy logged off before it went off) | `SPRENGER_CRATER` | 3 |
+| Luz de la Luna (Ulquiorra) | 1 x 1 hole into what the javelin strikes | `LUZ_IMPACT_*` | 2.5 deep, half width 0.5 |
+| Skull Cleaver (Fishbone D) | crack along its lane (4 long) | `CLEAVER_CRACK_*` | half width 0.5, 1 deep |
+| Quake Stomp (Gillian) | ring of cracks at the edge of its reach | `QUAKE_CRACK_*` | half width 0.7, 1 deep |
+| Ola Azul (Harribel) | gouge along the crescent's run (18) | `OLA_GOUGE_*` | half width 0.8, 1 deep |
+| Cascada (Harribel) | crater where the torrent falls | `CASCADA_CRATER` | 2.5 |
+| Black Wing Dive (Ulquiorra) | crater where the dive meets the ground | `WING_DIVE_CRATER` | 2 |
+| Kenpachi's two-handed strike | the ground splits along the line (10) | `KENDO_SPLIT_*` | half width 0.6, 2 deep |
+| Ennetsu Jigoku (Yamamoto) | each of the 5 pillars scorches its circle, with fire | `ENNETSU_SCORCH_RADIUS` | 2 |
+| Lanza del Relampago (Ulquiorra) | crater where it lands | `LANZA_CRATER` | 5 |
+| Los Lobos (Starrk) | pit where each wolf bursts | `WOLF_CRATER` | 1.5 |
+| Desgarron (Grimmjow released) | 5 claw marks in the ground, fanned along the aim (16) | `DESGARRON_GOUGE_*` | half width 0.4, 1 deep |
+| Rugir del Dragon (Gantenbainne) | hole where the beam meets a block; half size while sealed | `DRAGON_FIST_*` | 3 deep, half width 1.0; x 0.5 |
+| Banzai Jidanda Matsuri (Jidanbo) | crater in front of him | `JIDANBO_SLAM_CRATER` | 2 |
+| No mark (mobs) | leaps, bites, rakes, kicks, charges, coils, blade and axe blows, sweeps, rushes, thrown blade and chain axe, breath, Respira, Senescencia, hair and tongue, sand hand, petal cone and storm, Reiatsu flare, cyclones, discs, feathers, flurries, Bala, the flame ring and Zanka's aura | | |
 
 ### Creature Engineer
 

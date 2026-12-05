@@ -553,5 +553,6 @@
   "hud.bleachmod.goggles.word.3": "Crushing",
   "hud.bleachmod.goggles.word.4": "Overwhelming",
   "hud.bleachmod.goggles.none": "No pressure",
-  "hud.bleachmod.goggles.hidden": "Hidden"
+  "hud.bleachmod.goggles.hidden": "Hidden",
+  "message.bleachmod.cero_fizzled": "The Cero fizzles: held too briefly"
 }

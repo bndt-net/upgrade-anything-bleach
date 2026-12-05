@@ -1443,6 +1443,7 @@
   "message.bleachmod.cannon_too_weak": "Your Reiatsu cannot hold the sphere",
   "message.bleachmod.cannon_wrong_world": "The Kakaku Cannon only fires in Soul Society",
   "message.bleachmod.captain_commander": "%s is now Captain-Commander of the Gotei 13!",
+  "message.bleachmod.cero_fizzled": "The Cero fizzles: held too briefly",
   "message.bleachmod.charm_link_broke": "The Soul Chain Link breaks, holding one charm to you",
   "message.bleachmod.compass.dir.e": "east",
   "message.bleachmod.compass.dir.n": "north",

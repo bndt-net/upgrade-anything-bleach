@@ -77,6 +77,51 @@ public final class VfxTimeline {
         return play(kind, VfxGraphData.forKind(kind), x, y, z, dx, dy, dz, scale, color, caster, Math.max(0, ticks));
     }
 
+    /**
+     * A held charge ({@link com.bleachmod.vfx.Vfx#chargeHold}): as {@link #playCharge}, its wind-up stretched over
+     * {@code maxTicks}, but it never fires by itself: at full it holds (looping the last {@link VfxTune#CHARGE_HOLD_WINDOW}
+     * graph ticks of its wind-up) until {@link #endCharge} fires or cancels it. A caster already holding a charge has
+     * that one cancelled first.
+     */
+    public static VfxInstance playChargeHeld(VfxKind kind, Entity caster, double x, double y, double z, float dx, float dy, float dz,
+                                             float scale, int color, int maxTicks) {
+        if (kind == null) {
+            return null;
+        }
+        if (caster != null) {
+            endCharge(caster.getId(), false);
+        }
+        VfxGraph.Effect graph = VfxGraphData.forKind(kind);
+        int ticks = Math.max(1, maxTicks);
+        VfxInstance e = play(kind, graph, x, y, z, dx, dy, dz, scale, color, caster, ticks);
+        // a charge whose caster this client cannot see is not held (no end message could find it): it fires at maxTicks
+        if (e != null && caster != null && graph != null && graph.charge > 0) {
+            e.held = true;
+            e.heldTicks = ticks;
+        }
+        return e;
+    }
+
+    /**
+     * Ends the held charge of the entity with id {@code casterId}: {@code fired} jumps it to its release beat (the flash
+     * and the vortex snapping shut, the shot's own trail takes over); otherwise it stops where it is and its particles and
+     * vortex fade. Nothing happens when that entity holds no charge.
+     */
+    public static void endCharge(int casterId, boolean fired) {
+        for (VfxInstance e : LIVE) {
+            if (!e.held || e.dead || e.follow == null || e.follow.getId() != casterId || e.age > e.graph.charge) {
+                continue;
+            }
+            e.held = false;
+            if (fired) {
+                e.vclock = e.graph.charge;
+                e.age = e.graph.charge;
+            } else {
+                e.age = e.graph.length;
+            }
+        }
+    }
+
     private static VfxInstance play(VfxKind kind, VfxGraph.Effect graph, double x, double y, double z, float dx, float dy, float dz,
                                     float scale, int color, Entity follow, int windup) {
         Minecraft mc = Minecraft.getInstance();
@@ -136,6 +181,7 @@ public final class VfxTimeline {
             aimAt(e, mc);
         }
         e.keepUntil = clock + VfxTune.CONTINUOUS_PREVIEW_LENGTH;
+        e.born = VfxMesh.clock();
         camera(e);
         if (LIVE.size() >= VfxTune.MAX_INSTANCES) {
             end(LIVE.remove(0));
@@ -208,6 +254,12 @@ public final class VfxTimeline {
                 return;
             }
             aimAt(e, Minecraft.getInstance());
+            if (e.held && VfxMesh.clock() - e.born > e.heldTicks + VfxTune.CHARGE_HOLD_LIMIT) {
+                // the end message never came (lost, or the caster went out of range): drop it
+                e.held = false;
+                e.age = e.graph.length;
+                return;
+            }
         } else if (e.follow != null) {
             if (e.follow.isRemoved()) {
                 e.follow = null;
@@ -247,6 +299,14 @@ public final class VfxTimeline {
             // a stretched wind-up: run as many graph ticks as the stretched clock has passed (0, 1 or several), never past
             // the release, which then plays at its own pace one client tick after the wind-up's last
             e.vclock = Math.min(e.vclock + e.rate, e.graph.charge);
+            if (e.held && e.vclock >= e.graph.charge - 1) {
+                // a held charge at full: one graph tick per client tick, looping the last few ticks of the wind-up, until
+                // it is fired or cancelled (never reaching the release beat by itself)
+                if (e.age >= e.graph.charge - 1) {
+                    e.age = Math.max(0, e.graph.charge - VfxTune.CHARGE_HOLD_WINDOW);
+                }
+                e.vclock = Math.min(e.age + 1, e.graph.charge - 1);
+            }
             while (e.age < e.vclock) {
                 VfxGraph.step(e);
                 VfxGraph.feedRibbon(e);

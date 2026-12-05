@@ -878,7 +878,10 @@ final class VfxGraph {
                     return;
                 }
                 int rim = cb == NONE ? VfxTune.WHITE : cb;
-                if (!VfxBigMoment.add(ox, oy, oz, e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f, m.fxKind, ca, rim, L(m.life) / 20f,
+                // the Bankai and Cero shapes face the frame (the follower's look when the effect has no direction); the older
+                // shapes keep the effect's own direction or none
+                float yaw = m.fxKind >= VfxBigMoment.DISC ? (float) Math.atan2(-fx, fz) : e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f;
+                if (!VfxBigMoment.add(e, ox, oy, oz, yaw, m.fxKind, ca, rim, L(m.life) / 20f,
                         m.r0 * s, m.r1 * s, m.flags) && (m.flags & VfxBigMoment.GLOW) != 0) {
                     // pass 9: no slot free (or big moments off): the afterglow still lights the ground as an attack light
                     VfxLight.add(ox, oy, oz, 0f, 0f, 1f, 0f, VfxLight.POINT, m.r0 * s * 3f + 5f, rim, 1.4f, 0f, 0f, 1,
