@@ -70,6 +70,9 @@ nobody has played this build.
 - **Server zip:** `Shonen-Awakening-2.5.2-Server.zip`, built by the new `Pack/tools/build_server_pack.py` from the
   `.mrpack`: the 66 server mods plus the 4 bundled jars and the configs, no client-only mods. Unzip it into a server
   folder (`SERVER-README.txt` inside).
+- **Server .mrpack:** `Shonen-Awakening-2.5.2-Server.mrpack`, for a host that installs from a Modrinth pack
+  (Modrinth's server hosting): only the 66 server mods plus Bleach, Upgrade Arsenal and the guard. Same builder. The
+  server zip and the server .mrpack leave out Chunks Fade In (a client mod bundled in the client packs).
 - **Server guard:** a server installed from the CurseForge zip no longer stops at start-up. The pack's
   `shonen-server-guard-1.0.0.jar` keeps the 43 client-only mods from loading on a dedicated server and does nothing
   on a client (`Pack/serverguard/`, `Pack/tools/build_server_guard.py`; `Pack/README.md`, "Dedicated server").
@@ -81,12 +84,12 @@ nobody has played this build.
 |---|---|
 | `tools/extra_mods.json` | Zoomify out |
 | `overrides/mods/shonen-server-guard-1.0.0.jar`, `serverguard/`, `tools/build_server_guard.py` | New: the server guard (4,716 bytes, sha1 `5c5f0e57…`) |
-| `tools/build_server_pack.py` | New: the server zip builder |
+| `tools/build_server_pack.py` | New: the server zip and server `.mrpack` builder |
 | `upgradearsenal/0030-*.patch`, `bleach-addons.bundle`, `README.md` | One new patch, tip `ed8e1ef` |
 | `README.md`, `UsableModpack/README.md` (repo root) | The dedicated server section, the server zip |
 | `UsableMod/bleachmod-0.1.0.jar` (repo root) | Rebuilt from this release's sources (26,984,747 bytes, sha1 `464d5377…`) |
 | Inside the pack file: `overrides/mods/upgradearsenal-1.5.0-bleach.jar` | Rebuilt with patch 0030 (sha1 `1d335fa6…`) |
-| Release files | `Shonen-Awakening-2.5.2-CurseForge.zip`, `Shonen-Awakening-2.5.2.mrpack`, `Shonen-Awakening-2.5.2-Server.zip`, `bleachmod-0.1.0.jar` |
+| Release files | `Shonen-Awakening-2.5.2-CurseForge.zip`, `Shonen-Awakening-2.5.2.mrpack`, `Shonen-Awakening-2.5.2-Server.zip`, `Shonen-Awakening-2.5.2-Server.mrpack`, `bleachmod-0.1.0.jar` |
 
 ### Tested
 
@@ -96,7 +99,8 @@ nobody has played this build.
   found that way were fixed and photographed again: a pale box round the Senbonzakura petals, and two dragons at once
   on Hyorinmaru's release.
 - **Dedicated server:** with every mod of the CurseForge zip plus the guard, the server starts; a client with the full
-  pack joins it and stands in the world (`ToTest/server_guard_join.png`). The server zip holds 70 mods.
+  pack joins it and stands in the world (`ToTest/server_guard_join.png`). The server zip holds 69 mods. Installed
+  from the server `.mrpack` as a host would (66 index files, then the overrides), a dedicated server starts.
 - **Jars compared** with the preview 6 and preview 5 files: the changes are the ones listed here.
 
 ### Known issues

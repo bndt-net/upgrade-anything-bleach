@@ -229,7 +229,12 @@ Zoomify). Two fixes, both in the release:
 - **Server zip.** `python Pack/tools/build_server_pack.py` builds `UsableModpack/<stem>-Server.zip` from the `.mrpack`:
   the mods the index marks for a server (`env.server` not `unsupported`, 66 files plus the 4 bundled jars), each taken
   from a local copy with the index's sha1 or downloaded from its pinned URL and checked against its sha512, plus the
-  overrides, `SERVER-README.txt` and `client-only-mods.txt`. `--check` only lists what would go in.
+  overrides, `SERVER-README.txt` and `client-only-mods.txt`. `--check` only lists what would go in. It leaves out the
+  bundled jars marked `server: unsupported` in `extra_mods.json` (Chunks Fade In).
+- **Server .mrpack.** The same script writes `UsableModpack/<stem>-Server.mrpack` for a host that installs from a
+  Modrinth pack (Modrinth's server hosting): the index with only the files a server loads (66) and the overrides
+  without the client-only bundled jars (Bleach, Upgrade Arsenal and the guard stay). Tested 2026-12-05: installed
+  from it as a host would (index files by hash, then overrides), a dedicated server starts.
 - **Server guard.** `Pack/overrides/mods/shonen-server-guard-1.0.0.jar` (source `Pack/serverguard/`, built by
   `python Pack/tools/build_server_guard.py`) is an early FML mod-file reader with a higher priority than NeoForge's
   own. On a dedicated server it hands back a jar whose `[[mods]]` id is in its `client-only-mods.txt` (the 43

@@ -1,10 +1,13 @@
 """Builds the server pack for a dedicated server from the finished .mrpack, so the server gets exactly the release's
 mods minus the client-only ones (the .mrpack marks them env.server "unsupported"; the CurseForge zip cannot).
 
-    python Pack/tools/build_server_pack.py           build UsableModpack/<stem>-Server.zip
+    python Pack/tools/build_server_pack.py           build UsableModpack/<stem>-Server.zip and <stem>-Server.mrpack
     python Pack/tools/build_server_pack.py --check   only list what would go in and what is missing
 
 Input: UsableModpack/<stem>.mrpack (run build_packs.py first).
+Server.mrpack: for a host that installs a server from an .mrpack (Modrinth's server hosting): the same index with
+only the files a server loads, and the overrides without the client-only bundled jars (extra_mods.json
+bundled_builds with server "unsupported"). Nothing is downloaded for it; the host fetches the files from the index.
 Each server jar is taken from a local copy whose sha1 matches the index (ModSource/run-pack, run-pack-server, the
 Modrinth App profile of this version, read only); a jar with no local copy is downloaded from the pinned Modrinth URL
 in the index into Pack/out/server-cache/ and checked against its sha512.
@@ -22,6 +25,8 @@ from build_packs import FILE_STEM, MINECRAFT, NEOFORGE, PACK_NAME, PACK_VERSION,
 
 MRPACK = os.path.join(USABLE, f"{FILE_STEM}.mrpack")
 OUT_ZIP = os.path.join(USABLE, f"{FILE_STEM}-Server.zip")
+OUT_MRPACK = os.path.join(USABLE, f"{FILE_STEM}-Server.mrpack")
+EXTRA_MODS = os.path.join(ROOT, "Pack", "tools", "extra_mods.json")
 CACHE = os.path.join(ROOT, "Pack", "out", "server-cache")
 LOCAL_DIRS = [
     os.path.join(ROOT, "ModSource", "run-pack", "mods"),
@@ -79,6 +84,39 @@ def download(entry, name):
     return dest
 
 
+def client_only_bundled():
+    """Override paths (mods/<file>) of bundled jars a server must not load."""
+    with open(EXTRA_MODS, encoding="utf-8") as f:
+        extra = json.load(f)
+    return {f"mods/{b['file']}" for b in extra.get("bundled_builds", []) if b.get("server") == "unsupported"}
+
+
+def write_mrpack(src, index):
+    """The server .mrpack: server files only, overrides without client-only jars."""
+    skip = client_only_bundled()
+    files = [e for e in index["files"] if e.get("env", {}).get("server") != "unsupported"]
+    out_index = dict(index)
+    out_index["name"] = index["name"] + " (server)"
+    out_index["files"] = files
+    tmp = OUT_MRPACK + ".part"
+    left = []
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
+        out.writestr("modrinth.index.json", json.dumps(out_index, indent=1))
+        for n in src.namelist():
+            if n.endswith("/") or not n.startswith(("overrides/", "server-overrides/")):
+                continue
+            rel = n.split("/", 1)[1]
+            if rel in skip:
+                left.append(rel)
+                continue
+            out.writestr(n, src.read(n))
+    os.replace(tmp, OUT_MRPACK)
+    with zipfile.ZipFile(OUT_MRPACK) as z:
+        bundled = [n for n in z.namelist() if n.startswith("overrides/mods/")]
+    print(f"wrote {OUT_MRPACK}: {len(files)} indexed files + {len(bundled)} bundled jars, left out {left}, "
+          f"{os.path.getsize(OUT_MRPACK):,} bytes")
+
+
 def main():
     check = "--check" in sys.argv
     if not os.path.isfile(MRPACK):
@@ -104,6 +142,8 @@ def main():
     if check:
         return
 
+    write_mrpack(src, index)
+    skip = client_only_bundled()
     fetched = {name: download(e, name) for e, name in missing}
     os.makedirs(USABLE, exist_ok=True)
     tmp = OUT_ZIP + ".part"
@@ -113,6 +153,8 @@ def main():
         for n in src.namelist():
             if n.startswith(("overrides/", "server-overrides/")) and not n.endswith("/"):
                 rel = n.split("/", 1)[1]
+                if rel in skip:
+                    continue  # a client-only bundled jar (Chunks Fade In)
                 out.writestr(rel, src.read(n))
         out.writestr("SERVER-README.txt", README.replace("\n", "\r\n"))
         out.writestr("client-only-mods.txt", "\r\n".join(sorted(client_only, key=str.lower)) + "\r\n")
