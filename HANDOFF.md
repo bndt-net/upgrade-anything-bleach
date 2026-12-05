@@ -2,7 +2,24 @@
 
 Updated 2026-12-04, 11:25. Read `CLAUDE.md` first: it has the project facts, lanes, roles, model-per-task table, disciplines and shared hooks. This file only says where the work stands.
 
-## Checkpoint 2026-12-04, 20:35: release `v0.1.0-preview5` (read this first; the sections below are older)
+## Checkpoint 2026-12-04, 23:15: release `v0.1.0-preview6`, pack Shonen Awakening 2.5.2 (read this first)
+
+`CHANGELOG.md` has the details. **Nobody has played any build yet.**
+
+**State.** Sources commit `f1149d3`, release commit on `main`, pushed, tagged `v0.1.0-preview6`. Jars from clean worktrees:
+`UsableMod/bleachmod-0.1.0.jar` (sha1 `64c48ebd…`) and `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` from
+`bleach-addons` at `cf0ea4b` (29 patches, sha1 `d46b3f0c…`). Pack version is now 2.5.2 (`Pack/tools/build_packs.py`).
+
+**New:** each Bankai's own big-moment shape, the Cero as a comet beam with a spiral charge and a held charge
+(`Vfx.chargeHold` / `chargeEnd`, `ChargeReleasePayload`, net protocol 3), ground marks on about 30 more attacks, half as
+many Soul Society structures, Upgrade Arsenal `0028` (eight passive creatures) and `0029` (Nen hits every creature and
+leaves craters).
+
+**Known:** a server installed from the CurseForge zip gets Zoomify and Punchy and fails to start (client-only mods;
+the `.mrpack` keeps them off). A server pack without client mods would fix that. The Cero cooldown starts at the
+press. `Design/VFX.md` still lists the Bankai bursts as pillars.
+
+## Checkpoint 2026-12-04, 20:35: release `v0.1.0-preview5` (older)
 
 `CHANGELOG.md` says what changed, what was tested and what is known to be wrong. `ToTest/README.md` is what the owner
 should try; **nobody has played any build yet**.

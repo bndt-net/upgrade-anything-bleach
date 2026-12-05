@@ -1,4 +1,4 @@
-"""Builds the two shareable pack files for Shonen Awakening 2.5.0 (formerly Upgrade Anything), with Bleach: Soul
+"""Builds the two shareable pack files for Shonen Awakening 2.5.2 (formerly Upgrade Anything), with Bleach: Soul
 Reaper (fallback builder; the owner's other session ships the official pack files, see Pack/README.md).
 
     python Pack/tools/build_packs.py           build both files
@@ -39,7 +39,7 @@ import zipfile
 # (Upgrade Arsenal and Upgrader are mods inside the pack and keep their names.)
 PACK_NAME = "Shonen Awakening"
 PACK_AUTHOR = "Bands"
-PACK_VERSION = "2.5.0"
+PACK_VERSION = "2.5.2"
 PACK_SUMMARY = (f"{PACK_NAME} by {PACK_AUTHOR}: awaken one anime power (Cursed Energy, Heaven's Pact, Nen or "
                 f"Spiritual Pressure) and play through its worlds and arcs. Formerly Upgrade Anything.")
 FILE_STEM = f"{PACK_NAME.replace(' ', '-')}-{PACK_VERSION}"

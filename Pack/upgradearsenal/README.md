@@ -5,7 +5,7 @@ Twenty-nine patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branc
 before); the rest change the pack's own look, quests, structures and creatures. The patches carry their textures and
 models, so they are large (about 23 MB together; `bleach-addons.bundle` is 13 MB).
 
-The jar is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 111 MB). It is still built from `bf35c6f`, before patch 0028, so it lacks patches 0028 and 0029 until it is rebuilt. Built 2026-12-04 20:25 from a clean checkout of `bf35c6f`, sha1 `b25f0071615bb5047d3e5682038220461823b86c`). `Pack/tools/build_packs.py` puts it in both pack files.
+The jar is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 112 MB, built 2026-12-04 23:05 from a clean checkout of the tip `cf0ea4b`, sha1 `d46b3f0c206398e56d2983aa80c51e00a068ec1b`). `Pack/tools/build_packs.py` puts it in both pack files.
 
 | Patch | What it does |
 |---|---|

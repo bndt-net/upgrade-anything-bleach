@@ -1,11 +1,11 @@
-# Pack side: Shonen Awakening 2.5.0 (formerly Upgrade Anything), by Bands
+# Pack side: Shonen Awakening 2.5.2 (formerly Upgrade Anything), by Bands
 
-The pack is now **Shonen Awakening**, version **2.5.0**, by **Bands**. It was renamed from Upgrade Anything (owner
+The pack is now **Shonen Awakening**, version **2.5.2**, by **Bands**. It was renamed from Upgrade Anything (owner
 ruling 2026-12-04): it is about awakening one anime power (Cursed Energy, Heaven's Pact, Nen or Spiritual Pressure) and
 playing through its worlds and arcs.
 - The name, author and version are three constants at the top of `Pack/tools/build_packs.py` (`PACK_NAME`,
   `PACK_AUTHOR`, `PACK_VERSION`).
-- The output files are named from them: `Shonen-Awakening-2.5.0-CurseForge.zip` and `Shonen-Awakening-2.5.0.mrpack`.
+- The output files are named from them: `Shonen-Awakening-2.5.2-CurseForge.zip` and `Shonen-Awakening-2.5.2.mrpack`.
 - The mods Upgrade Arsenal and Upgrader keep their names, and so do mod ids, config files, the folders here and the
   input zips.
 - The Bleach mod keeps its own version (0.1.0).

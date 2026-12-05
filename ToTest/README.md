@@ -79,12 +79,18 @@ Not in this version: `hxh-contents.md` has nothing to test, six lists are new in
   unique attack for each regular Hollow, two signatures and a regular attack for each of the 17 bosses, all with
   wind-ups, animations and effects.
 
-Committed after `v0.1.0-preview5` as Upgrade Arsenal patch 0028. They are in no release yet:
+New in `v0.1.0-preview6` (Shonen Awakening 2.5.2):
 
 - `hxh-more-passive-mobs.md`: four new passive Hunter x Hunter creatures (Bubble Horse, Hemotropic Butterfly,
   Small-billed Swan, Fisher Bird).
 - `aot-jjk-passive-mobs.md`: four new passive creatures, two from Attack on Titan (Okapi, Paradis Gull) and two from
   Jujutsu Kaisen (Kogane, Takeru).
+- `powers-and-looks.md` sections 13 to 15: the ground marks of about 30 more attacks, the held Cero (hold up to 3
+  seconds, power by charge), each Bankai's own burst, and the Cero as a comet beam with a spiral charge.
+  `bankai_cero_ingame.png` shows what they should look like.
+- `structure-spacing.md`, last section: fewer structures in Soul Society (use a new world).
+- Nen (Upgrade Arsenal): damaging Nen moves now also hit passive mobs and villagers, and strikes leave craters. Your
+  pets, allies and players outside PvP are still spared.
 
 With that later build three statements above and in `create-style-multiblock.md` change: N is no longer the mask
 (the Hollow Mask is Sneak + Z; N is each role's fourth move), the role roll plays the card reel instead of spinning

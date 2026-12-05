@@ -10,6 +10,7 @@ changes as patches).
 
 | Release | Date | Pack | Bleach mod | Upgrade Arsenal | Minecraft / NeoForge |
 |---|---|---|---|---|---|
+| `v0.1.0-preview6` | 2026-12-04 | Shonen Awakening 2.5.2 | 0.1.0 | 1.5.0 + `bleach-addons` (29 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview5` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` (27 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview4` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` (22 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview3` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` | 26.3 / 26.3.0.118 |
@@ -17,6 +18,88 @@ changes as patches).
 | `v0.1.0-preview1` | 2026-12-03 | Upgrade Anything 2.4.1 (PvP) | 0.1.0 | 1.4.1 (stock) | 26.3 / 26.3.0.118 |
 
 The Bleach mod's version number stays 0.1.0 through the previews; the release name tells builds apart.
+
+---
+
+## v0.1.0-preview6 (2026-12-04)
+
+Every Bankai has its own burst, the Cero is a held comet beam, many more attacks mark the ground, Nen hits every
+creature, eight new passive creatures, and Soul Society has fewer structures. The pack is now Shonen Awakening 2.5.2.
+What to try in the game is in `ToTest/README.md`; nobody has played this build.
+
+### Shonen Awakening: Bleach
+
+**Bankai bursts** (`big_moment.fsh` shapes 5 to 13; `ToTest/parts/powers-and-looks.md` section 14)
+- Each named Bankai's release has its own shape and screen treatment instead of one coloured pillar: Tensa Zangetsu's
+  black ring edged red, Senbonzakura Kageyoshi's two rows of giant blades, Daiguren Hyorinmaru's ice wings, Hakka no
+  Togame's frost dome, Hihio Zabimaru's bone serpent, Zanka no Tachi's collapsing shell and heat haze, Kamishini no
+  Yari's line of light, Benihime Aratame's seams in the ground, Jakuho Raikoben's gold missile.
+
+**Cero** (section 15)
+- In flight: a beam from the hand to a round comet head that follows the shot, white in the core and the Cero's colour
+  at the edge; Gran Rey Cero is wider, with thorny ribbons twisting round it near the hand. Mob Ceros keep their colour.
+- Charging: a white-hot ball inside a spinning spiral of arms (12 for Gran Rey) that grows and draws in with the
+  charge and snaps into the beam when it fires.
+- **Held charge** (masked Soul Reaper, Hollow and Gran Rey Cero): hold the key up to 3 seconds; it fires by itself
+  at 3 seconds or when let go. Damage, burst and crater scale by 0.3 + 1.2 x the charge (about 0.4 times at a tap, 1.5
+  times at full). Under a quarter second it fizzles and gives half the Reiatsu back. Gran Rey slows you instead of
+  freezing you while it charges. Mob and boss Ceros are unchanged.
+
+**World damage** (`Design/Balance.md` section 10)
+- About 30 more attacks mark the ground through the same rules as before (the `bleachmod:zanpakuto_terrain` game rule,
+  build permission, mob griefing for mobs, protected blocks and structures): Shakkaho, Byakurai, Sokatsui, Nake,
+  Getsuga Jujisho, Sennen Hyoro, Higa Zekko, Jokaku Enjo, Tenchi Kaijin, Shunko, Gokei, the Fullbring blasts, Dirty
+  Boots, Sprenger, Luz de la Luna, the Hollow cleaver and stomp, Ola Azul, Cascada, Wing Dive, Lanza del Relampago,
+  the dragon fist and more. Light hits, dashes, healing and binding Kido leave none.
+
+**Soul Society structures** (owner: "they're too common")
+- About half as many Rukongai villages, Academy dojos, Senkaimon shrines and Shiba houses (spacing 32, 58, 88 and 117
+  chunks). Seireitei and the Royal Palace are unchanged. Shows in newly generated land only.
+
+### Upgrade Arsenal 1.5.0, branch `bleach-addons` (patches `0028` and `0029`, tip `cf0ea4b`)
+
+- `0028`: eight more passive creatures: Bubble Horse, Hemotropic Butterfly, Small-billed Swan, Fisher Bird (Hunter x
+  Hunter), Okapi, Paradis Gull (Attack on Titan), Kogane, Takeru (Jujutsu Kaisen) (`Pack/docs/Wildlife.md`).
+- `0029`: Nen's damaging moves hit neutral and passive mobs, villagers and animals as well as hostiles (never the
+  caster, pets, allies or players outside PvP), and moves that strike the world leave a crater sized to their power.
+
+### Pack
+
+- Version 2.5.2: the pack files are `Shonen-Awakening-2.5.2-CurseForge.zip` and `Shonen-Awakening-2.5.2.mrpack`.
+
+### Modpack files changed since preview 5
+
+| File (under `Pack/` unless noted) | Change |
+|---|---|
+| `tools/build_packs.py`, `README.md` | Pack version 2.5.2 |
+| `upgradearsenal/0028`, `0029-*.patch`, `bleach-addons.bundle`, `README.md` | Two new patches, tip `cf0ea4b` |
+| `UsableMod/bleachmod-0.1.0.jar` (repo root) | Rebuilt from this release's sources (26.9 MB, sha1 `64c48ebd…`) |
+| Inside the pack file: `overrides/mods/upgradearsenal-1.5.0-bleach.jar` | Rebuilt from `bleach-addons` at `cf0ea4b` |
+| Release files | `Shonen-Awakening-2.5.2-CurseForge.zip`, `Shonen-Awakening-2.5.2.mrpack`, `bleachmod-0.1.0.jar` |
+
+### Tested
+
+- **Built from the commit, not the working folder:** both jars come from clean checkouts (Bleach at `f1149d3`,
+  Upgrade Arsenal at `cf0ea4b`). Both pack files hold them (bleachmod 26,927,357 bytes, sha1
+  `64c48ebd7024bfe5aa366af820b6e7e438907b57`; Upgrade Arsenal 111,693,944 bytes, sha1
+  `d46b3f0c206398e56d2983aa80c51e00a068ec1b`).
+- **Compiles** (both mods).
+- **Bankai bursts and the Cero look** were photographed in the real game client with the effect screenshot run: the
+  shader compiles and every shape shows (`ToTest/bankai_cero_ingame.png`).
+- **Server start with the client-only mods:** a server with Zoomify or Punchy in its mods folder does not start
+  (`NoClassDefFoundError`). The `.mrpack` already keeps them off servers.
+
+### Known issues
+
+- **Nobody has played this build.** The held Cero, a real fired Cero's beam, the new ground marks and the eight
+  creatures have not been seen in play; the new game tests and Upgrade Arsenal's self-test were not run.
+- **Network version changed:** the server and every player need this build together.
+- **The Cero's cooldown starts at the press,** so after a full 3-second hold the next Cero is ready at once.
+- **A server installed from the CurseForge zip** gets the client-only mods too and will not start: delete
+  `zoomify-*.jar` and `punchy-*.jar` (and Cinematic Respawn, Controlling, Jacaranda, LambDynamicLights, Spatial GUI)
+  from its `mods` folder.
+- Older layers still show over some new bursts (see-through domes on Tensa and Kamishini, a pink pillar near
+  Benihime, a bubble round the Gran Rey charge). Everything under "Known issues" of preview 5 still stands.
 
 ---
 
