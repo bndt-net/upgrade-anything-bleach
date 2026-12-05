@@ -10,6 +10,7 @@ changes as patches).
 
 | Release | Date | Pack | Bleach mod | Upgrade Arsenal | Minecraft / NeoForge |
 |---|---|---|---|---|---|
+| `v0.1.0-preview7` | 2026-12-05 | Shonen Awakening 2.5.2 | 0.1.0 | 1.5.0 + `bleach-addons` (30 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview6` | 2026-12-04 | Shonen Awakening 2.5.2 | 0.1.0 | 1.5.0 + `bleach-addons` (29 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview5` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` (27 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview4` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` (22 patches) | 26.3 / 26.3.0.118 |
@@ -18,6 +19,93 @@ changes as patches).
 | `v0.1.0-preview1` | 2026-12-03 | Upgrade Anything 2.4.1 (PvP) | 0.1.0 | 1.4.1 (stock) | 26.3 / 26.3.0.118 |
 
 The Bleach mod's version number stays 0.1.0 through the previews; the release name tells builds apart.
+
+---
+
+## v0.1.0-preview7 (2026-12-05)
+
+Every Shikai has its own release and attack look, Hyorinmaru's ice is made of real 3D ice blocks, a Bankai changes
+the sky and the weather around its wielder, a server installed from the CurseForge zip starts, there is a server zip,
+Zoomify is out and the Empowered Hits tag is gone from the HUD. What to try: `ToTest/parts/shikai-ice-weather.md`;
+nobody has played this build.
+
+### Shonen Awakening: Bleach
+
+**Shikai looks** (`big_moment.fsh` shapes 17 to 32, `tools/vfx/vfx_pass10.py`; `Design/VFX.md` pass 10)
+- Each Shikai release has its own burst, smaller than the Bankai ones: Zangetsu's blue-white column with the cleaver,
+  Senbonzakura's petals spiralling up, Hyorinmaru's dragon coiling up, Sode no Shirayuki's moon circle and wall of
+  light, Zabimaru's lashing segmented blade, Ryujin Jakka's pillar of flame, Shinso's blade shooting out, Benihime's
+  crimson net, Suzumebachi's stinger and crest.
+- The main Shikai attacks too: Getsuga Tensho a slanted crescent riding the shot, Senbonzakura's petal streams wound
+  round the aim, Tsukishiro's moon circle and wall of cold light, Zabimaru's whip, Ryujin Jakka's curved flame wall and
+  flame pillar, Shinso extending to the target, Nake a crimson bolt that bursts into a net, Flash Sting's crest.
+
+**Hyorinmaru's ice in 3D** (`client/vfx/VfxIce.java`; pass 11)
+- Real translucent ice blocks and crystals, drawn with the game's ice, packed ice and blue ice textures, faceted and
+  glinting. The ice dragon is a chain of tumbling ice blocks with a head built of blocks (jaw, horns, crest) that
+  breaks into ice cubes where it lands; Ryusenka a crystal lance leaving an ice flower; Sennen Hyoro 8 pillars that
+  slam out of the ground and close over the target; Tsurara 7 flying icicles; frozen targets encased in crystals;
+  Daiguren's release a ring of ice spires; crystal-feather wings and an ice tail on whoever holds Daiguren
+  Hyorinmaru. Shards bounce and fade. `/bleachvfx ice <what|all>` shows them.
+
+**Bankai weather** (`client/vfx/VfxWeather.java`; pass 7b)
+- Fixed: the Bankai weather never played for Tensa Zangetsu or for a Bankai sword taken from the creative tab,
+  `/give` or `/test` (the client only read the `bleachmod:spirit` component; it now falls back to the item, as the
+  server does). The same fix gives Zangetsu its own release and colour.
+- A Bankai now changes the sky, clouds and fog around its wielder and brings real precipitation, full within 16
+  blocks and gone by 48: Daiguren Hyorinmaru grey clouds, snow falling in any biome, cold fog; Hakka no Togame thick
+  white fog and slow snow; Zanka no Tachi an orange heat haze and no rain near the wielder; Tensa Zangetsu a dark red
+  sky; Kageyoshi a pink haze. The particle fields are denser and wider. Client option `bankaiWeather` (0 off, 1 half,
+  2 full). `/bleachvfx weather <name>` previews one.
+
+**HUD**
+- The Empowered Hits tag is gone (`StanceTags`, `PackHud`); empowered strikes still work.
+
+### Upgrade Arsenal (`bleach-addons`)
+
+- `0030`: no fists tag (energy, Nen or pact) on the HUD for an empowered strike. Tip `ed8e1ef`.
+
+### Pack
+
+- **Server zip:** `Shonen-Awakening-2.5.2-Server.zip`, built by the new `Pack/tools/build_server_pack.py` from the
+  `.mrpack`: the 66 server mods plus the 4 bundled jars and the configs, no client-only mods. Unzip it into a server
+  folder (`SERVER-README.txt` inside).
+- **Server guard:** a server installed from the CurseForge zip no longer stops at start-up. The pack's
+  `shonen-server-guard-1.0.0.jar` keeps the 43 client-only mods from loading on a dedicated server and does nothing
+  on a client (`Pack/serverguard/`, `Pack/tools/build_server_guard.py`; `Pack/README.md`, "Dedicated server").
+- **Zoomify removed** (it was the mod in the start-up crash log; now in `left_out_after_testing`).
+
+### Modpack files changed since preview 6
+
+| File (under `Pack/` unless noted) | Change |
+|---|---|
+| `tools/extra_mods.json` | Zoomify out |
+| `overrides/mods/shonen-server-guard-1.0.0.jar`, `serverguard/`, `tools/build_server_guard.py` | New: the server guard (4,716 bytes, sha1 `5c5f0e57…`) |
+| `tools/build_server_pack.py` | New: the server zip builder |
+| `upgradearsenal/0030-*.patch`, `bleach-addons.bundle`, `README.md` | One new patch, tip `ed8e1ef` |
+| `README.md`, `UsableModpack/README.md` (repo root) | The dedicated server section, the server zip |
+| `UsableMod/bleachmod-0.1.0.jar` (repo root) | Rebuilt from this release's sources (26,984,747 bytes, sha1 `464d5377…`) |
+| Inside the pack file: `overrides/mods/upgradearsenal-1.5.0-bleach.jar` | Rebuilt with patch 0030 (sha1 `1d335fa6…`) |
+| Release files | `Shonen-Awakening-2.5.2-CurseForge.zip`, `Shonen-Awakening-2.5.2.mrpack`, `Shonen-Awakening-2.5.2-Server.zip`, `bleachmod-0.1.0.jar` |
+
+### Tested
+
+- **Compiles** (both mods); clean builds of both jars from the working trees this release commits.
+- **Every new effect was photographed in the real game client** with the effect screenshot run: the 9 Shikai
+  releases and 13 Shikai attacks, the Hyorinmaru ice, the five Bankai weathers (`ToTest/ingame_*.png`). Two faults
+  found that way were fixed and photographed again: a pale box round the Senbonzakura petals, and two dragons at once
+  on Hyorinmaru's release.
+- **Dedicated server:** with every mod of the CurseForge zip plus the guard, the server starts; a client with the full
+  pack joins it and stands in the world (`ToTest/server_guard_join.png`). The server zip holds 70 mods.
+- **Jars compared** with the preview 6 and preview 5 files: the changes are the ones listed here.
+
+### Known issues
+
+- **Nobody has played this build.** The weather in multiplayer (a second player watching), with shader packs (Iris),
+  and on a real Shikai or Bankai in play has not been seen.
+- **Not built:** Hyoten Hyakkaso's ring-shaped hole in the clouds, a real heat-shimmer for Zanka.
+- Vanilla draws snow only within 16 blocks of the camera, so from farther off you see the weather's sky and fog only.
+- Everything under "Known issues" of preview 6 still stands, except the server start-up crash.
 
 ---
 

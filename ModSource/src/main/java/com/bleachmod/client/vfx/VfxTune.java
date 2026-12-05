@@ -203,6 +203,48 @@ public final class VfxTune {
     public static final int AMBIENT_DELAY = 24;
     public static final int AMBIENT_FADE_IN = 22;
     public static final int AMBIENT_FADE_OUT = 20;
+    /**
+     * Pass 7b, the particle field made to read as weather: by Bankai in {@link VfxWeather} order (Daiguren, Hakka,
+     * Kageyoshi, Zanka, Tensa). The field's density and budget times BOOST; a second, wider instance of the same field
+     * at OUTER_SCALE (spread, height, size and speed) and OUTER_DENSITY (0 = none: Tensa stays tight on the wielder).
+     */
+    public static final float[] AMBIENT_BOOST = {1.7f, 1.8f, 1.6f, 1.5f, 1.4f};
+    public static final float[] AMBIENT_OUTER_SCALE = {1.9f, 1.8f, 1.75f, 1.7f, 0f};
+    public static final float[] AMBIENT_OUTER_DENSITY = {0.8f, 0.8f, 0.7f, 0.6f, 0f};
+
+    /*
+     * Pass 7b, the sky and air half of the Bankai weather (VfxWeather), by Bankai in the same order. A wielder's weather
+     * is full at the camera within WEATHER_FULL blocks of them and gone at WEATHER_GONE; times the field's fade.
+     */
+    public static final float WEATHER_FULL = 16f;
+    public static final float WEATHER_GONE = 48f;
+    /** Option bankaiWeather = 1 (light): sky, fog and snowfall at this fraction. */
+    public static final float WEATHER_LIGHT = 0.5f;
+    /** The sky's colour (scaled by daylight) and how far toward it the sky goes at full. */
+    public static final int[] WEATHER_SKY = {0x8A949F, 0xDDE5EC, 0xF2B4C8, 0xE08646, 0x2C080B};
+    public static final float[] WEATHER_SKY_AMOUNT = {0.85f, 0.8f, 0.22f, 0.55f, 0.85f};
+    /** How much of the sun, moon and stars is hidden at full (0 none, 1 all). */
+    public static final float[] WEATHER_SUN_HIDE = {0.9f, 0.65f, 0f, 0f, 0.8f};
+    /** The clouds' colour (scaled by the clouds' own brightness) and how far toward it at full. */
+    public static final int[] WEATHER_CLOUD = {0x8E959E, 0xF4F8FC, 0xF6CADA, 0xC07A4C, 0x2A0A0C};
+    public static final float[] WEATHER_CLOUD_AMOUNT = {0.8f, 0.7f, 0.3f, 0.5f, 0.85f};
+    /** The fog's colour (scaled by daylight) and how far toward it at full. */
+    public static final int[] WEATHER_FOG = {0xB4C8DC, 0xEEF3F8, 0xF0C2D2, 0xD48A52, 0x180507};
+    public static final float[] WEATHER_FOG_AMOUNT = {0.85f, 0.95f, 0.35f, 0.6f, 0.9f};
+    /** Fog start and end at full (blocks); the end closes in geometrically from the view's own (never pushed out). */
+    public static final float[] WEATHER_FOG_START = {2f, 0f, 20f, 8f, 2f};
+    public static final float[] WEATHER_FOG_END = {36f, 18f, 110f, 64f, 30f};
+    /** The wielder's own weather in first person: fog at this strength and never ending nearer than FP_MIN_END. */
+    public static final float WEATHER_FP_FOG = 0.55f;
+    public static final float WEATHER_FP_MIN_END = 44f;
+    /** Snowfall (vanilla snow columns, whatever the biome): share of columns falling at full, and fall speed. */
+    public static final float[] WEATHER_SNOW = {1f, 0.45f, 0f, 0f, 0f};
+    public static final float[] WEATHER_SNOW_SPEED = {1f, 0.3f, 0f, 0f, 0f};
+    /** Snowfall and Zanka's dry ground: full within SNOW_FULL blocks of the wielder (horizontally), none beyond SNOW_EDGE. */
+    public static final float WEATHER_SNOW_FULL = 12f;
+    public static final float WEATHER_SNOW_EDGE = 20f;
+    /** Snow columns are added this many blocks round the camera (at most 15: the weather renderer's table). */
+    public static final int WEATHER_SNOW_RANGE = 15;
 
     /** Field emitter: the share of particles scattered loose over the whole field instead of in a cluster. */
     public static final float FIELD_LOOSE = 0.12f;
@@ -404,6 +446,71 @@ public final class VfxTune {
     public static final float SWING_ALPHA = 0.9f;
     /** Watched players farther than this get no swing ribbon. */
     public static final double SWING_DISTANCE = 32;
+
+    // ------------------------------------------------------------------------------------------------ ice geometry (VfxIce)
+    /** Pools: loose and standing ice pieces, dragons (and lances), pairs of crystal wings. Nothing is allocated while playing. */
+    public static final int ICE_MAX_PIECES = 320;
+    public static final int ICE_MAX_DRAGONS = 8;
+    public static final int ICE_MAX_WINGS = 8;
+    /** Ice farther than this from the camera is not drawn. */
+    public static final double ICE_DRAW_DISTANCE = 64;
+    /** Opacity of the ice (times the sprite's own alpha) and how much of the spirit colour tints it (0 = the sprite as it is). */
+    public static final float ICE_ALPHA = 0.82f;
+    public static final float ICE_TINT = 0.3f;
+    /** The ice holds a little light of its own: never drawn below this block light. */
+    public static final int ICE_MIN_BLOCK_LIGHT = 8;
+    /** Glint: sheen sharpness (Blinn exponent) and strength; cold rim strength on faces seen edge-on. */
+    public static final float ICE_GLINT_POWER = 18f;
+    public static final float ICE_GLINT = 0.85f;
+    public static final float ICE_RIM = 0.35f;
+    /** Loose shards: gravity (blocks / tick / tick), air drag per tick, bounce (vertical speed kept), ground friction. */
+    public static final float ICE_GRAVITY = 0.045f;
+    public static final float ICE_DRAG = 0.98f;
+    public static final float ICE_BOUNCE = 0.38f;
+    public static final float ICE_FRICTION = 0.72f;
+    /** Loose shard life in ticks (random between min and max) and the closing fade. */
+    public static final int ICE_SHARD_LIFE_MIN = 34;
+    public static final int ICE_SHARD_LIFE_MAX = 56;
+    public static final int ICE_FADE_TICKS = 12;
+    /** The ice dragon (Hyoten Hyakkaso): body blocks, spacing at scale 1, head and tail half sizes, coil sway, tumble (rad / tick). */
+    public static final int ICE_DRAGON_SEGMENTS = 22;
+    public static final float ICE_DRAGON_SPACING = 0.5f;
+    public static final float ICE_DRAGON_HEAD = 0.5f;
+    public static final float ICE_DRAGON_TAIL = 0.12f;
+    public static final float ICE_DRAGON_SWAY = 0.38f;
+    public static final float ICE_DRAGON_TUMBLE = 0.12f;
+    /** A dragon or lance played without a projectile (a server call of the trail kind) flies this many ticks. */
+    public static final int ICE_GHOST_TICKS = 12;
+    /** Hyorinmaru's Shikai release: the dragon coils up round the wielder (radius, rise and turn per tick, ticks). */
+    public static final float ICE_COIL_RADIUS = 1.7f;
+    public static final float ICE_COIL_RISE = 0.1f;
+    public static final float ICE_COIL_TURN = 0.32f;
+    public static final int ICE_COIL_TICKS = 40;
+    /** Ryusenka's lance: length and radius at scale 1, trailing blocks; its flower where it lands. */
+    public static final float ICE_LANCE_LENGTH = 2.6f;
+    public static final float ICE_LANCE_RADIUS = 0.2f;
+    public static final int ICE_LANCE_SEGMENTS = 8;
+    public static final int ICE_FLOWER_PETALS = 8;
+    public static final int ICE_FLOWER_TICKS = 26;
+    /** Sennen Hyoro: pillars that slam shut over the spot (count, grow and hold ticks); the marking stubs' life. */
+    public static final int ICE_SENNEN_PILLARS = 8;
+    public static final int ICE_SENNEN_GROW = 5;
+    public static final int ICE_SENNEN_HOLD = 34;
+    public static final int ICE_MARK_TICKS = 18;
+    /** Ice closing over a frozen target: ticks before it breaks. */
+    public static final int ICE_ENCASE_TICKS = 40;
+    /** Daiguren's release: spires round the wielder, and how long a release's wings stay. */
+    public static final int ICE_SPIRES = 10;
+    public static final int ICE_WING_RELEASE_TICKS = 80;
+    /** Daiguren's wings: feathers per wing, tail links, unfold (and fold) ticks. */
+    public static final int ICE_WING_FEATHERS = 8;
+    public static final int ICE_TAIL_LINKS = 5;
+    public static final int ICE_WING_UNFOLD = 8;
+    /** Guncho Tsurara: icicles per volley, half the fan in degrees, speed (blocks / tick) and flight ticks. */
+    public static final int ICE_TSURARA_COUNT = 7;
+    public static final float ICE_TSURARA_SPREAD = 18f;
+    public static final float ICE_TSURARA_SPEED = 0.95f;
+    public static final int ICE_TSURARA_TICKS = 11;
 
     private VfxTune() {
     }

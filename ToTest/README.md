@@ -60,6 +60,7 @@ These decide whether anything else can be tested. Stop and report at the first f
 | 16 | Suspected defects found by reading the code; playing confirms or clears each | `audit.md` | 15 |
 | 17 | Structures further apart, and still enough of them (needs a new world) | `structure-spacing.md` | 4 |
 | 18 | Pack integration (quests, HUD, charm slots), terrain marks, far terrain wait, held weapons, sounds, boss bars, loot rule | `main.md` | 12 |
+| 19 | Shikai release and attack looks, Hyorinmaru's 3D ice, Bankai weather (sky, fog, snow) | `shikai-ice-weather.md` | 3 |
 
 Not in this version: `hxh-contents.md` has nothing to test, six lists are new in `v0.1.0-preview5`
 (the release after `v0.1.0-preview4`), and two are newer still (listed after them):

@@ -1,11 +1,11 @@
 # Upgrade Arsenal: bleach-addons
 
-Twenty-nine patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `cf0ea4b`,
-2026-12-04). Some are additive hooks that Bleach: Soul Reaper uses (with nothing registered, Upgrade Arsenal behaves as
+Thirty patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `ed8e1ef`,
+2026-12-05). Some are additive hooks that Bleach: Soul Reaper uses (with nothing registered, Upgrade Arsenal behaves as
 before); the rest change the pack's own look, quests, structures and creatures. The patches carry their textures and
 models, so they are large (about 23 MB together; `bleach-addons.bundle` is 13 MB).
 
-The jar is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 112 MB, built 2026-12-04 23:05 from a clean checkout of the tip `cf0ea4b`, sha1 `d46b3f0c206398e56d2983aa80c51e00a068ec1b`). `Pack/tools/build_packs.py` puts it in both pack files.
+The jar is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 112 MB, built 2026-12-04 23:42 with a clean build of the working tree whose source is the tip `ed8e1ef`, sha1 `1d335fa60a1e0dcddc26558e8ab48544c1e99440`). `Pack/tools/build_packs.py` puts it in both pack files.
 
 | Patch | What it does |
 |---|---|
@@ -38,10 +38,11 @@ The jar is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 112 MB
 | `0027` | Live-check fixes: `/titan spawn` works again (`TitanMobs` no longer adds a Titan twice), and a button label wider than its button is drawn smaller (`ClientUiScreen.button`; the Artifacts screen's Enhance buttons) |
 | `0028` | Wildlife: eight more passive creatures. Hunter x Hunter: Bubble Horse, Hemotropic Butterfly, Small-billed Swan and Fisher Bird. Attack on Titan: Okapi and Paradis Gull. Jujutsu Kaisen: Kogane and Takeru. Each has a GeckoLib model, a spawn egg, drops and natural spawns (`Wild7Hxh`, `Wild8Aot`, `Wild8Jjk`, `tools/wild7_hxh`, `tools/wild8`; `Pack/docs/Wildlife.md`) |
 | `0029` | **Nen hits every creature**: damaging Nen moves hit neutral and passive mobs, villagers and animals as well as hostiles (`Nen.targets`, `Nen.aim`; the caster, pets, allies, armour stands and players outside PvP are spared), and moves that strike or blast into the world leave a crater sized to their power (`Nen.impact`, within `blockDamage` and `Protect`). Puppets, smoke soldiers, healing and sensing keep their old picks. `NenTest` check `passives_hit` |
+| `0030` | **No Empowered Hits tag**: the HUD no longer shows the fists tag (energy, Nen or pact) for an empowered strike, at the owner's request; `ClientPunch.render` draws only the REINFORCED and PVP tags, and Bleach's `PackHud` reads only those two |
 
 Patches 0016 to 0022 were committed on 2026-12-04 between 10:40 and 11:10 from the working tree of several sessions.
 Patches 0023 to 0029 were committed later that day and are after `v0.1.0-preview4`; the self-test below has not been
-run on them. Patches 0028 and 0029 have not been run in the game either.
+run on them. Patches 0028 and 0029 have not been run in the game either. Patch 0030 (2026-12-05) was built into the jar but not run in the game.
 
 ## Self-test (2026-12-04, tip `38e28f9`, clean checkout)
 

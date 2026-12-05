@@ -63,6 +63,21 @@ final class VfxBigMoment {
      * charge fires and fades when it is cancelled.
      */
     static final int BEAM = 14, VORTEX = 15;
+    /**
+     * The Shikai pass (tools/vfx/vfx_pass10.py SHIKAI): one smaller silhouette per Shikai release, timed in the shader
+     * from the slot's start: Zangetsu's column with the cleaver at its side, Senbonzakura's petal streams, Hyorinmaru's
+     * water dragon freezing, Sode no Shirayuki's moon circle (drawn on the ground) and its wall of light, Zabimaru's
+     * segments sweeping round, Ryujin Jakka's blade bursting into flame, Shinso's blade out and back, Benihime's net,
+     * Suzumebachi's stinger and crest. (16 is the shader's own grand beam.)
+     */
+    static final int ZANGETSU = 17, SAKURA = 18, DRAGON = 19, MOON = 20, FANGS = 21, FLAME = 22, EXTEND = 23, NET = 24, STING = 25;
+    /**
+     * The Shikai attacks (vfx_pass10.py ATTACKS): Getsuga Tensho's crescent, the petal cone, the ice dragon in flight, an
+     * ice bloom, Zabimaru's whip, the flame wave, Nake's bolt. {@link #GETSUGA}, {@link #ICE_DRAGON}, {@link #FLAME_WAVE}
+     * and {@link #NAKE} ride their effect while it follows a shot or moves ({@link #rides}); played where nothing moves (an
+     * impact) they stand where they were placed. {@link #EXTEND} and {@link #WHIP} with no height take the effect's reach.
+     */
+    static final int GETSUGA = 26, PETAL_CONE = 27, ICE_DRAGON = 28, ICE_BLOOM = 29, WHIP = 30, FLAME_WAVE = 31, NAKE = 32;
     static final int DIM = 1, WHITE_OUT = 2, SPLIT = 4, RINGS = 8;
     /** Pass 6: a chromatic pressure ripple running out from the middle of the screen (releases). */
     static final int RIPPLE = 16;
@@ -109,6 +124,8 @@ final class VfxBigMoment {
     private static final double[] X = new double[SLOTS], Y = new double[SLOTS], Z = new double[SLOTS];
     private static final int[] START = new int[SLOTS], SHAPE = new int[SLOTS], BODY = new int[SLOTS], RIM = new int[SLOTS], FLAGS = new int[SLOTS];
     private static final float[] LENGTH = new float[SLOTS], RADIUS = new float[SLOTS], HEIGHT = new float[SLOTS], YAW = new float[SLOTS];
+    /** Shikai pass: the pitch of a standing aimed shape (its effect's direction), 0 for every other standing shape. */
+    private static final float[] PITCH = new float[SLOTS];
     // riding shapes (BEAM, VORTEX): the instance ridden, the tick it ended (-1 while it runs), whether it fired, its head
     // (the instance's place) last tick and this tick, its direction and charge level
     private static final VfxInstance[] OWNER = new VfxInstance[SLOTS];
@@ -191,19 +208,44 @@ final class VfxBigMoment {
     }
 
     /**
+     * Whether a shape from {@code owner}'s graph rides it every frame: a {@link #BEAM} or {@link #VORTEX} always; a
+     * {@link #GETSUGA}, {@link #ICE_DRAGON}, {@link #FLAME_WAVE} or {@link #NAKE} while the effect follows a shot or moves
+     * (a projectile trail), not where it stands still (an impact).
+     */
+    private static boolean rides(VfxInstance owner, int shape) {
+        if (owner == null) {
+            return false;
+        }
+        if (shape == BEAM || shape == VORTEX) {
+            return true;
+        }
+        return (shape == GETSUGA || shape == ICE_DRAGON || shape == FLAME_WAVE || shape == NAKE)
+                && (owner.follow != null || owner.graph != null && owner.graph.moving);
+    }
+
+    /** The shapes drawn along their effect's direction, pitched with it (the rest stand upright). */
+    private static boolean aimed(int shape) {
+        return shape == EXTEND || shape == STING || shape == PETAL_CONE || shape == WHIP || shape == GETSUGA
+                || shape == ICE_DRAGON || shape == FLAME_WAVE || shape == NAKE;
+    }
+
+    /**
      * As {@link #add(double, double, double, float, int, int, int, float, float, float, int)} from an effect graph's
-     * {@code big} layer: a {@link #BEAM} or {@link #VORTEX} rides {@code owner} for as long as it runs (its length in
+     * {@code big} layer: a riding shape ({@link #rides}) follows {@code owner} for as long as it runs (its length in
      * seconds is then ignored). A riding shape without {@link #GRAND} takes a slot only while
-     * {@link VfxTune#BIG_MINOR_FREE} are free.
+     * {@link VfxTune#BIG_MINOR_FREE} are free. An {@link #EXTEND} or {@link #WHIP} with no height takes the owner's reach.
      */
     static boolean add(VfxInstance owner, double x, double y, double z, float yaw, int shape, int body, int rim, float seconds,
                        float radius, float height, int flags) {
         if (!enabled()) {
             return false;
         }
-        boolean ride = owner != null && (shape == BEAM || shape == VORTEX);
+        boolean ride = rides(owner, shape);
         if (ride && (flags & GRAND) == 0 && SLOTS - active() < VfxTune.BIG_MINOR_FREE) {
             return false;
+        }
+        if ((shape == EXTEND || shape == WHIP) && height <= 0f && owner != null) {
+            height = owner.beamLength();
         }
         for (int i = 0; i < SLOTS; i++) {
             if (!LIVE[i]) {
@@ -238,6 +280,8 @@ final class VfxBigMoment {
                 RADIUS[i] = radius;
                 HEIGHT[i] = height;
                 YAW[i] = yaw;
+                PITCH[i] = !ride && owner != null && aimed(shape) && owner.hasDir()
+                        ? (float) Math.asin(Math.max(-1f, Math.min(1f, owner.dy))) : 0f;
                 return true;
             }
         }
@@ -260,9 +304,10 @@ final class VfxBigMoment {
                 continue;
             }
             if (END[i] < 0) {
-                // a charge fires once its release beat has played; a charge or a beam whose effect (or shot) is gone ends
+                // a charge fires once its release beat has played; a charge, a beam or a riding Shikai shape whose effect
+                // (or shot) is gone ends
                 boolean fired = SHAPE[i] == VORTEX && o.graph.charge > 0 && o.age > o.graph.charge;
-                boolean gone = o.dead || !VfxTimeline.running(o) || (SHAPE[i] == BEAM && RODE[i] && o.follow == null);
+                boolean gone = o.dead || !VfxTimeline.running(o) || (SHAPE[i] != VORTEX && RODE[i] && o.follow == null);
                 if (fired || gone) {
                     END[i] = now;
                     FIRED[i] = fired;
@@ -421,7 +466,7 @@ final class VfxBigMoment {
                 continue;
             }
             double x = X[i], y = Y[i], z = Z[i];
-            float yaw = YAW[i], pitch = 0f, height = HEIGHT[i], radius = RADIUS[i];
+            float yaw = YAW[i], pitch = PITCH[i], height = HEIGHT[i], radius = RADIUS[i];
             VfxInstance o = OWNER[i];
             if (o != null) {
                 double hx = PX[i] + (HX[i] - PX[i]) * partial, hy = PY[i] + (HY[i] - PY[i]) * partial, hz = PZ[i] + (HZ[i] - PZ[i]) * partial;
@@ -445,7 +490,7 @@ final class VfxBigMoment {
                     x = hx;
                     y = hy;
                     z = hz;
-                    if (o.firstPerson) {
+                    if (o.firstPerson && SHAPE[i] == VORTEX) {
                         radius *= VfxTune.CHARGE_VORTEX_FP;
                     }
                 }
@@ -477,8 +522,9 @@ final class VfxBigMoment {
                 case 0 -> b.putVec4(r(BODY[i]), g(BODY[i]), bl(BODY[i]), SHAPE[i]);
                 case 1 -> b.putVec4(r(RIM[i]), g(RIM[i]), bl(RIM[i]), LENGTH[i]);
                 case 2 -> b.putVec4(FRADIUS[i], FHEIGHT[i], FYAW[i], FLAGS[i]);
+                // w: 1 if a charge fired, + 2 while the slot rides its effect (the shader fades it on END, not on its length)
                 default -> b.putVec4(FPITCH[i], LEVEL[i], END[i] < 0 ? -1f : (VfxMesh.clock() - END[i] + VfxMesh.partial()) / 20f,
-                        FIRED[i] ? 1f : 0f);
+                        (FIRED[i] ? 1f : 0f) + (OWNER[i] != null ? 2f : 0f));
             }
         }
         for (; n < SLOTS; n++) {

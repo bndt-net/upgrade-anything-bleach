@@ -68,6 +68,7 @@ public final class VfxClientHooks {
         VfxBigMoment.clear();
         VfxLight.clear();
         VfxMoment.clear();
+        VfxIce.clear();
     }
 
     /** Once per client tick: run meshes and timelines, then start what the watcher, the trails and swings want this tick. */

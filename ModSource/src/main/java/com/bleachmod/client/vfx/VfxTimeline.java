@@ -31,6 +31,7 @@ public final class VfxTimeline {
         if (kind == null) {
             return null;
         }
+        VfxIce.onPlay(kind, x, y, z, dx, dy, dz, scale, color, follow);
         return play(kind, graphFor(kind, (float) Math.sqrt(dx * dx + dy * dy + dz * dz)), x, y, z, dx, dy, dz, scale, color, follow);
     }
 

@@ -21,7 +21,8 @@ import net.minecraft.util.Util;
  * The small tags under the crosshair for what was just switched on ({@code combat.Stances}, synced to the owner): the
  * empowered strikes, the guard and Reikaku, each under its discipline's own name ("BLUT ARTERIE", "BRINGER GUARD").
  * A tag is a notice, not a lasting mark: it shows for {@link #SHOW_MS} after its stance turns on and then goes
- * (owner request 2026-12-04: the text must not stay under the crosshair).
+ * (owner request 2026-12-04: the text must not stay under the crosshair). Empowered strikes get no tag at all (owner
+ * request 2026-12-05).
  *
  * <p>In the pack Upgrade Arsenal draws them with its own tags ({@code AwakenPaths.tags}, linked by {@link PackHud}) and
  * asks {@link #packTags} every frame; while it does, {@link #render} stays out of the way. Standalone, or for a player
@@ -64,7 +65,7 @@ public final class StanceTags {
         long now = Util.getMillis();
         float strike = shown(0, Stances.strike(player), now), guard = shown(1, Stances.guard(player), now),
                 sense = shown(2, Stances.sense(player), now);
-        if (strike <= 0 && guard <= 0 && sense <= 0) {
+        if (guard <= 0 && sense <= 0) {
             return out;
         }
         SoulData data = Progression.get(player);
@@ -72,9 +73,7 @@ public final class StanceTags {
         int rgb = data.isQuincy() ? CombatStats.STANCE_QUINCY_COLOR : data.isFullbringer() ? CombatStats.STANCE_BRINGER_COLOR
                 : data.isHollow() ? CombatStats.STANCE_HOLLOW_COLOR
                 : data.masked() ? CombatStats.STANCE_MASK_COLOR : CombatStats.STANCE_REIATSU_COLOR;
-        if (strike > 0) {
-            out.add(new Tag(name("strike", discipline), rgb, strike));
-        }
+        // Empowered strikes ({@code strike}) get no tag (owner request 2026-12-05); shown() still tracks them.
         if (guard > 0) {
             out.add(new Tag(name("guard", discipline), rgb, guard));
         }

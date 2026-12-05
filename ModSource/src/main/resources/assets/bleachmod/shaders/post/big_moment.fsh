@@ -31,6 +31,18 @@
 // the plane facing the aim (drawn on that plane, not ray-marched), grown and drawn in by the charge level (Extra.y). Both
 // fade out when their effect ends (Extra.z: seconds since; Extra.w: 1 if a charge fired, which snaps the vortex shut).
 // Flag 4096 (grand, Gran Rey Cero): jagged twisted ribbons round the beam's first stretch, and 12 vortex arms, not 8.
+// (16 is used inside this shader: the grand beam.)
+// The Shikai pass gives each Shikai release its own smaller silhouette (shapes 17 to 25, timed from the slot's start like
+// the Bankai shapes): 17 Zangetsu's column of Reiatsu with the cleaver standing at its side, 18 Senbonzakura's blade
+// coming apart into three spiralling petal streams, 19 Hyorinmaru's water dragon coiling up and freezing from the tail,
+// 20 Sode no Shirayuki's moon circle drawn on the ground (terrain, from depth) with a pale wall of light rising off it,
+// 21 Zabimaru's segmented blade sweeping round the wielder, 22 Ryujin Jakka's blade bursting into a pillar of flame,
+// 23 Shinso's blade shooting out and back, 24 Benihime's crimson net (a hemisphere, or a whole sphere at height 0),
+// 25 Suzumebachi's striped stinger and the crest flashing open at its point. The Shikai attacks: 26 Getsuga Tensho's
+// crescent, 27 Senbonzakura's petal cone, 28 the ice dragon in flight, 29 an ice bloom of crystal spikes, 30 Zabimaru's
+// whip along the aim, 31 Ryujin Jakka's wave of flame, 32 Nake's crimson bolt shedding rings. 26, 28, 31 and 32 ride
+// their effect when it follows a shot (Extra.w + 2); played where nothing moves they stand. Shapes that name parts (the
+// cleaver, the frozen dragon, the crest) report them in gPart for the shading.
 
 uniform sampler2D InSampler;     // copy of the scene colour
 uniform sampler2D DepthSampler;  // the scene depth
@@ -43,8 +55,18 @@ layout(std140) uniform BigMoment {
     vec4 Rim[4];        // rgb: rim and ring colour, w: length (s)
     vec4 Shape[4];      // x: radius, y: height, z: yaw (rad, the effect's direction), w: flags (1 dim, 2 white-out, 4 split, 8 rings, ...)
     vec4 Screen[4];     // pass 9: xy the source's place on the screen (0..1), z 1 if in front of the camera, w distance (blocks)
-    vec4 Extra[4];      // Cero pass: x pitch (rad), y charge level 0..1, z seconds since a riding shape ended (-1 running), w 1 if it fired
+    vec4 Extra[4];      // Cero pass: x pitch (rad), y charge level 0..1, z seconds since a riding shape ended (-1 running), w 1 if it fired, + 2 if it rides
 };
+
+// Shikai pass: the part of a shape the last shapeDist call found nearest (0 the main body), and a tone for that part
+float gPart = 0.0;
+float gTone = 0.0;
+// ... and whether the slot being drawn rides its effect (a riding Getsuga holds its size; a standing one widens)
+bool gRides = false;
+// ... and, for the petal shapes, the true distance to the nearest petal for the glow (shapeDist's own answer is held
+// short inside the streams' hull so the march cannot skip a petal; glowing from that would fill the hull as a box).
+// Below -1e8: unset, the glow uses shapeDist's answer
+float gGlowD = -1.0e9;
 
 layout(location = 0) in vec2 texCoord;
 
@@ -251,6 +273,356 @@ float sdBeam(vec3 q, float r, float len, float tm, bool grand) {
     return d;
 }
 
+// ---- the Shikai shapes (17-25) and the Shikai attack shapes (26-32)
+
+// a cone-ended capsule from a (radius ra) to b (radius rb)
+float sdCapsule(vec3 p, vec3 a, vec3 b, float ra, float rb) {
+    vec3 pa = p - a, ba = b - a;
+    float h = sat(dot(pa, ba) / max(dot(ba, ba), 1.0e-6));
+    return length(pa - ba * h) - mix(ra, rb, h);
+}
+
+// petals strewn along n (at most 4) helical streams wound round an axis; p = (u, v, w), w along the axis from its start.
+// A stream turns once every `pitch` along the axis at radius rad0 + radK * w and is turned by `spin`; a petal every `seg`
+// radians along it, `pr` across, flat across the axis, out to wMax. gTone: the nearest petal's own shade.
+float sdPetalStreams(vec3 p, float n, float pitch, float rad0, float radK, float spin, float wMax, float seg, float pr) {
+    float d = 1.0e9;
+    float ang = atan(p.y, p.x);
+    float sMax = 6.2831853 * wMax / pitch;
+    for (int j = 0; j < 4; j++) {
+        if (float(j) >= n) {
+            break;
+        }
+        float off = spin + float(j) * 6.2831853 / n;
+        float aj = mod(ang - off, 6.2831853);
+        float k = floor(p.z / pitch - aj / 6.2831853 + 0.5);
+        float s = aj + 6.2831853 * k;
+        float sc = (floor(s / seg) + 0.5) * seg;
+        for (int m = 0; m < 2; m++) {
+            float si = sc + (m == 0 ? 0.0 : (s > sc ? seg : -seg));
+            if (si < 0.0 || si > sMax) {
+                continue;
+            }
+            float w = pitch * si / 6.2831853;
+            float jit = hash(vec3(si * 3.1, float(j), 5.0));
+            float rho = rad0 + radK * w + (jit - 0.5) * 2.5 * pr;
+            float a2 = si + off;
+            vec3 e = p - vec3(rho * cos(a2), rho * sin(a2), w + (jit - 0.5) * 2.0 * pr);
+            float dp = (length(e / vec3(pr, pr, pr * 0.4)) - 1.0) * pr * 0.4;
+            if (dp < d) {
+                d = dp;
+                gTone = jit;
+            }
+        }
+    }
+    // never step further than the streams' hull allows (a point the stream search missed)
+    float hull = max(length(p.xy) - (rad0 + radK * max(wMax, 0.0) + 2.5 * pr), max(-p.z, p.z - wMax) - 2.0 * pr);
+    // the glow sees only the petals themselves (none found nearby: none, so no glow, never the hull's edge)
+    gGlowD = d;
+    return min(d, max(hull, 1.5 * pr));
+}
+
+// one of Zabimaru's segments: a plate along t (half-length hl) standing up n (half-height hw), thin across (ht), with a
+// fang off its upper edge leaning toward the tip
+float sdFang(vec3 p, vec3 t, vec3 n, float hl, float hw, float ht) {
+    float x = dot(p, t), y = dot(p, n), z = dot(p, normalize(cross(t, n)));
+    float plate = max(max(abs(x) - hl, abs(y) - hw), abs(z) - ht);
+    float u = sat((y - hw) / (hw * 1.4));
+    float fang = max(max((abs(x - hl * 0.3 - u * hl * 0.5) - hl * 0.5 * (1.0 - u)) * 0.7, hw - y), max(y - hw * 2.4, abs(z) - ht));
+    return min(plate, fang);
+}
+
+// 17 Zangetsu: a blue-white column of Reiatsu bursts up round the wielder (0.2 s) in licking tongues and thins after
+// 0.6 s; the cleaver stands at the wielder's side, broad face to the front, a slanted point and no guard (part 1)
+float sdZangetsu(vec3 q, float r, float height, float age) {
+    float rise = height * easeOut3(age / 0.2);
+    float ang = atan(q.z, q.x);
+    float thin = 1.0 - 0.45 * smoothstep(0.6, 1.0, age);
+    float tongue = 0.16 * sin(ang * 5.0 + q.y * 1.3 - age * 14.0) + 0.08 * sin(ang * 9.0 - q.y * 2.2 - age * 21.0);
+    float rc = r * (0.5 + 0.22 * sat(q.y / max(height, 0.1)) + tongue) * thin;
+    float top = q.y - rise * (0.85 + 0.15 * sin(ang * 6.0 + age * 11.0));
+    float col = max((length(q.xz) - rc) * 0.7, max(top, -q.y));
+    float bh = height * 0.42 * easeOutBack((age - 0.06) / 0.18);
+    gPart = 0.0;
+    if (bh < 0.02) {
+        return col;
+    }
+    float y0 = height * 0.12;
+    float bw = 0.22 * r;
+    vec3 b = q - vec3(0.95 * r, y0, 0.15 * r);
+    float slab = box2(vec2(b.x, b.y - bh * 0.5), vec2(bw, bh * 0.5));
+    // the point: the outer edge cut away on a slant over the top of the blade
+    slab = max(slab, (b.y - (bh - (b.x + bw) * 0.9)) * 0.74);
+    float blade = max(slab, abs(b.z) - 0.05 * r);
+    blade = min(blade, sdCapsule(b, vec3(0.0, -0.4 * r, 0.0), vec3(0.0), 0.05 * r, 0.05 * r));
+    gPart = blade < col ? 1.0 : 0.0;
+    return min(col, blade);
+}
+
+// 18 Senbonzakura: the upright blade comes apart from the tip (0.2 s) into three petal streams spiralling up round the
+// wielder, widening, then scattering outward after 0.75 s (part 1 the blade)
+float sdSakura(vec3 q, float r, float height, float age) {
+    float spread = r * (0.35 + 0.65 * easeOut3(age / 0.5)) * (1.0 + 1.6 * smoothstep(0.75, 1.3, age));
+    float wMax = height * easeOut3((age - 0.04) / 0.4);
+    float d = sdPetalStreams(vec3(q.x, q.z, q.y), 3.0, height * 0.5, spread * 0.6, spread * 0.4 / max(height, 0.1), age * 3.2,
+                             wMax, 0.38, 0.12 * r);
+    gPart = 0.0;
+    float bt = height * 0.55 * (1.0 - sat(age / 0.2));
+    if (bt > 0.02) {
+        vec3 b = q - vec3(0.0, height * 0.2, 0.35 * r);
+        float blade = max(box2(vec2(b.x, b.y - bt * 0.5), vec2(0.05 * r, bt * 0.5)), abs(b.z) - 0.012 * r);
+        gGlowD = min(gGlowD, blade);
+        if (blade < d) {
+            gPart = 1.0;
+            d = blade;
+        }
+    }
+    return d;
+}
+
+// 19 Hyorinmaru: a dragon of water coils up round the wielder (1.25 turns in 0.45 s), spines along its back, its head
+// rearing up and out at the top; it freezes from the tail to the head from 0.4 s (part 1 = frozen)
+float sdDragonCoil(vec3 q, float r, float height, float age) {
+    float coil = 1.3 * r;
+    float pitch = height / 1.25;
+    float sMax = max(6.2831853 * 1.25 * easeOut3(age / 0.45), 0.05);
+    float frozen = sat((age - 0.4) / 0.35);
+    float a = atan(q.z, q.x);
+    if (a < 0.0) {
+        a += 6.2831853;
+    }
+    float k = floor(q.y / pitch - a / 6.2831853 + 0.5);
+    float s = clamp(a + 6.2831853 * k, 0.0, sMax);
+    vec3 cs = vec3(coil * cos(s), pitch * s / 6.2831853, coil * sin(s));
+    float f = s / sMax;
+    float tube = r * (0.1 + 0.2 * f);
+    vec3 dv = q - cs;
+    float saw = abs(fract(s * 2.0) - 0.5) * 2.0;
+    float d = (length(dv) - tube * (1.0 + 0.7 * sat(dv.y / tube) * (1.0 - saw))) * 0.8;
+    gPart = f < frozen ? 1.0 : 0.0;
+    vec3 hc = vec3(coil * cos(sMax), pitch * sMax / 6.2831853, coil * sin(sMax));
+    vec3 tg = normalize(vec3(-coil * sin(sMax), pitch / 6.2831853, coil * cos(sMax)));
+    vec3 hd = normalize(tg * 0.6 + vec3(0.0, 0.75, 0.0) + vec3(cos(sMax), 0.0, sin(sMax)) * 0.45);
+    vec3 sd = normalize(cross(hd, vec3(0.0, 1.0, 0.0)) + vec3(1.0e-4));
+    vec3 u2 = normalize(cross(sd, hd));
+    vec3 hb = hc - hd * 0.1 * r + u2 * 0.18 * r;
+    float head = sdCapsule(q, hc, hc + hd * 0.95 * r, 0.32 * r, 0.1 * r);
+    head = min(head, sdCapsule(q, hb + sd * 0.12 * r, hb + sd * 0.32 * r - hd * 0.7 * r + u2 * 0.35 * r, 0.06 * r, 0.012 * r));
+    head = min(head, sdCapsule(q, hb - sd * 0.12 * r, hb - sd * 0.32 * r - hd * 0.7 * r + u2 * 0.35 * r, 0.06 * r, 0.012 * r));
+    if (head < d) {
+        d = head;
+        gPart = frozen >= 1.0 ? 1.0 : 0.0;
+    }
+    return d;
+}
+
+// 20 Sode no Shirayuki: the circle itself is drawn on the ground in main(); at 0.5 s a thin pale wall of cold light rises
+// off it to `height` and thins away
+float sdMoonColumn(vec3 q, float r, float height, float age) {
+    float hh = height * easeOut3((age - 0.5) / 0.2);
+    float w = 0.06 * r * (1.0 - 0.6 * sat((age - 0.8) / 0.6));
+    float d = max(abs(length(q.xz) - r * 0.96) - w, max(-q.y, q.y - hh));
+    return max(d, 0.06 - hh);
+}
+
+// 21 Zabimaru: the blade's segments, strung on their cord, lash out (0.12 s) and the tip sweeps about 290 degrees round
+// the wielder at chest height (0.5 s), the chain spiralling in to the hand
+float sdZabimaruSweep(vec3 q, float r, float height, float age) {
+    float R = 2.3 * r * easeOutBack(age / 0.12);
+    float lam = 2.4;
+    float head = 0.5 + 5.0 * easeOut3((age - 0.06) / 0.5);
+    float y0 = height * 0.55;
+    float phi = atan(q.z, q.x);
+    float dphi = mod(head - phi, 6.2831853);
+    float tt = dphi > lam + (6.2831853 - lam) * 0.5 ? 1.0 : 1.0 - min(dphi, lam) / lam;
+    float nSeg = 8.0;
+    float idx = min(floor(tt * nSeg), nSeg - 1.0);
+    float d = 1.0e9;
+    for (int m = 0; m < 2; m++) {
+        float ii = clamp(idx + (m == 0 ? 0.0 : (fract(tt * nSeg) > 0.5 ? 1.0 : -1.0)), 0.0, nSeg - 1.0);
+        float tc = (ii + 0.5) / nSeg;
+        float th = head - lam * (1.0 - tc);
+        float rho = R * mix(0.3, 1.0, tc);
+        vec3 c = vec3(rho * cos(th), y0 - 0.15 * r * (1.0 - tc), rho * sin(th));
+        vec3 tg = normalize(vec3(0.7 * R * cos(th) - rho * lam * sin(th), 0.0, 0.7 * R * sin(th) + rho * lam * cos(th)) + vec3(1.0e-5));
+        float spd = length(vec2(0.7 * R, rho * lam));
+        d = min(d, sdFang(q - c, tg, vec3(0.0, 1.0, 0.0), 0.42 * spd / nSeg, 0.13 * r, 0.04 * r));
+    }
+    float th2 = head - lam * (1.0 - tt);
+    float rho2 = R * mix(0.3, 1.0, tt);
+    d = min(d, length(q - vec3(rho2 * cos(th2), y0 - 0.15 * r * (1.0 - tt), rho2 * sin(th2))) - 0.035 * r);
+    return d;
+}
+
+// 22 Ryujin Jakka: the blade stands upright (part 1, only for a pillar 5 or more blocks tall: the release), then bursts
+// into a pillar of licking flame (0.05 s on), narrowing and tongued at the top
+float sdFlamePillar(vec3 q, float r, float height, float age) {
+    float burst = easeOutBack((age - 0.05) / 0.16);
+    float hgt = height * easeOut3((age - 0.03) / 0.25);
+    float ang = atan(q.z, q.x);
+    float flick = 0.5 * sin(ang * 5.0 + q.y * 1.7 - age * 13.0) + 0.3 * sin(ang * 3.0 - q.y * 2.9 - age * 19.0);
+    float yy = sat(q.y / max(hgt, 0.1));
+    float rr = r * burst * (0.8 + 0.22 * flick) * (1.0 - 0.6 * yy * yy);
+    float top = q.y - hgt * (0.8 + 0.2 * sin(ang * 4.0 + age * 9.0));
+    float d = max((length(q.xz) - rr) * 0.6, max(top * 0.6, -q.y));
+    gPart = 0.0;
+    if (height >= 5.0 && age < 0.2) {
+        vec3 b = q - vec3(0.0, 0.25 * height, 0.0);
+        float blade = max(box2(vec2(b.x, b.y - 0.22 * height), vec2(0.05 * r, 0.22 * height)), abs(b.z) - 0.012 * r);
+        if (blade < d) {
+            gPart = 1.0;
+            d = blade;
+        }
+    }
+    return d;
+}
+
+// 23 Shinso: a flat blade shoots out along the aim to `len` (0.07 s), holds, and is back by 0.36 s; a ring is thrown off
+// the hilt and a smaller one rides the point on the way out
+float sdExtend(vec3 q, float r, float len, float age) {
+    float ext = easeOut3(age / 0.07) * (1.0 - smoothstep(0.18, 0.36, age));
+    float bladeL = max(len * ext, 0.02);
+    float tipL = min(0.7 * r, bladeL);
+    float w = 0.1 * r * sat((bladeL - q.z) / max(tipL, 1.0e-3));
+    float d = max(max(abs(q.x) - w, abs(q.y) - 0.025 * r), max(-q.z, q.z - bladeL)) * 0.8;
+    float g = easeOut3(age / 0.3);
+    d = min(d, length(vec2(length(q.xy) - r * (0.25 + g), q.z - 0.2 * r)) - 0.05 * r * (1.0 - g));
+    float tipRing = 0.04 * r * (1.0 - sat((age - 0.08) / 0.12));
+    d = min(d, length(vec2(length(q.xy) - 0.3 * r * sat(age / 0.07), q.z - bladeL)) - tipRing);
+    return d;
+}
+
+// 24 Benihime: a net of crimson threads in diamond cells, thrown out round her (0.28 s); a hemisphere drawn up from the
+// ground when hemi is 1 (the release), a whole sphere when 0 (a Nake hit)
+float sdNet(vec3 q, float r, float hemi, float age) {
+    float rad = r * easeOutBack(age / 0.28);
+    float len = length(q);
+    float shell = abs(len - rad) - 0.04 * r;
+    float u = atan(q.z, q.x) * 1.9098593;                                   // 12 cells round
+    float v = asin(clamp(q.y / max(len, 1.0e-3), -1.0, 1.0)) * 2.5464791;  // 4 from the equator to the top
+    float line = min(0.5 - abs(fract(u + v) - 0.5), 0.5 - abs(fract(u - v) - 0.5)) * 0.4 * rad - 0.045 * r;
+    float d = max(shell, line);
+    if (hemi > 0.5) {
+        d = max(d, max(-q.y, q.y - rad * 1.1 * easeOut3(age / 0.4)));
+    }
+    return d * 0.8;
+}
+
+// 25 Suzumebachi: a slim stinger along the aim (0.08 s), banded black and gold in the shading; at its point the crest,
+// a flat four-petalled flower facing the aim, flashes open and closes again (part 1)
+float sdSting(vec3 q, float r, float height, float age) {
+    float stingL = height * easeOutBack(age / 0.08);
+    float d = sdCapsule(q, vec3(0.0), vec3(0.0, 0.0, stingL), 0.11 * r, 0.004 * r) * 0.9;
+    float open = easeOutBack((age - 0.04) / 0.14) * (1.0 - smoothstep(0.35, 0.6, age));
+    vec3 c = q - vec3(0.0, 0.0, stingL);
+    float ang = atan(c.y, c.x);
+    float rs = r * 0.75 * open * (0.25 + 0.75 * pow(abs(cos(2.0 * ang)), 3.0));
+    float crest = max((length(c.xy) - rs) * 0.6, abs(c.z) - 0.02 * r);
+    crest = min(crest, length(vec2(length(c.xy) - 0.55 * r * open, c.z)) - 0.025 * r * step(0.01, open));
+    gPart = crest < d ? 1.0 : 0.0;
+    return min(d, crest);
+}
+
+// 26 Getsuga Tensho: a crescent across the line of flight, slanted as the swing that threw it, its tips swept back. Riding a
+// shot it grows in 0.1 s and holds; played where it hits it widens by 70 % and thins out
+float sdGetsuga(vec3 q, float r, float age, bool rides) {
+    float g = rides ? easeOutBack(age / 0.1) : 1.0 + 0.7 * easeOut3(age / 0.3);
+    float rad = max(r * g, 0.02);
+    vec2 p = vec2(q.x * 0.819 - q.y * 0.574, q.x * 0.574 + q.y * 0.819);
+    float a = atan(p.x, p.y);
+    float span = 1.35;
+    float k = sat(1.0 - abs(a) / span);
+    float zz = q.z + 0.5 * rad * (a / span) * (a / span);
+    float thick = 0.24 * rad * sqrt(k) * (rides ? 1.0 : 1.0 - 0.75 * sat(age / 0.4));
+    float d = (length(vec2(length(p) - rad, zz * 2.5)) - thick) / 2.5;
+    return max(d, (abs(a) - span) * rad * 0.5);
+}
+
+// 27 Senbonzakura's scatter: four petal streams wound round the aim, flowing out to `reach` (0.22 s)
+float sdPetalCone(vec3 q, float r, float reach, float age) {
+    return sdPetalStreams(q, 4.0, 2.4, 0.18 * r, 0.3, -age * 10.0, reach * easeOut3(age / 0.22), 0.45, 0.1 * r);
+}
+
+// 28 the ice dragon in flight: its head at the shot (snout along the travel, jaw open, two swept horns) and a body that
+// trails `len` behind in a slithering S, spined, thinning to the tail
+float sdDragonFlight(vec3 q, float r, float len, float age) {
+    float z = clamp(q.z, -len, 0.0);
+    float f = -z / max(len, 0.01);
+    float ph = z * 1.4 / max(r, 0.1) + age * 10.0;
+    vec3 c = vec3(0.5 * r * sin(ph) * f, 0.3 * r * sin(ph * 0.7 + 1.3) * f, z);
+    float tube = r * mix(0.3, 0.05, f);
+    vec3 dv = q - c;
+    float saw = abs(fract(z * 1.8 / max(r, 0.1)) - 0.5) * 2.0;
+    float d = (length(dv) - tube * (1.0 + 0.6 * sat(dv.y / tube) * (1.0 - saw))) * 0.7;
+    d = min(d, sdCapsule(q, vec3(0.0, 0.04 * r, -0.2 * r), vec3(0.0, -0.04 * r, 0.8 * r), 0.34 * r, 0.1 * r));
+    d = min(d, sdCapsule(q, vec3(0.0, -0.12 * r, -0.1 * r), vec3(0.0, -0.4 * r, 0.62 * r), 0.14 * r, 0.05 * r));
+    vec3 qa = vec3(abs(q.x), q.y, q.z);
+    return min(d, sdCapsule(qa, vec3(0.16 * r, 0.22 * r, -0.05 * r), vec3(0.4 * r, 0.62 * r, -0.8 * r), 0.07 * r, 0.012 * r));
+}
+
+// 29 an ice bloom: a faceted core and seven crystal spikes thrown out of the hit (0.12 s); it cracks from 0.35 s
+const vec3 SPIKES[7] = vec3[7](vec3(0.0, 1.0, 0.0), vec3(0.8, 0.55, 0.2), vec3(-0.75, 0.6, -0.1), vec3(0.2, 0.5, 0.85),
+                               vec3(-0.3, 0.45, -0.85), vec3(0.65, 0.2, -0.7), vec3(-0.6, 0.25, 0.7));
+
+float sdIceBloom(vec3 q, float r, float age) {
+    float g = easeOutBack(age / 0.12);
+    float d = (abs(q.x) + abs(q.y) + abs(q.z) - 0.55 * r * g) * 0.57735;
+    for (int k = 0; k < 7; k++) {
+        float l = r * g * (1.2 + 0.7 * hash(vec3(float(k), 3.0, 7.0)));
+        d = min(d, sdCapsule(q, vec3(0.0), normalize(SPIKES[k]) * l, 0.2 * r, 0.0) * 0.8);
+    }
+    return d;
+}
+
+// 30 Zabimaru's whip: the segments run out along the aim to `len` (0.12 s) in a travelling S, hold, and are drawn back
+// from 0.3 s; fangs up, strung on their cord
+float sdWhip(vec3 q, float r, float len, float age) {
+    float ext = easeOut3(age / 0.12) * (1.0 - smoothstep(0.3, 0.5, age));
+    float whipL = max(len * ext, 0.05);
+    float nSeg = max(4.0, floor(whipL / (0.8 * r)));
+    float seg = whipL / nSeg;
+    float z = clamp(q.z, 0.0, whipL);
+    float idx = min(floor(z / seg), nSeg - 1.0);
+    float d = 1.0e9;
+    for (int m = 0; m < 2; m++) {
+        float ii = clamp(idx + (m == 0 ? 0.0 : (fract(z / seg) > 0.5 ? 1.0 : -1.0)), 0.0, nSeg - 1.0);
+        float zc = (ii + 0.5) * seg;
+        float amp = 0.4 * r * sin(3.1415927 * zc / whipL);
+        float ph = zc * 1.3 / r - age * 18.0;
+        vec3 tg = normalize(vec3(amp * 1.3 / r * cos(ph), 0.0, 1.0));
+        d = min(d, sdFang(q - vec3(amp * sin(ph), 0.0, zc), tg, vec3(0.0, 1.0, 0.0), seg * 0.42, 0.13 * r, 0.04 * r));
+    }
+    float az = 0.4 * r * sin(3.1415927 * z / whipL);
+    return min(d, length(q - vec3(az * sin(z * 1.3 / r - age * 18.0), 0.0, z)) - 0.03 * r);
+}
+
+// 31 Ryujin Jakka's flame wave: a wall of fire curved across the line of flight, tallest in the middle, its top in
+// licking tongues; it stands up in 0.12 s
+float sdFlameWave(vec3 q, float r, float height, float age) {
+    float g = easeOutBack(age / 0.12);
+    float rad = max(r * 1.1 * g, 0.02);
+    vec2 p = vec2(q.x, q.z + rad);
+    float a = atan(p.x, p.y);
+    float span = 1.25;
+    float k = sat(1.0 - abs(a) / span);
+    float hTop = height * g * (0.35 + 0.65 * k) * (0.78 + 0.22 * sin(a * 9.0 + age * 17.0 + q.y * 1.5));
+    float thick = 0.16 * r * (0.4 + 0.6 * k) * (1.0 - 0.5 * sat(q.y / max(hTop, 0.01)));
+    float d = max(max(abs(length(p) - rad) - thick, (abs(a) - span) * rad * 0.5), max(-q.y - height * 0.35, q.y - hTop));
+    return d * 0.75;
+}
+
+// 32 Nake: a crimson bolt, a long diamond pointed both ways, shedding a ring behind it every 0.12 s that widens as it
+// falls back (the cry)
+float sdNake(vec3 q, float r, float age) {
+    float g = max(easeOutBack(age / 0.08), 0.02);
+    vec3 a = abs(q - vec3(0.0, 0.0, -0.4 * r));
+    float w = 0.32 * r * g, l = 0.95 * r * g;
+    float d = (a.x / w + a.y / (w * 0.55) + a.z / l - 1.0) * w * 0.55 * 0.577;
+    float ph = fract(age / 0.12);
+    float ring = length(vec2(length(q.xy) - r * (0.3 + 0.7 * ph), q.z + 0.4 * r + ph * 2.2 * r)) - 0.05 * r * (1.0 - ph);
+    return min(d, ring);
+}
+
 // the effect's growth (0..1, overshooting) and fade
 float sizeOf(float age, float len, float grow) {
     return easeOutBack(age / grow) * (1.0 - smoothstep(len * 0.72, len, age));
@@ -304,6 +676,55 @@ float shapeDist(int kind, vec3 q, float r, float height, float age) {
     if (kind == 14 || kind == 16) {
         // 16: the grand beam (shape 14 with flag 4096), picked in main()
         return sdBeam(q, r, height, Params.z, kind == 16);
+    }
+    if (kind >= 17) {
+        // the Shikai pass
+        if (kind == 17) {
+            return sdZangetsu(q, r, height, age);
+        }
+        if (kind == 18) {
+            return sdSakura(q, r, height, age);
+        }
+        if (kind == 19) {
+            return sdDragonCoil(q, r, height, age);
+        }
+        if (kind == 20) {
+            return sdMoonColumn(q, r, height, age);
+        }
+        if (kind == 21) {
+            return sdZabimaruSweep(q, r, height, age);
+        }
+        if (kind == 22) {
+            return sdFlamePillar(q, r, height, age);
+        }
+        if (kind == 23) {
+            return sdExtend(q, r, height, age);
+        }
+        if (kind == 24) {
+            return sdNet(q, r, height, age);
+        }
+        if (kind == 25) {
+            return sdSting(q, r, height, age);
+        }
+        if (kind == 26) {
+            return sdGetsuga(q, r, age, gRides);
+        }
+        if (kind == 27) {
+            return sdPetalCone(q, r, height, age);
+        }
+        if (kind == 28) {
+            return sdDragonFlight(q, r, height, age);
+        }
+        if (kind == 29) {
+            return sdIceBloom(q, r, age);
+        }
+        if (kind == 30) {
+            return sdWhip(q, r, height, age);
+        }
+        if (kind == 31) {
+            return sdFlameWave(q, r, height, age);
+        }
+        return sdNake(q, r, age);
     }
     // portal: a thin disc facing forward
     return max(length(q.xy) - r, abs(q.z) - 0.04 * r);
@@ -453,8 +874,10 @@ void main() {
         int flags = int(Shape[i].w + 0.5);
         float env = smoothstep(0.0, 0.12, age) * (1.0 - smoothstep(len * 0.75, len, age));
         float since = Extra[i].z;
-        bool fired = Extra[i].w > 0.5;
-        if (kind == 14 || kind == 15) {
+        bool rides = Extra[i].w > 1.5;
+        bool fired = mod(Extra[i].w, 2.0) > 0.5;
+        gRides = rides;
+        if (rides || kind == 14 || kind == 15) {
             // a riding shape lasts as long as its effect, then fades (a fired charge snaps shut in the same time)
             env = smoothstep(0.0, 0.06, age) * (since < 0.0 ? 1.0 : 1.0 - sat(since / 0.25));
             if (kind == 14 && (flags & 4096) != 0) {
@@ -464,6 +887,13 @@ void main() {
         if (env <= 0.0) {
             continue;
         }
+        // the shape's frame: forward (sin-free form of the yaw) F = (-sin, 0, cos) tilted up by the pitch (Extra.x; 0 for
+        // every shape that does not aim), side S = (-cos, 0, -sin) level, up = S x F (the world's up at pitch 0)
+        float cy = cos(yaw), sy = sin(yaw);
+        float pitch = Extra[i].x;
+        vec3 fwd = vec3(-sy * cos(pitch), sin(pitch), cy * cos(pitch));
+        vec3 side = vec3(-cy, 0.0, -sy);
+        vec3 upv = cross(side, fwd);
 
         // --- the scene darkens around the source (and slightly everywhere)
         float srcDist = length(world - src);
@@ -562,14 +992,29 @@ void main() {
             }
         }
 
-        // --- the shape: ray march from the camera, stopped by the terrain
-        float cy = cos(yaw), sy = sin(yaw);
-        // forward (sin-free form of the yaw): F = (-sin, 0, cos), side S = (-cos, 0, -sin); the Cero shapes are pitched
-        // too (F tilted up by Extra.x, S stays level, up = S x F; for the other shapes up is the world's)
-        float pitch = kind >= 14 ? Extra[i].x : 0.0;
-        vec3 fwd = vec3(-sy * cos(pitch), sin(pitch), cy * cos(pitch));
-        vec3 side = vec3(-cy, 0.0, -sy);
-        vec3 upv = kind >= 14 ? cross(side, fwd) : vec3(0.0, 1.0, 0.0);
+        // --- shape 20 (Sode no Shirayuki): the moon circle drawn on the terrain round the source in one stroke from the front
+        // (0.35 s), an inner ring after it, the disc inside paling, brightest when the wall of light rises at 0.5 s
+        if (kind == 20 && !sky) {
+            vec3 v = world - src;
+            float zone = 1.0 - smoothstep(0.8, 2.0, abs(v.y));
+            if (zone > 0.0) {
+                float rho = length(v.xz);
+                float ang = atan(dot(v, side), dot(v, fwd));
+                float drawn = 6.2831853 * easeOut3(age / 0.35);
+                float drawn2 = 6.2831853 * easeOut3((age - 0.12) / 0.35);
+                float around = mod(ang + 6.2831853, 6.2831853);
+                float line = (1.0 - smoothstep(0.05 * radius, 0.08 * radius, abs(rho - radius))) * step(around, drawn);
+                line = max(line, 0.7 * (1.0 - smoothstep(0.02 * radius, 0.04 * radius, abs(rho - 0.86 * radius)))
+                        * step(around, drawn2));
+                float fill = (1.0 - smoothstep(radius * 0.9, radius, rho)) * (0.12 + 0.3 * smoothstep(0.45, 0.55, age))
+                        * smoothstep(0.2, 0.4, age);
+                float amt = zone * env;
+                add += rim * line * 1.3 * amt;
+                color = mix(color, mix(body, rim, 0.6), fill * amt);
+            }
+        }
+
+        // --- the shape: ray march from the camera, stopped by the terrain (the frame is worked out above)
         // the Bankai shapes (5 and up) are full size from the start: they grow and move by themselves
         float r = kind >= 5 ? radius : radius * sizeOf(age, len, kind == 3 ? 0.18 : 0.3);
         if (kind == 4) {
@@ -619,7 +1064,9 @@ void main() {
         if (r > 0.01 && kind >= 1 && kind != 11 && kind != 15) {
             // how far inside the shape the camera stands (1 = well inside), and how closely it looms over the camera
             vec3 q0 = vec3(dot(-src, side), dot(-src, upv), dot(-src, fwd));
-            float inside = 1.0 - smoothstep(-0.6, 0.4, shapeDist(kind, q0, r, height, age));
+            gGlowD = -1.0e9;
+            float d0 = shapeDist(kind, q0, r, height, age);
+            float inside = 1.0 - smoothstep(-0.6, 0.4, gGlowD > -1.0e8 ? gGlowD : d0);
             float looming = 1.0 - smoothstep(r * 1.5, r * 4.0 + 2.0, length(src));
             // inside: the body shows only at the border. Close by: a film you can see through in the middle.
             float cover = mix(mix(1.0, mix(0.35, 1.0, edgeMask), looming), 0.8 * edgeMask, inside);
@@ -634,8 +1081,9 @@ void main() {
             for (int s = 0; s < MAX_STEPS; s++) {
                 vec3 p = rd * t - src;
                 q = vec3(dot(p, side), dot(p, upv), dot(p, fwd));
+                gGlowD = -1.0e9;
                 float d = shapeDist(kind, q, r, height, age);
-                minD = min(minD, d);
+                minD = min(minD, gGlowD > -1.0e8 ? gGlowD : d);
                 if (d < 0.02 * max(1.0, t * 0.02)) {
                     hit = true;
                     break;
@@ -646,12 +1094,19 @@ void main() {
                 }
             }
             if (hit && t < sceneDist) {
-                // flat body with a bright rim where the surface turns away from the view
-                vec2 e = vec2(0.03 * max(1.0, r * 0.1), 0.0);
-                vec3 n = normalize(vec3(
-                    shapeDist(kind, q + e.xyy, r, height, age) - shapeDist(kind, q - e.xyy, r, height, age),
-                    shapeDist(kind, q + e.yxy, r, height, age) - shapeDist(kind, q - e.yxy, r, height, age),
-                    shapeDist(kind, q + e.yyx, r, height, age) - shapeDist(kind, q - e.yyx, r, height, age)));
+                // flat body with a bright rim where the surface turns away from the view. The normal from four samples
+                // on a tetrahedron, in a loop the compiler cannot unroll (its start is not a constant), so shapeDist is
+                // inlined once for it, not six times
+                float eps = 0.03 * max(1.0, r * 0.1);
+                vec3 n = vec3(0.0);
+                for (int k = min(count, 0); k < 4; k++) {
+                    vec3 e = 0.5773 * (2.0 * vec3(float(((k + 3) >> 1) & 1), float((k >> 1) & 1), float(k & 1)) - 1.0);
+                    n += e * shapeDist(kind, q + e * eps, r, height, age);
+                }
+                n = normalize(n + vec3(0.0, 1.0e-6, 0.0));
+                // the part the ray stopped on (the normal's samples moved gPart)
+                shapeDist(kind, q, r, height, age);
+                float part = gPart;
                 vec3 vq = vec3(dot(rd, side), dot(rd, upv), dot(rd, fwd));
                 float edge = pow(1.0 - abs(dot(n, -vq)), 2.2);
                 if (kind == 4) {
@@ -659,10 +1114,55 @@ void main() {
                 }
                 float flicker = 0.92 + 0.08 * hash(floor(q * 3.0) + floor(age * 20.0));
                 vec3 surf = mix(body, rim * 1.6, edge) * flicker;
-                if ((flags & 256) != 0 && (kind == 1 || kind == 3 || kind == 6 || kind == 10 || kind == 12)) {
+                if ((flags & 256) != 0 && (kind == 1 || kind == 3 || kind == 6 || kind == 10 || kind == 12
+                        || (kind == 17 && part < 0.5) || kind == 22 || kind == 23 || kind == 26 || kind == 32)) {
                     // pass 9: a hard white-hot core down a pillar or crescent where it faces the camera, the colour at its edge
-                    // (and down Kageyoshi's blades, Kamishini's line and Raikoben's plating)
+                    // (and down Kageyoshi's blades, Kamishini's line and Raikoben's plating; the Shikai pass: Zangetsu's
+                    // column, Ryujin Jakka's flame, Shinso's blade, the Getsuga crescent and the Nake bolt)
                     surf = mix(vec3(1.0, 0.98, 0.95), surf, smoothstep(0.006, 0.02, edge));
+                }
+                // --- the Shikai pass: materials and parts
+                if (kind == 17 && part > 0.5) {
+                    // Zangetsu's cleaver: a dark steel slab against the column, its edge lit
+                    surf = mix(vec3(0.07, 0.08, 0.11), rim * 1.5, smoothstep(0.25, 0.8, edge));
+                } else if ((kind == 18 || kind == 22) && part > 0.5) {
+                    // the sealed blade before it comes apart (Senbonzakura) or is taken by the flame (Ryujin Jakka)
+                    surf = mix(vec3(0.72, 0.76, 0.84), vec3(1.0), smoothstep(0.3, 0.9, edge));
+                } else if (kind == 18 || kind == 27) {
+                    // each petal its own shade, from the body's pink to near white
+                    surf = mix(body, vec3(1.0, 0.93, 0.96), gTone * 0.65) * flicker;
+                    surf = mix(surf, rim * 1.3, edge * 0.6);
+                } else if ((kind == 19 && part > 0.5) || kind == 28 || kind == 29) {
+                    // ice: pale faces, the rim colour at the edges, flat facets
+                    surf = mix(vec3(0.86, 0.95, 1.0), rim * 1.4, edge) * (0.88 + 0.12 * hash(floor(q * 2.5)));
+                } else if (kind == 19) {
+                    // water, not yet frozen: the body colour with a running sheen
+                    surf *= 0.85 + 0.3 * step(0.62, fract(q.y * 2.5 - age * 3.0 + q.x * 0.7));
+                } else if (kind == 22 || kind == 31) {
+                    // flame: white-yellow at the root, the body colour in the middle, red-brown at the tongues' tips
+                    float yy = kind == 22 ? sat(q.y / max(height, 0.1)) : sat((q.y + height * 0.35) / max(height * 1.35, 0.1));
+                    vec3 fire = mix(vec3(1.0, 0.95, 0.75), body, smoothstep(0.08, 0.5, yy));
+                    fire = mix(fire, body * vec3(0.75, 0.32, 0.22), smoothstep(0.6, 1.0, yy));
+                    surf = mix(fire, rim * 1.5, edge * 0.7) * flicker;
+                } else if (kind == 25) {
+                    if (part > 0.5) {
+                        // the crest: gold, outlined dark
+                        surf = mix(rim * 1.25, body, smoothstep(0.35, 0.8, edge));
+                    } else {
+                        // the stinger: banded black and gold, lit at its edge
+                        surf = mix(mix(body, rim, step(0.5, fract(q.z * 3.0 / max(radius, 0.1)))), vec3(1.0), 0.5 * smoothstep(0.5, 1.0, edge));
+                    }
+                } else if (kind == 20) {
+                    // the wall of light off the moon circle: pale, near white
+                    surf = mix(mix(body, vec3(1.0), 0.6), rim * 1.5, edge);
+                }
+                if (kind == 29) {
+                    // the ice bloom cracks from 0.35 s
+                    float crk = 1.0 - step(0.08, abs(sin(q.x * 6.0 + q.y * 4.3) + sin(q.z * 5.1 - q.y * 3.7)));
+                    surf = mix(surf, rim * 0.45, crk * smoothstep(0.32, 0.4, age));
+                }
+                if (kind == 20) {
+                    cover *= 0.6;       // a wall of light, seen through
                 }
                 if (kind == 9 && length(q) < r * 0.25) {
                     surf = vec3(1.0, 0.96, 0.86);       // the white-hot point at the blade
@@ -685,9 +1185,15 @@ void main() {
                 add *= 1.0 - env * cover * 0.5;
             } else {
                 // glow from distance: brightest right at the surface, no blur needed
-                float g = exp(-max(minD, 0.0) * 1.4 / (kind >= 5 ? 1.0 : max(1.0, r * 0.35)));
+                // (the petal shapes: a tight halo round each petal, so the cloud's gaps stay clear and its edge soft)
+                bool petals = kind == 18 || kind == 27;
+                float g = exp(-max(minD, 0.0) * (petals ? 6.0 : 1.4) / (kind >= 5 ? 1.0 : max(1.0, r * 0.35)));
+                if (petals) {
+                    g *= 0.5;
+                }
                 // (the Cero beam: a tighter, weaker glow, so a bystander next to it is not washed out)
-                float gs = kind == 14 || kind == 16 ? 0.3 : (flags & 256) != 0 ? 0.9 : 0.55;
+                // (the Shikai shapes that ride a shot: a little more, they are small and fast)
+                float gs = kind == 14 || kind == 16 ? 0.3 : rides ? 0.42 : (flags & 256) != 0 ? 0.9 : 0.55;
                 add += rim * g * env * gs * mix(1.0, edgeMask, inside);
             }
         }

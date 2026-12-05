@@ -5,6 +5,7 @@ import java.util.Locale;
 import com.bleachmod.client.VfxClient;
 import com.bleachmod.vfx.VfxKind;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 
 import net.minecraft.client.Minecraft;
@@ -19,11 +20,14 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
  * <li>{@code /bleachvfx stats}: live VFX particles (against the cap), running effects and mesh primitives by type
  * (against their pools);</li>
  * <li>{@code /bleachvfx play <kind>}: plays an effect at the local player as if the server had sent it;</li>
- * <li>{@code /bleachvfx screen <treatment>}: plays one edge-of-screen treatment on its own for 2.5 s.</li>
+ * <li>{@code /bleachvfx screen <treatment>}: plays one edge-of-screen treatment on its own for 2.5 s;</li>
+ * <li>{@code /bleachvfx weather <daiguren|hakka|kageyoshi|zanka|tensa|off> [seconds]}: that Bankai's weather (field,
+ * sky, fog, snowfall) on the local player, as if they held it released (default 60 s).</li>
  * </ul>
  */
 final class VfxCommands {
     private static final int[] COUNTS = new int[5];
+    private static final int[] ICE_COUNTS = new int[3];
 
     static void register(RegisterClientCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
@@ -41,6 +45,43 @@ final class VfxCommands {
                             VfxLight.active(), VfxLight.POOL, VfxLight.SLOTS));
                     return 1;
                 }))
+                .then(Commands.literal("weather").then(Commands.argument("bankai", StringArgumentType.word())
+                        .suggests((ctx, builder) -> {
+                            for (String name : VfxWeather.NAMES) {
+                                if (name.startsWith(builder.getRemainingLowerCase())) {
+                                    builder.suggest(name);
+                                }
+                            }
+                            if ("off".startsWith(builder.getRemainingLowerCase())) {
+                                builder.suggest("off");
+                            }
+                            return builder.buildFuture();
+                        })
+                        .executes(ctx -> weather(StringArgumentType.getString(ctx, "bankai"), 60))
+                        .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 3600))
+                                .executes(ctx -> weather(StringArgumentType.getString(ctx, "bankai"),
+                                        IntegerArgumentType.getInteger(ctx, "seconds"))))))
+                // real 3D ice (VfxIce): /bleachvfx ice <dragon|lance|shards|pillars|...|all> plays it at the player
+                .then(Commands.literal("ice").then(Commands.argument("what", StringArgumentType.word())
+                        .suggests((ctx, builder) -> {
+                            for (String name : VfxIce.DEMOS) {
+                                if (name.startsWith(builder.getRemainingLowerCase())) {
+                                    builder.suggest(name);
+                                }
+                            }
+                            return builder.buildFuture();
+                        })
+                        .executes(ctx -> {
+                            String name = StringArgumentType.getString(ctx, "what").toLowerCase(Locale.ROOT);
+                            if (!VfxIce.demo(name)) {
+                                say(Component.translatable("bleachmod.vfx.unknown_kind", name));
+                                return 0;
+                            }
+                            VfxIce.counts(ICE_COUNTS);
+                            say(Component.translatable("bleachmod.vfx.stats_ice", ICE_COUNTS[0], VfxTune.ICE_MAX_PIECES, ICE_COUNTS[1],
+                                    ICE_COUNTS[2]));
+                            return 1;
+                        })))
                 .then(Commands.literal("screen").then(Commands.argument("treatment", StringArgumentType.word())
                         .suggests((ctx, builder) -> {
                             for (String name : VfxScreen.NAMES) {
@@ -82,6 +123,25 @@ final class VfxCommands {
                             say(Component.translatable("bleachmod.vfx.unknown_kind", name));
                             return 0;
                         }))));
+    }
+
+    /** {@code /bleachvfx weather <bankai|off> [seconds]}: that Bankai's weather on the local player (default 60 s). */
+    private static int weather(String name, int seconds) {
+        name = name.toLowerCase(Locale.ROOT);
+        if (name.equals("off")) {
+            VfxWeather.force(-1, 0);
+            say(Component.translatable("bleachmod.vfx.weather_off"));
+            return 1;
+        }
+        for (int i = 0; i < VfxWeather.NAMES.length; i++) {
+            if (VfxWeather.NAMES[i].equals(name)) {
+                VfxWeather.force(i, seconds * 20);
+                say(Component.translatable("bleachmod.vfx.weather", name, seconds));
+                return 1;
+            }
+        }
+        say(Component.translatable("bleachmod.vfx.unknown_kind", name));
+        return 0;
     }
 
     private static void say(Component message) {

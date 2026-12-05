@@ -78,6 +78,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * camera KIND dx dy dz yaw pitch   one more noon job for that kind from this camera (blocks from the stand, which looks
  *                         along +X; yaw and pitch as the player's), saved as {@code <kind>_cam_1.png ..}
  * floor &lt;block id&gt;        replaces the grass under the stage, e.g. minecraft:gray_concrete
+ * weather NAME            that Bankai's weather (daiguren, hakka, kageyoshi, zanka, tensa) on the camera player in every job;
+ *                         {@code weather NAME KIND} for that kind's jobs only
  * keep                    leave the game open at the end
  * </pre>
  *
@@ -142,6 +144,25 @@ final class VfxShots {
     static {
         // the fireball is at its widest a few ticks after the first flash, long before a third of its length
         AGES.put(VfxKind.RAIKOBEN_EXPLOSION, new int[] {2, 8, 30});
+        // the Shikai releases and attacks (VFX pass 10): the big-moment shape forming, at its height, fading
+        AGES.put(VfxKind.REL_ZANGETSU, new int[] {14, 18, 28});
+        AGES.put(VfxKind.REL_SENBONZAKURA, new int[] {15, 22, 33});
+        AGES.put(VfxKind.REL_HYORINMARU, new int[] {17, 24, 34});
+        AGES.put(VfxKind.REL_SHIRAYUKI, new int[] {9, 16, 26});
+        AGES.put(VfxKind.REL_ZABIMARU, new int[] {14, 18, 22});
+        AGES.put(VfxKind.REL_RYUJIN_JAKKA, new int[] {12, 15, 26});
+        AGES.put(VfxKind.REL_SHINSO, new int[] {6, 8, 11});
+        AGES.put(VfxKind.REL_BENIHIME, new int[] {15, 20, 30});
+        AGES.put(VfxKind.REL_SUZUMEBACHI, new int[] {7, 9, 13});
+        AGES.put(VfxKind.GETSUGA_IMPACT, new int[] {1, 4, 9});
+        AGES.put(VfxKind.PETAL_CONE, new int[] {3, 8, 16});
+        AGES.put(VfxKind.ICE_IMPACT, new int[] {1, 4, 10});
+        AGES.put(VfxKind.TSUKISHIRO, new int[] {5, 12, 20});
+        AGES.put(VfxKind.ZABIMARU_LASH, new int[] {1, 3, 7});
+        AGES.put(VfxKind.FLAME_IMPACT, new int[] {2, 5, 12});
+        AGES.put(VfxKind.SHINSO_EXTEND, new int[] {1, 3, 6});
+        AGES.put(VfxKind.NAKE_IMPACT, new int[] {1, 4, 9});
+        AGES.put(VfxKind.FLASH_STING, new int[] {1, 3, 7});
     }
 
     private enum Phase { WAIT_MENU, WAIT_WORLD, SETUP, BASELINE, RUN, FINISH, DONE }
@@ -175,6 +196,10 @@ final class VfxShots {
     private static final EnumMap<VfxKind, int[]> SELF_AGES = new EnumMap<>(VfxKind.class);
     private static final EnumMap<VfxKind, Integer> SCRIPT_CAMS = new EnumMap<>(VfxKind.class);
     private static boolean selfPass = true, screenPass = true, keepOpen, compare;
+    /** Script {@code weather NAME}: that Bankai's weather on the camera player in every job ({@link VfxWeather#NAMES} index), or -1. */
+    private static int forceWeather = -1;
+    /** Script {@code weather NAME KIND}: that weather for that kind's jobs only. */
+    private static final java.util.EnumMap<VfxKind, Integer> KIND_WEATHER = new java.util.EnumMap<>(VfxKind.class);
     private static int windowW, windowH;
     private static String floorBlock;
 
@@ -421,6 +446,14 @@ final class VfxShots {
                         }
                     }
                     case "keep" -> keepOpen = true;
+                    case "weather" -> {
+                        int w = java.util.Arrays.asList(VfxWeather.NAMES).indexOf(a[1].toLowerCase(Locale.ROOT));
+                        if (a.length > 2) {
+                            KIND_WEATHER.put(VfxKind.valueOf(a[2].toUpperCase(Locale.ROOT)), w);
+                        } else {
+                            forceWeather = w;
+                        }
+                    }
                     case "compare" -> compare = a[1].equalsIgnoreCase("on");
                     default -> BleachMod.LOGGER.warn("VFXSHOTS unknown script line: {}", row);
                 }
@@ -878,6 +911,10 @@ final class VfxShots {
 
     private static void play(Minecraft mc) {
         VfxMoment.enabled = !job.noMoment;
+        int weather = job.kind != null ? KIND_WEATHER.getOrDefault(job.kind, forceWeather) : forceWeather;
+        if (weather >= 0) {
+            VfxWeather.force(weather, 1_000_000);
+        }
         if (job.kind != null) {
             if (VfxGraphData.forKind(job.kind) == null) {
                 job.error = "no effect graph";

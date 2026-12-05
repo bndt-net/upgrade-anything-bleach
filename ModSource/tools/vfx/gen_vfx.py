@@ -41,7 +41,12 @@ BIG_SHAPES = {"none": 0, "pillar": 1, "sphere": 2, "crescent": 3, "portal": 4,
               "disc": 5, "blades": 6, "wings": 7, "serpent": 8, "implode": 9, "spear": 10, "seams": 11, "missile": 12,
               "frost": 13,
               # the Cero pass: shapes that ride their effect (a Cero in flight, a Cero charge)
-              "beam": 14, "vortex": 15}
+              "beam": 14, "vortex": 15,
+              # (16: the grand beam, picked inside the shader) the Shikai pass: one silhouette per Shikai release
+              # (vfx_pass10.SHIKAI) and the Shikai attacks' shapes (vfx_pass10.ATTACKS)
+              "zangetsu": 17, "sakura": 18, "dragon": 19, "moon": 20, "fangs": 21, "flame": 22, "extend": 23, "net": 24,
+              "sting": 25, "getsuga": 26, "petals": 27, "ice_dragon": 28, "ice_bloom": 29, "whip": 30,
+              "flame_wave": 31, "nake": 32}
 BIG_FLAGS = {"dim": 1, "white": 2, "split": 4, "rings": 8, "ripple": 16, "invert": 32,
              # pass 9, the railgun look (big_moment.fsh)
              "desat": 64, "shock": 128, "core": 256, "glow": 512, "flash": 1024,

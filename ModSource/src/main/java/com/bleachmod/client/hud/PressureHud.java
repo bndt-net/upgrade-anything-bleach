@@ -200,7 +200,7 @@ public final class PressureHud {
     /**
      * Where the crosshair marker starts: under the vanilla attack indicator (when it is drawn at the crosshair), and
      * under the rows of tags that start at the same place, this mod's stance tags ({@link StanceTags}) and, in the
-     * pack, Upgrade Arsenal's own ("CE EMPOWERED HITS", "REINFORCED", "PVP"; {@link PackHud#packTagRows}).
+     * pack, Upgrade Arsenal's own ("REINFORCED", "PVP"; {@link PackHud#packTagRows}).
      */
     private static int markerTop(Minecraft mc, LocalPlayer player, int h) {
         int below = 0;

@@ -143,8 +143,8 @@ public final class PackHud {
     private static java.lang.reflect.Method[] packTagTests;
 
     /**
-     * How many of Upgrade Arsenal's own tag rows show under the crosshair (its empowered strikes, "REINFORCED",
-     * "PVP"; {@code ClientPunch}), read by name so nothing of it loads when it is absent. Our own stance tags, which it
+     * How many of Upgrade Arsenal's own tag rows show under the crosshair ("REINFORCED", "PVP"; {@code ClientPunch};
+     * empowered strikes have no tag since 2026-12-05), read by name so nothing of it loads when it is absent. Our own stance tags, which it
      * draws among them, are counted by {@link StanceTags#rows}. With the pack present but its tests not found, one row
      * is kept free (the PvP tag is the one that stays).
      */
@@ -154,8 +154,7 @@ public final class PackHud {
             if (net.neoforged.fml.ModList.get().isLoaded("upgradearsenal")) {
                 try {
                     Class<?> punch = Class.forName("com.upgradearsenal.ClientPunch");
-                    java.lang.reflect.Method[] tests = {punch.getDeclaredMethod("punching"),
-                            punch.getDeclaredMethod("reinforced"), punch.getDeclaredMethod("pvp")};
+                    java.lang.reflect.Method[] tests = {punch.getDeclaredMethod("reinforced"), punch.getDeclaredMethod("pvp")};
                     for (java.lang.reflect.Method m : tests) {
                         m.setAccessible(true);
                     }

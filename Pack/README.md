@@ -219,6 +219,26 @@ items, endgame-only loot, and items whose meaning lives in components (a blank s
 baits, Caja Negacion, the sewing kit) stay in the catalogue at the price Upgrader computes. Upgrader has no per-mod or
 per-tag blacklist, so the list is by item id; **a new earned item must be added here.**
 
+## Dedicated server (2026-12-05)
+
+A server installed from the CurseForge zip used to stop at start-up: the CurseForge format cannot mark a mod
+client-only, so the server got every client mod, and several of them (Zoomify, Punchy, Polytone, Smooth Swapping,
+Sounds) touch client classes while loading (`NoClassDefFoundError: net/minecraft/client/KeyMapping$Category` for
+Zoomify). Two fixes, both in the release:
+
+- **Server zip.** `python Pack/tools/build_server_pack.py` builds `UsableModpack/<stem>-Server.zip` from the `.mrpack`:
+  the mods the index marks for a server (`env.server` not `unsupported`, 66 files plus the 4 bundled jars), each taken
+  from a local copy with the index's sha1 or downloaded from its pinned URL and checked against its sha512, plus the
+  overrides, `SERVER-README.txt` and `client-only-mods.txt`. `--check` only lists what would go in.
+- **Server guard.** `Pack/overrides/mods/shonen-server-guard-1.0.0.jar` (source `Pack/serverguard/`, built by
+  `python Pack/tools/build_server_guard.py`) is an early FML mod-file reader with a higher priority than NeoForge's
+  own. On a dedicated server it hands back a jar whose `[[mods]]` id is in its `client-only-mods.txt` (the 43
+  client-only mods of `extra_mods.json`) as an empty library, so the mod never loads; on a client it does nothing.
+  Rebuild it whenever a client-only mod is added. Tested 2026-12-05: a dedicated server with all 111 mods of the
+  CurseForge zip starts, and a client with the full pack joins it (`ToTest/server_guard_join.png`).
+
+Zoomify itself is also out of the pack now (`left_out_after_testing`).
+
 ## Overrides
 
 | File | Change | Why |

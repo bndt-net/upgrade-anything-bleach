@@ -70,6 +70,9 @@ public final class VfxClient {
                         payload.scale(), payload.color(), payload.ticks());
                 return;
             }
+            // Hyorinmaru's moves also get real 3D ice (client/vfx/VfxIce); every other kind returns at once
+            com.bleachmod.client.vfx.VfxIce.onPlay(VfxClientHooks.serverRelease(kind, payload.color()), payload.x(), payload.y(),
+                    payload.z(), payload.dx(), payload.dy(), payload.dz(), payload.scale(), payload.color(), null);
             // ice wings are worn: a server call attaches them to whoever stands there (Captain Hitsugaya)
             if (kind == VfxKind.ICE_WINGS
                     && VfxClientHooks.attachWings(payload.x(), payload.y(), payload.z(), payload.scale(), payload.color())) {
@@ -88,12 +91,21 @@ public final class VfxClient {
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent event) -> VfxClientHooks.onSubmit(event));
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent.AfterLevel event) -> VfxClientHooks.onAfterLevel(event));
         NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) -> VfxClientHooks.registerCommands(event));
+        // The weather a Bankai brings, sky and air half (pass 7b, client/vfx/VfxWeather): sky, clouds, fog, snowfall.
+        NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent event) -> com.bleachmod.client.vfx.VfxWeather.onExtract(event));
+        NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFogColor event) -> com.bleachmod.client.vfx.VfxWeather.onFogColor(event));
+        NeoForge.EVENT_BUS.addListener((ViewportEvent.RenderFog event) -> com.bleachmod.client.vfx.VfxWeather.onFog(event));
         // The Quincy bow's charge: motes, glow, the light round the archer, the release (client/vfx/VfxBowCharge, VfxBowLight).
         modBus.addListener((RegisterRenderPipelinesEvent event) -> com.bleachmod.client.vfx.VfxBowLight.registerPipelines(event));
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
                 BleachMod.id("bow_charge"), com.bleachmod.client.vfx.VfxBowCharge::renderScreen));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> com.bleachmod.client.vfx.VfxBowCharge.tick());
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent.AfterLevel event) -> com.bleachmod.client.vfx.VfxBowLight.onAfterLevel(event));
+        // Real 3D ice for Hyorinmaru (client/vfx/VfxIce): shards, pillars, the dragon on its projectile, Daiguren's wings.
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> com.bleachmod.client.vfx.VfxIce.tick());
+        NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> com.bleachmod.client.vfx.VfxIce.onJoin(event));
+        NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent event) -> com.bleachmod.client.vfx.VfxIce.onExtract(event));
+        NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent event) -> com.bleachmod.client.vfx.VfxIce.onSubmit(event));
         // Dev only: the scripted screenshot run, armed by <game folder>/vfxshots/script.txt (see client/vfx/VfxShots).
         VfxClientHooks.armShotsIfAsked();
     }
@@ -129,6 +141,7 @@ public final class VfxClient {
         if (kind == null || feet == null) {
             return;
         }
+        com.bleachmod.client.vfx.VfxIce.preview(kind, wielder, feet, yawDeg, pitchDeg);
         Entity player = wielder;
         Vec3 look = Vec3.directionFromRotation(pitchDeg, yawDeg);
         float yaw = yawDeg * Mth.DEG_TO_RAD;

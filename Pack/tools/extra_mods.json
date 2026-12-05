@@ -6,6 +6,7 @@
   "iris": "Iris 1.11.7 is the only Iris for 26.3; current Sodium (0.9.3+) declares it incompatible and Distant Horizons 3.4.0 crashes against it.",
   "complementary-reimagined": "Shader pack; needs Iris.",
   "euphoria-patches": "Patches the Complementary shader; needs Iris.",
+  "zoomify": "Client-only, and a dedicated server that loads it stops at start-up (NoClassDefFoundError: net/minecraft/client/KeyMapping$Category). The CurseForge zip cannot mark a mod client-only, so it is left out of the pack (owner request 2026-12-05).",
   "chunks-fade-in": "Upstream 3.0.29 crashes on world join with Distant Horizons 3.4.0 (its Distant Horizons mixins target the 3.3.x renderer). Not listed as a Modrinth download; a patched build that fixes it is in Pack/patched-mods/chunksfadein/ and can be bundled under overrides/mods (see bundled_builds)."
  },
  "bundled_builds": [
@@ -1948,26 +1949,6 @@
     "fileID": 8935497,
     "page": "https://www.curseforge.com/minecraft/mc-mods/yacl/files/8935497",
     "file_name": "yet_another_config_lib_v3-3.9.7+26.3-neoforge.jar",
-    "matched_by": "file name and size match"
-   }
-  },
-  {
-   "project": "zoomify",
-   "title": "Zoomify",
-   "dependency_only": false,
-   "version": "2.17.1+mc26.3",
-   "path": "mods/zoomify-2.17.1+mc26.3-universal.jar",
-   "client": "required",
-   "server": "unsupported",
-   "url": "https://cdn.modrinth.com/data/w7ThoJFB/versions/x1VV74PR/zoomify-2.17.1%2Bmc26.3-universal.jar",
-   "size": 580539,
-   "sha1": "d8ec7d073d20ad570590bc5190eff1afb66d01de",
-   "sha512": "f1f66b905c651bb54b51c22c39cc49073bc59b326e78994dc739396327bb9c50bdc7d4ee07047465339938ee54b039e988d4993a240b5773f846718f7593c746",
-   "curseforge": {
-    "projectID": 574741,
-    "fileID": 9833303,
-    "page": "https://www.curseforge.com/minecraft/mc-mods/zoomify/files/9833303",
-    "file_name": "zoomify-2.17.1-mc26.3-universal.jar",
     "matched_by": "file name and size match"
    }
   },

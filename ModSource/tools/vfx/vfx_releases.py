@@ -301,10 +301,7 @@ RELEASES = [
           col=("$c", "ICE_WHITE", "ICE_DEEP"), alpha=0.95),
         M("helix", t=13, r=(1.0, 2.2), len=6.2, turns=1.25, w=0.2, reveal=6, life=22, band="SOFT",
           col=("WHITE", "WHITE", "NONE"), alpha=0.8, sec=True),
-        P(t=(18, 19), spr="SEGMENT", fr=3, at=(-0.2, 6.5, 2.5), life=20, size=(0.5, 1.3, "OUT_BACK"),
-          col=("ICE_WHITE", "$c"), a=(1, 0.05, 0.3), glow=True),
-        P(t=(18, 19), spr="SEGMENT", fr=3, at=(-0.2, 6.5, 2.5), life=20, size=(0.55, 1.4, "OUT_BACK"),
-          col="ICE_DEEP", a=(0.7, 0.05, 0.3)),
+        # the dragon itself is VfxIce's 3D ice blocks (pass 11); the flat head sprite that stood here is gone
         P(t=(13, 15), n=14, spr="FLAKE", fr=2, shape=("ring", 0.8, 1.4), h=(0, 2.4), v=(0.2, 0.45),
           vu=(0.05, 0.2), grav=0.03, drag=0.9, life=(14, 20), size=(0.17, 0.09, "LINEAR"), col=("WHITE", "$c"),
           a=(1, 0, 0.4), glow=True, fc="vel"),

@@ -673,3 +673,61 @@ Also in this pass: `vfx_defs.E` no longer shadows its `flat` argument (every eff
 - **Faint tier-B lights.** `HAKUREN`'s cone was lost at night: power 1.2 to 2.1, life 16 to 22, a halo at the blade, and a second point light on the ground where the ice lands (6 forward, radius 7.5). `DIRTY_BOOTS`' ring was a thin line: radius 3 to 4.2, power 1 to 1.9, a halo, and the kick's flash at the feet. The other cones were raised a step (`LICHT_REGEN` 1.2 to 1.8 with a halo, `HOLLOW_ROAR` 0.7 to 1.1). Quick moves (Empowered Hit, arrows, steps) are unchanged. The sheet shows both before (`vfx_pass9.BEFORE_LIGHTS`, not generated) and after at night, and after at dusk; the night scene is the same blocks under a cold moon.
 - **Dark Ceros.** A dark tint (the Horned Hollow's black-red `0x14080F`, Cero Oscuras' black-green `0x0E3A1E`) now charges and lands as a black body with an edge in its colour, as it already flew. New layer field `tone` (`"dark"` / `"bright"`; `VfxGraph.DARK_ONLY` / `BRIGHT_ONLY`, decided by `VfxGraph.dark`, the same test as `resolve`): `CERO_CHARGE` gets an alpha-blended black orb, a coloured ring for its edge, a ring of crackle and the spike in the edge colour, and a black release frame ringed in colour; `CERO_IMPACT` gets a black frame, a black heart for 8 ticks, a blended dark dome with a coloured rim and a dark inner shell, and `ink` at the screen edges. The layers that lit the middle (the orb's additive colour, the white spike, the white frames, the white inner shell) are `tone="bright"`: a bright Cero is exactly as before. Sheet: `vfx_mob_cero.png` (`preview_pass8.py cero`).
 - **Sklaverei** has its own effect (`SKLAVEREI`, above).
+
+## Pass 10: a release and an attack look of its own for every Shikai (2026-12-05)
+
+The owner asked for "the same visual expansion" the Bankai got in pass 9 for the Shikai releases and attacks. Each Shikai release and each main Shikai attack now has its own big-moment shape in `big_moment.fsh` (shapes 17 to 32), from `tools/vfx/vfx_pass10.py`. They are smaller than the Bankai bursts (radius 1 to 2.6 blocks, shorter lives, never `grand`). Shapes that ride their shot (`gRides`, bit 2 of `Extra.w`) follow the projectile; a standing aimed shape tilts with the aim. Offline sheets: `ToTest/shikai_bursts.png`, `ToTest/shikai_attacks.png` (`preview_pass10.py`).
+
+| Kind | Big at tick | Shape | What it is |
+|---|---|---|---|
+| `REL_ZANGETSU` | 12 | 17 zangetsu r1.1 h7.5, 1.3 s | blue-white Reiatsu column with flickering tongues; the dark cleaver rises at his side |
+| `REL_SENBONZAKURA` | 13 | 18 sakura r1.4 h3.4, 1.5 s | the blade comes apart into 3 pink petal streams that spiral up, then scatter |
+| `REL_HYORINMARU` | 13 | 19 dragon r1.2 h5.5, 1.5 s | water dragon coils up round him, rears its horned head, freezes from 0.4 s |
+| `REL_SHIRAYUKI` | 5 | 20 moon r2.4 h3.0, 1.7 s | moon circle drawn on the ground; a pale wall of light rises at 0.5 s |
+| `REL_ZABIMARU` | 12 | 21 fangs r1.0 h2.0, 1.0 s | 8 fanged segments lash out, the tip sweeps round him at chest height |
+| `REL_RYUJIN_JAKKA` | 10 | 22 flame r1.0 h6.0, 1.4 s | the blade stands, then bursts into a pillar of flame |
+| `REL_SHINSO` | 5 | 23 extend r1.0 len 13, 0.5 s | one flat blade shoots out along his facing and back; a ring off the hilt |
+| `REL_BENIHIME` | 12 | 24 net r2.6 hemisphere, 1.4 s | crimson diamond-lattice net thrown up round her |
+| `REL_SUZUMEBACHI` | 6 | 25 sting r1.0 h1.1, 0.7 s | striped stinger at the hand; a 4-petal crest flashes open at its point |
+| `GETSUGA_TRAIL` / `GETSUGA_IMPACT` | 0 | 26 getsuga | slanted crescent riding the shot; on landing it widens and thins, with an arc and a ground ring |
+| `PETAL_CONE` | 0 | 27 petals reach 8.5 | 4 petal streams wound round the aim |
+| `ICE_DRAGON_TRAIL` / `ICE_IMPACT` | 0 | 28 ice_dragon, 29 ice_bloom | ice dragon riding the shot; on landing an ice bloom of 7 spikes that cracks at 0.35 s |
+| `TSUKISHIRO` | 0 | 20 moon r2.5 h9 | moon circle at the target, a wall of cold light at tick 10 |
+| `ZABIMARU_LASH` | 0 | 30 whip, len = reach | segmented whip out along the aim and back |
+| `FLAME_WAVE_TRAIL` / `FLAME_IMPACT` | 0 | 31 flame_wave, 22 flame | curved wall of flame riding the shot; a small flame pillar where it lands |
+| `SHINSO_EXTEND` | 0 | 23 extend, len = reach | the blade extends to the target and back |
+| `NAKE_TRAIL` / `NAKE_IMPACT` | 0 | 32 nake, 24 net sphere | crimson diamond bolt shedding rings; a crimson net bursting into a sphere |
+| `FLASH_STING` | end | 25 sting | stinger and crest where the dash ends |
+
+## Pass 11: real 3D ice for Hyorinmaru (2026-12-05)
+
+The owner asked for "actual 3d blocks of ice". `client/vfx/VfxIce.java` draws translucent box and prism meshes with the vanilla ice, packed ice and blue ice sprites (entity-translucent on the block atlas), shaded per face, block light at least 8, with a glint pass (a highlight streak toward a sky light and a cyan rim on faces seen edge-on). Fixed pools (320 pieces, 8 dragons, 8 wing pairs), aged on the client tick, held during hit-stop. Triggered from `VfxTimeline.play`, the payload handler and `VfxClient.preview`; the same kind at the same spot plays once per tick. Tuning: the `ICE_*` constants in `VfxTune`. Debug: `/bleachvfx ice <dragon|lance|shards|pillars|mark|spires|coil|wings|tsurara|encase|eruption|all>`.
+
+| Trigger | 3D ice |
+|---|---|
+| ice dragon projectile (`bleachmod:spirit_projectile` showing `ice_dragon`) | 22 tumbling ice blocks along its path with a serpent sway and crystal spines, a head built of blocks (skull, snout, opening jaw, horns, barbels, crest); breaks into cube shards when the shot ends |
+| Ryusenka projectile | spinning crystal lance with 4 fins and 8 trailing blocks; an 8-petal ice flower where it lands, shattering after 26 ticks |
+| `ICE_IMPACT` | 14 cubes and splinters that fall, bounce and fade (skipped where a dragon just broke) |
+| `ICE_SHATTER` | 7 cube shards out of the spirit-ice block's own volume |
+| `ICE_ERUPTION` | shards thrown up and 5 crystal stubs (the server's spike blocks are unchanged) |
+| `SENNEN_HYORO_MARK` | 10 ice stubs round the ring |
+| `SENNEN_HYORO_CLOSE` / `BOSS_SENNEN_HYORO` | 8 hexagonal pillars slam out of the ground, lean in until their points meet over the target, hold 34 ticks, shatter |
+| `FREEZE_ENCASE` | crystals close round the frozen target, break after 40 ticks |
+| `TSURARA_VOLLEY` | 7 icicles fly in a fan and shatter on the first block or at the end of their range |
+| `REL_HYORINMARU` | the block dragon coils up round the wielder and breaks at the top |
+| `REL_DAIGUREN` | a ring of 10 spires rising one after another, and the wings |
+| `ICE_WINGS`, or holding `daiguren_hyorinmaru` | two fans of 8 flat crystal feathers that unfold and flap, a 5-link swaying ice tail; fold and shatter when put away; hidden in the wielder's own first person |
+
+## Pass 7b: the Bankai weather changes the sky (2026-12-05)
+
+Pass 7 was only a particle field, and it never played for Tensa Zangetsu or for a Bankai sword without the `bleachmod:spirit` component (creative tab, `/give`, `/test`): `VfxWatch.spirit()` now falls back to the item id, as the server's `ZanpakutoItem.spiritOf` does. The weather now also changes the sky, clouds and fog and brings real precipitation (`client/vfx/VfxWeather.java`): sky and cloud colour through `ExtractLevelRenderStateEvent` (overworld skies, scaled by daylight), fog colour through `ViewportEvent.ComputeFogColor` (open air only), fog distance through `ViewportEvent.RenderFog` (atmospheric fog only, only ever closer), and vanilla snow columns added to the extracted weather state, in any biome. Strength = the field's eased fade x distance to the wielder (full to 16, none at 48) x `bankaiWeather` (1 = half). The wielder in first person gets their own fog at 0.55 strength, never ending nearer than 44 blocks. Each field also runs denser, plus a wider copy within 24 blocks (not Tensa). Debug: `/bleachvfx weather <daiguren|hakka|kageyoshi|zanka|tensa|off> [seconds]`; screenshot script line `weather NAME`.
+
+| Bankai | Sky / clouds | Fog (colour, start to end at full) | Precipitation | Field |
+|---|---|---|---|---|
+| Daiguren Hyorinmaru | grey `0x8A949F` (85 %), sun, moon and stars 90 % hidden, clouds grey | cold blue-white `0xB4C8DC`, 2 to 36 | vanilla snow within 12 blocks of the wielder, thinning to none at 20; rain there turns to snow | x1.7, wider copy x1.9 |
+| Hakka no Togame | pale `0xDDE5EC` (80 %), clouds white | white `0xEEF3F8`, 0 to 18 | fine still snow (45 % of columns, 0.3x fall speed) | x1.8, wider copy x1.8 |
+| Senbonzakura Kageyoshi | slight pink `0xF2B4C8` (22 %) | pink haze `0xF0C2D2`, 20 to 110 | none | x1.6, wider copy x1.75 |
+| Zanka no Tachi | orange `0xE08646` (55 %) | dry orange haze `0xD48A52`, 8 to 64 | rain and snow stop within 12 blocks | x1.5, wider copy x1.7 |
+| Tensa Zangetsu | dark red-black `0x2C080B` (85 %), 80 % hidden | dark `0x180507`, 2 to 30 | none | x1.4, no wider copy |
+
+Not done yet: Hyoten Hyakkaso's ring-shaped hole in the clouds; a real heat-shimmer distortion for Zanka. Vanilla draws snow columns only within 16 blocks of the camera, so a viewer farther off sees the sky and fog only.

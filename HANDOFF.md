@@ -1,8 +1,26 @@
 # Handoff: Bleach: Soul Reaper (`bleachmod`)
 
-Updated 2026-12-04, 11:25. Read `CLAUDE.md` first: it has the project facts, lanes, roles, model-per-task table, disciplines and shared hooks. This file only says where the work stands.
+Updated 2026-12-05, 05:00. Read `CLAUDE.md` first: it has the project facts, lanes, roles, model-per-task table, disciplines and shared hooks. This file only says where the work stands.
 
-## Checkpoint 2026-12-04, 23:15: release `v0.1.0-preview6`, pack Shonen Awakening 2.5.2 (read this first)
+## Checkpoint 2026-12-05, 05:00: release `v0.1.0-preview7` (read this first)
+
+`CHANGELOG.md` has the details. **Nobody has played any build yet.**
+
+**State.** Release commit on `main`, pushed, tagged `v0.1.0-preview7`. `UsableMod/bleachmod-0.1.0.jar` sha1
+`464d5377…`; `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` from `bleach-addons` at `ed8e1ef` (30 patches, sha1
+`1d335fa6…`). Release files: the CurseForge zip, the `.mrpack`, the new server zip and the jar.
+
+**New:** Shikai looks (`big_moment.fsh` 17 to 32, `vfx_pass10.py`), 3D ice for Hyorinmaru (`VfxIce`), Bankai weather
+that changes sky, fog and snow (`VfxWeather`), the server guard (`Pack/serverguard/`) and server zip
+(`build_server_pack.py`), Zoomify out, no Empowered Hits tag. `Design/VFX.md` passes 10, 11 and 7b. Screenshot
+script line `weather NAME [KIND]` (`VfxShots`).
+
+**Known:** Hyoten Hyakkaso's hole in the clouds and Zanka's heat shimmer are not built. Weather untested in
+multiplayer and with Iris. Rebuild the server guard (`build_server_guard.py`) whenever a client-only mod is added.
+**Never `git worktree remove` a worktree with junctions in it before `rmdir`-ing them:** on 2026-12-04 that deleted
+`References/` (restored from git where possible; `UI/bossbar_refs` is lost).
+
+## Checkpoint 2026-12-04, 23:15: release `v0.1.0-preview6`, pack Shonen Awakening 2.5.2 (older)
 
 `CHANGELOG.md` has the details. **Nobody has played any build yet.**
 

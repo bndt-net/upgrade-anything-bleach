@@ -1065,3 +1065,9 @@ _merge(PASS8)
 from vfx_pass9 import augment as augment9  # noqa: E402
 
 augment9(EFFECTS)
+
+# Pass 10 (vfx_pass10.py): the Shikai releases and the main Shikai attacks get their own big-moment silhouettes
+# (big_moment.fsh shapes 17-32), smaller than the Bankai ones, with rings, arcs and particles for a stronger travel and hit.
+from vfx_pass10 import augment as augment10  # noqa: E402
+
+augment10(EFFECTS)

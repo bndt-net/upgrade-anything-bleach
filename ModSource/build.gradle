@@ -66,6 +66,8 @@ neoForge {
         packClient {
             client()
             gameDirectory = project.file('run-pack')
+            // -Pjoin=host:port connects straight to a server (Minecraft's own quick play), for join tests.
+            if (project.hasProperty('join')) programArguments.addAll '--quickPlayMultiplayer', project.property('join')
         }
 
         // A server inside a copy of the pack's server mods (run-pack-server/, git-ignored). With

@@ -1,5 +1,8 @@
 package com.bleachmod.client.vfx;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
 import com.bleachmod.vfx.VfxKind;
@@ -305,7 +308,35 @@ final class VfxWatch {
             return null;
         }
         Object value = stack.get(spiritType);
-        return value instanceof String s ? s : null;
+        if (value instanceof String s) {
+            return s;
+        }
+        // no component: the item's own spirit, as the server's ZanpakutoItem.spiritOf falls back to it (a sword from the
+        // creative tab, /give or the gallery, and Zangetsu, whose swords never carry one)
+        return SWORD_SPIRIT.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+    }
+
+    /** The spirit of each Zanpakuto item by id, matching combat's ZanpakutoSpirit item ids (sealed, Shikai, Bankai). */
+    private static final Map<Identifier, String> SWORD_SPIRIT = swordSpirits(
+            "zangetsu", "zanpakuto_sealed", "zangetsu", "tensa_zangetsu",
+            "hyorinmaru", "hyorinmaru_sealed", "hyorinmaru", "daiguren_hyorinmaru",
+            "sode_no_shirayuki", "sode_no_shirayuki_sealed", "sode_no_shirayuki", "hakka_no_togame",
+            "senbonzakura", "senbonzakura_sealed", "senbonzakura", "senbonzakura_kageyoshi",
+            "zabimaru", "zabimaru_sealed", "zabimaru", "hihio_zabimaru",
+            "ryujin_jakka", "ryujin_jakka_sealed", "ryujin_jakka", "zanka_no_tachi",
+            "shinso", "shinso_sealed", "shinso", "kamishini_no_yari",
+            "benihime", "benihime_sealed", "benihime", "benihime_aratame",
+            "suzumebachi", "suzumebachi_sealed", "suzumebachi", "jakuho_raikoben");
+
+    /** Groups of four: spirit id, then its sealed, Shikai and Bankai item ids. */
+    private static Map<Identifier, String> swordSpirits(String... groups) {
+        HashMap<Identifier, String> map = new HashMap<>();
+        for (int i = 0; i + 3 < groups.length; i += 4) {
+            for (int j = 1; j <= 3; j++) {
+                map.put(Identifier.fromNamespaceAndPath("bleachmod", groups[i + j]), groups[i]);
+            }
+        }
+        return map;
     }
 
     private static boolean isItem(ItemStack stack, Identifier id) {

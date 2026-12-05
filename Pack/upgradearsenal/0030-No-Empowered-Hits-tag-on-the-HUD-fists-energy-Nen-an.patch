@@ -1,0 +1,55 @@
+From ed8e1efd247e9fb6fc4c52b742fc727fc36cfedd Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 04:45:24 -0800
+Subject: [PATCH] No Empowered Hits tag on the HUD (fists energy, Nen and pact
+ tags removed)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/ClientPunch.java  | 21 +++++--------------
+ 1 file changed, 5 insertions(+), 16 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ClientPunch.java b/src/main/java/com/upgradearsenal/ClientPunch.java
+index 0dca63d..c12f376 100644
+--- a/src/main/java/com/upgradearsenal/ClientPunch.java
++++ b/src/main/java/com/upgradearsenal/ClientPunch.java
+@@ -85,31 +85,20 @@ public final class ClientPunch {
+         return ClientUiState.ext != null && ClientUiState.ext.pvp();
+     }
+ 
+-    /** Label and colour of the "strikes are on" tag for each of our paths. */
+-    private static final String FISTS_ENERGY = "CE EMPOWERED HITS", FISTS_NEN = "NEN EMPOWERED HITS", FISTS_PACT = "HEAVENLY EMPOWERED HITS";
+-    private static final int FISTS_NEN_RGB = 0xFFE08A, FISTS_PACT_RGB = 0xE6E2D8;
+-
+     /**
+-     * Small tags under the crosshair for what is switched on: the empowered strikes in the player's own power ("CE EMPOWERED HITS",
+-     * "NEN EMPOWERED HITS", "HEAVENLY EMPOWERED HITS"), "REINFORCED", whatever an outside path reports ({@link AwakenPaths#tags}), and a red "PVP".
++     * Small tags under the crosshair for what is switched on: "REINFORCED", whatever an outside path reports
++     * ({@link AwakenPaths#tags}), and a red "PVP". Empowered strikes have no tag (owner request 2026-12-05: that text
++     * must not show at all); the R key's sound says it switched.
+      */
+     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.player == null || mc.gui.hud.isHidden() || mc.player.isSpectator() || mc.gui.screen() != null) return;
+         if (mc.gui.hud.getDebugOverlay().showDebugScreen()) return;
+-        boolean fists = punching(), war = pvp(), guard = reinforced();
++        boolean war = pvp(), guard = reinforced();
+         String[] outside = ClientUiState.has() ? ClientOutside.tags() : new String[0];
+-        if (!fists && !war && !guard && outside.length == 0) return;
++        if (!war && !guard && outside.length == 0) return;
+         float cx = g.guiWidth() / 2f, y = g.guiHeight() / 2f + 9f;
+         float s = 0.75f;
+-        float pulse = 0.75f + 0.25f * (float) Math.sin(System.currentTimeMillis() / 220.0);
+-        if (fists) {
+-            String path = ClientUiState.path();
+-            boolean nen = path.equals(Nen.PATH), pact = path.equals("pact");
+-            ClientUiDraw.textC(g, mc.font, nen ? FISTS_NEN : pact ? FISTS_PACT : FISTS_ENERGY, cx, y,
+-                    ClientUiDraw.argb(pulse, nen ? FISTS_NEN_RGB : pact ? FISTS_PACT_RGB : Punch.IMPACT_A), s, true);
+-            y += 8f;
+-        }
+         if (guard) {
+             ClientUiDraw.textC(g, mc.font, "REINFORCED", cx, y, ClientUiDraw.argb(0.85f, 0x8FD3FF), s, true);
+             y += 8f;
+-- 
+2.49.0.windows.1
+

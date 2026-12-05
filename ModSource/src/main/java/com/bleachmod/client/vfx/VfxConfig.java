@@ -39,8 +39,9 @@ public final class VfxConfig {
                         "the pressure vignette ...). They stay out of the middle of the view. 0 = off, 1 = subtle, 2 = full.")
                 .translation("bleachmod.configuration.screenEffects")
                 .defineInRange("screenEffects", 2, 0, 2);
-        BANKAI_WEATHER = b.comment("The weather some Bankai bring around their wielder (Senbonzakura's drifting petals, Hyorinmaru's snow, Shirayuki's",
-                        "frost haze, Ryujin Jakka's embers, Tensa Zangetsu's black Reiatsu). 0 = off, 1 = light (half), 2 = full.")
+        BANKAI_WEATHER = b.comment("The weather some Bankai bring around their wielder (Senbonzakura's drifting petals and pink haze, Hyorinmaru's",
+                        "grey sky, snowfall and cold fog, Shirayuki's white freezing fog, Ryujin Jakka's embers, orange sky and dry air,",
+                        "Tensa Zangetsu's black Reiatsu and dark red sky). 0 = off, 1 = light (half), 2 = full.")
                 .translation("bleachmod.configuration.bankaiWeather")
                 .defineInRange("bankaiWeather", 2, 0, 2);
         ATTACK_LIGHTS = b.comment("Attacks light up the world around them in their colour for a moment (a Cero lighting the ground as it flies,",
