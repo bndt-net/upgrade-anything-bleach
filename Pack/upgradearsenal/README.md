@@ -1,12 +1,11 @@
 # Upgrade Arsenal: bleach-addons
 
-Twenty-six patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `3641320`,
+Twenty-seven patches on top of Upgrade Arsenal 1.5.0 (`main` at `a3592df`), branch `bleach-addons` (tip `bf35c6f`,
 2026-12-04). Some are additive hooks that Bleach: Soul Reaper uses (with nothing registered, Upgrade Arsenal behaves as
 before); the rest change the pack's own look, quests, structures and creatures. The patches carry their textures and
 models, so they are large (about 21 MB together; `bleach-addons.bundle` is 11 MB).
 
-The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 111 MB, built 2026-12-04
-13:06 from a clean checkout of the tip, sha1 `21f638f62deb36fb4a9ee663f9d6a9912d59a541`). `Pack/tools/build_packs.py` puts it in both pack files.
+The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (git-ignored, 111 MB, built 2026-12-04 20:25 from a clean checkout of the tip, sha1 `b25f0071615bb5047d3e5682038220461823b86c`). `Pack/tools/build_packs.py` puts it in both pack files.
 
 | Patch | What it does |
 |---|---|
@@ -36,6 +35,7 @@ The jar built from the tip is `ModSource/libs/upgradearsenal-1.5.0-bleach.jar` (
 | `0024` | **AwakenPaths.reveal** with names and icons: an outside path's roll plays the pack's card reel (`Net.Reveal`, `ClientUiRevealScreen`); the six-argument `reveal` delegates to it. Test screen `ui screen reveal_outside [0-3] [plain]` |
 | `0025` | Inventory: the Guide and Quests buttons hide while the recipe book's tabs would cover them (GUI widths 379 to 464) |
 | `0026` | **Outside paths count**: `Progress.level(ServerPlayer)` is `Scaling.level` for a holder of an outside path and is what arcs, Domains, level quests, the arena, veils, habitats, relic gates and Dabura read; `AwakenPaths.renown` hands reward renown (not kill renown) to the path; `AwakenPaths.sightOutput` gives Cursed Sight their number; `Protect.guard` keeps techniques, craters and explosions off another mod's blocks. New Game Plus still refuses an outside path |
+| `0027` | Live-check fixes: `/titan spawn` works again (`TitanMobs` no longer adds a Titan twice), and a button label wider than its button is drawn smaller (`ClientUiScreen.button`; the Artifacts screen's Enhance buttons) |
 
 Patches 0016 to 0022 were committed on 2026-12-04 between 10:40 and 11:10 from the working tree of several sessions.
 Patches 0023 to 0026 were committed later that day and are after `v0.1.0-preview4`; the self-test below has not been

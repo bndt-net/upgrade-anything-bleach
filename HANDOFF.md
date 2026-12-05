@@ -2,7 +2,30 @@
 
 Updated 2026-12-04, 11:25. Read `CLAUDE.md` first: it has the project facts, lanes, roles, model-per-task table, disciplines and shared hooks. This file only says where the work stands.
 
-## Checkpoint 2026-12-04, 11:25: release `v0.1.0-preview4` (read this first; the sections below are older)
+## Checkpoint 2026-12-04, 20:35: release `v0.1.0-preview5` (read this first; the sections below are older)
+
+`CHANGELOG.md` says what changed, what was tested and what is known to be wrong. `ToTest/README.md` is what the owner
+should try; **nobody has played any build yet**.
+
+**State.** Sources commit `20305b1`, release commit on `main`, pushed, tagged `v0.1.0-preview5`. Jars built from clean
+clones of the committed tips: `UsableMod/bleachmod-0.1.0.jar` (sha1 `79bf73e4…`) and
+`ModSource/libs/upgradearsenal-1.5.0-bleach.jar` from `bleach-addons` at `bf35c6f` (27 patches, sha1 `b25f0071…`).
+Pack files in `UsableModpack/` and on the GitHub release.
+
+**New:** mob attacks for every Hollow and two signatures for each of the 17 bosses (`Design/MobAttacks.md`), the
+Reiatsu Goggles, effect passes 7 to 9 (Bankai weather, mob attack effects, attack lights and big moments in shaders),
+the live-check tools (`devtest/CommandCheck`, `client/devtest/ShotKeys`, run targets `packClient` / `packServer` with
+git-ignored copies of the pack in `ModSource/run-pack*`; how to run them is in `ToTest/parts/live-check.md`).
+
+**Left out on purpose, uncommitted:** another session's wildlife work (Upgrade Arsenal `Wild7*` / `Wild8*` files and
+their assets, `Pack/docs/Wildlife.md`, `Research/ResearchLibrary.md`, `ToTest/parts/hxh-more-passive-mobs.md`,
+`aot-jjk-passive-mobs.md`). It is not in either jar.
+
+**Open with the owner:** New Game Plus for a Reiatsu player, skill-tree depth, pack death drops.
+
+**Next:** the owner plays `ToTest/README.md`; the power wheel, pause menu and the look of the attacks need a person.
+
+## Checkpoint 2026-12-04, 11:25: release `v0.1.0-preview4` (older)
 
 `CHANGELOG.md` says what changed, what was tested and what is known to be wrong. `ToTest/README.md` is what the owner
 should try in the game; **nobody has played any build yet**, so that list is the next step, not more features.

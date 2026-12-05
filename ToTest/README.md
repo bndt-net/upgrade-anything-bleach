@@ -61,8 +61,8 @@ These decide whether anything else can be tested. Stop and report at the first f
 | 17 | Structures further apart, and still enough of them (needs a new world) | `structure-spacing.md` | 4 |
 | 18 | Pack integration (quests, HUD, charm slots), terrain marks, far terrain wait, held weapons, sounds, boss bars, loot rule | `main.md` | 12 |
 
-Not in this version: `hxh-contents.md` has nothing to test, and six lists are for the release after
-`v0.1.0-preview4`:
+Not in this version: `hxh-contents.md` has nothing to test, and six lists are new in `v0.1.0-preview5`
+(the release after `v0.1.0-preview4`):
 
 - `new-structures.md`: four new structures, one per anime (the Menos Rift, Yasohachi Bridge, Kite's Survey Camp, the
   Cadet Corps Training Ground), and the skill tree without its inventory icon.

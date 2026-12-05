@@ -1,7 +1,7 @@
 From 38e28f993050b0f48095015caaee3d0b59c75d3b Mon Sep 17 00:00:00 2001
 From: bndt-net <57233929+bndt-net@users.noreply.github.com>
 Date: Fri, 4 Dec 2026 11:06:57 -0800
-Subject: [PATCH 22/26] Structures further apart: 128 / 80 blocks, vanilla
+Subject: [PATCH 22/27] Structures further apart: 128 / 80 blocks, vanilla
  surface places count, deep places of other mods do not, cavern buildings keep
  clear
 

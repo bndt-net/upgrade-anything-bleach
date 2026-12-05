@@ -10,12 +10,106 @@ changes as patches).
 
 | Release | Date | Pack | Bleach mod | Upgrade Arsenal | Minecraft / NeoForge |
 |---|---|---|---|---|---|
+| `v0.1.0-preview5` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` (27 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview4` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` (22 patches) | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview3` | 2026-12-04 | Shonen Awakening 2.5.0 | 0.1.0 | 1.5.0 + `bleach-addons` | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview2` | 2026-12-03 | Upgrade Anything 2.5.0-preview | 0.1.0 | 1.5.0 + Compendium patch | 26.3 / 26.3.0.118 |
 | `v0.1.0-preview1` | 2026-12-03 | Upgrade Anything 2.4.1 (PvP) | 0.1.0 | 1.4.1 (stock) | 26.3 / 26.3.0.118 |
 
 The Bleach mod's version number stays 0.1.0 through the previews; the release name tells builds apart.
+
+---
+
+## v0.1.0-preview5 (2026-12-04)
+
+Every Hollow and boss now fights with its own moves, the Reiatsu Goggles let anyone see spiritual pressure, the
+attacks light up the scene, and every role has a move on all four power keys. This release also covers the work
+committed after preview 4 (`d0774ad`, `a6099d5`) and a live check of the whole pack. What to try in the game is in
+`ToTest/README.md`; nobody has played this build.
+
+### Shonen Awakening: Bleach
+
+**Mob attacks** (`Design/MobAttacks.md`)
+- Every regular Hollow has one unique attack with a wind-up, an animation and an effect: Fishbone D's shock line,
+  Hexapodus's leap, Acidwire's acid pool, Shrieker's leeches, Grand Fisher's hair, the Gillians' Cero, stomp and
+  tongue, Hooleer's fog, Runuganga's sand hand, and one each for the five Adjuchas. The Arrancar, Jidanbo and a
+  hostile Soul Reaper have one too.
+- The 17 bosses (five Vasto Lordes, five captains, four Espada, three Privaron Espada) have two signatures and a
+  regular attack each, with a released form's own moves. Signatures alternate; the hit lands 0.4, 0.8 or 1.2 s after
+  the wind-up, so stepping out in time means no damage.
+- A mob's Cero is the player's Cero in the mob's colour; the black-red and black-green ones charge and land with a
+  black core.
+- Weapons on the models: Baraggan's axe, the Horned Hollow's sword, Hitsugaya's sword in hand, Nnoitra's tongue, Soi
+  Fon's Raikoben launcher, the Evolving Gillian's tongue.
+
+**Reiatsu Goggles**
+- A helmet (leather, two glass panes, a Reishi Crystal, an iron or copper ingot) that shows auras and Hollows and,
+  for what you look at, its name, spiritual pressure and a word from "Faint" to "Overwhelming"; a sneaking player
+  reads "Hidden". Works without the Reiatsu awakening, and only for sight: a Hollow still cannot touch you.
+
+**Powers** (from `d0774ad` and `a6099d5`)
+- Every role has a move on each power key at every stage, with Sneak variants; the Hollow Mask is Sneak + Z.
+- Charged moves gather before they fire; the Hollow's Cero grows by stage and leaves a trail.
+- Attack poses for the player, the Hollow stage look, the role roll on the pack's card reel, redrawn 3D Quincy bows.
+- Quests for all four roles; Titan kills pay spirit XP; protected structures and pack gates count a Reiatsu player.
+
+**Effects**
+- Every move has its own effect (passes 5, 6 and 8); Bankai weather (pass 7).
+- Pass 9: hits and shots light the ground and walls in their colour; Bankai releases, Gran Rey Cero, a stage-4 Cero
+  and the big boss moves drain colour, send a shock ring and flash. Two client options, "Big moments" and "Attack
+  lights"; the layer switches itself off under Iris or Oculus. Sklaverei has its own effect.
+
+### Upgrade Arsenal 1.5.0, branch `bleach-addons` (patches `0023` to `0027`, tip `bf35c6f`)
+
+- `0023`: three new structures (Yasohachi Bridge, Kite's Survey Camp, Cadet Corps Training Ground).
+- `0024`: an outside path's roll plays the pack's card reel.
+- `0025`: the inventory's Guide and Quests buttons hide under the recipe book's tabs.
+- `0026`: level gates, reward renown, Cursed Sight and structure protection reach an outside path.
+- `0027`: `/titan spawn` works again (every kind used to answer "could not be spawned there"); a button label too
+  wide for its button is drawn smaller (the Artifacts screen's Enhance buttons ran together).
+
+### Pack
+
+- A Distant Horizons default with its garbage-collector chat warning off, shipped through Default Options
+  (`overrides/config/defaultoptions/extra/config/DistantHorizons.toml`); a fresh install no longer opens with five
+  lines of warning in chat.
+
+### Modpack files changed since preview 4
+
+| File (under `Pack/` unless noted) | Change |
+|---|---|
+| `overrides/config/defaultoptions/extra/config/DistantHorizons.toml` | New: Distant Horizons default, chat GC warning off |
+| `upgradearsenal/0023` to `0027-*.patch`, `bleach-addons.bundle`, `README.md` | Five new patches, tip `bf35c6f`; `0001` to `0022` changed only in their "n/27" count line |
+| `UsableMod/bleachmod-0.1.0.jar` (repo root) | Rebuilt from this release's sources (26.9 MB, sha1 `79bf73e4…`) |
+| `ToTest/` (repo root) | New parts: `key-powers.md`, `powers-and-looks.md`, `new-structures.md`, `pack-seams.md`, `mob-attacks-and-goggles.md`, `live-check.md` |
+| Inside the pack file: `overrides/mods/upgradearsenal-1.5.0-bleach.jar` | Rebuilt from `bleach-addons` at `bf35c6f` |
+| Release files | `Shonen-Awakening-2.5.0-CurseForge.zip`, `Shonen-Awakening-2.5.0.mrpack`, `bleachmod-0.1.0.jar` |
+
+### Tested
+
+- **Built from the commit, not the working folder:** both jars come from clean checkouts (Bleach at `20305b1`,
+  Upgrade Arsenal at `bf35c6f`), so other sessions' unfinished work is not in them.
+- **Bleach game tests** beside the new Upgrade Arsenal jar: all 60 pass. The log has the same 21 caught "could not
+  record the Reiatsu path" lines as preview 4 (stand-in players with no pack channel).
+- **Live check of the full pack** (106 mods; `ToTest/parts/live-check.md`): the client reaches the title screen and a
+  world; about 340 commands of both mods ran as a stand-in operator on a server copy with no crash and no error in
+  the log, including the full `/test` gallery (2,472 steps); a scripted client took 24 screenshots of the Awakening
+  screen, the HUD and skill tree of all four roles, the quest, Artifacts, squad, Compendium and Handbook screens, and
+  the goggles. The three defects it found are fixed (`0027` and the Distant Horizons default) and were checked again
+  in the client.
+- **Pack files:** both archives open cleanly and hold the tested jars (bleachmod 26,906,470 bytes, sha1
+  `79bf73e48dc527691da83ce1cdb53bee7924483f`; Upgrade Arsenal 111,387,255 bytes, sha1
+  `b25f0071615bb5047d3e5682038220461823b86c`).
+- **Not repeated for this build:** Upgrade Arsenal's `runSelfTest`.
+
+### Known issues
+
+- **Nobody has played this build.** The mob attacks, the goggles' aura look, the attack lights (tuned from drawn
+  previews) and the shaders (never compiled by a game outside the client run) are judged only in pictures.
+- **Not reachable by script:** the power wheel (a held key) and the pause menu.
+- **Existing profiles keep their keys:** JourneyMap's map stays on J (also spirit sense) until its key is reset.
+- The Menos Rift still does not generate; everything under "Known issues" of preview 4 still stands unless named
+  above.
 
 ---
 

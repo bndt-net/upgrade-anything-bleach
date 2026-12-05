@@ -1,7 +1,7 @@
 From 25d44d187e707d315fddc7a53da8242f122b6ae5 Mon Sep 17 00:00:00 2001
 From: bndt-net <57233929+bndt-net@users.noreply.github.com>
 Date: Fri, 4 Dec 2026 04:27:46 -0800
-Subject: [PATCH 09/26] Quests: richer rewards on every path, steps with extras
+Subject: [PATCH 09/27] Quests: richer rewards on every path, steps with extras
  and Quests.settle for other mods' paths
 
 Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

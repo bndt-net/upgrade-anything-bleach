@@ -1,0 +1,54 @@
+From bf35c6feacc25c281cad7ce25cdf409e17ff4171 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 20:23:49 -0800
+Subject: [PATCH 27/27] Live-check fixes: /titan spawn works again, button
+ labels fit their buttons
+
+- TitanMobs.create no longer adds a Titan a second time. Creatures.spawn already adds it, and the old check
+  (level.getEntity(id) == null) sees only entities in loaded, visible sections, so the second add was refused as a
+  duplicate UUID and every /titan spawn answered "The Titan could not be spawned there".
+- ClientUiScreen.button draws a label smaller when it is wider than its button (the Artifacts screen's "Enhance x1"
+  and "To next level" ran into each other).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/main/java/com/upgradearsenal/ClientUiScreen.java | 4 +++-
+ src/main/java/com/upgradearsenal/TitanMobs.java      | 7 ++++---
+ 2 files changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ClientUiScreen.java b/src/main/java/com/upgradearsenal/ClientUiScreen.java
+index 75f339d..8d5532d 100644
+--- a/src/main/java/com/upgradearsenal/ClientUiScreen.java
++++ b/src/main/java/com/upgradearsenal/ClientUiScreen.java
+@@ -82,7 +82,9 @@ public abstract class ClientUiScreen extends Screen {
+         ClientUiDraw.nine(g, ClientUiDraw.PANEL_TIP, x, y, w, h, 6f, 1f / 6f, argb(enabled ? 1f : 0.5f, 0xFFFFFF));
+         if (hover) ClientUiDraw.rectAdd(g, x + 2f, y + 2f, w - 4f, h - 4f, argb(0.16f, rgb));
+         int col = !enabled ? ClientUiTheme.TEXT_FAINT : hover ? 0xFFFFFF : ClientUiDraw.lerpRgb(rgb, 0xFFFFFF, 0.55f);
+-        ClientUiDraw.textC(g, this.font, label, x + w / 2f, y + (h - 8f) / 2f + 0.5f, argb(1f, col), 1f, true);
++        // A label wider than its button is drawn smaller rather than spilling over its neighbour.
++        float scale = Math.min(1f, (w - 6f) / Math.max(1, this.font.width(label)));
++        ClientUiDraw.textC(g, this.font, label, x + w / 2f, y + (h - 8f * scale) / 2f + 0.5f, argb(1f, col), scale, true);
+         return hover;
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/TitanMobs.java b/src/main/java/com/upgradearsenal/TitanMobs.java
+index f93fd16..84cf683 100644
+--- a/src/main/java/com/upgradearsenal/TitanMobs.java
++++ b/src/main/java/com/upgradearsenal/TitanMobs.java
+@@ -374,9 +374,10 @@ public final class TitanMobs {
+         m.addTag(TAG);
+         m.addTag(k.tag());
+         if (custom) wire(m, k, brain(m));
+-        if (!custom || level.getEntity(m.getId()) == null) {
+-            if (!level.addFreshEntity(m)) return null;
+-        }
++        // Creatures.spawn has already added its mob. Asking level.getEntity(id) is no proof either way: it sees only
++        // entities in loaded, visible sections, so it missed fresh Titans, the second add was refused as a duplicate
++        // UUID and every /titan spawn reported failure.
++        if (!custom && !level.addFreshEntity(m)) return null;
+         return m;
+     }
+ 
+-- 
+2.49.0.windows.1
+
