@@ -120,7 +120,7 @@ public final class SpiritSense {
      * Reiatsu 5: {@link SpiritPressure#senseRating}, the same rule Hollows notice a player by.
      */
     public static boolean aware(Player player) {
-        if (CombatHooks.alwaysNoticed(player)) return true;
+        if (CombatHooks.alwaysNoticed(player) || CombatHooks.seesSpirits(player)) return true;
         return SpiritPressure.senseRating(player, Progression.get(player)) >= SpiritPressure.NOTICEABLE_RATING;
     }
 

@@ -21,12 +21,14 @@ public final class Anim {
     // ------------------------------------------------------------------ names (Design/HollowRoster.md, Design/Factions.md)
     public static final String IDLE = "misc.idle", WALK = "move.walk", FLY = "move.fly";
     public static final String STRIKE = "attack.strike", CAST = "attack.cast", SPECIAL = "attack.special", SLAM = "attack.slam";
+    /** A boss's second signature (Design/MobAttacks.md); a model without it plays attack.special. */
+    public static final String SPECIAL2 = "attack.special2";
     public static final String HURT = "misc.hurt", ROAR = "misc.roar", DIE = "misc.die", KONSO = "misc.konso";
     public static final String CHALLENGE = "misc.challenge", YIELD = "misc.yield", RELEASE = "misc.release";
 
     // ------------------------------------------------------------------ synced action states
     public static final byte NONE = 0, A_STRIKE = 1, A_CAST = 2, A_SPECIAL = 3, A_HURT = 4, A_ROAR = 5, A_CHALLENGE = 6,
-            A_YIELD = 7, A_RELEASE = 8, A_SLAM = 9;
+            A_YIELD = 7, A_RELEASE = 8, A_SLAM = 9, A_SPECIAL2 = 10;
 
     /** Name played for an action state. */
     public static String nameOf(byte action) {
@@ -40,6 +42,7 @@ public final class Anim {
             case A_YIELD -> YIELD;
             case A_RELEASE -> RELEASE;
             case A_SLAM -> SLAM;
+            case A_SPECIAL2 -> SPECIAL2;
             default -> IDLE;
         };
     }
@@ -47,6 +50,7 @@ public final class Anim {
     /** Nearest existing animation to try when one is missing. Ends at misc.idle; idle itself has no fallback. */
     private static String fallbackOf(String name) {
         return switch (name) {
+            case SPECIAL2 -> SPECIAL;
             case SPECIAL, SLAM -> STRIKE;
             case CAST -> STRIKE;
             case RELEASE -> ROAR;

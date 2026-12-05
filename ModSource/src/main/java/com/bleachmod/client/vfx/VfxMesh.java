@@ -583,6 +583,12 @@ final class VfxMesh {
             bx = o.x + o.dx * ahead;
             by = o.y + o.dy * ahead;
             bz = o.z + o.dz * ahead;
+            if (o.graph != null && o.graph.travel > 0) {
+                // a travelling origin: back along its last step by the part of the tick not yet drawn
+                bx = o.x + o.tvx * (partial - 1f);
+                by = o.y + o.tvy * (partial - 1f);
+                bz = o.z + o.tvz * (partial - 1f);
+            }
         }
         float h = Mth.sqrt(b.fx * b.fx + b.fz * b.fz);
         float sx = h < 1.0e-4f ? 1f : -b.fz / h, sz = h < 1.0e-4f ? 0f : b.fx / h;

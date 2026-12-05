@@ -47,6 +47,15 @@ public final class CombatHooks {
     }
 
     /**
+     * Reiatsu Goggles on the head: this player sees Hollows and Plus souls (they are sent to them), whatever their
+     * spirit sense, path or awakening. Sight only, not contact: whether Hollows notice or can touch the wearer is
+     * unchanged. Both sides (the head slot is synced to every client).
+     */
+    public static boolean seesSpirits(Player player) {
+        return Goggles.worn(player);
+    }
+
+    /**
      * Multiplier on the distance from which Hollows notice this player: 1.5 with Kenpachi's Bells, times 0.75 in all
      * four pieces of Urahara's outfit, else 1.
      */

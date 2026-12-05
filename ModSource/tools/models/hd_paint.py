@@ -652,7 +652,9 @@ def same_layout(m):
     if (disk["description"]["texture_width"], disk["description"]["texture_height"]) != (m.tex_w, m.tex_h):
         return False
     # by bone name: Blockbench may write the bones of a hand-edited model in another order
-    a = {b["name"]: [c.get("uv") for c in b.get("cubes", [])] for b in disk["bones"]}
+    import geo_patch                                  # a weapon bone geo_patch.py added to a hand-made model
+    extra = geo_patch.WEAPONS.get(m.id, {}).get("bone")
+    a = {b["name"]: [c.get("uv") for c in b.get("cubes", [])] for b in disk["bones"] if b["name"] != extra}
     b = {b["name"]: [c.get("uv") for c in b.get("cubes", [])] for b in mine["bones"]}
     return a == b
 
@@ -714,6 +716,9 @@ def main(argv):
         p = os.path.join(tdir, mid + ".png")
         if not write or geo.guarded(p, handmade):
             tex.save(p, optimize=False)
+            import geo_patch
+            if write and mid in geo_patch.WEAPONS:
+                geo_patch.paint(mid)                  # the weapon geo_patch.py added keeps its pixels
         else:
             note = "  (texture is listed in handmade.txt: kept)"
         p = os.path.join(tdir, mid + "_glowmask.png")

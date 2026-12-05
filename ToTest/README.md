@@ -61,7 +61,7 @@ These decide whether anything else can be tested. Stop and report at the first f
 | 17 | Structures further apart, and still enough of them (needs a new world) | `structure-spacing.md` | 4 |
 | 18 | Pack integration (quests, HUD, charm slots), terrain marks, far terrain wait, held weapons, sounds, boss bars, loot rule | `main.md` | 12 |
 
-Not in this version: `hxh-contents.md` has nothing to test, and four lists are for the release after
+Not in this version: `hxh-contents.md` has nothing to test, and six lists are for the release after
 `v0.1.0-preview4`:
 
 - `new-structures.md`: four new structures, one per anime (the Menos Rift, Yasohachi Bridge, Kite's Survey Camp, the
@@ -72,6 +72,12 @@ Not in this version: `hxh-contents.md` has nothing to test, and four lists are f
   attack poses, and the screen fixes from the UI check.
 - `pack-seams.md`: where the two mods meet. Pack gates and rewards for a Reiatsu player, Titan kills, pressure on
   pack mobs, sight both ways, Titan form, friends spared, death, the Recall Talisman, protected structures.
+- `live-check.md`: an automated run of every command of both mods and a screenshot tour of the screens in the full
+  pack. What passed, the three defects it fixed (`/titan spawn`, the Artifacts buttons, a chat warning on joining),
+  and what is still for a person.
+- `mob-attacks-and-goggles.md`: the Reiatsu Goggles, a mob's Cero drawn like the player's in its own colour, one
+  unique attack for each regular Hollow, two signatures and a regular attack for each of the 17 bosses, all with
+  wind-ups, animations and effects.
 
 With that later build three statements above and in `create-style-multiblock.md` change: N is no longer the mask
 (the Hollow Mask is Sneak + Z; N is each role's fourth move), the role roll plays the card reel instead of spinning

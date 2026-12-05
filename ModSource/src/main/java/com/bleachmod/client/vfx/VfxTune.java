@@ -126,10 +126,32 @@ public final class VfxTune {
     /** Pass 6 screen passes (big_moment.fsh flags 16 and 32): how long a release's pressure ripple and an impact's slot last. */
     public static final float RIPPLE_SECONDS = 0.9f;
     public static final float INVERT_SECONDS = 0.15f;
+    /** Pass 9: a Cero impact at this scale or larger is a tier-A strike (a Gillian's; the stage-4 Hollow's 1.95). */
+    public static final float BIG_CERO_SCALE = 1.9f;
+    /** Pass 9: attack lights (VfxLight) under reduced motion are this bright. */
+    public static final float LIGHT_REDUCED = 0.55f;
+    /** Pass 9: an attack light's radius grows with the effect's scale, but never past this many times its own. */
+    public static final float LIGHT_SCALE_MAX = 2.5f;
     // Kido Shakkaho (pass 6): the red ball's palette.
     public static final int SHAKKAHO_RED = 0xFF3A1E;
     /** Zanjutsu steel (pass 6): the sealed blade's grey, matching the combat lane's ZANJUTSU_STEEL tint. */
     public static final int STEEL_GREY = 0xB8C2CC;
+    // Pass 8 (mob and boss attacks): fixed accents, and each kind's own colour when the caller passes none (the callers
+    // pass the mob's colour, Design/MobAttacks.md).
+    public static final int SAND = 0xD8B878;
+    public static final int SAND_DARK = 0x7A5C34;
+    public static final int BLOOD = 0x9A0E1C;
+    public static final int MOB_BONE = 0xE8DFC8;
+    public static final int HARRIBEL_YELLOW = 0xF2D23A;
+    public static final int BARAGGAN_PURPLE = 0x5A2A7A;
+    public static final int KENPACHI_YELLOW = 0xF2E04A;
+    public static final int STARRK_BLUE = 0x7FB8FF;
+    public static final int DORDONI_GREEN = 0x9FE09F;
+    public static final int CIRUCCI_VIOLET = 0xA868E8;
+    public static final int NNOITRA_GOLD = 0xE8C547;
+    public static final int GRIMMJOW_BLUE = 0x3FA9FF;
+    public static final int WHITE_CRIMSON = 0xC0102A;
+    public static final int GANTEN_ORANGE = 0xFF8A2A;
     /** ENCROACHMENT: the trial's progress (0 to 1) from which the links circle at the middle and at the last step. */
     public static final float ENCROACH_MID = 0.34f, ENCROACH_LATE = 0.67f;
 
@@ -144,6 +166,45 @@ public final class VfxTune {
     public static final int GLOBAL_PARTICLE_CAP = 2399;
     /** Hard cap on simultaneously running effect timelines; the oldest is dropped. */
     public static final int MAX_INSTANCES = 96;
+
+    // ------------------------------------------------------------------------------------------------ ambient Bankai weather (pass 7)
+    /**
+     * Ambient aura (the weather a Bankai brings: petals, snow, frost haze, embers, black Reiatsu): spawns per second
+     * (= per 20-tick cycle) per source at full density. Played in addition to the body aura; see {@link VfxAmbient}.
+     */
+    public static final int BUDGET_AMBIENT = 140;
+    /** At most this many ambient fields run at once (the nearest); the rest are not played. */
+    public static final int AMBIENT_MAX_SOURCES = 6;
+    /** Fields that may run at full density together; with more in view each gets SHARE / count of it. */
+    public static final float AMBIENT_SHARE = 2f;
+    /** Full density within this distance of the camera, falling linearly to {@link #AMBIENT_FAR_DENSITY} at the cull distance. */
+    public static final double AMBIENT_FULL_DISTANCE = 12;
+    public static final float AMBIENT_FAR_DENSITY = 0.3f;
+    /** The wielder's own field seen in first person (the space at the eye is also kept clear, {@link #FIELD_CLEAR_FP}). */
+    public static final float AMBIENT_FP_DENSITY = 0.6f;
+    /** Density under reduced motion (the fast streams, marked reduced, are also dropped). */
+    public static final float AMBIENT_REDUCED_DENSITY = 0.6f;
+    /** Ticks after the release before the field starts (the release burst reads first), then fade in / out lengths. */
+    public static final int AMBIENT_DELAY = 24;
+    public static final int AMBIENT_FADE_IN = 22;
+    public static final int AMBIENT_FADE_OUT = 20;
+
+    /** Field emitter: the share of particles scattered loose over the whole field instead of in a cluster. */
+    public static final float FIELD_LOOSE = 0.12f;
+    /** The field's anchor chases its wielder by this fraction a tick (lags about a second when running). */
+    public static final float FIELD_LAG = 0.06f;
+    /** The anchor jumps straight to the wielder beyond this many blocks (teleport, respawn). */
+    public static final float FIELD_SNAP = 16f;
+    /**
+     * The cluster centres shift along the wind by this fraction of the field radius at full gust: negative = upwind, so
+     * the drift carries the field across the wielder and stretches it out downwind.
+     */
+    public static final float FIELD_SKEW = -0.25f;
+    /** In first person nothing of a field is spawned within this many blocks (horizontally) of the wielder. */
+    public static final float FIELD_CLEAR_FP = 1.8f;
+    /** The shared wind: mean heading (radians), and how far a gust lifts (fraction of its push). */
+    public static final float WIND_BASE = 0.6f;
+    public static final float WIND_LIFT = 0.25f;
 
     // ------------------------------------------------------------------------------------------------ distance
     /** Beyond this the effect is skipped entirely. */

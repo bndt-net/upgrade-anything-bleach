@@ -81,17 +81,16 @@ public class HollowEntity extends Monster implements BleachAnimatable {
     int animTicks;
     int meleeCooldown;
     int shotCooldown = 40;
-    int specialCooldown = 60;
+    /** Cooldown of the unique attack (a boss's first signature) and of a boss's second signature. */
+    int specialCooldown = HollowKind.FIRST_SIGNATURE_DELAY;
+    int special2Cooldown = HollowKind.FIRST_SIGNATURE2_DELAY;
+    /** The boss signature used last (never the same twice in a row while the other is ready). */
+    HollowKind.Move lastSignature;
     int summonCooldown = HollowKind.SUMMON_INTERVAL / 2;
-    /** Ticks left of a Cero (or other shot) charge-up; fires at zero. */
-    int charging;
-    /** Ticks left of a leap or pounce in the air; hits the target once on contact. */
-    int leaping;
-    /** Ticks left of a charge or blade rush, and its fixed direction. */
-    int dashing;
-    double dashX, dashZ;
-    /** Entities already struck by the current dash. */
-    final java.util.Set<Integer> dashHits = new java.util.HashSet<>();
+    /** The attack in progress (wind-up, hit, follow-through), or null: one at a time, see {@link Pending}. */
+    Pending move;
+    /** What outlasts a hit: acid pools, bleeding cuts ({@link HollowMoves#tickLingers}). */
+    final List<HollowMoves.Linger> lingers = new ArrayList<>();
     /** Summoned by a Hooleer: no drops, no rewards. */
     boolean summoned;
     /** Roar bookkeeping: had a target last tick, cooldown, boss half-health roar done. */
@@ -104,6 +103,45 @@ public class HollowEntity extends Monster implements BleachAnimatable {
     private boolean showcaseMode;
     /** Fights in a Proving Pit run: no loot, no Kan (the pit pays at the gong). */
     private boolean pit;
+
+    /**
+     * A move in progress (Design/MobAttacks.md section 1). Started by {@link HollowMoves#start}, ticked by
+     * {@link HollowCombatGoal} through {@link HollowMoves#tickMove}: the Hollow neither walks (unless the move carries it)
+     * nor starts another attack until it ends, and it is dropped without its hit if the Hollow dies, loses its target,
+     * roars or becomes a /test exhibit.
+     */
+    static final class Pending {
+        final HollowKind.Move move;
+        final LivingEntity target;
+        /** Where the move was aimed when it started: the target's feet then, and the flat direction to them. */
+        final Vec3 aimPos;
+        Vec3 aimDir;
+        /** Tick of the hit and of the end, counted from the start. */
+        final int hit, end;
+        int age;
+        /** Per-move state: phase, a tick mark, a counter, a point and a direction (blade, wave, hold), distance gone. */
+        int step, mark, count;
+        Vec3 point, dir;
+        double travelled;
+        /** Damage the Hollow took while it holds (Sung-Sun lets go when hit hard). */
+        float taken;
+        /** Entities this move already struck (a run, a wave and a blade hit each once). */
+        final java.util.Set<Integer> struck = new java.util.HashSet<>();
+
+        Pending(HollowKind.Move move, LivingEntity target, Vec3 aimPos, Vec3 aimDir, int hit, int end) {
+            this.move = move;
+            this.target = target;
+            this.aimPos = aimPos;
+            this.aimDir = aimDir;
+            this.hit = hit;
+            this.end = end;
+        }
+    }
+
+    /** True while an attack is in progress. */
+    boolean busy() {
+        return this.move != null;
+    }
 
     public HollowEntity(EntityType<? extends HollowEntity> type, Level level) {
         super(type, level);
@@ -214,7 +252,8 @@ public class HollowEntity extends Monster implements BleachAnimatable {
         this.showcaseMode = true;
         setNoAi(true);
         setTarget(null);
-        this.charging = this.dashing = this.leaping = 0;
+        HollowMoves.cancel(this);
+        this.lingers.clear();
         this.animTicks = 0;
         this.entityData.set(ANIM, ANIM_NONE);
         this.entityData.set(SHOWCASE, animation == null ? "" : animation);
@@ -227,8 +266,9 @@ public class HollowEntity extends Monster implements BleachAnimatable {
         List<String> list = new ArrayList<>(List.of(Anim.IDLE, Anim.WALK));
         if (k.flies()) list.add(Anim.FLY);
         list.add(Anim.STRIKE);
-        if (k.shot != HollowKind.Shot.NONE && k.shot != HollowKind.Shot.WATER_SLASH) list.add(Anim.CAST);
+        if (k.shot != HollowKind.Shot.NONE) list.add(Anim.CAST);
         if (k.hasSignature()) list.add(Anim.SPECIAL);
+        if (k.signature2() != null) list.add(Anim.SPECIAL2);
         list.add(Anim.HURT);
         if (k.tier >= 2) list.add(Anim.ROAR);
         list.add(Anim.DIE);
@@ -342,10 +382,12 @@ public class HollowEntity extends Monster implements BleachAnimatable {
         if (this.meleeCooldown > 0) this.meleeCooldown--;
         if (this.shotCooldown > 0) this.shotCooldown--;
         if (this.specialCooldown > 0) this.specialCooldown--;
+        if (this.special2Cooldown > 0) this.special2Cooldown--;
         if (this.summonCooldown > 0) this.summonCooldown--;
         if (this.roarCooldown > 0) this.roarCooldown--;
-        if (this.animTicks > 0 && --this.animTicks == 0 && this.charging <= 0) this.entityData.set(ANIM, ANIM_NONE);
+        if (this.animTicks > 0 && --this.animTicks == 0) this.entityData.set(ANIM, ANIM_NONE);
         HollowMoves.tickPassive(this, level);
+        if (!this.lingers.isEmpty()) HollowMoves.tickLingers(this, level);
         // Spirit sense: a player who is no longer noticeable slips out of sight.
         if (getTarget() instanceof Player p && (!SpiritSense.senses(this, p) || SpiritSense.crownSpares(this, p))) setTarget(null);
         // Kenpachi's Bells and Grand Fisher's lure: noticed from farther than the follow range.
@@ -358,7 +400,7 @@ public class HollowEntity extends Monster implements BleachAnimatable {
         LivingEntity target = getTarget();
         boolean hasTarget = target != null && target.isAlive();
         // Gillian class and above roar when they first see a target; bosses also at half health.
-        if (hasTarget && !this.hadTarget && kind().tier >= 2 && this.roarCooldown <= 0 && this.charging <= 0
+        if (hasTarget && !this.hadTarget && kind().tier >= 2 && this.roarCooldown <= 0 && !busy()
                 && (anim() == ANIM_NONE || anim() == ANIM_HURT)) {
             roar(level, false);
         }
@@ -372,8 +414,7 @@ public class HollowEntity extends Monster implements BleachAnimatable {
     /** misc.roar, a loud roar, and (Vasto Lordes) the boss roar shock ring. */
     void roar(ServerLevel level, boolean halfHealth) {
         this.roarCooldown = ROAR_COOLDOWN;
-        this.charging = 0;
-        this.dashing = 0;
+        HollowMoves.cancel(this);
         getNavigation().stop();
         playAnim(Anim.A_ROAR, ROAR_TICKS);
         CreatureSounds.playVoiced(this, CreatureSounds.roar(kind()));
@@ -393,7 +434,7 @@ public class HollowEntity extends Monster implements BleachAnimatable {
         }
     }
 
-    /** Boss roar tint per Vasto Lorde (Design/VFX.md: in the boss's colour). */
+    /** Boss roar tint per Vasto Lorde (Design/VFX.md: in the boss's colour; their attacks use {@link HollowKind#color}). */
     int bossColor() {
         return switch (kind()) {
             case VASTO_HARRIBEL -> 0xE8C547;
@@ -416,8 +457,10 @@ public class HollowEntity extends Monster implements BleachAnimatable {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (kind().has(HollowKind.Special.WEAK_TO_WATER) && isInWaterOrRain()) amount *= HollowKind.WATER_DAMAGE_FACTOR;
+        float before = getHealth();
         boolean hurt = super.hurtServer(level, source, amount);
-        if (hurt && isAlive() && anim() == ANIM_NONE && this.charging <= 0 && !this.showcaseMode) playAnim(ANIM_HURT, HURT_TICKS);
+        if (hurt && this.move != null) this.move.taken += Math.max(0f, before - getHealth());
+        if (hurt && isAlive() && anim() == ANIM_NONE && !busy() && !this.showcaseMode) playAnim(ANIM_HURT, HURT_TICKS);
         return hurt;
     }
 
@@ -439,6 +482,8 @@ public class HollowEntity extends Monster implements BleachAnimatable {
     @Override
     public void die(DamageSource source) {
         boolean wasDead = this.dead;
+        HollowMoves.cancel(this);
+        this.lingers.clear();
         super.die(source);
         if (wasDead || !this.dead || !(level() instanceof ServerLevel level)) return;
         ItemStack weapon = source.getWeaponItem();

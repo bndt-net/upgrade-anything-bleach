@@ -542,5 +542,16 @@
   "technique.bleachmod.tenchi_kaijin": "Tenchi Kaijin",
   "technique.bleachmod.extending_sweep": "Extending Sweep",
   "technique.bleachmod.nigeki_kessatsu": "Nigeki Kessatsu",
-  "technique.bleachmod.shunko_strike": "Shunko"
+  "technique.bleachmod.shunko_strike": "Shunko",
+  "item.bleachmod.reiatsu_goggles": "Reiatsu Goggles",
+  "item.bleachmod.reiatsu_goggles.tooltip.1": "Worn: see Hollows and Plus souls, and every spiritual pressure near you as an aura",
+  "item.bleachmod.reiatsu_goggles.tooltip.2": "Reads the true depth: a hidden or sealed presence still shows, drawn pale",
+  "item.bleachmod.reiatsu_goggles.tooltip.3": "Look at a being to read its pressure. No awakening needed",
+  "hud.bleachmod.goggles.word.0": "Faint",
+  "hud.bleachmod.goggles.word.1": "Present",
+  "hud.bleachmod.goggles.word.2": "Heavy",
+  "hud.bleachmod.goggles.word.3": "Crushing",
+  "hud.bleachmod.goggles.word.4": "Overwhelming",
+  "hud.bleachmod.goggles.none": "No pressure",
+  "hud.bleachmod.goggles.hidden": "Hidden"
 }

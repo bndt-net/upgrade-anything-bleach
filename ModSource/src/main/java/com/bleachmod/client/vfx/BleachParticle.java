@@ -74,6 +74,8 @@ public class BleachParticle extends SingleQuadParticle {
     float fall;
     float curl;
     float curlPhase;
+    /** Push from the shared wind ({@link VfxField#windX} ...) a tick. */
+    float wind;
     boolean attract;
     double attractX, attractY, attractZ;
     float attractK;
@@ -195,6 +197,12 @@ public class BleachParticle extends SingleQuadParticle {
                 zd += (attractZ - z) * attractK;
             }
             yd -= fall;
+            if (wind != 0f) {
+                // the shared gusting wind (VfxField): a whole field drifts and turns together
+                xd += VfxField.windX * wind;
+                yd += VfxField.windY * wind;
+                zd += VfxField.windZ * wind;
+            }
             if (curl != 0f) {
                 // flame curl: a steady lift plus a slow sideways lick
                 yd += curl * 0.006f;

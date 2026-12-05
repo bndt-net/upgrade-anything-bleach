@@ -29,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
  * clad (release 1 or 2) or a Hollow's Resurreccion plates (release 2, from the moment its release locks them on);</li>
  * <li>keeps the ice wings on whoever holds {@code bleachmod:daiguren_hyorinmaru}, and attaches server-called ice wings
  * to the nearest living entity (Captain Hitsugaya), extending them while the server keeps calling;</li>
+ * <li>keeps the weather some Bankai bring (pass 7, {@link VfxAmbient}) around their wielder;</li>
  * <li>and, for the local player only, the Koryu drift while in {@code bleachmod:dangai}.</li>
  * </ul>
  * A player first seen (login, coming into view, respawn) is silent for {@link VfxTune#WATCH_GRACE_TICKS} so that a form
@@ -68,6 +69,7 @@ final class VfxWatch {
         ClientLevel level = mc.level;
         if (level == null) {
             WATCHED.clear();
+            VfxAmbient.clear();
             return;
         }
         clock++;
@@ -161,6 +163,9 @@ final class VfxWatch {
                     VfxTimeline.keep(w.form, KEEP);
                 }
             }
+            // --- the weather a Bankai brings (pass 7), on top of the body aura; a Soul Reaper's Bankai only
+            boolean bankai = visible && w.release == 2 && !data.isHollow() && !data.isQuincy() && !data.isFullbringer();
+            VfxAmbient.watch(player, bankai ? VfxAmbient.graphFor(spirit) : null, d, self, clock);
             // --- Daiguren Hyorinmaru's ice wings, on whoever holds it
             if (visible && isItem(player.getMainHandItem(), DAIGUREN_ID)) {
                 if (!VfxTimeline.running(w.wings)) {
@@ -176,6 +181,7 @@ final class VfxWatch {
                 w.wings = null;
             }
         }
+        VfxAmbient.tick(clock);
         ObjectIterator<Int2ObjectMap.Entry<Watch>> it = WATCHED.int2ObjectEntrySet().fastIterator();
         while (it.hasNext()) {
             if (it.next().getValue().stamp != clock) {
@@ -309,6 +315,7 @@ final class VfxWatch {
     static void clear() {
         WATCHED.clear();
         CALLED.clear();
+        VfxAmbient.clear();
         koryu = null;
     }
 

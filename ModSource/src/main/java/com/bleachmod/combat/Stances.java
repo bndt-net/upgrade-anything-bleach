@@ -415,7 +415,7 @@ public final class Stances {
         SENSE.add(player.getUUID());
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, player.getSoundSource(), 0.5f, 1.9f);
         say(player, "sense_on", name("sense", keys));
-        render(player, level);
+        render(player, level, Goggles.worn(player));
         return CombatStats.COOLDOWN_STANCE;
     }
 
@@ -458,17 +458,23 @@ public final class Stances {
         return CombatStats.SENSE_SCALE_MIN + (CombatStats.SENSE_SCALE_MAX - CombatStats.SENSE_SCALE_MIN) * (float) Math.pow(share, 0.8);
     }
 
-    /** Draws every nearby aura for this viewer only. */
-    private static void render(ServerPlayer viewer, ServerLevel level) {
+    /**
+     * Draws every nearby aura for this viewer only. {@code trueSight} (Reiatsu Goggles, {@link Goggles}): every being
+     * is read by its true rating ({@link Goggles#trueRating}), so a hidden or sealed presence still shows, in
+     * {@link CombatStats#GOGGLES_HIDDEN_COLOR}. Reikaku and the goggles share this one pass: a viewer with both gets
+     * one set of auras.
+     */
+    static void render(ServerPlayer viewer, ServerLevel level, boolean trueSight) {
         double range = CombatStats.SENSE_RANGE;
         AABB box = viewer.getBoundingBox().inflate(range);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, box,
                 e -> e != viewer && e.isAlive() && !e.isSpectator() && e.distanceToSqr(viewer) <= range * range)) {
-            int rating = senseRating(entity);
+            int rating = trueSight ? Goggles.trueRating(entity) : senseRating(entity);
             if (rating <= 0 || !SpiritPressure.perceives.test(viewer, entity)) {
                 continue;
             }
-            Vfx.play(level, entity.position(), VfxKind.AURA, Vec3.ZERO, senseScale(rating), senseColor(entity), p -> p == viewer);
+            int color = trueSight && Goggles.hidden(entity) ? CombatStats.GOGGLES_HIDDEN_COLOR : senseColor(entity);
+            Vfx.play(level, entity.position(), VfxKind.AURA, Vec3.ZERO, senseScale(rating), color, p -> p == viewer);
         }
     }
 
@@ -526,7 +532,7 @@ public final class Stances {
             }
         }
         if (SENSE.contains(id) && player.tickCount % CombatStats.SENSE_INTERVAL == 0) {
-            render(player, level);
+            render(player, level, Goggles.worn(player)); // with goggles on, one pass with true sight (Goggles skips its own)
         }
     }
 

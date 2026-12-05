@@ -324,7 +324,53 @@ public enum VfxKind {
     /** Kido Shakkaho bursting: position = where it lands. */
     SHAKKAHO_IMPACT,
     /** A Heilig Pfeil striking (client-side, when an arrow ends against something): position = the hit, direction = flight. */
-    REISHI_IMPACT;
+    REISHI_IMPACT,
+
+    // ---- pass 8: mob and boss attacks (Design/MobAttacks.md section 5, Design/VFX.md "Pass 8"). Colour = the mob's;
+    // direction length = reach where the attack runs along a line; scale 1 = a person-sized mob.
+    MOB_CLEAVER_SHOCK,
+    MOB_LEG_STAB_RING,
+    MOB_ACID_SPLASH,
+    MOB_SCREECH_RING,
+    MOB_HAIR_TENDRIL,
+    MOB_STOMP_QUAKE,
+    MOB_TONGUE_SPEAR,
+    MOB_ABYSS_BREATH,
+    MOB_SAND_HAND,
+    MOB_PANTHER_STREAK,
+    MOB_LONG_RAKE,
+    MOB_CHARGE_DUST,
+    MOB_HORN_IMPACT,
+    MOB_KICK_BURST,
+    MOB_COIL_BIND,
+    MOB_AXE_SLAM,
+    BOSS_OLA_AZUL,
+    BOSS_CASCADA,
+    BOSS_RESPIRA,
+    BOSS_SENESCENCIA,
+    BOSS_WING_DIVE,
+    BOSS_BLADE_RUSH,
+    BOSS_BLADE_SWEEP,
+    BOSS_SONIDO_CUT,
+    BOSS_BLADE_THROW,
+    BOSS_BYAKURAI,
+    BOSS_SENNEN_HYORO,
+    BOSS_KENDO_CLEAVE,
+    BOSS_REIATSU_FLARE,
+    BOSS_FLAME_PILLAR,
+    BOSS_DESGARRON,
+    BOSS_CHAIN_AXE,
+    BOSS_LANZA,
+    BOSS_WOLF,
+    BOSS_WOLF_BURST,
+    BOSS_CYCLONE,
+    BOSS_SPIN_KICK,
+    BOSS_DISC,
+    BOSS_FEATHER_FAN,
+    BOSS_PUNCH_FLURRY,
+    BOSS_DRAGON_FIST,
+    /** Pass 9: Sklaverei, the Quincy pulling Reishi in from the ground and everything round them (Quincy.sklaverei). */
+    SKLAVEREI;
 
     /** {@link #ENCROACHMENT}: the direction's length that means "the trial failed" (anything from 1.5 up). */
     public static final float ENCROACHMENT_FAILED = 2f;

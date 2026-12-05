@@ -321,6 +321,8 @@ final class Quincy {
     static void sklaverei(ServerPlayer player, ServerLevel level) {
         SKLAVEREI.put(player.getUUID(), level.getGameTime() + PathStats.SKLAVEREI_TICKS);
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, player.getSoundSource(), 1f, 0.6f);
+        Vfx.play(level, player.position(), VfxKind.SKLAVEREI, Vec3.ZERO, 1f, REISHI_COLOR,
+                p -> com.bleachmod.core.SpiritPressure.perceives.test(p, player));
     }
 
     static boolean sklavereiActive(Player player) {

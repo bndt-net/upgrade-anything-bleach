@@ -10,11 +10,11 @@ Every Cero (the Hollows', the Espada's and a masked player's) carves a crater wh
 
 | Id | Name | Body plan | Look | Signature |
 |---|---|---|---|---|
-| `fishbone_d` | Fishbone D | Hunched biped, long arms | Dull green body, fish-skeleton mask with jagged teeth | Heavy claw swipe |
-| `hexapodus` | Hexapodus | Six-legged crawler | Dark purple-brown body, round mask, spindly legs | Fast, leaps at target |
-| `acidwire` | Acidwire | Serpent tail, humanoid torso | Brown-green scales, horned skull mask, clawed arms | Spits acid (poison) |
-| `shrieker` | Shrieker | Winged flier, squat | Olive body, bat wings, wide-grin mask with tuft | Lobs exploding leeches |
-| `grand_fisher` | Grand Fisher | Huge shaggy biped | Brown fur all over, round grinning mask, lure on head | Hair tendrils pull target in |
+| `fishbone_d` | Fishbone D | Hunched biped, long arms | Dull green body, fish-skeleton mask with jagged teeth | Skull Cleaver: overhead slam, a shock 4 blocks ahead throws up whoever stands on it |
+| `hexapodus` | Hexapodus | Six-legged crawler | Dark purple-brown body, round mask, spindly legs | Skitter Leap: coils, arcs at the target, six legs stab around the landing |
+| `acidwire` | Acidwire | Serpent tail, humanoid torso | Brown-green scales, horned skull mask, clawed arms | Acid Spray: an arcing glob; a poison pool where it lands (4 s) |
+| `shrieker` | Shrieker | Winged flier, squat | Olive body, bat wings, wide-grin mask with tuft | Detonating Screech: lobs three leeches, then a screech bursts them all at once |
+| `grand_fisher` | Grand Fisher | Huge shaggy biped | Brown fur all over, round grinning mask, lure on head | Hair Lash: hair shoots out 12 blocks, wraps the first thing it meets and drags it in (a wall stops it) |
 
 ## Tier 2 — Gillian class (Hueco Mundo, Menos Forest)
 
@@ -22,31 +22,33 @@ Canon Gillians nearly all look alike, so this tier is the standard Gillian, two 
 
 | Id | Name | Body plan | Look | Signature |
 |---|---|---|---|---|
-| `gillian` | Gillian | Towering biped (about 12 blocks) | Black cloak body, white mask with long pointed nose, white spike collar, white hands and feet | Red Cero |
-| `forest_gillian` | Menos Forest Gillian | Towering biped | As Gillian, mask with downturned jaw; grey-black cloak | Cero, stomps |
-| `evolving_gillian` | Evolving Gillian | Towering biped | As Gillian, unique horned mask with red markings | Faster Cero, eats other Hollows to heal |
-| `hooleer` | Hooleer | Colossal blob | Black mass, one huge eye, small mask above | Breath attack, spawns Gillians |
-| `runuganga` | Runuganga | Colossal torso rising from sand | White sand body, flat mask | Sand grab; takes extra damage in water/rain |
+| `gillian` | Gillian | Towering biped (about 12 blocks) | Black cloak body, white mask with long pointed nose, white spike collar, white hands and feet | Red Cero from the mouth (its only move besides the stomp of its walk) |
+| `forest_gillian` | Menos Forest Gillian | Towering biped | As Gillian, mask with downturned jaw; grey-black cloak | Quake Stomp: a ring of cracks 6 blocks out from the body, knock-up; also a red Cero |
+| `evolving_gillian` | Evolving Gillian | Towering biped | As Gillian, unique horned mask with red markings | Tongue Spear: the tongue stabs up to 10 blocks out and heals it; red Cero more often; eats other Hollows to heal |
+| `hooleer` | Hooleer | Colossal blob | Black mass, one huge eye, small mask above | Abyssal Breath: a cone of black fog 14 blocks long that withers; spawns Gillians |
+| `runuganga` | Runuganga | Colossal torso rising from sand | White sand body, flat mask | Sand Grab: a hand of sand rises under the target, holds and drags it in; takes extra damage in water/rain |
 
 ## Tier 3 — Adjuchas class (Hueco Mundo)
 
 | Id | Name | Body plan | Look | Signature |
 |---|---|---|---|---|
-| `adjuchas_grimmjow` | Grimmjow (Adjuchas) | Panther quadruped | White armoured panther, pale blue eyes | Pounce, rapid bites |
-| `adjuchas_shawlong` | Shawlong (Adjuchas) | Tall thin biped | White bone armour, long tapering mask | Long-reach claws |
-| `adjuchas_yylfordt` | Yylfordt (Adjuchas) | Bull quadruped | White armoured bull, long horns | Charge that knocks back |
-| `adjuchas_apacci` | Apacci (Adjuchas) | Deer quadruped | White deer, antlers | Fast kicks, Cero from antlers |
-| `adjuchas_sung_sun` | Sung-Sun (Adjuchas) | Serpent | Long white snake, pink markings | Constrict (slowness), venom |
+| `adjuchas_grimmjow` | Grimmjow (Adjuchas) | Panther quadruped | White armoured panther, pale blue eyes | Panther Pounce: a flat spring that knocks the target down, then three rapid bites |
+| `adjuchas_shawlong` | Shawlong (Adjuchas) | Tall thin biped | White bone armour, long tapering mask | Reaching Rake: one claw arm swept through 120 degrees, 5 blocks out; cuts bleed |
+| `adjuchas_yylfordt` | Yylfordt (Adjuchas) | Bull quadruped | White armoured bull, long horns | Bull Charge: paws the ground, then runs straight through everything in the way |
+| `adjuchas_apacci` | Apacci (Adjuchas) | Deer quadruped | White deer, antlers | Buck Kick: spins and kicks with both hind legs, big knockback and a stagger; red Cero from between the antlers |
+| `adjuchas_sung_sun` | Sung-Sun (Adjuchas) | Serpent | Long white snake, pink markings | Constrict: coils round the target, holds it 2 s, crushes every half second, poisons; lets go if she is hit hard |
 
 ## Tier 4 — Vasto Lorde class (rare bosses, Hueco Mundo)
 
-| Id | Name | Body plan | Look | Signature |
-|---|---|---|---|---|
-| `vasto_harribel` | Harribel (Vasto Lorde) | Humanoid | White bone armour, shark-fin shoulder, broad blade arm, blonde hair | Water slashes |
-| `vasto_baraggan` | Baraggan (Vasto Lorde) | Humanoid | Crowned skeleton, dark fur-trimmed cloak, gold chains | Respira: aging aura (wither) |
-| `vasto_ulquiorra` | Ulquiorra (Vasto Lorde) | Winged humanoid | All-white body, black bat wings, mouthless mask | Green Cero, flight |
-| `vasto_white` | White | Humanoid | Black armoured body, white horned mask, blade arm, hole in chest | Red Cero, blade rush |
-| `vasto_horned` | Horned Hollow | Humanoid | White body, red fur at neck/wrists/ankles, long orange hair, horned mask with black stripes | Cero between horns, teleport dash |
+Each boss has a regular attack and two signatures (`Design/MobAttacks.md` section 4), each with its own cooldown; it never uses the same signature twice in a row while the other is ready.
+
+| Id | Name | Body plan | Look | Regular attack | Signature (`attack.special`) | Signature 2 (`attack.special2`) | Cero |
+|---|---|---|---|---|---|---|---|
+| `vasto_harribel` | Harribel (Vasto Lorde) | Humanoid | White bone armour, shark-fin shoulder, broad blade arm, blonde hair | Blade-arm cut | Ola Azul: a crescent of water runs 18 blocks along the ground | Cascada: a torrent drops where the target stood (ring first) | none |
+| `vasto_baraggan` | Baraggan (Vasto Lorde) | Humanoid | Crowned skeleton, dark fur-trimmed cloak, gold chains | Axe swing | Respira: a cone of miasma, Wither II, wears armour | Senescencia: Slowness III and Mining Fatigue II for 5 s within 8 blocks | none (and a faint aging aura) |
+| `vasto_ulquiorra` | Ulquiorra (Vasto Lorde) | Winged humanoid | All-white body, black bat wings, mouthless mask | Hand thrust | Black Wing Dive: rises, dives through the target | Luz de la Luna: a green javelin | green, from the fingertip; flies |
+| `vasto_white` | White | Humanoid | Black armoured body, white horned mask, blade arm, hole in chest | Blade-arm cut | Blade Rush: 12 blocks blade first | Kill Sweep: a full spin, 4 blocks | crimson, from between the horns |
+| `vasto_horned` | Horned Hollow | Humanoid | White body, red fur at neck/wrists/ankles, long orange hair, horned mask with black stripes | Sword cut | Sonido Strike: reappears behind the target and cuts | Thrown Blade: 7 blocks out on its chain and back, hits both ways | black-red, from between the horns |
 
 ## Passive creatures (Soul Society wildlife)
 
@@ -138,23 +140,23 @@ Hitbox is width x height in blocks; models are built to this size (16 pixels = 1
 |---|---|---|---|---|---|---|
 | `fishbone_d` | 2.0 x 2.6 | 40 | 6 | 2 | 0.26 | |
 | `hexapodus` | 1.8 x 1.4 | 30 | 5 | 2 | 0.34 | leaps |
-| `acidwire` | 1.2 x 2.6 | 45 | 6 | 4 | 0.25 | ranged acid |
-| `shrieker` | 1.4 x 1.6 | 30 | 5 | 0 | 0.30 | flies, ranged leech bombs |
+| `acidwire` | 1.2 x 2.6 | 45 | 6 | 4 | 0.25 | acid spray |
+| `shrieker` | 1.4 x 1.6 | 30 | 5 | 0 | 0.30 | flies, leech screech |
 | `grand_fisher` | 2.8 x 2.8 | 80 | 9 | 6 | 0.24 | rare |
 | `gillian` | 4.0 x 10.0 | 200 | 14 | 8 | 0.18 | Cero |
-| `forest_gillian` | 4.0 x 9.0 | 180 | 13 | 8 | 0.20 | Cero, caverns |
-| `evolving_gillian` | 4.0 x 10.5 | 260 | 16 | 10 | 0.22 | faster Cero |
+| `forest_gillian` | 4.0 x 9.0 | 180 | 13 | 8 | 0.20 | Cero, stomp, caverns |
+| `evolving_gillian` | 4.0 x 10.5 | 260 | 16 | 10 | 0.22 | faster Cero, tongue |
 | `hooleer` | 8.0 x 9.0 | 500 | 18 | 10 | 0.10 | rare, spawns Gillians |
 | `runuganga` | 6.0 x 8.0 | 450 | 20 | 12 | 0.12 | rare, weak to water |
-| `adjuchas_grimmjow` | 1.4 x 1.4 | 320 | 14 | 12 | 0.38 | pounce |
-| `adjuchas_shawlong` | 0.9 x 2.7 | 300 | 15 | 12 | 0.30 | long reach |
+| `adjuchas_grimmjow` | 1.4 x 1.4 | 320 | 14 | 12 | 0.38 | pounce, bites |
+| `adjuchas_shawlong` | 0.9 x 2.7 | 300 | 15 | 12 | 0.30 | long reach, bleed |
 | `adjuchas_yylfordt` | 1.8 x 2.0 | 340 | 18 | 14 | 0.32 | charge |
-| `adjuchas_apacci` | 1.2 x 2.2 | 260 | 13 | 10 | 0.36 | Cero |
-| `adjuchas_sung_sun` | 1.2 x 1.6 | 280 | 14 | 10 | 0.30 | slows, poisons |
-| `vasto_harribel` | 0.8 x 2.0 | 700 | 20 | 14 | 0.34 | boss bar |
+| `adjuchas_apacci` | 1.2 x 2.2 | 260 | 13 | 10 | 0.36 | kick, Cero |
+| `adjuchas_sung_sun` | 1.2 x 1.6 | 280 | 14 | 10 | 0.30 | constricts, poisons |
+| `vasto_harribel` | 0.8 x 2.0 | 700 | 20 | 14 | 0.34 | boss bar, water |
 | `vasto_baraggan` | 1.3 x 2.3 | 800 | 20 | 16 | 0.26 | boss bar, wither aura |
 | `vasto_ulquiorra` | 0.8 x 2.0 | 900 | 22 | 14 | 0.36 | boss bar, flies, green Cero |
-| `vasto_white` | 0.9 x 2.1 | 850 | 22 | 16 | 0.36 | boss bar |
+| `vasto_white` | 0.9 x 2.1 | 850 | 22 | 16 | 0.36 | boss bar, crimson Cero |
 | `vasto_horned` | 0.9 x 2.1 | 1200 | 24 | 18 | 0.38 | boss bar, final boss, drops Hollow Mask |
 | `plus` | 0.6 x 1.8 | 20 | 0 | 0 | 0.20 | passive wandering soul: pale, translucent-looking human with a broken chain on the chest |
 | `hell_butterfly` | 0.3 x 0.3 | 2 | 0 | 0 | 0.25 (flying) | passive, ambient |
@@ -228,11 +230,12 @@ Every model has animations that fit what the mob actually does, not one generic 
 | `misc.idle` | all | breathing, small head and tail motion, in character (a Gillian sways slowly; Hexapodus twitches) |
 | `move.walk` | all | the right gait for the body (biped, six legs, slither, panther run, bull trot) |
 | `move.fly` | `shrieker`, `vasto_ulquiorra` | wing beats |
-| `attack.strike` | all Hollows | the basic melee: claw, bite, kick, horn, blade arm |
-| `attack.cast` | every mob with a ranged shot | charging and firing: Cero gathers at the mouth, horns or finger; acid spit; leech lob |
-| `attack.special` | every mob with a signature move | the signature from the tables above: Grand Fisher's hair lash, Hexapodus leap, Yylfordt's charge, Sung-Sun's coil, Hooleer's summon, Runuganga's sand grab, Baraggan's Respira, the Horned Hollow's dash, and so on |
+| `attack.strike` | all Hollows | the regular attack: claw, bite, kick, horn, blade arm; a Vasto Lorde's has a short wind-up (Quick, Baraggan's axe Heavy) |
+| `attack.cast` | every mob with a Cero | the charge pose, held until the shot leaves at 1.2 s (every Hollow Cero charges 24 ticks; Apacci 25): Cero gathers at the mouth, antlers, fingertip or between the horns |
+| `attack.special` | every Hollow but the Gillian and the Plus | its unique attack (a boss's first signature) from the tables above, timed to its class in `MobAttacks.md` section 1 (hit at tick 8 Quick, 16 Heavy, 24 Channel; Motion holds while the body moves). Every pose is its own: Fishbone D's cleaver, the Hexapodus leap, Acidwire's spray, the Shrieker's lob and screech, Grand Fisher's hair lash, the Forest Gillian's stomp, the Evolving Gillian's tongue, Hooleer's breath, Runuganga's sand grab, Grimmjow's pounce, Shawlong's rake, Yylfordt's charge, Apacci's buck kick, Sung-Sun's coil, Ola Azul, Respira, the wing dive, the blade rush, Sonido Strike |
+| `attack.special2` | the five Vasto Lordes | the second signature: Cascada, Senescencia, Luz de la Luna, Kill Sweep, Thrown Blade (a model without it plays `attack.special`) |
 | `misc.hurt` | all | short flinch |
-| `misc.roar` | Gillian class and above | head back, mask open; played when it first sees a target and (bosses) at half health |
+| `misc.roar` | Gillian class and above | head back, mask open; played when it first sees a target, (bosses) at half health, and when Hooleer calls a Gillian |
 | `misc.die` | all | collapse, then the body breaks up (the purify effect plays over it) |
 
 The Plus needs `misc.idle`, `move.walk` and `misc.konso` (rises, arms loose, fading).

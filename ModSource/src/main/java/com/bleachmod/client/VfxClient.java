@@ -42,7 +42,7 @@ public final class VfxClient {
                     VfxParticles.SILHOUETTE, VfxParticles.PETAL, VfxParticles.FLAKE, VfxParticles.FLAME, VfxParticles.BOLT,
                     VfxParticles.BURST, VfxParticles.WING, VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH,
                     VfxParticles.ICEWING, VfxParticles.PETAL2, VfxParticles.BLADE, VfxParticles.SEGMENT, VfxParticles.HITMARK,
-                    VfxParticles.HOLLOWMARK}) {
+                    VfxParticles.HOLLOWMARK, VfxParticles.MOBMARK}) {
                 event.registerSpriteSet((SimpleParticleType) type.get(), BleachParticle.Provider::new);
             }
         });

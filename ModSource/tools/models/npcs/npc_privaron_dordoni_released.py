@@ -80,7 +80,7 @@ def build():
         cyclone(m, side, sg)
 
     def twist(name, t, L):
-        k = 1.0 if name in ("misc.release", "misc.roar", "attack.special", "attack.cast") else 0.5
+        k = 1.0 if name in ("misc.release", "misc.roar", "attack.special", "attack.special2", "attack.cast") else 0.5
         d = {}
         for side, sg in (("left", 1), ("right", -1)):
             ph = 0.0 if sg > 0 else 0.5

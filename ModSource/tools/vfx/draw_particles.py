@@ -1584,6 +1584,121 @@ def hollowmark(frame):
     return img
 
 
+def _line_cells(x0, y0, x1, y1):
+    """Pixel cells along a straight line (one per step of the longer axis): hard one-pixel strokes."""
+    n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+    return {(int(round(x0 + (x1 - x0) * i / max(1, n - 1))), int(round(y0 + (y1 - y0) * i / max(1, n - 1))))
+            for i in range(n)}
+
+
+def mobmark(frame):
+    """Pass 8, the mob and boss attacks, on 32 x 32, tintable greys, hard edges only (no falloff): 0 a wolf head facing
+    right with its jaws open (Starrk's wolves), 1 a clawed hand, fingers up and curled to grab (Runuganga's sand hand),
+    2 a clenched fist seen from the side, knuckles right (Gantenbainne), 3 a ring blade with six hooked teeth
+    (Cirucci's Golondrina), 4 a feather blade, point up, notched barbs (Ala Cortadora), 5 a double crescent axe head,
+    back to back, with its chain ring (Nnoitra's Santa Teresa), 6 a barbed spear tip, point up (tongue, lance), 7 a bat
+    wing, root at the left middle, three finger bones and a scalloped edge (Ulquiorra)."""
+    s = 32
+    img = new(s)
+    if frame == 0:
+        head = _poly_mask([(3, 22), (4, 14), (7, 2), (10, 8), (13, 3), (15, 9), (21, 10), (29, 11), (31, 13), (24, 15),
+                           (15, 18), (27, 22), (26, 25), (19, 25), (10, 27), (4, 30)])
+        _shade_fill(img, head, light=1.0, body=0.82, dark=0.4)
+        for x, y in ((17, 12), (18, 12), (18, 13)):
+            put(img, x, y, grey(0.08), 255)                       # the eye
+        for x in (21, 24, 27):
+            put(img, x, 15 + (27 - x) // 8, grey(1.0), 255)       # fangs along the upper jaw
+            put(img, x - 1, 20 + (x - 21) // 4, grey(1.0), 255)   # and the lower
+        for x, y in ((6, 6), (7, 7), (11, 6)):
+            put(img, x, y, grey(0.4), 255)                        # inside the ears
+    elif frame == 1:
+        cells = _poly_mask([(8, 31), (7, 19), (27, 19), (26, 31)])
+        fingers = ((9.5, 7, 3), (14.5, 3, 1), (19.5, 3, -1), (24.5, 7, -3))
+        for cx, top, lean in fingers:
+            cells |= _poly_mask([(cx - 1.6, 21), (cx - 1.6, top + 6), (cx + lean, top), (cx + 1.6, top + 6), (cx + 1.6, 21)])
+        cells |= _poly_mask([(8, 27), (3, 21), (1, 13), (3, 12), (6, 18), (10, 23)])        # the thumb
+        _shade_fill(img, cells, light=1.0, body=0.8, dark=0.4)
+        for cx, top, lean in fingers:
+            put(img, int(cx + lean), top, grey(1.0), 255)         # claw tips
+            put(img, int(cx), top + 1, grey(1.0), 255)
+            for x in range(int(cx - 1), int(cx + 2)):
+                put(img, x, 14, grey(0.4), 255)                   # knuckle creases
+    elif frame == 2:
+        cells = _poly_mask([(6, 9), (24, 7), (29, 11), (29, 24), (25, 28), (8, 28), (5, 23), (5, 12)])
+        cells |= _poly_mask([(0, 13), (7, 13), (7, 25), (0, 25)])
+        _shade_fill(img, cells, light=1.0, body=0.8, dark=0.4)
+        for y in (13, 17, 21):
+            for x in range(13, 28):
+                put(img, x, y, grey(0.4), 255)                    # the curled fingers
+        for i in range(8):
+            put(img, 8 + i, 26 - i, grey(0.4), 255)               # the thumb laid across
+        for y in range(10, 26):
+            put(img, 28, y, grey(1.0), 255)                       # the knuckles catch the light
+    elif frame == 3:
+        cells = set()
+        for y in range(s):
+            for x in range(s):
+                if 7.5 <= math.hypot(x - 15.5, y - 15.5) <= 11.5:
+                    cells.add((x, y))
+        for k in range(6):
+            a = k * math.pi / 3
+            p0 = (15.5 + 11 * math.cos(a), 15.5 + 11 * math.sin(a))
+            p1 = (15.5 + 15.5 * math.cos(a + 0.45), 15.5 + 15.5 * math.sin(a + 0.45))
+            p2 = (15.5 + 11 * math.cos(a + 0.75), 15.5 + 11 * math.sin(a + 0.75))
+            cells |= _poly_mask([p0, p1, p2])
+        _shade_fill(img, cells, light=1.0, body=0.84, dark=0.4)
+        for y in range(s):
+            for x in range(s):
+                if abs(math.hypot(x - 15.5, y - 15.5) - 9.5) < 0.5:
+                    put(img, x, y, grey(1.0), 255)                # the honed edge round the ring
+    elif frame == 4:
+        cells = _poly_mask([(16, 0), (20, 7), (21, 17), (19, 25), (16, 31), (13, 25), (11, 17), (12, 7)])
+        _shade_fill(img, cells, light=1.0, body=0.82, dark=0.4)
+        for y in range(3, 31):
+            put(img, 16, y, grey(1.0), 255)                       # the shaft
+        for y in range(7, 27, 3):
+            for i in range(1, 5):
+                if (16 - i, y + i // 2) in cells:
+                    put(img, 16 - i, y + i // 2, grey(0.45), 255)  # barbs swept back from the shaft
+                if (16 + i, y + i // 2) in cells:
+                    put(img, 16 + i, y + i // 2, grey(0.45), 255)
+    elif frame == 5:
+        cells = set()
+        for y in range(2, 30):
+            for x in range(s):
+                left = math.hypot(x - 3, y - 16) <= 12.5 and math.hypot(x + 3, y - 16) > 12.5
+                right = math.hypot(x - 28, y - 16) <= 12.5 and math.hypot(x - 34, y - 16) > 12.5
+                if left or right:
+                    cells.add((x, y))
+        for y in range(14, 19):
+            for x in range(12, 20):
+                cells.add((x, y))                                 # the grip joining the blades
+        _shade_fill(img, cells, light=1.0, body=0.82, dark=0.4)
+        for y in range(s):
+            for x in range(s):
+                if (x, y) in cells and ((x - 1, y) not in cells and x < 16 or (x + 1, y) not in cells and x > 15):
+                    put(img, x, y, grey(1.0), 255)                # the outer cutting edges lit
+        for y in range(s):
+            for x in range(s):
+                if abs(math.hypot(x - 15.5, y - 24.5) - 2.6) < 0.6 and y > 19:
+                    put(img, x, y, grey(0.7), 255)                # the chain ring under the grip
+    elif frame == 6:
+        cells = _poly_mask([(16, 0), (20, 8), (18, 9), (22, 16), (18, 14), (18, 32), (14, 32), (14, 14), (10, 16),
+                            (14, 9), (12, 8)])
+        _shade_fill(img, cells, light=1.0, body=0.82, dark=0.4)
+        for y in range(2, 13):
+            put(img, 16, y, grey(1.0), 255)                       # the ridge of the point
+    elif frame == 7:
+        cells = _poly_mask([(1, 13), (10, 8), (20, 4), (31, 2), (26, 10), (30, 14), (24, 17), (26, 25), (18, 22),
+                            (12, 27), (9, 20), (1, 19)])
+        _shade_fill(img, cells, light=0.75, body=0.5, dark=0.25)
+        for x1, y1 in ((30, 3), (29, 14), (25, 24), (12, 26)):
+            for (x, y) in _line_cells(2, 16, x1, y1):
+                if (x, y) in cells:
+                    put(img, x, y, grey(1.0), 255)                # the finger bones
+    return img
+
+
 # ------------------------------------------------------------------------------------------------ output
 
 # name -> list of frames. The order of this dict is the order of VfxParticles.
@@ -1619,6 +1734,7 @@ PARTICLES = {
     "segment": [segment(i) for i in range(6)],
     "hitmark": [hitmark(i) for i in range(8)],
     "hollowmark": [hollowmark(i) for i in range(11)],
+    "mobmark": [mobmark(i) for i in range(8)],
 }
 
 

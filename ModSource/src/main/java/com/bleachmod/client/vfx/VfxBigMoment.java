@@ -4,6 +4,7 @@ import java.util.OptionalDouble;
 import java.util.Optional;
 
 import org.joml.Matrix4f;
+import org.joml.Vector4f;
 
 import com.bleachmod.BleachMod;
 import com.mojang.blaze3d.buffers.Std140Builder;
@@ -52,6 +53,15 @@ final class VfxBigMoment {
     static final int RIPPLE = 16;
     /** Pass 6: one or two frames of inverted colour (the black Getsuga and Gran Rey Cero impacts). */
     static final int INVERT = 32;
+    /**
+     * Pass 9, the railgun look: the scene's colour drains away from the strike ({@link #DESAT}), a refraction shock ring
+     * runs out from the source's place on the screen ({@link #SHOCK}), the shape gets a hard white-hot core and a stronger
+     * bloom ({@link #CORE}), the surfaces round the source glow in the rim colour and fade slowly ({@link #GLOW}), and the
+     * picture flashes the rim colour for a moment ({@link #FLASH}).
+     */
+    static final int DESAT = 64, SHOCK = 128, CORE = 256, GLOW = 512, FLASH = 1024;
+    /** Pass 9: what a tier-A attack asks for on top of its shape (a hit: add {@link #WHITE_OUT} or {@link #SPLIT} as fits). */
+    static final int RAILGUN = DIM | DESAT | RINGS | SHOCK | CORE | GLOW | FLASH;
     /** Shape 0: no body, only the flags. */
     static final int NO_SHAPE = 0;
 
@@ -69,8 +79,8 @@ final class VfxBigMoment {
             .withColorTargetState(ColorTargetState.DEFAULT)
             .build();
 
-    /** std140 size of the BigMoment block: mat4 + vec4 + 4 arrays of 4 vec4. */
-    private static final int UBO_SIZE = 64 + 16 + 4 * SLOTS * 16;
+    /** std140 size of the BigMoment block: mat4 + vec4 + 5 arrays of 4 vec4 (pass 9 added the screen positions). */
+    private static final int UBO_SIZE = 64 + 16 + 5 * SLOTS * 16;
 
     // slots (single client thread)
     private static final boolean[] LIVE = new boolean[SLOTS];
@@ -79,6 +89,8 @@ final class VfxBigMoment {
     private static final float[] LENGTH = new float[SLOTS], RADIUS = new float[SLOTS], HEIGHT = new float[SLOTS], YAW = new float[SLOTS];
 
     private static final Matrix4f INV = new Matrix4f();
+    private static final Matrix4f VP = new Matrix4f();
+    private static final Vector4f CLIP = new Vector4f();
     private static TextureTarget capture;
     private static MappableRingBuffer ubo;
     private static boolean broken;
@@ -92,24 +104,29 @@ final class VfxBigMoment {
         int c = e.color >= 0 ? e.color & 0xFFFFFF : e.effectColor;
         boolean dark = ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255) < 90;
         float s = e.scale;
+        // Pass 9: the Bankai releases, the black Getsuga, Gran Rey Cero and Raikoben moved to their effect data (tools/vfx/
+        // vfx_pass9.py, one big layer each at its peak, the pass-6 ripple and inverted frame folded into it). What stays
+        // here needs the call's colour or scale to decide.
         switch (e.kind) {
             case RELEASE_BANKAI -> add(e, 0, PILLAR, VfxTune.BANKAI_BLACK, dark || c == VfxTune.BANKAI_CRIMSON ? VfxTune.DARK_EDGE : c,
-                    2.4f, 1.3f * s, 48f, DIM | SPLIT | RINGS | RIPPLE);
+                    2.4f, 1.3f * s, 48f, DIM | SPLIT | RINGS | RIPPLE | DESAT | SHOCK | GLOW);
             case RESURRECCION -> add(e, 0, PILLAR, VfxGraph.mix(c, 0, 0.75f), VfxGraph.mix(c, 0xFFFFFF, 0.25f), 2.8f, 2.2f * s, 60f,
-                    DIM | SPLIT | RINGS | RIPPLE);
+                    DIM | SPLIT | RINGS | RIPPLE | DESAT | SHOCK | GLOW);
             case CERO_IMPACT -> {
-                if (dark) {     // Cero Oscuras only: ordinary Ceros stay particles
-                    add(e, 0, SPHERE, VfxTune.CERO_BLACK, VfxTune.DARK_EDGE, 1.5f, 3.5f * s, 0f, DIM | SPLIT | RINGS);
+                if (dark) {     // Cero Oscuras
+                    add(e, 0, SPHERE, VfxTune.CERO_BLACK, VfxGraph.resolve(e, VfxGraph.C), 1.5f, 3.5f * s, 0f,
+                            DIM | SPLIT | RINGS | DESAT | SHOCK | GLOW | FLASH);
+                } else if (s >= VfxTune.BIG_CERO_SCALE) {
+                    // pass 9: a big Cero (a Gillian's, the stage-4 Hollow's) is a tier-A strike in its own colour
+                    add(e, 0, SPHERE, VfxGraph.mix(c, 0xFFFFFF, 0.2f), VfxGraph.mix(c, 0xFFFFFF, 0.35f), 1.4f, 1.8f * s, 0f,
+                            RAILGUN | SPLIT);
                 }
             }
-            // pass 6: the pressure ripple of a Bankai, Resurreccion or Vollstandig, and the inverted frame of the two darkest impacts
-            case REL_TENSA_ZANGETSU, REL_KAGEYOSHI, REL_DAIGUREN, REL_HAKKA, REL_HIHIO_ZABIMARU, REL_ZANKA, REL_KAMISHINI,
-                 REL_BENIHIME_ARATAME, REL_JAKUHO_RAIKOBEN, REL_RESURRECCION, REL_VOLLSTANDIG, RESURRECCION_FORM ->
-                    add(e, 1, NO_SHAPE, c, c, VfxTune.RIPPLE_SECONDS, 1f, 0f, RIPPLE);
-            case GETSUGA_BLACK_IMPACT, GRAN_REY_CERO_IMPACT -> add(e, 0, NO_SHAPE, 0, 0, VfxTune.INVERT_SECONDS, 1f, 0f, INVERT);
-            case HAKKA_NO_TOGAME -> add(e, 1, SPHERE, VfxTune.ICE_WHITE, VfxTune.ICE_CYAN, 2.2f, 6.5f * s, 0f, WHITE_OUT | RINGS);
-            case KYOKUJITSUJIN -> add(e, 1, CRESCENT, VfxTune.FIRE_ORANGE, VfxTune.FIRE_WHITE, 1.4f, 6.0f * s, 0f, DIM | RINGS);
-            case RAIKOBEN_EXPLOSION -> add(e, 0, SPHERE, VfxTune.FIRE_WHITE, VfxTune.SUZU_GOLD, 2.2f, 8.0f * s, 0f, WHITE_OUT | SPLIT | RINGS);
+            case RESURRECCION_FORM -> add(e, 1, NO_SHAPE, c, c, VfxTune.RIPPLE_SECONDS, 1f, 0f, RIPPLE);
+            case HAKKA_NO_TOGAME -> add(e, 1, SPHERE, VfxTune.ICE_WHITE, VfxTune.ICE_CYAN, 2.2f, 6.5f * s, 0f,
+                    WHITE_OUT | RINGS | DESAT | CORE | GLOW | SHOCK);
+            case KYOKUJITSUJIN -> add(e, 1, CRESCENT, VfxTune.FIRE_ORANGE, VfxTune.FIRE_WHITE, 1.4f, 6.0f * s, 0f,
+                    DIM | RINGS | DESAT | CORE | GLOW | SHOCK | FLASH);
             case CANNON_FIRE -> add(e, 0, PILLAR, VfxTune.PURIFY_GOLD, VfxTune.WHITE, 1.6f, 2.0f * s, 160f, SPLIT | RINGS);
             case SENKAIMON_OPEN -> add(e, 2, PORTAL, VfxTune.PURIFY_WHITE, VfxTune.PURIFY_GOLD, 1.8f, 1.9f * s, 0f, RINGS);
             case GARGANTA_OPEN -> add(e, 0, PORTAL, VfxTune.GARGANTA_BLACK, VfxTune.GARGANTA_TEAL, 2.0f, 2.0f * s, 0f, DIM);
@@ -120,18 +137,23 @@ final class VfxBigMoment {
 
     /** {@code lift}: shape centre this many blocks (times scale) above the origin. */
     private static void add(VfxInstance e, float lift, int shape, int body, int rim, float seconds, float radius, float height, int flags) {
-        add(e.x, e.y + lift * e.scale, e.z, e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f, shape, body, rim, seconds, radius, height,
+        boolean ok = add(e.x, e.y + lift * e.scale, e.z, e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f, shape, body, rim, seconds, radius, height,
                 flags);
+        if (!ok && (flags & GLOW) != 0) {
+            // no slot (or the pass is off): the afterglow still lights the ground through the attack lights
+            VfxLight.add(e.x, e.y + lift * e.scale, e.z, 0f, 0f, 1f, 0f, VfxLight.POINT, radius * 3f + 5f, rim, 1.4f, 0f, 0f, 1,
+                    Math.round(seconds * 20f * 0.6f), null, false);
+        }
     }
 
     /**
      * Claims a slot for a shape at a world position (an effect graph's {@code big} layer, on the beat it belongs to).
      * {@code shape} 0 draws no body, only what the flags ask for (terrain shock rings, edge dimming, colour split).
      */
-    static void add(double x, double y, double z, float yaw, int shape, int body, int rim, float seconds, float radius, float height,
+    static boolean add(double x, double y, double z, float yaw, int shape, int body, int rim, float seconds, float radius, float height,
                     int flags) {
         if (!enabled()) {
-            return;
+            return false;
         }
         for (int i = 0; i < SLOTS; i++) {
             if (!LIVE[i]) {
@@ -148,10 +170,11 @@ final class VfxBigMoment {
                 RADIUS[i] = radius;
                 HEIGHT[i] = height;
                 YAW[i] = yaw;
-                return;
+                return true;
             }
         }
         // all slots busy: this one plays its particle layers only
+        return false;
     }
 
     /** Frees finished slots; once a tick. */
@@ -225,7 +248,8 @@ final class VfxBigMoment {
         capture.copyColorFrom(main);
 
         CameraRenderState cam = event.getLevelRenderState().cameraRenderState;
-        INV.set(cam.projectionMatrix).mul(event.getModelViewMatrix()).invert();
+        VP.set(cam.projectionMatrix).mul(event.getModelViewMatrix());
+        INV.set(VP).invert();
         Vec3 cp = cam.pos;
         float partial = VfxMesh.partial();
         int now = VfxMesh.clock();
@@ -250,6 +274,25 @@ final class VfxBigMoment {
             putSlots(b, 0);
             putSlots(b, 1);
             putSlots(b, 2);
+            // pass 9: each source's place on the screen (for the shock ring) and its distance
+            int n = 0;
+            for (int i = 0; i < SLOTS; i++) {
+                if (!LIVE[i]) {
+                    continue;
+                }
+                n++;
+                float rx = (float) (X[i] - cp.x), ry = (float) (Y[i] - cp.y), rz = (float) (Z[i] - cp.z);
+                VP.transform(CLIP.set(rx, ry, rz, 1f));
+                float dist = (float) Math.sqrt(rx * rx + ry * ry + rz * rz);
+                if (CLIP.w > 0.05f) {
+                    b.putVec4(CLIP.x / CLIP.w * 0.5f + 0.5f, CLIP.y / CLIP.w * 0.5f + 0.5f, 1f, dist);
+                } else {
+                    b.putVec4(0f, 0f, 0f, dist);
+                }
+            }
+            for (; n < SLOTS; n++) {
+                b.putVec4(0f, 0f, 0f, 0f);
+            }
         }
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "bleachmod big moment",
                 main.getColorTextureView(), Optional.empty(), null, OptionalDouble.empty())) {

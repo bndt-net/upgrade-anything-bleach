@@ -55,10 +55,13 @@ public class CaptainEntity extends NpcEntity {
         this.duelist = player.getUUID();
         setHealth(getMaxHealth());
         setPhase(1);
+        if (level() instanceof ServerLevel sl) NpcMoves.onPhase(this, sl, 1); // eyepatch back on, feet on the ground
         lookAt(player, 30f, 30f);
         playAnim(Anim.A_CHALLENGE, NpcKind.CHALLENGE_TICKS);
         this.meleeCooldown = this.shotCooldown = NpcKind.CHALLENGE_TICKS;
-        this.specialCooldown = NpcKind.CHALLENGE_TICKS + 40;
+        this.sigCooldown[0] = NpcKind.CHALLENGE_TICKS + NpcKind.SIGNATURE_GAP;
+        this.sigCooldown[1] = NpcKind.CHALLENGE_TICKS + 2 * NpcKind.SIGNATURE_GAP;
+        this.lastSignature = this.forcedSignature = -1;
         setTarget(player);
         if (this.bar != null) {
             this.bar.setProgress(1f);
@@ -70,10 +73,10 @@ public class CaptainEntity extends NpcEntity {
     /** Ends the duel and puts the captain back to rest at the post. */
     void endDuel(boolean captainWon) {
         this.duelist = null;
+        cancelMove();
         setTarget(null);
         this.hazards.clear();
         this.marks.clear();
-        this.charging = this.burstShots = this.leaping = 0;
         if (this.bar != null) this.bar.removeAllPlayers();
         setPhase(1);
         NpcMoves.onPhase(this, (ServerLevel) level(), 1);
@@ -115,6 +118,19 @@ public class CaptainEntity extends NpcEntity {
             }
         }
         if (this.duelist == null && getTarget() != null) setTarget(null);
+    }
+
+    /**
+     * The duel is not saved, so a captain loaded from disk has none: back to the sealed phase with its extras undone
+     * (Hitsugaya's flight, Kenpachi's eyepatch). A /test exhibit keeps the phase it was shown in.
+     */
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        if (this.showcaseMode || phase() == 1) return;
+        setPhase(1);
+        if (level() instanceof ServerLevel sl) NpcMoves.onPhase(this, sl, 1);
+        else setNoGravity(kind().flies(1));
     }
 
     @Override

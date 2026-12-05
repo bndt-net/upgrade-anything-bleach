@@ -50,12 +50,17 @@ def build():
                               (1.4, 1.6, -22, 14, 5.0), (0.0, 3.3, -48, 0, 4.0), (-4.0, -1.8, 4, -70, 3.0),
                               (4.0, -1.8, 4, 70, 3.0)):
         spike(head, (x, 32.4, z), L, 2.0, rx, rz, hair, tip=(1.6, 1.0, hair))
-    # Hyorinmaru on the back: diagonal, hilt over the right shoulder
+    # Hyorinmaru on the back: diagonal, hilt over the right shoulder. The sheath is back_sword; the sword itself
+    # (hilt, star guard and a blade that sits hidden inside the sheath) is its own bone, hyorinmaru, on the same
+    # pivot, so the attack clips can carry it into his right hand (npcs/attacks.py, carry()).
     sw = m.bone("back_sword", "body", (0, 18, 4.6), rot=(0, 0, -38))
     sw.cube((1.6, 17.0, 1.2), o=(-0.8, 8.5, 4.1), mat=mix_mat("#1e3a7a", "smooth"))          # sheath
-    sw.cube((1.0, 5.0, 1.0), o=(-0.5, 26.0, 4.2), mat=mix_mat("#4ab4e0", "smooth")).decal("sides", d_wrap("#e8f6fc", 2))
+    hy = m.bone("hyorinmaru", "body", (0, 18, 4.6), rot=(0, 0, -38))
+    hy.cube((1.0, 5.0, 1.0), o=(-0.5, 26.0, 4.2), mat=mix_mat("#4ab4e0", "smooth")).decal("sides", d_wrap("#e8f6fc", 2))
     star = mix_mat("#b88a40", "smooth")
-    sw.cube((3.2, 0.6, 1.0), o=(-1.6, 25.4, 4.2), mat=star)
-    sw.cube((0.8, 1.8, 1.0), o=(-0.4, 24.8, 4.2), mat=star)
+    hy.cube((3.2, 0.6, 1.0), o=(-1.6, 25.4, 4.2), mat=star)
+    hy.cube((0.8, 1.8, 1.0), o=(-0.4, 24.8, 4.2), mat=star)
+    blade = hy.cube((0.5, 16.0, 0.7), o=(-0.25, 9.0, 4.35), mat=Mat("#d8e4ee", light="#ffffff", style="smooth"))
+    blade.hd = "blade"
     m.params.update(grip="none", special="spin", draw_from="back")
     return m

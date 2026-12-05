@@ -1047,6 +1047,27 @@ public final class CombatStats {
     public static final int SENSE_SPIRIT_COLOR = 0x9FE6FF;
     public static final int SENSE_OTHER_COLOR = 0x9A7FC0;
 
+    // ------------------------------------------------------------------ Reiatsu Goggles (Design/MobAttacks.md section 6)
+
+    /**
+     * Goggles: the aura of a presence that is being hidden (sneaking, Sekkiseki, a Gigai charm, cuffs) is drawn in this
+     * pale grey-white instead of its own colour, so the wearer can tell it is masked. Reach and pace are Reikaku's.
+     */
+    public static final int GOGGLES_HIDDEN_COLOR = 0xD8E4E8;
+    /** Goggles readout: how far the wearer's look reaches, and how often (ticks) the looked-at being is read. */
+    public static final double GOGGLES_READ_RANGE = 32;
+    public static final int GOGGLES_READ_INTERVAL = 5;
+    /**
+     * Goggles readout: the rating from which each word applies (Faint below {@link #GOGGLES_PRESENT}). Chosen from the
+     * real spread: ordinary monsters 3 and plain Hollows 8 read Faint; Soul Reapers 15 and Gillian 22 Present; Adjuchas
+     * 36, Arrancar 38 and vanilla bosses 30 Heavy; Vasto Lordes 52 and captains 45 to 50 Crushing; Espada 55 to 62,
+     * Kenpachi 58 and Yamamoto 65 Overwhelming. 0 reads "no pressure".
+     */
+    public static final int GOGGLES_PRESENT = 10;
+    public static final int GOGGLES_HEAVY = 25;
+    public static final int GOGGLES_CRUSHING = 40;
+    public static final int GOGGLES_OVERWHELMING = 55;
+
     private CombatStats() {
     }
 }

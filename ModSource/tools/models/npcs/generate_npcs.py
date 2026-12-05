@@ -73,6 +73,8 @@ def build(mid):
     hook = m.params.get("anim_hook")
     if hook:
         anims = hook(m, anims)
+    import attacks                            # the fighters' own attacks (Design/MobAttacks.md), see attacks.py
+    anims = attacks.apply(m, anims, mid)
     return m, anims
 
 

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "G": "minecraft:glass_pane",
+    "R": "bleachmod:reishi_crystal",
+    "I": [
+      "minecraft:iron_ingot",
+      "minecraft:copper_ingot"
+    ]
+  },
+  "pattern": [
+    " L ",
+    "GRG",
+    " I "
+  ],
+  "result": {
+    "id": "bleachmod:reiatsu_goggles"
+  }
+}

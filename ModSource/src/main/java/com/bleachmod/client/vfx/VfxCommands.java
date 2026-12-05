@@ -37,6 +37,8 @@ final class VfxCommands {
                     say(Component.translatable(VfxConfig.fancyGlow() ? "bleachmod.vfx.stats_glow_on" : "bleachmod.vfx.stats_glow_off"));
                     say(Component.translatable(VfxBigMoment.enabled() ? "bleachmod.vfx.stats_big_on" : "bleachmod.vfx.stats_big_off",
                             VfxBigMoment.active(), VfxBigMoment.SLOTS));
+                    say(Component.translatable(VfxLight.enabled() ? "bleachmod.vfx.stats_light_on" : "bleachmod.vfx.stats_light_off",
+                            VfxLight.active(), VfxLight.POOL, VfxLight.SLOTS));
                     return 1;
                 }))
                 .then(Commands.literal("screen").then(Commands.argument("treatment", StringArgumentType.word())

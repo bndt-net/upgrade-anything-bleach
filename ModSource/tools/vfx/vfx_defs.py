@@ -20,17 +20,20 @@ def M(kind, **kw):
 
 
 def E(kind, length, budget="MEDIUM", color="WHITE", layers=(), shake=None, fov=None, loop=False, moving=False, doc="",
-      charge=0):
+      charge=0, travel=None, flat=False):
     """charge: the release tick of a wind-up. Played through Vfx.charge, ticks 0 to it are stretched over the caller's
-    wind-up and the layers emitted before it are carried with the caster's hand."""
-    flat = []
+    wind-up and the layers emitted before it are carried with the caster's hand.
+    travel: (from, out, back) ticks (pass 8): the origin runs the whole direction (length = reach) from tick `from`
+    over `out` ticks, then back to the start over `back` ticks (0 = it stays at the end).
+    flat: the direction is laid flat, its length kept (pass 8: moves that run along the ground)."""
+    flat_layers = []
     for layer in layers:
         if isinstance(layer, list):
-            flat.extend(layer)
+            flat_layers.extend(layer)
         else:
-            flat.append(layer)
-    return dict(kind=kind, length=length, budget=budget, color=color, layers=flat, shake=shake, fov=fov, loop=loop,
-                moving=moving, doc=doc, charge=charge)
+            flat_layers.append(layer)
+    return dict(kind=kind, length=length, budget=budget, color=color, layers=flat_layers, shake=shake, fov=fov, loop=loop,
+                moving=moving, doc=doc, charge=charge, travel=travel, flat=flat)
 
 
 # ------------------------------------------------------------------------------------------------ building blocks
@@ -1045,3 +1048,20 @@ from vfx_pass6 import MOVES6, augment  # noqa: E402
 
 _merge(MOVES6)
 augment(EFFECTS)
+
+# Pass 7 (vfx_pass7.py): the weather some Bankai bring, played by VfxAmbient on top of the body aura (variants only).
+from vfx_pass7 import AMBIENT, AMBIENT_VARIANTS  # noqa: E402
+
+_merge(AMBIENT)
+VARIANTS |= AMBIENT_VARIANTS
+
+# Pass 8 (vfx_pass8.py): the mob and boss attacks of Design/MobAttacks.md, one kind each, coloured by the caller.
+from vfx_pass8 import PASS8  # noqa: E402
+
+_merge(PASS8)
+
+# Pass 9 (vfx_pass9.py): attacks that change the picture. Hybrid: appended on top of every layer above, never replacing
+# one. Tier A: a railgun-style big moment at a move's peak; tier B: an attack light in the move's colour.
+from vfx_pass9 import augment as augment9  # noqa: E402
+
+augment9(EFFECTS)

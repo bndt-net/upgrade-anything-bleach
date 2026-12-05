@@ -362,7 +362,8 @@ public final class Hollow {
         float size = PathStats.HOLLOW_CERO_SIZE[stage];
         float damage = PathStats.HOLLOW_CERO_DAMAGE[stage] * Skills.bonus(player, SkillStat.CERO_DAMAGE);
         Delayed.charge(player, PathStats.HOLLOW_CERO_CHARGE_TICKS[stage], VfxKind.CERO_CHARGE, size, CERO_RED, () -> {
-            Projectiles.shoot(player, ProjectileKind.CERO, damage, CombatStats.CERO_SPEED, size);
+            // the one Cero path every Cero takes (mobs pass their own colour; the player's red is drawn untinted)
+            Projectiles.shootCero(player, null, player.getLookAngle(), damage, CERO_RED, size);
             level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(),
                     0.8f + 0.4f * (size - 1f), 1.4f - 0.4f * (size - 1f)); // a bigger Cero sounds louder and deeper
         });

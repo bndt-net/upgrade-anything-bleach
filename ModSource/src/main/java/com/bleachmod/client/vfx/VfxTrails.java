@@ -71,6 +71,7 @@ final class VfxTrails {
                 }
             }
             if (p.distanceToSqr(cam) > VfxTune.CULL_DISTANCE * VfxTune.CULL_DISTANCE) {
+                p.trailShown = false;      // out of the trail's range: the shot shows its own sprite
                 continue;
             }
             if (!VfxTimeline.running(t.trail)) {
@@ -79,6 +80,8 @@ final class VfxTrails {
             if (t.trail != null) {
                 VfxTimeline.keep(t.trail, KEEP);
             }
+            // a tinted Cero hides its sprite only while this is true (BleachProjectile.shouldRender)
+            p.trailShown = t.trail != null && VfxTimeline.running(t.trail);
         }
     }
 
@@ -87,7 +90,8 @@ final class VfxTrails {
         return switch (kind) {
             case GETSUGA -> attach(p, VfxKind.GETSUGA_TRAIL, -1, 1f);
             case GETSUGA_BLACK -> attach(p, VfxKind.GETSUGA_BLACK_TRAIL, -1, 1.25f);
-            case CERO -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_RED, 1f);
+            // a tinted shot (a mob's Cero, Projectiles.shootCero) is the same trail in its colour
+            case CERO -> attach(p, VfxKind.CERO_TRAIL, p.tint() != -1 ? p.tint() : VfxTune.CERO_RED, 1f);
             case CERO_GREEN -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_GREEN, 1f);
             case CERO_BLACK -> attach(p, VfxKind.CERO_TRAIL, VfxTune.CERO_BLACK, 1.2f);
             case ACID_SPIT -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, VfxTune.ACID, 1.4f);
@@ -107,7 +111,7 @@ final class VfxTrails {
             case BALA -> attach(p, VfxKind.BALA_TRAIL, -1, 1f);
             case LUZ_DE_LA_LUNA -> attach(p, VfxKind.GETSUGA_TRAIL, VfxTune.CERO_GREEN, 1.1f);
             case BONE_SPEAR -> attach(p, VfxKind.BONE_SPEAR_TRAIL, -1, 1f);
-            case GRAN_REY_CERO -> attach(p, VfxKind.GRAN_REY_CERO_TRAIL, -1, 1f);
+            case GRAN_REY_CERO -> attach(p, VfxKind.GRAN_REY_CERO_TRAIL, p.tint(), 1f);
             case SHAKKAHO -> attach(p, VfxKind.SHAKKAHO_TRAIL, -1, 1f);
             // kinds added later by the combat lane get a plain thin trail until mapped here
             default -> attach(p, VfxKind.QUINCY_ARROW_TRAIL, -1, 1f);
@@ -156,6 +160,9 @@ final class VfxTrails {
     private static final double LANDED_SLACK = 0.35;
 
     static void clear() {
+        for (Tracked t : TRACKED) {
+            t.projectile.trailShown = false;
+        }
         TRACKED.clear();
     }
 

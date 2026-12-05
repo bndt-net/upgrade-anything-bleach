@@ -43,17 +43,18 @@ import mob_bawabawa  # noqa: E402,F401
 # passive creatures (Soul Society wildlife)
 import mob_hell_butterfly, mob_spirit_koi, mob_rukon_ayu  # noqa: E402,F401
 import validate  # noqa: E402
+import attacks_hollow  # noqa: E402  (the Hollows' attack clips, Design/MobAttacks.md)
 
 
 def build(mid):
     m = MOBS[mid]()
     if "anims" in m.params:            # second-generation models carry their own animation set
-        return m, m.params["anims"](m)
+        return m, attacks_hollow.apply(m, m.params["anims"](m))
     anims = RIG_SETS[m.rig](m)
     extra = m.params.get("extra_anims")
     if extra:
         anims = extra(m, anims)
-    return m, anims
+    return m, attacks_hollow.apply(m, anims)
 
 
 def write_variants(m, handmade):

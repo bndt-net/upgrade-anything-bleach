@@ -153,7 +153,7 @@ GROUPS = {
     # -- tab "artifacts"
     "travel": ids("hell_butterfly garganta_shard senkaimon_frame senkaimon_lintel senkaimon_threshold reishukaku "
                   "spirit_paper converter_core reishi_converter kakaku_cannon recall_talisman reiraku_compass denreishinki"),
-    "soul_reaper_tools": ids("soul_handbook name_slip soul_candy kikanshinki tenshintai mod_soul_pill caja_negacion "
+    "soul_reaper_tools": ids("soul_handbook name_slip soul_candy kikanshinki reiatsu_goggles tenshintai mod_soul_pill caja_negacion "
                              "sekkiseki_cuffs soul_glove summoning_brazier healing_spring reforging_pool "
                              "spirit_koi_bucket rukon_ayu_bucket"),
     "currency": ids("kan_coin kan_string kan_ingot"),

@@ -66,6 +66,7 @@ public final class VfxClientHooks {
         VfxMesh.clear();
         VfxScreen.clear();
         VfxBigMoment.clear();
+        VfxLight.clear();
         VfxMoment.clear();
     }
 
@@ -96,8 +97,10 @@ public final class VfxClientHooks {
         VfxScreen.tick();
         // a big moment's hit-stop holds the lane's world effects for a few ticks; camera and screen keep moving
         if (!VfxMoment.frozen()) {
+            VfxField.tick();
             VfxMesh.tick();
             VfxBigMoment.tick();
+            VfxLight.tick();
             VfxTimeline.tick();
         }
         VfxTimeline.afterTick = true;
@@ -152,11 +155,14 @@ public final class VfxClientHooks {
     }
 
     public static void onAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+        // pass 9: the attack lights first (they light the scene), the big moments over them
         if (guard == null) {
+            VfxLight.onAfterLevel(event);
             VfxBigMoment.onAfterLevel(event);
             return;
         }
         try {
+            VfxLight.onAfterLevel(event);
             VfxBigMoment.onAfterLevel(event);
         } catch (Throwable t) {
             failed(t);

@@ -14,6 +14,9 @@ final class VfxInstance {
     float dx, dy, dz;
     float dirLen;
     float scale = 1f;
+    /** Where a travelling effect ({@link VfxGraph.Effect#travel}) started, and how far it moved on its last tick. */
+    double x0, y0, z0;
+    float tvx, tvy, tvz;
     /** 0xRRGGBB tint from the caller, or -1; {@link #effectColor} is the effect's own. */
     int color = -1;
     int effectColor;
@@ -58,6 +61,10 @@ final class VfxInstance {
     float vclock;
     /** The ribbon this instance feeds (MRIBBON layer), released when the instance ends. */
     VfxMesh.Ribbon ribbon;
+    /** A field's anchor ({@link VfxField}): chases the origin with a lag; -1 tick = not placed yet. */
+    double fieldX, fieldZ;
+    int fieldTick = -1;
+    int fieldSeed;
 
     /** {@code count} scaled by density, never below 1. */
     int n(float count) {

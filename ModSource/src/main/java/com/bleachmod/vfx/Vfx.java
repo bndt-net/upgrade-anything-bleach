@@ -97,6 +97,32 @@ public final class Vfx {
         PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(BlockPos.containing(eye)), payload);
     }
 
+    /**
+     * A wind-up played in place at {@code at} along {@code direction} (a mob's mouth, fingertip or horns), its release beat
+     * stretched to land {@code ticks} ticks from now, sent only to players tracking the spot who pass {@code audience}
+     * (null = all). Unlike {@link #charge(ServerLevel, Entity, VfxKind, int, float, int)} it does not follow anyone.
+     */
+    public static void charge(ServerLevel level, Vec3 at, Vec3 direction, VfxKind kind, int ticks, float scale, int color,
+                              Predicate<ServerPlayer> audience) {
+        if (level == null || at == null || kind == null) {
+            return;
+        }
+        Vec3 d = direction == null || direction.lengthSqr() < 1.0e-8 ? new Vec3(0, 0, 1) : direction.normalize();
+        float s = Float.isFinite(scale) ? Math.clamp(scale, MIN_SCALE, MAX_SCALE) : 1f;
+        VfxPayload payload = new VfxPayload(kind.ordinal(), at.x, at.y, at.z, (float) d.x, (float) d.y, (float) d.z, s, color, 0,
+                Math.clamp(ticks, 1, MAX_CHARGE_TICKS));
+        ChunkPos chunk = ChunkPos.containing(BlockPos.containing(at));
+        if (audience == null) {
+            PacketDistributor.sendToPlayersTrackingChunk(level, chunk, payload);
+            return;
+        }
+        for (ServerPlayer player : level.getChunkSource().chunkMap.getPlayers(chunk, false)) {
+            if (audience.test(player)) {
+                PacketDistributor.sendToPlayer(player, payload);
+            }
+        }
+    }
+
     /** Longest wind-up a charge is stretched to (ticks). */
     private static final int MAX_CHARGE_TICKS = 200;
 

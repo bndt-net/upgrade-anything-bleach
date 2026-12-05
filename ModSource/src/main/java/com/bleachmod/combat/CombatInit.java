@@ -23,6 +23,7 @@ public final class CombatInit {
         com.bleachmod.quest.MultiblockGuide.register(Summoning::guide); // handbook Structures tab
         com.bleachmod.quest.MultiblockGuide.register(Surrender::guide);
         modBus.addListener(HollowSense::registerPayloads);
+        modBus.addListener(Goggles::registerPayloads);
         modBus.addListener(CombatEntities::onAttributes);
 
         Net.abilityHandler = Abilities::handle;
@@ -87,6 +88,9 @@ public final class CombatInit {
         NeoForge.EVENT_BUS.addListener(Stances::onDeath);
         NeoForge.EVENT_BUS.addListener(Stances::onRespawn);
         NeoForge.EVENT_BUS.addListener(Stances::onLogout);
+        // Reiatsu Goggles (Design/MobAttacks.md section 6): sight, true-depth auras and the readout while worn.
+        NeoForge.EVENT_BUS.addListener(Goggles::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Goggles::onLogout);
     }
 
     private CombatInit() {
@@ -99,6 +103,7 @@ public final class CombatInit {
         Unbound.clear();
         WorldDamage.clear();
         Stances.clearAll();
+        Goggles.clearAll();
         Hollow.clearAll();
         Arts.clear();
     }

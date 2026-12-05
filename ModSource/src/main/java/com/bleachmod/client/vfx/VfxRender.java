@@ -82,6 +82,8 @@ public final class VfxRender {
         event.registerOitPipelineSet(OIT_MESH_ALPHA);
         // Optional: a compile failure must not stop the game loading; VfxBigMoment sees null and turns itself off.
         event.registerOptionalPipeline(VfxBigMoment.PIPELINE);
+        // Pass 9: the attack lights, optional the same way (VfxLight turns itself off)
+        event.registerOptionalPipeline(VfxLight.PIPELINE);
     }
 
     /** The layer a glowing particle uses right now. */

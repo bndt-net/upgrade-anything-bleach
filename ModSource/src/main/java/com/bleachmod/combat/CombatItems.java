@@ -35,6 +35,7 @@ import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -146,6 +147,14 @@ public final class CombatItems {
     /** Worn on the head it draws its own item model on the face (no equipment asset). */
     public static final DeferredItem<Item> HOLLOW_MASK = tab(REGISTER.registerSimpleItem("hollow_mask",
             p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant().equippable(EquipmentSlot.HEAD)));
+    /**
+     * Reiatsu Goggles (Design/MobAttacks.md section 6): an Urahara Shop gadget, craftable. Head slot, no armour; the
+     * worn look is a GeckoLib model ({@link GeoArmor}). The equipment asset only stops the game drawing the item itself
+     * on the head. What it does while worn: {@link Goggles}.
+     */
+    public static final DeferredItem<Item> REIATSU_GOGGLES = tab(REGISTER.<Item>registerItem("reiatsu_goggles", GogglesItem::new,
+            p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD)
+                    .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).setAsset(asset("reiatsu_goggles")).build())));
     public static final DeferredItem<Item> SHIHAKUSHO_KOSODE = tab(REGISTER.<Item>registerItem("shihakusho_kosode", GeoArmorItem::new,
             p -> p.humanoidArmor(SHIHAKUSHO_MATERIAL, ArmorType.CHESTPLATE)));
     public static final DeferredItem<Item> SHIHAKUSHO_HAKAMA = tab(REGISTER.<Item>registerItem("shihakusho_hakama", GeoArmorItem::new,

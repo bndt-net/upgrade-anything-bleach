@@ -38,7 +38,29 @@ def nnoitra_skin(m, hood=False):
     box(head, (0.5, 26.7, -4.65), (3.6, 28.8, -4.15), patch)
     arrancar_uniform(m, white, trim, front="closed", collar=1.4 if hood else 2.0, skirt=7.0)
     nnoitra_hair(m, H)
+    tongue(m)
     return skin, white
+
+
+GLYPH_5 = ["###", "#..", "##.", "..#", "##."]       # his Espada number, tattooed on the tongue
+
+
+def tongue(m):
+    """His long tongue with the 5 on it. It rests wholly inside the head (so it never shows in idle, walk or any
+    other clip that does not move it); the attack clips slide it out of the mouth (npcs/attacks.py). The pivot is at
+    its root, at the back, so a clip can slide it forward by its length and droop it from the lips."""
+    t = m.bone("tongue", "head", (0.0, 25.05, 4.1))
+    flesh = Mat("#b84a5a", light="#d8707e", dark="#8a2e3e", edge="#5a1824", style="smooth")
+
+    def five(fc):
+        if fc.face != "up":
+            return
+        for r, row in enumerate(GLYPH_5):
+            for c, ch in enumerate(row):
+                if ch == "#":
+                    fc.px(c, fc.h - 7 + r, "#16141a")
+    t.cube((3.0, 0.5, 8.0), o=(-1.5, 24.8, -3.9), mat=flesh).decal("up", five)
+    return t
 
 
 def nnoitra_hair(m, H):

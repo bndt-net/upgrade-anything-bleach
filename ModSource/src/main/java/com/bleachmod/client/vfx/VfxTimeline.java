@@ -98,7 +98,19 @@ public final class VfxTimeline {
         e.x = x;
         e.y = y;
         e.z = z;
+        e.x0 = x;
+        e.y0 = y;
+        e.z0 = z;
         float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (graph.flat && Float.isFinite(len) && len > 1.0e-4f) {
+            // a move along the ground: the aim laid flat, the reach kept
+            float h = (float) Math.sqrt(dx * dx + dz * dz);
+            if (h > 1.0e-4f) {
+                dx = dx / h * len;
+                dz = dz / h * len;
+                dy = 0f;
+            }
+        }
         if (Float.isFinite(len) && len > 1.0e-4f) {
             e.dx = dx / len;
             e.dy = dy / len;
@@ -214,6 +226,17 @@ public final class VfxTimeline {
                     }
                 }
             }
+        } else if (e.graph.travel > 0 && e.hasDir()) {
+            // pass 8: along the whole reach in the graph's own ticks, and back again if it returns
+            float f = e.graph.travelAt(e.age);
+            float reach = Math.min(e.dirLen, 64f);
+            double nx = e.x0 + e.dx * reach * f, ny = e.y0 + e.dy * reach * f, nz = e.z0 + e.dz * reach * f;
+            e.tvx = (float) (nx - e.x);
+            e.tvy = (float) (ny - e.y);
+            e.tvz = (float) (nz - e.z);
+            e.x = nx;
+            e.y = ny;
+            e.z = nz;
         } else if (e.graph.moving && (e.age > 0 || e.cycle > 0) && e.hasDir()) {
             float speed = Mth.clamp(e.dirLen, 0.4f, 3f) * e.scale;
             e.x += e.dx * speed;

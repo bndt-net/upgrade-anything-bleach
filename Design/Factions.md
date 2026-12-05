@@ -12,11 +12,11 @@ A rare, large walled district in Soul Society (structure id `seireitei`, spacing
 
 | Division | Captain | Zanpakuto | Fighting style in the duel |
 | --- | --- | --- | --- |
-| 2nd | Soi Fon | Suzumebachi | Very fast; marks with the first sting, second sting on a mark hits for triple; Shunpo behind the player |
-| 6th | Byakuya Kuchiki | Senbonzakura | Keeps distance; petal cone, then at half health Bankai: petal storm zones that follow the player |
-| 10th | Toshiro Hitsugaya | Hyorinmaru | Ice dragons, freezes the ground into slowing zones; at half health grows ice wings and flies |
-| 11th | Kenpachi Zaraki | (nameless) | Pure melee, huge damage, no techniques; at half health removes his eyepatch: +50% damage and speed |
-| 1st | Genryusai Yamamoto | Ryujin Jakka | Final captain. Fire waves, ring of flame around the ring; at 40% Zanka no Tachi: touching him burns |
+| 2nd | Soi Fon | Suzumebachi | Very fast; Nigeki Kessatsu: a lunging sting marks, a second sting on the mark hits for triple; above half health she also Shunpos behind the player to sting; below half health, rarely, Jakuho Raikoben |
+| 6th | Byakuya Kuchiki | Senbonzakura | Keeps distance; petal cone and Hado 4 Byakurai, then at half health Bankai: Kageyoshi petal storms that follow the player |
+| 10th | Toshiro Hitsugaya | Hyorinmaru | Ice dragon and Sennen Hyoro (ice pillars close on where you stood); at half health grows ice wings, flies, and fires Ryusenka |
+| 11th | Kenpachi Zaraki | (nameless) | Melee, huge damage: a two-handed strike that splits the ground and a Reiatsu flare that throws everyone back; at half health removes his eyepatch (+50% damage and speed) and flares at once |
+| 1st | Genryusai Yamamoto | Ryujin Jakka | Final captain. Taimatsu fire waves, Ennetsu Jigoku pillars, ring of flame around the ring; at 40% Zanka no Tachi: touching him burns |
 
 Other Seireitei mobs: `soul_reaper` (unseated: neutral humanoid in Shihakusho, fights Hollows, defends captains), `jidanbo` (giant gatekeeper, 5 blocks tall, two axes; lets Soul Reapers of rank Unseated or higher pass, fights anyone else who walks through the gate).
 
@@ -55,10 +55,10 @@ A rare, huge fortress in the Hueco Mundo desert (structure id `las_noches`, spac
 
 | Number | Espada | Hall | Sealed phase | Resurrección (at 50% health) |
 | --- | --- | --- | --- | --- |
-| 6 | Grimmjow Jaegerjaquez | arena of broken pillars | Fast sword and kicks, red Cero | **Pantera**: armoured cat form, pounces, darts (ranged), Desgarrón (five long claw waves) |
-| 5 | Nnoitra Gilga | sand pit | Huge crescent axe on a chain, long reach, very high armour (Hierro: blades below 9 damage do nothing) | **Santa Teresa**: six arms with scythes, hits six times per swing |
-| 4 | Ulquiorra Cifer | top of the tall tower, open roof | Green Cero, fast Sonido, green javelins | **Murciélago**: bat wings, flies, Luz de la Luna javelins. At 20% health **Segunda Etapa**: black Cero Oscuras, Lanza del Relámpago (huge explosion, no block damage) |
-| 1 | Coyote Starrk | cushioned hall | Barely fights: dodges, single lazy Cero | **Los Lobos**: twin pistols, rapid Cero Metralleta (stream of small Cero), summons wolf packs that explode |
+| 6 | Grimmjow Jaegerjaquez | arena of broken pillars | Punches and kicks, blue Gran Rey Cero from the cut palm, flash-step rush combo | **Pantera**: armoured cat form, claws, Gran Rey Cero, Desgarrón (five long claw blades) |
+| 5 | Nnoitra Gilga | sand pit | Huge crescent axe (also thrown on its chain and wrenched back), gold Cero from the tongue, long reach, very high armour (Hierro: blades below 9 damage do nothing) | **Santa Teresa**: six arms with scythes, hits six times per swing |
+| 4 | Ulquiorra Cifer | top of the tall tower, open roof | Green Cero from the fingertip, a green javelin | **Murciélago**: bat wings, flies, Cero, three Luz de la Luna javelins. At 20% health **Segunda Etapa**: black Cero Oscuras, Lanza del Relámpago (a long tell, then a huge explosion where you stood, no block damage) |
+| 1 | Coyote Starrk | cushioned hall | Barely fights: dodges, a Cero without a stance, a counter step (sidesteps a blow, answers with a point-blank Cero) | **Los Lobos**: twin pistols, Cero Metralleta (stream of ten small Cero), wolves of blue fire that chase and burst |
 
 Other mobs: `arrancar` (humanoid Hollow with a broken mask fragment and a sword; tier between Adjuchas and Vasto Lorde; fires Bala, a fast weak shot). Vasto Lordes from the roster may wander outside the dome.
 
@@ -71,7 +71,7 @@ Rules:
 
 ## The Privaron (Hueco Mundo)
 
-The fallen Espada: **Dordoni** (number 103, kicks and wind cyclones), **Cirucci** (105, winged blades on cords, flies) and **Gantenbainne** (107, fast fists and dragon-fist bursts) each live as a mini-boss in a broken tower outside Las Noches (`privaron_tower_dordoni`, `_cirucci`, `_gantenbainne`; `Structures.md`). They are player-shaped NPCs of the Espada role with a boss bar, one release at half health, and (like the Espada) return after being left alone, after 30 minutes (`NpcKind.PRIVARON_RETURN_TICKS`). Each drops its own number: `privaron_number_103`, `_105`, `_107`. Alone, a number is a charm (103: +10% move speed and a kicking sprint hit; 105: slow falling while sneaking in the air; 107: +8% attack speed). All three crafted together (shapeless) make the **`exile_key`**.
+The fallen Espada: **Dordoni** (number 103, kick combos, Remolino cyclones and the Unico Tiro spinning kick; a pale green Cero once released), **Cirucci** (105, flies; disc whip, Golondrina disc on its cord, a disc guard while sealed and the Ala Cortadora feather fan once released) and **Gantenbainne** (107, punch flurries, the Uno Dos Cientos dash and Rugir del Dragon, half size until he releases) each live as a mini-boss in a broken tower outside Las Noches (`privaron_tower_dordoni`, `_cirucci`, `_gantenbainne`; `Structures.md`). They are player-shaped NPCs of the Espada role with a boss bar, one release at half health, and (like the Espada) return after being left alone, after 30 minutes (`NpcKind.PRIVARON_RETURN_TICKS`). Each drops its own number: `privaron_number_103`, `_105`, `_107`. Alone, a number is a charm (103: +10% move speed and a kicking sprint hit; 105: slow falling while sneaking in the air; 107: +8% attack speed). All three crafted together (shapeless) make the **`exile_key`**.
 
 ### The Exile Key and the vault
 
@@ -84,6 +84,34 @@ The best armour a player can make without a faction (below the Royal Guard Robes
 ## The Kototsu (Dangai)
 
 `kototsu`: the Cleaner. A massive rounded mass that fills the Dangai tunnel, one glowing headlight eye. It cannot be hurt, pushes through anything, and deals 40 damage per second to anything it touches. It only exists in the Dangai and only moves forward along the tunnel. See `Dimensions.md`, "The Dangai".
+
+## Attacks
+
+Every boss has a regular attack and two signatures; the regular fighters have one unique attack each. The contract (timing classes, animation names, effects, Cero colours) is `MobAttacks.md`; the numbers are in `NpcKind`. Every signature starts with its animation and tell and lands at its hit tick (Quick 0.4 s, Heavy 0.8 s, Channel 1.2 s; Motion moves while the body moves), aimed where the boss aimed when it started: step out in time and it misses. Signature damage is the boss's attack times 1.0 to 1.6 unless noted.
+
+| Boss | Phase | Regular | Signature 1 (`attack.special`) | Signature 2 (`attack.special2`) |
+| --- | --- | --- | --- | --- |
+| Soi Fon | all | palm strike | Nigeki Kessatsu (Quick): lunge sting up to 10 blocks; the first marks (Homonka), a second on the mark hits for triple | above half health: Shunpo behind and sting (Quick, same mark rule, uses the sting pose); below half: Jakuho Raikoben (Channel, rare: 20 s cooldown, 3x attack, recoil throws her back) |
+| Byakuya | sealed | sword cut | petal cone (Heavy, 12 blocks) | Hado 4 Byakurai (Quick, lance 20 blocks) |
+| Byakuya | Bankai | sword cut | Kageyoshi storm (Channel): a petal storm forms where you stood and follows you | Byakurai |
+| Hitsugaya | sealed | sword cut, chills | ice dragon (Heavy) | Sennen Hyoro (Channel): a ring of radius 4 round where you stood, closes at the hit tick |
+| Hitsugaya | Bankai (flies) | sword cut, chills | Ryusenka (Heavy) | Sennen Hyoro |
+| Kenpachi | both | one-handed cut | two-handed strike (Heavy): a split 10 blocks long | Reiatsu flare (Channel): everyone within 7 blocks thrown back and slowed; always right after the eyepatch comes off |
+| Yamamoto | both | burning cut | Taimatsu (Heavy): three fire waves in a fan | Ennetsu Jigoku (Channel): five circles round you, a pillar of fire from each |
+| Grimmjow | sealed | punch / kick | Gran Rey Cero (Channel, blue, from the palm) | rush combo (Motion): flash step in, four blows |
+| Grimmjow | Pantera | claws | Gran Rey Cero | Desgarrón (Heavy): five claw blades, 16 blocks |
+| Nnoitra | both | crescent axe sweep (Heavy; six hits released) | chain axe (Heavy): thrown 10 blocks and wrenched back, drags in what it cuts | tongue Cero (Channel, gold) |
+| Ulquiorra | sealed | hand thrust | Cero (Channel, green, fingertip) | Luz de la Luna (Heavy): one javelin |
+| Ulquiorra | Murciélago | hand thrust | Cero | Luz de la Luna: three javelins |
+| Ulquiorra | Segunda Etapa | hand thrust | Cero Oscuras (Channel, black, larger) | Lanza del Relámpago (Channel): a glow marks where you stood; the lance blows up there (gated, no block damage) |
+| Starrk | sealed | lazy backhand | Cero without a stance (Quick) | counter step: when struck, sidesteps and fires a point-blank Cero (Quick) |
+| Starrk | Los Lobos | lazy backhand | Cero Metralleta (Channel): ten small Ceros | wolves (Channel): three wolves of blue fire chase and burst |
+| Dordoni | both | kick combo | Remolino (Heavy): a cyclone (two released) drifts at you, lifts and throws | Unico Tiro (Motion): spinning flying kick straight through where you stood. Released he also fires a pale green Cero (`attack.cast`) |
+| Cirucci | sealed | disc whip | Golondrina (Heavy): the disc out on its cord and back | disc guard (Channel): the disc circles her for 3 s |
+| Cirucci | released | disc whip | Golondrina | Ala Cortadora (Heavy): a fan of nine feather blades |
+| Gantenbainne | both | punch flurry | Uno Dos Cientos (Motion): dash in and a flurry of punches | Rugir del Dragon (Channel): a dragon-headed beam, half size while sealed |
+
+Regular fighters: `arrancar` Bala Volley (three Bala, Quick), `jidanbo` Banzai Jidanda Matsuri (both axes, 4.5-block burst, Heavy, `attack.slam`), `soul_reaper` Hado 31 Shakkaho at range (Heavy).
 
 ## Stats
 
@@ -109,6 +137,8 @@ The best armour a player can make without a faction (below the Royal Guard Robes
 ## Models and animations
 
 Each mob is a GeckoLib model with the standard set (`misc.idle`, `move.walk`, `attack.strike`, `attack.cast`, `attack.special`, `misc.hurt`, `misc.die`). In addition:
+
+- Bosses (captains, Espada, Privaron): `attack.special2`, the second signature (falls back to `attack.special`).
 
 - Captains: `misc.challenge` (draws sword and bows), `misc.yield` (kneels), `misc.release` (Bankai or phase change).
 - Espada: `misc.release` (Resurrección: the model swaps to `<id>_released`, a second model with its own animations), `misc.roar`.

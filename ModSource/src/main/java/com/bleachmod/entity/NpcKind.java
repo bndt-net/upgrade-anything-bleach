@@ -71,64 +71,168 @@ public enum NpcKind {
     /** Nnoitra's Hierro: melee blows below this damage do nothing (techniques and arrows always count). */
     public static final float HIERRO_MIN = 9f;
 
-    /** Ticks between signature moves, between ranged shots. */
-    public static final int SPECIAL_COOLDOWN = 100, SHOT_COOLDOWN = 80;
-    /** Ranged attacks are used between these distances. */
+    // ------------------------------------------------------------------ attack timing (Design/MobAttacks.md section 1)
+    /** Timing classes: the tick the hit lands, and how long the move (and its animation) holds the NPC. */
+    public static final int QUICK_HIT = 8, QUICK_LENGTH = 16;
+    public static final int HEAVY_HIT = 16, HEAVY_LENGTH = 28;
+    public static final int CHANNEL_HIT = 24, CHANNEL_LENGTH = 40;
+    /** Motion moves (leaps, dashes): the pose holds while the body moves, for at most this long. */
+    public static final int MOTION_LENGTH = 20;
+    /** A regular blow still lands on a target this much beyond the NPC's reach at the hit tick. */
+    public static final double STRIKE_GRACE = 0.75;
+    /** At least this many ticks between any two signatures of one boss; each signature cooldown gets 0..JITTER extra. */
+    public static final int SIGNATURE_GAP = 40, SIGNATURE_JITTER = 20;
+    /** Ticks before the first signature of a fight, and between a regular fighter's unique attacks if not listed below. */
+    public static final int SPECIAL_COOLDOWN = 60;
+    /** Ticks between Dordoni's released Cero shots (his only ranged attack outside the signatures). */
+    public static final int SHOT_COOLDOWN = 80;
+    /** Ranged moves are used between these distances. */
     public static final double SHOT_MIN = 4, SHOT_MAX = 28;
     /** Phase-change pause (misc.release) and roar length in ticks. */
     public static final int RELEASE_TICKS = 40, ROAR_TICKS = 30, CHALLENGE_TICKS = 30;
 
-    // Soi Fon
+    // Damage of a signature = the boss's current attack x the _MULT below (Design/MobAttacks.md: about 1.0 to 1.8).
+
+    // Soi Fon: Nigeki Kessatsu (lunge sting, or Shunpo behind above half health), Jakuho Raikoben below half health
     public static final int STING_MARK_TICKS = 200;
-    public static final float STING_MULTIPLIER = 3f;
-    // Byakuya
+    public static final float STING_MULT = 1.0f, STING_MULTIPLIER = 3f;
+    public static final double STING_LUNGE = 10, STING_RADIUS = 1.6;
+    public static final int STING_COOLDOWN = 90, SHUNPO_STING_COOLDOWN = 110;
+    /** Shunpo sting: used between these distances; she appears this far behind where the target stood. */
+    public static final double SHUNPO_STING_MIN = 3, SHUNPO_STING_MAX = 16, SHUNPO_STING_BEHIND = 1.3;
+    public static final float RAIKOBEN_MULT = 3.0f, RAIKOBEN_BELOW = 0.5f, RAIKOBEN_SPEED = 1.2f;
+    public static final double RAIKOBEN_RECOIL = 1.0, RAIKOBEN_MIN = 6;
+    public static final int RAIKOBEN_COOLDOWN = 400;
+    // Byakuya: petal cone (sealed) / Kageyoshi storm (released), Byakurai
     public static final double BYAKUYA_KEEP_AWAY = 7, PETAL_RANGE = 12, PETAL_HALF_ANGLE = 25;
-    public static final float PETAL_DAMAGE = 0.8f, PETAL_STORM_DAMAGE = 5f;
-    // Hitsugaya
-    public static final float ICE_DRAGON_DAMAGE = 16f, RYUSENKA_DAMAGE = 22f;
-    public static final int FROST_ZONE_TICKS = 160;
+    public static final float PETAL_MULT = 1.0f, PETAL_STORM_DAMAGE = 5f;
+    public static final double PETAL_STORM_RADIUS = 2.5, PETAL_STORM_SPEED = 0.12;
+    public static final int PETAL_COOLDOWN = 100, PETAL_STORM_COOLDOWN = 140, PETAL_STORM_TICKS = 120, PETAL_STORM_PULSE = 10;
+    public static final float BYAKURAI_MULT = 1.2f;
+    public static final double BYAKURAI_LENGTH = 20, BYAKURAI_WIDTH = 0.6;
+    public static final int BYAKURAI_COOLDOWN = 90;
+    // Hitsugaya: Hyorinmaru ice dragon (sealed) / Ryusenka (released), Sennen Hyoro
+    public static final float ICE_DRAGON_MULT = 0.9f, RYUSENKA_MULT = 1.2f, ICE_DRAGON_SPEED = 1.6f;
+    public static final int ICE_DRAGON_COOLDOWN = 90;
+    public static final float SENNEN_HYORO_MULT = 1.4f;
+    public static final double SENNEN_HYORO_RADIUS = 4, SENNEN_HYORO_RANGE = 20;
+    public static final int SENNEN_HYORO_COOLDOWN = 140, SENNEN_HYORO_SLOW_TICKS = 60;
     public static final double HOVER_HEIGHT = 4;
-    // Kenpachi
+    /** Hitsugaya's regular cut chills: Slowness of this level (0-based) for this long. */
+    public static final int HITSUGAYA_CHILL_TICKS = 40, HITSUGAYA_CHILL_LEVEL = 1;
+    // Kenpachi: two-handed strike, Reiatsu flare (also forced right after the eyepatch comes off)
     public static final double EYEPATCH_BONUS = 0.5;
-    // Yamamoto
-    public static final float FLAME_WAVE_DAMAGE = 24f, FLAME_RING_DAMAGE = 4f, ZANKA_DAMAGE = 8f;
-    // Arrancar Bala, Espada shots
-    public static final float BALA_DAMAGE = 8f, CERO_DAMAGE = 26f, JAVELIN_DAMAGE = 22f, CERO_OSCURAS_DAMAGE = 40f, METRALLETA_DAMAGE = 7f;
-    public static final float BALA_SPEED = 2.6f, JAVELIN_SPEED = 2.8f;
-    // Grimmjow
-    public static final float DESGARRON_DAMAGE = 20f, DART_DAMAGE = 9f;
-    public static final double DESGARRON_LENGTH = 16;
-    // Nnoitra
+    public static final float KENDO_CLEAVE_MULT = 1.3f;
+    public static final double KENDO_CLEAVE_LENGTH = 10, KENDO_CLEAVE_WIDTH = 0.9;
+    public static final int KENDO_CLEAVE_COOLDOWN = 100;
+    public static final float FLARE_MULT = 1.0f;
+    public static final double FLARE_RADIUS = 7, FLARE_KNOCKBACK = 1.4;
+    public static final int FLARE_COOLDOWN = 160, FLARE_SLOW_TICKS = 60;
+    // Yamamoto: Taimatsu (three fire waves), Ennetsu Jigoku (five pillars); flame ring and Zanka no Tachi are passive
+    public static final float TAIMATSU_MULT = 1.0f, TAIMATSU_SPEED = 1.4f;
+    public static final double TAIMATSU_SPREAD = 15;
+    public static final int TAIMATSU_COOLDOWN = 100;
+    public static final float ENNETSU_MULT = 1.4f;
+    public static final double ENNETSU_RING = 3, ENNETSU_RADIUS = 1.5, ENNETSU_RANGE = 20;
+    public static final int ENNETSU_CIRCLES = 5, ENNETSU_COOLDOWN = 160, ENNETSU_BURN_SECONDS = 5;
+    public static final float FLAME_RING_DAMAGE = 4f, ZANKA_DAMAGE = 8f;
+    /** Seconds alight after Yamamoto's regular cut, the ring of flame, Zanka no Tachi. */
+    public static final int YAMAMOTO_CUT_BURN_SECONDS = 4, FLAME_RING_BURN_SECONDS = 3, ZANKA_BURN_SECONDS = 5;
+    // Grimmjow: Gran Rey Cero; rush combo (sealed) / Desgarron (released)
+    public static final float GRAN_REY_MULT = 1.5f, GRAN_REY_SIZE = 1.6f;
+    public static final int GRAN_REY_COLOR = 0x3FA9FF, GRAN_REY_COOLDOWN = 140;
+    public static final float RUSH_BLOW_MULT = 0.35f;
+    public static final int RUSH_BLOWS = 4, RUSH_BLOW_EVERY = 2, RUSH_COOLDOWN = 100;
+    public static final double RUSH_SPEED = 1.4, RUSH_MIN = 3, RUSH_MAX = 12;
+    public static final float DESGARRON_MULT = 0.9f;
+    public static final double DESGARRON_LENGTH = 16, DESGARRON_WIDTH = 1.0, DESGARRON_SPREAD = 8;
+    public static final int DESGARRON_BLADES = 5, DESGARRON_COOLDOWN = 110;
+    // Nnoitra: Santa Teresa's six sweeps (released regular), chain axe, tongue Cero
     public static final int SANTA_TERESA_HITS = 6;
     public static final float SANTA_TERESA_SHARE = 0.35f;
-    // Ulquiorra
-    public static final float LANZA_POWER = 6f;
-    public static final int LANZA_CHARGE_TICKS = 30;
-    // Starrk
-    public static final int METRALLETA_SHOTS = 10, WOLVES = 3;
+    public static final float CHAIN_AXE_MULT = 1.2f;
+    public static final double CHAIN_AXE_MIN = 3, CHAIN_AXE_LENGTH = 10, CHAIN_AXE_WIDTH = 1.0, CHAIN_AXE_PULL = 0.8;
+    public static final int CHAIN_AXE_COOLDOWN = 100;
+    public static final float TONGUE_CERO_MULT = 1.2f, TONGUE_CERO_SIZE = 1.3f;
+    public static final int TONGUE_CERO_COLOR = 0xE8C547, TONGUE_CERO_COOLDOWN = 130;
+    // Ulquiorra: Cero / Cero Oscuras; Luz de la Luna (one sealed, three released) / Lanza del Relampago (Segunda Etapa)
+    public static final float ULQ_CERO_MULT = 1.1f, ULQ_CERO_SIZE = 1.2f, OSCURAS_MULT = 1.55f, OSCURAS_SIZE = 1.8f;
+    public static final int ULQ_CERO_COLOR = 0x3CFF6A, OSCURAS_COLOR = 0x0E3A1E, ULQ_CERO_COOLDOWN = 120;
+    public static final float JAVELIN_MULT = 0.85f, JAVELIN_SPEED = 2.8f;
+    public static final double JAVELIN_SPREAD = 6;
+    public static final int JAVELINS_RELEASED = 3, JAVELIN_COOLDOWN = 90;
+    /** Lanza: blast radius where the lance lands (gated, no block damage), flight speed in blocks per tick. */
+    public static final double LANZA_RADIUS = 8, LANZA_SPEED = 1.5, LANZA_MIN = 6;
+    /** Lanza tell: the glow in his hand and the larger glow where it will land (effect scales). */
+    public static final float LANZA_HAND_GLOW = 1.2f, LANZA_SPOT_GLOW = 2.5f;
+    public static final int LANZA_COOLDOWN = 200;
+    // Starrk: Cero without a stance (sealed) / Cero Metralleta (released); counter step (sealed) / wolves (released)
+    public static final float STARRK_CERO_MULT = 1.0f, STARRK_CERO_SIZE = 1.0f, METRALLETA_SIZE = 0.5f;
+    public static final int STARRK_CERO_COLOR = 0x7FB8FF, STARRK_CERO_COOLDOWN = 120;
+    public static final float METRALLETA_DAMAGE = 7f;
+    public static final int METRALLETA_SHOTS = 10, METRALLETA_EVERY = 2, METRALLETA_COOLDOWN = 150;
+    public static final double COUNTER_STEP = 4;
+    public static final int COUNTER_COOLDOWN = 100;
+    public static final int WOLVES = 3, WOLF_TICKS = 120, WOLF_COOLDOWN = 160, WOLF_FX_EVERY = 4;
     public static final float WOLF_DAMAGE = 14f;
+    public static final double WOLF_BLAST_RADIUS = 3;
+    /**
+     * Gated blasts (Lanza, wolves): the vanilla explosion's falloff. Damage = ((i * i + i) / 2) * PER_RADIUS * radius + 1
+     * with i = 1 - distance / radius; push = i * BLAST_PUSH; from BIG_RADIUS up the large blast particle.
+     */
+    public static final double BLAST_DAMAGE_PER_RADIUS = 7, BLAST_PUSH = 1.0, BLAST_BIG_RADIUS = 4;
+    public static final double WOLF_SPEED = 0.35, WOLF_RADIUS = 1.2;
 
     // ------------------------------------------------------------------ Privaron Espada (Design/Expansion.md 21.2)
     /** A slain Privaron returns to its tower once nobody has been within RESET_RANGE of it for this long (30 minutes). */
     public static final int PRIVARON_RETURN_TICKS = 30 * 60 * 20;
     /** Spirit XP tier of a first daily Privaron kill (Espada pay tier 4). */
     public static final int PRIVARON_XP_TIER = 3;
-    // Dordoni: kick combo (extra kicks per blow, share of attack, knockback), Remolino cyclones (lift and throw)
+    // Dordoni: kick combo (regular: extra kicks per blow, share of attack, knockback), Remolino, Unico Tiro, released Cero
     public static final int KICKS_SEALED = 1, KICKS_RELEASED = 2;
     public static final float KICK_SHARE = 0.5f;
     public static final double KICK_KNOCKBACK = 0.7;
-    public static final float CYCLONE_DAMAGE = 10f;
-    public static final double CYCLONE_RADIUS = 1.6, CYCLONE_SPEED = 0.28, CYCLONE_LIFT = 1.15, CYCLONE_THROW = 0.9;
-    public static final int CYCLONE_TICKS = 100;
-    // Cirucci: returning disc blade (out ticks, speed, damage), wing-blade fan on release (blades, half angle, damage)
-    public static final int DISC_OUT_TICKS = 14, DISC_HIT_INTERVAL = 6, FEATHERS = 9;
-    public static final double DISC_SPEED = 0.9, DISC_RADIUS = 1.0, FEATHER_HALF_ANGLE = 40, FEATHER_LENGTH = 16;
-    public static final float DISC_DAMAGE = 9f, FEATHER_DAMAGE = 8f;
-    // Gantenbainne: dash, punch flurry (extra punches per blow, share), Dragon Fist beam on release
-    public static final double DASH_SPEED = 1.6;
-    public static final int PUNCHES_SEALED = 2, PUNCHES_RELEASED = 4, DRAGON_FIST_CHARGE = 30;
-    public static final float PUNCH_SHARE = 0.3f, DRAGON_FIST_DAMAGE = 30f;
+    public static final float CYCLONE_MULT = 0.65f;
+    public static final double CYCLONE_RADIUS = 1.6, CYCLONE_SPEED = 0.28, CYCLONE_LIFT = 1.15, CYCLONE_THROW = 0.9, CYCLONE_FAN = 25;
+    public static final int CYCLONE_TICKS = 100, CYCLONE_FX_EVERY = 4, REMOLINO_COOLDOWN = 110;
+    public static final float UNICO_TIRO_MULT = 1.5f;
+    public static final double REMOLINO_MIN = 3, REMOLINO_MAX = 18;
+    public static final double UNICO_TIRO_SPEED = 1.5, UNICO_TIRO_KNOCKBACK = 1.2, UNICO_TIRO_MIN = 3, UNICO_TIRO_MAX = 14;
+    public static final int UNICO_TIRO_COOLDOWN = 100;
+    public static final float DORDONI_CERO_MULT = 1.2f, DORDONI_CERO_SIZE = 1.0f;
+    public static final int DORDONI_CERO_COLOR = 0x9FE09F;
+    // Cirucci: disc whip (regular), Golondrina, disc guard (sealed) / Ala Cortadora (released)
+    public static final int DISC_OUT_TICKS = 14, DISC_HIT_INTERVAL = 6, DISC_FX_EVERY = 2, GOLONDRINA_COOLDOWN = 90;
+    public static final double DISC_SPEED = 0.9, DISC_RADIUS = 1.0, GOLONDRINA_MIN = 3, GOLONDRINA_MAX = 16;
+    public static final float DISC_MULT = 0.6f;
+    public static final double DISC_GUARD_RADIUS = 2.5, DISC_GUARD_SPIN = 0.35, DISC_GUARD_RANGE = 8;
+    public static final int DISC_GUARD_TICKS = 60, DISC_GUARD_COOLDOWN = 140;
+    public static final float DISC_GUARD_MULT = 0.5f;
+    public static final int FEATHERS = 9, FEATHER_COOLDOWN = 110;
+    public static final double FEATHER_HALF_ANGLE = 40, FEATHER_LENGTH = 16, FEATHER_WIDTH = 0.5;
+    public static final float FEATHER_MULT = 1.1f;
+    // Gantenbainne: punch flurry (regular), Uno Dos Cientos, Rugir del Dragon (half size while sealed)
+    public static final int PUNCHES_SEALED = 2, PUNCHES_RELEASED = 4;
+    public static final float PUNCH_SHARE = 0.3f;
+    public static final double DASH_SPEED = 1.6, DASH_MIN = 3, DASH_MAX = 16;
+    public static final int UNO_DOS_PUNCHES = 6, UNO_DOS_EVERY = 2, UNO_DOS_COOLDOWN = 100;
+    public static final float UNO_DOS_PUNCH_MULT = 0.3f;
+    public static final float DRAGON_FIST_MULT = 1.6f, DRAGON_FIST_SEALED_MULT = 1.1f;
     public static final double DRAGON_FIST_LENGTH = 20, DRAGON_FIST_WIDTH = 1.6;
+    public static final int DRAGON_FIST_COOLDOWN = 130;
+
+    // ------------------------------------------------------------------ regular fighters' unique attacks
+    /** Arrancar: Bala Volley, three Bala one after another. */
+    public static final float BALA_DAMAGE = 5f, BALA_SPEED = 2.6f;
+    public static final int BALA_SHOTS = 3, BALA_EVERY = 3, BALA_COOLDOWN = 70;
+    /** Jidanbo: Banzai Jidanda Matsuri, both axes down in front of him. */
+    public static final float JIDANBO_SLAM_MULT = 1.2f;
+    public static final double JIDANBO_SLAM_RADIUS = 4.5, JIDANBO_SLAM_REACH = 5, JIDANBO_SLAM_PUSH = 0.9, JIDANBO_SLAM_LIFT = 0.5;
+    public static final int JIDANBO_SLAM_COOLDOWN = 100;
+    /** Unseated Soul Reaper: Hado 31 Shakkaho, when it fights at range. */
+    public static final float SHAKKAHO_MULT = 1.25f, SHAKKAHO_SPEED = 1.5f;
+    public static final double SHAKKAHO_MIN = 5, SHAKKAHO_MAX = 20, SHAKKAHO_BLAST = 2;
+    public static final int SHAKKAHO_COOLDOWN = 80;
 
     /**
      * Duel rewards: item id, count, and an optional Zanpakuto spirit stored on the stack (name slips). Given once per

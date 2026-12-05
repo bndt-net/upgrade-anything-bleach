@@ -3,12 +3,14 @@ package com.bleachmod.entity;
 import java.util.EnumSet;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
-/** The fight loop of every NPC: poses, charge-ups, signature moves, ranged shots, approach (or keep away, or fly), melee. */
+/**
+ * The fight loop of every NPC: poses, the move in progress ({@link NpcEntity.Move}: wind-up, hit, recovery), signature
+ * moves, the odd ranged shot, approach (or keep away, or fly), and the regular blow. Design/MobAttacks.md section 1.
+ */
 final class NpcCombatGoal extends Goal {
     private final NpcEntity npc;
     private int repath;
@@ -37,10 +39,7 @@ final class NpcCombatGoal extends Goal {
     @Override
     public void stop() {
         this.npc.getNavigation().stop();
-        this.npc.charging = 0;
-        this.npc.burstShots = 0;
-        this.npc.leaping = 0;
-        if (this.npc.shotCooldown > 1000) this.npc.shotCooldown = 40;
+        this.npc.cancelMove(); // lost the target: the move goes without its hit
     }
 
     @Override
@@ -48,50 +47,36 @@ final class NpcCombatGoal extends Goal {
         LivingEntity target = this.npc.getTarget();
         if (target == null || !(this.npc.level() instanceof ServerLevel level)) return;
         NpcKind k = this.npc.kind();
-        this.npc.getLookControl().setLookAt(target, 30f, 30f);
 
         if (this.npc.posing()) {
+            this.npc.cancelMove();
             this.npc.getNavigation().stop();
+            this.npc.getLookControl().setLookAt(target, 30f, 30f);
             return;
         }
-        if (this.npc.charging > 0) {
-            this.npc.getNavigation().stop();
-            if (--this.npc.charging == 0) {
-                NpcMoves.fireCharged(this.npc, target, level);
-                this.npc.shotCooldown = NpcMoves.shotCooldown(this.npc);
-            }
-            return;
-        }
-        if (this.npc.burstShots > 0) {
-            if (this.npc.tickCount % 3 == 0) NpcMoves.burst(this.npc, target, level);
-            if (this.npc.burstShots == 0) this.npc.shotCooldown = NpcMoves.shotCooldown(this.npc);
-        }
-        if (this.npc.leaping > 0) {
-            this.npc.leaping--;
-            if (this.npc.isWithinMeleeAttackRange(target)) {
-                this.npc.doHurtTarget(level, target);
-                this.npc.meleeCooldown = k.meleeCooldown;
-                this.npc.leaping = 0;
-            } else if (this.npc.leaping < 16 && this.npc.onGround()) {
-                this.npc.leaping = 0;
-            }
-            return;
-        }
-
         double dist = this.npc.distanceTo(target);
+        NpcEntity.Move m = this.npc.move;
+        if (m != null) {
+            if (m.mobile) this.npc.getLookControl().setLookAt(target, 30f, 30f);
+            else this.npc.getLookControl().setLookAt(m.aimPoint.x, m.aimPoint.y + target.getBbHeight() * 0.5, m.aimPoint.z, 30f, 30f);
+            if (this.npc.tickMove(level)) {
+                if (m.mobile) {
+                    approach(target, dist);
+                } else if (!m.motion) {
+                    // Signatures: no walking during the wind-up; a flier hangs in the air.
+                    this.npc.getNavigation().stop();
+                    if (k.flies(this.npc.phase())) this.npc.setDeltaMovement(this.npc.getDeltaMovement().scale(0.5));
+                }
+                return;
+            }
+        }
+        this.npc.getLookControl().setLookAt(target, 30f, 30f);
         boolean sees = this.npc.getSensing().hasLineOfSight(target);
 
-        if (this.npc.specialCooldown <= 0 && NpcMoves.trySpecial(this.npc, target, dist, sees, level)) {
-            this.npc.specialCooldown = NpcKind.SPECIAL_COOLDOWN + this.npc.getRandom().nextInt(40);
-            return;
-        }
+        if (NpcMoves.trySignature(this.npc, target, dist, sees, level)) return;
         if (this.npc.shotCooldown <= 0 && sees && dist >= NpcKind.SHOT_MIN && dist <= NpcKind.SHOT_MAX
-                && this.npc.burstShots == 0 && SpiritSense.sealed(this.npc)) {
-            this.npc.shotCooldown = 20; // Sekkiseki: no spirit shots from inside its range; look again in a second
-        } else if (this.npc.shotCooldown <= 0 && sees && dist >= NpcKind.SHOT_MIN && dist <= NpcKind.SHOT_MAX
-                && this.npc.burstShots == 0 && NpcMoves.tryShot(this.npc, target, dist, level)) {
-            if (this.npc.charging <= 0 && this.npc.burstShots == 0) this.npc.shotCooldown = NpcMoves.shotCooldown(this.npc);
-            else this.npc.shotCooldown = Integer.MAX_VALUE / 2; // set when the charge or burst ends
+                && NpcMoves.tryShot(this.npc, target, level)) {
+            this.npc.shotCooldown = NpcKind.SHOT_COOLDOWN;
             return;
         }
 
@@ -99,9 +84,7 @@ final class NpcCombatGoal extends Goal {
 
         if (this.npc.meleeCooldown <= 0 && this.npc.isWithinMeleeAttackRange(target) && sees) {
             this.npc.meleeCooldown = k.meleeCooldown;
-            this.npc.playAnim(Anim.A_STRIKE, 10);
-            this.npc.swingForAttack(InteractionHand.MAIN_HAND);
-            this.npc.doHurtTarget(level, target);
+            NpcMoves.startStrike(this.npc, target, level);
         }
     }
 

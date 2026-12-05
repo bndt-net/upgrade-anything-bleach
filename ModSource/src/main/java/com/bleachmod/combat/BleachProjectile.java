@@ -54,6 +54,12 @@ public class BleachProjectile extends ThrowableItemProjectile {
      * the stage through it.
      */
     private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(BleachProjectile.class, EntityDataSerializers.FLOAT);
+    /**
+     * This shot's tint, synced to clients: 0xRRGGBB, or -1 (or 0) for the kind's own colour. A mob's Cero is the player's
+     * Cero in the mob's colour ({@link Projectiles#shootCero}): the drawn orb, the trail, the impact and the crater dust
+     * all take it.
+     */
+    private static final EntityDataAccessor<Integer> DATA_TINT = SynchedEntityData.defineId(BleachProjectile.class, EntityDataSerializers.INT);
     private static final float MIN_SIZE = 0.25f;
     private static final float MAX_SIZE = 4f;
     private float damage;
@@ -99,6 +105,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(DATA_SIZE, 1f);
+        entityData.define(DATA_TINT, -1);
     }
 
     /** This shot's size (1 = normal); readable on the client. */
@@ -109,6 +116,37 @@ public class BleachProjectile extends ThrowableItemProjectile {
     /** Sets this shot's size (clamped to 0.25..4). Set it before the shot is spawned ({@link Projectiles}). */
     public void setSize(float size) {
         getEntityData().set(DATA_SIZE, Math.clamp(size, MIN_SIZE, MAX_SIZE));
+    }
+
+    /** This shot's tint (0xRRGGBB), or -1 for the kind's own colour; readable on the client. */
+    public int tint() {
+        int t = getEntityData().get(DATA_TINT);
+        return t == 0 ? -1 : t;
+    }
+
+    /** Tints this shot (0xRRGGBB; -1 or 0 = the kind's own colour). Set it before the shot is spawned ({@link Projectiles}). */
+    public void setTint(int rgb) {
+        getEntityData().set(DATA_TINT, rgb == 0 || rgb == -1 ? -1 : rgb & 0xFFFFFF);
+    }
+
+    /**
+     * A tinted Cero hides the kind's red sprite: its ball is drawn by the client trail (CERO_TRAIL / GRAN_REY_CERO_TRAIL in
+     * the tint), so a mob's Cero is the player's orb in another colour, not a red sprite inside a coloured glow. Only while
+     * that trail is actually attached ({@link #trailShown}, set by the client's VFX lane): a shot beyond the trail's cull
+     * distance, or past its cap, keeps its sprite so it is never invisible.
+     */
+    @Override
+    public boolean shouldRender(double camX, double camY, double camZ) {
+        return (tint() == -1 || !Projectiles.isCero(kind()) || !trailShown) && super.shouldRender(camX, camY, camZ);
+    }
+
+    /** Client only: a VFX trail is drawing this shot this tick (client/vfx/VfxTrails sets and clears it). Never saved or synced. */
+    public transient boolean trailShown;
+
+    /** The colour its effects are drawn in: the tint if set, else the kind's. */
+    private int vfxColor(ProjectileKind kind) {
+        int t = tint();
+        return t != -1 ? t : kind.vfxColor();
     }
 
     public void setPiercing(boolean piercing) {
@@ -350,8 +388,12 @@ public class BleachProjectile extends ThrowableItemProjectile {
         ProjectileKind kind = kind();
         double radius = blastRadius();
         VfxKind impact = kind.impactVfx();
+        // The drawn size of a Cero's impact: its blast's, or the shot's own drawn size if that is larger (a giant
+        // Gillian's Cero keeps a small damage blast but still lands big). For the player's Cero the two are equal.
+        float blastScale = kind.vfxScale(Math.max(radius, 0));
+        float drawnScale = impact == VfxKind.CERO_IMPACT ? Math.max(blastScale, size()) : blastScale;
         if (impact != null) {
-            Vfx.play(server, position(), impact, getDeltaMovement(), kind.vfxScale(Math.max(radius, 0)), kind.vfxColor(), this::seenBy);
+            Vfx.play(server, position(), impact, getDeltaMovement(), drawnScale, vfxColor(kind), this::seenBy);
         }
         if (radius > 0) {
             if (impact == null) {
@@ -375,8 +417,10 @@ public class BleachProjectile extends ThrowableItemProjectile {
         float craterRadius = crater >= 0 ? crater : WorldDamage.ceroRadius(kind, getOwner()) * size();
         if (craterRadius > 0 && WorldDamage.crater(server, getOwner(), centre, craterRadius) > 0) {
             // One effect for the whole crater, never per block, and only when the ground actually broke.
-            Vfx.play(server, centre, VfxKind.TERRAIN_DEBRIS, Vec3.ZERO, craterRadius / 2, kind.vfxColor(), this::seenBy);
-            Vfx.play(server, centre, VfxKind.TERRAIN_DUST, Vec3.ZERO, craterRadius / 2, kind.vfxColor(), this::seenBy);
+            // drawn as large as the impact over the blast (1 for every shot whose impact follows its blast)
+            float dust = craterRadius / 2 * (blastScale > 0.01f ? drawnScale / blastScale : 1f);
+            Vfx.play(server, centre, VfxKind.TERRAIN_DEBRIS, Vec3.ZERO, dust, vfxColor(kind), this::seenBy);
+            Vfx.play(server, centre, VfxKind.TERRAIN_DUST, Vec3.ZERO, dust, vfxColor(kind), this::seenBy);
         }
         TerrainMarks.impact(server, getOwner(), kind, centre, motion);
         if (kind.dropsItem()) {
@@ -405,6 +449,7 @@ public class BleachProjectile extends ThrowableItemProjectile {
         output.putFloat("Crater", crater);
         output.putInt("Lifetime", lifetime);
         output.putFloat("Size", size());
+        output.putInt("Tint", tint());
     }
 
     @Override
@@ -417,5 +462,6 @@ public class BleachProjectile extends ThrowableItemProjectile {
         crater = input.getFloatOr("Crater", -1f);
         lifetime = input.getIntOr("Lifetime", -1);
         setSize(input.getFloatOr("Size", 1f));
+        setTint(input.getIntOr("Tint", -1));
     }
 }

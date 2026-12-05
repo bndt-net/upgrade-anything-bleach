@@ -126,13 +126,25 @@ class Ctx:
         self.pal = palette
         self.c = color
 
+    def dark(self):
+        """Mirrors VfxGraph.dark: the tint is drawn as dark energy."""
+        c = self.c
+        r, g, b = (c >> 16) & 255, (c >> 8) & 255, c & 255
+        return r + g + b < 90 or max(r, g, b) < 72
+
     def col(self, code):
         """Mirrors VfxGraph.resolve; returns an int colour or None."""
         if code == "NONE" or code is None:
             return None
         c = self.c
-        dark = ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255) < 90
+        r, g, b = (c >> 16) & 255, (c >> 8) & 255, c & 255
+        dark = r + g + b < 90
         edge = self.pal["DARK_EDGE"]
+        if not dark and max(r, g, b) < 72:
+            # pass 8: a deep colour (black-green) is dark energy with an edge in its own hue at full strength
+            dark = True
+            k = 230.0 / max(1, r, g, b)
+            edge = (min(255, int(r * k)) << 16) | (min(255, int(g * k)) << 8) | min(255, int(b * k))
         if code == "$c":
             return edge if dark else c
         if code == "$cd":
@@ -276,8 +288,88 @@ def rng_range(r, v):
     return float(v)
 
 
+# ------------------------------------------------------------------------------------------------ pass 7: field + wind
+# The field emitter and the shared wind, as VfxField.java does them (same formulas; constants read from VfxTune).
+
+def _tune_floats():
+    import re
+    src = open(gen_vfx.TUNE, encoding="utf-8").read()
+    return {m.group(1): float(m.group(2)) for m in
+            re.finditer(r"public static final float (\w+) = (-?[\d.]+)f;", src)}
+
+
+TUNEF = _tune_floats()
+FIELD_WEIGHT = (1.0, 0.75, 0.55, 0.4, 0.3)
+FIELD_SPREAD = (1.2, 0.8, 1.0, 0.6, 0.9)
+
+
+def wind_at(t):
+    """(push x, lift, push z, heading x, heading z, gust) at tick t (VfxField.wind)."""
+    angle = TUNEF["WIND_BASE"] + 0.9 * math.sin(t * 0.0045) + 0.5 * math.sin(t * 0.0113 + 1.3)
+    gust = 0.55 + 0.3 * math.sin(t * 0.031) + 0.15 * math.sin(t * 0.077 + 2.1)
+    dx, dz = math.cos(angle), math.sin(angle)
+    lift = TUNEF["WIND_LIFT"] * gust * max(0.0, math.sin(t * 0.043 + 0.7))
+    return dx * gust, lift, dz * gust, dx, dz, gust
+
+
+def field_anchor(sim):
+    """VfxField.anchor: the anchor chases the wielder (the origin) with a lag."""
+    if getattr(sim, "field_tick", -1) == sim.wclock:
+        return
+    o = sim.origin
+    if getattr(sim, "field_tick", -1) < 0:
+        sim.field_seed = sim.r.randrange(4000)
+        sim.anchor = [o[0], o[2]]
+    else:
+        dx, dz = o[0] - sim.anchor[0], o[2] - sim.anchor[1]
+        if dx * dx + dz * dz > TUNEF["FIELD_SNAP"] ** 2:
+            sim.anchor = [o[0], o[2]]
+        else:
+            sim.anchor[0] += dx * TUNEF["FIELD_LAG"]
+            sim.anchor[1] += dz * TUNEF["FIELD_LAG"]
+    sim.field_tick = sim.wclock
+
+
+def field_sample(sim, spread, radius, st0, st1):
+    """VfxField.sample: world (x, z) of one particle of a field, or None (kept clear in first person)."""
+    field_anchor(sim)
+    r_ = sim.r
+    t = sim.wclock + sim.field_seed
+    _, _, _, dx, dz, gust = wind_at(sim.wclock)
+    if r_.random() < TUNEF["FIELD_LOOSE"]:
+        a, rr = r_.random() * 2 * math.pi, radius * math.sqrt(r_.random())
+        x, z = math.cos(a) * rr, math.sin(a) * rr
+    else:
+        w = [FIELD_WEIGHT[j] * (0.55 + 0.45 * math.sin(t * 0.02 + j * 1.9)) for j in range(5)]
+        pick = r_.random() * sum(w)
+        j = 0
+        while j < 4:
+            pick -= w[j]
+            if pick < 0:
+                break
+            j += 1
+        ph = j * 2.399
+        ox = 0.62 * math.sin(t * (0.011 + 0.004 * j) + ph) + 0.28 * math.sin(t * (0.027 + 0.003 * j) + 1.7 * ph)
+        oz = 0.62 * math.cos(t * (0.009 + 0.005 * j) + 1.3 * ph) + 0.28 * math.sin(t * (0.023 + 0.002 * j) + 0.6 * ph)
+        ox += dx * gust * TUNEF["FIELD_SKEW"]
+        oz += dz * gust * TUNEF["FIELD_SKEW"]
+        sp = spread * FIELD_SPREAD[j]
+        d = st0 + r_.random() * (st1 - st0)
+
+        def tri():
+            return (r_.random() + r_.random() + r_.random() - 1.5) / 1.5
+        x = ox * radius + tri() * sp + dx * d
+        z = oz * radius + tri() * sp + dz * d
+    px, pz = sim.anchor[0] + x, sim.anchor[1] + z
+    if getattr(sim, "first_person", False):
+        hx, hz = px - sim.origin[0], pz - sim.origin[2]
+        if hx * hx + hz * hz < TUNEF["FIELD_CLEAR_FP"] ** 2:
+            return None
+    return px, pz
+
+
 class Particle:
-    __slots__ = ("pos", "old", "vel", "life", "age", "spr", "frames", "fmode", "fidx", "fticks", "s0", "s1", "ease",
+    __slots__ = ("wind", "pos", "old", "vel", "life", "age", "spr", "frames", "fmode", "fidx", "fticks", "s0", "s1", "ease",
                  "c0", "c1", "alpha", "fin", "fout", "glow", "drag", "grav", "curl", "phase", "attract", "ak",
                  "orbit", "orbit_spd", "oc", "orad", "orv", "oang", "orise", "roll", "spin", "facing", "dir", "flip", "byaw",
                  "aoff")
@@ -294,12 +386,17 @@ class Sim:
             col = palette[col]
         self.ctx = Ctx(palette, col if col is not None else palette[eff["color"]])
         d = vec(*setup.get("dir", (0, 0, 0)))
+        if eff.get("flat") and math.hypot(d[0], d[2]) > 1e-4:
+            ln = float(np.linalg.norm(d))
+            d = vec(d[0], 0, d[2])
+            d = d / np.linalg.norm(d) * ln
         self.dirlen = float(np.linalg.norm(d))
         self.F = d / self.dirlen if self.dirlen > 1e-4 else vec(0, 0, 1)
         h = math.hypot(self.F[0], self.F[2])
         self.S = vec(-self.F[2] / h, 0, self.F[0] / h) if h > 1e-4 else vec(1, 0, 0)
         self.U2 = np.cross(self.S, self.F)
         self.origin = vec(*setup.get("at", (0, 0, 0)))
+        self.start = self.origin.copy()
         self.parts = []
         self.meshes = []
         self.ribbon = None
@@ -315,9 +412,31 @@ class Sim:
         self.peak_quads = 0
         self.clock = 0
         self.cycle = 0      # restarts of a looping effect (VfxInstance.cycle): "once" layers play in cycle 0 only
+        self.wclock = setup.get("wind_t0", 0)     # VfxField.clock: the shared wind's time
+        self.first_person = bool(setup.get("first_person"))
+        self.density = setup.get("density", 1.0)  # VfxInstance.density (rate layers only)
 
     def has_dir(self):
         return self.dirlen > 1e-4
+
+    def travel_to(self, age):
+        """Pass 8 (VfxGraph.Effect.travelAt): a travelling origin, along the whole reach and back."""
+        tr = self.e.get("travel")
+        if not tr or not self.has_dir():
+            return
+        frm, out, back = tr
+        t = age - frm
+        if t <= 0:
+            f = 0.0
+        elif t < out:
+            f = t / out
+        elif back <= 0:
+            f = 1.0
+        elif t - out < back:
+            f = 1.0 - (t - out) / back
+        else:
+            f = 0.0
+        self.origin = self.start + self.F * min(self.dirlen, 64) * f
 
     def beam_len(self):
         return min(self.dirlen, 64) if self.has_dir() else 4 * self.scale
@@ -337,25 +456,33 @@ class Sim:
     def step(self, age):
         e = self.e
         self.age = age
+        tone = "dark" if self.ctx.dark() else "bright"
         for layer in e["layers"]:
             if layer[0] == "M" and layer[2].get("t", 0) == age and not (layer[2].get("once") and self.cycle > 0):
                 if layer[2].get("sec") and not self.secondary:
                     continue
+                if layer[2].get("tone") not in (None, tone):
+                    continue
+                saved = self.turn(layer[2].get("turn", 0))
                 self.mesh(layer[1], layer[2])
+                self.F, self.S, self.U2 = saved
         for li, layer in enumerate(e["layers"]):
             if layer[0] != "P":
                 continue
             p = layer[1]
             if p.get("sec") and not self.secondary:
                 continue
+            if p.get("tone") not in (None, tone):
+                continue
             t0, t1 = p.get("t", (0, 1))
             every = p.get("every", 1)
-            if age < t0 or age >= t1 or (age - t0) % every or p.get("onlyFirst"):
+            fp = self.first_person
+            if age < t0 or age >= t1 or (age - t0) % every or (p.get("onlyFirst") and not fp)                     or ((p.get("noFirst") or p.get("nofirst")) and fp):
                 continue
             if (p.get("once") and self.cycle > 0) or (p.get("later") and self.cycle == 0):
                 continue
             if "rate" in p:
-                a = self.acc.get(li, 0.0) + p["rate"] * every
+                a = self.acc.get(li, 0.0) + p["rate"] * every * self.density
                 k = int(a)
                 self.acc[li] = a - k
             else:
@@ -364,11 +491,26 @@ class Sim:
                 if n < 1 and self.r.random() >= n:
                     k = 0
             emission = (age - t0) // every
+            saved = self.turn(p.get("turn", 0))
             for i in range(k):
                 if self.spawned >= self.budget:
+                    self.F, self.S, self.U2 = saved
                     return
-                self.emit(p, i, k, emission)
-                self.spawned += 1
+                if self.emit(p, i, k, emission) is not False:
+                    self.spawned += 1
+            self.F, self.S, self.U2 = saved
+
+    def turn(self, deg):
+        """Pass 8 (VfxGraph.turn): the frame turned about the world up toward S; returns the frame to restore."""
+        saved = (self.F, self.S, self.U2)
+        if deg:
+            a = math.radians(deg)
+            c, sn = math.cos(a), math.sin(a)
+            F = vec(self.F[0] * c - self.F[2] * sn, self.F[1], self.F[0] * sn + self.F[2] * c)
+            h = math.hypot(F[0], F[2])
+            S = vec(-F[2] / h, 0, F[0] / h) if h > 1e-4 else self.S
+            self.F, self.S, self.U2 = F, S, np.cross(S, F)
+        return saved
 
     def emit(self, p, i, k, emission):
         r_, s = self.r, self.scale
@@ -401,7 +543,10 @@ class Sim:
         elif kind == "line":
             l0, l1 = p.get("l", (0, 1))
             f = i / (k - 1) if even and k > 1 else r_.random()
-            d = f * -l1 * self.beam_len() if l1 < 0 else (l0 + (l1 - l0) * f) * s
+            if l1 < 0:
+                d = ((-l0 + (l0 - l1) * f) if l0 < 0 else f * -l1) * self.beam_len()
+            else:
+                d = (l0 + (l1 - l0) * f) * s
             rv = F.copy()
             q = F * d + unit() * rad
         elif kind == "cone":
@@ -421,6 +566,17 @@ class Sim:
             fwd = rng_range(r_, p.get("l", (0, 0)))
             q = (S * side + F * fwd + vec(0, up, 0)) * s
             rv = S * math.copysign(1, side)
+        elif kind == "field":
+            smp = field_sample(self, r0 * s, r1 * s, gen_vfx.pair(p.get("l", (0, 0)))[0] * s,
+                               gen_vfx.pair(p.get("l", (0, 0)))[1] * s)
+            if smp is None:
+                return False
+            hy = rng_range(r_, p.get("h", (0, 0))) * s
+            q = vec(smp[0] - c[0], hy + (0.06 - c[1] if p.get("ground") else 0), smp[1] - c[2])
+            hx, hz = smp[0] - self.origin[0], smp[1] - self.origin[2]
+            hl = math.hypot(hx, hz)
+            rv = vec(hx / hl, 0, hz / hl) if hl > 1e-3 else vec(1, 0, 0)
+            tng = vec(-rv[2], 0, rv[0])
         else:
             rv = unit()
         pt = Particle()
@@ -469,6 +625,7 @@ class Sim:
         pt.drag = p.get("drag", 1.0)
         pt.grav = p.get("grav", 0) * s
         pt.curl = p.get("curl", 0)
+        pt.wind = p.get("wind", 0)
         pt.phase = r_.random() * 2 * math.pi
         pt.attract = p.get("attract", 0) != 0
         pt.ak = p.get("attract", 0)
@@ -499,7 +656,7 @@ class Sim:
         F, S, U2 = self.F, self.S, self.U2
         if m.get("vertical"):
             F, U2 = vec(0, 1, 0), vec(-self.S[2], 0, self.S[0])
-        o = self.at(m.get("at", (0, 0, 0)), ground=m.get("ground"))
+        o = self.at(m.get("at", (0, 0, 0)), end=m.get("end"), ground=m.get("ground"))
         r0, r1 = gen_vfx.pair(m.get("r", (0, 1)))
         base = dict(kind=kind, age=0, life=m.get("life", 20), o=o, ca=ca, cb=cb if cb is not None else 0xFFFFFF,
                     cc=cc, alpha=m.get("alpha", 1.0), w=m.get("w", 0.3) * s, glow=not m.get("blend"))
@@ -571,8 +728,8 @@ class Sim:
         elif kind == "sound":
             self.sounds.append((self.clock, m["snd"][0]))
             return
-        elif kind in ("shake", "fov", "big"):
-            return              # camera beats and the post shader are not drawn here
+        elif kind in ("shake", "fov", "big", "light"):
+            return              # camera beats and the post shaders (big moments, pass-9 lights) are not drawn here
         elif kind == "flash":
             # the old full-screen flash is now the edge pulse (VfxScreen.flashNear)
             self.screens.append(dict(fx="pulse", age=0, life=m.get("life", 6) + 4, c=ca, a=m.get("alpha", 0.5) * 0.6))
@@ -585,6 +742,8 @@ class Sim:
     # ---------------------------------------------------------------- particle motion (BleachParticle.tick)
     def tick(self, moving):
         self.clock += 1
+        self.wclock += 1
+        self.wnow = wind_at(self.wclock)
         for p in self.parts:
             p.old = p.pos.copy()
         keep = []
@@ -626,6 +785,9 @@ class Sim:
             if p.attract:
                 p.vel = p.vel + (p.oc - p.pos) * p.ak
             p.vel[1] -= p.grav
+            if p.wind:
+                wx, wy, wz = self.wnow[:3]
+                p.vel = p.vel + vec(wx, wy, wz) * p.wind
             if p.curl:
                 p.vel[1] += p.curl * 0.006
                 w = p.age * 0.33 + p.phase
@@ -1088,7 +1250,7 @@ def extent_of(eff, setup):
     for layer in eff["layers"]:
         kw = layer[1] if layer[0] == "P" else layer[2]
         if layer[0] == "M":
-            if layer[1] in ("screen", "sound", "shake", "fov", "big", "press", "flash"):
+            if layer[1] in ("screen", "sound", "shake", "fov", "big", "press", "flash", "light"):
                 continue
             if "r" in kw:
                 ext = max(ext, gen_vfx.pair(kw["r"])[1] * s * (0.8 if layer[1] in ("ring", "decal") else 1))
@@ -1199,6 +1361,7 @@ def _render(eff, palette, frames, setup, name, far=False):
         if tick > 0 and eff["moving"] and sim.has_dir():
             sim.origin = sim.origin + sim.F * min(max(sim.dirlen, 0.4), 3) * sim.scale
         if tick < (2 * length if loop else length):
+            sim.travel_to(age)
             if loop and age == 0:
                 sim.spawned = 0
                 sim.cycle = tick // length

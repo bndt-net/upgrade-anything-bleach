@@ -21,6 +21,35 @@ FACE = [
 ]
 
 
+def raikoben(m):
+    """Bankai Jakuho Raikoben: the huge gold missile launcher that encases her right arm, a black-banded armoured
+    tube from behind the shoulder to past the fist, a wide muzzle at the hand end, fins at the back and a chain from
+    the tube down to the wrist band. It is a prop: scale 0 in every clip except attack.special2, where it forms on
+    the arm during the wind-up and fades after the recoil (npcs/attacks.py, PROPS)."""
+    r = m.bone("raikoben", "right_arm", (-5.0, 22.0, 0.0))
+    gold = Mat("#e2b23c", light="#fbe39a", dark="#a8781a", edge="#6a4808", style="metal")
+    dark = Mat("#202024", light="#3a3a42", dark="#141418", edge="#060608", style="metal")
+    r.cube((6.8, 22.0, 6.8), o=(-10.4, 5.0, -3.4), mat=gold).decal("sides", d_rows("#202024", [3, 4, 12, 13]))
+    muzzle = r.cube((8.0, 3.0, 8.0), o=(-11.0, 2.0, -4.0), mat=gold)
+    muzzle.decal("sides", d_rows("#202024", [0]))
+    muzzle.decal("down", d_bore("#0c0c10"))
+    r.cube((5.6, 2.2, 5.6), o=(-9.8, 27.0, -2.8), mat=dark)                       # rear cap behind the shoulder
+    r.cube((2.4, 1.0, 2.4), o=(-8.2, 29.2, -1.2), mat=gold)
+    r.cube((2.0, 6.0, 0.8), o=(-12.4, 19.0, -0.4), mat=dark)                       # fins: outer side and back
+    r.cube((0.8, 6.0, 2.0), o=(-7.4, 19.0, 3.4), mat=dark)
+    for k in range(4):                                                              # the chain to the wrist band
+        r.cube((0.8, 1.2, 0.8), o=(-7.4, 9.0 - 1.3 * k, -4.4), mat=gold if k % 2 else dark)
+
+
+def d_bore(col):
+    """Decal: a dark bore in the middle of the muzzle face, a 2-texel gold rim left round it."""
+    def fn(fc):
+        for y in range(2, fc.h - 2):
+            for x in range(2, fc.w - 2):
+                fc.px(x, y, col)
+    return fn
+
+
 @npc("captain_soi_fon")
 def build():
     m = NpcModel("captain_soi_fon", scale=0.85).build_rig()
@@ -75,5 +104,6 @@ def build():
     sw.cube((0.5, 2.0, 2.0), o=(-3.5, 12.0, 3.4), mat=mix_mat("#b89040", "smooth"))
     sw.cube((3.0, 1.0, 1.0), o=(-6.5, 12.5, 3.9), mat=mix_mat("#e8c030", "smooth")).decal("sides", d_wrap("#a07c10", 2))
     sw.cube((0.4, 1.8, 1.4), o=(1.0, 12.1, 3.7), mat=mix_mat("#8a7a5a"))
+    raikoben(m)
     m.params.update(grip="none", special="flurry", draw_from="back", walk_len=0.85, stride=30)
     return m

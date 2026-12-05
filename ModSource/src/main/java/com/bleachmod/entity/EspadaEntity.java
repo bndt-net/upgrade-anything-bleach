@@ -51,7 +51,11 @@ public class EspadaEntity extends HostileNpc {
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && source.getEntity() instanceof ServerPlayer p) {
             damageBy.merge(p.getUUID(), Math.max(0f, before - getHealth()), Float::sum);
-            if (kind() == NpcKind.ESPADA_STARRK && phase() < 2 && isAlive() && getRandom().nextInt(3) == 0) NpcMoves.dodge(this, p, level);
+            if (kind() == NpcKind.ESPADA_STARRK && phase() < 2 && isAlive()) {
+                // A blow: the counter step (sidestep and a point-blank Cero) when ready; otherwise now and then a lazy sidestep.
+                boolean countered = SpiritSense.meleeBlow(source, level) && NpcMoves.counterStep(this, p, level);
+                if (!countered && getRandom().nextInt(3) == 0) NpcMoves.dodge(this, p, level);
+            }
         }
         return hurt;
     }
@@ -82,7 +86,7 @@ public class EspadaEntity extends HostileNpc {
         this.aloneTicks = 0;
         this.damageBy.clear();
         this.hazards.clear();
-        this.charging = this.burstShots = this.leaping = 0;
+        cancelMove();
         setTarget(null);
         setPhase(1);
         NpcMoves.onPhase(this, level, 1);

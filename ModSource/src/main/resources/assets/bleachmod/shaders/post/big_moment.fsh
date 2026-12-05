@@ -14,6 +14,11 @@
 // Dimming, white-out and colour split are off under reduced motion (Params.w).
 // Pass 6 adds flag 16 (a chromatic pressure ripple for releases) and flag 32 (an inverted frame for the darkest impacts),
 // both off under reduced motion too.
+// Pass 9 (the railgun look) adds: 64 desaturate the scene away from the strike, 128 a refraction shock ring running out
+// from the source's place on the screen (bends the picture, a thin rim-coloured line), 256 a hard white-hot core on the
+// shape's face with a stronger coloured bloom round it, 512 an afterglow that lights the surfaces round the source in
+// the rim colour and fades slowly, 1024 a short flash of the rim colour over the picture. 128 is off and 1024 lowered
+// under reduced motion.
 
 uniform sampler2D InSampler;     // copy of the scene colour
 uniform sampler2D DepthSampler;  // the scene depth
@@ -25,6 +30,7 @@ layout(std140) uniform BigMoment {
     vec4 Body[4];       // rgb: body colour, w: shape (1 pillar, 2 sphere, 3 crescent, 4 portal)
     vec4 Rim[4];        // rgb: rim and ring colour, w: length (s)
     vec4 Shape[4];      // x: radius, y: height, z: yaw (rad, the effect's direction), w: flags (1 dim, 2 white-out, 4 split, 8 rings)
+    vec4 Screen[4];     // pass 9: xy the source's place on the screen (0..1), z 1 if in front of the camera, w distance (blocks)
 };
 
 layout(location = 0) in vec2 texCoord;
@@ -32,6 +38,14 @@ layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
 
 const int MAX_STEPS = 64;
+
+// crisp falloff over x = distance / radius (as attack_light.fsh): soft steps inside, a hard edge at the radius
+float crisp(float x) {
+    float f = clamp(1.0 - x, 0.0, 1.0);
+    float soft = f * f;
+    float steps = floor(soft * 5.0 + 0.5) / 5.0;
+    return mix(soft, steps, 0.35) * (1.0 - smoothstep(0.93, 1.0, x));
+}
 
 vec3 unproject(vec2 uv, float depth) {
     float z = Params.y > 0.5 ? depth : depth * 2.0 - 1.0;
@@ -124,6 +138,34 @@ void main() {
             }
         }
     }
+    // pass 9, flag 128: a refraction shock ring running out from the source's place on the screen, sized by the
+    // distance so it matches the rings on the terrain (speed 14 + 3 x radius blocks a second)
+    vec2 px = vec2(dFdx(texCoord.x), dFdy(texCoord.y));
+    float aspectRatio = abs(px.y) > 0.0 ? abs(px.y / max(abs(px.x), 1e-6)) : 1.0;
+    vec3 shockCol = vec3(0.0);
+    for (int i = 0; i < 4; i++) {
+        if (i >= count) {
+            break;
+        }
+        int flags = int(Shape[i].w + 0.5);
+        if ((flags & 128) != 0 && !reduced && Screen[i].z > 0.5) {
+            float age = PosAge[i].w;
+            float life = min(Rim[i].w, 1.3);
+            float phase = age / life;
+            if (phase > 0.0 && phase < 1.0) {
+                float worldR = age * (14.0 + Shape[i].x * 3.0);
+                float ringR = worldR / (1.4 * max(Screen[i].w, 1.5));
+                vec2 c = texCoord - Screen[i].xy;
+                c.x *= aspectRatio;
+                float d = length(c);
+                float band = 1.0 - smoothstep(0.012, 0.03, abs(d - ringR));
+                vec2 dirv = normalize(c + vec2(1e-5));
+                dirv.x /= aspectRatio;
+                rip += dirv * band * (1.0 - phase) * 0.02;
+                shockCol += Rim[i].rgb * band * (1.0 - phase) * 0.35;
+            }
+        }
+    }
     vec3 scene;
     if (split > 0.0 || dot(rip, rip) > 0.0) {
         vec2 c = texCoord - 0.5;
@@ -140,8 +182,15 @@ void main() {
     float edgeMask = smoothstep(0.6, 0.97, max(fromCentre.x, fromCentre.y));
 
     vec3 color = scene;
-    vec3 add = vec3(0.0);
+    vec3 add = shockCol;
     float white = 0.0;
+    vec3 flashCol = vec3(0.0);
+    float flash = 0.0;
+    float desat = 0.0;
+    vec3 n = normalize(cross(dFdx(world), dFdy(world)));
+    if (dot(n, world) > 0.0) {
+        n = -n;
+    }
     for (int i = 0; i < 4; i++) {
         if (i >= count) {
             break;
@@ -168,6 +217,31 @@ void main() {
             // at most 0.45 (VfxTune.BIG_DIM_MAX), and only toward the border of the screen
             float dim = env * min(0.45, 0.2 + 0.35 * near) * edgeMask;
             color *= 1.0 - dim;
+        }
+        // --- pass 9, flag 64: the colour drains out of the scene away from the strike (not near it)
+        if ((flags & 64) != 0) {
+            float lit = 1.0 - smoothstep(radius * 2.0, radius * 2.0 + 18.0, srcDist);
+            desat = max(desat, env * 0.7 * (1.0 - lit) * (sky ? 0.8 : 1.0));
+        }
+        // --- pass 9, flag 512: the afterglow, the surfaces round the source lit in the rim colour, fading slowly
+        if ((flags & 512) != 0 && !sky) {
+            float glowEnv = smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(len * 0.25, len, age));
+            float reach = radius * 3.0 + 5.0;
+            float fall = crisp(srcDist / reach);
+            if (fall > 0.0) {
+                float lambert = clamp(dot(n, normalize(src - world)), 0.0, 1.0);
+                add += rim * glowEnv * fall * (0.3 + 0.7 * lambert) * (0.25 + 0.9 * scene) * 1.1;
+            }
+        }
+        // --- pass 9, flag 1024: a short flash of the rim colour (lowered under reduced motion)
+        if ((flags & 1024) != 0) {
+            float f = smoothstep(0.0, 0.02, age) * (1.0 - smoothstep(0.04, 0.16, age));
+            float near = 1.0 - smoothstep(radius * 3.0, radius * 3.0 + 48.0, length(src));
+            float amount = f * near * (reduced ? 0.1 : 0.32);
+            if (amount > flash) {
+                flash = amount;
+                flashCol = mix(rim, vec3(1.0), 0.35);
+            }
         }
 
         // --- shock rings sweeping over the terrain, measured from the source along the ground
@@ -238,12 +312,16 @@ void main() {
                 }
                 float flicker = 0.92 + 0.08 * hash(floor(q * 3.0) + floor(age * 20.0));
                 vec3 surf = mix(body, rim * 1.6, edge) * flicker;
+                if ((flags & 256) != 0 && (kind == 1 || kind == 3)) {
+                    // pass 9: a hard white-hot core down a pillar or crescent where it faces the camera, the colour at its edge
+                    surf = mix(vec3(1.0, 0.98, 0.95), surf, smoothstep(0.006, 0.02, edge));
+                }
                 color = mix(color, surf, env * cover);
                 add *= 1.0 - env * cover * 0.5;
             } else {
                 // glow from distance: brightest right at the surface, no blur needed
                 float g = exp(-max(minD, 0.0) * 1.4 / max(1.0, r * 0.35));
-                add += rim * g * env * 0.55 * mix(1.0, edgeMask, inside);
+                add += rim * g * env * ((flags & 256) != 0 ? 0.9 : 0.55) * mix(1.0, edgeMask, inside);
             }
         }
 
@@ -256,7 +334,12 @@ void main() {
             white = max(white, near * (w * 0.75 * edgeMask + 0.22 * pulse));
         }
     }
+    if (desat > 0.0) {
+        float l = dot(color, vec3(0.299, 0.587, 0.114));
+        color = mix(color, vec3(l) * vec3(0.9, 0.95, 1.06), desat);
+    }
     color += add;
+    color = mix(color, flashCol, flash);
     color = mix(color, vec3(1.0), white);
     // pass 6, flag 32: one or two frames of inverted colour on the darkest impacts (never white: the inverse of the scene)
     for (int i = 0; i < 4; i++) {

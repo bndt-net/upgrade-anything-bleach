@@ -62,6 +62,21 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // A client inside a copy of the whole pack (mods and config copied into run-pack/, git-ignored).
+        packClient {
+            client()
+            gameDirectory = project.file('run-pack')
+        }
+
+        // A server inside a copy of the pack's server mods (run-pack-server/, git-ignored). With
+        // -Pcmdcheck=<file> it runs every command in the file as a stand-in player (devtest/CommandCheck).
+        packServer {
+            server()
+            gameDirectory = project.file('run-pack-server')
+            programArgument '--nogui'
+            if (project.hasProperty('cmdcheck')) systemProperty 'bleachmod.cmdcheck', project.property('cmdcheck')
+        }
+
         server {
             server()
             programArgument '--nogui'

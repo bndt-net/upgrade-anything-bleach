@@ -473,3 +473,203 @@ Shakkaho has its own projectile now: `ProjectileKind.SHAKKAHO` (same numbers as 
 - Both are off under reduced motion and when screen effects are off (the pass's `Params.w`), and the whole pass is skipped under Iris or Oculus. Not compiled offline; written as small as possible.
 
 Preview sheets (`python ModSource/tools/vfx/preview_pass6.py [moves|swords|impacts]`): `Design/sheets/vfx_moves_pass6.png`, `vfx_swords_pass6.png`, `vfx_impacts_pass6.png`. Budgets: `REISHI_CHARGE` and `BRINGER_CHARGE` are now Large and `CERO_DOBLE_OPEN` Medium (they reached their old caps).
+
+## Pass 7: the weather a Bankai brings (2026-12-04)
+
+The owner asked for aura effects for the Bankai that need them: "petals floating around you in a wide range", but not a circle around the player. Each such Bankai now has an **ambient field**, played in addition to the body aura (`AURA`, or `ZANKA_HEAT` for Ryujin Jakka) while that Bankai is out. It reads as weather the Bankai brings with it, not as an emblem on the player. Client only (`client/vfx/VfxAmbient.java`, driven by `VfxWatch` from the synced `release` and the held sword's `bleachmod:spirit` component); no packet and no `VfxKind` (the fields are graph variants run under `AURA`).
+
+| Bankai | Field (`vfx_pass7.py`) | Look |
+| --- | --- | --- |
+| Senbonzakura Kageyoshi | `AMBIENT_KAGEYOSHI` | the showcase: tumbling pink petals in loose drifting swarms over about 10 blocks, fast white-edged blade-petals streaming in tight ribbons through the outer field, darker magenta petals for depth, a few loitering close, white glints flashing on edges |
+| Daiguren Hyorinmaru | `AMBIENT_DAIGUREN` | snow and small ice crystals falling and swirling over about 9 blocks, a pale mist creeping over the ground in patches, now and then a larger crystal turning and glinting |
+| Hakka no Togame | `AMBIENT_HAKKA` | white frost haze rolling outward along the ground and pulled into long uneven tongues downwind, haze lying flat where it settled, fine quiet snow; lower, whiter and mistier than Hyorinmaru, no crystals |
+| Zanka no Tachi | `AMBIENT_ZANKA` | no flame: embers and grey ash lifting off the ground over a wide area, the air shimmering, red smouldering patches with char marks and threads of smoke near the wielder |
+| Tensa Zangetsu | `AMBIENT_TENSA` | tighter: ragged black Reiatsu wisps with crimson edges torn upward and streaming back (against the facing) off the wielder, black flecks and a few red sparks rising from the ground within about 3 blocks |
+| Hihio Zabimaru | none | the Bankai is the bone snake itself; weather around the wielder adds nothing |
+| Kamishini no Yari | none | an instant extending blade with no presence in the air |
+| Benihime Aratame | none | its look is what it remakes and the figure behind the wielder, not the air around them |
+| Jakuho Raikoben | none | a launcher; anything in the air would cheapen the one explosion |
+
+### The field emitter (`VfxGraph.FIELD`, `client/vfx/VfxField.java`)
+
+`shape=("field", spread, radius)`: five cluster centres wander on slow Lissajous paths around an **anchor that chases the wielder with a lag** (`FIELD_LAG` 0.06 a tick, about a second; it jumps beyond `FIELD_SNAP` 16 blocks). Each cluster swells and fades on its own beat (weights 1 / 0.75 / 0.55 / 0.4 / 0.3, spreads x1.2 / 0.8 / 1.0 / 0.6 / 0.9); 12 % of samples (`FIELD_LOOSE`) scatter loose over the field. The centres shift upwind (`FIELD_SKEW` -0.25 of the radius at full gust) and every sample is pulled downwind by `l = (min, max)` blocks, so the drift carries the field across the wielder and stretches it into streams. `h` is the height; with `ground` every particle sits on the ground under its own spot (none where there is no ground). Radial speed `v` is outward from the wielder, `vf` along the facing. Particles live in the world (never `follow`), so a running wielder leaves the field behind and it re-forms round them as the anchor catches up. Nothing is spawned on a ring.
+
+**Shared wind:** one gusting vector for the whole client (`VfxField.wind`: heading `WIND_BASE` turning slowly by two sines, gust 0.1 to 1, a lift of `WIND_LIFT` in gusts). A layer's `wind` weight pushes its particles by it each tick (`BleachParticle.wind`), so a whole field drifts and turns together.
+
+**First person:** nothing is spawned within `FIELD_CLEAR_FP` 1.8 blocks (horizontally) of the wielder, the close layers are `noFirst`, and the own field runs at `AMBIENT_FP_DENSITY` 0.6.
+
+### Budget, start and stop (numbers in `VfxTune`)
+
+| Number | Value |
+| --- | --- |
+| `BUDGET_AMBIENT` (spawns per second per field at full density) | 140 (Kageyoshi uses 108, Daiguren 56, Hakka 40, Zanka 76, Tensa 88) |
+| Live particles per field, near, steady | about 240 Kageyoshi, 170 Daiguren, 135 Hakka, 180 Zanka, 115 Tensa (previewer peaks) |
+| `AMBIENT_MAX_SOURCES` (fields running at once, the nearest) | 6 |
+| `AMBIENT_SHARE` (fields at full density together; with more, each gets SHARE / count) | 2 |
+| Distance | full to `AMBIENT_FULL_DISTANCE` 12 blocks, linearly down to `AMBIENT_FAR_DENSITY` 0.3 at the cull distance (48); secondary layers off beyond 24 |
+| Reduced motion | x `AMBIENT_REDUCED_DENSITY` 0.6, and the fast streams (`reduced` layers) are dropped |
+| Particle setting | All / Decreased / Minimal as everywhere (Minimal also drops secondary layers) |
+| Option `bankaiWeather` (client config) | 0 off, 1 light (half), 2 full |
+| Start / stop | starts `AMBIENT_DELAY` 24 ticks after the release (the burst reads first), fades in over `AMBIENT_FADE_IN` 22 ticks, thins over `AMBIENT_FADE_OUT` 20 when the form drops; what is in the air lives out its life where it is |
+
+Worst case with many wielders in view: the crowd share keeps the summed density at about 2 fields, so about 280 spawns a second and 500 to 700 live particles in all, against the 2399 global cap.
+
+Files: definitions `ModSource/tools/vfx/vfx_pass7.py` (merged by `vfx_defs.py` as variants); the emitter and wind in `VfxField.java`, mirrored in `preview_vfx.py` (`field_sample`, `wind_at`). Preview: `python ModSource/tools/vfx/preview_pass7.py` writes `Design/sheets/vfx_bankai_auras.png` (side views over time, two top-down views on a 1-block grid with the wielder and the anchor marked, the wielder's first-person view, and Senbonzakura with the wielder sprinting).
+
+## Pass 8: an attack effect for every mob, and one Cero in every colour (2026-12-04)
+
+The 41 kinds of `Design/MobAttacks.md` section 5 are appended to `VfxKind` in that order (append only; the ordinal goes over the wire). Every kind takes its colour from the call (`$c` and its shades); **direction length = reach** for attacks that run "along" something, and **scale 1 = a person-sized mob**. Dashes take position = the start at the body's middle. Ground kinds snap to the ground themselves. No sound layers: mobs play `CreatureSounds` (MobAttacks says no new sounds). Definitions: `ModSource/tools/vfx/vfx_pass8.py`; previews: `python ModSource/tools/vfx/preview_pass8.py` writes `Design/sheets/vfx_mob_attacks_1.png` (regular mobs), `_2.png` (Vasto Lordes and captains), `_3.png` (Espada and Privaron) and `vfx_mob_cero.png`.
+
+### Wiring: `Vfx.play(level, pos, kind, direction, scale, color)`
+
+| Kind | Position | Direction | Duration |
+| --- | --- | --- | --- |
+| `MOB_CLEAVER_SHOCK` | slam point | flat, length = reach (laid flat) | 20 t (1 s) |
+| `MOB_LEG_STAB_RING` | landing point | - | 16 t |
+| `MOB_ACID_SPLASH` | where it lands | - | 80 t (4 s) |
+| `MOB_SCREECH_RING` | the mouth | - | 20 t |
+| `MOB_HAIR_TENDRIL` | the head | to the target, length = reach | 22 t |
+| `MOB_STOMP_QUAKE` | the foot | - (scale = radius / 6) | 32 t |
+| `MOB_TONGUE_SPEAR` | the mouth | to the target, length = reach | 16 t |
+| `MOB_ABYSS_BREATH` | the eye | the cone, length = reach | 32 t |
+| `MOB_SAND_HAND` | the target's feet | toward the caster | 36 t |
+| `MOB_PANTHER_STREAK` | start, body middle | the spring, length = reach | 16 t |
+| `MOB_LONG_RAKE` | the shoulder | facing | 16 t |
+| `MOB_CHARGE_DUST` | the feet | the run (play every 2 ticks while charging) | 12 t |
+| `MOB_HORN_IMPACT` | the hit | the run | 12 t |
+| `MOB_KICK_BURST` | the hit | the kick | 12 t |
+| `MOB_COIL_BIND` | target's middle | - | 40 t (2 s) |
+| `MOB_AXE_SLAM` | where the axes land | facing | 28 t |
+| `BOSS_OLA_AZUL` | start | flat, length = reach | 22 t |
+| `BOSS_CASCADA` | target spot | - | 44 t; tell from 0, hit at **24** |
+| `BOSS_RESPIRA` | the mouth | the cone, length = reach | 40 t |
+| `BOSS_SENESCENCIA` | centre | - (scale = radius / 8) | 100 t (5 s) |
+| `BOSS_WING_DIVE` | start | the dive, length = reach | 16 t |
+| `BOSS_BLADE_RUSH` | start, body middle | the dash, length = reach | 16 t |
+| `BOSS_BLADE_SWEEP` | chest | facing | 14 t |
+| `BOSS_SONIDO_CUT` | target's chest | the cut | 12 t |
+| `BOSS_BLADE_THROW` | the hand | the throw, length = reach (goes out and back) | 18 t |
+| `BOSS_BYAKURAI` | fingertip | to the end, length = reach | 12 t |
+| `BOSS_SENNEN_HYORO` | target spot | - | 50 t; tell from 0, crush at **24** |
+| `BOSS_KENDO_CLEAVE` | blade on the ground | flat, length = reach | 26 t |
+| `BOSS_REIATSU_FLARE` | the feet | - (scale 1 = 7 blocks) | 36 t |
+| `BOSS_FLAME_PILLAR` | a circle's centre (one call per circle) | - | 48 t; tell from 0, pillar at **24** |
+| `BOSS_DESGARRON` | the claws | the swipe, length = reach | 16 t |
+| `BOSS_CHAIN_AXE` | the hand | the throw, length = reach (out and back) | 16 t |
+| `BOSS_LANZA` | where it lands | - | 40 t |
+| `BOSS_WOLF` | the wolf | its run (play every 4 ticks) | 6 t |
+| `BOSS_WOLF_BURST` | the wolf | - | 20 t |
+| `BOSS_CYCLONE` | the cyclone's foot | - (play every 20 ticks) | 22 t |
+| `BOSS_SPIN_KICK` | start, body middle | through the target, length = reach | 16 t |
+| `BOSS_DISC` | the disc | its flight (play every 2 ticks) | 4 t |
+| `BOSS_FEATHER_FAN` | chest | the throw | 18 t |
+| `BOSS_PUNCH_FLURRY` | target's chest | the punches | 22 t |
+| `BOSS_DRAGON_FIST` | the fist | the punch, length = reach | 24 t |
+
+Budgets: the repeated kinds are cheap per call (`BOSS_WOLF` 4 particles, `BOSS_DISC` 2, `MOB_CHARGE_DUST` 5, `BOSS_CYCLONE` peak 8); the largest single call is `BOSS_SENESCENCIA` (165 spawned over 5 s) and `BOSS_REIATSU_FLARE` (128). Previewer peaks are printed on each sheet row.
+
+### New graph features
+
+| Feature | Meaning |
+| --- | --- |
+| Effect `travel=(from, out, back)` | the effect's origin runs exactly the reach (direction length) from tick `from` to `out`, and back by `back` if set; meshes interpolate along it |
+| Effect `flat=True` | the direction is laid flat (y = 0), its length kept |
+| P / M `turn` | degrees about world up, toward the side axis (fans, the Senescencia hand) |
+| M `end=True` | the mesh sits at the far end of the reach |
+| LINE window | both `l` negative: particles fill only from -l0 to -l1 of the reach |
+| Deep colours | a colour whose brightest channel is under 72 is dark: core black, edge = the hue brightened to 230 (`0x0E3A1E` reads as black with a green edge), beside the old rule (r+g+b < 90: crimson edge) |
+| Sprite `MOBMARK` (8 frames) | 0 wolf head, 1 clawed hand, 2 fist, 3 ring blade, 4 feather blade, 5 double crescent axe, 6 barbed spear tip, 7 bat wing; drawn by `draw_particles.py`, hard-edged |
+
+### One Cero for every mob
+
+`Projectiles.ceroCharge` plays `CERO_CHARGE` in place over the caller's ticks; `shootCero` / `shootGranReyCero` fire the ordinary `BleachProjectile` with a synced **tint** (0 or -1 = the kind's own colour; the player's red normalises to -1). The trail (`VfxTrails`), the impact and the crater debris and dust take the tint, so a mob's Cero is the player's Cero in another colour: same orb, flash, beam trail and impact. A tinted Cero-family shot hides its red item sprite (`BleachProjectile.shouldRender`) and the trail's drawn ball shows instead. `Hollow.cero()` goes through `shootCero` with the player's red, so the player's Cero is unchanged.
+
+## Pass 9: attacks that change the picture, like the Orbital Railgun's strike (2026-12-04)
+
+The owner: "can we have the attacks also affect the shaders like the orbital laser railgun thing ... and the other attacks in general", then "player attacks from the Bleach part", then "a hybrid VFX approach: keep what you have now but enhance the shader effects". So every effect keeps every particle and mesh layer of passes 1 to 8; pass 9 only **appends** shader layers, timed to each move's peak (`tools/vfx/vfx_pass9.py`, `augment(EFFECTS)` at the end of `vfx_defs.py`). Nothing in `entity/` or `combat/` server code changed for it; the effect packets stay gated, so only players who perceive the source see any of it.
+
+### Two tiers
+
+| Tier | What it is | Where |
+| --- | --- | --- |
+| **A**, rare | One big-moment slot per move at its peak (`M("big", ...)`), the railgun look: the scene dims toward the border and **drains of colour away from the strike** (flag `desat` 64), a **hard white-hot core** down a pillar or crescent with a stronger coloured bloom round the shape (`core` 256), a **refraction shock ring** that runs out from the source's place on the screen and bends the picture, sized by distance to match the terrain rings (`shock` 128), the shock rings over the terrain (`rings` 8), a short **flash** of the rim colour (`flash` 1024, 0.32 at most, 0.1 under reduced motion), then an **afterglow**: the surfaces round the source lit in the rim colour, fading slowly (`glow` 512). Releases add the pass-6 pressure ripple (`ripple` 16); the black Getsuga and Gran Rey Cero keep the inverted frame (`invert` 32). | `VfxBigMoment` + `shaders/post/big_moment.fsh` (4 slots, unchanged; the UBO gained one vec4 array: each source's screen position and distance) |
+| **B**, common | An **attack light** (`M("light", ...)`): the world near the attack lit in its colour (a tinted call, such as a mob's Cero, in its tint; black energy in its edge colour), **shaped**: `point` (rides a projectile with `follow` and lights the ground under it as it flies; held at full while a held trail runs), `cone` along the heading with a hard edge at its half-angle (`span`), `ring` running out over the ground for area moves, `line` along the reach (beams, thrusts, cuts). A squared ramp over `grow` ticks (a charge builds over its wind-up; charges are stretched like the rest of the graph) and a squared, crisp fade over `life`. The falloff is crisp: a short hard edge at the radius and a few soft steps inside, never a smeared glow; a small hard-cored `halo` marks a charge at the hand. | `client/vfx/VfxLight.java` + `shaders/post/attack_light.fsh` |
+| (rest) | particles and at most a small shake, as before | |
+
+A tier-A layer that finds no free slot (or runs with big moments off) still gives its afterglow as a tier-B point light, so the ground lights up either way. Tier A stays rare: one slot per move, only on Bankai / Resurreccion / Vollstandig-level releases and each role's biggest moves (long cooldowns), so two players fighting do not fill the 4 slots; a fifth simply plays its particles and its light.
+
+### Wiring and budget
+
+- `VfxLight`: a pool of 32 lights (`POOL`); each frame the 8 that matter most to the camera (`SLOTS`: nearest edge, larger and brighter first) go to **one** full-screen pass for all of them, in `RenderLevelStageEvent.AfterLevel` before the big-moment pass, wired exactly like `VfxBowLight` (main colour copied to its own target, main depth sampled, a `MappableRingBuffer` uniform block written every frame, `registerOptionalPipeline`). No live light: no copy and no pass. A full pool gives the weakest light's place to the new one. Lights past the cull distance + 16 are not drawn.
+- Layer keys (`gen_vfx.py`): `light` with `fx` = point / cone / ring / line, `r=(0, radius)`, `alpha` = power, `grow`, `life`, `halo`, `span` (cone half-angle, degrees), `len` (line length; default the reach), `follow`, `once`, `at`, `end`; `min` = the smallest effect scale the layer plays at (also on `big`). The radius grows with the effect's scale up to `VfxTune.LIGHT_SCALE_MAX` 2.5 times.
+- Kept in `VfxBigMoment.start` (they need the call's colour or scale): `RELEASE_BANKAI`, `RESURRECCION` (railgun flags added), **Cero Oscuras** (now edged in its own green) and **any Cero impact of scale >= `VfxTune.BIG_CERO_SCALE` 1.9** in its own colour (a Gillian's, the stage-4 Hollow's 1.95), `HAKKA_NO_TOGAME`, `KYOKUJITSUJIN`, `RESURRECCION_FORM` (ripple). The Bankai releases' ripple, the inverted frames and Raikoben's sphere moved into the data at the peak (Raikoben had two slots before, now one).
+- Options (`config/bleachmod-vfx-client.toml`): `bigMoments` (tier A, as before) and the new **`attackLights`** (tier B, default on; lang `bleachmod.configuration.attackLights`). Both are skipped under Iris or Oculus and turn themselves off for the session if their pipeline fails. **Reduced motion:** lights at 0.55 brightness (`VfxTune.LIGHT_REDUCED`) and half halo; tier A keeps the desaturation, afterglow, core and terrain rings, drops the shock ring, border dimming, white-out, colour split and ripple, and the flash falls to 0.1. `/bleachvfx stats` prints the live lights.
+
+### Every player move and its tier
+
+Keys: Z release, V special, B step, N the fourth key; "Sneak" = with sneak. A = big moment (and its afterglow light), B = attack light, b = a small quick light (light moves, so a fight does not flicker).
+
+| Role | Move (key, stage) | Effect kinds | Tier |
+| --- | --- | --- | --- |
+| all | Empowered Hit (strike stance) | `EMPOWERED_HIT` | b (2.5 blocks, 4 ticks) |
+| Soul Reaper | Shunpo (B) | `SHUNPO` | b |
+| Soul Reaper | Counter Stance (Z while sealed) / its counter | `COUNTER_GUARD` / `COUNTER_FLASH` + `ZANJUTSU_CUT` | b / B |
+| Soul Reaper | Zanjutsu Cut (V sealed), Senka (Sneak V sealed) | `ZANJUTSU_CUT`, `SENKA_STRIKE` | B |
+| Soul Reaper | Kido (N): Byakurai, Sai, Shakkaho, Hainawa, Sokatsui, Rikujokoro | `KIDO_BYAKURAI` (line), `KIDO_BIND`, `SHAKKAHO_TRAIL` (rides the ball) + `SHAKKAHO_IMPACT`, `KIDO_ROPE` (line), `KIDO_CHARGE` (ramp) + `SOKATSUI_WAVE` (cone) | B |
+| Soul Reaper | Shikai release (Z), each sword | `REL_ZANGETSU`, `REL_SENBONZAKURA`, `REL_HYORINMARU`, `REL_SHIRAYUKI` (ring), `REL_ZABIMARU`, `REL_RYUJIN_JAKKA`, `REL_SHINSO`, `REL_BENIHIME`, `REL_SUZUMEBACHI`, `RELEASE_SHIKAI` | B (10 blocks at the peak) |
+| Soul Reaper | Bankai release (Z), each sword | `REL_TENSA_ZANGETSU` (sphere), `REL_KAGEYOSHI`, `REL_DAIGUREN`, `REL_HIHIO_ZABIMARU`, `REL_ZANKA`, `REL_JAKUHO_RAIKOBEN` (pillars), `REL_HAKKA`, `REL_BENIHIME_ARATAME` (spheres), `REL_KAMISHINI` (no body + a 48-block line light), `RELEASE_BANKAI` | **A** (ripple folded in) |
+| Soul Reaper | Hollow mask on / broken (Sneak Z) | `MASK_ON`, `MASK_BREAK` | B |
+| Soul Reaper | the mask's Cero (V masked) | `CERO_CHARGE` (ramp, halo), `CERO_TRAIL` (rides), `CERO_IMPACT` | B |
+| Soul Reaper | Shunko Strike (V with the wraps; Suzumebachi Bankai Sneak V) | `SHUNKO_STRIKE` (ring), `SHUNKO_BURST` | B |
+| Zangetsu | Getsuga Tensho (Shikai V), Rushing Cut (Sneak V) | `GETSUGA_TRAIL` (rides), `GETSUGA_IMPACT`; `RUSHING_CUT` (line) + `ZANJUTSU_CUT` | B |
+| Zangetsu | black Getsuga (Bankai V), Getsuga Jujisho (Sneak V) | `GETSUGA_CHARGE` (ramp), `GETSUGA_BLACK_TRAIL` (rides), `GETSUGA_BLACK_IMPACT`; `JUJISHO_CUT` x2 | **A** (impact, inverted frame kept); B (charge, trail, Jujisho) |
+| Hyorinmaru | Hyoten Hyakkaso dragon (Shikai V), Guncho Tsurara (Sneak V) | `ICE_DRAGON_TRAIL` (rides), `ICE_IMPACT`; `TSURARA_VOLLEY` (cone) | B |
+| Hyorinmaru | Ryusenka (Bankai V), Sennen Hyoro (Sneak V) | `ICE_CHARGE`, `RYUSENKA_TRAIL`, `ICE_IMPACT`; `SENNEN_HYORO_MARK` (ring) + `SENNEN_HYORO_CLOSE` | B; **A** (Sennen Hyoro's close: pillar, white-out) |
+| Sode no Shirayuki | Tsukishiro, Hakuren (Shikai) | `TSUKISHIRO` (ring + point), `HAKUREN` (cone) | B |
+| Sode no Shirayuki | Hakka no Togame (Bankai V), Shirafune (Sneak V) | `HAKKA_NO_TOGAME`; `SHIRAFUNE_BLADE` (line) | **A** (in code); B |
+| Senbonzakura | Scatter (Shikai V), Gokei (Sneak V) | `PETAL_CONE` (cone); `GOKEI_SPHERE` (three closes) | B |
+| Senbonzakura | Kageyoshi storm (Bankai V), Senkei (Sneak V) | `PETAL_STORM`; `SENKEI_CAST` (ring) | **A** (storm start, no body); B |
+| Zabimaru | Howl (Shikai V), Whip Sweep (Sneak V) | `ZABIMARU_LASH` (line); `WHIP_SWEEP` | B |
+| Zabimaru | Hikotsu Taiho (Bankai V), Higa Zekko (Sneak V) | `HIKOTSU_TAIHO_CHARGE` (ramp), `HIKOTSU_TRAIL` (rides), `HIKOTSU_IMPACT`; `HIGA_ZEKKO` | **A** (impact); B |
+| Ryujin Jakka | Flame wave (Shikai V), Jokaku Enjo (Sneak V) | `FLAME_WAVE_TRAIL` (rides), `FLAME_IMPACT`; `JOKAKU_ENJO` (ring) | B |
+| Ryujin Jakka | Kyokujitsujin (Bankai V), Tenchi Kaijin (Sneak V) | `KYOKUJITSUJIN`; `FIRE_CHARGE` + `TENCHI_KAIJIN_CUT` (line + end) + `FLAME_IMPACT` | **A** (in code, crescent); B (strong) |
+| Shinso | Shoot to Kill (Shikai V), Extending Sweep (Sneak V) | `SHINSO_EXTEND`, `EXTENDING_SWEEP` (lines) | B |
+| Shinso | Kamishini no Yari (Bankai V), Buto (Sneak V, three thrusts) | `KAMISHINI_EXTEND` (line) | B (strong; Buto fires three, so not A) |
+| Benihime | Nake (Shikai V and Bankai Sneak V), Chikasumi no Tate (Sneak V) | `NAKE_TRAIL` (rides), `NAKE_IMPACT`; `BLOOD_MIST_SHIELD` | B |
+| Benihime | Restructure (Bankai V) | `RESTRUCTURE` | **A** (sphere at the second ring) |
+| Suzumebachi | Flash Sting (Shikai V), Nigeki Kessatsu (Sneak V) | `FLASH_STING` (line); `NIGEKI_FIRST`, `NIGEKI_SECOND`, `HOMONKA_TRIGGER` | B |
+| Suzumebachi | Jakuho Raikoben (Bankai V) | `RAIKOBEN_CHARGE`, `RAIKOBEN_LAUNCH`, `RAIKOBEN_TRAIL` (rides) / `RAIKOBEN_EXPLOSION` | B / **A** |
+| Quincy | Heilig Pfeil (Z bow), Pfeil Burst (V stage 1) | the bow's own charge light (`VfxBowLight`); `QUINCY_ARROW_TRAIL` (rides), `REISHI_IMPACT` | b per arrow |
+| Quincy | Licht Regen (V stage 2-3) / in Vollstandig (V stage 4, scale 2) | `REISHI_CHARGE` (ramp), `LICHT_REGEN` (cone), every arrow b | B / **A** (`min` scale 1.9: no body, desaturate, shock, flash) |
+| Quincy | Seele Schneider shot / Seele Slash (Sneak V) | `QUINCY_ARROW_TRAIL`; `SEELE_SLASH` | b / B |
+| Quincy | Hirenkyaku (B), Blut Vene (N) | `HIRENKYAKU`, `BLUT_VENE` | b |
+| Quincy | Heizen (Sneak B stage 2), Gritz (Sneak N) | the Ginto vial's `QUINCY_ARROW_TRAIL`; `QUINCY_CAGE` | b / B |
+| Quincy | Sankt Zwinger (Sneak B stage 3+) | `ZWINGER_MARK` (ring) / `ZWINGER_PULSE` | B / **A** (pillar) |
+| Quincy | release 1 / Vollstandig (Sneak Z stage 4) | `REL_QUINCY` / `REL_VOLLSTANDIG` | B / **A** (existing pillar upgraded) |
+| Quincy | Sklaverei (Sneak N in Vollstandig) | `SKLAVEREI` (new kind): threads of blue-white light torn along the ground and off everything near, drawn into the chest; a sigil under the feet, ground rings closing in, a core that swells. One `Vfx.play` in `Quincy.sklaverei`, sent to players who perceive the user | B (ring at the feet + a point at the chest that builds over 2 s; tier B because Vollstandig's release already took the tier-A beat) |
+| Fullbringer | Bringer Light (B) | `BRINGER_LIGHT` | b |
+| Fullbringer | Bringer Blast / Blade (V stage 1 / 2), Completed blade (V stage 3+) | `BRINGER_BLAST`, `BRINGER_CHARGE` (ramp), `GETSUGA_TRAIL` in green / bone (rides), `FULLBRING_IMPACT` | B |
+| Fullbringer | Soul Pull (Sneak V) | the thrown block's `QUINCY_ARROW_TRAIL` (rides) | b |
+| Fullbringer | Dirty Boots, El Directo (N), La Muerte (N stage 3+) | `DIRTY_BOOTS` (ring), `BRINGER_CHARGE` + `EL_DIRECTO` (line) + `FULLBRING_IMPACT`; `LA_MUERTE` | B; **A** (sphere) |
+| Fullbringer | Clad (Z) / Completed Fullbring (Z stage 3+) | `REL_FULLBRING` / `REL_FULLBRING_COMPLETE` | B / **A** (pillar) |
+| Hollow | Lunge (B stages 1-2), Sonido (B stage 3+), Descorrer (Sneak B) | `HOLLOW_LUNGE`, `SONIDO`; the rift's `GARGANTA_OPEN` (played by `world/Rifts`; its existing big moment: portal, dim) | b; A (existing) |
+| Hollow | Rend (V stage 1, Sneak V stage 2), Pounce (Sneak N stages 1-2) | `REND`; `HOLLOW_LUNGE` + `REND` | B |
+| Hollow | Acid Spit (N stages 1-2), Hollow Roar | the spit's `QUINCY_ARROW_TRAIL` in acid green; `HOLLOW_ROAR` (cone) | b; B |
+| Hollow | Cero (V stage 2+), Cero Doble (Sneak N stage 3+) | `CERO_CHARGE`, `CERO_TRAIL`, `CERO_IMPACT`; `CERO_DOBLE_OPEN` | B; **A** at the stage-4 size 1.95 (in code) |
+| Hollow | Bala (Sneak V stage 3+ / in Resurreccion), Hierro (N stage 3+) | `BALA_TRAIL`, `BALA_IMPACT`; `HIERRO_ON` | b |
+| Hollow | Resurreccion (Sneak Z stage 3+) | `REL_RESURRECCION` (+ `RESURRECCION_FORM` ripple) | **A** (existing pillar upgraded) |
+| Hollow | Gran Rey Cero (V in Resurreccion) | `GRAN_REY_CERO_CHARGE` (ramp, halo), `GRAN_REY_CERO_TRAIL` (rides), `GRAN_REY_CERO_IMPACT` | B; **A** (impact, inverted frame kept) |
+
+Mobs and bosses (spec list): tier A on a big Cero (scale >= 1.9: Gillians), Cero Oscuras, Gran Rey Cero, `BOSS_LANZA`, Raikoben, `BOSS_FLAME_PILLAR` (Ennetsu Jigoku: five calls, so four slots and the fifth falls back to its light), `BOSS_CASCADA`, `BOSS_REIATSU_FLARE`, `BOSS_DRAGON_FIST` (Rugir del Dragon), `PETAL_STORM` (Kageyoshi), `BOSS_SENESCENCIA`; tier B on every Cero charge, flight and impact in its tint, the ice dragon, flame waves, `BOSS_OLA_AZUL`, `BOSS_BYAKURAI`, `BOSS_DESGARRON`, `BOSS_WOLF_BURST`, `BOSS_RESPIRA`, `BOSS_SENNEN_HYORO`, `BOSS_KENDO_CLEAVE`. The other `MOB_*` kinds keep their particles.
+
+### Preview
+
+`python ModSource/tools/vfx/preview_pass9.py` writes `Design/sheets/vfx_attack_shaders.png`: 21 rows (7 tier A, the rest tier B, most of them player moves; Hakuren and Dirty Boots before and after the weak-points fix at night, Sklaverei and an Empowered Hit at night), each as particles only, then the same frame with the shaders, then a later frame (afterglow and fade). The scene is ray-cast (blocks at dusk, so every pixel has a world position, normal and depth); the shaders are numpy ports of `attack_light.fsh` and `big_moment.fsh` reading the same layers, envelopes and flags. It is a faithful mock, **not** an in-game capture: the shaders have not been seen in the game yet.
+
+Also in this pass: `vfx_defs.E` no longer shadows its `flat` argument (every effect had been emitted with `.flat()`; now only the three pass-8 kinds that ask for it); a tinted Cero hides its item sprite only while `VfxTrails` actually draws its trail (`BleachProjectile.trailShown`), so a shot beyond the trail's cull distance or past its cap is never invisible; a Cero impact (and its crater dust) is drawn at the larger of its blast's scale and the shot's drawn size, so a giant Gillian's Cero with a small damage blast still lands big (the player's Cero is unchanged: the two are equal for it).
+
+### Weak points fixed (2026-12-04)
+
+- **Faint tier-B lights.** `HAKUREN`'s cone was lost at night: power 1.2 to 2.1, life 16 to 22, a halo at the blade, and a second point light on the ground where the ice lands (6 forward, radius 7.5). `DIRTY_BOOTS`' ring was a thin line: radius 3 to 4.2, power 1 to 1.9, a halo, and the kick's flash at the feet. The other cones were raised a step (`LICHT_REGEN` 1.2 to 1.8 with a halo, `HOLLOW_ROAR` 0.7 to 1.1). Quick moves (Empowered Hit, arrows, steps) are unchanged. The sheet shows both before (`vfx_pass9.BEFORE_LIGHTS`, not generated) and after at night, and after at dusk; the night scene is the same blocks under a cold moon.
+- **Dark Ceros.** A dark tint (the Horned Hollow's black-red `0x14080F`, Cero Oscuras' black-green `0x0E3A1E`) now charges and lands as a black body with an edge in its colour, as it already flew. New layer field `tone` (`"dark"` / `"bright"`; `VfxGraph.DARK_ONLY` / `BRIGHT_ONLY`, decided by `VfxGraph.dark`, the same test as `resolve`): `CERO_CHARGE` gets an alpha-blended black orb, a coloured ring for its edge, a ring of crackle and the spike in the edge colour, and a black release frame ringed in colour; `CERO_IMPACT` gets a black frame, a black heart for 8 ticks, a blended dark dome with a coloured rim and a dark inner shell, and `ink` at the screen edges. The layers that lit the middle (the orb's additive colour, the white spike, the white frames, the white inner shell) are `tone="bright"`: a bright Cero is exactly as before. Sheet: `vfx_mob_cero.png` (`preview_pass8.py cero`).
+- **Sklaverei** has its own effect (`SKLAVEREI`, above).

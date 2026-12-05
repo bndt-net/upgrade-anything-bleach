@@ -24,6 +24,12 @@ import net.minecraft.world.level.Level;
 final class VfxGraph {
     // ------------------------------------------------------------------------------------------------ vocabulary
     static final int POINT = 0, SPHERE = 1, RING = 2, DISC = 3, LINE = 4, CONE = 5, PRING = 6, BOX = 7;
+    /**
+     * Pass 7: a wide, uneven field around a lagging anchor ({@link VfxField}); r0 = a cluster's spread, r1 = how far the
+     * clusters wander, h = height, l = the downwind stretch. Radial = outward from the wielder. With {@code ground}
+     * every particle sits on the ground under its own spot (and none where there is no ground).
+     */
+    static final int FIELD = 8;
     static final int FIX = 0, RANDF = 1, AGE = 2, LOOP = 3, OPEN = 4;
     /** Colour codes: >= 0 literal 0xRRGGBB; these are resolved against the instance colour (or the effect's). */
     static final int NONE = -1, C = -2, C_DARK = -3, C_LIGHT = -4, C_DEEP = -5, C_CORE = -6;
@@ -31,6 +37,12 @@ final class VfxGraph {
     // pass 4: a world-space crescent blade, a spiral ribbon, a rim-lit dome, and the beat layers (screen treatment,
     // sound, camera shake, FOV punch, big-moment shape) that let an effect place its punctuation on any tick
     static final int MBLADE = 8, MHELIX = 9, MDOME = 10, MSCREEN = 11, MSOUND = 12, MSHAKE = 13, MFOV = 14, MBIG = 15;
+    /**
+     * Pass 9: an attack light ({@link VfxLight}): fx = its shape (point, cone, ring, line), r1 = radius, alpha = power,
+     * grow = ramp ticks, life = fade ticks, halo = the source's halo size, span = a cone's half-angle, len = a line's
+     * length (0 = the reach); with follow it rides the instance (held at full while a held instance runs).
+     */
+    static final int MLIGHT = 16;
 
     @SuppressWarnings("unchecked")
     static final Supplier<SimpleParticleType>[] SPRITES = new Supplier[] {VfxParticles.WISP, VfxParticles.MOTE, VfxParticles.CRESCENT,
@@ -39,7 +51,7 @@ final class VfxGraph {
             VfxParticles.PETAL, VfxParticles.FLAKE, VfxParticles.FLAME, VfxParticles.BOLT, VfxParticles.BURST, VfxParticles.WING,
             VfxParticles.CREST, VfxParticles.PAPER, VfxParticles.VEIN, VfxParticles.STITCH, VfxParticles.ICEWING,
             VfxParticles.PETAL2, VfxParticles.BLADE, VfxParticles.SEGMENT, VfxParticles.HITMARK,
-            VfxParticles.HOLLOWMARK};
+            VfxParticles.HOLLOWMARK, VfxParticles.MOBMARK};
 
     // ------------------------------------------------------------------------------------------------ data
 
@@ -64,6 +76,14 @@ final class VfxGraph {
          * {@link VfxTimeline#playCharge} with a wind-up of another length, ticks 0 to this are stretched to fit. 0 = none.
          */
         int charge;
+        /**
+         * Pass 8: the origin travels the whole direction (its length = the reach) from tick {@link #travelFrom} over
+         * {@link #travel} ticks, whatever the scale, then, when {@link #travelBack} > 0, comes back to the start over that
+         * many ticks (a thrown blade on its chain). 0 = it does not travel. Unlike {@link #moving} the reach is exact.
+         */
+        int travelFrom, travel, travelBack;
+        /** Pass 8: the direction is laid flat (its length kept): a move that runs along the ground whatever the aim. */
+        boolean flat;
         P[] p = new P[0];
         M[] m = new M[0];
 
@@ -87,6 +107,34 @@ final class VfxGraph {
         Effect charge(int releaseTick) {
             charge = releaseTick;
             return this;
+        }
+
+        Effect flat() {
+            flat = true;
+            return this;
+        }
+
+        Effect travel(int from, int out, int back) {
+            travelFrom = from;
+            travel = out;
+            travelBack = back;
+            return this;
+        }
+
+        /** How far along its direction a travelling effect's origin is at {@code age}: 0 at the start, 1 at the reach. */
+        float travelAt(float age) {
+            if (travel <= 0 || age <= travelFrom) {
+                return 0f;
+            }
+            float t = age - travelFrom;
+            if (t < travel) {
+                return t / travel;
+            }
+            if (travelBack <= 0) {
+                return 1f;
+            }
+            t -= travel;
+            return t < travelBack ? 1f - t / travelBack : 0f;
         }
 
         Effect shake(float degrees, float radius, int ticks, boolean self) {
@@ -138,6 +186,10 @@ final class VfxGraph {
         float ax, ay, az;
         float v0, v1, vu0, vu1, vf0, vf1, vt0, vt1, vj;
         float drag = 1f, grav, curl, attract, orbit, orbitR, orbitRise;
+        /** Pushed by the shared wind ({@link VfxField}) by this much a tick. */
+        float wind;
+        /** Pass 8: the layer's frame turned about the world up by this many degrees (toward S): fans of blades. */
+        float turn;
         int life0 = 10, life1 = 10;
         float size0 = 0.2f, size1 = 0.2f;
         int ease = VfxTune.LINEAR;
@@ -158,6 +210,9 @@ final class VfxGraph {
         P later() { later = true; return this; }
         P home() { home = true; return this; }
         P swell() { swell = true; return this; }
+        /** Pass 9: only for a dark tint ({@link #DARK_ONLY}) or only for a bright one ({@link #BRIGHT_ONLY}); 0 = both. */
+        int tone;
+        P tone(int t) { tone = t; return this; }
         /** Sizes are not multiplied by the instance scale (when scale means a radius, e.g. the petal storm). */
         P fixedSize() { fixedSize = true; return this; }
         P spr(int s, int mode, int idx, int count, int ticks) { sprite = s; fmode = mode; fidx = idx; fcount = count; fticks = ticks; return this; }
@@ -178,6 +233,8 @@ final class VfxGraph {
         P drag(float d) { drag = d; return this; }
         P grav(float g) { grav = g; return this; }
         P curl(float c) { curl = c; return this; }
+        P wind(float k) { wind = k; return this; }
+        P turn(float degrees) { turn = degrees; return this; }
         P attract(float k) { attract = k; return this; }
         P orbit(float speed, float radiusVel, float rise) { orbit = speed; orbitR = radiusVel; orbitRise = rise; return this; }
         P follow() { follow = true; return this; }
@@ -212,8 +269,16 @@ final class VfxGraph {
         boolean noFirst;
         /** Helix: whole turns over its length. */
         float turns = 1f;
+        /** Pass 8: placed at the far end of the direction (its length = the reach), like a particle layer's end. */
+        boolean end;
+        /** Pass 8: the layer's frame turned about the world up by this many degrees (toward S). */
+        float turn;
         /** Screen treatment ({@link VfxScreen}) or big-moment shape ({@link VfxBigMoment}); big-moment flags. */
         int fxKind, flags;
+        /** Pass 9: a light's halo size (blocks, times scale). */
+        float halo;
+        /** Pass 9: big moments and lights fire only when the effect's scale is at least this (a big Cero, not a chip). */
+        float minScale;
         /** Sound: the mod's own ({@code bleachmod:technique.*}) or a vanilla sound event id, volume and pitch. */
         String snd;
         float vol = 1f, pitch = 1f;
@@ -225,7 +290,14 @@ final class VfxGraph {
         M pivot() { pivot = true; return this; }
         M self() { self = true; return this; }
         M turns(float k) { turns = k; return this; }
+        M end() { end = true; return this; }
+        M turn(float degrees) { turn = degrees; return this; }
         M fx(int kind) { fxKind = kind; return this; }
+        M halo(float k) { halo = k; return this; }
+        M min(float scale) { minScale = scale; return this; }
+        /** Pass 9: only for a dark tint ({@link #DARK_ONLY}) or only for a bright one ({@link #BRIGHT_ONLY}); 0 = both. */
+        int tone;
+        M tone(int t) { tone = t; return this; }
         M flags(int f) { flags = f; return this; }
         M snd(String id, float volume, float pitchMul) { snd = id; vol = volume; pitch = pitchMul; return this; }
 
@@ -303,19 +375,48 @@ final class VfxGraph {
         u2z = sx * fy;
     }
 
+    /** Pass 9 layer tones: a layer drawn only when the tint is dark energy, or only when it is not. */
+    static final int DARK_ONLY = 1, BRIGHT_ONLY = 2;
+
+    /** Whether the instance's tint is drawn as dark energy (a dark body with a lit edge), as {@link #resolve} decides. */
+    static boolean dark(VfxInstance e) {
+        int c = e.color >= 0 ? e.color & 0xFFFFFF : e.effectColor;
+        int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+        return r + g + b < 90 || Math.max(r, Math.max(g, b)) < DEEP_MAX;
+    }
+
     static int resolve(VfxInstance e, int code) {
         int c = e.color >= 0 ? e.color & 0xFFFFFF : e.effectColor;
         // Black energy (Bankai Getsuga, Cero Oscuras) is drawn as a dark body with a crimson glowing edge: glowing
         // layers take the edge colour, dark layers the colour itself, and the white-hot core goes dark.
-        boolean dark = ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255) < 90;
+        int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+        boolean dark = r + g + b < 90;
+        // Pass 8: a deep colour that is not near-black (Cero Oscuras' black-green 0x0E3A1E) is drawn the same way, with
+        // the edge in its own hue brought up to full strength instead of crimson.
+        int edge = VfxTune.DARK_EDGE;
+        if (!dark && Math.max(r, Math.max(g, b)) < DEEP_MAX) {
+            dark = true;
+            edge = brighten(c);
+        }
         return switch (code) {
-            case C -> dark ? VfxTune.DARK_EDGE : c;
+            case C -> dark ? edge : c;
             case C_DARK -> dark ? c : mix(c, 0x000000, 0.72f);
-            case C_LIGHT -> dark ? mix(VfxTune.DARK_EDGE, 0xFFFFFF, 0.3f) : mix(c, 0xFFFFFF, 0.6f);
-            case C_DEEP -> dark ? mix(VfxTune.DARK_EDGE, 0x000000, 0.4f) : mix(c, 0x000000, 0.35f);
+            case C_LIGHT -> dark ? mix(edge, 0xFFFFFF, 0.3f) : mix(c, 0xFFFFFF, 0.6f);
+            case C_DEEP -> dark ? mix(edge, 0x000000, 0.4f) : mix(c, 0x000000, 0.35f);
             case C_CORE -> dark ? 0x000000 : VfxTune.WHITE;
             default -> code;
         };
+    }
+
+    /** A colour whose strongest channel is below this is drawn as dark energy (a dark body with a lit edge). */
+    private static final int DEEP_MAX = 72;
+
+    /** The hue of {@code c} scaled up so its strongest channel is 230: the lit edge of a deep colour. */
+    static int brighten(int c) {
+        int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+        int m = Math.max(1, Math.max(r, Math.max(g, b)));
+        float k = 230f / m;
+        return (Math.min(255, (int) (r * k)) << 16) | (Math.min(255, (int) (g * k)) << 8) | Math.min(255, (int) (b * k));
     }
 
     static int mix(int a, int b, float t) {
@@ -330,17 +431,24 @@ final class VfxGraph {
         Effect fxd = e.graph;
         frame(e);
         int age = e.age;
+        int tone = dark(e) ? DARK_ONLY : BRIGHT_ONLY;
         for (M m : fxd.m) {
-            if (m.t0 == age && (m.primary || e.secondary) && !(m.reduced && VfxConfig.reducedMotion()) && !(m.once && e.cycle > 0)
+            if (m.t0 == age && (m.tone == 0 || m.tone == tone) && (m.primary || e.secondary) && !(m.reduced && VfxConfig.reducedMotion()) && !(m.once && e.cycle > 0)
                     && !(m.noFirst && e.firstPerson)) {
+                if (m.turn != 0f) {
+                    turn(m.turn);
+                }
                 mesh(e, m);
+                if (m.turn != 0f) {
+                    frame(e);
+                }
             }
         }
         for (P p : fxd.p) {
             if (age < p.t0 || age >= p.t1 || ((age - p.t0) % p.every) != 0 || (!p.primary && !e.secondary)) {
                 continue;
             }
-            if ((p.reduced && VfxConfig.reducedMotion()) || (p.noFirst && e.firstPerson) || (p.onlyFirst && !e.firstPerson)
+            if ((p.tone != 0 && p.tone != tone) || (p.reduced && VfxConfig.reducedMotion()) || (p.noFirst && e.firstPerson) || (p.onlyFirst && !e.firstPerson)
                     || (p.once && e.cycle > 0) || (p.later && e.cycle == 0)) {
                 continue;
             }
@@ -349,12 +457,38 @@ final class VfxGraph {
                 k = 0;
             }
             int emission = (age - p.t0) / p.every;
+            if (p.turn != 0f) {
+                turn(p.turn);
+            }
             for (int i = 0; i < k; i++) {
                 if (!emit(e, p, i, k, emission)) {
                     return;
                 }
             }
+            if (p.turn != 0f) {
+                frame(e);
+            }
         }
+    }
+
+    /** Turns the current frame about the world up by {@code degrees} (positive toward S); {@link #frame} restores it. */
+    private static void turn(float degrees) {
+        float a = degrees * Mth.DEG_TO_RAD, c = Mth.cos(a), sn = Mth.sin(a);
+        float nx = fx * c - fz * sn, nz = fx * sn + fz * c;
+        fx = nx;
+        fz = nz;
+        float h = Mth.sqrt(fx * fx + fz * fz);
+        if (h < 1.0e-4f) {
+            float ox2 = sx;
+            sx = ox2 * c - sz * sn;
+            sz = ox2 * sn + sz * c;
+        } else {
+            sx = -fz / h;
+            sz = fx / h;
+        }
+        u2x = -sz * fy;
+        u2y = sz * fx - sx * fz;
+        u2z = sx * fy;
     }
 
     // origin scratch
@@ -405,7 +539,9 @@ final class VfxGraph {
             case LINE -> {
                 float f = p.even && k > 1 ? (float) i / (k - 1) : RAND.nextFloat();
                 // a negative far end means "that fraction of the instance's direction length" (beams, lashes)
-                float d = p.l1 < 0f ? f * -p.l1 * e.beamLength() : Mth.lerp(f, p.l0, p.l1) * s;
+                // pass 8: both ends negative = a window of the length (from -l0 to -l1 of it)
+                float d = p.l1 < 0f ? (p.l0 < 0f ? Mth.lerp(f, -p.l0, -p.l1) : f * -p.l1) * e.beamLength()
+                        : Mth.lerp(f, p.l0, p.l1) * s;
                 rx = fx; ry = fy; rz = fz;
                 qx = fx * d; qy = fy * d; qz = fz * d;
                 randUnit();
@@ -434,6 +570,30 @@ final class VfxGraph {
                 float fwd = range(p.l0, p.l1);
                 qx = (sx * side + fx * fwd) * s; qy = (up + fy * fwd) * s; qz = (sz * side + fz * fwd) * s;
                 rx = sx * Math.signum(side); ry = 0; rz = sz * Math.signum(side);
+            }
+            case FIELD -> {
+                if (!VfxField.sample(e, p.r0 * s, p.r1 * s, p.l0 * s, p.l1 * s)) {
+                    return true;      // kept clear (first person): nothing spawned, nothing counted
+                }
+                qx = (float) (VfxField.px - cx);
+                qz = (float) (VfxField.pz - cz);
+                qy = range(p.h0, p.h1) * s;
+                if (p.ground) {
+                    double gy = groundBelow(VfxField.px, e.y + 2.5, VfxField.pz, 6);
+                    if (gy >= e.y + 2.5 - 1.0e-6) {
+                        return true;  // no ground under this spot
+                    }
+                    qy += (float) (gy + 0.06 - cy);
+                }
+                float hx = (float) (VfxField.px - e.x), hz = (float) (VfxField.pz - e.z);
+                float hl = Mth.sqrt(hx * hx + hz * hz);
+                if (hl < 1.0e-3f) {
+                    rx = 1f; rz = 0f;
+                } else {
+                    rx = hx / hl; rz = hz / hl;
+                }
+                ry = 0;
+                tx = -rz; tz = rx;
             }
             default -> {
                 randUnit();
@@ -488,6 +648,9 @@ final class VfxGraph {
                 .vel(vx, vy, vz).drag(tr == 1f ? p.drag : (float) Math.pow(p.drag, tr)).gravity(p.grav * s * tr * tr);
         if (p.curl != 0f) {
             b.curl(p.curl, RAND.nextFloat() * Mth.TWO_PI);
+        }
+        if (p.wind != 0f) {
+            b.wind = p.wind * tr * tr;
         }
         if (p.attract != 0f) {
             if (p.home) {
@@ -553,7 +716,7 @@ final class VfxGraph {
     private static void mesh(VfxInstance e, M m) {
         tk = e.stretched() ? e.rate : 1f;
         float s = e.scale;
-        origin(e, m.ax, m.ay, m.az, false, false, m.ground);
+        origin(e, m.ax, m.ay, m.az, false, m.end, m.ground);
         if (m.vertical) {
             float ofx = fx, ofy = fy, ofz = fz;
             fx = 0f;
@@ -710,8 +873,27 @@ final class VfxGraph {
                     VfxCamera.fovKick(m.alpha, L(m.life));
                 }
             }
-            case MBIG -> VfxBigMoment.add(ox, oy, oz, e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f, m.fxKind, ca,
-                    cb == NONE ? VfxTune.WHITE : cb, L(m.life) / 20f, m.r0 * s, m.r1 * s, m.flags);
+            case MBIG -> {
+                if (s < m.minScale) {
+                    return;
+                }
+                int rim = cb == NONE ? VfxTune.WHITE : cb;
+                if (!VfxBigMoment.add(ox, oy, oz, e.hasDir() ? (float) Math.atan2(-e.dx, e.dz) : 0f, m.fxKind, ca, rim, L(m.life) / 20f,
+                        m.r0 * s, m.r1 * s, m.flags) && (m.flags & VfxBigMoment.GLOW) != 0) {
+                    // pass 9: no slot free (or big moments off): the afterglow still lights the ground as an attack light
+                    VfxLight.add(ox, oy, oz, 0f, 0f, 1f, 0f, VfxLight.POINT, m.r0 * s * 3f + 5f, rim, 1.4f, 0f, 0f, 1,
+                            Math.max(4, L(m.life) * 6 / 10), null, false);
+                }
+            }
+            case MLIGHT -> {
+                if (s < m.minScale) {
+                    return;
+                }
+                float k = Math.min(Math.max(s, 0.4f), VfxTune.LIGHT_SCALE_MAX);
+                float len = m.fxKind == VfxLight.LINE ? (m.len > 0f ? m.len * s : e.beamLength()) : 0f;
+                VfxLight.add(ox, oy, oz, fx, fy, fz, len, m.fxKind, m.r1 * k, ca, m.alpha, m.halo * k, m.span, L(m.grow), L(m.life),
+                        m.follow ? e : null, m.follow && e.hold);
+            }
             case MPRESS -> VfxScreen.pressurePulseNear(ox, oy, oz, m.r1 * s, Math.max(1, (int) m.w), L(m.life));
             case MFLASH -> {
                 if (!VfxConfig.reducedMotion()) {

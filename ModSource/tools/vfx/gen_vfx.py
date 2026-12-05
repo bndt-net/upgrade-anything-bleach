@@ -24,34 +24,41 @@ import vfx_defs  # noqa: E402
 
 SPRITES = ["wisp", "mote", "crescent", "ring", "shard", "ember", "spark", "dust", "streak", "butterfly", "rift", "glow",
            "shoji", "sword", "silhouette", "petal", "flake", "flame", "bolt", "burst", "wing", "crest", "paper", "vein",
-           "stitch", "icewing", "petal2", "blade", "segment", "hitmark", "hollowmark"]
+           "stitch", "icewing", "petal2", "blade", "segment", "hitmark", "hollowmark", "mobmark"]
 SHAPES = {"point": "POINT", "sphere": "SPHERE", "ring": "RING", "disc": "DISC", "line": "LINE", "cone": "CONE",
-          "pring": "PRING", "box": "BOX"}
+          "pring": "PRING", "box": "BOX", "field": "FIELD"}
 FACING = {"camera": "FACE_CAMERA", "y": "FACE_AXIS_Y", "flat": "FACE_FLAT", "dir": "FACE_TOWARD_DIR",
           "plane": "FACE_PLANE", "vel": "FACE_VEL"}
 MESHES = {"ring": "MRING", "beam": "MBEAM", "arc": "MARC", "decal": "MDECAL", "lash": "MLASH", "ribbon": "MRIBBON",
           "flash": "MFLASH", "press": "MPRESS", "blade": "MBLADE", "helix": "MHELIX", "dome": "MDOME",
-          "screen": "MSCREEN", "sound": "MSOUND", "shake": "MSHAKE", "fov": "MFOV", "big": "MBIG"}
+          "screen": "MSCREEN", "sound": "MSOUND", "shake": "MSHAKE", "fov": "MFOV", "big": "MBIG",
+          "light": "MLIGHT"}
 # Screen treatments (VfxScreen ids), big-moment shapes and flags (VfxBigMoment).
 SCREEN_FX = ["pulse", "iris", "frost", "ink", "petals", "heat", "shimmer", "speed", "mist", "crack", "rays", "lightfall",
              "fangs", "pixels"]
 BIG_SHAPES = {"none": 0, "pillar": 1, "sphere": 2, "crescent": 3, "portal": 4}
-BIG_FLAGS = {"dim": 1, "white": 2, "split": 4, "rings": 8}
+BIG_FLAGS = {"dim": 1, "white": 2, "split": 4, "rings": 8, "ripple": 16, "invert": 32,
+             # pass 9, the railgun look (big_moment.fsh)
+             "desat": 64, "shock": 128, "core": 256, "glow": 512, "flash": 1024}
+# Pass 9: attack light shapes (VfxLight).
+LIGHT_SHAPES = {"point": 0, "cone": 1, "ring": 2, "line": 3}
 SOUNDS = os.path.normpath(os.path.join(ROOT, "..", "References", "ModdingDocs", "minecraft-sources-26.3", "net",
                                        "minecraft", "sounds", "SoundEvents.java"))
 MOD_SOUNDS = os.path.join(ROOT, "src", "main", "resources", "assets", "bleachmod", "sounds.json")
 BANDS = {"SOFT": "BAND_SOFT", "NOISE": "BAND_NOISE", "EDGE": "BAND_EDGE", "FLAME": "BAND_FLAME",
          "ELECTRIC": "BAND_ELECTRIC", "ARC": "BAND_ARC"}
 DECALS = {"scorch": "DECAL_SCORCH", "frost": "DECAL_FROST", "crack": "DECAL_CRACK", "sigil": "DECAL_SIGIL"}
+# pass 9: a layer only for a dark tint (dark energy) or only for a bright one
+TONES = {"dark": "DARK_ONLY", "bright": "BRIGHT_ONLY"}
 CODES = {"$c": "C", "$cd": "C_DARK", "$cl": "C_LIGHT", "$cdeep": "C_DEEP", "$core": "C_CORE", "NONE": "NONE"}
 
 P_KEYS = {"t", "every", "n", "rate", "sec", "reduced", "nofirst", "noFirst", "onlyFirst", "ns", "spr", "fr", "shape", "h",
           "l", "cone", "even", "at", "ground", "face", "end", "v", "vu", "vf", "vt", "vj", "drag", "grav", "curl",
           "attract", "orbit", "follow", "body", "flip", "life", "size", "col", "a", "glow", "bright", "fc", "roll",
-          "once", "later", "phase", "home", "swell"}
+          "once", "later", "phase", "home", "swell", "wind", "turn", "tone"}
 M_KEYS = {"t", "r", "w", "life", "ease", "len", "col", "alpha", "at", "ground", "normal", "span", "sweep", "roll",
           "vertical", "grow", "band", "scroll", "decal", "blend", "reveal", "points", "follow", "sec", "reduced",
-          "pivot", "turns", "fx", "flags", "snd", "self", "once", "nofirst"}
+          "pivot", "turns", "fx", "flags", "snd", "self", "once", "nofirst", "end", "turn", "halo", "min", "tone"}
 
 
 def read_tune():
@@ -133,6 +140,12 @@ def load():
                 raise SystemExit("%s: unknown screen treatment %r" % (e["kind"], keys.get("fx")))
             if layer[0] == "M" and layer[1] == "big" and keys.get("fx", "none") not in BIG_SHAPES:
                 raise SystemExit("%s: unknown big-moment shape %r" % (e["kind"], keys.get("fx")))
+            if layer[0] == "M" and layer[1] == "big":
+                bad = [x for x in keys.get("flags", ()) if x not in BIG_FLAGS]
+                if bad:
+                    raise SystemExit("%s: unknown big-moment flags %s" % (e["kind"], bad))
+            if layer[0] == "M" and layer[1] == "light" and keys.get("fx", "point") not in LIGHT_SHAPES:
+                raise SystemExit("%s: unknown light shape %r" % (e["kind"], keys.get("fx")))
             if layer[0] == "P":
                 spr = keys.get("spr", "GLOW").lower()
                 if spr not in SPRITES:
@@ -216,7 +229,7 @@ def emit_p(kw, tune, frames):
         if k in kw:
             a, b = pair(kw[k])
             c.append(".%s(%s, %s)" % (k, f(a), f(b)))
-    for k in ("vj", "drag", "grav", "curl", "attract"):
+    for k in ("vj", "drag", "grav", "curl", "attract", "wind", "turn"):
         if k in kw:
             c.append(".%s(%s)" % (k, f(kw[k])))
     if "orbit" in kw:
@@ -247,6 +260,8 @@ def emit_p(kw, tune, frames):
     for key, meth in flags:
         if kw.get(key):
             c.append(".%s()" % meth)
+    if kw.get("tone"):
+        c.append(".tone(VfxGraph.%s)" % TONES[kw["tone"]])
     return "".join(c)
 
 
@@ -269,11 +284,19 @@ def emit_m(kind, kw, tune):
         c.append(".sweep(0)")           # a flying crescent is whole from its first frame
     if "turns" in kw:
         c.append(".turns(%s)" % f(kw["turns"]))
+    if kw.get("turn"):
+        c.append(".turn(%s)" % f(kw["turn"]))
     if kind == "screen":
         c.append(".fx(%d)" % SCREEN_FX.index(kw["fx"]))
     if kind == "big":
         c.append(".fx(%d)" % BIG_SHAPES[kw.get("fx", "none")])
         c.append(".flags(%d)" % sum(BIG_FLAGS[x] for x in kw.get("flags", ())))
+    if kind == "light":
+        c.append(".fx(%d)" % LIGHT_SHAPES[kw.get("fx", "point")])
+        if "halo" in kw:
+            c.append(".halo(%s)" % f(kw["halo"]))
+    if "min" in kw:
+        c.append(".min(%s)" % f(kw["min"]))
     if "snd" in kw:
         c.append('.snd("%s", %s, %s)' % (kw["snd"][0], f(kw["snd"][1]), f(kw["snd"][2])))
     if "points" in kw:
@@ -291,10 +314,12 @@ def emit_m(kind, kw, tune):
         c.append(".decal(VfxMesh.%s)" % DECALS[kw["decal"]])
     flags = [("ground", "ground"), ("normal", "normalDir"), ("vertical", "vertical"), ("blend", "blend"),
              ("follow", "follow"), ("sec", "sec"), ("reduced", "reduced"), ("pivot", "pivot"), ("self", "self"),
-             ("once", "once"), ("nofirst", "noFirst")]
+             ("once", "once"), ("nofirst", "noFirst"), ("end", "end")]
     for key, meth in flags:
         if kw.get(key):
             c.append(".%s()" % meth)
+    if kw.get("tone"):
+        c.append(".tone(VfxGraph.%s)" % TONES[kw["tone"]])
     return "".join(c)
 
 
@@ -345,6 +370,10 @@ def generate():
             head += ".moving()"
         if e.get("charge"):
             head += ".charge(%d)" % e["charge"]
+        if e.get("flat"):
+            head += ".flat()"
+        if e.get("travel"):
+            head += ".travel(%d, %d, %d)" % tuple(e["travel"])
         if e["shake"]:
             s = e["shake"]
             head += ".shake(%s, %s, %d, %s)" % (f(s[0]), f(s[1]), s[2], "true" if s[3] else "false")

@@ -75,13 +75,12 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
     int animTicks;
     int meleeCooldown;
     int shotCooldown = 40;
-    int specialCooldown = 60;
-    /** Ticks left of a charge-up (Cero, Lanza); fires at zero. */
-    int charging;
-    /** Bursts in progress (Cero Metralleta): shots left. */
-    int burstShots;
-    /** Ticks left of a leap or dash. */
-    int leaping;
+    /** Cooldown of each signature (slot 0 = attack.special, 1 = attack.special2); a regular fighter uses slot 0 only. */
+    final int[] sigCooldown = {NpcKind.SPECIAL_COOLDOWN, NpcKind.SPECIAL_COOLDOWN + NpcKind.SIGNATURE_GAP};
+    /** The signature slot used last (-1 none), and a slot that must come next whatever its cooldown (-1 none). */
+    int lastSignature = -1, forcedSignature = -1;
+    /** The move in progress (wind-up, hit, recovery), or null. */
+    Move move;
     final List<Hazard> hazards = new ArrayList<>();
     /** Soi Fon's Homonka marks: entity id to game time it expires. */
     final Map<Integer, Long> marks = new HashMap<>();
@@ -183,10 +182,10 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
     @Override
     public void showcase(String animation) {
         this.showcaseMode = true;
+        cancelMove();
         setNoAi(true);
         setTarget(null);
         getNavigation().stop();
-        this.charging = this.burstShots = this.leaping = 0;
         this.hazards.clear();
         this.animTicks = 0;
         this.entityData.set(ANIM, Anim.NONE);
@@ -209,6 +208,7 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
         List<String> list = new ArrayList<>(List.of(Anim.IDLE, Anim.WALK));
         if (k == NpcKind.CAPTAIN_HITSUGAYA || k == NpcKind.ESPADA_ULQUIORRA || k == NpcKind.PRIVARON_CIRUCCI) list.add(Anim.FLY);
         list.addAll(List.of(Anim.STRIKE, Anim.CAST, Anim.SPECIAL));
+        if (k.isBoss()) list.add(Anim.SPECIAL2);
         if (k == NpcKind.JIDANBO) list.add(Anim.SLAM);
         list.add(Anim.HURT);
         if (k.role == NpcKind.Role.CAPTAIN) list.addAll(List.of(Anim.CHALLENGE, Anim.YIELD, Anim.RELEASE));
@@ -331,8 +331,10 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
         if (!hasHome()) setHomeTo(blockPosition(), homeRadius());
         if (this.meleeCooldown > 0) this.meleeCooldown--;
         if (this.shotCooldown > 0) this.shotCooldown--;
-        if (this.specialCooldown > 0) this.specialCooldown--;
-        if (this.animTicks > 0 && --this.animTicks == 0 && this.charging <= 0) this.entityData.set(ANIM, Anim.NONE);
+        for (int i = 0; i < this.sigCooldown.length; i++) {
+            if (this.sigCooldown[i] > 0) this.sigCooldown[i]--;
+        }
+        if (this.animTicks > 0 && --this.animTicks == 0 && this.move == null) this.entityData.set(ANIM, Anim.NONE);
         checkPhase(level);
         // Spirit sense (Arrancar and Espada are Hollows): a player who is no longer noticeable slips out of sight.
         if (getTarget() instanceof Player p && SpiritSense.isHollow(this) && !SpiritSense.senses(this, p)) setTarget(null);
@@ -374,7 +376,7 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
 
     void enterPhase(ServerLevel level, int phase) {
         setPhase(phase);
-        this.charging = this.burstShots = 0;
+        cancelMove();
         getNavigation().stop();
         playAnim(Anim.A_RELEASE, NpcKind.RELEASE_TICKS);
         Vec3 mid = position().add(0, getBbHeight() * 0.5, 0);
@@ -399,6 +401,86 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
         NpcMoves.onPhase(this, level, phase);
     }
 
+    // ------------------------------------------------------------------ moves (Design/MobAttacks.md section 1)
+
+    /** One step of a move: its hit, or what it does every tick (Motion moves, bursts). */
+    @FunctionalInterface
+    interface Step {
+        void run(NpcEntity npc, ServerLevel level, Move move);
+    }
+
+    /**
+     * A move in progress. It starts with its animation and tell; {@link #hit} runs at tick {@link #hitAt} (the timing
+     * class), {@link #tick} every tick, and the move holds the NPC until {@link #length} or {@link #done}. The aim is
+     * taken when the move starts, so a target that moves out in time is missed.
+     */
+    static final class Move {
+        final byte anim;
+        final int hitAt;
+        final int length;
+        /** Regular blows: the NPC keeps chasing during the wind-up. Signatures hold it still. */
+        final boolean mobile;
+        final LivingEntity target;
+        /** The target's feet, and the unit direction from the NPC's eyes to the target's middle, when the move started. */
+        final Vec3 aimPoint, aimDir;
+        Step hit, tick;
+        int age;
+        /** Free counters for multi-hit moves (blows landed, shots fired). */
+        int count;
+        boolean done, landed;
+        /** A Motion move: its {@link #tick} drives the body, so the fight loop must not hold it still. */
+        boolean motion;
+        /** Spots a move marked when it started (Ennetsu Jigoku's circles), and who it already struck. */
+        final List<Vec3> points = new ArrayList<>();
+        final java.util.Set<Integer> struck = new java.util.HashSet<>();
+
+        Move(NpcEntity npc, LivingEntity target, byte anim, int hitAt, int length, boolean mobile) {
+            this.anim = anim;
+            this.hitAt = hitAt;
+            this.length = length;
+            this.mobile = mobile;
+            this.target = target;
+            this.aimPoint = target.position();
+            this.aimDir = NpcMoves.aim(npc, target);
+        }
+    }
+
+    /** Starts a move: its animation plays for the move's length (or {@code animTicks} if positive). */
+    void startMove(Move m, int animTicks) {
+        this.move = m;
+        playAnim(m.anim, animTicks > 0 ? animTicks : m.length);
+        if (!m.mobile) getNavigation().stop();
+    }
+
+    /** Drops the move in progress (death, lost target, phase change, yield, reset, showcase) without its hit. */
+    void cancelMove() {
+        Move m = this.move;
+        if (m == null) return;
+        this.move = null;
+        if (anim() == m.anim) {
+            this.entityData.set(ANIM, Anim.NONE);
+            this.animTicks = 0;
+        }
+    }
+
+    /** Runs one tick of the move in progress; true while it holds the NPC. Called by {@link NpcCombatGoal}. */
+    boolean tickMove(ServerLevel level) {
+        Move m = this.move;
+        if (m == null) return false;
+        if (!isAlive() || this.showcaseMode || m.target != getTarget() || !m.target.isAlive()) {
+            cancelMove();
+            return false;
+        }
+        m.age++;
+        if (m.tick != null) m.tick.run(this, level, m);
+        if (this.move == m && m.age == m.hitAt && m.hit != null && !m.done) m.hit.run(this, level, m);
+        if (this.move == m && (m.done || m.age >= m.length)) {
+            this.move = null;
+            if (this.animTicks <= 0 && anim() == m.anim) this.entityData.set(ANIM, Anim.NONE);
+        }
+        return true;
+    }
+
     // ------------------------------------------------------------------ damage
 
     @Override
@@ -406,7 +488,7 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
         if (this.showcaseMode && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && isAlive()) {
-            if (anim() == Anim.NONE && this.charging <= 0) playAnim(Anim.A_HURT, 6);
+            if (anim() == Anim.NONE && this.move == null) playAnim(Anim.A_HURT, 6);
             if (!kind().hostile() && source.getEntity() instanceof LivingEntity attacker) callForHelp(level, attacker);
         }
         return hurt;
@@ -460,6 +542,7 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
 
     @Override
     public void die(DamageSource source) {
+        cancelMove();
         super.die(source);
         if (this.bar != null && this.dead) this.bar.setProgress(0f);
     }

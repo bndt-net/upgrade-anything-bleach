@@ -278,6 +278,12 @@ def evolving_gillian():
         x = -5.25 + 1.5 * i
         L = 3.0 if i in (0, 7) else 1.6
         spike(jaw, (x, 136.8, -13.4), (x, 136.8 + L, -13.6), 1.1, mask, w1=0.4, n=1, dens=2.0)
+    # the tongue (Tongue Spear, Design/MobAttacks.md): lies in the mouth behind the teeth; attack.special scales it
+    # out along -z from the pivot at its root
+    tongue = m.bone("tongue", "jaw", (0, 138.0, -8.0))
+    tmat = smat(m, "tongue", "#8a2434", light="#b33c4c", dark="#5c1422", edge="#2e0810", style="soft")
+    for w, h, z0, z1 in ((2.6, 1.1, -8.0, -10.2), (2.0, 1.0, -10.2, -12.2), (1.1, 0.8, -12.2, -13.4)):
+        tongue.cube((w, h, z0 - z1), c=(0, 138.0, (z0 + z1) / 2), mat=tmat, dens=2.0)
     scale_model(m, 1.05)
     m.params.update(anims=evolving_anims)
     return m

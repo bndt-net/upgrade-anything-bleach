@@ -38,3 +38,7 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+run-pack/
+run-pack-server/
+run-pack-*.log

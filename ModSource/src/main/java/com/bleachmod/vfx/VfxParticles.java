@@ -88,6 +88,13 @@ public final class VfxParticles {
      * one horn, 5 chain link, 6 spine ridge, 7-10 the four slices of a standing figure (Sonido). Tintable.
      */
     public static final Supplier<SimpleParticleType> HOLLOWMARK = simple("hollowmark");
+    // ---- pass 8: mob and boss attacks
+    /**
+     * Mob marks, hard-edged: 0 wolf head (facing right, jaws open), 1 a clawed hand (fingers up), 2 a fist, 3 a ring blade
+     * (Golondrina), 4 a feather blade (point up), 5 a double crescent axe head, 6 a barbed spear tip (point up), 7 a bat
+     * wing (root at the left). Tintable.
+     */
+    public static final Supplier<SimpleParticleType> MOBMARK = simple("mobmark");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         // overrideLimiter = true: these only ever come from deliberate effects with their own budgets.

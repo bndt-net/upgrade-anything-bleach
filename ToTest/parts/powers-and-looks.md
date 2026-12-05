@@ -164,3 +164,24 @@ Useful commands (cheats on): `/bleach path <soul_reaper|quincy|fullbringer|hollo
 - Inventory in a window 1280 wide at GUI scale 3: open the recipe book. The pack's Guide and Quests buttons at the
   left edge disappear while its tabs would cover them and come back when it closes.
 - Failure: any of the old overlaps, a cut name, a button that is visible but cannot be clicked.
+
+## 12. Bankai weather
+
+- Get there: Creative, a Zanpakuto of each spirit, release to Bankai. Look in third person (F5) and from a second
+  player if you can.
+- Should happen: about a second after the release burst, five Bankai bring weather with them, on top of the body
+  aura. Senbonzakura Kageyoshi: pink petals drifting in loose swarms over about 10 blocks, with fast ribbons of
+  them further out. Daiguren Hyorinmaru: falling snow and ice crystals with patches of mist on the ground. Hakka no
+  Togame: white frost haze along the ground and fine snow. Zanka no Tachi: embers and ash rising, smouldering
+  patches near you, no flames. Tensa Zangetsu: black wisps with crimson edges streaming back off you, close in.
+- The shape: from above it is clumps, gaps and streaks pushed by a wind that slowly turns, never a ring or an even
+  disc around you. When you run the field stays behind and re-forms around you after about a second.
+- First person: the space in front of you stays clear enough to fight.
+- When the form drops, the field thins out over about a second.
+- No weather, on purpose: Hihio Zabimaru, Kamishini no Yari, Benihime's Bankai, Jakuho Raikoben.
+- Switch: client option "Bankai weather" (0 off, 1 light, 2 full). Reduced motion and the particle setting thin it.
+- Known before you start: sizes were judged in a small offline render, so petals, embers and flecks may be too big
+  or too small at real distances. Frame rate with several players in Bankai has not been measured. Picture:
+  `Design/sheets/vfx_bankai_auras.png`.
+- Failure: a visible ring or circle, the field sliding rigidly with you, particles hanging in mid-air over a cliff
+  edge, the view blocked in first person, a frame drop, weather staying after the Bankai ends.
