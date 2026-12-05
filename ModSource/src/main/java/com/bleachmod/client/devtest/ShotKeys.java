@@ -35,6 +35,19 @@ public final class ShotKeys {
         try {
             Object extra = Class.forName("com.upgradearsenal.ClientShots").getField("EXTRA").get(null);
             ((Map<String, BiConsumer<Minecraft, String[]>>) extra).put("bkey", ShotKeys::step);
+            // bfly on|off: creative flight, as a double jump would start it
+            ((Map<String, BiConsumer<Minecraft, String[]>>) extra).put("bfly", (mc, a) -> {
+                if (mc.player == null) return;
+                mc.player.getAbilities().flying = a.length > 0 && a[0].equals("on");
+                mc.player.onUpdateAbilities();
+            });
+            // bchunks <label>: log how many chunks the client holds and where the player is
+            ((Map<String, BiConsumer<Minecraft, String[]>>) extra).put("bchunks", (mc, a) -> {
+                if (mc.level == null || mc.player == null) return;
+                BleachMod.LOGGER.info("SHOTS chunks {}: pos={} {} | {} | fps={}", a.length > 0 ? a[0] : "",
+                        mc.player.blockPosition().getX(), mc.player.blockPosition().getZ(),
+                        mc.level.getChunkSource().gatherStats(), mc.getFps());
+            });
             BleachMod.LOGGER.info("SHOTS bkey step registered");
         } catch (ReflectiveOperationException | ClassCastException e) {
             BleachMod.LOGGER.warn("SHOTS bkey: Upgrade Arsenal's harness not found", e);
