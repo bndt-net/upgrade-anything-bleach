@@ -207,7 +207,7 @@ public final class CombatStats {
     public static final float COST_SOKATSUI = 22f;
     public static final int COOLDOWN_SOKATSUI = 3 * 20;
     public static final int SOKATSUI_CHARGE_TICKS = 8;
-    public static final float SOKATSUI_DAMAGE = 27.26f; // +3 2026-12-05, was 24.26f; +5 base damage 2026-12-05, was 19.26f
+    public static final float SOKATSUI_DAMAGE = 35.44f; // x1.3 Bankai-stage Kido 2026-12-05, was 27.26f; +3 2026-12-05, was 24.26f; +5 base damage 2026-12-05, was 19.26f
     public static final double SOKATSUI_RANGE = 10;
     public static final double SOKATSUI_HALF_ANGLE = 35;
     public static final double SOKATSUI_KNOCKBACK = 0.9;
@@ -228,7 +228,7 @@ public final class CombatStats {
     public static final int COOLDOWN_RIKUJOKORO = 8 * 20;
     public static final double RIKUJOKORO_RANGE = 20;
     public static final int RIKUJOKORO_TICKS = 80;
-    public static final float RIKUJOKORO_DAMAGE = 14.42f; // +3 2026-12-05, was 11.42f; +5 base damage 2026-12-05, was 6.42f
+    public static final float RIKUJOKORO_DAMAGE = 18.75f; // x1.3 Bankai-stage Kido 2026-12-05, was 14.42f; +3 2026-12-05, was 11.42f; +5 base damage 2026-12-05, was 6.42f
 
     // ------------------------------------------------------------------ second sword techniques (Sneak + V; Arts)
 

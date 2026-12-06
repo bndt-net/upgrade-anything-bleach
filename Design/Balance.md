@@ -1311,7 +1311,7 @@ Derived, not edited: Pfeil Burst is 3 arrows at 0.5 x Heilig Pfeil, so it gained
 
 ### 17.1 Second pass: powers +3, weapons +2, Ceros and Bankai techniques x 1.3 (2026-12-05)
 
-Owner request, after preview9: every Bleach power +3 more (multi-hit moves share the +3, marked M; keystones count), weapons +2 more, then every Cero and every Bankai technique x 1.3 (marked x). Totals over the numbers before section 17: powers +8, weapons +5, then x 1.3 where marked. Kido that needs only the Bankai stage (Sokatsui, Rikujokoro) is not a Bankai technique and got +3 only. The Fullbring, Quincy and Hollow per-stage tables got +3 only (their last index is not Bankai); Hollow Ceros are Ceros and got x 1.3. Constants carry `// +3 2026-12-05`, `// +3 / x1.3 2026-12-05` or `// +2 weapon damage 2026-12-05` with the old value.
+Owner request, after preview9: every Bleach power +3 more (multi-hit moves share the +3, marked M; keystones count), weapons +2 more, then every Cero and every Bankai technique x 1.3 (marked x). Totals over the numbers before section 17: powers +8, weapons +5, then x 1.3 where marked. Kido that needs the Bankai stage (Sokatsui 27.26 -> 35.44, Rikujokoro 14.42 -> 18.75) also got x 1.3 (owner, 2026-12-05). The Fullbring, Quincy and Hollow per-stage tables got +3 only (their last index is not Bankai); Hollow Ceros are Ceros and got x 1.3. Constants carry `// +3 2026-12-05`, `// +3 / x1.3 2026-12-05` or `// +2 weapon damage 2026-12-05` with the old value.
 
 **Weapons (+2)**
 
