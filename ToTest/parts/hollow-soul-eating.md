@@ -5,4 +5,5 @@
 3. With a second Hollow player: let one kill, the other try to eat it at once (nothing for 5 s), then after 5 s the other can eat it.
 4. Leave a soul alone: it fades after about 45 s.
 5. Kill something as a Soul Reaper or Quincy: no soul. Mobs in the `/test` gallery never leave one.
-6. Damage: the Asauchi tooltip now shows 9.42 attack damage (was 6.42); a Getsuga Tensho hits for about 5 more than before; Hollow claws at stage 1 show 11.42.
+6. Damage (after the second pass): the Asauchi tooltip shows 11.42 attack damage (6.42 before preview9, 9.42 in preview9); Zangetsu's Shikai shows 15.7. A Getsuga Tensho table number is 22.98 (was 14.98, then 19.98). Hollow claws at stage 1 show 14.42.
+7. Ceros and Bankai techniques hit noticeably harder (x 1.3 on top): try a masked Cero (38.22 table damage, was 26.4), Gran Rey Cero (60.48, was 43.52), Black Getsuga (43.78, was 30.68) and Tenchi Kaijin (57.69, was 41.38) on a Training Dummy.

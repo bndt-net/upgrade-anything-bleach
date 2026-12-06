@@ -1308,3 +1308,75 @@ Owner request: "just increase all base damage values by 5, for Bleach", then "an
 | `SkillTree.BANKAI_BURST_DAMAGE` / `SKLAVEREI_DAMAGE` / `ROAR_DAMAGE` (keystones) | 8 / 4 / 6 | 13 / 9 / 11 |
 
 Derived, not edited: Pfeil Burst is 3 arrows at 0.5 x Heilig Pfeil, so it gained +7.5 in total; Flash Sting and Homonka use the sword's attack, so they gained the +3 (x 2 under Homonka).
+
+### 17.1 Second pass: powers +3, weapons +2, Ceros and Bankai techniques x 1.3 (2026-12-05)
+
+Owner request, after preview9: every Bleach power +3 more (multi-hit moves share the +3, marked M; keystones count), weapons +2 more, then every Cero and every Bankai technique x 1.3 (marked x). Totals over the numbers before section 17: powers +8, weapons +5, then x 1.3 where marked. Kido that needs only the Bankai stage (Sokatsui, Rikujokoro) is not a Bankai technique and got +3 only. The Fullbring, Quincy and Hollow per-stage tables got +3 only (their last index is not Bankai); Hollow Ceros are Ceros and got x 1.3. Constants carry `// +3 2026-12-05`, `// +3 / x1.3 2026-12-05` or `// +2 weapon damage 2026-12-05` with the old value.
+
+**Weapons (+2)**
+
+| Constant | Old | New |
+| --- | --- | --- |
+| `ASAUCHI_DAMAGE` | 9.42 | 11.42 |
+| `SEALED_DAMAGE` | 10.49 | 12.49 |
+| `SHIKAI_DAMAGE` / `BANKAI_DAMAGE` (Zangetsu) | 13.7 / 16.91 | 15.7 / 18.91 |
+| `ZanpakutoSpirit` Shikai / Bankai: Zangetsu record, Hyorinmaru, Sode no Shirayuki, Senbonzakura, Zabimaru, Ryujin Jakka, Shinso, Benihime, Suzumebachi | 13/16, 13/17, 12/17, 11/15, 16/21, 14/18, 11/15, 12/16, 8/10 | 15/18, 15/19, 14/19, 13/17, 18/23, 16/20, 13/17, 14/18, 10/12 |
+| `SEELE_SCHNEIDER_DAMAGE` | 10.49 | 12.49 |
+| `SEALED_BLADE_DAMAGE` | 15.84 | 17.84 |
+| `FORM_DAMAGE` | 5.14 / 7.28 / 9.42 | 7.14 / 9.28 / 11.42 |
+| `DAGGER_DAMAGE`, `BONE_KNIFE_DAMAGE` | 7.28 | 9.28 |
+| `SHUNKO_DAMAGE` | 11.56 | 13.56 |
+| `BOKKEN_DAMAGE_BASELINE` (shown 6 -> 8) | 5 | 7 |
+| `BONE_SPEAR_MELEE_DAMAGE` / `BONE_SPEAR_THROWN_DAMAGE` | 8.35 / 10.49 | 10.35 / 12.49 |
+
+**Powers (+3; x = then x 1.3)**
+
+| Constant | Old | New |
+| --- | --- | --- |
+| `GETSUGA_DAMAGE`, `COUNTER_DAMAGE`, `SHAKKAHO_DAMAGE` | 19.98 | 22.98 |
+| `GETSUGA_BLACK_DAMAGE` (x), `KYOKUJITSUJIN_DAMAGE` (x) | 30.68 | 43.78 |
+| `PLAYER_CERO_DAMAGE` (x; Visored Cero, Hollow Cero stage 2) | 26.4 | 38.22 |
+| `ZANJUTSU_CUT`, `SENKA`, `BYAKURAI`, `RUSHING_CUT`, `FLAME_WAVE` | 17.84 | 20.84 |
+| `SOKATSUI_DAMAGE` | 24.26 | 27.26 |
+| `HAINAWA_DAMAGE` | 9.28 | 12.28 |
+| `RIKUJOKORO_DAMAGE`, `HAKUREN_DAMAGE`, `SHUNKO_BURST_DAMAGE` | 11.42 | 14.42 |
+| `JUJISHO_DAMAGE` (M 2, x) | 17.48 | 24.67 |
+| `TSURARA_DAMAGE` (M 3) | 7.02 | 8.02 |
+| `SENNEN_HYORO_DAMAGE` (x), `SHUNKO_STRIKE_DAMAGE` (x) | 26.4 | 38.22 |
+| `SHIRAFUNE_DAMAGE` (x), `HAKKA_DAMAGE` (x), `NAKE_BANKAI_DAMAGE` (x) | 22.12 | 32.66 |
+| `GOKEI_DAMAGE` (M 3) | 8.09 | 9.09 |
+| `WHIP_SWEEP`, `ICE_DRAGON`, `TSUKISHIRO`, `HOWL`, `NAKE` | 15.7 | 18.7 |
+| `HIGA_ZEKKO_DAMAGE` (M 3, x) | 11.3 | 15.99 |
+| `JOKAKU_ENJO_DAMAGE` (M 6) | 4.04 | 4.54 |
+| `TENCHI_KAIJIN_DAMAGE` (x) | 41.38 | 57.69 |
+| `EXTENDING_SWEEP`, `SHOOT_TO_KILL` | 14.63 | 17.63 |
+| `NIGEKI_FIRST` / `NIGEKI_SECOND` (M 2) | 8.92 / 18.55 | 10.42 / 20.05 |
+| `RYUSENKA_DAMAGE` (x) | 24.26 | 35.44 |
+| `SCATTER_DAMAGE` (M 5) | 4.21 | 4.81 |
+| `KAGEYOSHI_DAMAGE` (M 12, x) | 3.63 | 5.04 |
+| `HIKOTSU_DAMAGE` (x) | 32.82 | 46.57 |
+| `KAMISHINI_DAMAGE` (x) | 19.98 | 29.87 |
+| `BUTO_DAMAGE` (M 3, x) | 14.51 | 20.16 |
+| `RAIKOBEN_DAMAGE` (x) | 37.1 | 52.13 |
+| `HEILIG_DAMAGE` by stage | 13.56 / 19.98 / 30.68 / 30.68 | 16.56 / 22.98 / 33.68 / 33.68 |
+| `LICHT_REGEN_DAMAGE` (M 12) | 3.63 | 3.88 |
+| `SEELE_SLASH`, `BRINGER_BLAST`, `DIRTY_BOOTS`, `REND_DAMAGE_ADJUCHAS`, `POUNCE` | 17.84 | 20.84 |
+| `GRITZ_ART_DAMAGE` | 9.28 | 12.28 |
+| `SANKT_ZWINGER_DAMAGE` (M 10) | 5.85 | 6.15 |
+| `SEELE_SCHNEIDER_ARROW_DAMAGE` | 22.12 | 25.12 |
+| `HEIZEN_DAMAGE`, `REND_DAMAGE` | 15.7 | 18.7 |
+| `SPRENGER_DAMAGE` | 30.68 | 33.68 |
+| `SOUL_PULL_DAMAGE` | 16.77 | 19.77 |
+| `BRINGER_BLADE_DAMAGE` | 21.05 / 30.68 / 37.1 | 24.05 / 33.68 / 40.1 |
+| `SCAFFOLD_RUSH_DAMAGE`, `STOMP_DAMAGE` | 19.98 / 26.4 / 32.82 | 22.98 / 29.4 / 35.82 |
+| `EL_DIRECTO_DAMAGE` | 22.12 / 28.54 / 34.96 | 25.12 / 31.54 / 37.96 |
+| `DIRTY_KICK_DAMAGE` | 21.05 / 28.54 / 34.96 | 24.05 / 31.54 / 37.96 |
+| `LA_MUERTE_DAMAGE` | 26.4 / 37.1 / 43.52 | 29.4 / 40.1 / 46.52 |
+| `CLAW_DAMAGE` | 11.42 / 13.56 | 14.42 / 16.56 |
+| `RESURRECCION_CLAW_DAMAGE` | 21.05 | 24.05 |
+| `HOLLOW_CERO_DAMAGE` stage 3 / 4 (x) | 32.82 / 37.1 | 46.57 / 52.13 |
+| `HOLLOW_ROAR_DAMAGE` | 10.35 | 13.35 |
+| `ACID_SPIT_DAMAGE`, `BALA_DAMAGE` | 13.56 | 16.56 |
+| `CERO_DOBLE_MIN_DAMAGE` (x) / `CERO_DOBLE_MAX_DAMAGE` (x, cap) / `CERO_DOBLE_EMPTY_DAMAGE` (x) | 22.12 / 47.8 / 17.84 | 32.66 / 66.04 / 27.09 |
+| `GRAN_REY_CERO_DAMAGE` (x) | 43.52 | 60.48 |
+| `SkillTree.BANKAI_BURST_DAMAGE` (x) / `SKLAVEREI_DAMAGE` / `ROAR_DAMAGE` | 13 / 9 / 11 | 20.8 / 12 / 14 |
