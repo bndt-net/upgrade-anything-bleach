@@ -524,7 +524,7 @@ topic("bleach_paths", "The four roles", "zanpakuto_sealed", [
     "- Soul Reaper: an Asauchi, bound to you. Grow it into your own Zanpakuto, then Shikai, Bankai and the Hollow mask. Fights best up close.",
     "- Quincy: a Quincy Cross. A bow of Reishi that needs no arrows. Fights best at range.",
     "- Fullbringer: a Fullbring Focus. Speed and tricks.",
-    "- Hollow: a Bound Mask. Claws and Cero, and it grows by devouring other Hollows.",
+    "- Hollow: a Bound Mask. Claws and Cero, and it grows by eating the souls of what it kills.",
     "A Fate Die rolls again, never the same role twice in a row. The old role's items, stage and skills go (skill points are refunded); your spirit level stays.",
     "A player with no power who finds and uses an Asauchi, a Quincy Cross or a Memento takes that role without a roll.",
     f"Every role has four stages, the Fullbringer three. The second needs spirit level {level[2]}, the third level {level[3]}, the fourth level {level[4]}, and each also asks a deed.",
@@ -554,7 +554,7 @@ topic("bleach_asauchi", "Getting an Asauchi", "asauchi", [
     "@items bleachmod:asauchi bleachmod:asauchi_billet",
 ])
 topic("bleach_reiatsu", "Reiatsu and spiritual pressure", "condensed_reishi", [
-    "Reiatsu is the blue bar: releases, techniques, Shunpo and the mask spend it, and it refills over time. Spirit levels raise it; spirit XP comes from Hollows, quests and Jinzen.",
+    "Reiatsu is the blue bar: releases, techniques, Shunpo and the mask spend it, and it refills over time. Spirit levels raise it; spirit XP comes from killing any hostile mob (a Hollow, a zombie, a monster from another mod), from quests and from Jinzen. A mob under 40 health pays 10, one of 40 or more pays 25, from 120 pays 100, from 300 pays 250 and from 800 pays 750; Hollows, captains and Espada pay their own, usually better, reward. Peaceful animals pay nothing. A Soul Reaper gets 25% more from Hollows, like a Quincy.",
     "Every spirit being has a pressure rating. When something is far stronger than you, its pressure slows and weakens you, and much weaker mobs will not start a fight with you or even flee.",
     "- Sneak to rein your own pressure in, so you can walk through a village without everything running.",
     "- Bosses are never pressed; they only press.",
@@ -703,7 +703,7 @@ topic("bleach_quincy", "The Quincy path", "quincy_cross", [
     f"- {lang(f'stage.{NS}.quincy.3')} (level {level[3]}): Sneak and the release key. Wings of light, piercing arrows. Sneak and the step key is {tech('sankt_zwinger')}, a prison of light.",
     f"- {lang(f'stage.{NS}.quincy.4')} (level {level[4]}): in {lang(f'stage.{NS}.quincy.3')}, Sneak and the fourth key is {tech('sklaverei')}, which draws Reishi from the world for a while.",
     "- Ginto: fill empty tubes at a water source, then craft them into spells. Anyone can throw them; a Quincy gets the full effect.",
-    "A Quincy destroys Hollows instead of purifying them: more spirit XP, but no Konso, and killing too many tips the balance of souls.",
+    "A Quincy destroys Hollows instead of purifying them: 25% more spirit XP (the same bonus a Soul Reaper gets), but no Konso, and killing too many tips the balance of souls.",
     "@items bleachmod:quincy_cross bleachmod:seele_schneider bleachmod:ginto bleachmod:ginto_heizen bleachmod:ginto_gritz bleachmod:ginto_wolke bleachmod:ginto_sprenger",
 ])
 topic("bleach_fullbringer", "The Fullbringer path", "memento", [
@@ -717,7 +717,7 @@ topic("bleach_fullbringer", "The Fullbringer path", "memento", [
 PS = "combat/PathStats.java"
 topic("bleach_hollow", "The Hollow role", "bound_mask", [
     "The Bound Mask makes you a Hollow. It is your own mask: it cannot be dropped or lost, and without it your keys do nothing. With an empty hand you strike with claws.",
-    "A Hollow grows by eating. Every Hollow you kill is devoured: it gives Reiatsu and health back, and counts toward your next stage.",
+    "A Hollow grows by eating. Everything you kill leaves a soul for 45 seconds; only you can eat it for the first 5, then any Hollow. Walk into it: it gives Reiatsu, health, hunger and spirit XP back, and a creature of 40 health or more counts toward your next stage. A small creature is only a snack.",
     f"- {lang(f'stage.{NS}.hollow.1')}: {tech('hollow_roar')} on the release key (slows and weakens what is in front of you), {tech('rend')} on the technique key, {tech('hollow_lunge')} on the step key, {tech('acid_spit')} on the fourth key and {tech('pounce')} with Sneak.",
     f"- {lang(f'stage.{NS}.hollow.2')} (level {level[2]} and {const(PS, 'HOLLOW_STAGE2_DEVOURED')} Devoured points): the technique key fires {tech('cero')}; {tech('rend')} moves to Sneak. Lesser Hollows leave you alone.",
     f"- {lang(f'stage.{NS}.hollow.3')} (level {level[3]} and a Vasto Lorde or an Espada devoured): the mask breaks to a remnant. The release key draws the Sealed Blade. {tech('bala')} with Sneak and the technique key, {tech('sonido')} on the step key and {tech('descorrer')} with Sneak, {tech('hierro')} on the fourth key and {tech('cero_doble')} with Sneak (it swallows a shot and sends a Cero back).",

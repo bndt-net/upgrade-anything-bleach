@@ -841,7 +841,7 @@ Balanced against **Upgrade Anything 2.5.0 = Upgrade Arsenal 1.5.0** (owner rulin
 
 ### 13.1 The pack's power curve
 
-Stages are Upgrade Arsenal levels **[1.5]**: 30 levels, level n costs 30 × n² renown (27,000 for level 30); its own mobs pay max health ÷ 3 (bosses × 3), every other mod's mobs pay 1 or 2.
+Stages are Upgrade Arsenal levels **[1.5]**: 30 levels, level n costs 30 × n² renown (27,000 for level 30); every mob of every mod pays max(2, unscaled max health ÷ 3) (bosses × 3).
 
 Vanilla armour: `taken = hit × (1 − clamp(armour − hit ÷ (2 + toughness ÷ 4), armour × 0.2, 20) ÷ 25)`, then Protection IV on four pieces × 0.36.
 
@@ -912,7 +912,7 @@ Sukuna (Heian) at level 30: 18 × 1.83 = 33, so 3.8 through voidite. With × 1.2
 | P7 | Low | **First-encounter scaling meets pack veterans at full strength.** A pack player with no Bleach level has pressure rating 0, so the first Adjuchas or Vasto Lorde is "Overwhelming" (+100% health, +40% damage). With pack armour and damage that is the right direction; noted, not changed. | None. |
 | P8 | Low | **Bleach levels raise the pack's mob buff a little.** +10 max health at level 50 is +2.5 strength: pack mobs +12.5% health, +7.5% attack near that player. | None. |
 
-In line and unchanged: classes 1 to 3 against the pack's curses and elites at the same stage; Zanpakuto damage without pack bonuses; PvP; the length of the ladder (level 50 is about 250,000 health of Hollow kills; Upgrade Arsenal level 30 is 81,000 health of its own mobs **[1.5]**, so ours is about 3 times longer, not 17 as against 1.4.1); renown (our mobs pay 1 or 2 a kill **[1.5]**, where 1.4.1 paid 500 to 750 for an Espada); Kan (closed off from the Upgrader by the blacklist).
+In line and unchanged: classes 1 to 3 against the pack's curses and elites at the same stage; Zanpakuto damage without pack bonuses; PvP; the length of the ladder (level 50 is about 250,000 health of Hollow kills; Upgrade Arsenal level 30 is 81,000 health of its own mobs **[1.5]**, so ours is about 3 times longer, not 17 as against 1.4.1); renown (every mob now pays max health ÷ 3 a kill, where 1.4.1 paid 500 to 750 for an Espada); Kan (closed off from the Upgrader by the blacklist).
 
 ### 13.4 The config and the pack values
 
