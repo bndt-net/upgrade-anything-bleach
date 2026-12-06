@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:damage",
+  "check": "ua_mobs_7",
+  "environment": "minecraft:default",
+  "structure": "bleachmod:combat_test/terrain_box",
+  "max_ticks": 400,
+  "required": true
+}
