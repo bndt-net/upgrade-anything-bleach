@@ -1,7 +1,7 @@
 {
   "message.bleachmod.paths.awakened": "Your Reiatsu wakes. It has no shape yet, and Hollows are no quicker to notice you.",
   "message.bleachmod.paths.undecided": "No discipline yet: bind an Asauchi, a Quincy Cross or a memento",
-  "message.bleachmod.paths.refused": "Your path is %s. Reiatsu cannot share your soul with it.",
+  "message.bleachmod.paths.refused": "Your path is %s. Reiatsu cannot share your soul with it, and nothing will replace it.",
   "message.bleachmod.paths.confirm": "Use it again within %s seconds to give that path up for good (its skill points are refunded).",
   "message.bleachmod.paths.switched": "You gave up %s. Reiatsu takes its place.",
   "message.bleachmod.paths.legacy": "Your path is %s. Reiatsu cannot share your soul with it, and this version of Upgrade Arsenal cannot switch paths.",

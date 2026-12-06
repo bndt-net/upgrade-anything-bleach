@@ -199,7 +199,7 @@ public final class PathStats {
     // ------------------------------------------------------------------ the basics, out of the forms
     /** Bringer Blast (V): a green wave, first foe, knockback. */
     public static final float COST_BRINGER_BLAST = 10f; // early-game pass 2026-12-05 (Balance.md 16), was 12
-    public static final float BRINGER_BLAST_DAMAGE = 20.84f; // +3 2026-12-05, was 17.84f; +5 base damage 2026-12-05, was 12.84f
+    public static final float BRINGER_BLAST_DAMAGE = 17.84f; // -3 owner 2026-12-05, was 20.84f; +3 2026-12-05, was 17.84f; +5 base damage 2026-12-05, was 12.84f
     public static final float BRINGER_SPEED = 1.5f;
     public static final double BRINGER_KNOCKBACK = 1.0;
     public static final int COOLDOWN_BRINGER_BLAST = 30;

@@ -1816,7 +1816,7 @@
   "message.bleachmod.paths.name.nen": "Nen",
   "message.bleachmod.paths.name.other": "another power",
   "message.bleachmod.paths.name.pact": "Heaven's Pact",
-  "message.bleachmod.paths.refused": "Your path is %s. Reiatsu cannot share your soul with it.",
+  "message.bleachmod.paths.refused": "Your path is %s. Reiatsu cannot share your soul with it, and nothing will replace it.",
   "message.bleachmod.paths.role.fullbringer": "Your Fullbring Focus is in your pack. Carry it to draw out the soul of things.",
   "message.bleachmod.paths.role.hollow": "Your mask has grown over your face and your claws are your own: you carry nothing. Everything you kill leaves a soul, and every soul you eat makes you stronger.",
   "message.bleachmod.paths.role.quincy": "A Quincy Cross is in your pack. Use it, or press your release key, to draw your Reishi bow.",

@@ -42,11 +42,15 @@ public class AsauchiItem extends BladeItem {
                 if (!Progression.get(serverPlayer).isSoulReaper() && !Paths.mayChoose(serverPlayer, SoulData.PATH_SOUL_REAPER)) {
                     return InteractionResult.FAIL;
                 }
+                // Awaken first and bind only on success: a refused player (another mod's power) keeps an unbound sword
+                // and their power. Nothing is ever swapped by using a sword.
+                if (!Progression.get(serverPlayer).isSoulReaper() && !Progression.becomeSoulReaper(serverPlayer)) {
+                    return InteractionResult.FAIL;
+                }
                 stack.set(CombatComponents.OWNER.get(), player.getUUID());
                 stack.set(CombatComponents.IMPRINT.get(), Imprint.get(stack));
                 player.sendSystemMessage(Component.translatable("message.bleachmod.asauchi_bound").withStyle(ChatFormatting.AQUA));
                 level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, player.getSoundSource(), 1f, 0.8f);
-                Progression.becomeSoulReaper(serverPlayer);
             }
             return InteractionResult.SUCCESS;
         }
