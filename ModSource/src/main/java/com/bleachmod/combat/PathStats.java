@@ -13,7 +13,7 @@ public final class PathStats {
     // ------------------------------------------------------------------ Heilig Pfeil
     public static final float COST_HEILIG_PFEIL = 2f;
     /** Damage at full draw by Quincy stage (index = stage; 0 unused). Stage 4 keeps stage 3's number. */
-    public static final float[] HEILIG_DAMAGE = {0f, 8.56f, 11.77f, 19.26f, 19.26f}; // early-game pass 2026-12-05 (Balance.md 16), was {0, 7.49, 11.77, 17.12, 17.12}
+    public static final float[] HEILIG_DAMAGE = {0f, 8.56f, 14.98f, 25.68f, 25.68f}; // power parity 2026-12-05 (Design/PowerParity.md), was {0, 8.56, 11.77, 19.26, 19.26}; early-game pass 2026-12-05 (Balance.md 16), was {0, 7.49, 11.77, 17.12, 17.12}
     /** Speed at full draw (blocks per tick). Not in spec. */
     public static final float HEILIG_SPEED = 3.0f;
     /** Arrows fly straight (no gravity) this far, then the Reishi dissolves. */
@@ -30,7 +30,7 @@ public final class PathStats {
     public static final float COST_LICHT_REGEN = 20f;
     public static final int LICHT_REGEN_ARROWS = 12;
     public static final int LICHT_REGEN_ARROWS_VOLLSTANDIG = 24;
-    public static final float LICHT_REGEN_DAMAGE = 2.68f; // early-game pass 2026-12-05 (Balance.md 16), was 2.14: the volley lost most to armour
+    public static final float LICHT_REGEN_DAMAGE = 3.21f; // power parity 2026-12-05, was 2.68; early-game pass 2026-12-05 (Balance.md 16), was 2.14: the volley lost most to armour
     /** Cone half-angle in degrees. Not in spec. */
     public static final double LICHT_REGEN_HALF_ANGLE = 14;
     public static final int COOLDOWN_LICHT_REGEN = 40;

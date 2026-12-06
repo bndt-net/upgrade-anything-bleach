@@ -66,7 +66,7 @@ public final class CombatStats {
      * to level 10 (x 1.25, Shikai), then stay: the late game was tuned by stage and is left where it was.
      */
     public static final float TECHNIQUE_POWER_PER_LEVEL = 0.025f;
-    public static final int TECHNIQUE_POWER_FULL_LEVEL = 10;
+    public static final int TECHNIQUE_POWER_FULL_LEVEL = 30; // power parity 2026-12-05 (Design/PowerParity.md), was 10
 
     /** The technique power multiplier for a spirit level (see {@link #TECHNIQUE_POWER_PER_LEVEL}). */
     public static float techniquePower(int level) {
@@ -1194,7 +1194,7 @@ public final class CombatStats {
     public static final int COOLDOWN_STANCE = 10;
 
     /** Empowered strikes: Reiatsu per hit, a share of the max Reiatsu, and never less than the floor. */
-    public static final float STRIKE_COST_SHARE = 0.02f;
+    public static final float STRIKE_COST_SHARE = 0.01f; // power parity 2026-12-05 (Design/PowerParity.md), was 0.02
     public static final float STRIKE_COST_MIN = 3f;
     /** Empowered strikes: damage bonus at spirit level 0 and at {@link #STANCE_FULL_LEVEL} (linear between). */
     public static final float STRIKE_BONUS_MIN = 0.30f;
