@@ -13,7 +13,7 @@ public final class PathStats {
     // ------------------------------------------------------------------ Heilig Pfeil
     public static final float COST_HEILIG_PFEIL = 2f;
     /** Damage at full draw by Quincy stage (index = stage; 0 unused). Stage 4 keeps stage 3's number. */
-    public static final float[] HEILIG_DAMAGE = {0f, 8.56f, 14.98f, 25.68f, 25.68f}; // power parity 2026-12-05 (Design/PowerParity.md), was {0, 8.56, 11.77, 19.26, 19.26}; early-game pass 2026-12-05 (Balance.md 16), was {0, 7.49, 11.77, 17.12, 17.12}
+    public static final float[] HEILIG_DAMAGE = {0f, 13.56f, 19.98f, 30.68f, 30.68f}; // +5 base damage 2026-12-05, was {0f, 8.56f, 14.98f, 25.68f, 25.68f}; power parity 2026-12-05 (Design/PowerParity.md), was {0, 8.56, 11.77, 19.26, 19.26}; early-game pass 2026-12-05 (Balance.md 16), was {0, 7.49, 11.77, 17.12, 17.12}
     /** Speed at full draw (blocks per tick). Not in spec. */
     public static final float HEILIG_SPEED = 3.0f;
     /** Arrows fly straight (no gravity) this far, then the Reishi dissolves. */
@@ -30,7 +30,7 @@ public final class PathStats {
     public static final float COST_LICHT_REGEN = 20f;
     public static final int LICHT_REGEN_ARROWS = 12;
     public static final int LICHT_REGEN_ARROWS_VOLLSTANDIG = 24;
-    public static final float LICHT_REGEN_DAMAGE = 3.21f; // power parity 2026-12-05, was 2.68; early-game pass 2026-12-05 (Balance.md 16), was 2.14: the volley lost most to armour
+    public static final float LICHT_REGEN_DAMAGE = 3.63f; // +5 base damage 2026-12-05 (spread over 12 hits), was 3.21f; power parity 2026-12-05, was 2.68; early-game pass 2026-12-05 (Balance.md 16), was 2.14: the volley lost most to armour
     /** Cone half-angle in degrees. Not in spec. */
     public static final double LICHT_REGEN_HALF_ANGLE = 14;
     public static final int COOLDOWN_LICHT_REGEN = 40;
@@ -50,7 +50,7 @@ public final class PathStats {
     public static final int COOLDOWN_SEELE_SLASH = 50;
     public static final double SEELE_SLASH_RANGE = 4;
     public static final double SEELE_SLASH_HALF_ANGLE = 45;
-    public static final float SEELE_SLASH_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 11.77
+    public static final float SEELE_SLASH_DAMAGE = 17.84f; // +5 base damage 2026-12-05, was 12.84f; early-game pass 2026-12-05 (Balance.md 16), was 11.77
     public static final float SEELE_SLASH_REIATSU_BACK = 3f;
     /** Heizen (Sneak + B from stage 2; N below Blut Vene's level): a flat blade of light along the look, pierces. */
     public static final float COST_HEIZEN_ART = 14f;
@@ -60,14 +60,14 @@ public final class PathStats {
     public static final int COOLDOWN_GRITZ_ART = 8 * 20;
     public static final double GRITZ_ART_RANGE = 16;
     public static final int GRITZ_ART_TICKS = 3 * 20;
-    public static final float GRITZ_ART_DAMAGE = 4.28f;
+    public static final float GRITZ_ART_DAMAGE = 9.28f; // +5 base damage 2026-12-05, was 4.28f
     /** Kirchenlied: Sankt Zwinger (Sneak + B from stage 3): a pentacle field that cuts whoever stays inside. */
     public static final float COST_SANKT_ZWINGER = 30f;
     public static final int COOLDOWN_SANKT_ZWINGER = 15 * 20;
     public static final int SANKT_ZWINGER_CHARGE_TICKS = 10;
     public static final double SANKT_ZWINGER_RANGE = 16;
     public static final double SANKT_ZWINGER_RADIUS = 4.5;
-    public static final float SANKT_ZWINGER_DAMAGE = 5.35f;
+    public static final float SANKT_ZWINGER_DAMAGE = 5.85f; // +5 base damage 2026-12-05 (spread over 10 hits), was 5.35f
     public static final int SANKT_ZWINGER_PULSES = 10;
     public static final int SANKT_ZWINGER_INTERVAL = 10;
     public static final int SANKT_ZWINGER_SLOW_TICKS = 15;
@@ -106,10 +106,10 @@ public final class PathStats {
     public static final int COOLDOWN_SKLAVEREI = 60 * 20;
 
     // ------------------------------------------------------------------ Seele Schneider
-    public static final float SEELE_SCHNEIDER_DAMAGE = 7.49f;
+    public static final float SEELE_SCHNEIDER_DAMAGE = 10.49f; // +3 weapon damage 2026-12-05, was 7.49f
     public static final float SEELE_SCHNEIDER_SPEED = 1.8f;
     public static final float SEELE_SCHNEIDER_STEAL = 3f;
-    public static final float SEELE_SCHNEIDER_ARROW_DAMAGE = 17.12f;
+    public static final float SEELE_SCHNEIDER_ARROW_DAMAGE = 22.12f; // +5 base damage 2026-12-05, was 17.12f
     /**
      * Durability. Swings and Kojaku shots do not wear it (Weapon(0), the arrow drops back); only Sprenger does: each
      * batch of Sprenger Ginto takes {@link #SPRENGER_BLADE_WEAR} and the blade comes back in the grid, so one blade
@@ -130,7 +130,7 @@ public final class PathStats {
     /** Heizen: a flat blade of light this long from the eyes; pierces; this much damage to each foe on it. */
     public static final double HEIZEN_LENGTH = 10;
     public static final double HEIZEN_WIDTH = 0.6;
-    public static final float HEIZEN_DAMAGE = 10.7f;
+    public static final float HEIZEN_DAMAGE = 15.7f; // +5 base damage 2026-12-05, was 10.7f
     /** Gritz: the cage holds the first foe within this radius of the landing point; a boss for less. */
     public static final double GRITZ_RADIUS = 2.5;
     public static final int GRITZ_TICKS = 4 * 20;
@@ -145,11 +145,13 @@ public final class PathStats {
     public static final int SPRENGER_FUSE_TICKS = 3 * 20;
     /** Height above and below the pentagon's points that the blast reaches. */
     public static final double SPRENGER_HEIGHT = 3;
-    public static final float SPRENGER_DAMAGE = 25.68f;
+    public static final float SPRENGER_DAMAGE = 30.68f; // +5 base damage 2026-12-05, was 25.68f
 
     // ------------------------------------------------------------------ Hollow rules
     /** Quincy destroy Hollows: +25% spirit XP on top of the normal Hollow reward. */
     public static final float QUINCY_HOLLOW_XP_BONUS = 0.25f;
+    /** Soul Reapers: the same extra share of a Hollow's spirit XP (owner, 2026-12-05). */
+    public static final float SOUL_REAPER_HOLLOW_XP_BONUS = 0.25f;
     /** More Hollow kills than this in one in-game day raises Hollow spawns near the Quincy. */
     public static final int BALANCE_KILLS_PER_DAY = 30;
     public static final long DAY_TICKS = 24000;
@@ -197,7 +199,7 @@ public final class PathStats {
     // ------------------------------------------------------------------ the basics, out of the forms
     /** Bringer Blast (V): a green wave, first foe, knockback. */
     public static final float COST_BRINGER_BLAST = 10f; // early-game pass 2026-12-05 (Balance.md 16), was 12
-    public static final float BRINGER_BLAST_DAMAGE = 12.84f;
+    public static final float BRINGER_BLAST_DAMAGE = 17.84f; // +5 base damage 2026-12-05, was 12.84f
     public static final float BRINGER_SPEED = 1.5f;
     public static final double BRINGER_KNOCKBACK = 1.0;
     public static final int COOLDOWN_BRINGER_BLAST = 30;
@@ -205,14 +207,14 @@ public final class PathStats {
     public static final float COST_DIRTY_BOOTS = 10f;
     public static final int COOLDOWN_DIRTY_BOOTS = 3 * 20;
     public static final double DIRTY_BOOTS_RADIUS = 4;
-    public static final float DIRTY_BOOTS_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 10.7
+    public static final float DIRTY_BOOTS_DAMAGE = 17.84f; // +5 base damage 2026-12-05, was 12.84f; early-game pass 2026-12-05 (Balance.md 16), was 10.7
     public static final double DIRTY_BOOTS_LIFT = 0.7;
     /** The dirtier the boots, the harder the kick: damage times this when a stomp lands on dirt, mud, sand or gravel. */
     public static final float DIRTY_BOOTS_DIRT_BONUS = 1.25f;
     /** Soul Pull (N): the block looked at is thrown at what stands between. */
     public static final float COST_SOUL_PULL = 8f; // early-game pass 2026-12-05 (Balance.md 16), was 10
     public static final double SOUL_PULL_RANGE = 10;
-    public static final float SOUL_PULL_DAMAGE = 11.77f; // early-game pass 2026-12-05 (Balance.md 16), was 10.7
+    public static final float SOUL_PULL_DAMAGE = 16.77f; // +5 base damage 2026-12-05, was 11.77f; early-game pass 2026-12-05 (Balance.md 16), was 10.7
     public static final float SOUL_PULL_SPEED = 1.4f;
     public static final int COOLDOWN_SOUL_PULL = 30;
 
@@ -223,7 +225,7 @@ public final class PathStats {
     public static final double[] FORM_ARMOR = {4, 6, 8};
     public static final float[] FORM_DAMAGE_TAKEN = {0.90f, 0.80f, 0.75f};
     public static final double[] FORM_SPEED = {0.10, 0.20, 0.25};
-    public static final double[] FORM_DAMAGE = {2.14, 4.28, 6.42};
+    public static final double[] FORM_DAMAGE = {5.14, 7.28, 9.42}; // +3 weapon damage 2026-12-05, was {2.14, 4.28, 6.42}
     /** Total Reiatsu per second in Clad, regeneration still running (Paths.md: 1.5 in all). */
     public static final float CLAD_DRAIN = 1.5f;
     /** Total Reiatsu per second in Completed and True Fullbring, no regeneration: the same as Bankai (Balance.md section 11). */
@@ -233,12 +235,12 @@ public final class PathStats {
     /** V, by form: the blade's crescent. First foe in Clad; gathered and piercing from Completed. Cooldown COOLDOWN_BRINGER_BLAST. */
     public static final float COST_BRINGER_BLADE = 15f;
     public static final float COST_BRINGER_COMPLETED = 25f;
-    public static final float[] BRINGER_BLADE_DAMAGE = {16.05f, 25.68f, 32.1f};
+    public static final float[] BRINGER_BLADE_DAMAGE = {21.05f, 30.68f, 37.1f}; // +5 base damage 2026-12-05, was {16.05f, 25.68f, 32.1f}
     public static final int BRINGER_COMPLETED_CHARGE_TICKS = 8;
     public static final float BRINGER_COMPLETED_CHARGE_SCALE = 1.2f;
     /** N, by form: Scaffold Rush, a Bringer Light step with the blade out that cuts everything on its path. */
     public static final float[] SCAFFOLD_RUSH_COST = {15f, 22f, 22f};
-    public static final float[] SCAFFOLD_RUSH_DAMAGE = {14.98f, 21.4f, 27.82f};
+    public static final float[] SCAFFOLD_RUSH_DAMAGE = {19.98f, 26.4f, 32.82f}; // +5 base damage 2026-12-05, was {14.98f, 21.4f, 27.82f}
     public static final double SCAFFOLD_RUSH_DISTANCE = 8;
     public static final double SCAFFOLD_RUSH_WIDTH = 1.2;
     public static final int COOLDOWN_SCAFFOLD_RUSH = 3 * 20;
@@ -255,7 +257,7 @@ public final class PathStats {
     // ------------------------------------------------------------------ Brazo Derecha de Gigante: the arm (Chad)
     /** V, by form: El Directo, a gathered punch whose blast flies straight ahead and hits everything on the line. */
     public static final float[] EL_DIRECTO_COST = {14f, 20f, 20f};
-    public static final float[] EL_DIRECTO_DAMAGE = {17.12f, 23.54f, 29.96f};
+    public static final float[] EL_DIRECTO_DAMAGE = {22.12f, 28.54f, 34.96f}; // +5 base damage 2026-12-05, was {17.12f, 23.54f, 29.96f}
     public static final int COOLDOWN_EL_DIRECTO = 3 * 20;
     public static final int EL_DIRECTO_CHARGE_TICKS = 10;
     public static final double EL_DIRECTO_RANGE = 12;
@@ -263,7 +265,7 @@ public final class PathStats {
     public static final double EL_DIRECTO_KNOCKBACK = 1.6;
     /** N, by form: La Muerte, a punch into the ground that blows the spot apart and leaves a crater. */
     public static final float[] LA_MUERTE_COST = {25f, 35f, 35f};
-    public static final float[] LA_MUERTE_DAMAGE = {21.4f, 32.1f, 38.52f};
+    public static final float[] LA_MUERTE_DAMAGE = {26.4f, 37.1f, 43.52f}; // +5 base damage 2026-12-05, was {21.4f, 32.1f, 38.52f}
     public static final int COOLDOWN_LA_MUERTE = 12 * 20;
     public static final int LA_MUERTE_CHARGE_TICKS = 14;
     public static final double LA_MUERTE_RANGE = 6;
@@ -278,13 +280,13 @@ public final class PathStats {
     // ------------------------------------------------------------------ Dirty Boots: the boots (Jackie Tristan)
     /** V, by form: Dirty Kick, a leap onto the foe in sight and a kick that sends it flying. */
     public static final float[] DIRTY_KICK_COST = {14f, 20f, 20f};
-    public static final float[] DIRTY_KICK_DAMAGE = {16.05f, 23.54f, 29.96f};
+    public static final float[] DIRTY_KICK_DAMAGE = {21.05f, 28.54f, 34.96f}; // +5 base damage 2026-12-05, was {16.05f, 23.54f, 29.96f}
     public static final double DIRTY_KICK_RANGE = 10;
     public static final double DIRTY_KICK_KNOCKBACK = 1.2;
     public static final int COOLDOWN_DIRTY_KICK = 50;
     /** N, by form: the Dirty Boots stomp grown up (cost, damage, radius). The dirt bonus applies. */
     public static final float[] STOMP_COST = {12f, 20f, 20f};
-    public static final float[] STOMP_DAMAGE = {14.98f, 21.4f, 27.82f};
+    public static final float[] STOMP_DAMAGE = {19.98f, 26.4f, 32.82f}; // +5 base damage 2026-12-05, was {14.98f, 21.4f, 27.82f}
     public static final double[] STOMP_RADIUS = {4, 5, 5};
     /** The boots make the step: Bringer Light costs this, goes this much further and chains once more, in or out of a form. */
     public static final float BOOTS_LIGHT_COST = 3f;
@@ -314,11 +316,11 @@ public final class PathStats {
 
     // ------------------------------------------------------------------ claws, Sealed Blade, Resurrección claws
     /** Claw damage by Hollow stage (index = stage; 0 unused), attack speed. Attribute modifiers while the hand is empty. */
-    public static final float[] CLAW_DAMAGE = {0f, 6.42f, 8.56f, 8.56f, 8.56f};
+    public static final float[] CLAW_DAMAGE = {0f, 11.42f, 13.56f, 13.56f, 13.56f}; // +5 base damage 2026-12-05, was {0f, 6.42f, 8.56f, 8.56f, 8.56f}
     public static final float CLAW_SPEED = 1.6f;
-    public static final float SEALED_BLADE_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 11.77
+    public static final float SEALED_BLADE_DAMAGE = 15.84f; // +3 weapon damage 2026-12-05, was 12.84f; early-game pass 2026-12-05 (Balance.md 16), was 11.77
     public static final float SEALED_BLADE_SPEED = 1.6f;
-    public static final float RESURRECCION_CLAW_DAMAGE = 16.05f;
+    public static final float RESURRECCION_CLAW_DAMAGE = 21.05f; // +5 base damage 2026-12-05, was 16.05f
     public static final float RESURRECCION_CLAW_SPEED = 1.8f;
 
     // ------------------------------------------------------------------ Lunge (V, stages 1 and 2)
@@ -331,8 +333,8 @@ public final class PathStats {
     // ------------------------------------------------------------------ Rend (X at stage 1, Sneak + X at stage 2)
     public static final float COST_REND = 6f; // early-game pass 2026-12-05 (Balance.md 16), was 8
     public static final int COOLDOWN_REND = 3 * 20;
-    public static final float REND_DAMAGE = 10.7f; // early-game pass 2026-12-05 (Balance.md 16), was 6.42
-    public static final float REND_DAMAGE_ADJUCHAS = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 8.56
+    public static final float REND_DAMAGE = 15.7f; // +5 base damage 2026-12-05, was 10.7f; early-game pass 2026-12-05 (Balance.md 16), was 6.42
+    public static final float REND_DAMAGE_ADJUCHAS = 17.84f; // +5 base damage 2026-12-05, was 12.84f; early-game pass 2026-12-05 (Balance.md 16), was 8.56
     public static final double REND_RANGE = 3.5;
     /** Half of the 90 degree sweep. */
     public static final double REND_HALF_ANGLE = 45;
@@ -356,7 +358,7 @@ public final class PathStats {
      * 0.3 x at a tap to 1.5 x at a full 3 s.
      */
     public static final float[] HOLLOW_CERO_SIZE = {1f, 1f, 1.2f, 1.6f, 1.95f};
-    public static final float[] HOLLOW_CERO_DAMAGE = {0f, 0f, CombatStats.PLAYER_CERO_DAMAGE, 27.82f, 32.1f};
+    public static final float[] HOLLOW_CERO_DAMAGE = {0f, 0f, CombatStats.PLAYER_CERO_DAMAGE, 32.82f, 37.1f}; // +5 base damage 2026-12-05 (stage 2 is PLAYER_CERO_DAMAGE, raised there), was {0f, 0f, CombatStats.PLAYER_CERO_DAMAGE, 27.82f, 32.1f}
 
     // ------------------------------------------------------------------ beast arts (Arts; not in spec)
     /** Hollow's Roar (Z at stages 1 and 2, Sneak + Z at 3, Z in Resurrección): a cone that staggers and slows. */
@@ -364,35 +366,35 @@ public final class PathStats {
     public static final int COOLDOWN_HOLLOW_ROAR = 5 * 20;
     public static final double HOLLOW_ROAR_RANGE = 8;
     public static final double HOLLOW_ROAR_HALF_ANGLE = 40;
-    public static final float HOLLOW_ROAR_DAMAGE = 5.35f; // early-game pass 2026-12-05 (Balance.md 16), was 4.28
+    public static final float HOLLOW_ROAR_DAMAGE = 10.35f; // +5 base damage 2026-12-05, was 5.35f; early-game pass 2026-12-05 (Balance.md 16), was 4.28
     public static final int HOLLOW_ROAR_SLOW_TICKS = 3 * 20;
     /** In Resurrección the roar is a released Hollow's: this many times the reach and damage. */
     public static final float HOLLOW_ROAR_RELEASED = 1.6f;
     /** Acid Spit (N at stages 1 and 2): a lobbed glob that poisons. */
     public static final float COST_ACID_SPIT = 6f;
     public static final int COOLDOWN_ACID_SPIT = 30;
-    public static final float ACID_SPIT_DAMAGE = 8.56f; // early-game pass 2026-12-05 (Balance.md 16), was 6.42
+    public static final float ACID_SPIT_DAMAGE = 13.56f; // +5 base damage 2026-12-05, was 8.56f; early-game pass 2026-12-05 (Balance.md 16), was 6.42
     public static final float ACID_SPIT_SPEED = 1.1f;
     /** Pounce (Sneak + N at stages 1 and 2): a leap onto the foe in sight and a claw on landing. */
     public static final float COST_POUNCE = 8f;
     public static final int COOLDOWN_POUNCE = 3 * 20;
     public static final double POUNCE_RANGE = 10;
-    public static final float POUNCE_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 9.63
+    public static final float POUNCE_DAMAGE = 17.84f; // +5 base damage 2026-12-05, was 12.84f; early-game pass 2026-12-05 (Balance.md 16), was 9.63
     /** Cero Doble (Sneak + N from stage 3): for a moment a shot that hits is swallowed and fired back as a Cero. */
     public static final float COST_CERO_DOBLE = 20f;
     public static final int COOLDOWN_CERO_DOBLE = 10 * 20;
     public static final int CERO_DOBLE_WINDOW_TICKS = 30;
     /** The returned Cero: the swallowed hit times this, at least the minimum, at most the cap. */
     public static final float CERO_DOBLE_MULTIPLIER = 1.2f;
-    public static final float CERO_DOBLE_MIN_DAMAGE = 17.12f;
-    public static final float CERO_DOBLE_MAX_DAMAGE = 42.8f;
+    public static final float CERO_DOBLE_MIN_DAMAGE = 22.12f; // +5 base damage 2026-12-05, was 17.12f
+    public static final float CERO_DOBLE_MAX_DAMAGE = 47.8f; // +5 base damage 2026-12-05, was 42.8f
     /** Cero Doble with nothing swallowed: when the window closes, a weaker Cero leaves along the look (Cero at stage 3 is 27.82 for 30). */
-    public static final float CERO_DOBLE_EMPTY_DAMAGE = 12.84f;
+    public static final float CERO_DOBLE_EMPTY_DAMAGE = 17.84f; // +5 base damage 2026-12-05, was 12.84f
 
     // ------------------------------------------------------------------ Bala (Sneak + X, stage 3 and up)
     public static final float COST_BALA = 6f;
     public static final int COOLDOWN_BALA = 10;
-    public static final float BALA_DAMAGE = 8.56f;
+    public static final float BALA_DAMAGE = 13.56f; // +5 base damage 2026-12-05, was 8.56f
     /** Speed (blocks a tick): the Arrancar mob's. Not in spec. */
     public static final float BALA_SPEED = 2.6f;
     public static final double BALA_RANGE = 24;
@@ -430,7 +432,7 @@ public final class PathStats {
     /** Health paid when the charge starts; refused at this much health or less. */
     public static final float GRAN_REY_CERO_BLOOD = 4f;
     public static final int COOLDOWN_GRAN_REY_CERO = 20 * 20;
-    public static final float GRAN_REY_CERO_DAMAGE = 38.52f;
+    public static final float GRAN_REY_CERO_DAMAGE = 43.52f; // +5 base damage 2026-12-05, was 38.52f
     public static final double GRAN_REY_CERO_BLAST = 5;
     public static final float GRAN_REY_CERO_CRATER = 4f;
     public static final double GRAN_REY_CERO_RANGE = 48;

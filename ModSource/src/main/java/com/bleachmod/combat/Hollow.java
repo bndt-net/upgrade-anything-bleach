@@ -610,16 +610,13 @@ public final class Hollow {
 
     // ------------------------------------------------------------------ devouring
 
-    /** A Hollow (tier 1 to 4) killed by this player: the Encroachment's goal, or a Hollow's meal. */
+    /**
+     * A Hollow (tier 1 to 4) killed by this player: the Encroachment's goal. A Hollow player's meal is no longer instant
+     * (owner request 2026-12-05): every kill leaves a {@link HollowSoul} that carries the meal, eaten by walking into it.
+     */
     static void onHollowKilled(ServerPlayer player, LivingEntity victim, int tier) {
         if (TRIAL.containsKey(player.getUUID())) {
             completeEncroachment(player);
-            return;
-        }
-        if (Progression.get(player).isHollow()) {
-            int t = Math.clamp(tier, 1, PathStats.DEVOUR_POINTS.length - 1);
-            feed(player, victim.position().add(0, victim.getBbHeight() * 0.5, 0), PathStats.DEVOUR_REIATSU[t], PathStats.DEVOUR_HEALTH[t],
-                    PathStats.DEVOUR_POINTS[t]);
         }
     }
 
@@ -642,7 +639,7 @@ public final class Hollow {
         return true;
     }
 
-    private static void feed(ServerPlayer player, Vec3 at, float reiatsu, float health, int points) {
+    static void feed(ServerPlayer player, Vec3 at, float reiatsu, float health, int points) {
         float gain = Skills.bonus(player, SkillStat.DEVOUR_GAIN);
         SoulData data = Progression.get(player);
         float max = Math.max(data.reiatsu(), Progression.maxReiatsu(player));

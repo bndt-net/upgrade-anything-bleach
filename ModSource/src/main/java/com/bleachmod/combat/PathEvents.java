@@ -308,6 +308,10 @@ final class PathEvents {
         // The Encroachment's kill, or a Hollow's meal (Hollow.onHollowKilled decides which).
         Hollow.onHollowKilled(player, victim, tier);
         SoulData data = Progression.get(player);
+        if (data.isSoulReaper()) {
+            Progression.awardXp(player, Math.round(Progression.xpForTier(tier) * PathStats.SOUL_REAPER_HOLLOW_XP_BONUS));
+            return;
+        }
         if (!data.isQuincy() && !data.isFullbringer() && !data.isHollow()) {
             return;
         }

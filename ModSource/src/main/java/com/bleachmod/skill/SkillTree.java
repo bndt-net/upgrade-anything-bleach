@@ -147,7 +147,7 @@ public final class SkillTree {
     public static final double JINZEN_STILL = 0.15;
     /** Bankai Burst: radius, damage, how far foes are thrown, cooldown (ticks). */
     public static final double BANKAI_BURST_RADIUS = 5.0;
-    public static final float BANKAI_BURST_DAMAGE = 8f;
+    public static final float BANKAI_BURST_DAMAGE = 13f; // +5 base damage 2026-12-05, was 8f
     public static final double BANKAI_BURST_KNOCKBACK = 1.2;
     public static final int BANKAI_BURST_COOLDOWN = 600;
     /** Inner World (Asauchi keystone): health share, Resistance length and level, cooldown (ticks). */
@@ -181,7 +181,7 @@ public final class SkillTree {
     public static final float KOJAKU_BONUS = 0.10f;
     /** Sklaverei (Quincy keystone, Letzt Stil): entering Vollstandig pulls the Reishi out of the foes around. */
     public static final double SKLAVEREI_RADIUS = 6.0;
-    public static final float SKLAVEREI_DAMAGE = 4f;
+    public static final float SKLAVEREI_DAMAGE = 9f; // +5 base damage 2026-12-05, was 4f
     public static final float SKLAVEREI_GAIN = 5f;
     public static final float SKLAVEREI_MAX = 30f;
     /** Cooldown (ticks) of the three release keystones of the other paths (Sklaverei, True Fullbring, Release Roar). */
@@ -203,7 +203,7 @@ public final class SkillTree {
     public static final int PESQUISA_GLOW_TICKS = 60;
     /** Release Roar (Hollow keystone): entering Resurreccion. */
     public static final double ROAR_RADIUS = 6.0;
-    public static final float ROAR_DAMAGE = 6f;
+    public static final float ROAR_DAMAGE = 11f; // +5 base damage 2026-12-05, was 6f
     public static final int ROAR_SLOW_TICKS = 60;
 
     // ------------------------------------------------------------------ node record

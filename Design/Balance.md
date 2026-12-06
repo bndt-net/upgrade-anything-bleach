@@ -1226,3 +1226,85 @@ Every step (Shunpo, Hirenkyaku, Bringer Light, Lunge, Sonido) and the dashes and
 - Nothing was played. The comparison is per press and per point of resource; the pack's percent-of-health damage, Black Flash crits and artifacts are left out.
 - The pack's median is taken from the moves read in full (Limitless, Gon, Dismantle); the other Hatsu and techniques were read for cost and cooldown only.
 - Sections 4, 5 and 7 are not recomputed with technique power; at level 10 and up every technique there is × 1.25.
+
+## 17. +5 base damage, +3 weapons (2026-12-05)
+
+Owner request: "just increase all base damage values by 5, for Bleach", then "and by 3 for the weapons". Every Bleach player power got +5 to its table number; every Bleach weapon's base attack got +3. Mob, NPC and Hollow-enemy damage, PvP multipliers and config options are unchanged. Moves that hit many times got +5 on the move's total, spread over the hits (marked M). Senkei, Benihime Restructure and Chikasumi no Tate stay at 0. The tables in the sections above show the numbers as they were before this change; the constants carry a `// +5 base damage 2026-12-05` or `// +3 weapon damage 2026-12-05` note with the old value.
+
+**Weapons (+3)**
+
+| Constant | Old | New |
+| --- | --- | --- |
+| `CombatStats.ASAUCHI_DAMAGE` | 6.42 | 9.42 |
+| `CombatStats.SEALED_DAMAGE` (every sealed Zanpakuto) | 7.49 | 10.49 |
+| `CombatStats.SHIKAI_DAMAGE` / `BANKAI_DAMAGE` (Zangetsu) | 10.7 / 13.91 | 13.7 / 16.91 |
+| `ZanpakutoSpirit` Shikai / Bankai: Hyorinmaru | 10 / 14 | 13 / 17 |
+| Sode no Shirayuki | 9 / 14 | 12 / 17 |
+| Senbonzakura | 8 / 12 | 11 / 15 |
+| Zabimaru | 13 / 18 | 16 / 21 |
+| Ryujin Jakka | 11 / 15 | 14 / 18 |
+| Shinso | 8 / 12 | 11 / 15 |
+| Benihime | 9 / 13 | 12 / 16 |
+| Suzumebachi | 5 / 7 | 8 / 10 |
+| Zangetsu (form record; the items use `SHIKAI_DAMAGE` / `BANKAI_DAMAGE`) | 10 / 13 | 13 / 16 |
+| `PathStats.SEELE_SCHNEIDER_DAMAGE` (Quincy blade, melee) | 7.49 | 10.49 |
+| `PathStats.SEALED_BLADE_DAMAGE` (Hollow) | 12.84 | 15.84 |
+| `PathStats.FORM_DAMAGE` (Fullbring melee by form; x 0.5 for Brazo Derecha and Dirty Boots) | 2.14 / 4.28 / 6.42 | 5.14 / 7.28 / 9.42 |
+| `CombatStats.DAGGER_DAMAGE` (Sekkiseki dagger) | 4.28 | 7.28 |
+| `CombatStats.SHUNKO_DAMAGE` (Shunko Wraps held) | 8.56 | 11.56 |
+| `CombatStats.BOKKEN_DAMAGE_BASELINE` (shown 3 -> 6) | 2 | 5 |
+| `CombatStats.BONE_KNIFE_DAMAGE` | 4.28 | 7.28 |
+| `CombatStats.BONE_SPEAR_MELEE_DAMAGE` / `BONE_SPEAR_THROWN_DAMAGE` | 5.35 / 7.49 | 8.35 / 10.49 |
+
+**Powers (+5)**
+
+| Constant | Old | New |
+| --- | --- | --- |
+| `GETSUGA_DAMAGE` / `GETSUGA_BLACK_DAMAGE` | 14.98 / 25.68 | 19.98 / 30.68 |
+| `PLAYER_CERO_DAMAGE` (Visored Cero, Hollow Cero stage 2) | 21.4 | 26.4 |
+| `COUNTER_DAMAGE` | 14.98 | 19.98 |
+| `ZANJUTSU_CUT_DAMAGE`, `SENKA_DAMAGE`, `BYAKURAI_DAMAGE`, `RUSHING_CUT_DAMAGE`, `FLAME_WAVE_DAMAGE` | 12.84 | 17.84 |
+| `SHAKKAHO_DAMAGE`, `KAMISHINI_DAMAGE` | 14.98 | 19.98 |
+| `SOKATSUI_DAMAGE`, `RYUSENKA_DAMAGE` | 19.26 | 24.26 |
+| `HAINAWA_DAMAGE` | 4.28 | 9.28 |
+| `RIKUJOKORO_DAMAGE`, `HAKUREN_DAMAGE`, `SHUNKO_BURST_DAMAGE` | 6.42 | 11.42 |
+| `JUJISHO_DAMAGE` (M, 2 cuts) | 14.98 | 17.48 |
+| `TSURARA_DAMAGE` (M, 3 volleys) | 5.35 | 7.02 |
+| `SENNEN_HYORO_DAMAGE`, `SHUNKO_STRIKE_DAMAGE` | 21.4 | 26.4 |
+| `SHIRAFUNE_DAMAGE`, `HAKKA_DAMAGE`, `NAKE_BANKAI_DAMAGE` | 17.12 | 22.12 |
+| `GOKEI_DAMAGE` (M, 3 hits) | 6.42 | 8.09 |
+| `WHIP_SWEEP_DAMAGE`, `ICE_DRAGON_DAMAGE`, `TSUKISHIRO_DAMAGE`, `HOWL_DAMAGE`, `NAKE_DAMAGE` | 10.7 | 15.7 |
+| `HIGA_ZEKKO_DAMAGE` (M, 3 hits) | 9.63 | 11.3 |
+| `JOKAKU_ENJO_DAMAGE` (M, 6 pulses) | 3.21 | 4.04 |
+| `TENCHI_KAIJIN_DAMAGE` | 36.38 | 41.38 |
+| `EXTENDING_SWEEP_DAMAGE`, `SHOOT_TO_KILL_DAMAGE` | 9.63 | 14.63 |
+| `NIGEKI_FIRST_DAMAGE` / `NIGEKI_SECOND_DAMAGE` (M, 2 stings) | 6.42 / 16.05 | 8.92 / 18.55 |
+| `SCATTER_DAMAGE` (M, 5 hits) | 3.21 | 4.21 |
+| `KAGEYOSHI_DAMAGE` (M, 12 hits) | 3.21 | 3.63 |
+| `HIKOTSU_DAMAGE` | 27.82 | 32.82 |
+| `KYOKUJITSUJIN_DAMAGE` | 25.68 | 30.68 |
+| `BUTO_DAMAGE` (M, 3 shots) | 12.84 | 14.51 |
+| `RAIKOBEN_DAMAGE` | 32.1 | 37.1 |
+| `PathStats.HEILIG_DAMAGE` by stage | 8.56 / 14.98 / 25.68 / 25.68 | 13.56 / 19.98 / 30.68 / 30.68 |
+| `LICHT_REGEN_DAMAGE` (M, 12 arrows; Vollständig's 24 arrows get +10) | 3.21 | 3.63 |
+| `SEELE_SLASH_DAMAGE`, `BRINGER_BLAST_DAMAGE`, `DIRTY_BOOTS_DAMAGE`, `REND_DAMAGE_ADJUCHAS`, `POUNCE_DAMAGE`, `CERO_DOBLE_EMPTY_DAMAGE` | 12.84 | 17.84 |
+| `GRITZ_ART_DAMAGE` | 4.28 | 9.28 |
+| `SANKT_ZWINGER_DAMAGE` (M, 10 pulses) | 5.35 | 5.85 |
+| `SEELE_SCHNEIDER_ARROW_DAMAGE`, `CERO_DOBLE_MIN_DAMAGE` | 17.12 | 22.12 |
+| `HEIZEN_DAMAGE`, `REND_DAMAGE` | 10.7 | 15.7 |
+| `SPRENGER_DAMAGE` | 25.68 | 30.68 |
+| `SOUL_PULL_DAMAGE` | 11.77 | 16.77 |
+| `BRINGER_BLADE_DAMAGE` by form | 16.05 / 25.68 / 32.1 | 21.05 / 30.68 / 37.1 |
+| `SCAFFOLD_RUSH_DAMAGE`, `STOMP_DAMAGE` by form | 14.98 / 21.4 / 27.82 | 19.98 / 26.4 / 32.82 |
+| `EL_DIRECTO_DAMAGE`, `DIRTY_KICK_DAMAGE` by form | 17.12 or 16.05 / 23.54 / 29.96 | 22.12 or 21.05 / 28.54 / 34.96 |
+| `LA_MUERTE_DAMAGE` by form | 21.4 / 32.1 / 38.52 | 26.4 / 37.1 / 43.52 |
+| `CLAW_DAMAGE` by stage (claws count as a power) | 6.42 / 8.56 | 11.42 / 13.56 |
+| `RESURRECCION_CLAW_DAMAGE` | 16.05 | 21.05 |
+| `HOLLOW_CERO_DAMAGE` stage 3 / 4 | 27.82 / 32.1 | 32.82 / 37.1 |
+| `HOLLOW_ROAR_DAMAGE` | 5.35 | 10.35 |
+| `ACID_SPIT_DAMAGE`, `BALA_DAMAGE` | 8.56 | 13.56 |
+| `CERO_DOBLE_MAX_DAMAGE` (cap) | 42.8 | 47.8 |
+| `GRAN_REY_CERO_DAMAGE` | 38.52 | 43.52 |
+| `SkillTree.BANKAI_BURST_DAMAGE` / `SKLAVEREI_DAMAGE` / `ROAR_DAMAGE` (keystones) | 8 / 4 / 6 | 13 / 9 / 11 |
+
+Derived, not edited: Pfeil Burst is 3 arrows at 0.5 x Heilig Pfeil, so it gained +7.5 in total; Flash Sting and Homonka use the sword's attack, so they gained the +3 (x 2 under Homonka).

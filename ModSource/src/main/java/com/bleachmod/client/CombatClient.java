@@ -82,6 +82,8 @@ public final class CombatClient {
         event.registerEntityRenderer(CombatEntities.PROJECTILE.get(), ProjectileRenderer::new);
         // The Training Dummy is an armour stand: the vanilla model, with a hay-and-cloth skin in the armour stand's layout.
         event.registerEntityRenderer(CombatEntities.TRAINING_DUMMY.get(), DummyRenderer::new);
+        // The Hollow's soul meal is only its server-sent soul-fire particles.
+        event.registerEntityRenderer(CombatEntities.HOLLOW_SOUL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
     }
 
     /**

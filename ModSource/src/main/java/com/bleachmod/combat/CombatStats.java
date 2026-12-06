@@ -41,13 +41,13 @@ public final class CombatStats {
 
     // ------------------------------------------------------------------ Forms (attack damage / attack speed as shown)
 
-    public static final float ASAUCHI_DAMAGE = 6.42f; // early-game pass 2026-12-05 (Balance.md 16), was 5.35: under an iron sword
+    public static final float ASAUCHI_DAMAGE = 9.42f; // +3 weapon damage 2026-12-05, was 6.42f; early-game pass 2026-12-05 (Balance.md 16), was 5.35: under an iron sword
     public static final float ASAUCHI_SPEED = 1.6f;
-    public static final float SEALED_DAMAGE = 7.49f;
+    public static final float SEALED_DAMAGE = 10.49f; // +3 weapon damage 2026-12-05, was 7.49f
     public static final float SEALED_SPEED = 1.6f;
-    public static final float SHIKAI_DAMAGE = 10.7f;
+    public static final float SHIKAI_DAMAGE = 13.7f; // +3 weapon damage 2026-12-05, was 10.7f
     public static final float SHIKAI_SPEED = 1.2f;
-    public static final float BANKAI_DAMAGE = 13.91f;
+    public static final float BANKAI_DAMAGE = 16.91f; // +3 weapon damage 2026-12-05, was 13.91f
     public static final float BANKAI_SPEED = 2.0f;
     /** Player base values the item modifiers are added to. */
     public static final float PLAYER_BASE_DAMAGE = 1f;
@@ -132,9 +132,9 @@ public final class CombatStats {
 
     // ------------------------------------------------------------------ Player projectiles (not in spec)
 
-    public static final float GETSUGA_DAMAGE = 14.98f;
-    public static final float GETSUGA_BLACK_DAMAGE = 25.68f;
-    public static final float PLAYER_CERO_DAMAGE = 21.4f;
+    public static final float GETSUGA_DAMAGE = 19.98f; // +5 base damage 2026-12-05, was 14.98f
+    public static final float GETSUGA_BLACK_DAMAGE = 30.68f; // +5 base damage 2026-12-05, was 25.68f
+    public static final float PLAYER_CERO_DAMAGE = 26.4f; // +5 base damage 2026-12-05, was 21.4f
     public static final float GETSUGA_SPEED = 1.6f;
     public static final float CERO_SPEED = 2.0f;
 
@@ -178,36 +178,36 @@ public final class CombatStats {
     public static final float COST_COUNTER = 8f;
     public static final int COOLDOWN_COUNTER = 3 * 20;
     public static final int COUNTER_WINDOW_TICKS = 20;
-    public static final float COUNTER_DAMAGE = 14.98f; // early-game pass 2026-12-05 (Balance.md 16), was 12.84
+    public static final float COUNTER_DAMAGE = 19.98f; // +5 base damage 2026-12-05, was 14.98f; early-game pass 2026-12-05 (Balance.md 16), was 12.84
     public static final double COUNTER_KNOCKBACK = 1.0;
     /** Zanjutsu Cut: one heavy, precise cut with the sealed blade (or bare hand). */
     public static final float COST_ZANJUTSU_CUT = 8f;
     public static final int COOLDOWN_ZANJUTSU_CUT = 2 * 20;
-    public static final float ZANJUTSU_CUT_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 10.7
+    public static final float ZANJUTSU_CUT_DAMAGE = 17.84f; // +5 base damage 2026-12-05, was 12.84f; early-game pass 2026-12-05 (Balance.md 16), was 10.7
     public static final double ZANJUTSU_CUT_RANGE = 4.5;
     public static final double ZANJUTSU_CUT_HALF_ANGLE = 40;
     /** Senka (Hakuda): a flash step behind the foe and a blow to its back. */
     public static final float COST_SENKA = 8f; // early-game pass 2026-12-05 (Balance.md 16), was 10
     public static final int COOLDOWN_SENKA = 4 * 20;
     public static final double SENKA_RANGE = 10;
-    public static final float SENKA_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 10.7
+    public static final float SENKA_DAMAGE = 17.84f; // +5 base damage 2026-12-05, was 12.84f; early-game pass 2026-12-05 (Balance.md 16), was 10.7
     public static final int SENKA_SLOW_TICKS = 2 * 20;
     /** Hado 4 Byakurai (stage 1): a piercing bolt of white lightning along the look line. */
     public static final float COST_BYAKURAI = 8f; // early-game pass 2026-12-05 (Balance.md 16), was 10
     public static final int COOLDOWN_BYAKURAI = 30;
     public static final double BYAKURAI_RANGE = 24;
-    public static final float BYAKURAI_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 9.63
+    public static final float BYAKURAI_DAMAGE = 17.84f; // +5 base damage 2026-12-05, was 12.84f; early-game pass 2026-12-05 (Balance.md 16), was 9.63
     /** Hado 31 Shakkaho (stage 2): a red ball that bursts. */
     public static final float COST_SHAKKAHO = 15f;
     public static final int COOLDOWN_SHAKKAHO = 40;
-    public static final float SHAKKAHO_DAMAGE = 14.98f;
+    public static final float SHAKKAHO_DAMAGE = 19.98f; // +5 base damage 2026-12-05, was 14.98f
     public static final float SHAKKAHO_SPEED = 1.8f;
     public static final double SHAKKAHO_BLAST = 2.5;
     /** Hado 33 Sokatsui (stage 3): a wide wave of blue fire, gathered first. */
     public static final float COST_SOKATSUI = 22f;
     public static final int COOLDOWN_SOKATSUI = 3 * 20;
     public static final int SOKATSUI_CHARGE_TICKS = 8;
-    public static final float SOKATSUI_DAMAGE = 19.26f;
+    public static final float SOKATSUI_DAMAGE = 24.26f; // +5 base damage 2026-12-05, was 19.26f
     public static final double SOKATSUI_RANGE = 10;
     public static final double SOKATSUI_HALF_ANGLE = 35;
     public static final double SOKATSUI_KNOCKBACK = 0.9;
@@ -221,14 +221,14 @@ public final class CombatStats {
     public static final int COOLDOWN_HAINAWA = 5 * 20;
     public static final double HAINAWA_RANGE = 16;
     public static final int HAINAWA_TICKS = 50;
-    public static final float HAINAWA_DAMAGE = 4.28f;
+    public static final float HAINAWA_DAMAGE = 9.28f; // +5 base damage 2026-12-05, was 4.28f
     public static final double HAINAWA_PULL = 1.2;
     /** Bakudo 61 Rikujokoro (stage 3): six rods of light hold the foe longest. */
     public static final float COST_RIKUJOKORO = 20f;
     public static final int COOLDOWN_RIKUJOKORO = 8 * 20;
     public static final double RIKUJOKORO_RANGE = 20;
     public static final int RIKUJOKORO_TICKS = 80;
-    public static final float RIKUJOKORO_DAMAGE = 6.42f;
+    public static final float RIKUJOKORO_DAMAGE = 11.42f; // +5 base damage 2026-12-05, was 6.42f
 
     // ------------------------------------------------------------------ second sword techniques (Sneak + V; Arts)
 
@@ -236,18 +236,18 @@ public final class CombatStats {
     public static final float COST_RUSHING_CUT = 15f;
     public static final int COOLDOWN_RUSHING_CUT = 3 * 20;
     public static final double RUSHING_CUT_DISTANCE = 8;
-    public static final float RUSHING_CUT_DAMAGE = 12.84f;
+    public static final float RUSHING_CUT_DAMAGE = 17.84f; // +5 base damage 2026-12-05, was 12.84f
     /** Tensa Zangetsu: Getsuga Jujisho, a cross of two point-blank cuts. */
     public static final float COST_JUJISHO = 30f;
     public static final int COOLDOWN_JUJISHO = 4 * 20;
-    public static final float JUJISHO_DAMAGE = 14.98f;
+    public static final float JUJISHO_DAMAGE = 17.48f; // +5 base damage 2026-12-05 (spread over 2 hits), was 14.98f
     public static final double JUJISHO_RANGE = 6;
     public static final double JUJISHO_HALF_ANGLE = 30;
     public static final int JUJISHO_GAP_TICKS = 5;
     /** Hyorinmaru: Guncho Tsurara, three volleys of icicles that slow. */
     public static final float COST_TSURARA = 20f;
     public static final int COOLDOWN_TSURARA = 4 * 20;
-    public static final float TSURARA_DAMAGE = 5.35f;
+    public static final float TSURARA_DAMAGE = 7.02f; // +5 base damage 2026-12-05 (spread over 3 hits), was 5.35f
     public static final int TSURARA_VOLLEYS = 3;
     public static final int TSURARA_INTERVAL = 4;
     public static final double TSURARA_RANGE = 10;
@@ -259,19 +259,19 @@ public final class CombatStats {
     public static final int SENNEN_HYORO_CHARGE_TICKS = 12;
     public static final double SENNEN_HYORO_RANGE = 16;
     public static final double SENNEN_HYORO_RADIUS = 3.5;
-    public static final float SENNEN_HYORO_DAMAGE = 21.4f;
+    public static final float SENNEN_HYORO_DAMAGE = 26.4f; // +5 base damage 2026-12-05, was 21.4f
     public static final int SENNEN_HYORO_FREEZE_TICKS = 3 * 20;
     /** Hakka no Togame: San no Mai, Shirafune, the blade re-grown in ice and thrust out. */
     public static final float COST_SHIRAFUNE = 25f;
     public static final int COOLDOWN_SHIRAFUNE = 5 * 20;
     public static final double SHIRAFUNE_RANGE = 14;
-    public static final float SHIRAFUNE_DAMAGE = 17.12f;
+    public static final float SHIRAFUNE_DAMAGE = 22.12f; // +5 base damage 2026-12-05, was 17.12f
     /** Senbonzakura Shikai: Gokei, the petals close on a spot from every side. */
     public static final float COST_GOKEI = 25f;
     public static final int COOLDOWN_GOKEI = 6 * 20;
     public static final double GOKEI_RANGE = 16;
     public static final double GOKEI_RADIUS = 3;
-    public static final float GOKEI_DAMAGE = 6.42f;
+    public static final float GOKEI_DAMAGE = 8.09f; // +5 base damage 2026-12-05 (spread over 3 hits), was 6.42f
     public static final int GOKEI_HITS = 3;
     public static final int GOKEI_INTERVAL = 6;
     /** Zabimaru Shikai: Whip Sweep, the extended blade swung in a wide arc. */
@@ -279,21 +279,21 @@ public final class CombatStats {
     public static final int COOLDOWN_WHIP_SWEEP = 3 * 20;
     public static final double WHIP_SWEEP_RANGE = 7;
     public static final double WHIP_SWEEP_HALF_ANGLE = 80;
-    public static final float WHIP_SWEEP_DAMAGE = 10.7f;
+    public static final float WHIP_SWEEP_DAMAGE = 15.7f; // +5 base damage 2026-12-05, was 10.7f
     public static final double WHIP_SWEEP_KNOCKBACK = 0.8;
     /** Hihio Zabimaru: Higa Zekko, the segments fly apart and strike a spot from all sides. */
     public static final float COST_HIGA_ZEKKO = 35f;
     public static final int COOLDOWN_HIGA_ZEKKO = 8 * 20;
     public static final double HIGA_ZEKKO_RANGE = 18;
     public static final double HIGA_ZEKKO_RADIUS = 4;
-    public static final float HIGA_ZEKKO_DAMAGE = 9.63f;
+    public static final float HIGA_ZEKKO_DAMAGE = 11.3f; // +5 base damage 2026-12-05 (spread over 3 hits), was 9.63f
     public static final int HIGA_ZEKKO_HITS = 3;
     public static final int HIGA_ZEKKO_INTERVAL = 5;
     /** Ryujin Jakka Shikai: Jokaku Enjo, a ring of fire round the wielder that burns whoever stays in it. */
     public static final float COST_JOKAKU_ENJO = 30f;
     public static final int COOLDOWN_JOKAKU_ENJO = 10 * 20;
     public static final double JOKAKU_ENJO_RADIUS = 6;
-    public static final float JOKAKU_ENJO_DAMAGE = 3.21f;
+    public static final float JOKAKU_ENJO_DAMAGE = 4.04f; // +5 base damage 2026-12-05 (spread over 6 hits), was 3.21f
     public static final int JOKAKU_ENJO_PULSES = 6;
     public static final int JOKAKU_ENJO_INTERVAL = 10;
     public static final int JOKAKU_ENJO_BURN_SECONDS = 3;
@@ -303,25 +303,25 @@ public final class CombatStats {
     public static final int TENCHI_KAIJIN_CHARGE_TICKS = 12;
     public static final double TENCHI_KAIJIN_RANGE = 16;
     public static final double TENCHI_KAIJIN_WIDTH = 1.2;
-    public static final float TENCHI_KAIJIN_DAMAGE = 36.38f;
+    public static final float TENCHI_KAIJIN_DAMAGE = 41.38f; // +5 base damage 2026-12-05, was 36.38f
     /** Shinso Shikai: Extending Sweep, the blade shot out and swung sideways. */
     public static final float COST_EXTENDING_SWEEP = 16f;
     public static final int COOLDOWN_EXTENDING_SWEEP = 3 * 20;
     public static final double EXTENDING_SWEEP_RANGE = 10;
     public static final double EXTENDING_SWEEP_HALF_ANGLE = 35;
-    public static final float EXTENDING_SWEEP_DAMAGE = 9.63f;
+    public static final float EXTENDING_SWEEP_DAMAGE = 14.63f; // +5 base damage 2026-12-05, was 9.63f
     /** Suzumebachi Shikai: Nigeki Kessatsu, two stings on one spot; the second kills if the first landed. */
     public static final float COST_NIGEKI = 14f;
     public static final int COOLDOWN_NIGEKI = 4 * 20;
     public static final double NIGEKI_RANGE = 4;
-    public static final float NIGEKI_FIRST_DAMAGE = 6.42f;
-    public static final float NIGEKI_SECOND_DAMAGE = 16.05f;
+    public static final float NIGEKI_FIRST_DAMAGE = 8.92f; // +5 base damage 2026-12-05 (spread over 2 hits), was 6.42f
+    public static final float NIGEKI_SECOND_DAMAGE = 18.55f; // +5 base damage 2026-12-05 (spread over 2 hits), was 16.05f
     public static final int NIGEKI_GAP_TICKS = 6;
     /** Jakuho Raikoben: Shunko, Kido and Hakuda bursting from the back and shoulders. */
     public static final float COST_SHUNKO_STRIKE = 30f;
     public static final int COOLDOWN_SHUNKO_STRIKE = 8 * 20;
     public static final double SHUNKO_STRIKE_RADIUS = 4;
-    public static final float SHUNKO_STRIKE_DAMAGE = 21.4f;
+    public static final float SHUNKO_STRIKE_DAMAGE = 26.4f; // +5 base damage 2026-12-05, was 21.4f
     public static final double SHUNKO_STRIKE_KNOCKBACK = 1.1;
 
     // ------------------------------------------------------------------ Tenshintai
@@ -404,11 +404,11 @@ public final class CombatStats {
     // ------------------------------------------------------------------ Hyorinmaru
 
     public static final float COST_ICE_DRAGON = 18f;
-    public static final float ICE_DRAGON_DAMAGE = 10.7f;
+    public static final float ICE_DRAGON_DAMAGE = 15.7f; // +5 base damage 2026-12-05, was 10.7f
     public static final float ICE_DRAGON_SPEED = 1.4f;
     public static final int ICE_DRAGON_FREEZE_TICKS = 3 * 20;
     public static final float COST_RYUSENKA = 30f;
-    public static final float RYUSENKA_DAMAGE = 19.26f;
+    public static final float RYUSENKA_DAMAGE = 24.26f; // +5 base damage 2026-12-05, was 19.26f
     public static final float RYUSENKA_SPEED = 1.6f;
     public static final int RYUSENKA_FREEZE_TICKS = 5 * 20;
     /** Daiguren Hyorinmaru melee: Slowness II for 2 s. */
@@ -421,19 +421,19 @@ public final class CombatStats {
     public static final double TSUKISHIRO_RANGE = 12;
     public static final double TSUKISHIRO_RADIUS = 2.5;
     public static final int TSUKISHIRO_DELAY = 10;
-    public static final float TSUKISHIRO_DAMAGE = 10.7f;
+    public static final float TSUKISHIRO_DAMAGE = 15.7f; // +5 base damage 2026-12-05, was 10.7f
     public static final double TSUKISHIRO_LAUNCH = 0.9;
     public static final int TSUKISHIRO_FREEZE_TICKS = 2 * 20;
     public static final float COST_HAKUREN = 20f;
     public static final double HAKUREN_RANGE = 10;
     /** Cone half-angle in degrees. Not in spec. */
     public static final double HAKUREN_HALF_ANGLE = 35;
-    public static final float HAKUREN_DAMAGE = 6.42f;
+    public static final float HAKUREN_DAMAGE = 11.42f; // +5 base damage 2026-12-05, was 6.42f
     public static final int HAKUREN_SLOW_TICKS = 4 * 20;
     public static final int HAKUREN_SLOW_AMPLIFIER = 2;
     public static final float COST_HAKKA = 45f;
     public static final double HAKKA_RADIUS = 7;
-    public static final float HAKKA_DAMAGE = 17.12f;
+    public static final float HAKKA_DAMAGE = 22.12f; // +5 base damage 2026-12-05, was 17.12f
     public static final int HAKKA_FREEZE_TICKS = 5 * 20;
     public static final int HAKKA_SELF_SLOW_TICKS = 4 * 20;
     public static final int HAKKA_SELF_SLOW_AMPLIFIER = 1;
@@ -445,13 +445,13 @@ public final class CombatStats {
     public static final double SCATTER_HALF_ANGLE = 30;
     public static final int SCATTER_HITS = 5;
     public static final int SCATTER_INTERVAL = 4;
-    public static final float SCATTER_DAMAGE = 3.21f;
+    public static final float SCATTER_DAMAGE = 4.21f; // +5 base damage 2026-12-05 (spread over 5 hits), was 3.21f
     /** Petals ignore this fraction of the target's armour. */
     public static final float PETAL_ARMOR_IGNORED = 0.5f;
     public static final float COST_KAGEYOSHI = 32f;
     public static final double KAGEYOSHI_RANGE = 20;
     public static final double KAGEYOSHI_RADIUS = 5;
-    public static final float KAGEYOSHI_DAMAGE = 3.21f;
+    public static final float KAGEYOSHI_DAMAGE = 3.63f; // +5 base damage 2026-12-05 (spread over 12 hits), was 3.21f
     public static final int KAGEYOSHI_INTERVAL = 5;
     public static final int KAGEYOSHI_HITS = 3 * 20 / 5;
     public static final float COST_SENKEI = 40f;
@@ -463,7 +463,7 @@ public final class CombatStats {
 
     public static final float COST_HOWL = 12f;
     public static final double HOWL_RANGE = 8;
-    public static final float HOWL_DAMAGE = 10.7f;
+    public static final float HOWL_DAMAGE = 15.7f; // +5 base damage 2026-12-05, was 10.7f
     /** Pull speed that moves a target about 3 blocks toward the wielder. */
     public static final double HOWL_PULL = 0.9;
     public static final double ZABIMARU_SHIKAI_REACH = 1;
@@ -471,21 +471,21 @@ public final class CombatStats {
     public static final float COST_HIKOTSU = 30f;
     /** Hikotsu Taiho's wind-up (Delayed.charge): the longest of the Zanpakuto, as it always was. */
     public static final int HIKOTSU_CHARGE_TICKS = 20;
-    public static final float HIKOTSU_DAMAGE = 27.82f;
+    public static final float HIKOTSU_DAMAGE = 32.82f; // +5 base damage 2026-12-05, was 27.82f
     public static final float HIKOTSU_SPEED = 2.5f;
     public static final double HIKOTSU_BLAST = 4;
 
     // ------------------------------------------------------------------ Ryujin Jakka
 
     public static final float COST_FLAME_WAVE = 20f;
-    public static final float FLAME_WAVE_DAMAGE = 12.84f;
+    public static final float FLAME_WAVE_DAMAGE = 17.84f; // +5 base damage 2026-12-05, was 12.84f
     public static final float FLAME_WAVE_SPEED = 1.5f;
     public static final float FLAME_WAVE_BURN_SECONDS = 5f;
     public static final float SHIKAI_BURN_SECONDS = 3f;
     public static final float COST_KYOKUJITSUJIN = 45f;
     public static final double KYOKUJITSUJIN_RANGE = 6;
     public static final double KYOKUJITSUJIN_HALF_ANGLE = 60;
-    public static final float KYOKUJITSUJIN_DAMAGE = 25.68f;
+    public static final float KYOKUJITSUJIN_DAMAGE = 30.68f; // +5 base damage 2026-12-05, was 25.68f
     public static final float KYOKUJITSUJIN_BURN_SECONDS = 8f;
     public static final float ZANJITSU_BURN_SECONDS = 4f;
     /** Zanka no Tachi drains 6 per second instead of 4: this much on top of the Bankai upkeep. */
@@ -496,25 +496,25 @@ public final class CombatStats {
     public static final float COST_SHOOT_TO_KILL = 12f;
     public static final int COOLDOWN_SHOOT_TO_KILL = 2 * 20;
     public static final double SHOOT_TO_KILL_RANGE = 24;
-    public static final float SHOOT_TO_KILL_DAMAGE = 9.63f;
+    public static final float SHOOT_TO_KILL_DAMAGE = 14.63f; // +5 base damage 2026-12-05, was 9.63f
     public static final double SHOOT_TO_KILL_KNOCKBACK = 1.5;
     public static final float COST_KAMISHINI = 22f;
     public static final double KAMISHINI_RANGE = 48;
-    public static final float KAMISHINI_DAMAGE = 14.98f;
+    public static final float KAMISHINI_DAMAGE = 19.98f; // +5 base damage 2026-12-05, was 14.98f
     public static final int KAMISHINI_WITHER_TICKS = 5 * 20;
     public static final int KAMISHINI_WITHER_AMPLIFIER = 1;
     public static final float COST_BUTO = 30f;
     public static final int BUTO_SHOTS = 3;
     public static final int BUTO_INTERVAL = 5;
     /** Buto keeps 12 a shot; Kamishini no Yari's single shot is 14 (Balance.md). */
-    public static final float BUTO_DAMAGE = 12.84f;
+    public static final float BUTO_DAMAGE = 14.51f; // +5 base damage 2026-12-05 (spread over 3 hits), was 12.84f
 
     // ------------------------------------------------------------------ Benihime
 
     public static final float COST_NAKE = 15f;
-    public static final float NAKE_DAMAGE = 10.7f;
+    public static final float NAKE_DAMAGE = 15.7f; // +5 base damage 2026-12-05, was 10.7f
     public static final double NAKE_BLAST = 2;
-    public static final float NAKE_BANKAI_DAMAGE = 17.12f;
+    public static final float NAKE_BANKAI_DAMAGE = 22.12f; // +5 base damage 2026-12-05, was 17.12f
     public static final double NAKE_BANKAI_BLAST = 3;
     public static final float NAKE_SPEED = 1.6f;
     public static final float COST_CHIKASUMI = 18f;
@@ -536,7 +536,7 @@ public final class CombatStats {
     public static final double FLASH_STING_OVERSHOOT = 1.5;
     public static final float COST_RAIKOBEN = 50f;
     public static final int COOLDOWN_RAIKOBEN = 30 * 20;
-    public static final float RAIKOBEN_DAMAGE = 32.1f;
+    public static final float RAIKOBEN_DAMAGE = 37.1f; // +5 base damage 2026-12-05, was 32.1f
     public static final float RAIKOBEN_SPEED = 1.2f;
     /** Backward speed that throws the wielder about 4 blocks. */
     public static final double RAIKOBEN_RECOIL = 1.1;
@@ -716,7 +716,7 @@ public final class CombatStats {
     /** Bound ends early once the target has taken this much damage since it was bound. */
     public static final float BOUND_BREAK_DAMAGE = 20f;
     /** Dagger: 4.28 damage / 2.4 speed, 250 durability; each hit burns Reiatsu from a player or adds Sealed time to a Hollow. */
-    public static final float DAGGER_DAMAGE = 4.28f;
+    public static final float DAGGER_DAMAGE = 7.28f; // +3 weapon damage 2026-12-05, was 4.28f
     public static final float DAGGER_SPEED = 2.4f;
     public static final int DAGGER_DURABILITY = 250;
     public static final float DAGGER_REIATSU_BURN = 8f;
@@ -765,9 +765,9 @@ public final class CombatStats {
     public static final double TENTOKEN_MAX_SINK = 0.15;
     public static final int TENTOKEN_NUDGE_TICKS = 10;
     /** Shunko Wraps: held damage and speed; the wind burst (special key). */
-    public static final float SHUNKO_DAMAGE = 8.56f;
+    public static final float SHUNKO_DAMAGE = 11.56f; // +3 weapon damage 2026-12-05, was 8.56f
     public static final float SHUNKO_SPEED = 2.6f;
-    public static final float SHUNKO_BURST_DAMAGE = 6.42f;
+    public static final float SHUNKO_BURST_DAMAGE = 11.42f; // +5 base damage 2026-12-05, was 6.42f
     public static final double SHUNKO_BURST_RANGE = 4.0;
     /** Cone half-angle as a cosine (0.5 = 60 degrees either side of the look direction). */
     public static final double SHUNKO_BURST_CONE_COS = 0.5;
@@ -861,7 +861,7 @@ public final class CombatStats {
     // ------------------------------------------------------------------ Training gear (section 16)
 
     /** Bokken: 3 damage (wooden tool material, baseline 2 + the player's 1), vanilla sword speed. Never kills. */
-    public static final float BOKKEN_DAMAGE_BASELINE = 2f;
+    public static final float BOKKEN_DAMAGE_BASELINE = 5f; // +3 weapon damage 2026-12-05, was 2f
     public static final float BOKKEN_SPEED_BASELINE = -2.4f;
     /** Training Dummy: the readout window and how long the name stays after the last hit. */
     public static final int DUMMY_DPS_WINDOW_TICKS = 5 * 20;
@@ -888,13 +888,13 @@ public final class CombatStats {
     /** Bone tools mine this much faster in Hueco Mundo. */
     public static final float BONE_HUECO_MINING_MULTIPLIER = 1.25f;
     /** Bone Knife: 4 damage, fast; +20% Hollow Fragment drops from Hollows it kills. */
-    public static final float BONE_KNIFE_DAMAGE = 4.28f;
+    public static final float BONE_KNIFE_DAMAGE = 7.28f; // +3 weapon damage 2026-12-05, was 4.28f
     public static final float BONE_KNIFE_SPEED = 2.4f;
     public static final float BONE_KNIFE_FRAGMENT_BONUS = 0.2f;
     /** Bone Spear: 5 in melee, 7 thrown; must be drawn this long before it flies. */
-    public static final float BONE_SPEAR_MELEE_DAMAGE = 5.35f;
+    public static final float BONE_SPEAR_MELEE_DAMAGE = 8.35f; // +3 weapon damage 2026-12-05, was 5.35f
     public static final float BONE_SPEAR_SPEED = 1.1f;
-    public static final float BONE_SPEAR_THROWN_DAMAGE = 7.49f;
+    public static final float BONE_SPEAR_THROWN_DAMAGE = 10.49f; // +3 weapon damage 2026-12-05, was 7.49f
     public static final float BONE_SPEAR_THROW_SPEED = 2.0f;
     public static final int BONE_SPEAR_DRAW_TICKS = 10;
     public static final double BONE_SPEAR_GRAVITY = 0.05;

@@ -225,6 +225,8 @@ The cost stays 30 at every stage: the balance check below rests on Bala, not Cer
 | Vasto Lorde class, Espada (tier 4) | 100 | 10 | 40 |
 | Plus soul (use on it with an empty hand; not in Soul Society) | 10 | 0 | 1, and 10 spirit XP |
 
+**Souls (owner request 2026-12-05).** The meal is no longer instant. Every kill a Hollow-path player makes, of any living creature (players only through the normal PvP rules), leaves a soul where it died: a small wisp of soul fire (`HollowSoul`) that lasts 45 s. Only the killer can eat it for the first 5 s, then any Hollow-path player. Walking into it eats it: the meal in the table above (a Hollow by its class; any other creature by max health, 40 / 120 / 300 / 800 = tier 1 / 2 / 3 / 4; under 40 a small meal of half a tier 1 meal and no Devoured points), 2 hunger, and spirit XP of 0.75 x the kill ladder (Hollows by class, others by max health as `PackKillXp`; under 10 health 3, under 40 health 10), so a Hollow levels about 1.75 x as fast from the same kills. No soul from /test exhibits (`bleachmod.gallery`), Upgrade Arsenal Domain mobs, Proving Pit fighters, or deaths without a player killer. Numbers: `HollowSoul`. Plus souls are still eaten by hand, as before.
+
 Devoured points are one more counter in the Combat lane's `PathData`, next to the Quincy's arrows landed. Each meal fires `Quests.trigger(player, ABILITY, "devour", 1)`. There is no hunger penalty: eating is a bonus, never a need.
 
 ### Path rules

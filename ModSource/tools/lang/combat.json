@@ -601,5 +601,9 @@
   "guide.bleachmod.build.surrender_shrine.step.front": "In front of the altar: an Incense Burner, then a Meditation Mat.",
   "guide.bleachmod.build.surrender_shrine.step.pillars": "At each corner, two Vermilion Pillars topped with a Spirit Lantern. The shrine is consecrated when the last block goes in.",
   "guide.bleachmod.build.surrender_shrine.step.offer": "Use your sealed sword on the altar (standing, not sneaking) to lay it on the rest.",
-  "guide.bleachmod.build.surrender_shrine.step.kneel": "Kneel (sneak) on the mat for 10 seconds. Take the blank Asauchi from the altar with an empty hand."
+  "guide.bleachmod.build.surrender_shrine.step.kneel": "Kneel (sneak) on the mat for 10 seconds. Take the blank Asauchi from the altar with an empty hand.",
+  "entity.bleachmod.hollow_soul": "Soul",
+  "message.bleachmod.hollow.soul_eaten": "Soul devoured: +%1$s Devoured (%2$s), +%3$s spirit XP",
+  "test_instance.type.bleachmod.hollow_soul": "Bleach Hollow soul check",
+  "test_instance.description.bleachmod.hollow_soul": "Check: %s"
 }

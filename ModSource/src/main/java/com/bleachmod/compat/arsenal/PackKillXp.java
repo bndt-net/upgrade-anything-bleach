@@ -12,13 +12,14 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 /**
  * Spirit XP for the pack's own enemies (pack audit 2026-12-04): Upgrade Arsenal pays its players renown for a Hollow,
- * so a Reiatsu player is paid spirit XP for a curse, a Chimera Ant or a Titan. Standalone nothing changes: only mobs
- * of the {@code upgradearsenal} namespace count. The amount goes by the mob's BASE max health (before the pack's
+ * so a Reiatsu player is paid spirit XP for a curse, a Chimera Ant or a Titan. Since 2026-12-05 every hostile mob of
+ * any other namespace counts too (vanilla and the rest of the pack); Bleach's own enemies pay their own reward. The amount goes by the mob's BASE max health (before the pack's
  * scaling adds to it), on the Hollow ladder of {@code Progression.xpForTier}; the weakest band and the strongest pay
  * less than a Hollow of that class would, so the mod's own enemies stay the better source. Server only.
  */
 final class PackKillXp {
-    private static final String NAMESPACE = "upgradearsenal";
+    /** Bleach's own enemies (Hollows, captains, Espada) are paid by their own reward, never here. */
+    private static final String OWN_NAMESPACE = "bleachmod";
 
     // The one table of this class. Base max health from (inclusive) -> spirit XP.
     /** Below this base health a kill pays {@link #XP_SMALL}. */
@@ -44,7 +45,8 @@ final class PackKillXp {
             return;
         }
         Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType());
-        if (id == null || !NAMESPACE.equals(id.getNamespace())) {
+        // Every hostile mob of every mod and vanilla pays (owner, 2026-12-05); Bleach's own enemies pay their own reward.
+        if (id == null || OWN_NAMESPACE.equals(id.getNamespace())) {
             return;
         }
         Progression.awardXp(player, xpFor(dead.getAttributeBaseValue(Attributes.MAX_HEALTH)));

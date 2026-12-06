@@ -34,6 +34,8 @@ public final class CombatInit {
 
         NeoForge.EVENT_BUS.addListener(CombatEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onDeath);
+        // a Hollow player's kill leaves its soul (lowest: after anything that cancels the death)
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, HollowSoul::onDeath);
         NeoForge.EVENT_BUS.addListener(MaskMastery::onDeath);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(CombatPotions::onIncomingDamage); // Hollow Ward

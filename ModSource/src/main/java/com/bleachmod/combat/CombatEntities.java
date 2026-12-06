@@ -23,6 +23,11 @@ public final class CombatEntities {
             "training_dummy", TrainingDummy::new, MobCategory.MISC,
             b -> b.sized(0.5f, 1.975f).eyeHeight(1.7775f).clientTrackingRange(10));
 
+    /** The soul a Hollow player's kill leaves behind ({@link HollowSoul}); drawn as soul-fire particles only. */
+    public static final DeferredHolder<EntityType<?>, EntityType<HollowSoul>> HOLLOW_SOUL = REGISTER.registerEntityType(
+            "hollow_soul", HollowSoul::new, MobCategory.MISC,
+            b -> b.sized(0.4f, 0.4f).clientTrackingRange(6).updateInterval(10).noSave());
+
     static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(TRAINING_DUMMY.get(), ArmorStand.createAttributes().build());
     }

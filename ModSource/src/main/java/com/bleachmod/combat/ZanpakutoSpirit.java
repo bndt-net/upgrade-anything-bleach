@@ -13,32 +13,32 @@ import org.jspecify.annotations.Nullable;
  */
 public enum ZanpakutoSpirit {
     ZANGETSU("zangetsu", "zanpakuto_sealed", "zangetsu", "tensa_zangetsu", 0x9FE6FF,
-            Form.of(10f, 1.2f, 0, Technique.GETSUGA, Technique.RUSHING_CUT),
-            Form.of(13f, 2.0f, 0, Technique.GETSUGA_BLACK, Technique.GETSUGA_JUJISHO, Trait.SWIFT, Trait.LONG_SHUNPO)),
+            Form.of(13f, 1.2f, 0, Technique.GETSUGA, Technique.RUSHING_CUT), // +3 weapon damage 2026-12-05, was 10
+            Form.of(16f, 2.0f, 0, Technique.GETSUGA_BLACK, Technique.GETSUGA_JUJISHO, Trait.SWIFT, Trait.LONG_SHUNPO)), // +3 weapon damage 2026-12-05, was 13
     HYORINMARU("hyorinmaru", "hyorinmaru_sealed", "hyorinmaru", "daiguren_hyorinmaru", 0x7FD8FF,
-            Form.of(10f, 1.4f, 0, Technique.ICE_DRAGON, Technique.GUNCHO_TSURARA),
-            Form.of(14f, 1.8f, 0, Technique.RYUSENKA, Technique.SENNEN_HYORO, Trait.ICE_WINGS, Trait.CHILL_ON_HIT)),
+            Form.of(13f, 1.4f, 0, Technique.ICE_DRAGON, Technique.GUNCHO_TSURARA), // +3 weapon damage 2026-12-05, was 10
+            Form.of(17f, 1.8f, 0, Technique.RYUSENKA, Technique.SENNEN_HYORO, Trait.ICE_WINGS, Trait.CHILL_ON_HIT)), // +3 weapon damage 2026-12-05, was 14
     SODE_NO_SHIRAYUKI("sode_no_shirayuki", "sode_no_shirayuki_sealed", "sode_no_shirayuki", "hakka_no_togame", 0xF2FBFF,
-            Form.of(9f, 1.6f, 0, Technique.TSUKISHIRO, Technique.HAKUREN),
-            Form.of(14f, 1.8f, 0, Technique.HAKKA_NO_TOGAME, Technique.SHIRAFUNE)),
+            Form.of(12f, 1.6f, 0, Technique.TSUKISHIRO, Technique.HAKUREN), // +3 weapon damage 2026-12-05, was 9
+            Form.of(17f, 1.8f, 0, Technique.HAKKA_NO_TOGAME, Technique.SHIRAFUNE)), // +3 weapon damage 2026-12-05, was 14
     SENBONZAKURA("senbonzakura", "senbonzakura_sealed", "senbonzakura", "senbonzakura_kageyoshi", 0xFFA6C9,
-            Form.of(8f, 1.6f, 0, Technique.SCATTER, Technique.GOKEI),
-            Form.of(12f, 1.8f, 0, Technique.KAGEYOSHI, Technique.SENKEI)),
+            Form.of(11f, 1.6f, 0, Technique.SCATTER, Technique.GOKEI), // +3 weapon damage 2026-12-05, was 8
+            Form.of(15f, 1.8f, 0, Technique.KAGEYOSHI, Technique.SENKEI)), // +3 weapon damage 2026-12-05, was 12
     ZABIMARU("zabimaru", "zabimaru_sealed", "zabimaru", "hihio_zabimaru", 0xC8463A,
-            Form.of(13f, 1.1f, CombatStats.ZABIMARU_SHIKAI_REACH, Technique.HOWL, Technique.WHIP_SWEEP),
-            Form.of(18f, 1.4f, CombatStats.ZABIMARU_BANKAI_REACH, Technique.HIKOTSU_TAIHO, Technique.HIGA_ZEKKO)),
+            Form.of(16f, 1.1f, CombatStats.ZABIMARU_SHIKAI_REACH, Technique.HOWL, Technique.WHIP_SWEEP), // +3 weapon damage 2026-12-05, was 13
+            Form.of(21f, 1.4f, CombatStats.ZABIMARU_BANKAI_REACH, Technique.HIKOTSU_TAIHO, Technique.HIGA_ZEKKO)), // +3 weapon damage 2026-12-05, was 18
     RYUJIN_JAKKA("ryujin_jakka", "ryujin_jakka_sealed", "ryujin_jakka", "zanka_no_tachi", 0xFF7A1A,
-            Form.of(11f, 1.2f, 0, Technique.FLAME_WAVE, Technique.JOKAKU_ENJO, Trait.BURN_ON_HIT),
-            Form.of(15f, 1.8f, 0, Technique.KYOKUJITSUJIN, Technique.TENCHI_KAIJIN, Trait.ZANJITSU_GOKUI, Trait.EXTRA_DRAIN)),
+            Form.of(14f, 1.2f, 0, Technique.FLAME_WAVE, Technique.JOKAKU_ENJO, Trait.BURN_ON_HIT), // +3 weapon damage 2026-12-05, was 11
+            Form.of(18f, 1.8f, 0, Technique.KYOKUJITSUJIN, Technique.TENCHI_KAIJIN, Trait.ZANJITSU_GOKUI, Trait.EXTRA_DRAIN)), // +3 weapon damage 2026-12-05, was 15
     SHINSO("shinso", "shinso_sealed", "shinso", "kamishini_no_yari", 0xE8E8F0,
-            Form.of(8f, 1.8f, 0, Technique.SHOOT_TO_KILL, Technique.EXTENDING_SWEEP),
-            Form.of(12f, 2.0f, 0, Technique.KAMISHINI_NO_YARI, Technique.BUTO)),
+            Form.of(11f, 1.8f, 0, Technique.SHOOT_TO_KILL, Technique.EXTENDING_SWEEP), // +3 weapon damage 2026-12-05, was 8
+            Form.of(15f, 2.0f, 0, Technique.KAMISHINI_NO_YARI, Technique.BUTO)), // +3 weapon damage 2026-12-05, was 12
     BENIHIME("benihime", "benihime_sealed", "benihime", "benihime_aratame", 0xD0103A,
-            Form.of(9f, 1.6f, 0, Technique.NAKE, Technique.CHIKASUMI_NO_TATE),
-            Form.of(13f, 1.8f, 0, Technique.RESTRUCTURE, Technique.NAKE_BANKAI)),
+            Form.of(12f, 1.6f, 0, Technique.NAKE, Technique.CHIKASUMI_NO_TATE), // +3 weapon damage 2026-12-05, was 9
+            Form.of(16f, 1.8f, 0, Technique.RESTRUCTURE, Technique.NAKE_BANKAI)), // +3 weapon damage 2026-12-05, was 13
     SUZUMEBACHI("suzumebachi", "suzumebachi_sealed", "suzumebachi", "jakuho_raikoben", 0xFFD23A,
-            Form.of(5f, 2.0f, 0, Technique.FLASH_STING, Technique.NIGEKI_KESSATSU, Trait.HOMONKA),
-            Form.of(7f, 2.0f, 0, Technique.JAKUHO_RAIKOBEN, Technique.SHUNKO_STRIKE, Trait.HOMONKA));
+            Form.of(8f, 2.0f, 0, Technique.FLASH_STING, Technique.NIGEKI_KESSATSU, Trait.HOMONKA), // +3 weapon damage 2026-12-05, was 5
+            Form.of(10f, 2.0f, 0, Technique.JAKUHO_RAIKOBEN, Technique.SHUNKO_STRIKE, Trait.HOMONKA)); // +3 weapon damage 2026-12-05, was 7
 
     /** What a released form does on its own while held in the main hand. Applied by {@link FormEffects}. */
     public enum Trait {
