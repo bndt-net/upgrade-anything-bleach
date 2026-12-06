@@ -629,12 +629,13 @@ public final class CombatStats {
     public static final float ACADEMY_XP_MULTIPLIER = 1.10f;
     public static final int ACADEMY_XP_MAX_LEVEL = 10;
 
-    public static final int BONE_DURABILITY = 20;
+    // Hollow Bone matches diamond armour (owner, 2026-12-05); was 20 / 3-7-5-2 / toughness 1.
+    public static final int BONE_DURABILITY = 33;
     public static final int BONE_HEAD = 3;
-    public static final int BONE_CHEST = 7;
-    public static final int BONE_LEGS = 5;
-    public static final int BONE_FEET = 2;
-    public static final float BONE_TOUGHNESS = 1f;
+    public static final int BONE_CHEST = 8;
+    public static final int BONE_LEGS = 6;
+    public static final int BONE_FEET = 3;
+    public static final float BONE_TOUGHNESS = 2f;
     public static final int BONE_ENCHANTABILITY = 10;
     /** Hollow Bone set: damage taken from Hollows times this. */
     public static final float BONE_HOLLOW_DAMAGE_TAKEN = 0.85f;

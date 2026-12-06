@@ -178,6 +178,7 @@ public final class Balance {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Balance::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(Balance::onServerTick);
         NeoForge.EVENT_BUS.addListener(Balance::onServerStopping);
+        ArmorBonus.init();
     }
 
     // ------------------------------------------------------------------ what the other lanes ask for
