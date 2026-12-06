@@ -45,9 +45,9 @@ final class SoulSocietyLayouts {
     static void academyDojo(Builder b) {
         int r = DOJO_WALL;
         int x1 = -DOJO_X, x2 = DOJO_X, z1 = DOJO_Z1, z2 = DOJO_Z2, fy = DOJO_FLOOR, top = DOJO_TOP;
-        BlockState floor = SiteBlocks.seireiteiFloor();
+        BlockState floor = SiteBlocks.ishidatami();
         BlockState gravel = s(Blocks.GRAVEL);
-        Detail.terrace(b, -r, -r, r, r, 12, SoulDetail.footing(), s(Blocks.STONE_BRICKS));
+        Detail.terrace(b, -r, -r, r, r, 12, SiteBlocks.riverStone(), SiteBlocks.riverStone());
 
         // the yard: raked gravel, a paved walk to the steps, moss and soul grass in the corners
         b.columns(-r + 1, -r + 1, r - 1, r - 1, (x, z) -> {
@@ -61,11 +61,11 @@ final class SoulSocietyLayouts {
         b.fill(-1, 0, -r - 1, 1, 0, -r + 1, floor);
 
         // the hall on its plinth
-        b.fill(x1 - 2, 1, z1 - 2, x2 + 2, fy - 1, z2 + 2, SoulDetail.footing());
+        b.fill(x1 - 2, 1, z1 - 2, x2 + 2, fy - 1, z2 + 2, SiteBlocks.riverStone());
         SoulDetail.hall(b, x1, z1, x2, z2, fy, top, 2, 4, Detail.engawa());
         SoulDetail.shojiBand(b, x1, z1, x2, z2, 4, fy + 2, fy + 3);
         SoulDetail.doorway(b, 0, 1, z1, fy + 1, fy + 3);
-        SoulDetail.steps(b, -2, 2, z1 - 3, fy, Blocks.STONE_BRICK_STAIRS, SoulDetail.footing());
+        SoulDetail.steps(b, -2, 2, z1 - 3, fy, SiteBlocks.ishidatamiStairs(), SiteBlocks.riverStone());
         b.set(-2, top - 1, z1 - 1, Detail.paperLantern(true));
         b.set(2, top - 1, z1 - 1, Detail.paperLantern(true));
         b.set(-2, top, z1 - 1, Detail.pinePlanks());
@@ -80,11 +80,12 @@ final class SoulSocietyLayouts {
         b.chest(0, fy + 1, iz2, NORTH, "academy_dojo");
         b.set(-3, fy + 1, iz2, Detail.bonsai());
         b.set(3, fy + 1, iz2, SoulDetail.teapot(NORTH));
+        b.set(4, fy + 1, iz2, SiteBlocks.taikoDrum(NORTH));
         b.fill(-2, fy + 2, z2 - 1, 2, fy + 4, z2 - 1, Detail.pinePlanks());
         b.fill(-1, fy + 3, z2 - 1, 1, fy + 3, z2 - 1, SiteBlocks.mc("black_wool"));
         for (int x : new int[] {ix1, ix2}) {
             Direction in = x < 0 ? EAST : WEST;
-            for (int z = z1 + 2; z <= z2 - 4; z += 2) b.set(x, fy + 1, z, SoulDetail.swordStand(in));
+            for (int z = z1 + 2; z <= z2 - 4; z += 2) b.set(x, fy + 1, z, SiteBlocks.swordRack(in));
             b.fill(x, fy + 3, z1 + 2, x, fy + 3, z2 - 4, SiteBlocks.slab(Detail.pineSlab(), true));
             b.set(x, fy + 4, z1 + 2, SoulDetail.lamp());
             b.set(x, fy + 4, z2 - 4, SoulDetail.lamp());
@@ -106,13 +107,17 @@ final class SoulSocietyLayouts {
         b.set(-10, 1, -10, SoulDetail.teaCup());
         SoulDetail.tsukubai(b, -12, -5);
         Detail.blackPine(b, -12, 12, 6, 1);
-        Detail.blackPine(b, 12, 12, 5, 3);
+        SoulDetail.mapleTree(b, 12, 12, 6);
         Detail.toro(b, -10, 1, 13);
         Detail.toro(b, 10, 1, 13);
         b.set(11, 1, 4, SoulDetail.dryingRack(WEST));
         b.set(12, 1, 4, s(Blocks.HAY_BLOCK));
         b.set(13, 1, 4, SoulDetail.dryingRack(WEST));
         Detail.garden(b, -r + 1, -r + 1, r - 1, r - 1, 0.18, 21, s(Blocks.SHORT_GRASS), s(Blocks.FERN), SiteBlocks.mc("pink_petals"));
+
+        // people (drawn last so the numbers above stay as they were): an instructor before the dummies, a student at the makiwara
+        b.guardHome(0, fy + 1, 3, Site.SOUL_REAPERS, true, 0, fy + 1, 3, Site.POST_RADIUS);
+        b.guardHome(8, 1, -9, Site.SOUL_REAPERS, true, 8, 1, -9, Site.POST_RADIUS);
     }
 
     // ================================================================ Senkaimon shrine
@@ -129,10 +134,10 @@ final class SoulSocietyLayouts {
      */
     static void senkaimonShrine(Builder b) {
         int t = GATE_TERRACE;
-        BlockState floor = SiteBlocks.seireiteiFloor();
-        BlockState stone = SoulDetail.footing();
+        BlockState floor = SiteBlocks.ishidatami();
+        BlockState stone = SiteBlocks.riverStone();
         BlockState frame = SiteBlocks.senkaimonFrame();
-        Detail.terrace(b, -t, -t - 3, t, t, 12, stone, s(Blocks.STONE_BRICKS));
+        Detail.terrace(b, -t, -t - 3, t, t, 12, stone, stone);
 
         // the courtyard: gravel raked round a paved platform, moss at the edges
         b.columns(-t, -t - 3, t, t, (x, z) -> b.set(x, 0, z, Math.abs(x) >= t - 1 || z >= t - 1
@@ -184,7 +189,7 @@ final class SoulSocietyLayouts {
         // the hokora behind the gate: a stone plinth, a dark wooden body, an orange roof; the offerings and the chest
         b.fill(-3, 2, 4, 1, 2, 5, Detail.pinePlanks());
         b.set(-3, 2, 4, SoulDetail.teaCup());
-        b.set(1, 2, 4, s(Blocks.CANDLE));
+        b.set(1, 2, 4, SiteBlocks.incenseBurner(NORTH));
         b.chest(-1, 2, 4, NORTH, "senkaimon_shrine");
         b.fill(-2, 2, 5, 0, 3, 5, Detail.pinePlanks());
         b.set(-1, 3, 5, SiteBlocks.shutter(Detail.pineTrapdoor(), NORTH));
@@ -196,9 +201,13 @@ final class SoulSocietyLayouts {
         SoulDetail.seireiteiWall(b, -t + 1, -t + 4, -t + 1, t - 1, GATE_WALL_H, 0);
         SoulDetail.seireiteiWall(b, t - 1, -t + 4, t - 1, t - 1, GATE_WALL_H, 0);
         Detail.blackPine(b, -6, 7, 5, 1);
-        Detail.blackPine(b, 6, 7, 6, 3);
+        SoulDetail.cedarTree(b, 6, 7, 14);
         SoulDetail.tsukubai(b, 5, -3);
         Detail.garden(b, -t, -t - 3, t, t, 0.2, 31, s(Blocks.SHORT_GRASS), s(Blocks.FERN));
+
+        // two Soul Reapers guard the gate, one either side of the platform's front (drawn last)
+        b.guardHome(-3, 2, -3, Site.SOUL_REAPERS, true, -3, 2, -3, Site.POST_RADIUS);
+        b.guardHome(2, 2, -3, Site.SOUL_REAPERS, true, 2, 2, -3, Site.POST_RADIUS);
     }
 
     // ================================================================ Rukongai village
@@ -215,7 +224,7 @@ final class SoulSocietyLayouts {
      */
     static void rukongaiVillage(Builder b) {
         int r = VILLAGE_R;
-        Detail.terrace(b, -r, -r, r, r, 8, SiteBlocks.soulDirt(), s(Blocks.COBBLESTONE));
+        Detail.terrace(b, -r, -r, r, r, 8, SiteBlocks.soulDirt(), SiteBlocks.riverStone());
         BlockState grass = SiteBlocks.soulGrass();
         BlockState dirt = SiteBlocks.soulDirt();
         b.columns(-r, -r, r, r, (x, z) -> b.set(x, 0, z, pick(b, x, 0, z, 0.15, dirt, 0.1, s(Blocks.COARSE_DIRT), grass)));
@@ -273,8 +282,10 @@ final class SoulSocietyLayouts {
         cropPlot(b, 21, 10);
         cropPlot(b, -21, -10);
 
-        // paper lanterns on posts round the square
+        // paper lanterns on posts round the square; a cedar and a maple at the village's edge
         for (int[] p : new int[][] {{-5, -5}, {5, -5}, {5, 5}, {-5, 5}}) lanternPost(b, p[0], p[1]);
+        SoulDetail.cedarTree(b, -22, 21, 13);
+        SoulDetail.mapleTree(b, 22, -21, 6);
 
         // 2-5 Plus souls
         int souls = 2 + b.random.nextInt(4);
@@ -337,10 +348,13 @@ final class SoulSocietyLayouts {
         b.clearAbove(-hw - 2, -4, hw + 2, d + 2, 1);
         b.fill(-hw, 0, -2, hw, 0, d, SiteBlocks.soulDirt());
         for (int x : new int[] {-hw, hw})
-            for (int z : new int[] {-2, d}) b.set(x, 0, z, s(Blocks.COBBLESTONE));
+            for (int z : new int[] {-2, d}) b.set(x, 0, z, SiteBlocks.riverStone());
         b.air(-hw + 1, 1, -1, hw - 1, top + 6, d - 1);
-        Detail.frameWalls(b, -hw, -2, hw, d, 1, top, post, planks, null, 2 * hw, false);
-        // patched walls: darker pine patches, a few boards gone (never the corner posts)
+        // the shabby huts are all boards; the others have cracked plaster walls patched with boards
+        BlockState infill = shabby ? planks : SiteBlocks.weatheredPlaster();
+        BlockState patch = shabby ? Detail.pinePlanks() : planks;
+        Detail.frameWalls(b, -hw, -2, hw, d, 1, top, post, infill, null, 2 * hw, false);
+        // patched walls: darker patches, a few boards gone (never the corner posts)
         double holes = shabby ? 0.08 : 0.03;
         b.columns(-hw, -2, hw, d, (x, z) -> {
             boolean onX = Math.abs(x) == hw;
@@ -349,7 +363,7 @@ final class SoulSocietyLayouts {
             for (int y = 1; y < top; y++) {
                 double n = b.noise(x, y, z);
                 if (n < holes && y > 1) b.set(x, y, z, Builder.AIR);
-                else if (n < 0.25) b.set(x, y, z, Detail.pinePlanks());
+                else if (n < 0.25) b.set(x, y, z, patch);
             }
         });
         // door, window, shutter
@@ -384,7 +398,7 @@ final class SoulSocietyLayouts {
         int hx = -hw + 2;
         b.set(hx, 0, 1, s(Blocks.CAMPFIRE));
         b.set(hx, 1, 1, SoulDetail.kettle(NORTH));
-        for (int[] q : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) b.set(hx + q[0], 0, 1 + q[1], s(Blocks.COBBLESTONE));
+        for (int[] q : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) b.set(hx + q[0], 0, 1 + q[1], SiteBlocks.riverStone());
         b.fill(1, 1, 0, hw - 1, 1, d - 1, Detail.tatami());
         b.set(hw - 1, 1, d - 1, s(Blocks.DECORATED_POT));
         b.set(-hw + 1, 1, d - 1, s(Blocks.BARREL));
@@ -410,9 +424,9 @@ final class SoulSocietyLayouts {
                 int h = hs[i++];
                 if (h > 0) b.pillar(x, z, 1, h, Detail.strippedPine(Y));
             }
-        b.fill(-2, 1, 3, 1, 1, 3, planks);
+        b.fill(-2, 1, 3, 1, 1, 3, SiteBlocks.weatheredPlaster());
         b.fill(-2, 2, 3, -1, 2, 3, planks);
-        b.fill(-3, 1, -1, -3, 1, 1, planks);
+        b.fill(-3, 1, -1, -3, 1, 1, SiteBlocks.weatheredPlaster());
         b.set(-3, 3, -1, SiteBlocks.stair(SoulDetail.thatchStairs(), EAST, false));
         b.fill(-2, 1, 0, 0, 1, 1, SiteBlocks.slab(SoulDetail.thatchSlab(), false));
         b.set(1, 1, 1, s(Blocks.HAY_BLOCK));
@@ -458,15 +472,15 @@ final class SoulSocietyLayouts {
      * the house, the cellar firing chamber with the Kakaku Cannon in its floor and open air above it up the barrel.
      */
     static void shibaHouse(Builder b) {
-        BlockState stone = s(Blocks.STONE_BRICKS);
+        BlockState stone = SiteBlocks.riverStone();
         BlockState planks = SiteBlocks.rukonPlanks();
         BlockState lantern = SoulDetail.lamp();
 
-        Detail.terrace(b, -18, -14, 18, 18, 12, s(Blocks.STONE), s(Blocks.STONE_BRICKS));
+        Detail.terrace(b, -18, -14, 18, 18, 12, s(Blocks.STONE), SiteBlocks.riverStone());
         b.columns(-18, -14, 18, 18, (x, z) -> b.set(x, 0, z, Math.abs(x) <= 1 && z < -6 ? s(Blocks.DIRT_PATH)
                 : pick(b, x, 0, z, 0.12, SiteBlocks.soulDirt(), 0.05, s(Blocks.COARSE_DIRT), SiteBlocks.soulGrass())));
 
-        // ---- the cellar, dug first: walls of stone brick, a plank floor, the stair down from the house
+        // ---- the cellar, dug first: walls of river stone, a plank floor, the stair down from the house
         int f = -8;
         b.fill(-7, f - 1, 5, 7, 0, 18, stone);
         b.air(-6, f + 1, 7, 6, -1, 17);
@@ -514,11 +528,11 @@ final class SoulSocietyLayouts {
                 b.set(x, barrelTop + 1, z, SiteBlocks.slab(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, false));
             } else if (d <= outer + 1.2) {
                 b.fill(x, 1, z, x, 4, z, stone);
-                b.set(x, 5, z, SiteBlocks.slab(Blocks.STONE_BRICK_SLAB, false));
+                b.set(x, 5, z, SiteBlocks.slab(SiteBlocks.ishidatamiSlab(), false));
                 b.fill(x, barrelTop - 1, z, x, barrelTop, z, s(Blocks.POLISHED_BLACKSTONE_BRICKS));
                 b.set(x, barrelTop - 2, z, s(Blocks.IRON_BLOCK));
             } else if (d <= outer + 2.2) {
-                b.set(x, 1, z, pick(b, x, 1, z, 0.3, s(Blocks.MOSSY_STONE_BRICKS), 0, stone, stone));
+                b.set(x, 1, z, pick(b, x, 1, z, 0.3, s(Blocks.MOSSY_COBBLESTONE), 0, stone, stone));
             }
         });
 
@@ -529,7 +543,7 @@ final class SoulSocietyLayouts {
         b.fill(-hx - 1, 0, -hz - 1, hx + 1, 0, hz + 1, Detail.engawa());
         b.fill(-hx + 1, 0, -hz + 1, hx - 1, 0, hz - 1, planks);
         b.air(-hx + 1, 1, -hz + 1, hx - 1, top, hz - 1);
-        Detail.frameWalls(b, -hx, -hz, hx, hz, 1, top, Detail.pineLog(Y), SiteBlocks.seireiteiWall(), Detail.pinePlanks(), 5, true);
+        Detail.frameWalls(b, -hx, -hz, hx, hz, 1, top, Detail.pineLog(Y), SiteBlocks.weatheredPlaster(), Detail.pinePlanks(), 5, true);
         SoulDetail.shojiBand(b, -hx, -hz, hx, hz, 5, 2, 3);
         Detail.hipRoof(b, -hx, -hz, hx, hz, top + 1, 2, Detail.kawaraStairs(), Detail.kawaraSlab(), Detail.kawara(), Detail.pineStairs());
         SoulDetail.doorway(b, 0, 1, -hz, 1, 3);
@@ -556,7 +570,7 @@ final class SoulSocietyLayouts {
         b.air(4, 0, -1, 5, 0, 1); // the stairwell through the house floor
 
         // ---- the yard: a paved walk between lanterns, a bamboo fence along the front, fireworks stacked to dry
-        for (int z = -14; z <= -hz - 2; z++) b.fill(-1, 0, z, 1, 0, z, Math.abs(z) % 3 == 0 ? SiteBlocks.seireiteiFloor() : s(Blocks.GRAVEL));
+        for (int z = -14; z <= -hz - 2; z++) b.fill(-1, 0, z, 1, 0, z, Math.abs(z) % 3 == 0 ? SiteBlocks.ishidatami() : s(Blocks.GRAVEL));
         b.fill(-1, 0, -hz - 2, 1, 0, -hz - 2, SiteBlocks.stair(Detail.pineStairs(), SOUTH, false));
         for (int x : new int[] {-3, 3}) SoulDetail.tallToro(b, x, 1, -11);
         for (int x = -18; x <= 18; x++) if (Math.abs(x) > 2 && Math.abs(x) < 11) b.set(x, 1, -13, s(Blocks.BAMBOO_FENCE));
@@ -568,7 +582,10 @@ final class SoulSocietyLayouts {
         b.set(8, 1, -10, s(Blocks.BARREL));
         SoulDetail.dryingRack(b.sub(-9, 0, 9, Rotation.NONE, 77), -3, 3, 0);
         Detail.blackPine(b, -16, 14, 6, 1);
-        Detail.blackPine(b, 16, -10, 5, 3);
+        SoulDetail.mapleTree(b, 16, -10, 7);
+        // a stone basin by the maple with a shishi-odoshi tipping into it
+        b.set(12, 1, -10, SoulDetail.koiBasin());
+        SoulDetail.shishiOdoshi(b, 13, -10, WEST);
         Detail.garden(b, -18, -14, 18, 18, 0.1, 51, s(Blocks.SHORT_GRASS), s(Blocks.FERN), s(Blocks.SHORT_GRASS));
         b.set(7, 2, -3, lantern);
 
@@ -592,6 +609,13 @@ final class SoulSocietyLayouts {
                 }
         // tassels at the banner's lower corners
         for (int x : new int[] {-bw, bw}) b.set(x, bottom - 1, 0, SiteBlocks.mc("red_carpet"));
+
+        // Kukaku's two servants (Rukongai folk: Plus souls) at the front walk (drawn last)
+        b.guardHome(-2, 1, -9, Site.PLUS, true, -2, 1, -9, Site.LINGER_RADIUS);
+        b.guardHome(2, 1, -9, Site.PLUS, true, 2, 1, -9, Site.LINGER_RADIUS);
+        // Kukaku herself, down in the firing chamber by her cannon (after the servants)
+        int[] k = Site.KUKAKU_SPOT;
+        b.guardHome(k[0], k[1], k[2], Site.KUKAKU, true, k[0], k[1], k[2], Site.KUKAKU_RADIUS);
     }
 
     static final int SHIBA_BARREL_TOP = 30;
@@ -619,7 +643,7 @@ final class SoulSocietyLayouts {
         b.columns(x0 - 5, -5, x0 + 5, 5, (x, z) -> {
             double d = Math.hypot(x - x0, z) + b.noise(x, 600, z) * 0.8;
             if (d <= 5.0) b.fill(x, 1, z, x, d <= 2.8 ? 3 : d <= 4 ? 2 : 1, z,
-                    pick(b, x, 1, z, 0.3, s(Blocks.COBBLESTONE), 0.2, s(Blocks.MOSSY_COBBLESTONE), rock));
+                    pick(b, x, 1, z, 0.3, SiteBlocks.riverStone(), 0.2, s(Blocks.MOSSY_COBBLESTONE), rock));
         });
         // the forearm: radius 2.4 at the ground, 1.8 at the wrist
         b.columns(x0 - 3, -3, x0 + 3, 3, (x, z) -> {

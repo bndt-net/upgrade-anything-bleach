@@ -54,6 +54,25 @@ CYAN = C("5ad0e6")
 CYAN_D = C("247080")
 BROWN = C("8a5a32")
 BROWN_D = C("4e3018")
+# the release sections each carry their branch colour (SkillBranch.java), so their upkeep, cost, speed and
+# technique nodes read apart: Asauchi steel, Shikai sky blue, Bankai gold on black, Blut blood red,
+# Vollstandig cream light, Clad lime, Completed teal
+ASA = C("b4becc")
+ASA_D = C("6a7486")
+SOUL = C("bfe6ff")
+SHIKAI = C("7fb6f0")
+SHIKAI_D = C("2f5f9e")
+BANKAI = C("f0d27a")
+BLACK = C("2a2632")
+BLACK_M = C("4a4458")
+BLUT = C("d04a5a")
+BLUT_D = C("7a1e2c")
+VOLL = C("f4f0d0")
+VOLL_D = C("b8ae7c")
+LIME = C("b8e05a")
+LIME_D = C("5e7a22")
+TEAL = C("3fb58a")
+TEAL_D = C("1a6a4c")
 
 
 # ---------------------------------------------------------------- table parsing
@@ -65,6 +84,8 @@ def parse():
         branches[m.group(1)] = {"id": m.group(2), "tab": int(m.group(3)), "color": C(m.group(4)), "sealX": int(m.group(5))}
     with open(os.path.join(JAVA, "SkillTree.java"), encoding="utf-8") as f:
         src = f.read()
+    # a node may run on over several lines (".key(...)" on the next one): join those first
+    src = re.sub(r'\n\s*\.', '.', src)
     nodes = []
     for line in src.splitlines():
         m = re.search(r'add\(n\("(\w+)", (\w+), (-?\d+), (-?\d+), (\d+), (\d+), (\d+), (\w+), (-?[\d.]+)\)(.*)\);', line)
@@ -187,6 +208,37 @@ def burst(s, cx, cy, r, col, core=WHITE, spikes=8):
         rr = r if i % 2 == 0 else r - 2
         s.line(cx, cy, round(cx + rr * math.cos(a)), round(cy + rr * math.sin(a)), col)
     s.fill(ellipse_set(cx, cy, 1.6, 1.6), core)
+
+
+def grow(pts, r=1):
+    """Every pixel within r (square) of the given ones: an aura to paint before the shape itself."""
+    out = set()
+    for x, y in pts:
+        for dx in range(-r, r + 1):
+            for dy in range(-r, r + 1):
+                if abs(dx) + abs(dy) <= r + (1 if r > 1 else 0):
+                    out.add((x + dx, y + dy))
+    return out
+
+
+def blade_pts(x0, y0, x1, y1):
+    """The pixels sword() paints between the same two points (blade and hilt)."""
+    out = set()
+    for x, y in line_pts(x0, y0, x1, y1):
+        out.add((x, y))
+        out.add((x + 1, y))
+    return out
+
+
+def flame(s, cx, top, bottom, w, outer, inner, core=None):
+    """A tongue of spirit flame standing on its base: a pointed top, widest a third of the way up."""
+    h = bottom - top
+    s.fill(poly_set([(cx, top), (cx + w, top + h * 0.55), (cx + w - 1, bottom), (cx - w + 1, bottom),
+                     (cx - w, top + h * 0.55)]), outer)
+    s.fill(poly_set([(cx, top + 3), (cx + w - 2, top + h * 0.6), (cx + w - 2, bottom - 1), (cx - w + 2, bottom - 1),
+                     (cx - w + 2, top + h * 0.6)]), inner)
+    if core is not None:
+        s.vline(round(cx), top + 5, bottom - 2, core)
 
 
 def finish(s):
@@ -614,6 +666,523 @@ def icons():
         s.put(4, 12, darken(BROWN, 0.6))
         s.put(8, 11, darken(BROWN, 0.6))
 
+    # Soul Reaper: Asauchi (steel, the nameless sealed sword)
+    @icon
+    def as_bond(s):
+        # a nameless sealed blade, plain iron guard, wrapped in the soul glow of a sword that has begun to listen
+        tip, pommel = (12, 2), (3, 11)
+        blade = [p for p in line_pts(*tip, *pommel)][:7]
+        glow = set()
+        for x, y in blade:
+            glow |= {(x, y), (x + 1, y)}
+        s.fill(grow(glow, 1), C("5a96d0"))
+        sword(s, *tip, *pommel, guard=STEEL_D)
+        for x, y, c in ((14, 6, SOUL), (13, 8, C("5a96d0")), (6, 1, SOUL), (4, 2, C("5a96d0")), (1, 5, SOUL),
+                        (14, 0, C("5a96d0"))):
+            s.put(x, y, c)
+
+    @icon
+    def as_edge(s):
+        # a close-up of a plain katana edge: dark back, steel flat, a wavy temper line and the bright cutting edge
+        for y in range(16):
+            for x in range(16):
+                w = x + y - 15        # across the blade: back (-3) to edge (+2)
+                t = x - y             # along it, the point at the upper right
+                if not (-3 <= w <= 2 and -11 <= t <= 12):
+                    continue
+                if t > 8 and w < -3 + (t - 8):
+                    continue          # the point: the back curves down to meet the edge
+                if t >= 12 and w > 1:
+                    continue
+                if t <= -9:
+                    s.put(x, y, GOLD if w < 0 else GOLD_D)          # the collar (habaki)
+                    continue
+                if w == -3:
+                    col = STEEL_D
+                elif w == 0:
+                    col = WHITE if (t // 2) % 2 == 0 else STEEL     # the temper line
+                elif w >= 1:
+                    col = WHITE if w == 2 else C("e6ecf4")
+                else:
+                    col = STEEL
+                s.put(x, y, col)
+
+    @icon
+    def as_swift(s):
+        # a light blade swung so fast its path still hangs in the air behind it as two swish arcs
+        for r, a0, col in ((10.6, -150, ASA), (7.2, -140, ASA_D)):
+            for k in range(0, 200):
+                a = a0 + (-52 - a0) * k / 199
+                t = math.radians(a)
+                c = col if a > (a0 - 52) / 2 - 10 else darken(col, 0.75)
+                s.put(round(6 + r * math.cos(t)), round(13 + r * math.sin(t)), c)
+        sword(s, 14, 4, 6, 12, guard=STEEL_D)
+        s.put(15, 2, SOUL)
+        s.put(13, 1, SOUL)
+
+    @icon
+    def as_spirit(s):
+        # the inner world: a city of glass towers lying on its side, windows lit, a cloud drifting past
+        wall, lit, win, dark = C("6e86a8"), C("a8bcd8"), C("eaf6ff"), C("34465e")
+        for y0, x1 in ((1, 9), (5, 14), (9, 11), (13, 6)):
+            s.rect(0, y0, x1, y0 + 2, wall)
+            s.hline(0, x1, y0, lit)
+            for x in range(1, x1, 2):
+                s.put(x, y0 + 1, win if (x + y0) % 4 != 1 else dark)
+            s.put(x1 + 1, y0 + 1, lit)                      # the roof mast
+        s.hline(12, 14, 1, WHITE)
+        s.hline(11, 13, 2, C("d8e6f4"))
+
+    # Soul Reaper: Shikai (sky blue, the released sword)
+    @icon
+    def zp_shikai(s):
+        # a released blade, broad and guardless, wrapped in blue spirit pressure
+        blade = poly_set([(5, 4), (10, 1), (10, 10), (5, 10)])
+        s.fill(grow(blade, 1), SHIKAI_D)
+        s.fill(blade, STEEL)
+        s.line(5, 4, 9, 1, WHITE)
+        s.vline(5, 4, 10, WHITE)
+        s.vline(10, 2, 10, STEEL_D)
+        for y in range(11, 15):
+            s.put(7, y, WHITE if y % 2 else STEEL_D)
+            s.put(8, y, STEEL_D if y % 2 else WHITE)
+        for x, y in ((2, 2), (13, 5), (13, 9), (2, 12)):
+            s.put(x, y, SHIKAI)
+
+    @icon
+    def sk_upkeep(s):
+        # Shikai Control: a blue release flame held in a binding ring, and the gold minus of "drains less"
+        flame(s, 7, 0, 14, 4, SHIKAI_D, SHIKAI, WHITE)
+        for cy in (6, 10):
+            for a in range(0, 360, 5):
+                r = math.radians(a)
+                x, y = round(7 + 5 * math.cos(r)), round(cy + 1.4 * math.sin(r))
+                if a < 180 or not s.has(x, y):
+                    s.put(x, y, GOLD if a < 180 else GOLD_D)
+        minus(s, 12, 14, GOLD)
+
+    @icon
+    def sk_tech(s):
+        # a blue crescent of released pressure flung off the blade
+        outer = ellipse_set(7, 8, 6.8, 6.8)
+        inner = ellipse_set(3.6, 11.2, 6.6, 6.6)
+        cres = outer - inner
+        s.fill(cres, SHIKAI)
+        for x, y in cres:
+            if any((x + dx, y + dy) in inner for dx, dy in ((-1, 0), (0, 1), (-1, 1))):
+                s.put(x, y, WHITE)
+            elif any((x + dx, y + dy) not in outer for dx, dy in ((1, 0), (0, -1))):
+                s.put(x, y, SHIKAI_D)
+        for x, y in ((2, 3), (1, 5), (11, 13), (13, 12)):
+            s.put(x, y, light(SHIKAI))
+
+    @icon
+    def sk_shunpo(s):
+        # Released Shunpo: a white tabi foot on a straw sandal, its blue afterimage left behind, and the gold minus
+        foot = ["....WW....",
+                "....WW....",
+                "....WWB...",
+                "....WWWW..",
+                "...WWWWWWW",
+                "...WWWWWWW",
+                "..SSSSSSSS",
+                "..DDDDDDDD"]
+        s.stamp(foot, {"W": WHITE, "B": SHIKAI_D, "S": C("d8bc72"), "D": C("9a7c3a")}, 5, 3)
+        s.hline(9, 14, 8, STEEL)                          # the shaded underside of the tabi
+        for y, x0, ln in ((4, 1, 4), (7, 0, 5), (10, 2, 4)):
+            s.hline(x0, x0 + ln - 1, y, SHIKAI if y != 7 else light(SHIKAI))
+        minus(s, 12, 13, GOLD)
+        minus(s, 12, 14, GOLD_D)
+
+    @icon
+    def sk_cost(s):
+        # Shikai Economy: a drop of blue Reiatsu with a crescent slash in it, and the two gold minuses
+        s.fill(poly_set([(6.5, 1), (11, 7), (10, 11), (6.5, 13), (3, 11), (2, 7)]), SHIKAI_D)
+        s.fill(poly_set([(6.5, 3), (10, 7), (9, 10), (6.5, 12), (4, 10), (3, 7)]), SHIKAI)
+        for x, y in ((8, 5), (9, 6), (9, 7), (9, 8), (8, 9), (7, 10)):
+            s.put(x, y, WHITE)
+        s.put(5, 6, light(SHIKAI, 0.7))
+        minus(s, 12, 13, GOLD)
+        minus(s, 12, 14, GOLD_D)
+
+    @icon
+    def sk_name(s):
+        # Call the Name: a shout bursting over the blade as its name is spoken
+        pts = []
+        for i in range(16):
+            a = -math.pi / 2 + i * math.pi / 8
+            r = 5.6 if i % 2 == 0 else 3.6
+            pts.append((8 + r * math.cos(a) * 1.15, 5 + r * math.sin(a)))
+        s.fill(poly_set(pts), SHIKAI)
+        s.fill(ellipse_set(8, 5, 3.4, 2.6), WHITE)
+        s.vline(8, 3, 5, RED)
+        s.put(8, 7, RED)
+        # the blade beneath, point to the right
+        s.hline(6, 14, 12, WHITE)
+        s.hline(6, 13, 13, STEEL)
+        s.put(15, 12, STEEL)
+        s.vline(5, 11, 14, GOLD)
+        s.hline(1, 4, 12, INK)
+        s.hline(1, 4, 13, BROWN)
+
+    # Soul Reaper: Bankai (gold on black, the final release)
+    @icon
+    def zp_bankai(s):
+        # a black Bankai blade burning gold at the edges, a broken chain hanging from its pommel
+        tip, pommel = (13, 1), (5, 9)
+        pts = line_pts(*tip, *pommel)
+        body = set()
+        for x, y in pts[:6]:
+            body |= {(x, y), (x + 1, y)}
+        s.fill(grow(body, 1), BANKAI)
+        for i, (x, y) in enumerate(pts):
+            if i < 6:
+                s.put(x, y, BLACK_M)
+                s.put(x + 1, y, BLACK)
+            elif i > 6:
+                s.put(x, y, INK)
+                s.put(x + 1, y, RED_D if i % 2 else INK)
+        gx, gy = pts[6]
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, -1), (0, 1), (2, 0), (0, 2), (-2, 0), (0, -2)):
+            s.put(gx + dx, gy + dy, GOLD if abs(dx) + abs(dy) < 2 else GOLD_D)
+        for i, (x, y) in enumerate(((5, 11), (4, 12), (4, 13), (3, 14))):
+            s.put(x, y, STEEL if i % 2 == 0 else STEEL_D)
+
+    @icon
+    def bk_upkeep(s):
+        # Bankai Endurance: a gold pillar of spirit pressure with a black core, standing steady, and the gold minus
+        s.rect(4, 2, 9, 12, BANKAI)
+        s.vline(4, 2, 12, light(BANKAI, 0.5))
+        s.vline(9, 2, 12, GOLD)
+        s.vline(6, 3, 12, BLACK_M)
+        s.vline(7, 3, 12, BLACK)
+        for x, y in ((4, 1), (6, 0), (7, 1), (9, 0)):
+            s.put(x, y, BANKAI)
+        s.put(5, 1, GOLD)
+        s.line(3, 12, 1, 10, GOLD)
+        s.line(10, 12, 12, 10, GOLD)
+        s.hline(1, 11, 13, GOLD_D)
+        minus(s, 12, 14, GOLD)
+
+    @icon
+    def bk_tech(s):
+        # a black crescent rimmed in red, the Bankai's own slash, with gold sparks thrown off it
+        outer = ellipse_set(8, 8, 6.8, 6.8)
+        inner = ellipse_set(11.6, 11.4, 6.4, 6.4)
+        cres = outer - inner
+        s.fill(cres, BLACK)
+        for x, y in cres:
+            if any((x + dx, y + dy) in inner for dx, dy in ((1, 0), (0, 1), (1, 1))):
+                s.put(x, y, RED)
+            elif any((x + dx, y + dy) not in outer for dx, dy in ((-1, 0), (0, -1))):
+                s.put(x, y, BLACK_M)
+        for x, y in ((14, 2), (12, 1), (2, 14), (1, 12), (13, 4)):
+            s.put(x, y, GOLD)
+
+    @icon
+    def bk_speed(s):
+        # the long black Bankai coat streaming back, red-lined and torn at the hem, with gold speed lines
+        coat = poly_set([(10, 1), (13, 1), (14, 5), (13, 14), (11, 12), (9, 14), (7, 11), (4, 13), (5, 9),
+                         (2, 10), (7, 4)])
+        s.fill(coat, BLACK)
+        s.line(9, 3, 5, 10, RED_D)
+        s.line(10, 3, 7, 10, BLACK_M)
+        s.hline(10, 13, 1, WHITE)
+        s.vline(12, 2, 12, BLACK_M)
+        for y, x0 in ((3, 1), (6, 0), (9, 0)):
+            s.hline(x0, x0 + 3 - (y == 9), y, GOLD)
+
+    @icon
+    def zp_burst(s):
+        # Bankai Burst: spirit pressure exploding outward, a gold star of rays round a white shock ring
+        for i in range(12):
+            a = i * 2 * math.pi / 12 + 0.13
+            r = 7.4 if i % 2 == 0 else 5.2
+            s.line(8, 8, round(7.5 + r * math.cos(a)), round(7.5 + r * math.sin(a)), GOLD if i % 2 else BANKAI)
+        ring(s, 7.5, 7.5, 4, WHITE)
+        s.fill(ellipse_set(7.5, 7.5, 2.6, 2.6), BANKAI)
+        s.fill(ellipse_set(7.5, 7.5, 1.2, 1.2), BLACK)
+
+    # Quincy
+    @icon
+    def qb_hiren(s):
+        # Hirenkyaku: a white Quincy boot riding a disc of blue Reishi, and the two gold minuses
+        s.fill(ellipse_set(7, 10.5, 6.2, 2.2), BLUE_D)
+        s.fill(ellipse_set(7, 10, 5, 1.4), BLUE)
+        s.hline(4, 8, 9, light(BLUE, 0.7))
+        s.stamp(["..11..",
+                 "..11..",
+                 "..111.",
+                 ".11111",
+                 "111111"], {"1": WHITE}, 5, 3)
+        s.hline(6, 10, 7, STEEL)
+        speed_lines(s, 0, 2, light(BLUE), 3, 4, 2)
+        minus(s, 12, 13, GOLD)
+        minus(s, 12, 14, GOLD_D)
+
+    @icon
+    def qb_kojaku(s):
+        # Ginrei Kojaku: the great five-pointed bow of light, a bright string ring at its heart
+        cx, cy = 7.5, 8
+        star = [(cx + (7.4 if i % 2 == 0 else 3.4) * math.cos(-math.pi / 2 + i * math.pi / 5),
+                 cy + (7.4 if i % 2 == 0 else 3.4) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)]
+        s.fill(poly_set(star), BLUE_D)
+        inner = [(cx + (x - cx) * 0.7, cy + (y - cy) * 0.7) for x, y in star]
+        s.fill(poly_set(inner), BLUE)
+        s.fill(ellipse_set(cx, cy, 2.2, 2.2), BLUE_D)
+        ring(s, cx, cy, 2.2, WHITE)
+        s.vline(7, 2, 13, WHITE)                       # the string of light drawn through the bow
+        for i in range(5):
+            a = -math.pi / 2 + i * 2 * math.pi / 5
+            s.put(round(cx + 5.4 * math.cos(a)), round(cy + 5.4 * math.sin(a)), light(BLUE, 0.7))
+        s.put(7, 8, light(BLUE, 0.7))
+
+    # Quincy: Blut (blood red)
+    @icon
+    def bl_veins(s):
+        # Blut Vene: a forearm with blue veins standing out under the skin, and the green plus of more health
+        arm = set()
+        for y in range(16):
+            for x in range(16):
+                w, t = x + y - 17, x - y
+                if -3 <= w <= 2 and -11 <= t <= 12:
+                    arm.add((x, y))
+                    s.put(x, y, light(SKIN, 0.3) if w == -3 else SKIN_D if w == 2 else SKIN)
+        for (a, b) in (((3, 14), (6, 11)), ((6, 11), (8, 10)), ((8, 10), (11, 6)), ((11, 6), (14, 4)),
+                       ((8, 10), (10, 11)), ((6, 11), (6, 9)), ((11, 6), (10, 4)), ((10, 8), (12, 9))):
+            for x, y in line_pts(*a, *b):
+                if (x, y) in arm:
+                    s.put(x, y, BLUE_D)
+        for x, y in ((7, 10), (9, 8), (12, 5)):
+            s.put(x, y, BLUE)
+        plus(s, 3, 3, GREEN)
+
+    @icon
+    def bl_anchor(s):
+        # Rooted Blood: a red pillar of hardened blood sunk into the ground on spreading vein roots
+        s.rect(6, 1, 9, 9, BLUT)
+        s.vline(6, 1, 9, light(BLUT, 0.35))
+        s.vline(9, 1, 9, BLUT_D)
+        s.vline(7, 2, 7, light(BLUT, 0.6))
+        s.rect(0, 10, 15, 11, BROWN)
+        s.hline(0, 15, 10, C("b07a48"))
+        for a, b in (((7, 9), (2, 14)), ((7, 10), (5, 15)), ((8, 10), (10, 15)), ((8, 9), (13, 14)),
+                     ((5, 13), (3, 15)), ((11, 12), (13, 12))):
+            s.line(*a, *b, BLUT)
+        s.put(2, 14, BLUT_D)
+        s.put(13, 14, BLUT_D)
+
+    # Quincy: Vollstandig (cream light, wings and a halo)
+    @icon
+    def vs_halo(s):
+        # Halo: the spiked ring of light over a Vollstandig, a small blue cross of the form below, the gold minus
+        for a in range(0, 360, 4):
+            r = math.radians(a)
+            x, y = round(7.5 + 6.6 * math.cos(r)), round(5 + 2.6 * math.sin(r))
+            s.put(x, y, VOLL if a < 180 else VOLL_D)
+            if a < 180:
+                s.put(x, y + 1, BANKAI)
+        for x, y in ((1, 10), (14, 10), (3, 12), (12, 12)):
+            s.put(x, y, VOLL_D)
+        s.vline(7, 10, 14, BLUE)
+        s.hline(5, 9, 11, BLUE)
+        s.put(7, 11, WHITE)
+        minus(s, 12, 14, GOLD)
+
+    @icon
+    def vs_absorb(s):
+        # Reishi Absorption: blue Reishi streaming down into cupped hands, and the two gold minuses
+        s.stamp(["11......11",
+                 "121....121",
+                 "1221..1221",
+                 ".12222221.",
+                 "..122221..",
+                 "...1111..."], {"1": SKIN_D, "2": SKIN}, 2, 8)
+        s.fill(ellipse_set(7, 9.5, 1.6, 1.2), WHITE)
+        for k, (x0, y0) in enumerate(((1, 0), (7, 0), (13, 1))):
+            for i, (x, y) in enumerate(line_pts(x0, y0, 7, 8)):
+                if i % 2 == 0 and y < 8:
+                    s.put(x, y, BLUE if i > 3 else light(BLUE, 0.5))
+        minus(s, 12, 14, GOLD)
+        minus(s, 12, 15, GOLD_D)
+
+    @icon
+    def vs_wings(s):
+        # Wings of Light: the Vollstandig's two great wings of light spread wide round a blue core
+        for flip in (False, True):
+            def X(x):
+                return 15 - x if flip else x
+            wing = poly_set([(X(7), 8), (X(1), 0), (X(0), 4), (X(0), 9), (X(2), 13), (X(6), 12)])
+            s.fill(wing, VOLL)
+            for tip in ((1, 4), (1, 8), (3, 12)):
+                s.line(X(6), 9, X(tip[0]), tip[1], VOLL_D)
+            s.line(X(7), 8, X(1), 1, WHITE)
+        s.vline(7, 6, 14, BLUE)
+        s.vline(8, 6, 14, BLUE_D)
+        s.hline(6, 9, 9, BLUE)
+        s.put(7, 8, WHITE)
+
+    @icon
+    def vs_mantle(s):
+        # Mantle of Light: a hooded cloak of light with the Quincy cross on its breast
+        s.fill(poly_set([(7.5, 1), (10, 2), (11, 5), (14, 14), (1, 14), (4, 5), (5, 2)]), VOLL)
+        s.fill(poly_set([(6, 3), (9, 3), (9, 6), (6, 6)]), C("3a3448"))
+        s.line(5, 7, 3, 13, VOLL_D)
+        s.line(10, 7, 12, 13, VOLL_D)
+        s.hline(1, 14, 14, VOLL_D)
+        s.line(5, 2, 4, 5, WHITE)
+        s.vline(7, 8, 12, BLUE)
+        s.hline(6, 8, 9, BLUE)
+        s.put(7, 9, WHITE)
+
+    @icon
+    def vs_sklaverei(s):
+        # Sklaverei: Reishi torn loose and dragged in from every side to a bright core
+        cx, cy = 7.5, 7.5
+        for i in range(8):
+            a = i * math.pi / 4 + math.pi / 8
+            for r, col in ((7.2, BLUE_D), (6.2, BLUE_D), (4.6, BLUE), (3.6, light(BLUE, 0.6))):
+                s.put(round(cx + r * math.cos(a)), round(cy + r * math.sin(a)), col)
+            s.put(round(cx + 5.6 * math.cos(a + 0.25)), round(cy + 5.6 * math.sin(a + 0.25)), BLUE)
+        s.fill(ellipse_set(cx, cy, 2.2, 2.2), VOLL)
+        s.fill(ellipse_set(cx, cy, 1.2, 1.2), WHITE)
+
+    # Fullbring
+    @icon
+    def fs_hunt(s):
+        # Fragment Hunter: a broken shard of Hollow mask, eye hole and red stripe, and the green plus it gives back
+        s.fill(poly_set([(3, 2), (11, 1), (13, 5), (10, 7), (12, 10), (7, 13), (4, 10), (5, 7), (2, 5)]), BONE)
+        s.fill(poly_set([(6, 4), (9, 4), (9, 6), (6, 6)]), INK)
+        s.line(4, 2, 4, 9, RED)
+        s.line(11, 2, 12, 5, BONE_D)
+        s.line(10, 8, 11, 10, BONE_D)
+        s.hline(5, 8, 11, BONE_D)
+        s.put(7, 3, WHITE)
+        plus(s, 13, 13, GREEN)
+
+    # Fullbring: Clad (lime, the armoured form)
+    @icon
+    def fc_upkeep(s):
+        # Steady Clad: a lime flame held in a dark armour plate, and the gold minus of "drains less"
+        s.fill(poly_set([(3, 1), (11, 1), (12, 4), (11, 12), (3, 12), (2, 4)]), INK)
+        s.fill(poly_set([(4, 2), (10, 2), (11, 4), (10, 11), (4, 11), (3, 4)]), C("3a3a46"))
+        flame(s, 7, 3, 11, 3, LIME_D, LIME, WHITE)
+        s.put(4, 3, LIME)
+        s.put(10, 3, LIME)
+        minus(s, 12, 14, GOLD)
+
+    @icon
+    def fc_rhythm(s):
+        # Fighting Rhythm: an armoured fist inside a lime cycle arrow, and the gold minus of a shorter wait
+        for a in range(100, 400, 6):
+            r = math.radians(a)
+            s.put(round(7.5 + 6.6 * math.cos(r)), round(7.5 + 6.6 * math.sin(r)), LIME)
+        s.stamp(["1..", "11.", "111", "11.", "1.."], {"1": LIME}, 13, 2)
+        for a, b in (((2, 8), (4, 8)), ((4, 8), (6, 4)), ((6, 4), (8, 11)), ((8, 11), (10, 7)), ((10, 7), (12, 8))):
+            s.line(*a, *b, WHITE)
+        s.put(6, 4, LIME)
+        s.put(8, 11, LIME)
+        minus(s, 12, 14, GOLD)
+
+    @icon
+    def fk_own(s):
+        # Own Fullbring: the three things a Fullbring can grow from: a silver cross, an arm, a pair of boots
+        s.vline(3, 0, 6, STEEL)
+        s.hline(1, 5, 2, STEEL)
+        s.put(3, 2, WHITE)
+        s.vline(4, 3, 6, STEEL_D)
+        s.stamp(["1.1.1...",
+                 "121212..",
+                 "1212121.",
+                 "12222221",
+                 "12222221",
+                 ".122221.",
+                 "..1221..",
+                 "..1221.."], {"1": GREEN_D, "2": GREEN}, 8, 0)
+        s.hline(10, 13, 6, light(GREEN))
+        s.stamp(["..111...",
+                 "..121...",
+                 "..121...",
+                 "..1221..",
+                 ".122221.",
+                 "12222221",
+                 "11111111"], {"1": BROWN_D, "2": BROWN}, 2, 9)
+        s.hline(4, 6, 9, GREEN)
+
+    # Fullbring: Completed (teal, white bone-like armour over black)
+    @icon
+    def fp_upkeep(s):
+        # Completed Will: a teal flame round the white cross the power was poured into, and the gold minus
+        flame(s, 7, 1, 14, 5, TEAL_D, TEAL)
+        s.vline(7, 5, 12, WHITE)
+        s.hline(5, 9, 7, WHITE)
+        s.put(7, 7, INK)
+        s.vline(8, 8, 12, STEEL)
+        minus(s, 12, 14, GOLD)
+
+    @icon
+    def fp_cost(s):
+        # Bound Reishi: a teal orb of power bound by a white band, and the two gold minuses
+        orb(s, 7, 7, 5, TEAL)
+        s.line(2, 10, 12, 4, WHITE)
+        s.line(3, 11, 13, 5, STEEL)
+        s.rect(6, 6, 8, 8, INK)
+        s.put(7, 7, TEAL)
+        minus(s, 12, 13, GOLD)
+        minus(s, 12, 14, GOLD_D)
+
+    @icon
+    def fp_speed(s):
+        # Light Step: a white Completed boot trimmed teal, teal speed lines streaming behind it
+        s.stamp(["..1111....",
+                 "..1221....",
+                 "..1221....",
+                 "..1221....",
+                 "..122211..",
+                 ".12222221.",
+                 "1222222221",
+                 "1111111111"], {"1": TEAL_D, "2": WHITE}, 5, 3)
+        s.hline(7, 10, 3, TEAL)
+        s.hline(6, 14, 10, TEAL)
+        speed_lines(s, 0, 5, TEAL, 3, 5, 2)
+
+    @icon
+    def fp_guard(s):
+        # Hardened Form: a white breastplate of bone-like armour, black seams, a teal stone at its heart
+        s.fill(poly_set([(2, 2), (13, 2), (13, 8), (7.5, 14), (2, 8)]), BONE)
+        s.fill(poly_set([(3, 3), (7, 3), (7, 12), (3, 8)]), WHITE)
+        s.line(2, 2, 7, 7, INK)
+        s.line(13, 2, 8, 7, INK)
+        s.vline(7, 7, 13, INK)
+        s.hline(3, 12, 2, BONE_D)
+        s.fill(ellipse_set(7.5, 6.5, 1.3, 1.3), TEAL)
+        s.put(7, 6, light(TEAL, 0.6))
+
+    @icon
+    def fp_true(s):
+        # True Fullbring: a whole body clad in the Completed armour, white plates over black, a teal light round it
+        fig = ["....WW....",
+               "...WWWW...",
+               "...WTTW...",
+               "....WW....",
+               ".WWWBBWWW.",
+               "WWBBBBBBWW",
+               "WB.BBBB.BW",
+               "W..BTTB..W",
+               "T..BBBB..T",
+               "...BBBB...",
+               "...BB.BB..",
+               "..BB...BB.",
+               "..BB...BB.",
+               ".WWW...WWW"]
+        pts = set()
+        for j, row in enumerate(fig):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    pts.add((3 + i, 1 + j))
+        s.fill(grow(pts, 1), TEAL_D)
+        s.stamp(fig, {"W": WHITE, "B": BLACK, "T": TEAL}, 3, 1)
+
     # Hollow (Arrancar): drawn in hollow_skill_icons.py
     from hollow_skill_icons import ICONS as ARRANCAR_ICONS
     d.update(ARRANCAR_ICONS)
@@ -694,6 +1263,113 @@ def seals():
         s.fill(poly_set([(7.5, 6), (10, 8), (7.5, 12), (5, 8)]), GREEN)
         s.put(7, 7, WHITE)
 
+    @seal
+    def asauchi(s):
+        """A nameless sword still in its scabbard, upright, bound with a paper seal; plain iron guard."""
+        paper = C("f0ead6")
+        s.vline(6, 1, 10, BLACK_M)
+        s.vline(7, 1, 10, BLACK)
+        s.vline(8, 1, 10, BLACK)
+        s.hline(6, 8, 0, STEEL_D)
+        s.hline(5, 9, 4, paper)                       # the paper seal round the scabbard
+        s.hline(5, 9, 5, C("cfc6ae"))
+        s.rect(9, 5, 10, 9, paper)                    # and its tag hanging free
+        s.put(10, 7, RED)
+        s.put(9, 6, RED)
+        s.hline(4, 10, 11, STEEL_D)
+        s.hline(4, 6, 11, STEEL)
+        for y in range(12, 15):
+            s.put(6, y, WHITE if y % 2 == 0 else INK)
+            s.put(7, y, INK)
+            s.put(8, y, INK if y % 2 == 0 else WHITE)
+        s.hline(6, 8, 15, STEEL_D)
+
+    @seal
+    def shikai(s):
+        """The sword upright as its name is called, two ribbons of blue wind spiralling up the blade."""
+        s.vline(7, 2, 10, WHITE)
+        s.vline(8, 2, 10, STEEL)
+        s.put(7, 1, WHITE)
+        s.hline(5, 10, 11, GOLD)
+        s.vline(7, 12, 14, INK)
+        s.vline(8, 12, 14, BROWN)
+        for y in range(1, 15):
+            for ph, col in ((0.0, SHIKAI), (math.pi, light(SHIKAI, 0.5))):
+                a = y * 0.75 + ph
+                x = round(7.5 + 5.2 * math.sin(a))
+                if math.cos(a) > 0 or not s.has(x, y):
+                    s.put(x, y, col if math.cos(a) > 0 else SHIKAI_D)
+
+    @seal
+    def bankai(s):
+        """A black blade upright in a gold sunburst, a gold four-point guard."""
+        for i in range(16):
+            a = i * 2 * math.pi / 16
+            r = 7.2 if i % 2 == 0 else 5
+            s.line(round(7.5 + 2.5 * math.cos(a)), round(6.5 + 2.5 * math.sin(a)),
+                   round(7.5 + r * math.cos(a)), round(6.5 + r * math.sin(a)), BANKAI if i % 2 == 0 else GOLD)
+        s.vline(7, 1, 10, BLACK_M)
+        s.vline(8, 1, 10, BLACK)
+        s.put(8, 1, None)
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (2, 0), (0, -1), (1, -1), (0, 1), (1, 1)):
+            s.put(7 + dx, 11 + dy, GOLD)
+        s.put(4, 11, GOLD_D)
+        s.put(11, 11, GOLD_D)
+        s.vline(7, 13, 14, INK)
+        s.vline(8, 13, 14, RED_D)
+
+    @seal
+    def blut(s):
+        """The Quincy ring in blood red, a branching vein tree inside it in place of the pentacle, blue at the heart."""
+        ring(s, 7.5, 7.5, 6.5, BLUT)
+        for i in range(5):
+            a = -math.pi / 2 + i * 2 * math.pi / 5
+            mx, my = round(7.5 + 2.8 * math.cos(a)), round(7.5 + 2.8 * math.sin(a))
+            s.line(7, 7, mx, my, BLUT_D)
+            for d in (-0.38, 0.38):
+                s.line(mx, my, round(7.5 + 5.4 * math.cos(a + d)), round(7.5 + 5.4 * math.sin(a + d)), BLUT)
+        s.fill(ellipse_set(7.5, 7.5, 1.4, 1.4), BLUE)
+        s.put(7, 7, WHITE)
+
+    @seal
+    def vollstandig(s):
+        """A halo over two spread wings of light, a blue cross for the body between them."""
+        s.fill(ellipse_set(7.5, 2, 4.4, 1.6), BANKAI)
+        s.fill(ellipse_set(7.5, 1.8, 2.6, 0.7), None)
+        for flip in (False, True):
+            def X(x):
+                return 15 - x if flip else x
+            s.fill(poly_set([(X(7), 7), (X(1), 4), (X(0), 8), (X(2), 12), (X(6), 11)]), VOLL)
+            s.line(X(6), 8, X(1), 8, VOLL_D)
+            s.line(X(6), 9, X(2), 11, VOLL_D)
+            s.line(X(7), 7, X(1), 4, WHITE)
+        s.vline(7, 5, 14, BLUE)
+        s.vline(8, 5, 14, BLUE_D)
+        s.hline(5, 10, 8, BLUE)
+
+    @seal
+    def clad(s):
+        """The Fullbring gem set into a dark armour plate, lime light running down its seams."""
+        s.fill(poly_set([(2, 2), (13, 2), (13, 9), (7.5, 14), (2, 9)]), INK)
+        s.fill(poly_set([(3, 3), (12, 3), (12, 9), (7.5, 13), (3, 9)]), C("3a3a46"))
+        s.hline(3, 12, 3, LIME)
+        s.line(3, 10, 7, 13, LIME_D)
+        s.line(12, 10, 8, 13, LIME_D)
+        s.fill(poly_set([(7.5, 4), (10.5, 7.5), (7.5, 11), (4.5, 7.5)]), LIME_D)
+        s.fill(poly_set([(7.5, 5), (9, 7), (7.5, 9), (6, 7)]), LIME)
+        s.put(7, 6, WHITE)
+
+    @seal
+    def completed(s):
+        """A teal stone in a four-pointed star of white bone-like armour, black seams between its plates."""
+        s.fill(poly_set([(7.5, 0), (9.5, 5.5), (15, 7.5), (9.5, 9.5), (7.5, 15), (5.5, 9.5), (0, 7.5), (5.5, 5.5)]), BONE)
+        s.fill(poly_set([(7.5, 0), (7.5, 7.5), (0, 7.5), (5.5, 5.5)]), WHITE)
+        for a, b in (((5, 5), (7, 7)), ((10, 5), (8, 7)), ((5, 10), (7, 8)), ((10, 10), (8, 8))):
+            s.line(*a, *b, INK)
+        s.fill(poly_set([(7.5, 5), (10, 7.5), (7.5, 10), (5, 7.5)]), TEAL_D)
+        s.fill(poly_set([(7.5, 6), (9, 7.5), (7.5, 9), (6, 7.5)]), TEAL)
+        s.put(7, 7, light(TEAL, 0.6))
+
     from hollow_skill_icons import SEALS as ARRANCAR_SEALS
     d.update(ARRANCAR_SEALS)
     return d
@@ -765,7 +1441,7 @@ def intersect(p1, p2, p3, p4):
 def preview(branches, nodes, path):
     S = 2  # preview scale
     tabs = sorted({n["tab"] for n in nodes})
-    names = {0: "ZANKENSOKI ARTS", 1: "HOLLOWFICATION", 2: "QUINCY", 3: "FULLBRING", 4: "HOLLOW (ARRANCAR)"}
+    names = {0: "ZANKENSOKI ARTS", 1: "SOUL REAPER", 2: "QUINCY", 3: "FULLBRING", 4: "HOLLOW"}
     panels = []
     for tab in tabs:
         on = [n for n in nodes if n["tab"] == tab]

@@ -42,10 +42,6 @@ TIER = {
 }
 
 
-def mixr(m, other, t):
-    return [mix(m[min(i, len(m) - 1)], other[min(i, len(other) - 1)], t) for i in range(max(len(m), len(other)))]
-
-
 # ============================================================================ geometry helpers
 def iso_box(s, O, L, W, H, top, end, front):
     """Box seen from above-left: top face spanned by L (length, up-right) and W (depth, down-right),
@@ -93,162 +89,104 @@ def shift(shape, dx, dy):
     return {(x + dx, y + dy) for (x, y) in shape}
 
 
-def centre(shape, cx=15.5, cy=15.5):
-    xs = [p[0] for p in shape]
-    ys = [p[1] for p in shape]
-    dx = int(round(cx - (min(xs) + max(xs)) / 2.0))
-    dy = int(round(cy - (min(ys) + max(ys)) / 2.0))
-    return shift(shape, dx, dy)
-
-
-def paint_set(s, shape, fn):
-    for (x, y) in shape:
-        c = fn(x, y)
-        if c is not None:
-            s.put(x, y, c)
-
-
 # ============================================================================ materials
+# ---------------------------------------------------------------------------- materials
 def raw_spirit_steel():
-    """Rough pale-blue ore lump (like vanilla raw iron), stony pits and icy glints."""
+    """Refresh: a raw ore lump in the manner of vanilla raw iron. Rounded nodules of blue-grey rock, each
+    lit from the top-left and set off from the one behind by its own shaded edge, a few pits, and three
+    icy spirit-steel crystals jutting out of it (what tells it from the other raw ores at a glance)."""
     s = Sprite(32)
-    blob = set()
-    for (cx, cy, rx, ry) in [(15, 17, 10, 8), (10, 13, 6, 5.5), (20, 12, 6.5, 5.5), (22, 20, 6, 5), (9, 21, 5.5, 4.5)]:
-        blob |= ellipse_set(cx, cy, rx, ry)
-    rng = random.Random(41)
-    # chip the rim so it reads as broken rock
-    rim = [p for p in blob if any((p[0] + dx, p[1] + dy) not in blob for dx, dy in N4)]
-    for p in rim:
-        if rng.random() < 0.3:
-            blob.discard(p)
-    shade_set(s, blob, RAW, base=2.2, cx=15, cy=15, r=9, spread=1.7)
-    # lumps: lit top-left arcs on sub-nodules
-    for (cx, cy, r) in [(10, 12, 3.5), (20, 11, 3.5), (15, 18, 4), (22, 20, 3)]:
-        for (x, y) in ellipse_set(cx, cy, r, r):
-            if (x, y) in blob and r - 1.2 < math.hypot(x - cx, y - cy) <= r:
-                l = lit(x, y, cx, cy, r)
-                if l > 0.3:
-                    s.put(x, y, RAW[1])
-                elif l < -0.4:
-                    s.put(x, y, RAW[4])
-    for _ in range(14):                                   # stony pits
-        x, y = rng.choice(sorted(blob))
-        if all((x + dx, y + dy) in blob for dx, dy in N4):
-            s.put(x, y, C("4a5262"))
-    for (x, y) in [(9, 11), (19, 10), (14, 17), (23, 18), (12, 22), (17, 14)]:   # icy crystal glints
-        if (x, y) in blob:
-            s.put(x, y, POL[0])
-            if (x + 1, y + 1) in blob:
-                s.put(x + 1, y + 1, CYAN[3])
-    s.outline(OUT)
-    return s
-
-
-def ingot_faces(m, sheen=True):
-    def top(a, b):
-        lvl = 1.6 - 0.8 * (1 - a) + 0.6 * b
-        if b > 0.85:
-            lvl = 0.3                                     # lit front bevel
-        elif a < 0.06:
-            lvl = 0.6
-        if sheen and abs((a * 1.0 - b * 0.55) - 0.32) < 0.06:
-            lvl -= 1.2
-        return T(m, lvl)
-
-    def end(a, b):
-        return T(m, 2.6 + 0.6 * b - (0.8 if a < 0.2 else 0))
-
-    def front(a, b):
-        return T(m, 3.4 + 0.6 * b + (0.5 if a > 0.85 else 0) - (0.4 if b < 0.2 else 0))
-    return top, end, front
+    for (cx, cy, rx, ry) in [(12, 12, 6.0, 5.0), (20, 11, 5.5, 4.6), (16, 19, 9.0, 6.0), (24.5, 20, 4.8, 4.2),
+                             (8, 20, 4.6, 4.0)]:
+        pts = {(x, y) for (x, y) in ellipse_set(cx, cy, rx, ry) if abs(x - cx) / rx + abs(y - cy) / ry <= 1.3}
+        part(s, pts, RW, 1, 4, curve=0.3)
+    for (x, y) in [(11, 13), (19, 12), (14, 21), (21, 20), (8, 21)]:      # pits: a dark dent, its lower lip lit
+        s.put(x, y, RW[0])
+        s.put(x + 1, y + 1, RW[4])
+    rock = dict(s.px)
+    prism(s, (10, 9), -38, 8, 1.8, CY)
+    prism(s, (19, 8), 12, 9, 2.1, CY)
+    prism(s, (25, 17), 62, 6.5, 1.6, CY)
+    R.finish_item(s, RW, CY)
+    del rock
+    return recentre(s)
 
 
 def spirit_steel_ingot():
+    """Refresh: two pale polished spirit steel ingots stacked crosswise (the upper one turned a quarter), so the
+    icon steps up in a silhouette none of the other ingots share. Each is lit on its top with a crisp bright
+    arris and outlined on its own, so the two read apart; a stamped diamond and a glint on the upper one."""
     s = Sprite(32)
-    t, e, f = ingot_faces(POL)
-    iso_box(s, (3, 14), (16, -7), (8, 4), 5, t, e, f)
-    s.outline(OUT)
-    s.put(9, 13, POL[0])
-    s.put(10, 13, POL[0])
-    s.put(10, 12, POL[0])
-    return s
-
-
-def crystal(s, base, ang, length, w, m):
-    """One hexagonal prism with a pointed tip. ang in degrees from straight up (positive = right)."""
-    a = math.radians(ang)
-    ax, ay = math.sin(a), -math.cos(a)          # along
-    px, py = -ay, ax                             # across (to the right of travel)
-    pts = {}
-    for y in range(32):
-        for x in range(32):
-            dx, dy = x - base[0], y - base[1]
-            t = dx * ax + dy * ay
-            q = dx * px + dy * py
-            if t < 0 or t > length:
-                continue
-            lim = w if t < length - w * 1.3 else (length - t) / 1.3
-            if abs(q) <= lim + 0.25:
-                pts[(x, y)] = (t / length, q / max(w, 0.5))
-    for (x, y), (t, q) in pts.items():
-        lvl = 2.2 + 0.7 * q - 0.6 * t
-        if abs(q) < 0.22:
-            lvl = 1.0 - 0.6 * t                # bright central ridge
-        elif q < -0.6:
-            lvl = 1.6
-        if t > 0.93:
-            lvl = 0.2
-        s.put(x, y, T(m, lvl))
-    return set(pts)
+    top, front, end = slab((3, 22), (16, -8), (8, 4), 4, inset=0.8)
+    ft, ff, fe = faces_fill(s, top, front, end, SP, top_k=(2, 4), front_k=(1, 1), end_k=(2, 2))
+    for p in ft:
+        if (p[0], p[1] + 1) in ff:
+            s.put(*p, SP[4])
+    up = Sprite(32)
+    top2, front2, end2 = slab((7, 14), (5, -2.5), (12, 6), 4, inset=0.8)
+    g2t, g2f, g2e = faces_fill(up, top2, front2, end2, SP, top_k=(3, 5), front_k=(1, 2), end_k=(2, 3))
+    for p in g2t:
+        if (p[0], p[1] + 1) in g2f or (p[0], p[1] + 1) in g2e:
+            up.put(*p, SP[5])
+    cx = int(round(sum(q[0] for q in top2) / 4.0))
+    cy = int(round(sum(q[1] for q in top2) / 4.0))
+    for (dx, dy) in [(-1, 0), (0, -1), (1, 0), (0, 1)]:
+        up.put(cx + dx, cy + dy, SP[1] if dx + dy < 0 else SP[5])
+    up.put(cx, cy, SP[3])
+    R.finish_item(up, SP)
+    s.px.update(up.px)
+    R.finish_item(s, SP)
+    return recentre(s)
 
 
 def condensed_reishi():
+    """Refresh: Reishi pressed into one dense double-pointed crystal (not the spray of the Reishi crystal),
+    a bright core line down its length, and three small sparkles round it."""
     s = Sprite(32)
-    shape = set()
-    shape |= crystal(s, (8, 27), -32, 15, 3.0, CYAN)
-    shape |= crystal(s, (23, 27), 30, 14, 3.0, CYAN)
-    shape |= crystal(s, (15, 28), 2, 24, 4.2, CYAN)
-    shape |= crystal(s, (11, 28), -12, 10, 2.4, CYAN)
-    shape |= crystal(s, (20, 28), 16, 9, 2.2, CYAN)
-    # dense base: a dark rooted cluster
-    for x in range(7, 25):
-        for y in (27, 28):
-            if abs(x - 15.5) < 9 - (y - 27) * 2:
-                s.put(x, y, CYAN[5] if (x + y) % 3 else CYAN[4])
-    s.outline(C("06243e"))
-    s.outline(C("6ae8ff", 90))
-    for (x, y) in [(5, 9), (26, 6), (27, 16), (4, 18)]:
-        s.put(x, y, C("aaf6ff", 200))
+    prism(s, (16, 16), 38, 13, 4.6, CY, tip=1.1)
+    prism(s, (16, 16), 218, 11, 4.6, CY, tip=1.1)
+    # the condensed core: a pale line along the crystal's axis
+    a = math.radians(38)
+    for k in range(-7, 9):
+        x, y = int(round(16 + math.sin(a) * k)), int(round(16 - math.cos(a) * k))
+        if s.has(x, y):
+            s.put(x, y, CY[5] if k % 4 else CY[4])
+    R.finish_item(s, CY)
+    for (x, y, b) in [(7, 8, True), (25, 23, False), (26, 7, False)]:
+        sparkle(s, x, y, CY, b)
     return s
 
 
 def forge_tongs():
-    """Long iron tongs held diagonally: two reins from the bottom-left, a rivet, curved jaws."""
+    """Refresh: smith's tongs held diagonally, two iron reins crossing in an X at a rivet, leather-wrapped grips
+    at the bottom-left and curved jaws at the top-right pinching a small glowing billet."""
     s = Sprite(32)
-    arm1 = thick_path([(6, 30), (13, 21), (19, 14), (21, 9), (24, 4)])
-    arm2 = thick_path([(1, 25), (10, 18), (19, 14), (25, 12), (29, 8)])
-    for p in arm1:
-        s.put(*p, IRON[2])
-        s.put(p[0] + 1, p[1], IRON[4])
-    for p in arm2:
-        s.put(*p, IRON[1])
-        s.put(p[0], p[1] + 1, IRON[3])
-    # jaws: thicker, darkened by heat
-    for (x, y) in [(22, 6), (23, 5), (24, 4), (25, 3), (26, 10), (27, 9), (28, 8), (29, 7)]:
-        s.put(x, y, DARK[2])
-        s.put(x + 1, y, DARK[4])
-    for (x, y) in [(25, 4), (26, 4), (28, 7), (28, 6)]:
-        s.put(x, y, C("e8743a"))                         # last of the heat on the tips
-    # rivet
-    for (x, y) in ellipse_set(19, 14, 1.6, 1.6):
-        s.put(x, y, IRON[3])
-    s.put(18, 13, IRON[0])
-    s.put(19, 14, IRON[4])
-    # leather grips on the reins
-    for (x, y) in [(6, 29), (7, 28), (8, 27), (2, 24), (3, 23), (4, 22)]:
-        s.put(x, y, WOOD[3])
-        s.put(x + 1, y, WOOD[4])
-    s.outline(OUT)
+
+    def centre(u, sign):
+        if u <= 34:
+            return sign * 4.0 * (34 - u) / 30.0
+        return -sign * min(3.0, (u - 34) / 5.0) + (sign * (u - 49) * 0.9 if u > 49 else 0)
+
+    for sign, top_ in ((-1, False), (1, True)):
+        sh = in_uv(lambda u, v, sg=sign: 4 <= u <= 56 and abs(v - centre(u, sg)) <= 1.0)
+        for (x, y) in sh:
+            u, v = uv(x, y)
+            c = centre(u, sign)
+            if u <= 14:
+                s.put(x, y, LE[3] if v < c else LE[1] if (u % 3) else LE[0])
+            elif u >= 48:
+                s.put(x, y, DK[4] if v < c else DK[2])
+            else:
+                s.put(x, y, (IR[4] if top_ else IR[3]) if v < c else IR[1])
+    billet = in_uv(lambda u, v: 52 <= u <= 60 and abs(v) <= 2)
+    for (x, y) in billet:
+        u, v = uv(x, y)
+        s.put(x, y, HOT[4] if abs(v) < 1 and 54 <= u <= 58 else HOT[3] if v < 1 else HOT[2])
+    rx, ry = xy(34, 0)
+    for (x, y) in ((rx, ry), (rx + 1, ry), (rx, ry + 1), (rx + 1, ry + 1)):
+        s.put(x, y, IR[2])
+    s.put(rx, ry, IR[5])
+    R.finish_item(s, IR, LE, DK, HOT)
     return s
 
 
@@ -257,266 +195,270 @@ PIPS = {1: [0.5], 2: [0.38, 0.62], 3: [0.3, 0.5, 0.7], 4: [0.24, 0.41, 0.59, 0.7
 
 
 def temper_billet(n):
-    """Thick steel bar with a tier-material inlay along its top and n tier pips on its face."""
+    """Refresh: a long, thick square-section steel bar. Its cut end shows the tier material folded into its
+    core, and n thin bands of the tier material wrap round it, each standing a pixel proud of the bar, so
+    the tier can be counted at a glance (1 band for Hollow bone up to 5 for the Vasto core)."""
     s = Sprite(32)
-    tm = TIER[n]
-    pt, pe, pf = ingot_faces(IRON, sheen=False)
-
-    def top(a, b):
-        if 0.3 < b < 0.72 and 0.08 < a < 0.92:
-            return T(tm, 1.0 + 1.2 * (b - 0.3) / 0.42 - 0.5 * (1 - a))
-        return pt(a, b)
-
-    def front(a, b):
-        for c in PIPS[n]:
-            if abs(a - c) < 0.035 and 0.3 < b < 0.75:
-                return T(tm, 1.4)
-        return pf(a, b)
-    iso_box(s, (2, 16), (20, -9), (6, 3), 5, top, pe, front)
-    s.outline(OUT)
-    return s
+    tm = TIER_R[n]
+    A, L, W, H = (3, 20), (23, -11.5), (5, 2.5), 5
+    top, front, end = slab(A, L, W, H, inset=0.5)
+    ft, ff, fe = faces_fill(s, top, front, end, IR, top_k=(3, 4), front_k=(1, 2), end_k=(2, 3))
+    for p in ft:                                                   # crisp lit arris along the front edge
+        if (p[0], p[1] + 1) in ff:
+            s.put(*p, IR[5])
+    core = {p for p in fe if all((p[0] + dx, p[1] + dy) in fe for dx, dy in N4)}
+    R.soft_shade(s, core, tm, 2, 4)
+    uL = _unit(L)
+    ln = math.hypot(*L)
+    for c in PIPS[n]:
+        k = 3.0 + c * (ln - 6.0)
+        x0, y0 = A[0] + uL[0] * k, A[1] + uL[1] * k - H - 1
+        a = (round(x0), round(y0))
+        b = (round(x0 + W[0]), round(y0 + W[1]))
+        cc = (b[0], b[1] + H + 1)
+        for q in line_pts(*a, *b):
+            s.put(*q, tm[4] if q == a else tm[3])
+        for q in line_pts(*b, *cc)[1:]:
+            s.put(*q, tm[1])
+    R.finish_item(s, IR, tm)
+    return recentre(s)
 
 
 def temper_plate(n):
-    """Thin hammered plate, the tier material folded into the steel; n pips on its edge."""
+    """Refresh: a thin hammered steel plate with the tier material folded through it (a light tint), one
+    corner folded back so the tier core shows on the flap, and n round tier studs set in a row down its
+    middle, so the tier can be counted at a glance."""
     s = Sprite(32)
-    tm = TIER[n]
-    m = mixr(IRON, tm, 0.55)
-
-    def top(a, b):
-        lvl = 1.8 - 0.8 * (1 - a) + 0.8 * b
-        # hammer dimples: a lit rim on their top-left, shadow bottom-right
-        for (ca, cb) in [(0.2, 0.3), (0.45, 0.55), (0.7, 0.3), (0.3, 0.8), (0.8, 0.75), (0.58, 0.12)]:
-            d = math.hypot((a - ca) * 2.2, b - cb)
-            if d < 0.16:
-                lvl += 1.0 if (a - ca) + (b - cb) > 0 else -0.9
-        if b > 0.9:
-            lvl = 0.4
-        # folded-steel grain lines
-        if abs(((a * 3 + b * 1.4) % 1.0) - 0.5) < 0.05:
-            lvl += 0.6
-        return T(m, lvl)
-
-    def end(a, b):
-        return T(m, 3.0)
-
-    def front(a, b):
-        for c in PIPS[n]:
-            if abs(a - c) < 0.03:
-                return T(tm, 0.6)
-        return T(m, 3.6 + (0.6 if a > 0.85 else 0))
-    iso_box(s, (2, 15), (18, -8), (11, 6), 2, top, end, front)
-    s.outline(OUT)
-    return s
+    tm = TIER_R[n]
+    base = mix(IR[3], tm[2], 0.3)
+    pm = R.soft_ramp("%02x%02x%02x" % base[:3], 6, spread=0.42)
+    A, L, W, H = (3, 15), (19, -9.5), (11, 5.5), 2
+    top, front, end = slab(A, L, W, H)
+    ft, ff, fe = faces_fill(s, top, front, end, pm, top_k=(3, 4), front_k=(1, 2), end_k=(2, 2))
+    for p in ft:
+        if (p[0], p[1] + 1) in ff:
+            s.put(*p, pm[5])                                       # the lit front edge of the plate
+    for (cx, cy) in [(9, 10), (15, 8), (12, 16), (20, 12)]:        # hammer dimples, concave
+        for (dx, dy, k) in [(-1, 0, 2), (0, -1, 2), (1, 0, 4), (0, 1, 4)]:
+            if (cx + dx, cy + dy) in ft:
+                s.put(cx + dx, cy + dy, pm[k])
+    Ct = top[2]
+    uL, uW = _unit(L), _unit(W)
+    P, Q = _add(Ct, uL, -8), _add(Ct, uW, -6)
+    Cf = (P[0] + Q[0] - Ct[0], P[1] + Q[1] - Ct[1])
+    edge = set(line_pts(round(P[0]), round(P[1]), round(Q[0]), round(Q[1])))
+    cut = poly_set([Ct, P, Q]) - edge
+    for p in list(s.px):
+        if p in cut or (p not in ft and any((p[0], p[1] - k) in cut for k in range(1, H + 2))):
+            s.put(*p, None)
+    flap = poly_set([P, Q, Cf])
+    R.soft_shade(s, flap, tm, 1, 3)
+    for p in flap:                                                 # its shadow falls on the plate
+        for q in ((p[0] + 1, p[1]), (p[0], p[1] + 1)):
+            if q in ft and q not in flap and q not in edge and s.has(*q):
+                s.put(*q, pm[1])
+    for p in edge:
+        s.put(*p, tm[4])                                           # the lit crease
+    row = _add(top[0], uW, math.hypot(*W) * 0.32)
+    k0 = (math.hypot(*L) - 2 - (n - 1) * 3.6) / 2.0
+    for i in range(n):
+        k = k0 + i * 3.6
+        x, y = int(round(row[0] + uL[0] * k)), int(round(row[1] + uL[1] * k))
+        s.put(x, y, tm[4])
+        s.put(x + 1, y, tm[2])
+        s.put(x, y + 1, tm[2])
+        s.put(x + 1, y + 1, tm[1])
+        for q in ((x + 2, y + 1), (x + 1, y + 2), (x + 2, y + 2)):
+            if q in ft:
+                s.put(*q, pm[1])
+    R.finish_item(s, pm, tm)
+    return recentre(s)
 
 
 # ============================================================================ fittings
 def tsuba_blank():
-    """Rough steel disc, gold flecks hammered in, a punched centre mark."""
+    """Refresh: a roughly forged disc, an uneven octagon with flat hammer facets round a domed middle and its
+    thickness showing, gold flecks hammered in and the blade slot punched as a mark, not yet cut."""
     s = Sprite(32)
-    rng = random.Random(77)
-    cx, cy = 15.5, 15.5
-    disc = set()
-    for y in range(32):
-        for x in range(32):
-            a = math.atan2(y - cy, x - cx)
-            r = 11.2 + 0.9 * math.sin(a * 5 + 1) + 0.5 * math.sin(a * 11)
-            if math.hypot(x - cx, y - cy) <= r:
-                disc.add((x, y))
-    shade_set(s, disc, DULL, base=2.4, cx=cx, cy=cy, r=11, spread=1.4)
-    for (x, y) in sorted(disc):
-        h = hval(x, y, 5)
-        if h < 0.1 and s.get(x, y) not in (DULL[0], DULL[5]):
-            s.put(x, y, DULL[4])                          # scale pits
-        elif h > 0.93:
-            s.put(x, y, GOLD[1] if h > 0.97 else GOLD[2])  # gold flecks
-    for _ in range(6):
-        x, y = rng.randrange(8, 24), rng.randrange(8, 24)
-        if (x, y) in disc:
-            s.put(x, y, GOLD[1])
-            s.put(x + 1, y + 1, GOLD[3])
-    # punched slot outline (not yet cut)
-    for y in range(12, 20):
-        s.put(15, y, DULL[5])
-        s.put(16, y, DULL[3])
-    s.outline(OUT)
+    cx, cy = 15.0, 14.5
+    pts = []
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        r = 11.5 + (0.9, -0.6, 0.4, -0.8, 0.7, -0.4, 0.2, -0.9)[k]
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    disc = poly_set(pts)
+    for p in {(x + 1, y + 2) for (x, y) in disc} - disc:             # the thickness, seen below-right
+        s.put(*p, DL[1])
+    for k in range(8):
+        a0, a1 = pts[k], pts[(k + 1) % 8]
+        mx, my = (a0[0] + a1[0]) / 2 - cx, (a0[1] + a1[1]) / 2 - cy
+        f = (-mx - my) / (math.hypot(mx, my) * 1.414)
+        wedge = poly_set([(cx, cy), a0, a1]) & disc
+        sh = 4 if f > 0.5 else 3 if f > -0.1 else 2 if f > -0.7 else 1
+        for p in wedge:
+            s.put(*p, DL[sh])
+    dome = {p for p in disc if math.hypot(p[0] - cx, p[1] - cy) < 6.5}
+    R.soft_shade(s, dome, DL, 2, 4)
+    R.rim_light(s, disc, DL)
+    for (x, y) in [(10, 10), (19, 8), (21, 17), (11, 19), (7, 14), (17, 21)]:
+        s.put(x, y, GD[5])
+        s.put(x + 1, y + 1, GD[2])
+    for y in range(11, 19):
+        s.put(15, y, DL[0])
+        s.put(16, y, DL[4])
+    R.finish_item(s, DL, GD)
     return s
 
 
 def tsuba():
-    """Finished round guard: shakudo face, gold rim and inlaid wave ring, raised seppa-dai round the
-    blade slot, two half-moon side holes."""
+    """Refresh: the finished round guard. A gold rim lit on its upper-left and shaded lower-right, a shakudo
+    face, an inlaid gold wave ring, a raised seppa-dai round the blade slot and two half-moon side holes."""
     s = Sprite(32)
-    cx, cy, R = 15.5, 15.5, 13.0
-    disc = ellipse_set(cx, cy, R, R)
-    holes = set()
-    for (x, y) in disc:
-        r = math.hypot(x - cx, y - cy)
-        l = lit(x, y, cx, cy, R)
-        if r > R - 1.6:
-            s.put(x, y, GOLD[0] if l > 0.5 else GOLD[1] if l > 0 else GOLD[2] if l > -0.55 else GOLD[3])
-        elif r > R - 2.4:
-            s.put(x, y, SHAKU[4])                       # shadow inside the rim
-        else:
-            s.put(x, y, T(SHAKU, 2.2 - l * 1.4))
-    # inlaid gold wave ring
-    for k in range(360):
+    cx, cy, Rr = 15.5, 15.5, 13.0
+    disc = ellipse_set(cx, cy, Rr, Rr)
+    rim = {p for p in disc if math.hypot(p[0] - cx, p[1] - cy) > Rr - 1.8}
+    face = disc - rim
+    R.soft_shade(s, rim, GD, 1, 5)
+    for p in face:
+        l = lit(p[0], p[1], cx, cy, Rr)
+        s.put(*p, SKU[3] if l > 0.45 else SKU[2] if l > -0.35 else SKU[1])
+    for p in face:                                                   # shadow under the rim's lit side
+        if math.hypot(p[0] - cx, p[1] - cy) > Rr - 2.8 and lit(p[0], p[1], cx, cy, Rr) > 0:
+            s.put(*p, SKU[0])
+    for k in range(360):                                             # inlaid gold wave ring
         a = math.radians(k)
         rr = 8.0 + 0.9 * math.sin(a * 8)
         x, y = int(round(cx + rr * math.cos(a))), int(round(cy + rr * math.sin(a)))
-        s.put(x, y, GOLD[1] if lit(x, y, cx, cy, R) > -0.2 else GOLD[2])
-    # seppa-dai: lighter oval round the slot
-    for (x, y) in ellipse_set(cx, cy, 3.6, 6.0):
-        s.put(x, y, T(SHAKU, 1.0 - lit(x, y, cx, cy, 5) * 0.8))
-    # blade slot (nakago-ana): a narrow wedge, cut through
+        s.put(x, y, GD[4] if lit(x, y, cx, cy, Rr) > -0.2 else GD[2])
+    seppa = ellipse_set(cx, cy, 3.6, 6.0)
+    part(s, seppa, SKU, 2, 3)
+    holes = set()
     for y in range(11, 21):
         holes.add((15, y))
         if 12 <= y <= 19:
             holes.add((16, y))
-    # half-moon side holes (hitsu-ana)
-    for side in (-1, 1):
-        hx = cx + side * 6.2
+    for sd in (-1, 1):
+        hx = cx + sd * 6.2
         for (x, y) in ellipse_set(hx, cy, 1.6, 2.8):
-            if side * (x - hx) >= -0.5:
+            if sd * (x - hx) >= -0.5:
                 holes.add((x, y))
     for p in holes:
         s.put(*p, None)
-    # holes: dark inner walls on the lit side
-    for (x, y) in holes:
-        for dx, dy in N4:
+    for (x, y) in holes:                                             # the far wall of each hole catches light
+        for dx, dy in ((1, 0), (0, 1)):
             q = (x + dx, y + dy)
-            if q not in holes and s.has(*q) and (dx > 0 or dy > 0):
-                s.put(*q, GOLD[3] if math.hypot(q[0] - cx, q[1] - cy) > R - 1.6 else SHAKU[0])
-    s.outline(OUT)
+            if q not in holes and s.has(*q):
+                s.put(*q, SKU[4] if q not in rim else GD[4])
+    R.finish_item(s, GD, SKU)
     return s
 
 
 def hilt_wrap_blank():
-    """A plain white bundle of thread: a long sheaf of strands tied round the middle with a cord,
-    the ends loose and fanned."""
+    """Refresh: a hank of plain white thread lying diagonally: long strands with a soft groove between each,
+    tied round the middle with a dark cord, the loose ends fanning out unevenly at both tips."""
     s = Sprite(32)
-    sh = in_uv(lambda u, v: 8 <= u <= 54 and abs(v) <= 5.5 + max(0.0, abs(u - 31) - 14) * 0.4)
+
+    def inside(u, v):
+        fan = max(0.0, abs(u - 31.5) - 15) * 0.35                    # the loose ends spread a little
+        if abs(v) > 4 + fan:
+            return False
+        lo = 8 + (v * 5) % 5
+        hi = 55 - (v * 3) % 5
+        return lo <= u <= hi
+    sh = in_uv(inside)
     for (x, y) in sh:
         u, v = uv(x, y)
-        lvl = 1.6 + v / 6.0 * 1.6
-        if int(v + 20) % 4 == 0:
-            lvl += 1.0                                    # strand grooves
-        if u < 11 or u > 51:
-            lvl += 0.6
-            if (int(v) + int(u)) % 3 == 0:
-                continue                                  # frayed ends
-        s.put(x, y, T(WHITE, lvl))
+        k = 3 if v < -1 else 2 if v < 3 else 1
+        if v % 3 == 0:
+            k -= 1                                                    # grooves between strands
+        if v <= -4 and 13 < u < 50:
+            k = 4
+        s.put(x, y, WT[max(0, k)])
     for (x, y) in sh:
         u, v = uv(x, y)
-        if 28 <= u <= 33 and s.has(x, y):
-            s.put(x, y, T(DARK, 1.5 + v / 6.0 + (1.0 if u in (28, 33) else 0)))   # tie cord
-    s.outline(C("262a3a"))
+        if 29 <= u <= 33:
+            s.put(x, y, DK[4] if v < -2 else DK[3] if v < 2 else DK[2])
+            if u == 33:
+                s.put(x, y, DK[1])
+    R.finish_item(s, WT, DK)
     return s
 
 
 def hilt_wrap():
-    """Greyscale tsuka-ito: a short wrapped hilt section, the cord crossing in an X between diamond
-    windows of rayskin. Pure greys only so the dye tint colours it in game."""
+    """Refresh: greyscale tsuka-ito on a short hilt section, the cord crossing in an X between diamond windows
+    of rayskin (regular round nodules). Pure greys only, so the dye tint colours it in game."""
     s = Sprite(32)
-    O = C("202020")
+    g = GREYR
     sh = in_uv(lambda u, v: 6 <= u <= 56 and abs(v) <= 7)
     P = 12.0
     for (x, y) in sh:
         u, v = uv(x, y)
-        k = (u - 6) / P
-        f = k - math.floor(k)                             # 0..1 within one wrap
-        d = abs(f - 0.5) * 2 + abs(v) / 9.0               # diamond distance from the window centre
-        side = v / 7.0
-        if d < 0.62:
-            lvl = 4.2 + side * 0.8 - (1.4 if hval(x, y, 3) < 0.22 else 0)   # rayskin in the window
+        f = ((u - 6) / P) % 1.0
+        d = abs(f - 0.5) * 2 + abs(v) / 9.0
+        lit_ = v < 0
+        if d < 0.62:                                                 # rayskin in the window
+            nod = (u % 4 == 0 and v % 4 == 0)
+            k = (3 if lit_ else 2) + (1 if nod else 0)
         elif d < 0.8:
-            lvl = 5.6                                      # shadow under the cord edge
+            k = 1                                                    # shadow under the cord's edge
         else:
-            # cord: two bands crossing at f=0; the upper band lit
             upper = (f < 0.5) == (v < 0)
-            lvl = (0.8 if upper else 1.8) + side * 1.4
-            if abs(abs(v) - 7) < 0.6:
-                lvl += 1.0
-        s.put(x, y, T(GREY, lvl))
-    # cut ends with a thin collar line
-    for (x, y) in sh:
+            k = (6 if upper else 5) - (1 if v > 2 else 0) - (1 if v > 5 else 0)
+            if v <= -6:
+                k = 6
+        s.put(x, y, g[k])
+    for (x, y) in sh:                                                # cut ends with a collar line
         u, v = uv(x, y)
         if u <= 7 or u >= 55:
-            s.put(x, y, T(GREY, 3.2 + v / 7.0))
-    s.outline(O)
+            s.put(x, y, g[4] if v < 0 else g[3])
+    R.finish_item(s, g, outline_of=lambda c: C("202020"))
     return s
 
 
 def menuki_blank():
-    """A small rough steel nub with a raw Reishi crystal set in it."""
+    """Refresh: a small rough steel nub just out of the mould, its casting sprue still on, and a raw Reishi
+    crystal set in its top."""
     s = Sprite(32)
-    body = ellipse_set(15.5, 17, 9, 6)
-    body |= ellipse_set(11, 15, 4.5, 4)
-    shade_set(s, body, DULL, base=2.2, spread=1.5)
-    for (x, y) in sorted(body):
-        if hval(x, y, 9) < 0.08:
-            s.put(x, y, DULL[4])
-    # casting sprue stub
-    for p in [(24, 19), (25, 19), (26, 19), (24, 20), (25, 20), (26, 20)]:
-        s.put(*p, DULL[3] if p[1] == 19 else DULL[4])
-    crystal(s, (16, 18), 18, 8, 2.2, CYAN)
-    s.outline(OUT)
-    s.outline(C("6ae8ff", 70), only={(x, y) for (x, y) in s.px if y < 12})
-    return s
-
-
-def blossom(s, fx, fy, r):
-    """Five round petals set apart so the seams read, a dark heart with a spirit-blue stamen."""
-    allp = set()
-    for k in range(5):
-        a = math.radians(-90 + 72 * k)
-        px, py = fx + math.cos(a) * r * 0.6, fy + math.sin(a) * r * 0.6
-        pet = ellipse_set(px, py, r * 0.42, r * 0.42)
-        for (x, y) in pet:
-            l = lit(x, y, px, py, r * 0.42)
-            edge = math.hypot(x - px, y - py) > r * 0.42 - 1.0
-            s.put(x, y, T(GOLD, (0.4 if l > 0.3 else 1.4 if l > -0.3 else 2.4) + (0.6 if edge and l < 0 else 0)))
-        allp |= pet
-    for (x, y) in ellipse_set(fx, fy, r * 0.3, r * 0.3):
-        s.put(x, y, GOLD[3])
-    s.put(int(round(fx)), int(round(fy)), C("6ae0ff"))
-    return allp
+    body = ellipse_set(15.5, 18, 9, 5.5) | ellipse_set(11, 16, 4.5, 4)
+    part(s, body, DL, 1, 4, curve=0.2)
+    sprue = {(x, y) for x in range(24, 28) for y in (18, 19)}
+    part(s, sprue, DL, 1, 3)
+    for (x, y) in [(10, 19), (18, 21), (20, 16)]:                    # casting pits
+        s.put(x, y, DL[1])
+        s.put(x + 1, y + 1, DL[4])
+    prism(s, (15, 15), 16, 9, 2.4, CY)
+    R.finish_item(s, DL, CY)
+    return recentre(s)
 
 
 def menuki():
-    """Gold hilt ornament: a plum blossom and a bud on a sculpted branch with two leaves."""
+    """Refresh: gold hilt ornament, a five-petal plum blossom and a bud on a sculpted branch with two leaves,
+    every petal its own lit-from-the-top-left shape."""
     s = Sprite(32)
     branch = thick_path([(3, 24), (9, 22), (15, 20), (22, 16), (28, 11)])
     for (x, y) in branch:
-        s.put(x, y - 1, GOLD[2])
-        s.put(x, y, GOLD[3])
-        s.put(x, y + 1, GOLD[4])
+        s.put(x, y - 1, GD[3])
+        s.put(x, y, GD[2])
+        s.put(x, y + 1, GD[1])
     for pts in ([(6, 23), (8, 27), (12, 28), (10, 24)], [(20, 18), (24, 22), (28, 22), (25, 18)]):
         leaf = poly_set(pts)
-        for (x, y) in leaf:
-            s.put(x, y, T(GOLD, 1.6 + (y - pts[0][1]) * 0.25))
+        part(s, leaf, GD, 1, 4)
         for p in line_pts(*pts[0], *pts[2]):
-            s.put(*p, GOLD[3])
-    s.outline(C("3a2804"))
-    blossom(s, 14, 13, 8.0)
-    blossom(s, 25, 9, 4.2)
-    s.outline(C("3a2804"))
+            s.put(*p, GD[1])
+    for (fx, fy, r) in ((14, 13, 8.0), (25, 9, 4.2)):
+        for k in range(5):
+            a = math.radians(-90 + 72 * k)
+            px_, py_ = fx + math.cos(a) * r * 0.6, fy + math.sin(a) * r * 0.6
+            pet = ellipse_set(px_, py_, r * 0.42, r * 0.42)
+            part(s, pet, GD, 1, 5, curve=0.2)
+        for (x, y) in ellipse_set(fx, fy, r * 0.3, r * 0.3):
+            s.put(x, y, GD[1])
+        s.put(int(round(fx)), int(round(fy)), CY[4])
+    R.finish_item(s, GD, CY)
     return s
 
 
 # ============================================================================ tools
-def handle(s, u0, u1, binds=()):
-    sh = in_uv(lambda u, v: u0 <= u <= u1 and -1 <= v <= 1)
-    for (x, y) in sh:
-        u, v = uv(x, y)
-        lvl = 1.4 + v * 0.9 + (0.6 if (u // 6) % 2 else 0) * 0.5
-        if any(abs(u - b) <= 1 for b in binds):
-            s.put(x, y, T(DARK, 2 + v))
-        else:
-            s.put(x, y, T(WOOD, lvl))
-    return sh
-
-
 def head_shapes(th=0.0):
     pick = in_uv(lambda u, v: abs(v) <= 22 and abs(u - (45 - v * v / 36.0)) <= max(1.3, 3.8 - abs(v) / 9.0) + th)
     axe = in_uv(lambda u, v: (-15 - th <= v <= 0 and 40 - th - (-v) * 0.5 <= u <= 50 + th + (-v) * 0.35
@@ -543,93 +485,80 @@ def head_light(shape, m, x, y, base=2.4):
 
 
 def tool(kind):
+    """Refresh: the finished spirit steel tool. A polished pale-blue head shaded softly with a bright glint
+    and a bevel band, on a two-tone wooden haft with a leather binding under the head."""
     s = Sprite(32)
     shape, top = head_shapes()[kind]
-    handle(s, 4, top + 2, binds=(top - 3,))
-    xs = [p[0] + p[1] for p in shape]
-    lo, hi = min(xs), max(xs)
-    for (x, y) in shape:
-        g = (x + y - lo) / max(1.0, hi - lo)               # 0 top-left .. 1 bottom-right
-        s.put(x, y, head_light(shape, POL, x, y, base=1.2 + g * 2.6))
-    # a bright specular glint near the lit edge
-    pts = sorted(shape, key=lambda p: (p[0] + p[1]))
-    for (x, y) in pts:
-        if s.get(x, y) == POL[2] and all(s.get(x + dx, y + dy) in (POL[0], POL[2], POL[1]) for dx, dy in N4):
-            pass
-    s.outline(OUT)
+    haft(s, 4, top + 2, binds=(top - 3, 9))
+    head_part(s, shape, SP, 1, 4)
+    pts = sorted(shape, key=lambda p: (p[0] + p[1], p[0]))
+    glint = [p for p in pts if all((p[0] + dx, p[1] + dy) in shape for dx, dy in N8)][:3]
+    for p in glint:
+        s.put(*p, SP[5])
+    R.finish_item(s, SP, WD, LE)
     return s
 
 
-def scale_shape(shape, f):
-    xs = [p[0] for p in shape]
-    ys = [p[1] for p in shape]
-    cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
-    out = set()
-    for y in range(32):
-        for x in range(32):
-            sx, sy = int(round((x - 15.5) / f + cx)), int(round((y - 15.5) / f + cy))
-            if (sx, sy) in shape:
-                out.add((x, y))
-    return out
-
-
 def tool_blank(kind):
-    """The rough forged head only: dull grey-blue, fire scale, uneven edges, the eye punched for
-    the handle (no handle yet)."""
+    """Refresh: the rough forged head only, no handle yet. Dull grey steel, a few dark patches of fire scale,
+    a hammer-bright spot, and the eye punched right through where the haft will go."""
     s = Sprite(32)
     shape, top = head_shapes(th=1.0 if kind == "pickaxe" else 0.0)[kind]
-    rng = random.Random(len(kind) * 31)
-    shape = set(shape)
-    if kind != "pickaxe":
-        shape = scale_shape(shape, 1.45)
-    for p in sorted(shape):
-        nb = sum((p[0] + dx, p[1] + dy) in shape for dx, dy in N4)
-        if nb <= 2 and rng.random() < 0.5:
-            shape.discard(p)
-    shape = centre(shape)
-    xs = [p[0] + p[1] for p in shape]
-    lo, hi = min(xs), max(xs)
-    inner = set()
-    for (x, y) in shape:
-        g = (x + y - lo) / max(1.0, hi - lo)
-        c = head_light(shape, DULL, x, y, base=1.4 + g * 2.4)
-        s.put(x, y, c)
-        if c not in (DULL[0], DULL[5]) and all((x + dx, y + dy) in shape for dx, dy in N8):
-            inner.add((x, y))
-    for (x, y) in sorted(inner):
-        h = hval(x, y, 11)
-        if h < 0.09:
-            s.put(x, y, C("2e3440"))                      # black fire scale
-        elif h > 0.9 and s.get(x, y) != DULL[5]:
-            s.put(x, y, DULL[1])                          # hammer-bright spots
-    s.outline(OUT)
+    ex, ey = xy(top, 0)
+    eye = {(ex, ey), (ex + 1, ey), (ex, ey + 1), (ex + 1, ey + 1)}
+    shape = set(shape) | eye
+    f = 1.0 if kind == "pickaxe" else 1.35
+    xs = [p[0] for p in shape]
+    ys = [p[1] for p in shape]
+    ccx, ccy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
+
+    def scale(pts):
+        out = set()
+        for y in range(32):
+            for x in range(32):
+                if (math.floor((x - 15.5) / f + ccx + 0.5), math.floor((y - 15.5) / f + ccy + 0.5)) in pts:
+                    out.add((x, y))
+        return out
+    head, hole = scale(shape), scale(eye)
+    head_part(s, head, DL, 1, 4)
+    inner = sorted(p for p in head if all((p[0] + dx, p[1] + dy) in head for dx, dy in N8))
+    for p in inner[len(inner) // 3::max(1, len(inner) // 3)][:2]:  # fire scale: short dark streaks
+        for i in range(3):
+            q = (p[0] + i, p[1] - i // 2)
+            if q in head and q not in hole and all((q[0] + dx, q[1] + dy) in head for dx, dy in N4):
+                s.put(*q, R.step(DL, s.get(*q), -1))
+    if inner:
+        p = inner[len(inner) // 6]
+        s.put(*p, DL[5])                                             # hammer-bright spot
+    for p in hole:
+        s.put(*p, None)
+    for (x, y) in hole:                                              # the eye's far wall lit, near wall dark
+        for dx, dy in N4:
+            q = (x + dx, y + dy)
+            if q in head and q not in hole:
+                s.put(*q, DL[4] if dx + dy > 0 else DL[0])
+    R.finish_item(s, DL)
     return s
 
 
 def asauchi_billet():
-    """Long dark steel billet with faint cyan glow lines folded through it."""
+    """Refresh: a long billet of dark spirit steel, squared ends, lit along its back, with the cyan Reishi
+    folded through it showing as a wavering line of light (opaque, no glow)."""
     s = Sprite(32)
-    sh = in_uv(lambda u, v: 6 <= u <= 57 and abs(v) <= 4.5 and not (u > 54 and abs(v) > 57 - u + 1)
-               and not (u < 9 and abs(v) > u - 4))
+    sh = in_uv(lambda u, v: 6 <= u <= 57 and -4 <= v <= 3)
     for (x, y) in sh:
         u, v = uv(x, y)
-        lvl = 2.6 + v * 0.45
-        tl = any((x + dx, y + dy) not in sh for dx, dy in ((-1, 0), (0, -1)))
-        br = any((x + dx, y + dy) not in sh for dx, dy in ((1, 0), (0, 1)))
-        if br:
-            lvl = 5
-        elif tl:
-            lvl = 1
-        s.put(x, y, T(DARK, lvl))
+        s.put(x, y, DK[4] if v <= -3 else DK[3] if v < 0 else DK[2] if v < 2 else DK[1])
+        if u <= 7:
+            s.put(x, y, DK[3] if v < 0 else DK[2])                  # the squared end, facing the light
     for (x, y) in sh:
         u, v = uv(x, y)
-        w = 1.6 * math.sin(u * 0.32)
-        if abs(v - w) < 0.6 and 10 < u < 53 and s.get(x, y) not in (DARK[5], DARK[1]):
-            s.put(x, y, C("3cb8d8") if int(u) % 6 else C("9af4ff"))
-        elif abs(v + 3 - w * 0.5) < 0.5 and 14 < u < 48 and (int(u) // 3) % 2 == 0 and s.get(x, y) != DARK[1]:
-            s.put(x, y, C("2a6a88"))
-    s.outline(OUT)
-    s.outline(C("4ad8f0", 60))
+        w = 1.6 * math.sin(u * 0.3)
+        if abs(v - w) < 0.6 and 11 < u < 53:
+            s.put(x, y, CY[5] if int(u) % 7 == 0 else CY[3])
+        elif abs(v - w + 2.4) < 0.5 and 15 < u < 47 and (int(u) // 3) % 2 == 0:
+            s.put(x, y, CY[1])
+    R.finish_item(s, DK, CY)
     return s
 
 
@@ -667,37 +596,36 @@ DEEP = ramp("1e1e26", "2a2a33", "363640", "43434e", "53535e")          # deepsla
 
 
 def forge_brick():
-    s = bricks(311, DEEP, C("5e92ba"), mortar_lo=C("3e6a8e"))
-    # glints of steel in the mortar
-    for (x, y) in [(3, 3), (12, 7), (7, 11), (14, 15)]:
-        s.put(x, y, C("9cd0f0"))
+    # Dressed deepslate ashlar: two courses of long blocks with dark, recessed joints, so a whole forge floor reads as
+    # calm stone and the machine and its soul light stand out on it (the old small bricks had bright blue mortar on
+    # every row, which made a 7x7 floor busy). Hard-edged: a lit top row and left column, a shaded lower row and right
+    # column on each block, a few chisel chips.
+    s = bricks(311, DEEP, C("16161d"), bw=16, bh=8, offset=8, mortar_lo=C("101016"))
+    for (x, y) in [(3, 2), (4, 2), (11, 4), (6, 10), (13, 12), (14, 12), (2, 13)]:
+        s.put(x, y, DEEP[0])                                     # chisel chips
+    for (x, y) in [(3, 1), (11, 3), (6, 9), (13, 11)]:
+        s.put(x, y, DEEP[4])                                     # their lit edge
+    s.put(9, 7, C("3e6a8e"))                                     # one cold glint of steel in a joint
+    s.put(1, 15, C("3e6a8e"))
     return s
 
 
 def spirit_steel_block():
-    s = Sprite(N)
-    for y in range(N):
-        for x in range(N):
-            lvl = 2.4 + (x + y - 15) / 22.0
-            if (y * 3 + x // 5) % 7 == 0:
-                lvl += 0.4                                # brushed lines
-            if x == 0 or y == 0:
-                lvl = 0.6
-            elif x == 15 or y == 15:
-                lvl = 4.6
-            elif x == 1 or y == 1:
-                lvl = 1.4
-            elif x == 14 or y == 14:
-                lvl = 3.8
-            s.put(x, y, T(POL, lvl))
-    for (x, y) in [(3, 3), (12, 3), (3, 12), (12, 12)]:          # rivets
-        s.put(x, y, POL[1])
-        s.put(x + 1, y + 1, POL[4])
-        s.put(x + 1, y, POL[2])
-        s.put(x, y + 1, POL[2])
-    for (x, y) in [(5, 8), (6, 7), (7, 6), (8, 5)]:              # sheen
-        s.put(x, y, POL[1])
-    return s
+    """Refresh: two polished spirit steel plates, each a raised panel lit along its top-left edge with a soft
+    gradient across its face, a short diagonal sheen, and two rivets."""
+    t = R.Tile(16)
+    for (y0, y1) in ((0, 7), (8, 15)):
+        R.bevel_rect(t, 0, y0, 15, y1, SP, face=3, hi=2, lo=2)
+        face = {(x, y) for y in range(y0 + 1, y1) for x in range(1, 15)}
+        R.soft_shade(t, face, SP, 2, 4, light=(1.0, 0.6))
+        for (x, y) in [(6, y0 + 4), (7, y0 + 3), (8, y0 + 2)]:
+            t.put(x, y, SP[5])
+        for x in (3, 12):
+            t.put(x, y0 + 3, SP[5])
+            t.put(x + 1, y0 + 3, SP[3])
+            t.put(x, y0 + 4, SP[3])
+            t.put(x + 1, y0 + 4, SP[1])
+    return t
 
 
 VEIN = [(0, 6), (3, 5), (5, 7), (8, 7), (10, 4), (13, 5), (16, 6)]
@@ -708,224 +636,486 @@ VEIN5 = [(13, 5), (14, 9), (12, 12), (16, 12)]
 
 
 def forge_heart_core(kindled):
-    base = ramp("0a0a12", "10101a", "161622", "1e1e2c") if not kindled else ramp("101828", "162236", "1c2c44", "243856")
-    s, rng = noise_tile_local(707, base, [2, 5, 6, 3])
-    glow = C("1e4a64") if not kindled else C("3a9ac0")
-    core = C("2a8aa8") if not kindled else C("c8fcff")
-    mid = C("1e6a86") if not kindled else C("7ef0ff")
-    paths = [VEIN, VEIN2, VEIN3, VEIN4, VEIN5]
-    pts = set()
-    for pth in paths:
-        for i in range(len(pth) - 1):
-            for p in line_pts(*pth[i], *pth[i + 1]):
-                pts.add(wrap(*p))
-    for (x, y) in pts:                                   # halo
-        for dx, dy in N4:
-            q = wrap(x + dx, y + dy)
-            if q not in pts:
-                s.put(*q, glow)
-    for (x, y) in pts:
-        s.put(x, y, mid)
-    for (x, y) in [(8, 7), (10, 4), (7, 10), (13, 5), (3, 12)]:   # vein nodes
-        s.put(x, y, core)
+    # The Great Forge's Heart, sunk in the floor under the anvil: an iron-framed seat with four rivets, a diamond core
+    # in an iron setting (the same diamond as the marks on the forge's hammer and cogwheel), and four veins of soul
+    # light running out to the corners, the way the forge's floor veins run out to the pillars. Between the veins, a
+    # small iron grate over a dark well on each side. Unlit it is cold and dim; kindled the core is white-hot and the
+    # veins bright. Hard-edged: every part has a lit top-left and a shaded bottom-right pixel, no smooth ramps.
+    IRON = ramp("15161d", "24272f", "353a46", "4c5361", "66707f")       # dark..light
+    WELL = ramp("07080c", "0c0e14", "12141c")
     if kindled:
-        for (x, y) in [(8, 7), (7, 10)]:
-            s.put(x, y, C("ffffff"))
-    return s
-
-
-def noise_tile_local(seed, pal, weights, blur=1):
-    rng = random.Random(seed)
-    q = rank_quantize(tile_noise(rng, N, blur), weights)
+        halo, vein, bright, hot = C("2a7fa6"), C("6fe6fa"), C("bff8ff"), C("ffffff")
+        well_glow = C("13283a")
+    else:
+        halo, vein, bright, hot = C("123447"), C("1f5f7c"), C("2d8aaa"), C("3fa6c4")
+        well_glow = None
     s = Sprite(N)
     for y in range(N):
         for x in range(N):
-            s.put(x, y, pal[q[y][x]])
-    return s, rng
+            s.put(x, y, WELL[(x * 7 + y * 13) % 5 // 2])
+    # the frame: two pixels of iron round the edge, lit top-left, shaded bottom-right
+    for y in range(N):
+        for x in range(N):
+            edge = min(x, y, 15 - x, 15 - y)
+            if edge == 0:
+                s.put(x, y, IRON[3] if (x == 0 or y == 0) and x != 15 and y != 15 else IRON[0])
+            elif edge == 1:
+                s.put(x, y, IRON[2] if (x == 1 or y == 1) and x != 14 and y != 14 else IRON[1])
+    for (x, y) in [(2, 2), (13, 2), (2, 13), (13, 13)]:               # rivets at the corners of the well
+        s.put(x, y, IRON[4]); s.put(x + 1, y, IRON[2]); s.put(x, y + 1, IRON[2]); s.put(x + 1, y + 1, IRON[0])
+    # a small grate on each side between the veins: three iron bars over the dark well
+    for k in (6, 8, 10):
+        for t in (3, 4):
+            for (x, y) in [(k, t), (k, 15 - t), (t, k), (15 - t, k)]:
+                s.put(x, y, IRON[2] if t == 3 else IRON[1])
+            if well_glow:
+                for (x, y) in [(k - 1, 4), (k - 1, 11), (4, k - 1), (11, k - 1)]:
+                    if s.get(x, y) in [WELL[0], WELL[1], WELL[2]]:
+                        s.put(x, y, well_glow)
+    # the veins: the two diagonals, from the core's setting out to the rivets, with a halo beside them
+    for i in range(3, 6):
+        for (x, y) in [(i, i), (15 - i, i), (i, 15 - i), (15 - i, 15 - i)]:
+            for (hx, hy) in [(x + 1, y), (x - 1, y)]:
+                if s.get(hx, hy) in [WELL[0], WELL[1], WELL[2]]:
+                    s.put(hx, hy, halo)
+            s.put(x, y, vein)
+    # the core: a diamond (|dx| + |dy| <= 3 round the centre) in an iron setting
+    for y in range(N):
+        for x in range(N):
+            d = abs(x - 7.5) + abs(y - 7.5)
+            if d <= 1:
+                s.put(x, y, hot)
+            elif d <= 2:
+                s.put(x, y, bright)
+            elif d <= 3:
+                s.put(x, y, vein)
+            elif d <= 4:                                          # the setting: lit on the upper left, shaded lower right
+                s.put(x, y, IRON[4] if x + y < 15 else IRON[1])
+    if kindled:
+        s.put(6, 6, hot)                                          # a glint where the veins meet the setting
+    return s
 
 
 def soul_forge_side():
-    """Deepslate-brick hearth wall (the model uses rows 2-16): smaller bricks, dark mortar, a soot
-    stain rising from the fire mouth, a plinth course at the bottom."""
-    s = bricks(523, DEEP, C("14141a"), bw=8, bh=4, offset=4)
-    for y in range(N):
-        for x in range(N):
-            if y == 15:
-                s.put(x, y, DEEP[0] if x % 4 else C("0e0e12"))
+    """Refresh: the hearth wall in deepslate brick (the model shows rows 2-16): small bricks with a lit top
+    and left edge, dark joints, soot darkening the bricks over the middle, a plinth course at the bottom
+    and three cold blue flecks of soul-ash."""
+    t = soft_bricks(523, DEEPR, 8, 4, 4, mortar=0, faces=(2, 3, 3))
+    f = R.field(77)
+    for y in range(15):
+        for x in range(16):
+            soot = f[(x, y)] * 0.6 + (1 - abs(x - 7.5) / 8.0) * 0.6 + (1 - y / 15.0) * 0.3
+            if soot > 0.95 and t.get(x, y) != DEEPR[0]:
+                t.put(x, y, R.step(DEEPR, t.get(x, y), -1))
+    for x in range(16):
+        t.put(x, 15, DEEPR[1] if x % 4 else DEEPR[0])
     for (x, y) in [(5, 9), (11, 5), (2, 13)]:
-        s.put(x, y, C("2c4a5e"))                          # cold blue soul-ash flecks
-    return s
+        t.put(x, y, CY[1])
+    return t
 
 
 def soul_forge_top():
-    s = Sprite(N)
-    for y in range(N):
-        for x in range(N):
-            tx, ty = x % 8, y % 8
-            lvl = 2 + (hval(x, y, 61) - 0.5) * 1.2
-            if tx == 0 or ty == 0:
-                lvl = 4.2
-            elif tx == 7 or ty == 7:
-                lvl = 0.2
-            elif tx == 1 or ty == 1:
-                lvl = 3.2
-            s.put(x, y, DEEP[max(0, min(4, int(round(lvl))))])
-    return s
+    """Refresh: four dressed deepslate slabs, each a raised panel lit on its top-left edge with a soft face."""
+    t = R.Tile(16)
+    for (x0, y0) in ((0, 0), (8, 0), (0, 8), (8, 8)):
+        R.bevel_rect(t, x0, y0, x0 + 7, y0 + 7, DEEPR, face=2, hi=2, lo=2)
+        face = {(x, y) for y in range(y0 + 1, y0 + 7) for x in range(x0 + 1, x0 + 7)}
+        R.soft_shade(t, face, DEEPR, 2, 3)
+    R.dots(t, DEEPR, 61, 4, where=lambda x, y: x % 8 not in (0, 7) and y % 8 not in (0, 7))
+    return t
 
 
 def soul_forge_inner():
-    pal = ramp("09090c", "0e0e12", "141418", "1b1b20", "24242a")
-    s, rng = noise_tile_local(818, pal, [2, 4, 5, 3, 1], blur=1)
-    for _ in range(7):
-        x, y = rng.randrange(N), rng.randrange(N)
-        s.put(x, y, C("3a3a40"))                          # grey ash
+    """Refresh: the inside of the hearth, soft drifts of dark ash with a few grey flakes and soul embers."""
+    pal = R.soft_ramp("1c1c22", 5, spread=0.45)
+    t = R.soft_tile(pal, 818, shades=(0, 1, 2, 3), weights=(2, 4, 4, 2), octaves=((1.0, 8), (0.7, 4), (0.25, 2)))
+    R.dots(t, pal, 819, 5, k=(1,))
     for (x, y) in [(3, 4), (11, 9), (6, 13), (14, 2)]:
-        s.put(x, y, C("2a6a8a"))                          # soul embers
-    s.put(11, 10, C("5ab8e0"))
-    return s
+        t.put(x, y, CY[1])
+    t.put(11, 10, CY[3])
+    return t
 
 
 def forge_anvil():
-    """Anvil sides: rows 5-7 face-slab edge (polished lip at row 5), rows 8-11 the waist, rows 12-15
-    the foot with a chamfer at row 12. Rows 0-4 plain dark steel (seen only from below)."""
-    s = Sprite(N)
-    for y in range(N):
-        for x in range(N):
-            n = (hval(x, y, 91) - 0.5) * 0.8
-            if y == 5:
-                lvl = 0.4
-            elif y in (6, 7):
-                lvl = 2.0 + n + (0.8 if y == 7 else 0)
-            elif 8 <= y <= 11:
-                lvl = 3.4 + n + (0.6 if x in (4, 11) else 0) - (0.6 if x == 5 else 0)
-            elif y == 12:
-                lvl = 1.4
-            elif y in (13, 14):
-                lvl = 2.6 + n
-            elif y == 15:
-                lvl = 4.4
-            else:
-                lvl = 2.8 + n
-            s.put(x, y, T(DARK, lvl))
-    for x in (3, 12):                                     # rivets on the foot
-        s.put(x, 13, DARK[1])
-        s.put(x, 14, DARK[4])
-    return s
+    """Refresh (sides; rows the model samples): row 5 the polished lip, rows 6-7 the face slab's edge, rows
+    8-11 the waist, row 12 the chamfer, rows 13-15 the foot with two rivets. Rows 0-4 plain dark steel."""
+    t = R.Tile(16)
+    rows = {5: 5, 6: 3, 7: 2, 8: 1, 9: 2, 10: 2, 11: 1, 12: 4, 13: 3, 14: 2, 15: 0}
+    for y in range(16):
+        for x in range(16):
+            k = rows.get(y, 2)
+            if 8 <= y <= 11 and x in (4, 11):
+                k = min(5, k + 1)                                # the waist's own edges
+            if y in (6, 7, 13, 14, 9, 10) and x >= 12:
+                k = max(0, k - 1)                                # soft turn away from the light
+            t.put(x, y, DK[k])
+    for x in (3, 12):
+        t.put(x, 13, DK[5])
+        t.put(x, 14, DK[0])
+    return t
 
 
 def forge_anvil_top():
-    """The polished striking face (the model samples x 1-15, y 3-13)."""
-    s = Sprite(N)
-    for y in range(N):
-        for x in range(N):
-            inner = 2 <= x <= 13 and 4 <= y <= 11
-            if inner:
-                lvl = 2.0 - (13 - x) * 0.05 + (y - 4) * 0.12
-                if abs((x - y) - 2) < 1:
-                    lvl -= 1.2                            # long sheen
-                if hval(x, y, 33) < 0.07:
-                    lvl += 1.0                            # hammer marks
-                s.put(x, y, T(IRON, lvl))
-            else:
-                lvl = 3.0 + (hval(x, y, 34) - 0.5)
-                if (x == 1 and 3 <= y <= 12) or (y == 3 and 1 <= x <= 14):
-                    lvl = 1.6
-                if (x == 14 and 3 <= y <= 12) or (y == 12 and 1 <= x <= 14):
-                    lvl = 4.4
-                s.put(x, y, T(DARK, lvl))
-    s.put(4, 6, IRON[0])
-    s.put(5, 6, IRON[0])
-    return s
-
-
-def planks(seed, pal, rows=4, nails=True):
-    s = Sprite(N)
-    rng = random.Random(seed)
-    ends = {0: 11, 1: 4, 2: 14, 3: 7}
-    for y in range(N):
-        plank = (y // rows) % 4
-        ry = y % rows
-        for x in range(N):
-            v = 2
-            grain = math.sin((x + plank * 5) * 0.9 + ry * 1.7) + rng.random() * 0.8
-            if grain > 1.1:
-                v = 3
-            elif grain < -0.6:
-                v = 1
-            if ry == 0:
-                v = 4 if v >= 2 else 3
-            if ry == rows - 1:
-                v = 0
-            if x == ends[plank]:
-                v = 0
-            s.put(x, y, pal[v])
-    if nails:
-        for plank, x in ends.items():
-            s.put((x + 2) % N, plank * rows + 1, C("3a3e48"))
-            s.put((x - 2) % N, plank * rows + 1, C("3a3e48"))
-    return s
+    """Refresh: the polished striking face (the model samples x 1-15, y 3-13) inside a dark steel rim, a long
+    sheen and two hammer marks."""
+    t = R.Tile(16)
+    for y in range(16):
+        for x in range(16):
+            t.put(x, y, DK[2])
+    for x in range(1, 15):
+        t.put(x, 3, DK[4])
+        t.put(x, 12, DK[0])
+    for y in range(3, 13):
+        t.put(1, y, DK[4])
+        t.put(14, y, DK[0])
+    face = {(x, y) for y in range(4, 12) for x in range(2, 14)}
+    R.soft_shade(t, face, IR, 2, 4)
+    for k in range(6):
+        if (4 + k, 9 - k) in face:
+            t.put(4 + k, 9 - k, IR[5])
+    for (x, y) in [(9, 6), (6, 9)]:
+        t.put(x, y, IR[1])
+        t.put(x + 1, y + 1, IR[4])
+    return t
 
 
 def quench_trough():
-    """Water-darkened oak planks."""
-    return planks(1414, ramp("3e2c1e", "54402c", "6a5038", "7c6044", "8c6e50"))
+    """Refresh: water-darkened oak planks."""
+    return R.planks(R.soft_ramp("5a4430", 6, spread=0.35), 1414, joints=(11, 4, 14, 7))
 
 
 def quench_trough_water():
-    pal = ramp("1c3c82", "24499a", "2c58ae", "3668c0", "4078cc")
-    s, rng = noise_tile_local(1515, pal, [1, 3, 6, 4, 2], blur=2)
-    for (y, x0, ln) in [(3, 2, 4), (7, 9, 5), (11, 1, 3), (13, 11, 4), (5, 13, 3)]:
+    """Refresh: deep blue water in soft drifts, a few two-tone ripple dashes and two glints."""
+    pal = R.soft_ramp("2c58ae", 5, spread=0.3)
+    t = R.soft_tile(pal, 1515, shades=(0, 1, 2, 3), weights=(1, 4, 5, 2))
+    for (y, x0, ln) in [(3, 2, 4), (7, 9, 5), (11, 1, 3), (13, 11, 4)]:
         for i in range(ln):
-            s.put((x0 + i) % N, y, C("6aa0e0") if i in (1, ln - 2) else C("5288d6"))
-    s.put(4, 3, C("a8d0f6"))
-    s.put(11, 7, C("a8d0f6"))
-    return s
+            t.put(x0 + i, y, pal[4] if 0 < i < ln - 1 else pal[3])
+            t.put(x0 + i, y + 1, pal[1])
+    t.put(4, 3, C("b8dcfa"))
+    t.put(11, 7, C("b8dcfa"))
+    return t
 
 
 LEATH = ramp("9c6448", "7c4a36", "603828", "46281e", "2e1814")
 
 
 def bellows_side():
-    """Accordion leather: horizontal pleats two rows apart (the model shows rows 9-14)."""
-    s = Sprite(N)
-    for y in range(N):
-        for x in range(N):
-            ph = y % 2
-            n = (hval(x, y, 55) - 0.5) * 0.7
-            lvl = (1.0 if ph == 0 else 3.0) + n + (0.5 if x in (0, 15) else 0)
-            s.put(x, y, T(LEATH, lvl))
-    return s
+    """Refresh: accordion leather, a pleat every two rows (the lit fold on top, the shaded fold under it),
+    the folds lighter toward the left and darker at the stitched edges (the model shows rows 9-14)."""
+    rp = R.soft_ramp("74462e", 6, spread=0.38)
+    t = R.Tile(16)
+    for y in range(16):
+        for x in range(16):
+            k = (4 if y % 2 == 0 else 1) - (1 if x >= 11 else 0)
+            if x in (0, 15):
+                k = max(0, k - 1)
+            t.put(x, y, rp[k])
+    return t
 
 
 def bellows_top():
-    """Wooden board with iron studs."""
-    s = planks(1616, ramp("4e3420", "66462a", "7c5834", "906a40", "a27c4c"), rows=4, nails=False)
+    """Refresh: a wooden board in streaked planks with four iron studs."""
+    t = R.planks(R.soft_ramp("7c5834", 6, spread=0.35), 1616, joints=(12, 5, 9, 2), nails=False)
     for (x, y) in [(3, 4), (12, 4), (3, 13), (12, 13)]:
-        s.put(x, y, IRON[1])
-        s.put(x + 1, y, IRON[3])
-        s.put(x, y + 1, IRON[3])
-        s.put(x + 1, y + 1, IRON[4])
-    return s
+        t.put(x, y, IR[5])
+        t.put(x + 1, y, IR[3])
+        t.put(x, y + 1, IR[3])
+        t.put(x + 1, y + 1, IR[1])
+    return t
 
 
 def bellows_nozzle():
-    """Iron pipe: rows 11-12 lit/shadowed along the pipe sides, columns 7-8 for its top, and the
-    2x2 mouth at (7..8, 11..12) on the front."""
-    s = Sprite(N)
+    """Refresh: iron pipe. Rows 11-12 are the pipe's lit and shaded sides, columns 7-8 its top (rows 0-4),
+    and the 2x2 mouth at (7..8, 11..12) on the front."""
+    t = R.flat(IR, 2)
+    R.dots(t, IR, 77, 5, k=(-1, 1))
+    for x in range(16):
+        t.put(x, 11, IR[4])
+        t.put(x, 12, IR[0])
+    for y in range(0, 5):
+        t.put(7, y, IR[4])
+        t.put(8, y, IR[2])
+    t.put(7, 11, IR[2])
+    t.put(8, 11, IR[0])
+    t.put(7, 12, IR[0])
+    t.put(8, 12, C("161820"))
+    return t
+
+
+def cells(seed, count):
+    """Tileable Voronoi cells on the 16x16 tile: (cell index per pixel, cell centres). Hard edges, no blending."""
+    rng = random.Random(seed)
+    pts = [(rng.uniform(0, N), rng.uniform(0, N)) for _ in range(count)]
+    owner = {}
     for y in range(N):
         for x in range(N):
-            s.put(x, y, T(IRON, 3.0 + (hval(x, y, 77) - 0.5) * 0.8))
-    for x in range(N):
-        s.put(x, 11, IRON[1])
-        s.put(x, 12, IRON[4])
-    for y in range(0, 5):
-        s.put(7, y, IRON[1])
-        s.put(8, y, IRON[3])
-    s.put(7, 11, IRON[2])
-    s.put(8, 11, IRON[4])
-    s.put(7, 12, IRON[4])
-    s.put(8, 12, C("0e0e14"))
+            best, bi = 1e9, 0
+            for i, (px, py) in enumerate(pts):
+                dx = min(abs(x + 0.5 - px), N - abs(x + 0.5 - px))
+                dy = min(abs(y + 0.5 - py), N - abs(y + 0.5 - py))
+                d = dx * dx + dy * dy
+                if d < best:
+                    best, bi = d, i
+            owner[(x, y)] = bi
+    return owner, rng
+
+
+def forge_iron():
+    """Refresh: hammered dark forge iron, flat facets each with its own soft face, lit on the top-left edge
+    and shadowed on the bottom-right, and a few bright scale specks. Tiles both ways."""
+    owner, rng = cells(2027, 11)
+    tone = {i: rng.choice((2, 3, 3)) for i in range(11)}
+    t = R.Tile(16)
+    for y in range(16):
+        for x in range(16):
+            i = owner[(x, y)]
+            k = tone[i]
+            if owner[((x + 1) % 16, y)] != i or owner[(x, (y + 1) % 16)] != i:
+                k = 0
+            elif owner[((x - 1) % 16, y)] != i or owner[(x, (y - 1) % 16)] != i:
+                k = 4
+            elif owner[((x + 2) % 16, y)] != i or owner[(x, (y + 2) % 16)] != i:
+                k = k - 1
+            t.put(x, y, DK[k])
+    for (x, y) in [(2, 3), (9, 1), (13, 9), (6, 12)]:
+        t.put(x, y, DK[5])
+    return t
+
+
+def soul_forge_coals():
+    """Refresh: the hearth's bed of coals, black lumps split by cracks glowing soul-fire blue, a few lumps
+    blue-hot on their lit face. Tiles both ways."""
+    owner, rng = cells(4242, 9)
+    hot = {i: rng.random() < 0.3 for i in range(9)}
+    tone = {i: rng.choice((1, 2, 2)) for i in range(9)}
+    coal = R.soft_ramp("24242c", 5, spread=0.45)
+    t = R.Tile(16)
+    for y in range(16):
+        for x in range(16):
+            i = owner[(x, y)]
+            right = owner[((x + 1) % 16, y)] > i
+            down = owner[(x, (y + 1) % 16)] > i
+            up = owner[(x, (y - 1) % 16)] != i
+            left = owner[((x - 1) % 16, y)] != i
+            if right or down:
+                c = CY[3] if (x * 3 + y * 5) % 7 < 2 else CY[1]
+            elif up or left:
+                c = CY[2] if hot[i] else coal[tone[i] + 1]
+            else:
+                c = coal[tone[i]]
+            t.put(x, y, c)
+    for (x, y) in [(4, 5), (12, 11)]:
+        t.put(x, y, CY[5])
+    return t
+
+
+# STYLE.md: soft hue-shifted ramps, one lit and one shaded edge per part, part-coloured outlines, no noise.
+# Every ramp below is dark..light (index 0 = darkest), unlike the art3 ramps above.
+R = __import__("refresh")
+
+
+SP = R.soft_ramp("86b6d6", 6, spread=0.5)            # polished spirit steel
+
+
+RW = R.soft_ramp("62809a", 6, spread=0.42)           # raw spirit-steel ore rock
+
+
+DL = R.soft_ramp("6c7a8e", 6, spread=0.4)            # dull, unpolished blank steel
+
+
+IR = R.soft_ramp("8a90a0", 6, spread=0.45)           # iron
+
+
+DK = R.soft_ramp("434a5e", 6, spread=0.42)           # dark forge steel
+
+
+WD = R.soft_ramp("8c5e36", 6, spread=0.35)           # wood
+
+
+LE = R.soft_ramp("74462e", 5, spread=0.35)           # leather
+
+
+CY = R.soft_ramp("3cc6ec", 6, spread=0.5)            # Reishi cyan
+
+
+GD = R.soft_ramp("cc9c2c", 6, spread=0.45)           # gold
+
+
+SKU = R.soft_ramp("30344a", 5, spread=0.42)          # shakudo blue-black
+
+
+WT = R.soft_ramp("d6d8e2", 5, spread=0.25)           # white thread
+
+
+DEEPR = R.soft_ramp("3a3a46", 6, spread=0.4)         # deepslate of the hearth
+
+
+HOT = [C("a82a12"), C("dc5418"), C("f88c2a"), C("ffc850"), C("fff2c0")]   # forge heat, dark..light
+
+
+TIER_R = {
+    1: R.soft_ramp("d8d0be", 5, spread=0.3),         # Hollow bone white
+    2: R.soft_ramp("4c4e5e", 5, spread=0.42),        # grey-black Menos
+    3: R.soft_ramp("dcc28a", 5, spread=0.32),        # Adjuchas fang ivory
+    4: R.soft_ramp("8a66c6", 5, spread=0.42),        # Tempering Stone purple
+    5: R.soft_ramp("a8263a", 5, spread=0.42),        # Vasto core dark red
+}
+
+
+# pure greys for the hilt wrap: the dye tint colours it in game, so no hue at all (dark..light)
+GREYR = [C("%02x%02x%02x" % (v, v, v)) for v in (70, 98, 128, 158, 188, 214, 238)]
+
+
+def part(s, pts, rp, lo, hi, light=(1.0, 1.0), curve=0.0, rim=True):
+    """One part, shaded softly from rp[hi] at its top-left to rp[lo], with its lit and shaded edge."""
+    pts = set(pts)
+    R.soft_shade(s, pts, rp, lo, hi, light=light, curve=curve)
+    if rim:
+        R.rim_light(s, pts, rp)
+        R.shade_edge(s, pts, rp)
+    return pts
+
+
+def recentre(s, cx=15.5, cy=15.5):
+    """Move every pixel so the sprite's bounding box is centred on the canvas."""
+    xs = [p[0] for p in s.px]
+    ys = [p[1] for p in s.px]
+    dx = int(round(cx - (min(xs) + max(xs)) / 2.0))
+    dy = int(round(cy - (min(ys) + max(ys)) / 2.0))
+    s.px = {(x + dx, y + dy): c for (x, y), c in s.px.items()}
     return s
+
+
+def prism(s, base, ang, length, w, rp, tip=1.3):
+    """A pointed crystal prism from base along ang (degrees from straight up, + = right): the face toward
+    the top-left lit, a bright ridge, the far face in shade, a pale point. Returns its pixels."""
+    a = math.radians(ang)
+    ax, ay = math.sin(a), -math.cos(a)
+    px, py = -ay, ax
+    sgn = 1 if -(px + py) > 0 else -1                  # q * sgn > 0 is the side facing the light
+    top = len(rp) - 1
+    pts = {}
+    for y in range(32):
+        for x in range(32):
+            dx, dy = x - base[0], y - base[1]
+            t = dx * ax + dy * ay
+            q = dx * px + dy * py
+            if t < -0.3 or t > length:
+                continue
+            lim = w if t < length - w * tip else (length - t) / tip
+            if abs(q) <= lim + 0.3:
+                pts[(x, y)] = (t / length, q * sgn / max(w, 0.5))
+    for p, (t, q) in pts.items():
+        if t > 0.86:
+            k = top
+        elif abs(q) < 0.3:
+            k = top - 1 if t > 0.25 else top - 2       # the ridge
+        elif q > 0:
+            k = top - 2 if t > 0.3 else top - 3        # lit face
+        else:
+            k = top - 4 if t < 0.5 else top - 3        # far face
+        s.put(*p, rp[max(0, k)])
+    return set(pts)
+
+
+def sparkle(s, x, y, rp, big=False):
+    """A small opaque sparkle cross, drawn after the outline: bright heart, mid arms."""
+    s.put(x, y, rp[-1])
+    for dx, dy in N4:
+        s.put(x + dx, y + dy, rp[-3])
+    if big:
+        for dx, dy in N4:
+            s.put(x + 2 * dx, y + 2 * dy, rp[-4])
+
+
+def _add(p, q, k=1.0):
+    return (p[0] + q[0] * k, p[1] + q[1] * k)
+
+
+def _unit(v):
+    ln = math.hypot(*v) or 1.0
+    return (v[0] / ln, v[1] / ln)
+
+
+def slab(A, L, W, H, inset=0.0):
+    """Corners of a bar or slab seen from above-left: footprint A, A+L, A+L+W, A+W; the top face raised
+    H px and inset `inset` px on every side (a cast, tapered bar). Returns (top, front, end) polygons:
+    front = the near long side (faces down-right), end = the near short side (faces down-left)."""
+    uL, uW = _unit(L), _unit(W)
+    B, D = _add(A, L), _add(A, W)
+    Cc = _add(B, W)
+    up = (0, -H)
+    At = _add(_add(_add(A, uL, inset), uW, inset), up)
+    Bt = _add(_add(_add(B, uL, -inset), uW, inset), up)
+    Ct = _add(_add(_add(Cc, uL, -inset), uW, -inset), up)
+    Dt = _add(_add(_add(D, uL, inset), uW, -inset), up)
+    return [At, Bt, Ct, Dt], [Dt, Ct, Cc, D], [At, Dt, D, A]
+
+
+def faces_fill(s, top, front, end, rp, top_k=(3, 5), front_k=(1, 2), end_k=(2, 3)):
+    """Fill the three visible faces of slab() softly (end, front, then top over them). Returns the sets."""
+    fe, ff, ft = poly_set(end), poly_set(front), poly_set(top)
+    fe -= ft
+    ff -= ft
+    R.soft_shade(s, fe, rp, *end_k)
+    R.soft_shade(s, ff, rp, *front_k, light=(1.0, 0.3))
+    R.soft_shade(s, ft, rp, *top_k)
+    return ft, ff, fe
+
+
+# ---------------------------------------------------------------------------- tools
+def haft(s, u0, u1, binds=()):
+    """Wooden haft along the diagonal, lit back, shaded front, leather bindings at `binds`."""
+    sh = in_uv(lambda u, v: u0 <= u <= u1 and -1 <= v <= 1)
+    for (x, y) in sh:
+        u, v = uv(x, y)
+        if any(abs(u - b) <= 1 for b in binds):
+            s.put(x, y, LE[3] if v < 0 else LE[1])
+        else:
+            s.put(x, y, WD[4] if v < 0 else WD[2] if v == 0 else WD[1])
+    for b in binds:
+        x, y = xy(b + 2, 0)
+        if (x, y) in sh:
+            s.put(x, y, LE[0])
+    return sh
+
+
+def head_part(s, shape, rp, lo, hi):
+    """A tool head: soft across its face from the top-left, lit and shaded edges, a bevel band inside."""
+    shape = set(shape)
+    R.soft_shade(s, shape, rp, lo, hi)
+    inner = {p for p in shape if all((p[0] + dx, p[1] + dy) in shape for dx, dy in ((1, 0), (0, 1), (1, 1)))}
+    edge2 = {p for p in inner if any((p[0] + dx, p[1] + dy) not in shape for dx, dy in ((2, 0), (0, 2), (2, 2)))}
+    for p in edge2:
+        s.put(*p, R.step(rp, s.get(*p), -1))
+    R.rim_light(s, shape, rp)
+    R.shade_edge(s, shape, rp)
+
+
+# ---------------------------------------------------------------------------- blocks
+def soft_bricks(seed, rp, bw, bh, offset, mortar=0, faces=(2, 3)):
+    """Running-bond bricks on a wrapping Tile: each brick one face shade, a lit top row and left column,
+    a shaded bottom row and right column, dark mortar joints (rp[mortar])."""
+    rng = random.Random(seed)
+    t = R.Tile(16)
+    for row in range(16 // bh):
+        off = (row % 2) * offset
+        for b in range(16 // bw):
+            face = rng.choice(faces)
+            x0, y0 = b * bw + off, row * bh
+            for y in range(y0, y0 + bh):
+                for x in range(x0, x0 + bw):
+                    lx, ly = x - x0, y - y0
+                    if ly == bh - 1 or lx == bw - 1:
+                        t.put(x, y, rp[mortar])
+                    elif ly == 0 or lx == 0:
+                        t.put(x, y, rp[min(len(rp) - 1, face + 1)])
+                    elif ly == bh - 2 or lx == bw - 2:
+                        t.put(x, y, rp[face - 1])
+                    else:
+                        t.put(x, y, rp[face])
+    return t
 
 
 # ============================================================================ registry
@@ -957,9 +1147,11 @@ BLOCKS = {
     "bellows_side": bellows_side, "bellows_top": bellows_top, "bellows_nozzle": bellows_nozzle,
     "forge_heart": lambda: forge_heart_core(False), "forge_heart_kindled": lambda: forge_heart_core(True),
     "forge_brick": forge_brick, "spirit_steel_block": spirit_steel_block,
+    "forge_iron": forge_iron, "soul_forge_coals": soul_forge_coals,
 }
 TILING = {"forge_brick", "spirit_steel_block", "forge_heart", "forge_heart_kindled", "quench_trough_water",
-          "quench_trough", "soul_forge_top", "soul_forge_inner", "soul_forge_side", "bellows_side"}
+          "quench_trough", "soul_forge_top", "soul_forge_inner", "soul_forge_side", "bellows_side",
+          "forge_iron", "soul_forge_coals"}
 EXTRA = {}
 
 

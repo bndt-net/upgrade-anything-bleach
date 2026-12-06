@@ -1,0 +1,166 @@
+From 605fd72b39da0d53c58f7ce518d3304a396f9551 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 16:34:37 -0800
+Subject: [PATCH 48/53] Loot chests gold again with Better Block Entities: the
+ look moves onto the vanilla chest renderer
+
+Better Block Entities registers the vanilla ChestRenderer again for chests, trapped chests
+and ender chests at the head of every BlockEntityRenderers.createEntityRenderers (each
+resource reload), even with its chest optimisation switched off. That replaced our
+ChestRenderer subclass, so in the pack every personal-loot chest drew plain, while barrels
+(which it does not touch) kept their trim. Sync was never the problem: singleplayer and
+a dedicated server both send the states.
+
+The gold and grey sprites now come from a client mixin on ChestRenderer.getCustomSprite
+(NeoForge's own hook; a sprite another mod already chose is kept), so they show whoever
+registers the renderer. Only plain and trapped chests; ender and copper chests keep their
+look. Bleach structure chests (Builder.chest sets a bleachmod:chests table) go gold too.
+Tested with Sodium, BBE (pack config), Entity Culling, More Culling, ImmediatelyFast,
+ModernFix, EMF/ETF with Fresh Animations, in singleplayer and on runServer.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../upgradearsenal/ClientPersonalLoot.java    | 34 +++++++++----------
+ .../mixin/ChestRendererMixin.java             | 27 +++++++++++++++
+ src/main/resources/upgradearsenal.mixins.json | 12 +++++++
+ .../templates/META-INF/neoforge.mods.toml     |  5 +--
+ 4 files changed, 58 insertions(+), 20 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/mixin/ChestRendererMixin.java
+ create mode 100644 src/main/resources/upgradearsenal.mixins.json
+
+diff --git a/src/main/java/com/upgradearsenal/ClientPersonalLoot.java b/src/main/java/com/upgradearsenal/ClientPersonalLoot.java
+index 69d10c0..1c4ebdf 100644
+--- a/src/main/java/com/upgradearsenal/ClientPersonalLoot.java
++++ b/src/main/java/com/upgradearsenal/ClientPersonalLoot.java
+@@ -40,7 +40,6 @@ import net.minecraft.world.level.block.BarrelBlock;
+ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityTypes;
+-import net.minecraft.world.level.block.entity.LidBlockEntity;
+ import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.properties.ChestType;
+@@ -56,9 +55,11 @@ import org.joml.Quaternionf;
+ import org.joml.Vector3f;
+ 
+ /**
+- * Gold (not searched by you) and grey (searched) looks of loot containers. Chests and trapped chests use NeoForge's own
+- * hook for a custom chest sprite, barrels get a thin trim over the normal block, chest minecarts draw our chest instead
+- * of the plain one. A container the server did not name is drawn exactly as vanilla draws it.
++ * Gold (not searched by you) and grey (searched) looks of loot containers. Chests and trapped chests answer NeoForge's
++ * custom chest sprite hook through {@code mixin.ChestRendererMixin}, so the look survives any mod that registers the
++ * vanilla chest renderer again (Better Block Entities does on every resource reload); barrels get a thin trim over the
++ * normal block, chest minecarts draw our chest instead of the plain one. A container the server did not name is drawn
++ * exactly as vanilla draws it.
+  */
+ public final class ClientPersonalLoot {
+     private static Level level;
+@@ -137,8 +138,6 @@ public final class ClientPersonalLoot {
+     // ------------------------------------------------------------------ drawing
+ 
+     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+-        event.registerBlockEntityRenderer(BlockEntityTypes.CHEST, Chest::new);
+-        event.registerBlockEntityRenderer(BlockEntityTypes.TRAPPED_CHEST, Chest::new);
+         event.registerBlockEntityRenderer(BlockEntityTypes.BARREL, Barrel::new);
+         event.registerEntityRenderer(EntityTypes.CHEST_MINECART, Cart::new);
+     }
+@@ -160,18 +159,17 @@ public final class ClientPersonalLoot {
+     private static final SpriteId[][] NORMAL = sprites("loot");
+     private static final SpriteId[][] TRAPPED = sprites("loot_trapped");
+ 
+-    private static final class Chest<T extends BlockEntity & LidBlockEntity> extends ChestRenderer<T> {
+-        Chest(BlockEntityRendererProvider.Context context) {
+-            super(context);
+-        }
+-
+-        @Override
+-        protected SpriteId getCustomSprite(T be, ChestRenderState state) {
+-            byte s = state(be);
+-            if (s == 0) return super.getCustomSprite(be, state);
+-            SpriteId[] row = (be instanceof TrappedChestBlockEntity ? TRAPPED : NORMAL)[s - 1];
+-            return row[state.type == ChestType.LEFT ? 1 : state.type == ChestType.RIGHT ? 2 : 0];
+-        }
++    /**
++     * The chest sprite for a loot chest, or null for one the server did not name (vanilla then picks its own). Called
++     * by {@code mixin.ChestRendererMixin} from every {@link ChestRenderer}, whoever registered it. Only plain and
++     * trapped chests: ender and copper chests keep their own look.
++     */
++    public static SpriteId chestSprite(BlockEntity be, ChestRenderState state) {
++        if (be.getType() != BlockEntityTypes.CHEST && be.getType() != BlockEntityTypes.TRAPPED_CHEST) return null;
++        byte s = state(be);
++        if (s == 0) return null;
++        SpriteId[] row = (be instanceof TrappedChestBlockEntity ? TRAPPED : NORMAL)[s - 1];
++        return row[state.type == ChestType.LEFT ? 1 : state.type == ChestType.RIGHT ? 2 : 0];
+     }
+ 
+     // ------------------------------------------------------------------ barrel trim
+diff --git a/src/main/java/com/upgradearsenal/mixin/ChestRendererMixin.java b/src/main/java/com/upgradearsenal/mixin/ChestRendererMixin.java
+new file mode 100644
+index 0000000..4ea2ec3
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/mixin/ChestRendererMixin.java
+@@ -0,0 +1,27 @@
++package com.upgradearsenal.mixin;
++
++import com.upgradearsenal.ClientPersonalLoot;
++import net.minecraft.client.renderer.blockentity.ChestRenderer;
++import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
++import net.minecraft.client.resources.model.sprite.SpriteId;
++import net.minecraft.world.level.block.entity.BlockEntity;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++
++/**
++ * The gold and grey loot chest looks, on every {@link ChestRenderer} whoever registered it. A renderer of our own was
++ * replaced by the vanilla one whenever another mod registered that again (Better Block Entities does it on every
++ * resource reload, whatever its settings), so the look lives on NeoForge's custom sprite hook instead. A sprite another
++ * mod already chose is kept.
++ */
++@Mixin(ChestRenderer.class)
++public abstract class ChestRendererMixin {
++    @Inject(method = "getCustomSprite", at = @At("RETURN"), cancellable = true)
++    private void upgradearsenal$lootSprite(BlockEntity be, ChestRenderState state, CallbackInfoReturnable<SpriteId> cir) {
++        if (cir.getReturnValue() != null) return;
++        SpriteId loot = ClientPersonalLoot.chestSprite(be, state);
++        if (loot != null) cir.setReturnValue(loot);
++    }
++}
+diff --git a/src/main/resources/upgradearsenal.mixins.json b/src/main/resources/upgradearsenal.mixins.json
+new file mode 100644
+index 0000000..a2efcc9
+--- /dev/null
++++ b/src/main/resources/upgradearsenal.mixins.json
+@@ -0,0 +1,12 @@
++{
++  "required": true,
++  "package": "com.upgradearsenal.mixin",
++  "compatibilityLevel": "JAVA_25",
++  "mixins": [],
++  "client": [
++    "ChestRendererMixin"
++  ],
++  "injectors": {
++    "defaultRequire": 1
++  }
++}
+diff --git a/src/main/templates/META-INF/neoforge.mods.toml b/src/main/templates/META-INF/neoforge.mods.toml
+index 527d7f6..a7037d7 100644
+--- a/src/main/templates/META-INF/neoforge.mods.toml
++++ b/src/main/templates/META-INF/neoforge.mods.toml
+@@ -44,8 +44,9 @@ Legendary weapons, tools and armor obtainable through the Upgrader or rare struc
+ '''
+ 
+ # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
+-#[[mixins]]
+-#config="${mod_id}.mixins.json"
++# One client mixin: the loot chest looks on the vanilla chest renderer (see mixin/ChestRendererMixin).
++[[mixins]]
++config="${mod_id}.mixins.json"
+ 
+ # The [[accessTransformers]] block allows you to declare where your AT file is.
+ # If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
+-- 
+2.49.0.windows.1
+

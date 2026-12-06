@@ -73,7 +73,9 @@
     [
       "minecraft:trees_plains",
       "minecraft:patch_grass_plain",
-      "bleachmod:black_pine_grove"
+      "bleachmod:black_pine_grove",
+      "bleachmod:cedar_grove",
+      "bleachmod:maple_sparse_hills"
     ],
     []
   ],

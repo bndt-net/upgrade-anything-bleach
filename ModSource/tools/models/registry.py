@@ -35,10 +35,14 @@ REQUIRED_V2 = ["misc.idle", "move.walk", "attack.strike", "attack.cast", "attack
 
 
 def required_anims(mid):
+    if mid in NPC_ROYAL:
+        return list(ROYAL_ANIMS)
     if mid in PASSIVES:
         return list(PASSIVES[mid])
     if mid in NPC_BATCH2:
         return npc2_anims(mid)
+    if mid in NPC_STRUCT:
+        return npc3_anims(mid)
     if mid in MOUNTS:
         return list(MOUNTS[mid])
     if mid in NPC_ROSTER:
@@ -125,6 +129,39 @@ def npc2_anims(mid):
     if mid in NPC_FLIERS2:
         out.append("move.fly")
     return out
+
+
+# ---------------------------------------------------------------------------- the Royal Guard (Squad Zero)
+# The five peaceful NPCs of the Royal Palace, built by tools/models/npcs (npc_<id>.py on zero_kit.py), shown on
+# _squad_zero_sheet.png. They do not fight: the peaceful set (idle, walk, hurt, die).
+NPC_ROYAL = ["ichibe_hyosube", "tenjiro_kirinji", "kirio_hikifune", "oetsu_nimaiya", "senjumaru_shutara"]
+ROYAL_ANIMS = ["misc.idle", "move.walk", "misc.hurt", "misc.die"]
+# Hitbox (width, height): our own estimate from their heights (Bleach Wiki), until the entity class sets them
+HITBOX.update({
+    "ichibe_hyosube": (1.0, 2.1), "tenjiro_kirinji": (0.7, 2.2), "kirio_hikifune": (0.8, 1.9),
+    "oetsu_nimaiya": (0.6, 1.85), "senjumaru_shutara": (0.6, 1.75),
+})
+
+
+# ---------------------------------------------------------------------------- batch 3: the structures' NPCs
+# Player-shaped NPCs who live in the generated structures (Visored, Xcution, a wandering Quincy, the proving pit's
+# master, Kukaku Shiba, the clinic's doctor), built by tools/models/npcs (npc_<id>.py on struct_kit.py), shown on
+# _npc_batch_structures_contact_sheet.png. Every one has the full fighting set (the entity decides what it plays;
+# a missing name falls back, entity/Anim.java), plus the extras below. visored_shinji_released is Shinji with his
+# Hollow mask on (the entity must return it as the model key once he puts the mask on, as Espada do).
+NPC_STRUCT = ["visored_shinji", "visored_shinji_released", "xcution_ginjo", "quincy_wanderer", "pit_master",
+              "kukaku_shiba", "clinic_doctor"]
+NPC_STRUCT_EXTRA = {"visored_shinji": ["misc.release"], "visored_shinji_released": ["misc.release", "misc.roar"],
+                    "xcution_ginjo": ["misc.release"], "pit_master": ["misc.roar"]}
+# Hitbox (width, height): our own estimate until entity/NpcKind.java sets them
+HITBOX.update({
+    "visored_shinji": (0.6, 1.9), "visored_shinji_released": (0.6, 1.9), "xcution_ginjo": (0.6, 1.95),
+    "quincy_wanderer": (0.6, 1.9), "pit_master": (0.8, 2.3), "kukaku_shiba": (0.6, 1.8), "clinic_doctor": (0.6, 1.9),
+})
+
+
+def npc3_anims(mid):
+    return list(REQUIRED_V2) + NPC_STRUCT_EXTRA.get(mid, [])
 
 
 # ---------------------------------------------------------------------------- passive creatures (Soul Society wildlife)

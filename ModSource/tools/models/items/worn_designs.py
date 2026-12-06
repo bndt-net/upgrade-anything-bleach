@@ -128,8 +128,8 @@ def substitute_badge(icon=False):
     """Daiko badge: thick wooden pentagon, raised rim, carved skull over crossed bones with a flame
     above; hangs from the sash on a red cord, red tassel under the point."""
     m = WornModel("substitute_badge")
-    wood = Mat("wood", WOOD, tone=2.4, noise=0.2, hl=1.1, rim=1.0, pattern=grain(2.2, 0.8))
-    rimw = Mat("rim", WOOD, tone=1.9, noise=0.2, hl=1.3, rim=1.1, pattern=grain(2.2, 0.6))
+    wood = Mat("wood", WOOD, tone=2.5, noise=0.1, hl=1.1, rim=1.0, pattern=grain(2.0, 1.1))
+    rimw = Mat("rim", WOOD, tone=1.6, noise=0.0, hl=1.6, rim=1.6, pattern=grain(3.4, 0.5))
     lac = Mat("lacquer", LACQUER, tone=2.2, noise=0.12, hl=1.6, rim=0.6, ao=0.6)
     cordm = Mat("cord", RED_CORD, tone=2.4, noise=0.15, hl=0.8, pattern=along_el(0.3, 0.4, 0.9))
     pent = poly([(-1.9, 1.9), (1.9, 1.9), (1.9, -0.5), (0, -2.6), (-1.9, -0.5)])
@@ -592,22 +592,30 @@ def omamori(icon=False):
     pouch = poly([(-0.95, -1.45), (0.95, -1.45), (0.95, 0.75), (0.55, 1.15), (-0.55, 1.15), (-0.95, 0.75)])
 
     def lattice(P, n, el, d):
+        """A regular woven motif in the face's own two axes, on the pouch's own raster (its slabs are 0.1-unit
+        columns, one texel each): staggered gold dots, one every other column in every other 0.3-unit band, so
+        they line up as small diamonds; the bands between them a shade darker, like the weft of a brocade."""
         U, V, W = wk.vp(P)
-        a_, b_ = ((U + V) * 1.7) % 1.0, ((U - V) * 1.7) % 1.0
-        dots = (np.abs(a_ - 0.5) < 0.17) & (np.abs(b_ - 0.5) < 0.17)
-        return np.where((a_ < 0.08) | (b_ < 0.08), 0.6, 0.0), dots.astype(int)
-    brocade = Mat("brocade", BROCADE, tone=2.6, noise=0.1, hl=1.2, rim=1.0, pattern=lattice, alts=[BROC_GOLD])
+        nv = wk.vn(n)
+        x, y = (W, V) if abs(nv[0]) > 0.7 else ((U, W) if abs(nv[1]) > 0.7 else (U, V))
+        cu = np.floor(x * 10 + 1e-3).astype(int)
+        cv = np.floor(y / 0.3 + 1e-3).astype(int)
+        dot = (cv % 2 == 0) & ((cu + cv // 2) % 2 == 0)
+        weft = cv % 2 == 1
+        return np.where(dot, -0.9, np.where(weft, 0.7, 0.0)), dot.astype(int)
+    brocade = Mat("brocade", BROCADE, tone=2.4, noise=0.0, hl=1.2, rim=1.0, pattern=lattice, alts=[BROC_GOLD])
     kanji = union(stroke([(0, 0.56), (0, 0.44)], 0.09), stroke([(-0.32, 0.26), (-0.32, 0.38), (0.32, 0.38), (0.32, 0.26)], 0.08),
                   stroke([(-0.3, 0.1), (0.3, 0.1)], 0.08), stroke([(0.12, 0.26), (0.12, -0.6), (-0.02, -0.5)], 0.08),
                   stroke([(-0.17, -0.1), (-0.05, -0.24)], 0.09))
     panel = Mat("panel", BROC_GOLD, tone=1.6, noise=0.1, hl=1.4, rim=0.9, pattern=ink(kanji, 1), alts=[BROCADE[3:]])
-    gold = Mat("gold", GOLD, tone=2.2, noise=0.1, hl=1.4, rim=0.9, pattern=along_el(0.22, 0.35, 0.9))
+    gold = Mat("gold", GOLD, tone=2.2, noise=0.0, hl=1.4, rim=0.9, pattern=along_el(0.22, 0.35, 1.2))
     B = (-1.0, -1.5, 1.0, 1.2)
     slab(m, pouch, B, 0.1, -0.22, 0.3, brocade, name="pouch")
     slab(m, offset(pouch, -0.16), B, 0.1, -0.38, -0.22, brocade.variant("pad", tone=2.3), name="pad")
     slab(m, rect(-0.46, -0.82, 0.46, 0.62), B, 0.1, -0.46, -0.38, panel, name="panel")
     vbox(m, (-0.5, 1.0, -0.1), (0.5, 1.22, 0.15), brocade.variant("gather", tone=3.2), name="gather")
-    cube(m, (0, 1.42, -0.06), (0.2, 0.2, 0.18), gold, name="knot")
+    cube(m, (0, 1.42, -0.06), (0.2, 0.2, 0.18), gold.variant("knot", tone=1.6, hl=1.8, rim=1.4,
+                                                              pattern=along_el(0.13, 0.5, 1.6)), name="knot")
     for s in (-1, 1):
         link(m, (s * 0.42, 1.48, -0.06), (s, 0.35, 0), (0, 0, 1), 0.62, 0.42, 0.11, gold)
         rod(m, (s * 0.12, 1.3, -0.1), (s * 0.35, 0.85, -0.42), 0.12, gold)

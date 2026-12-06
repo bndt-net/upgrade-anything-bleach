@@ -1,6 +1,7 @@
 """Soul Society wildlife items (Design/HollowRoster.md, "Passive creatures"): the two pond fish, their cooked
 forms, their water buckets (32x32 like the mod's other items), and the 16x16 spawn eggs of the Hell Butterfly, the
-Spirit Koi and the Rukongai Sweetfish. Hand-drawn in code in the house style (top-left light, shaded ramps, 1px dark outline, no anti-aliasing).
+Spirit Koi and the Rukongai Sweetfish. Hand-drawn in code in the refresh style of STYLE.md (top-left light, soft ramps, a 1px outline in each
+part's own darkest hue, no anti-aliasing).
 
 Writes only the textures listed in ITEMS and EGGS; nothing else is touched.
 
@@ -15,6 +16,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from pixlib import *  # noqa: E402,F401,F403
 import eggs  # noqa: E402
+import refresh as R  # noqa: E402  (texture refresh helpers, see STYLE.md)
 
 eggs.MASKS.setdefault("none", [])
 
@@ -172,69 +174,98 @@ def koi_eye():
     return round(cx + (u + v) / R2 - 0.5), round(cy + (v - u) / R2 - 0.5)
 
 
+# --- refresh palettes (STYLE.md: soft ramps, dark-first: 0 deep .. n-1 lit) -------------------------------
+WHT = R.soft_ramp("ebe7dd", 6, spread=0.26, at=3)        # koi white
+RDK = R.soft_ramp("dc4028", 6, spread=0.34)              # koi red
+FNK = R.soft_ramp("d6cec2", 5, spread=0.26, at=3)        # koi fins
+GLD = R.soft_ramp("c8873c", 6, spread=0.42)              # grilled skin
+CHR = R.soft_ramp("4a2810", 3, spread=0.30)              # grill char
+FLS = R.soft_ramp("eadcc4", 4, spread=0.14, at=2)        # cooked flesh
+OLV = R.soft_ramp("7c8a52", 6, spread=0.38)              # ayu back
+SLV = R.soft_ramp("c6cac0", 6, spread=0.32, at=3)        # ayu silver belly
+SPT = R.soft_ramp("eec230", 4, spread=0.30)              # ayu yellow spot
+BRN = R.soft_ramp("ae7838", 6, spread=0.42)              # salt-grilled skin
+SLT = R.soft_ramp("e6e3da", 4, spread=0.14, at=2)        # salt crust
+WDK = R.soft_ramp("b08850", 5, spread=0.36)              # bamboo skewer
+EYEK = C("1c181c")                                       # fish eye (dark, not pure black)
+
+
+def kv(vr, ramp_, lo, hi, u=0.0, head=99.0):
+    """Shade index for a fish body pixel: the back (vr -1) lit ramp_[hi], the belly (vr 1) ramp_[lo], in soft
+    steps; past `head` the snout turns away from the light."""
+    f = (vr + 1) / 2.0
+    if u > head:
+        f += (u - head) * 0.06
+    return max(lo, min(hi, int(round(hi - f * (hi - lo)))))
+
+
 def spirit_koi():
-    """A raw kohaku koi: fat white body with red patches, a pale sheen on the back, flowing white fins."""
+    """Refresh: a raw kohaku koi. A fat white body in soft steps from the lit back to the shaded belly, red patches
+    shaded the same way, regular scale rows on the flank, a gill line, flowing pale fins with rays and red-tipped
+    tail lobes; outlined in each part's own darkest hue."""
     s = Sprite(32)
     body, tail, fins = koi_parts()
     for p, (d, v) in tail.items():
-        k = 1 if v < -0.5 else 2
+        k = 3 if v < -0.5 else 2
         if abs(round(v * 1.4)) % 2 == 1 and d > 1.5:
-            k += 1                                    # fin rays
-        c = FIN[min(3, k)]
+            k -= 1                                    # fin rays
+        c = FNK[k]
         if d > 5.2:
-            c = RED[1] if v < 0 else RED[2]           # red-tipped lobes
+            c = RDK[3] if v < 0 else RDK[2]           # red-tipped lobes
         s.put(*p, c)
     for p, (u, dv) in fins.items():
-        k = 1 if dv < 0.8 else 2
+        k = 3 if dv < 0.8 else 2
         if int(u * 1.5) % 2 == 0:
-            k += 1
-        s.put(*p, FIN[k])
+            k -= 1
+        s.put(*p, FNK[k])
     for (x, y), (u, v, vr) in body.items():
-        k = k_of(vr, u, 11.5, is_edge(body, x, y))
-        c = (RED if koi_red(u, vr) else WHITE)[k]
-        if vr < -0.72 and -5.5 < u < 9.0:
-            c = mix(c, SHEEN, 0.45 if koi_red(u, vr) else 0.7)   # the faint pale sheen along the back
-        s.put(x, y, c)
-    # scale rows: faint arcs on the flank
+        r = RDK if koi_red(u, vr) else WHT
+        k = kv(vr, r, 1, 4, u, 11.5) if r is RDK else kv(vr, r, 1, 5, u, 11.5)
+        if is_edge(body, x, y):
+            k = max(0, k - 1)
+        s.put(x, y, r[k])
     for (x, y), (u, v, vr) in body.items():
         if -5 < u < 8 and -0.5 < vr < 0.75 and (x + 2 * y) % 5 == 0 and x % 2 == 0:
-            s.put(x, y, darken(s.get(x, y), 0.9))
-    # gill cover and mouth
-    for (x, y), (u, v, vr) in body.items():
+            r = RDK if koi_red(u, vr) else WHT
+            s.put(x, y, R.step(r, s.get(x, y), -1))   # scale rows
         if abs(u - (9.8 + vr * 0.8)) < 0.5 and -0.4 < vr < 0.85:
-            s.put(x, y, WHITE[2] if not koi_red(u, vr) else RED[2])
+            s.put(x, y, (RDK if koi_red(u, vr) else WHT)[1])   # gill cover
     ex, ey = koi_eye()
-    s.rect(ex, ey, ex + 1, ey + 1, EYE)
-    s.put(ex, ey, WHITE[0])
-    s.outline(KOI_OUT)
+    s.rect(ex, ey, ex + 1, ey + 1, EYEK)
+    s.put(ex, ey, WHT[5])
+    R.finish_item(s, WHT, RDK, FNK)
     return s
 
 
 def grilled_spirit_koi():
-    """The koi grilled: golden-brown, dark grill bars across it, the belly split showing white flesh."""
+    """Refresh: the koi grilled. Golden-brown skin in soft steps from the glossy back, three charred grill bars
+    across it, a crackled glaze along the back, the flank split open on white flesh, fins and tail charred dark."""
     s = Sprite(32)
     body, tail, fins = koi_parts()
     for p, (d, v) in tail.items():
-        s.put(*p, GOLD[3] if d > 5.0 or v > 1.0 else GOLD[2])
+        s.put(*p, GLD[1] if d > 5.0 or v > 1.0 else GLD[2])
     for p in fins:
-        s.put(*p, GOLD[3])
+        s.put(*p, GLD[1])
     for (x, y), (u, v, vr) in body.items():
-        s.put(x, y, GOLD[k_of(vr, u, 11.5, is_edge(body, x, y))])
+        k = kv(vr, GLD, 1, 5, u, 11.5)
+        if is_edge(body, x, y):
+            k = max(0, k - 1)
+        s.put(x, y, GLD[k])
     for (x, y), (u, v, vr) in body.items():
         for g in (-4.5, 1.0, 6.5):                    # three grill bars across the body
             if abs(u - g) < 0.5 and -0.9 < vr < 0.9:
-                s.put(x, y, CHAR[0] if vr < 0 else CHAR[1])
+                s.put(x, y, CHR[1] if vr < 0 else CHR[0])
         if -0.95 < vr < -0.72 and -5 < u < 9 and (x + y) % 3 == 0:
             s.put(x, y, C("fff0c0"))                  # crackled, glossy skin along the back
     for (x, y), (u, v, vr) in body.items():
         if 2.0 < u < 5.0 and 0.2 < vr < 0.75 - abs(u - 3.5) * 0.15:
-            s.put(x, y, FLESH[0] if vr < 0.45 else FLESH[1])   # skin split open on the flank
+            s.put(x, y, FLS[3] if vr < 0.45 else FLS[2])   # skin split open on the flank
         elif 1.6 < u < 5.4 and 0.75 <= vr < 0.95:
-            s.put(x, y, FLESH[2])
+            s.put(x, y, FLS[0])
     ex, ey = koi_eye()
-    s.rect(ex, ey, ex + 1, ey + 1, FLESH[0])          # the eye cooked white
-    s.put(ex + 1, ey + 1, FLESH[2])
-    s.outline(GRILL_OUT)
+    s.rect(ex, ey, ex + 1, ey + 1, FLS[3])            # the eye cooked white
+    s.put(ex + 1, ey + 1, FLS[1])
+    R.finish_item(s, GLD, CHR, FLS, (C("fff0c0"),))
     return s
 
 
@@ -252,7 +283,8 @@ def ayu_hw(u):
 
 
 def rukon_ayu():
-    """A slim raw sweetfish: silver-olive back, pale belly, yellow spot behind the gill, forked tail."""
+    """Refresh: a slim raw sweetfish. Olive back in soft steps, a bright silver line along the flank, a pale belly,
+    the yellow spot behind the gill, olive fins with rays and a forked tail."""
     s = Sprite(32)
     cx, cy = AYU_C
     body = body_px(cx, cy, -7.0, 12.6, ayu_hw)
@@ -261,47 +293,45 @@ def rukon_ayu():
     adipose = ring_px(cx, cy, -5.0, -4.0, ayu_hw, lambda u: ayu_hw(u) + 1.0, -1)
     anal = ring_px(cx, cy, -4.0, -1.8, ayu_hw, lambda u: ayu_hw(u) + 1.2, 1)
     for p, (d, v) in tail.items():
-        k = 1 if v < -0.6 else 2
+        k = 3 if v < -0.6 else 2
         if abs(round(v * 1.3)) % 2 == 1 and d > 1.5:
-            k += 1                                    # fin rays
-        s.put(*p, OLIVE[k])
+            k -= 1                                    # fin rays
+        s.put(*p, OLV[k])
     for fin in (dorsal, adipose):
         for p, (u, dv) in fin.items():
             if p not in body:
-                s.put(*p, OLIVE[2] if int(u * 1.5) % 2 else OLIVE[3])
+                s.put(*p, OLV[3] if int(u * 1.5) % 2 else OLV[2])
     for p in anal:
         if p not in body:
-            s.put(*p, SILVER[2])
+            s.put(*p, SLV[2])
     for (x, y), (u, v, vr) in body.items():
-        edge = is_edge(body, x, y)
         if vr < -0.2:
-            c = OLIVE[0] if vr < -0.7 else OLIVE[1]
+            c = OLV[kv(vr * 2 + 0.6, OLV, 2, 5)]
         elif vr < 0.15:
-            c = SILVER[0]                             # the silver line along the flank
-        elif vr < 0.6:
-            c = SILVER[1]
+            c = SLV[5]                                # the silver line along the flank
         else:
-            c = SILVER[2]
-        if edge and vr > 0:
-            c = SILVER[3]
+            c = SLV[kv(vr * 2 - 1, SLV, 1, 4)]
+        if is_edge(body, x, y) and vr > 0:
+            c = SLV[1]
         if u > 9.6:
-            c = OLIVE[1] if vr < 0.0 else SILVER[2]   # the head
+            c = OLV[3] if vr < 0.0 else SLV[2]        # the head
         s.put(x, y, c)
     for (x, y), (u, v, vr) in body.items():
         if abs(u - 6.6) < 0.9 and -0.55 < vr < 0.25:
-            s.put(x, y, SPOT[1] if vr > -0.1 else SPOT[0])   # the yellow spot behind the gill
+            s.put(x, y, SPT[2] if vr > -0.1 else SPT[3])   # the yellow spot behind the gill
         if abs(u - (9.3 + vr * 0.6)) < 0.45 and -0.3 < vr < 0.9:
-            s.put(x, y, SILVER[2])                    # gill cover
-    s.put(23, 9, EYE)
-    s.put(24, 9, EYE)
-    s.put(23, 8, SILVER[0])
-    s.outline(AYU_OUT)
+            s.put(x, y, SLV[1])                       # gill cover
+    s.put(23, 9, EYEK)
+    s.put(24, 9, EYEK)
+    s.put(23, 8, SLV[5])
+    R.finish_item(s, OLV, SLV, SPT)
     return s
 
 
 # --- shioyaki -------------------------------------------------------------------
 def salted_ayu():
-    """Shioyaki: the sweetfish salt-grilled on a skewer, bent in the swimming S, salt-white tail and fins."""
+    """Refresh: shioyaki. The sweetfish salt-grilled on a bamboo skewer, bent in the swimming S: brown skin in soft
+    steps, two scorch lines, a regular scatter of salt, salt-white tail and fins, the eye cooked white."""
     s = Sprite(32)
     tail_end, head_end = (6.0, 25.0), (24.5, 6.5)
     n = 160
@@ -320,16 +350,14 @@ def salted_ayu():
             return 1.0 + (f / 0.2) * 1.4
         return 2.4
 
-    # skewer under everything: in at the mouth, out below the tail
-    for (x, y) in line_pts(2, 29, 29, 2):
-        s.put(x, y, WOOD[1])
-        s.put(x + 1, y, WOOD[2])
+    for (x, y) in line_pts(2, 29, 29, 2):             # skewer under everything
+        s.put(x, y, WDK[3])
+        s.put(x + 1, y, WDK[1])
     body, tail, fins = {}, {}, {}
     for y in range(32):
         for x in range(32):
             f, d, along = nearest_on_curve(curve, x, y)
             if f <= 0.0 and along < 0:
-                # tail fan past the end of the spine, forked
                 dd = -along
                 w = 1.2 + dd * 0.85
                 if dd <= 5.0 and abs(d) <= w and not (dd > 2.6 and abs(d) < (dd - 2.6) * 1.2):
@@ -343,41 +371,44 @@ def salted_ayu():
             elif 0.7 < f < 0.76 and d > 0 and abs(d) <= hw(f) + 1.4:
                 fins[(x, y)] = 1                      # pectoral fin
     for p, d in tail.items():
-        s.put(*p, SALT[0] if d < 0 else SALT[1])
+        s.put(*p, SLT[3] if d < 0 else SLT[2])
     for p, k in fins.items():
-        s.put(*p, SALT[k])
+        s.put(*p, SLT[3 - k])
     for (x, y), (f, vr) in body.items():
-        s.put(x, y, BROWN[k_of(vr, edge=is_edge(body, x, y))])
+        k = kv(vr, BRN, 1, 5)
+        if is_edge(body, x, y):
+            k = max(0, k - 1)
+        s.put(x, y, BRN[k])
     for (x, y), (f, vr) in body.items():
         if (abs(f - 0.45) < 0.012 or abs(f - 0.66) < 0.012) and -0.7 < vr < 0.8:
-            s.put(x, y, SCORCH)                       # scorch from the coals
+            s.put(x, y, CHR[1])                       # scorch from the coals
         if (x * 7 + y * 3) % 17 == 0 and -0.6 < vr < 0.4:
-            s.put(x, y, SALT[0])                      # salt grains
+            s.put(x, y, SLT[3])                       # salt grains
     eye = min(body, key=lambda p: (body[p][0] - 0.84) ** 2 + (body[p][1] + 0.15) ** 2)
-    s.rect(eye[0], eye[1], eye[0] + 1, eye[1] + 1, SALT[0])   # the eye cooked white
-    s.put(eye[0] + 1, eye[1] + 1, SALT[2])
-    s.outline(C("3a2210"))
+    s.rect(eye[0], eye[1], eye[0] + 1, eye[1] + 1, SLT[3])   # the eye cooked white
+    s.put(eye[0] + 1, eye[1] + 1, SLT[1])
+    R.finish_item(s, BRN, SLT, WDK, CHR)
     for (x, y) in line_pts(0, 31, 3, 28):             # the handle end sticks out past the outline
-        s.put(x, y, WOOD[2])
-        s.put(x + 1, y, WOOD[3])
-    s.put(30, 1, WOOD[0])
-    s.put(31, 0, WOOD[0])
-    s.put(30, 2, WOOD[3])
+        s.put(x, y, WDK[3])
+        s.put(x + 1, y, WDK[1])
+    s.put(30, 1, WDK[4])
+    s.put(31, 0, WDK[4])
+    s.put(30, 2, WDK[1])
     return s
 
 
 # =========================================================================== buckets (32x32)
-IRON = ramp("f6f6f8", "dadce2", "b4b7c0", "8e919c", "666974")
-BUCKET_OUT = C("24252c")
-WATER = ramp("9ccaff", "5a92ee", "3c6ad0", "244698")
-
+TIN = R.soft_ramp("b4b7c0", 6, spread=0.44, at=3)        # tin pail, 0 deep .. 5 lit
+WTR = R.soft_ramp("4a7ad8", 5, spread=0.42)              # water
 RIM = (15.5, 11.0, 13.0, 5.0)          # cx, cy, rx, ry of the rim's outer edge
 WATER_E = (15.5, 11.6, 10.6, 3.4)
 
 
 def bucket():
-    """A tin pail seen a little from above: rolled rim, open water, tapered sides with two hoops, a foot band.
-    -> (sprite, water pixels)."""
+    """Refresh: a tin pail seen a little from above. Tapered sides shaded round in soft bands (a highlight left of
+    centre), two pressed hoops (lit ridge, shade under), a lit rolled rim, the shaded inside wall, open water lit
+    at the back-left with the far rim's shadow on it, two lugs and a wire bail lying back over the far rim.
+    -> (sprite, water pixels). Not outlined yet: the caller outlines after adding what lies in the water."""
     s = Sprite(32)
     cx, cy, rx, ry = RIM
     body = set()
@@ -391,38 +422,33 @@ def bucket():
     body |= {p for p in bot if p[1] >= 28}
     for (x, y) in body:
         f = (x - (cx - rx)) / (2 * rx)
-        k = 0 if f < 0.14 else 1 if f < 0.42 else 2 if f < 0.72 else 3 if f < 0.9 else 4
-        s.put(x, y, IRON[k])
+        k = 3 if f < 0.12 else 5 if f < 0.34 else 4 if f < 0.56 else 3 if f < 0.74 else 2 if f < 0.9 else 1
+        s.put(x, y, TIN[k])
     for hy in (17, 24):                               # two pressed hoops: lit ridge, shadow below
         for x in range(32):
             if (x, hy) in body:
-                k = s.get(x, hy)
-                s.put(x, hy, mix(k, IRON[0], 0.6))
+                s.put(x, hy, R.step(TIN, s.get(x, hy), 1))
             if (x, hy + 1) in body:
-                s.put(x, hy + 1, darken(s.get(x, hy + 1), 0.82))
+                s.put(x, hy + 1, R.step(TIN, s.get(x, hy + 1), -2))
     rim = ellipse_set(cx, cy, rx, ry)
     inner = ellipse_set(cx, cy + 0.3, rx - 1.6, ry - 1.2)
     for (x, y) in rim:
         lit = (x - cx) / rx * 0.7 + (y - cy) / ry * 0.5
-        s.put(x, y, IRON[0] if lit < -0.35 else IRON[1] if lit < 0.25 else IRON[2])
+        s.put(x, y, TIN[5] if lit < -0.35 else TIN[4] if lit < 0.25 else TIN[3])
     for (x, y) in inner:
-        s.put(x, y, IRON[3])                          # inside wall
+        s.put(x, y, TIN[1] if x < cx else TIN[2])     # inside wall
     wcx, wcy, wrx, wry = WATER_E
     water = ellipse_set(wcx, wcy, wrx, wry)
-    for (x, y) in water:
-        s.put(x, y, WATER[1])
+    R.soft_shade(s, water, WTR, 1, 3, light=(1.0, 0.8))
     for (x, y) in water:
         if (x, y - 1) not in water or (x, y - 2) not in water:
-            s.put(x, y, WATER[3])                     # the far rim's shadow on the water
+            s.put(x, y, WTR[0])                       # the far rim's shadow on the water
     for p in ((2, 13), (29, 13)):                     # handle lugs
-        s.put(*p, IRON[3])
-    # wire handle lying back over the far rim
-    for (x, y) in bezier((3, 11), (15.5, -3.0), (28, 11), 80):
+        s.put(*p, TIN[2])
+    for (x, y) in bezier((3, 11), (15.5, -3.0), (28, 11), 80):   # wire bail lying back over the far rim
         x, y = round(x), round(y)
-        if not s.has(x, y) or y < 7:
-            if (x, y) not in rim or y < 7:
-                s.put(x, y, IRON[3])
-    s.outline(BUCKET_OUT)
+        if (not s.has(x, y) or y < 7) and ((x, y) not in rim or y < 7):
+            s.put(x, y, TIN[2] if x > 15 else TIN[3])
     return s, water
 
 
@@ -439,10 +465,9 @@ def sticking_out(s, before):
 
 
 def spirit_koi_bucket():
-    """A pail of water with the red-and-white back of a koi showing, its tail flicked up over the rim."""
+    """Refresh: a pail of water with the red-and-white back of a koi showing, its fan tail flicked up over the rim,
+    a lit sheen on its back and ripples round it."""
     s, water = bucket()
-    before = dict(s.px)
-    # the koi from above, head to the right: white body, red saddle and cap, a fan tail out over the rim
     rows = [
         "..ff.ff.................",
         "..ffffff................",
@@ -454,40 +479,39 @@ def spirit_koi_bucket():
         "....wwwwrrrwwwwwrrrw....",
         "......ff.......ff.......",
     ]
-    pal = {"W": WHITE[0], "w": WHITE[2], "R": RED[1], "r": RED[2], "e": EYE, "k": KOI_OUT,
-           "t": FIN[2], "f": FIN[1]}
+    pal = {"W": WHT[4], "w": WHT[2], "R": RDK[3], "r": RDK[1], "e": EYEK, "k": RDK[0],
+           "t": FNK[2], "f": FNK[3]}
     stamp_on(s, rows, pal, 4, 5)
     for p in ((7, 5), (11, 5), (8, 6), (9, 6)):
-        s.put(*p, RED[1])                             # red tips on the tail fan
+        s.put(*p, RDK[3])                             # red tips on the tail fan
     for p in ((12, 10), (13, 10), (19, 10)):
-        s.put(*p, mix(WHITE[0], SHEEN, 0.7))          # sheen on the back
+        s.put(*p, WHT[5])                             # sheen on the back
     for p in ((5, 13), (25, 12), (26, 13)):
-        s.put(*p, WATER[0])                           # ripples
-    s.outline(BUCKET_OUT, only=sticking_out(s, before))
+        s.put(*p, WTR[4])                             # ripples
+    R.finish_item(s, TIN, WTR, WHT, RDK, FNK)
     return s
 
 
 def rukon_ayu_bucket():
-    """A pail of water with three slim silver-olive sweetfish, one leaping over the rim."""
+    """Refresh: a pail of water with two slim silver-olive sweetfish in it and a third leaping over the rim."""
     s, water = bucket()
-    before = dict(s.px)
     fish_r = ["t.OOOOOOOk", ".tSSSSySSS", "t..........."]      # swimming right
     fish_l = ["kOOOOOOO.t", "SSSySSSSt.", "..........t"]
-    pal = {"O": OLIVE[1], "S": SILVER[0], "y": SPOT[1], "k": EYE, "t": OLIVE[3]}
+    pal = {"O": OLV[3], "S": SLV[5], "y": SPT[2], "k": EYEK, "t": OLV[1]}
     stamp_on(s, fish_r, pal, 6, 10)
     stamp_on(s, fish_l, pal, 14, 13)
-    # the leaper, arcing out of the water over the near-right rim
     leap = [
-        "..OOOO.....",
+        "..oooo.....",
         ".OOOOOOk...",
         "tSSSySSSS..",
-        ".t..SSS....",
+        ".t..sss....",
         "t..........",
     ]
-    stamp_on(s, leap, pal, 18, 2)
+    pal2 = dict(pal, o=OLV[4], s=SLV[3])
+    stamp_on(s, leap, pal2, 18, 2)
     for p in ((9, 12), (24, 14), (5, 13)):
-        s.put(*p, WATER[0])
-    s.outline(BUCKET_OUT, only=sticking_out(s, before))
+        s.put(*p, WTR[4])
+    R.finish_item(s, TIN, WTR, OLV, SLV, SPT)
     return s
 
 

@@ -8,9 +8,9 @@ How to build them: in code (a structure piece that places blocks), the way Upgra
 | --- | --- | --- | --- | --- | --- | --- |
 | `urahara_shop` | Overworld (plains, forest, village-type biomes) | uncommon | Small old-fashioned Japanese shop: wooden walls, tiled roof, sliding-door front, a counter. A trapdoor leads to a large bare underground training room. | none | Soul Reaper's Handbook; 1 **Asauchi** in the training room chest | Reishi Crystal 2-5, Spirit Thread, Shihakusho pieces, **Converter Core** (35%), **Name Slip** (20%, random spirit), Soul Candy 2-4, Tenshintai (2%), **Hell Butterfly** (15%) |
 | `hollow_den` | Overworld (any, underground or hillside) | common | Rough cave hollow with bone blocks, cobwebs and soul sand; a cracked rift scar on the back wall | 2-3 ordinary Hollows | Hollow Fragment 3-6 | **Garganta Shard** (40%), Reishi Crystal 1-3, **Broken Chain** (10%) |
-| `academy_dojo` | Soul Society | uncommon | Shin'o Academy training hall: white `seireitei_wall`, orange `seireitei_roof`, `rukon_planks` floor, weapon racks, practice dummies (armour stands) | none | 1 **Asauchi**, Shihakusho set | **Tempering Stone** (50%), **Hell Butterfly** (25%), **Name Slip** (50%, random spirit), Reishi Crystal 3-8 |
-| `senkaimon_shrine` | Soul Society | rare | Stone platform of `seireitei_floor` with a complete Senkaimon (threshold, pillars, lintel, closed Shoji Doors) and two Spirit Lanterns; it only needs a Hell Butterfly | none | **Hell Butterfly** | **Name Slip** (30%, random spirit), Tempering Stone (30%), Spirit Thread 1-2 |
-| `las_noches_outpost` | Hueco Mundo | uncommon | Broken white `las_noches_stone` pillars and a half-buried domed chamber in the sand | 2 Adjuchas (random kinds) | Menos Shard 2-5, **Garganta Shard** 1-3 | **Tenshintai** (8%), Adjuchas Fang 1-2, Vasto Core (10%) |
+| `academy_dojo` | Soul Society | uncommon | Shin'o Academy training hall: white `seireitei_wall`, orange `seireitei_roof`, `rukon_planks` floor, weapon racks, practice dummies (armour stands) | 2 Soul Reapers (instructor and student, since 2026-12-05) | 1 **Asauchi**, Shihakusho set | **Tempering Stone** (50%), **Hell Butterfly** (25%), **Name Slip** (50%, random spirit), Reishi Crystal 3-8 |
+| `senkaimon_shrine` | Soul Society | rare | Stone platform of `seireitei_floor` with a complete Senkaimon (threshold, pillars, lintel, closed Shoji Doors) and two Spirit Lanterns; it only needs a Hell Butterfly | 2 Soul Reaper gate guards (since 2026-12-05) | **Hell Butterfly** | **Name Slip** (30%, random spirit), Tempering Stone (30%), Spirit Thread 1-2 |
+| `las_noches_outpost` | Hueco Mundo | uncommon | Broken white `las_noches_stone` pillars and a half-buried domed chamber in the sand | 2 Adjuchas (random kinds); 1 Arrancar in the chamber (since 2026-12-05) | Menos Shard 2-5, **Garganta Shard** 1-3 | **Tenshintai** (8%), Adjuchas Fang 1-2, Vasto Core (10%) |
 | `menos_pit` | Hueco Mundo (caverns) | uncommon | Ring of dead quartz trees around a pit; chest on a ledge | 2 Gillians | Menos Shard 3-6 | Garganta Shard 1-2, Tempering Stone (15%), **Broken Chain** (25%) |
 
 ## More Overworld structures
@@ -20,7 +20,7 @@ How to build them: in code (a structure piece that places blocks), the way Upgra
 | `roadside_shrine` | any land biome, on the surface | common | A small stone hokora: a one-block wooden shrine box on a stone base under a tiny roof, a stone lantern, an offering box (the chest) | none; often a Plus soul lingering | Reishi Crystal 1-2 (60%) | **Asauchi** (5%), Spirit Paper 1-3, Soul Candy 1-2, **Name Slip** (5%), a history book (30%) |
 | `torii_shrine` | hills, mountains, cherry groves, forests | uncommon | A stair path under three red torii gates up to a wooden main hall with a bell rope, two fox or lion-dog statues, a sacred tree with a rope around it | 1-2 Plus souls by day; at night one ordinary Hollow stalks them | Spirit Lantern 2, a history book | **Asauchi** (35%), **Hell Butterfly** (10%), **Name Slip** (15%), Tempering Stone (10%), Reishi Crystal 2-6 |
 | `soul_burial_ground` | plains, taiga, swamp | uncommon | An old graveyard: rows of stone markers and wooden sotoba boards, a dead tree, a caretaker's hut | 3-5 Plus souls; 1 Hollow underground in a small den | Reishi Crystal 2-4, **Broken Chain** 1 | Spirit Thread, Soul Candy 2-4, a history book (50%) |
-| `abandoned_clinic` | plains and village biomes | uncommon | A two-storey town house with a clinic front (the Kurosaki Clinic in spirit): waiting room, beds, a family kitchen upstairs | none | Soul Candy 2-4, healing potions | **Substitute Badge** (10%), **Memento** (25%), Kikanshinki (30%), a history book (40%) |
+| `abandoned_clinic` | plains and village biomes | uncommon | A two-storey town house with a clinic front (the Kurosaki Clinic in spirit): waiting room, beds, a family kitchen upstairs | a Plus soul in the waiting room (50%, since 2026-12-05) | Soul Candy 2-4, healing potions | **Substitute Badge** (10%), **Memento** (25%), Kikanshinki (30%), a history book (40%) |
 | `visored_warehouse` | plains, savanna, badlands | rare | A big rusted warehouse; inside, a staircase down to a vast bare training cavern with rock spires and a painted sky | none (a barrier: mobs do not spawn inside) | Tempering Stone | **Tenshintai** (15%), a cracked Hollow Mask shard (crafting material for nothing: trophy), **Name Slip** (25%), 2 history books |
 | `quincy_ruins` | snowy and mountain biomes, old growth forests | rare | Broken white stone walls and a pentagon courtyard with a five-pointed cross inlaid in blue; a half-buried archive room | none | **Quincy Cross**, Ginto 2-4 | Seele Schneider (30%), silver-looking loot (iron), 2 history books (Quincy titles) |
 | `xcution_hideout` | any land biome, underground beneath a small plain building | rare | A stylish bar-lounge hidden under a dull concrete block: sofa pit, counter, a training fish-tank room | none | **Memento**, Hollow Fragment 4-8 | Soul Candy, a history book |
@@ -29,11 +29,11 @@ How to build them: in code (a structure piece that places blocks), the way Upgra
 
 | Id | Dimension | Rarity | Summary (full spec in `Factions.md` and `Dimensions.md`) |
 | --- | --- | --- | --- |
-| `seireitei` | Soul Society | very rare, one near the origin | The walled court (249 x 249, see "Soul Society site sizes" below): white outer wall with four gates (Jidanbo at the west gate), all 13 division barracks with numbered courtyards (the five captains in theirs), the 1st Division hall at the centre, Sokyoku Hill with its execution stand, the Senzaikyu tower and bridge, Central 46, the Academy annex with its archive, the Kuchiki manor, the 4th Division relief station, the 12th Division institute, shop streets with canals, gardens |
+| `seireitei` | Soul Society | one per world, at the origin (chunk 0, 0) | The walled court (249 x 249, see "Soul Society site sizes" below): white outer wall with four gates (Jidanbo at the west gate), all 13 division barracks with numbered courtyards (the five captains in theirs), the 1st Division hall at the centre, Sokyoku Hill with its execution stand, the Senzaikyu tower and bridge, Central 46, the Academy annex with its archive, the Kuchiki manor, the 4th Division relief station, the 12th Division institute, shop streets with canals, gardens |
 | `rukongai_village` | Soul Society | common | A cluster of 4-8 poor wooden houses on dirt paths with a well; Plus-like residents; a chest per two houses: food, Spirit Paper, sometimes a history book |
-| `shiba_house` | Soul Society | rare, one within 600 blocks of Seireitei | Kukaku Shiba's house: two giant stone arms holding a banner, the cannon barrel, a cellar firing chamber with the Kakaku Cannon; chest with 1 Reishukaku and fireworks |
-| `royal_palace` | Soul Society (sky, Y 260+) | one, above the Shiba House region | Seven floating islands (199 x 150): the landing, the Soul King's three-tier palace on a great pillar with the Mimihagi shrine, and the five Squad Zero stations (Kirinden spring, Gatonden feast hall, Hooden forge, Senjuden weaving hall, Ichibe's temple) joined by ten bridges |
-| `las_noches` | Hueco Mundo | very rare, one near the origin | The domed fortress of the Espada |
+| `shiba_house` | Soul Society | rare, repeats across Soul Society | Kukaku Shiba's house: two giant stone arms holding a banner, the cannon barrel, a cellar firing chamber with the Kakaku Cannon; chest with 1 Reishukaku and fireworks; two Plus souls (her servants) at the front walk since 2026-12-05 |
+| `royal_palace` | Soul Society (sky, Y 260+) | one per world, landing at (512, 261, 512) | Seven floating islands (247 x 192 since 2026-12-05): the landing, the Soul King's three-tier palace on a great pillar with the Mimihagi shrine and the Soul King's Crystal on the top tier, and the five Squad Zero stations (Kirinden spring, Gatonden feast hall, Hooden forge, Senjuden weaving hall, Ichibe's temple), each with its Royal Guard NPC, joined by ten bridges |
+| `las_noches` | Hueco Mundo | one per world, at the origin (chunk 0, 0) | The domed fortress of the Espada |
 
 ## Hueco Mundo expansion (`Expansion.md` 21.2)
 
@@ -97,6 +97,7 @@ Footprints from the preview builder (seed 1, flat), local blocks. Code: `structu
 | --- | --- | --- | --- |
 | `seireitei` | 163 x 163, y -26..60 | 249 x 249, y -26..64 | 5 x 5 grid of 41-block wards, 6-wide streets, wall at +-120 (241 across), apron to +-124. 23 pieces. Wards: 1st Division at the centre, 12 barracks (2nd-13th, each with its plaque number and courtyard character), Sokyoku Hill (north middle), Senzaikyu and its bridge, Central 46, Academy annex, Kuchiki manor, garden, three shop streets with canals and machiya. Barracks chests 4 to 12, plus 2 archive chests in Central 46 |
 | `royal_palace` | 107 x 96, y -14..34 | 199 x 150, y -48..56 | Landing (r 9), palace island (r 24, floor +8) on a pillar down to -47, five stations (r 18) on an ellipse, ten bridges. 17 pieces |
+| `royal_palace` (2026-12-05) | 199 x 150 | 247 x 192, y -60..57 (x -123..123, z -12..179) | Owner: the whole palace about 25 blocks bigger each way. Plan x1.25 across, x1.3 deep; landing r 11, central island r 30 (floor +4), stations r 22, castle tiers 16 / 11 / 6, pillar to -56. The start chunk sits 64 blocks behind the landing (`Site.PALACE_START_DZ`) so every island is within reach of it; structure set spacing 4 / separation 3. `/locate` points 64 blocks south of the landing. Standing spots for the five Royal Guard and the crystal: `PalaceLayouts.SPOTS` |
 | `rukongai_village` | 55 x 55 | unchanged | materials only |
 | `shiba_house` | 43 x 43 | unchanged | materials only |
 | `academy_dojo` | 33 x 33 | unchanged | materials only |
@@ -114,7 +115,7 @@ Multiblocks the player builds. Each lane checks its own pattern and also hands t
 | --- | --- | --- | --- | --- |
 | Senkaimon | Threshold row, Pillar column each side, Lintel row (inside 2-5 wide, 3-5 tall), Shoji Doors filling the inside, 2 Spirit Lanterns within 3 blocks; optional Reishi Converter on the lintel | Lit with a Hell Butterfly: gate to Soul Society (Dangai without a butterfly) | Names the first missing part (threshold, pillar, lintel, size, doors, lanterns, second lantern) | `world/SenkaimonShape.java`, `world/HellButterflyItem.java` |
 | Summoning circle | Summoning Brazier, 8 bone blocks round it, 4 Spirit Lanterns on the corners of the 5x5 (pattern `Summoning.CIRCLE`) | Offerings call Hollows, Plus souls or Hooleer | Empty-hand use: how many bone blocks and lanterns are missing | `combat/Summoning.java`, `combat/SummoningBrazierBlock.java` |
-| Ring of Surrender | 4 Spirit Lanterns, one in each quarter round the player, within 4 blocks (or a Reforging Pool) | Ritual of Surrender: sword back to a blank Asauchi | New: sneak-use near lanterns that do not make a ring says how many quarters are lit (chat, at most every 30 s), then meditates as before | `combat/Surrender.java`, `combat/BladeItem.java` |
+| Shrine of Surrender | Altar of Surrender facing the mat; 5x5 Ishidatami floor under it; Incense Burner and Meditation Mat in front of the altar; 4 corner Vermilion Pillars (2 high) topped with Spirit Lanterns (`SurrenderShrine.PARTS`, checked in the rotation the altar faces). A Reforging Pool still works alone | Lay the sword on the altar, kneel on the mat 10 s: sword back to a blank Asauchi, left on the altar. Consecrated: animated overlay (torii beam and sigil, shimenawa, circling talismans, light circle; the chain of the bond during the ritual) | Empty-hand use on a bare altar, or laying a sword on an unconsecrated one, outlines the missing blocks for 10 s (cyan missing, red wrong) and names the count; sneak-use with a sword near an altar says how the ritual goes (chat, at most every 30 s) | `combat/SurrenderShrine.java`, `SurrenderAltarBlock(Entity).java`, `combat/client/SurrenderAltarRenderer.java`, `combat/Surrender.java` |
 | Great Forge | Forge Heart, 48 Forge Brick floor, Soul Forge, Bellows, Forge Anvil, Quench Trough, 4 brick pillars (3 high) with Spirit Lanterns, 3-brick chimney with an empty fire gap | Kindled forge: temper plates, fittings, Asauchi billets | Empty-hand use on the Heart: count of faults, first fault named with coordinates, particle outline for 10 s | `forge/GreatForge.java`, `forge/ForgeHeartBlock*.java` |
 
 Not multiblocks (single blocks or items): Kakaku Cannon (found in the Shiba House), Reforging Pool (Royal Palace), Garganta (a shard tears a rift), Ginto Sprenger (five placed tubes, item logic).
@@ -183,7 +184,7 @@ Spacing went up by about 1.29 (1/1.29 squared is about 0.6 of the structures per
 | `quincy_ruins` | 60 / 20 | 77 / 31 | `bleachmod:torii_shrine` 5 |
 | `shiba_house` | 64 / 12 | 83 / 33 | none |
 
-Left alone, because the story needs them exactly where they are: `seireitei_origin` and `las_noches_origin` (spacing 4096, separation 4095: always in chunk 0,0 of their region), `seireitei` (80 / 30) and `las_noches` (96 / 40), each keeping 16 chunks off its origin, and `royal_palace` (one per 1024-block grid cell, on the World lane's grid).
+Left alone, because the story needs them exactly where they are: `seireitei_origin` and `las_noches_origin` (spacing 4096, separation 4095: always in chunk 0,0 of their region), `seireitei` (80 / 30) and `las_noches` (96 / 40), each keeping 16 chunks off its origin, and `royal_palace` (one per 1024-block grid cell, on the World lane's grid). **Changed 2026-12-05** (see "One per world" below): the repeating `seireitei` and `las_noches` sets are gone and the palace stands in one grid cell only.
 
 The Las Noches outpost and the Proving Pit used their one zone to keep 9 chunks off the origin fortress; that rule now lives in code (`Site.originGap()`, checked in `SiteStructure`, 9 chunks; the Privaron towers keep 20), so their zones can keep them apart from each other. `shiba_house` "within 600 blocks of Seireitei" is not enforced by its set.
 
@@ -251,3 +252,86 @@ In the full pack the other mods stand at about 12 surface places per square kilo
 **Exclusion zones removed** (each points from a higher-ranked set at a lower one in the table above too, so the rule would ask itself; the rule now covers them): `quincy_ruins` -> `torii_shrine` 5, `visored_warehouse` -> `urahara_shop` 6, `torii_shrine` -> `roadside_shrine` 2, `soul_burial_ground` -> `roadside_shrine` 2. The zones against `minecraft:villages` stay. Soul Society and Hueco Mundo sets are unchanged.
 
 **Tests** (`structure/ApartTest.java`, `data/bleachmod/test_instance/apart/`): `registered`, `table` (covers every Overworld Bleach set, no loops, halves >= reach; the sets of vanilla and other mods rank above the table, villages among them, nothing of Upgrade Arsenal is asked about), `spacing` (seed 20261204, 4096 x 4096 blocks, no Bleach site closer to anything than the table allows, no set of another mod further from its chunk than its shift), `every_set_places` (three seeds: a set with four or more sites keeps some, all sets together keep a fifth).
+
+## About 10% more structures (2026-12-05, owner: "increase overall structure spawns by 10 percent, keeping the more important structures at the same generation rate")
+Rule: density goes as frequency / spacing squared. Twelve non-essential sets got about +10% (spacing times about 0.95, separation scaled and kept below spacing, and `frequency` below 1 where whole-chunk rounding overshot). Salts, exclusion zones and the `SiteApart` ranks are unchanged. Kept exactly as they were, because they hold a unique item, a story step or travel: `seireitei_origin`, `las_noches_origin`, `seireitei`, `las_noches`, `royal_palace` (one-offs and the hubs), `senkaimon_shrine` (Hell Butterfly, Soul Society travel), `shiba_house` (Kakaku Cannon travel), `urahara_shop` (Handbook, Converter Core), `privaron_tower` (the three numbers for the exile key), `quincy_ruins` (Quincy Cross), `visored_warehouse` (Tenshintai) and `xcution_hideout` (Memento): the path and progression sites. Only chunks generated after the change follow it.
+| Set | Before (spacing / separation / frequency) | After | Density change |
+| --- | --- | --- | --- |
+| `roadside_shrine` | 18 / 7 / 1 | 17 / 7 / 0.98 | +9.9% |
+| `torii_shrine` | 41 / 16 / 1 | 39 / 15 / 1 | +10.5% |
+| `hollow_den` | 31 / 12 / 1 | 29 / 11 / 0.96 | +9.7% |
+| `soul_burial_ground` | 31 / 12 / 1 | 29 / 11 / 0.96 | +9.7% |
+| `abandoned_clinic` | 35 / 14 / 1 | 33 / 13 / 0.98 | +10.2% |
+| `menos_rift` | 58 / 23 / 1 | 55 / 22 / 0.99 | +10.1% |
+| `academy_dojo` | 58 / 23 / 1 | 55 / 22 / 0.99 | +10.1% |
+| `rukongai_village` | 32 / 13 / 1 | 30 / 12 / 0.97 | +10.4% |
+| `lost_expedition_camp` | 39 / 16 / 1 | 37 / 15 / 0.99 | +10.0% |
+| `menos_pit` | 41 / 16 / 1 | 39 / 15 / 1 | +10.5% |
+| `las_noches_outpost` | 41 / 16 / 1 | 39 / 15 / 1 | +10.5% |
+| `proving_pit` | 46 / 18 / 1 | 44 / 17 / 1 | +9.3% |
+(The numbers are before the exclusion zones and the `SiteApart` rule, which still remove a few candidates.) `soul_burial_ground` was written without its `frequency` 0.96 (+14.3% instead of +9.7%); fixed 2026-12-05.
+
+**Second step (2026-12-05, owner: "the only things that should be one per world are Seireitei, the Royal Palace and Las Noches").** The seven repeating sets kept back above get the same +10%, by the same method; every one of them is a plain repeating set (checked: no code limit beyond the shared `SiteApart` rule for the four Overworld ones and the 20-chunk gap of the Privaron towers round the origin Las Noches):
+
+| Set | Dimension | Before (spacing / separation / frequency) | After | Density change |
+| --- | --- | --- | --- | --- |
+| `senkaimon_shrine` | Soul Society | 88 / 35 / 1 | 84 / 33 / 1 | +9.8% |
+| `shiba_house` | Soul Society | 117 / 47 / 1 | 111 / 45 / 0.99 | +10.0% |
+| `urahara_shop` | Overworld | 42 / 17 / 1 | 40 / 16 / 1 | +10.3% |
+| `privaron_tower` (all three) | Hueco Mundo | 57 / 23 / 1 | 54 / 22 / 0.99 | +10.3% |
+| `quincy_ruins` | Overworld | 62 / 25 / 1 | 59 / 24 / 1 | +10.4% |
+| `visored_warehouse` | Overworld | 58 / 23 / 1 | 55 / 22 / 0.99 | +10.1% |
+| `xcution_hideout` | Overworld | 54 / 22 / 1 | 51 / 21 / 0.98 | +9.9% |
+
+## One per world (2026-12-05)
+
+Owner: "The only things that should be one per world are Seireitei, the Royal Palace and Las Noches." Found before the change: Seireitei and Las Noches each had two sets, the origin set (`*_origin`, spacing 4096 / separation 4095: chunk 0, 0 of every 65536-block region) and a repeating one (`seireitei` 80 / 30, `las_noches` 96 / 40: a copy every 1280 / 1536 blocks, 16 chunks off the origin). The Royal Palace had one set (4 / 3) and the code built one over the centre of every 1024-block region, so one per 1024 x 1024 blocks of Soul Society.
+
+Now (code: `structure/UniqueSites.java`, checked in `SiteStructure`):
+
+- The repeating `seireitei` and `las_noches` sets are deleted. The origin sets stay (Rukongai villages and the expedition camps keep their zones round them), and `SiteStructure` refuses every region but the one at the origin, so Seireitei stands only in chunk (0, 0) of Soul Society, Las Noches only in chunk (0, 0) of Hueco Mundo (middle 8, 8; Senkaimon and Garganta arrive at the same X/Z, so walking from Overworld 0, 0 leads straight there).
+- The Royal Palace starts only in chunk (32, 36): landing floor at (512, 261, 512), the centre of the 1024-block region at the origin. Its set is unchanged (`/locate` reaches it from up to about 6400 blocks).
+- Only chunks generated after the change follow it; copies already generated in old worlds stay.
+- **World lane, still to do:** `KakakuCannon.landingPoint` flies a rider to the centre of the cannon's own 1024-block region. With one palace that is right only for cannons inside that region; elsewhere the rider lands on the 9 x 9 stand-in platform. It should return `UniqueSites.PALACE_LANDING` (512, 262, 512) for every cannon, and `nearPalace` should measure from it.
+- Tests: `structure/UniqueTest.java`, `test_instance/unique/` (`sets`, `start_rule`, `talisman_dimension`).
+
+### Locator talismans
+
+One per unique site, like an explorer's compass. Use: in the site's own dimension the action bar names the way ("Seireitei: 812 blocks to the north-west"; the palace adds "N blocks up"), a ten-block trail of dust in the site's colour runs toward it (seen by the holder only), 2 s cooldown; within the site the talisman says you are there. Anywhere else: "This talisman stirs only in Soul Society / Hueco Mundo." and nothing else (no cooldown). Not used up, no durability. The server works it out from the fixed positions in `UniqueSites` (no structure search). No fitting `Vfx` kind exists for a pointing trail, so it uses plain dust particles.
+
+| Item | Works in | Points to | Recipe (shapeless, from the dimension's own materials) |
+| --- | --- | --- | --- |
+| `seireitei_talisman` | Soul Society | Seireitei's middle | 2 Spirit Paper, Reishi Crystal, Black Pine Log, Soul Dirt |
+| `royal_palace_talisman` | Soul Society | the palace landing (512, 262, 512) | 2 Spirit Paper, Spirit Thread, gold ingot, Black Pine Log |
+| `las_noches_talisman` | Hueco Mundo | Las Noches' middle | 2 Hollow Fragment, Menos Shard, Quartz Tree Log, Hueco Sand |
+
+Crafted rather than looted: they are tools for finding a place, not earned things (`Progression.md` discipline 10), and needing the dimension's own logs, soil and sand means a player has been there first. Code: `structure/SiteTalismanItem.java`, `structure/Talismans.java`; textures `tools/textures/site_talismans.py`.
+
+### People in the sites (2026-12-05)
+
+Owner: NPCs in structures that had none, only from kinds that already exist. Spawned once by the chunk they stand in (`Builder.guardHome`), persistent, kept near their spot, drawn after everything else in the layout so the rest of the site is unchanged.
+
+| Site | Before | Added |
+| --- | --- | --- |
+| `academy_dojo` | none (armour-stand dummies) | 2 Soul Reapers: an instructor before the dummies, a student at the makiwara |
+| `senkaimon_shrine` | none | 2 Soul Reaper gate guards |
+| `las_noches_outpost` | 2 Adjuchas | 1 Arrancar in the domed chamber |
+| `shiba_house` | none | 2 Plus souls at the front walk (Kukaku's servants, as Rukongai folk); **Kukaku Shiba** (`kukaku_shiba`) on the floor before the cannon, always |
+| `abandoned_clinic` | none | a Plus soul in the waiting room, 50%; **the town doctor** (`clinic_doctor`) in the waiting room, always |
+| `visored_warehouse` | none | **Shinji Hirako** (`visored_shinji`) on the training cavern floor, always |
+| `xcution_hideout` | none | **Kugo Ginjo** (`xcution_ginjo`) in the lounge, always |
+| `quincy_ruins` | none | **a Quincy wanderer** (`quincy_wanderer`) in the pentagon courtyard, always |
+| `proving_pit` | Hollows of the runs | **the pit master** (`pit_master`) at the gong side of the pit, always |
+
+The six new people (2026-12-05, Creature Engineer; code `entity/FolkEntity.java`, numbers in `NpcKind`, spots in `Site.java` `*_SPOT` / `*_RADIUS`):
+
+| Kind | Stance | Why | Health / attack / armour | Moves |
+| --- | --- | --- | --- | --- |
+| `visored_shinji` | Sparring partner: never starts a fight; strike him and he spars. Neither side dies: at 0 health he yields and rests; a player he would kill is left at low health with Weakness. Mask on at half health (`visored_shinji_released`, +25% attack and speed) | The Visored trained Ichigo in their warehouse | 600 / 16 / 12 | Shakkaho sealed, red masked Cero |
+| `xcution_ginjo` | Neutral; fights back to the death | Xcution's leader, friendly face and betrayer | 480 / 16 / 10 | Fullbring blade wave |
+| `quincy_wanderer` | Neutral to the living; fights back; hunts Hollows and Hollow-path players near his ruins | Quincy destroy Hollows | 160 / 10 / 6 | Heilig Pfeil volley (3 arrows) |
+| `pit_master` | Neutral Arrancar host (a tier-3 Hollow); talks about the next pit tier and its cost; fights back to the death | Runs the pit for Hueco Mundo's crowd | 400 / 18 / 14 | Gold Cero, Bala volley |
+| `kukaku_shiba` | Friendly; cannot be hurt; a blow earns a left-handed punch back; explains the cannon | Kukaku's temper; she fires the cannon | 100 / 4 / 0 | none (the punch) |
+| `clinic_doctor` | Friendly; a mortal who flees when hurt; heals a hurt player (Regeneration, once per 5 minutes each) | The clinic is a working clinic; the ghost waits with him | 20 / 1 / 0 | none |
+
+Unchanged, they already have people: `urahara_shop` (Urahara), `roadside_shrine`, `torii_shrine`, `soul_burial_ground`, `rukongai_village` (Plus souls; the village also its merchant), `seireitei` (Jidanbo, Soul Reapers, captains), `royal_palace` (the five Royal Guard), `las_noches` (Arrancar, Espada), the Privaron towers (their Privaron), `lost_expedition_camp` (a survivor, 50%). Hollows only, no fitting person: `hollow_den`, `menos_pit`, `menos_rift`. The sites that waited for a new NPC kind have theirs since 2026-12-05 (table above); Arrancar spectators at the Proving Pit would still be an addition.

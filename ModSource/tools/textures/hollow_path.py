@@ -20,15 +20,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from pixlib import *  # noqa: E402,F401,F403
-from projectiles import ab, ab_xy  # noqa: E402
+from projectiles import ab, ab_xy, opaque  # noqa: E402
+import refresh as RF  # noqa: E402
 
-BONE = ramp("ffffff", "efeadf", "d4cdbe", "a8a090", "7a7266")       # hi, mid, shade, deep, crease
+# Refresh (STYLE.md): soft ramps (close, even, hue-shifted steps), light-first as the drawing code reads them
+BONE = list(reversed(RF.soft_ramp(C("dcd4c2"), 5, 0.30, at=3)))     # hi, mid, shade, deep, crease
+SBONE = RF.soft_ramp(C("dcd4c2"), 6, 0.28, at=3)                    # dark-first, for soft_shade
 RED = ramp("ff5a46", "e0262a", "a81618", "6a0c0e")                  # Cero red
 CORD = ramp("6a5048", "3e2c28", "24181a")                           # dark cord: twist hi, body, shadow
 GAP = C("0c0a0c")                                                   # holes in the mask
 TOOTH_GAP = C("2a1c1c")
-IRON = ramp("e4e8ee", "aab2bc", "7a828e", "4e555f", "30353d")       # cold grey iron
-RUST = ramp("b8724a", "86482a", "56301e")
+IRON = list(reversed(RF.soft_ramp(C("8a929e"), 5, 0.50)))          # cold grey iron
+RUST = list(reversed(RF.soft_ramp(C("86482a"), 3, 0.35)))
 SPIRIT = ramp("ffffff", "e6fbff", "b8ecff")                         # pale spirit matter at the break
 
 
@@ -66,8 +69,7 @@ def broken_chain():
         shade = 0 if l > 0.5 else 1 if l > 0.0 else 2 if l > -0.5 else 3
         # corrosion: rust spreads toward the break, deep pits on the last link
         t = (a + 8.0) / 22.0
-        cell = random.Random(x // 2 * 97 + y // 2 * 13 + 5).random()   # rust grows in 2x2 patches
-        roll = cell * 0.8 + rng.random() * 0.2
+        roll = RF.field(11, 32, ((1.0, 8), (0.5, 4)))[(x, y)] * 0.9 + 0.05   # rust grows in soft patches
         if roll < t * 0.55 + (0.12 if l < -0.2 else 0.0):
             c = RUST[min(2, max(0, shade - 1))]
             if roll < t * 0.18:
@@ -77,21 +79,19 @@ def broken_chain():
         s.put(x, y, c)
     # jagged torn ends: one pixel bitten back, one spur out
     for (x, y) in ends:
-        s.put(x, y, RUST[2] if (x + y) % 2 else IRON[4])
-    s.outline(C("12151a"))
+        s.put(x, y, RUST[2] if (x + y) % 3 else IRON[4])
+    RF.finish_item(s, IRON, RUST)
     # spirit matter at the break: bright cores on the torn ends, a soft pale halo, motes drifting off
     tips = [ab_xy(13.0 + 4.4 * math.cos(math.radians(a)), 3.3 * math.sin(math.radians(a))) for a in (-34, 34)]
     for (x, y) in tips:
         s.put(x, y, SPIRIT[0])
         for dx, dy in N4:
             p = (x + dx, y + dy)
-            if s.get(*p) == C("12151a") or not s.has(*p):
+            if not s.has(*p) or s.get(*p) not in IRON + RUST:
                 s.put(*p, SPIRIT[2])
-    for (x, y, c) in [(29, 1, SPIRIT[1]), (30, 4, C("e6fbff", 170)), (27, 0, C("e6fbff", 120)),
-                      (31, 2, C("b8ecff", 110))]:
+    for (x, y, c) in [(29, 1, SPIRIT[1]), (30, 4, SPIRIT[2]), (31, 3, SPIRIT[2])]:
         if not s.has(x, y):
-            s.put(x, y, c)
-    s.outline(C("b8ecff", 60), only={(x, y) for (x, y) in s.px if s.px[(x, y)] in (SPIRIT[0], SPIRIT[2])})
+            s.put(x, y, c)                                     # opaque motes drifting off
     return s
 
 
@@ -124,8 +124,8 @@ def bound_mask():
         for x in range(32):
             if abs(x + 0.5 - (cx + 0.5)) <= hw:
                 shape.add((x, y))
-    for (x, y) in shape:
-        s.put(x, y, BONE[bone_shade(x, y, cx, 13, 11, 15, shape)])
+    RF.soft_shade(s, shape, SBONE, 1, 5, curve=0.4)
+    RF.shade_edge(s, shape, SBONE)
     # a raised crest running down the brow: lit left edge, shaded right
     for y in range(2, 7):
         s.put(15, y, BONE[0])
@@ -209,7 +209,7 @@ def bound_mask():
     for (x, y) in [(27, 15), (27, 16), (28, 17), (28, 18), (28, 19)]:
         s.put(x, y, CORD[1] if y % 2 else CORD[2])
     s.put(30, 21, RED[1])                                      # a frayed red end on the longer tail
-    s.outline(keep=0.26)
+    RF.finish_item(s, BONE, SBONE, RED, CORD)
     return s
 
 
@@ -222,8 +222,8 @@ def bound_mask_remnant():
     outline_pts = [(2, 9), (6, 7), (8, 10), (11, 8), (14, 11), (17, 8), (20, 10), (23, 7), (26, 9), (29, 8),
                    (29, 14), (27, 19), (24, 24), (19, 28), (12, 28), (7, 24), (4, 19), (2, 14)]
     shape = poly_set(outline_pts)
-    for (x, y) in shape:
-        s.put(x, y, BONE[bone_shade(x, y, 15.5, 16, 13, 13, shape)])
+    RF.soft_shade(s, shape, SBONE, 1, 5, curve=0.4)
+    RF.shade_edge(s, shape, SBONE)
     # the broken top edge: a fresh, lighter fracture face one pixel deep with dark cracks running down
     for x in range(2, 30):
         ys = [y for (xx, y) in shape if xx == x]
@@ -271,7 +271,7 @@ def bound_mask_remnant():
     for (x, y) in [(3, 24), (2, 25), (2, 26), (1, 27), (4, 25), (4, 26), (3, 27), (3, 28)]:
         s.put(x, y, CORD[1] if y % 2 else CORD[0])
     s.put(1, 28, RED[1])
-    s.outline(keep=0.26)
+    RF.finish_item(s, BONE, SBONE, RED, CORD)
     return s
 
 
@@ -325,7 +325,7 @@ def arrancar_zanpakuto():
                       (3, 30, 1), (2, 31, 2), (4, 31, 1)]:
         if not s.has(x, y):
             s.put(x, y, RED[c])
-    s.outline(keep=0.3)
+    RF.finish_item(s, BONE, RED, steel, black)
     return s
 
 

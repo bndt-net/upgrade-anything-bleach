@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "consecrated=false,facing=north": {
+      "model": "bleachmod:block/surrender_altar"
+    },
+    "consecrated=true,facing=north": {
+      "model": "bleachmod:block/surrender_altar"
+    },
+    "consecrated=false,facing=east": {
+      "model": "bleachmod:block/surrender_altar",
+      "y": 90
+    },
+    "consecrated=true,facing=east": {
+      "model": "bleachmod:block/surrender_altar",
+      "y": 90
+    },
+    "consecrated=false,facing=south": {
+      "model": "bleachmod:block/surrender_altar",
+      "y": 180
+    },
+    "consecrated=true,facing=south": {
+      "model": "bleachmod:block/surrender_altar",
+      "y": 180
+    },
+    "consecrated=false,facing=west": {
+      "model": "bleachmod:block/surrender_altar",
+      "y": 270
+    },
+    "consecrated=true,facing=west": {
+      "model": "bleachmod:block/surrender_altar",
+      "y": 270
+    }
+  }
+}

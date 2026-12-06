@@ -1,0 +1,61 @@
+From ad2bcd45b7b9cf2f56428e0d9339ad9f4b6bf271 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 16:34:37 -0800
+Subject: [PATCH 47/53] Screenshot harness: '#connect host:port' joins a
+ dedicated server instead of making a world
+
+Development only. Used to check the loot chest looks on runServer plus a client.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/main/java/com/upgradearsenal/ClientShots.java | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/src/main/java/com/upgradearsenal/ClientShots.java b/src/main/java/com/upgradearsenal/ClientShots.java
+index 359a24e..49f06bb 100644
+--- a/src/main/java/com/upgradearsenal/ClientShots.java
++++ b/src/main/java/com/upgradearsenal/ClientShots.java
+@@ -56,6 +56,7 @@ import net.neoforged.neoforge.common.NeoForge;
+  *   air <label> <r> <h> <len>       log how many blocks are air in a box r wide each side, h up and down, len ahead (+z)
+  *   state <label>                    log what the player is doing (using an item, sneaking, health, held item)
+  *   A line '#world normal' creates a normally generated world instead of the superflat one.
++ *   A line '#connect localhost:25565' joins that (dedicated, offline-mode) server instead.
+  *   reopen                           save and quit to the menu, then load the same world from disk and carry on
+  */
+ public final class ClientShots {
+@@ -85,6 +86,8 @@ public final class ClientShots {
+     private static int totalTicks;
+     private static String worldName = "ua_shots";
+     private static boolean reopening, normalWorld;
++    /** "#connect host:port": join that server instead of making a world. */
++    private static String connect = "";
+     private static net.minecraft.core.BlockPos airOrigin;
+     private static String outDirProperty = "";
+     private static Path outDir;
+@@ -114,6 +117,7 @@ public final class ClientShots {
+         for (String raw : script.split("\\R")) {
+             String line = raw.strip();
+             if (line.equals("#world normal")) normalWorld = true;
++            if (line.startsWith("#connect ")) connect = line.substring("#connect ".length()).strip();
+             if (line.isEmpty() || line.startsWith("#")) continue;
+             int space = line.indexOf(' ');
+             STEPS.add(space < 0 ? new Step(line, "") : new Step(line.substring(0, space), line.substring(space + 1).strip()));
+@@ -170,6 +174,15 @@ public final class ClientShots {
+         mc.options.pauseOnLostFocus = false;
+         mc.options.onboardAccessibility = false;
+ 
++        if (!connect.isEmpty()) {
++            // a dedicated server (gradlew runServer): join it instead of making a world
++            UpgradeArsenal.LOG.info("SHOTS connecting to server {}", connect);
++            net.minecraft.client.gui.screens.ConnectScreen.startConnecting(mc.gui.screen(), mc,
++                    net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(connect),
++                    new net.minecraft.client.multiplayer.ServerData("shots", connect, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
++            go(Phase.WAIT_WORLD);
++            return;
++        }
+         String world = System.getProperty("upgradearsenal.shots.world", "ua_shots");
+         LevelStorageSource source = mc.getLevelSource();
+         if (source.levelExists(world)) {
+-- 
+2.49.0.windows.1
+

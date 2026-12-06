@@ -89,7 +89,8 @@ final class PathTechniques {
         if (technique.cooldown() > 0) {
             float cooldown = form ? 1f : Skills.bonus(player, flash ? SkillStat.FLASH_COOLDOWN : SkillStat.TECHNIQUE_COOLDOWN);
             cooldown *= Hollow.cooldownMultiplier(player, technique); // Descorrer's node; 1 for anything else
-            ready.put(technique, now + Math.round(technique.cooldown() * cooldown));
+            // Never under 0.5 s (CombatStats.MIN_ABILITY_COOLDOWN), whatever the nodes take off.
+            ready.put(technique, now + Math.max(CombatStats.MIN_ABILITY_COOLDOWN, Math.round(technique.cooldown() * cooldown)));
         }
         aborted = false;
         paidNow = paid ? cost : 0f;
@@ -151,18 +152,33 @@ final class PathTechniques {
         return false;
     }
 
-    /** A dash is possible: at least {@link CombatStats#SHUNPO_MIN_DISTANCE} of open space along {@code direction}. */
+    /** The landing {@link #canDash} worked out, kept for the {@link #dash} that follows it in the same press. */
+    private static @org.jspecify.annotations.Nullable Vec3 planned;
+    private static @org.jspecify.annotations.Nullable UUID plannedFor;
+    private static long plannedAt;
+
+    /** A dash is possible: somewhere safe to stand within reach along {@code direction} ({@link FlashStep}); else says so. */
     static boolean canDash(ServerPlayer player, Vec3 direction, double max) {
-        if (Abilities.clearPath(player, direction, max).length() < CombatStats.SHUNPO_MIN_DISTANCE) {
-            player.sendOverlayMessage(Component.translatable("message.bleachmod.shunpo_blocked"));
+        Vec3 offset = FlashStep.landing(player, direction, max);
+        if (offset == null) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.flash_step_nowhere"));
             return false;
         }
+        planned = offset;
+        plannedFor = player.getUUID();
+        plannedAt = player.level().getGameTime();
         return true;
     }
 
-    /** Flash-steps along {@code direction} through open space only, with the VFX lane's {@code effect} in {@code color}. */
+    /**
+     * Flash-steps along {@code direction} onto the nearest safe footing ({@link FlashStep}: up onto a ledge, down off one,
+     * short of a wall), with the VFX lane's {@code effect} in {@code color}.
+     */
     static void dash(ServerPlayer player, Vec3 direction, double max, VfxKind effect, int color) {
-        Vec3 offset = Abilities.clearPath(player, direction, max);
+        Vec3 offset = player.getUUID().equals(plannedFor) && plannedAt == player.level().getGameTime() && planned != null ? planned
+                : FlashStep.offsetOrStay(player, direction, max);
+        planned = null;
+        plannedFor = null;
         Vec3 start = player.position();
         player.teleportTo(player.getX() + offset.x, player.getY() + offset.y, player.getZ() + offset.z);
         player.resetFallDistance();

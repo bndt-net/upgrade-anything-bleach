@@ -377,60 +377,99 @@ def write_text(path, text):
 
 # ============================================================================================ icon (32 x 32)
 def icon():
+    """The 32 x 32 inventory icon, in the texture refresh style (tools/textures/STYLE.md): every part on its own
+    soft ramp (tools/textures/refresh.py), light from the top-left, crisp parts, a one-pixel outline in each part's
+    own darkest ink. Two brass-rimmed lenses (a raised outer rim, a sunk inner bevel, four rivets each), teal glass
+    in a dark seat, dark under the rim and lit toward its lower right with a glint streak, a brass bridge, a range
+    dial on top of the right rim, and the stitched leather strap out to the sides and looping down behind."""
+    import sys
+    tools = os.path.normpath(os.path.join(HERE, ".."))
+    for d in (tools, os.path.join(tools, "textures")):
+        if d not in sys.path:
+            sys.path.insert(0, d)
+    import refresh as R
+    from pixlib import Sprite
+
     W = 32
-    a = np.zeros((W, W, 4), np.uint8)
+    brass = R.soft_ramp("c99e3c", 6, spread=0.45)
+    glass = R.soft_ramp("14807c", 6, spread=0.5)
+    leather = R.soft_ramp("3e2c22", 5, spread=0.3)
+    stitch = R.soft_ramp("9a8660", 3, spread=0.2)
+    s = Sprite(W)
+    CY = 13.0
+    LENSES = (8.5, 23.5)
+    RO, RB, RG = 6.8, 5.0, 3.7          # outer rim, inner bevel, glass radii
 
-    def put(x, y, c):
-        if 0 <= x < W and 0 <= y < W:
-            a[y, x] = c
+    # the strap: the band out to both edges, and the loop hanging behind the lenses
+    for x in range(W):
+        for y, k in ((11, 3), (12, 2), (13, 2), (14, 1)):
+            s.put(x, y, leather[k])
+        if x % 3 == 1:
+            s.put(x, 12, stitch[1])
+    cx, rx, ry = 15.5, 14.2, 15.0
+    for y in range(14, W):
+        for x in range(W):
+            dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - CY) / ry
+            r = math.hypot(dx, dy)
+            if 0.84 < r <= 1.0:
+                band = 0 if r > 0.95 else 1 if r > 0.895 else 2
+                k = (3, 2, 1)[band]
+                c = leather[k]
+                if band == 1 and int(math.degrees(math.atan2(dy, dx)) // 9) % 2 == 0:
+                    c = stitch[0]
+                s.put(x, y, c)
 
-    # the strap loop hanging under the lenses (drawn first: it is behind them)
-    for t in range(0, 181):
-        ang = math.radians(t)
-        cx, cy, rx, ry = 15.5, 14.0, 14.0, 13.0
-        for k in range(3):
-            x = int(round(cx + (rx - k * 0.9) * math.cos(ang)))
-            y = int(round(cy + (ry - k * 0.9) * math.sin(ang)))
-            put(x, y, LE_LINE if k in (0, 2) else (LE_A if (x + y) % 3 else STITCH))
-    # the band between the lenses and out to the sides
-    for x in range(0, W):
-        for y in (12, 13, 14):
-            put(x, y, LE_LINE if y != 13 else LE_A)
-    # lenses
-    R = 7.0
-    for lcx in (8.0, 24.0):
+    rim_px, glass_px = set(), set()
+    for lcx in LENSES:
         for y in range(W):
             for x in range(W):
-                dx, dy = x + 0.5 - lcx, y + 0.5 - 13.0
+                dx, dy = x + 0.5 - lcx, y + 0.5 - CY
                 d = math.hypot(dx, dy)
-                if d > R:
+                if d > RO:
                     continue
-                lit = (-dx - dy) / max(d, 1e-6) / math.sqrt(2)
-                if d > R - 1:
-                    c = BR_LINE
-                elif d > R - 3:
-                    c = BR_HI if lit > 0.45 else BR_DARK if lit < -0.45 else BR_MID
-                elif d > R - 4:
-                    c = BR_LINE
-                else:
-                    c = GL_EDGE if (lit < -0.3 and d > 1.2) else GL_MID
-                    if d > R - 5:
-                        c = GL_DEEP if lit < 0 else GL_EDGE
-                put(x, y, c)
-        gx = int(lcx) - 2
-        put(gx, 11, GL_GLINT)
-        put(gx + 1, 10, GL_GLINT)
-        put(gx, 10, GL_LIGHT)
-        put(int(lcx) + 1, 15, GL_LIGHT)
-    # bridge
+                lit = (-dx - dy) / max(d, 1e-6) / math.sqrt(2)          # +1 toward the top-left
+                if d > RB:          # raised outer rim: lit top-left, shaded bottom-right, in soft steps
+                    k = 5 if lit > 0.75 else 4 if lit > 0.25 else 3 if lit > -0.3 else 2 if lit > -0.75 else 1
+                    s.put(x, y, brass[k])
+                    rim_px.add((x, y))
+                elif d > RG + 0.75:  # sunk inner bevel: the light falls on its lower right
+                    k = 4 if lit < -0.5 else 3 if lit < 0.2 else 1
+                    s.put(x, y, brass[k])
+                    rim_px.add((x, y))
+                elif d > RG:        # the dark seat the glass sits in
+                    k = 0
+                    s.put(x, y, brass[k])
+                    rim_px.add((x, y))
+                else:               # glass: dark under the rim at the top-left, lit toward the lower right
+                    f = (dx + dy) / (2 * RG) + 0.5 + 0.12 * d / RG
+                    k = 0 if f < 0.22 else 1 if f < 0.5 else 2 if f < 0.76 else 3
+                    s.put(x, y, glass[k])
+                    glass_px.add((x, y))
+        # four rivets on the outer rim
+        for a in (45, 135, 225, 315):
+            rx_, ry_ = lcx - 0.5 + 5.95 * math.cos(math.radians(a)), CY - 0.5 + 5.95 * math.sin(math.radians(a))
+            px_, py_ = int(round(rx_)), int(round(ry_))
+            s.put(px_, py_, brass[5] if a in (225, 315) else brass[4])
+        # glint: a short diagonal streak at the top-left of the glass, one lit pixel at the lower right
+        gx, gy = int(lcx) - 2, int(CY) - 1
+        s.put(gx, gy, glass[5])
+        s.put(gx + 1, gy - 1, glass[5])
+        s.put(gx + 1, gy, glass[4])
+        s.put(int(lcx) + 1, int(CY) + 1, glass[4])
+    # the bridge between the lenses
     for x in (15, 16):
-        put(x, 11, BR_HI)
-        put(x, 12, BR_MID)
-        put(x, 13, BR_LINE)
-    # dial on the right side
-    put(31, 12, BR_HI)
-    put(31, 13, GL_LIGHT)
-    put(31, 14, BR_LINE)
+        s.put(x, 11, brass[5])
+        s.put(x, 12, brass[3])
+        s.put(x, 13, brass[2])
+    # the range dial on top of the right rim: a knurled knob
+    for x, k in ((26, 4), (27, 5), (28, 3)):
+        s.put(x, 5, brass[k])
+        s.put(x, 6, brass[k - 1])
+    s.put(27, 4, brass[5])
+    R.finish_item(s, brass, glass, leather, stitch)
+    a = np.zeros((W, W, 4), np.uint8)
+    for (x, y), c in s.px.items():
+        a[y, x] = c[:3] + (255,)
     return a
 
 

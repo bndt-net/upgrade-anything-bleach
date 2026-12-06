@@ -161,6 +161,17 @@ public class BleachProjectile extends ThrowableItemProjectile {
         this.piercing = piercing;
     }
 
+    /** A basic attack (the Quincy's drawn Heilig Pfeil or thrown Seele Schneider): not grown by technique power. Not saved. */
+    private boolean basic;
+
+    public void setBasic(boolean basic) {
+        this.basic = basic;
+    }
+
+    public boolean basic() {
+        return basic;
+    }
+
     public void setKnockback(double knockback) {
         this.knockback = knockback;
     }

@@ -58,14 +58,21 @@ These decide whether anything else can be tested. Stop and report at the first f
 | 14 | The extra mod set, the effects switched off (Chunks Fade In since removed: skip its section) | `chunks-fade-in.md` | 4 |
 | 15 | `/test` gallery on a server, Gigai Charm after quitting on the death screen | `mod-files-error-check.md` | 2 |
 | 16 | Suspected defects found by reading the code; playing confirms or clears each | `audit.md` | 15 |
+| 17 | The Great Forge once built: the animated machine over it, the new forge brick | `great-forge-machine.md` | 6 |
 | 17 | Structures further apart, and still enough of them (needs a new world) | `structure-spacing.md` | 4 |
 | 18 | Pack integration (quests, HUD, charm slots), terrain marks, far terrain wait, held weapons, sounds, boss bars, loot rule | `main.md` | 12 |
 | 19 | Shikai release and attack looks, Hyorinmaru's 3D ice, Bankai weather (sky, fog, snow) | `shikai-ice-weather.md` | 3 |
+| 20 | 20 new blocks, 5 decorations, 3 trees, structures' new look, the bigger Royal Palace, Squad Zero, the Soul King's Crystal (needs a new world) | `palace-and-new-blocks.md` | 7 |
+| 21 | The White Bone Hell spring: bottling Spring Water, its potions and brews | `spring-water.md` | 3 |
+| 22 | The 20 Hollow mask trophies as 3D masks: floor and wall, hitbox, item | `mask-trophies-3d.md` | 3 |
 | 22 | Spiritual pressure readout: the six reiatsu flames, goggles panel, HUD config | `pressure-hud.md` | 4 |
 | 23 | Fullbringer rework, one set of keys, the Hollow without a mask item | `fullbring-rework.md` | 5 |
 | 24 | Own first-person view of charges and shots, Acid Spit, stronger small moves | `vfx-firstperson-acid.md` | 3 |
 | 25 | Passive animals at vanilla-like spawn rates, no big clusters | `passive-spawns.md` | 4 |
 | 26 | Structures generate with the world, the district shifter altar (needs a new world) | `worldgen-structures.md` | 3 |
+| 27 | The Shrine of Surrender: the altar, the shrine's animated look, the kneeling ritual | `surrender-shrine.md` | 6 |
+| 28 | Flash steps up and down ledges for every path, stronger stage-1 moves, the 0.5 s cooldown floor | `flashstep-early-balance.md` | 4 |
+| 29 | The skill tree rebuilt: four arts in the Common Tree, the Soul Reaper tab's Zanpakuto line, Visored only at stage 4, Quincy, Fullbringer and Hollow tabs in stage sections, refunds on login | `soul-reaper-skill-tree.md` | 6 |
 
 Not in this version: `hxh-contents.md` has nothing to test, six lists are new in `v0.1.0-preview5`
 (the release after `v0.1.0-preview4`), and two are newer still (listed after them):

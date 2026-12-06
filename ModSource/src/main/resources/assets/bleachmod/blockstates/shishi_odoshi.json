@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/shishi_odoshi"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/shishi_odoshi",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/shishi_odoshi",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/shishi_odoshi",
+      "y": 270
+    }
+  }
+}

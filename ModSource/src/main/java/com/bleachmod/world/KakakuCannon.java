@@ -73,12 +73,13 @@ public final class KakakuCannon {
     }
 
     /**
-     * Where the cannon at {@code cannon} delivers its passengers (feet position): the centre of the 1024 x 1024 region
-     * containing the cannon, at Y 262. The Structure lane builds the palace's landing disc so that its floor is at Y 261
-     * exactly there. See {@link WorldRules#PALACE_GRID}.
+     * Where every cannon delivers its passengers (feet position): the one Royal Palace of the world hangs over the centre
+     * of the 1024 x 1024 region at the origin, (512, 262, 512), wherever the cannon stands. The Structure lane builds the
+     * palace's landing disc so that its floor is at Y 261 exactly there (structure/UniqueSites.PALACE_LANDING). See
+     * {@link WorldRules#PALACE_GRID}. {@code cannon} is kept for callers; the answer no longer depends on it.
      */
     public static BlockPos landingPoint(BlockPos cannon) {
-        return new BlockPos(WorldRules.palaceCentre(cannon.getX()), WorldRules.PALACE_LANDING_Y, WorldRules.palaceCentre(cannon.getZ()));
+        return new BlockPos(WorldRules.palaceCentre(0), WorldRules.PALACE_LANDING_Y, WorldRules.palaceCentre(0));
     }
 
     static boolean standsOnCannon(Player player) {

@@ -426,6 +426,10 @@ public final class Progression {
             }
             next = next.withReiatsu(maxReiatsu(player, next));
         }
+        if (path != SoulData.PATH_SOUL_REAPER) {
+            // The rolled Zanpakuto goes with the Soul Reaper path (combat.SpiritRoll rolls again on a return).
+            next = next.withZanpakuto("").withoutFlag(SoulData.FLAG_SPIRIT_UNSEEN);
+        }
         set(player, next);
         applyAttributes(player, next);
         shed(player, old);
@@ -501,8 +505,9 @@ public final class Progression {
                 Charms.remove(player, item);
             });
         }
-        SoulData data = get(player).withPath(SoulData.PATH_NONE).withoutFlag(SoulData.FLAG_UNDECIDED).withStage(Stage.HUMAN)
-                .withRelease(0).withMasked(false).withRank(0).withReiatsu(0f);
+        // The rolled Zanpakuto goes with the path: coming back as a Soul Reaper rolls again (combat.SpiritRoll).
+        SoulData data = get(player).withPath(SoulData.PATH_NONE).withoutFlag(SoulData.FLAG_UNDECIDED | SoulData.FLAG_SPIRIT_UNSEEN)
+                .withStage(Stage.HUMAN).withRelease(0).withMasked(false).withRank(0).withReiatsu(0f).withZanpakuto("");
         set(player, data);
         applyAttributes(player, data);
         Skills.reset(player);
@@ -566,6 +571,20 @@ public final class Progression {
             applyAttributes(player, data);
             checkAdvance(player);
         }
+    }
+
+    /**
+     * Adds {@code amount} skill points from outside the level formula ({@link SoulData#bonusSkillPoints}; the pack's
+     * Awakening Insight through compat.arsenal.PackHooks). They are added to {@code Skills.pointsEarned} and kept
+     * through death, a change of path and a skill-tree reset. A negative amount takes points back (never below 0); the
+     * caller then checks that the spent points still fit. Synced with the rest of the data. Returns the new bonus.
+     * Server only.
+     */
+    public static int addBonusSkillPoints(ServerPlayer player, int amount) {
+        SoulData data = get(player);
+        int next = (int) Math.clamp((long) data.bonusSkillPoints() + amount, 0L, Integer.MAX_VALUE);
+        set(player, data.withBonusSkillPoints(next));
+        return next;
     }
 
     /** Spirit XP multiplier: Hell Butterfly charm x1.1, Dangai x{@link #DANGAI_XP_MULTIPLIER}. */

@@ -75,7 +75,12 @@ public enum SkillStat {
     SEELE_DAMAGE(true, false),
     FORM_MELEE(true, false),
     HOLLOW_REGEN(false, false),
-    DEVOUR(false, false),
+    /** Jinzen: Reiatsu a second while meditating (sneak, stand still, a Zanpakuto or Asauchi in the main hand). */
+    JINZEN_REGEN(false, false),
+    /** Damage taken while in the path's second release (Bankai, Vollstandig, Completed Fullbring, Resurreccion). */
+    FORM_GUARD(true, false),
+    /** Sealed Edge: melee blows with the sealed sword (an Asauchi or a sealed Zanpakuto in the main hand, not released). */
+    SEALED_DAMAGE(true, false),
     /** Hollow path: health a second after {@link SkillTree#AR_REGEN_DELAY} without being hurt (High-Speed Regeneration). */
     ARRANCAR_REGEN(false, false),
     DANKU(true, false),
@@ -94,6 +99,12 @@ public enum SkillStat {
     MINING(false, false),
     MASKED_SPEED(false, false),
     CLAD_ARMOR(false, false),
+    /** Own Fullbring: ranks of the node whose effect follows the player's FullbringKind, in a form. */
+    OWN_FULLBRING(false, false),
+    /** Light Blade: attack speed (fraction) while the sealed sword is in the main hand. */
+    SEALED_SPEED(false, false),
+    /** Movement speed (fraction) in a release: the node's release condition says which (Bankai Speed, Wings of Light...). */
+    FORM_SPEED(false, false),
     /** Keystones and nodes whose effect has no single number. */
     NONE(false, false);
 

@@ -50,7 +50,8 @@ public class SkillTreeScreen extends Screen {
     private static final float S = 2f / 3f;
     /** Grid spacing in canvas units at zoom 1. */
     private static final float GX = 56f, GY = 54f;
-    private static final float MIN_ZOOM = 0.45f, MAX_ZOOM = 1.6f, MIN_FIT = 0.55f, MIN_FIT_ARTS = 0.5f;
+    /** The fitted first view may zoom out as far as the wheel can, so a whole tab opens in view (owner report 2026-12-05). */
+    private static final float MIN_ZOOM = 0.3f, MAX_ZOOM = 1.6f;
     private static final float SIDE = 124f;
     /** Frame kinds: round medallion, hexagon (grants an ability), star (alteration, cross-art, art seal), the root. */
     private static final int SMALL = 0, TECH = 1, KEY = 2, CORE = 3;
@@ -86,6 +87,14 @@ public class SkillTreeScreen extends Screen {
             }
         }
         return true;
+    }
+
+    /**
+     * Whether a branch's seal, nodes and discipline row show at all: the Visored branch waits for the Visored stage
+     * (owner report 2026-12-05: a plain Soul Reaper has no Hollow power to train). Creative shows everything.
+     */
+    private static boolean visible(LocalPlayer p, SkillBranch b) {
+        return b.shownAt(Progression.get(p).stage(), p.isCreative());
     }
 
     /** "COMMON TREE 3/26", "QUINCY BRANCH 0/17". */
@@ -136,7 +145,7 @@ public class SkillTreeScreen extends Screen {
 
     private final List<G> graph = new ArrayList<>();
     private final List<G[]> links = new ArrayList<>();
-    private int builtFor = -1;
+    private int builtFor = -1, builtVis = -1;
     private float minX, maxX, minY, maxY;
 
     private float k = 1f, vw = VW, vh = VH, mx, my;
@@ -189,12 +198,12 @@ public class SkillTreeScreen extends Screen {
 
     /** Rows an art is pushed down on the first tab, so the four arts fan out from the root. */
     private static float arc(SkillBranch b) {
-        return b == SkillBranch.HOHO || b == SkillBranch.KIDO || b == SkillBranch.CROSS ? 1f : 0f;
+        return b == SkillBranch.HOHO || b == SkillBranch.KIDO ? 1f : 0f;
     }
 
     /**
      * Where an art's centre column sits on the first tab, in cells: the four arts pulled closer than the table's
-     * columns (-6, -2, 2, 6) so the root and all four seals fit the first view; cross-art nodes sit in the gaps.
+     * columns (-6, -2, 2, 6) so the root and all four seals fit the first view.
      */
     private static float artCentre(SkillBranch b) {
         return switch (b) {
@@ -206,17 +215,19 @@ public class SkillTreeScreen extends Screen {
         };
     }
 
+    /** True while a path tab shows several of its branches side by side; with one shown, that one is centred. */
+    private static boolean twoShown;
+
     /** A node's column on its tab's canvas, in cells. */
     private static float column(Node n) {
-        float x;
         if (n.tab() != 0) {
-            x = n.x();
-        } else if (n.branch() == SkillBranch.CROSS) {
-            x = Math.signum(n.x()) * 3.2f;
-        } else {
-            x = artCentre(n.branch()) + n.x() - n.branch().sealX;
+            if (SkillBranch.branchesOn(n.tab()) > 1) {
+                // the Soul Reaper's sections, each three columns under its own seal: no lean, so they sit close
+                return twoShown ? n.x() : n.x() - n.branch().sealX;
+            }
+            return n.x() + lean(n.x(), n.y());
         }
-        return x + lean(n.x(), n.y());
+        return artCentre(n.branch()) + n.x() - n.branch().sealX + lean(n.x(), n.y());
     }
 
     /** Odd rows lean half a cell outward: the diamond lattice. */
@@ -228,17 +239,25 @@ public class SkillTreeScreen extends Screen {
     }
 
     private static int kindOf(Node n) {
-        if (!n.group().isEmpty() || n.branch() == SkillBranch.CROSS) {
+        if (!n.group().isEmpty()) {
             return KEY;
         }
         return n.keystone() ? TECH : SMALL;
     }
 
-    private void build() {
-        if (builtFor == tab) {
+    private void build(LocalPlayer p) {
+        int vis = 0;
+        for (SkillBranch b : SkillBranch.values()) {
+            vis = vis * 2 + (visible(p, b) ? 1 : 0);
+        }
+        if (builtFor == tab && builtVis == vis) {
             return;
         }
+        if (builtVis != vis && builtVis != -1) {
+            java.util.Arrays.fill(FITTED, false); // a branch appeared (the Visored stage was reached): frame it again
+        }
         builtFor = tab;
+        builtVis = vis;
         graph.clear();
         links.clear();
         Map<SkillBranch, G> seals = new HashMap<>();
@@ -247,7 +266,7 @@ public class SkillTreeScreen extends Screen {
             root = new G("root", null, null, 0f, -2.8f * GY, CORE);
             graph.add(root);
             for (SkillBranch b : SkillBranch.values()) {
-                if (b.tab == 0 && b != SkillBranch.CROSS) {
+                if (b.tab == 0) {
                     G s = new G("seal_" + b.id, null, b, artCentre(b) * GX, (-1f + arc(b)) * GY, KEY);
                     seals.put(b, s);
                     graph.add(s);
@@ -255,12 +274,38 @@ public class SkillTreeScreen extends Screen {
                 }
             }
         } else {
-            SkillBranch b = SkillBranch.pathBranch(tab);
-            root = new G("root", null, b, 0f, -GY, CORE);
-            graph.add(root);
+            List<SkillBranch> shownHere = new ArrayList<>();
+            for (SkillBranch b : SkillBranch.values()) {
+                if (b.tab == tab && visible(p, b)) {
+                    shownHere.add(b);
+                }
+            }
+            twoShown = shownHere.size() > 1;
+            if (twoShown) {
+                // several branches (the Soul Reaper's Zanpakuto line and, from the Visored stage, Visored): one seal each
+                float mid = 0f; // the root sits over the middle of the seals shown
+                for (SkillBranch b : shownHere) {
+                    mid += b.sealX;
+                }
+                root = new G("root", null, null, mid / shownHere.size() * GX, -2.2f * GY, CORE);
+                graph.add(root);
+                for (SkillBranch b : shownHere) {
+                    G s = new G("seal_" + b.id, null, b, b.sealX * GX, -GY, KEY);
+                    seals.put(b, s);
+                    graph.add(s);
+                    links.add(new G[] {root, s});
+                }
+            } else {
+                SkillBranch b = shownHere.isEmpty() ? SkillBranch.pathBranch(tab) : shownHere.getFirst();
+                root = new G("root", null, b, 0f, -GY, CORE);
+                graph.add(root);
+            }
         }
         Map<String, G> byId = new HashMap<>();
         for (Node n : SkillTree.onTab(tab)) {
+            if (!visible(p, n.branch())) {
+                continue;
+            }
             float x = column(n);
             float y = n.y() + (tab == 0 ? arc(n.branch()) : 0f);
             G gn = new G(n.id(), n, null, x * GX, y * GY, kindOf(n));
@@ -273,7 +318,7 @@ public class SkillTreeScreen extends Screen {
             }
             Node n = gn.node();
             if (n.requires().isEmpty()) {
-                G from = tab == 0 ? seals.get(n.branch()) : root;
+                G from = seals.getOrDefault(n.branch(), root);
                 if (from != null) {
                     links.add(new G[] {from, gn});
                 }
@@ -310,12 +355,12 @@ public class SkillTreeScreen extends Screen {
             return;
         }
         FITTED[tab] = true;
-        float w = maxX - minX + GX * 1.3f, h = maxY - minY + GY * 1.4f;
-        float z = Mth.clamp(Math.min(iw / w, (ih - 14f) / h), tab == 0 ? MIN_FIT_ARTS : MIN_FIT, 1f);
+        float w = maxX - minX + GX * 1.3f, h = maxY - minY + GY * 2.0f; // room for the lowest row's labels
+        float z = Mth.clamp(Math.min(iw / w, (ih - 34f) / h), MIN_ZOOM, 1f); // under the tab buttons, over the hint line
         ZOOM[tab] = z;
         PAN_X[tab] = -(minX + maxX) / 2f * z;
         PAN_Y[tab] = -(minY + maxY) / 2f * z + 4f;
-        if (h * z > ih - 14f) {
+        if (h * z > ih - 34f) {
             // taller than the canvas: the root just under the tabs; scroll or drag for the rest
             float rootFromTop = 4f + 16f + SIZE[CORE] * 0.5f * z + 4f;
             PAN_Y[tab] = rootFromTop - (ih + 8f) / 2f - minY * z;
@@ -343,7 +388,7 @@ public class SkillTreeScreen extends Screen {
         return switch (lock) {
             case NONE -> State.OPEN;
             case POINTS -> State.POOR;
-            case LEVEL -> State.LEVEL;
+            case LEVEL, STAGE -> State.LEVEL;
             case REQUIRES -> State.REQUIRES;
             case RIVAL -> State.RIVAL;
             default -> State.WRONG;
@@ -377,7 +422,7 @@ public class SkillTreeScreen extends Screen {
         if (!shown(p, tab)) {
             tab = 0; // a branch remembered from another role (a reroll, or leaving Creative)
         }
-        build();
+        build(p);
         double t = SkillDraw.now();
         trackRanks(p, t);
 
@@ -613,6 +658,9 @@ public class SkillTreeScreen extends Screen {
     private static int[] ranks(LocalPlayer p, int t) {
         int have = 0, all = 0;
         for (Node n : SkillTree.onTab(t)) {
+            if (!visible(p, n.branch())) {
+                continue;
+            }
             have += Skills.rank(p, n.id());
             all += n.maxRank();
         }
@@ -781,14 +829,14 @@ public class SkillTreeScreen extends Screen {
         int tint = owned || fixed ? 0xFFFFFFFF : can ? 0xFFDDE2F4 : near ? 0xFF7A8098 : crossed ? 0x80464A5E : 0xFF464A5E;
         if (gn.kind() == CORE) {
             if (gn.seal() != null) {
-                SkillDraw.texC(g, SkillDraw.tex("seal_" + gn.seal().id), x, y, 24f, 24f, 0xFFFFFFFF);
+                SkillDraw.texC(g, SkillDraw.tex(SkillTree.icon("seal_" + gn.seal().id)), x, y, 24f, 24f, 0xFFFFFFFF);
             } else {
                 SkillDraw.emblem(g, x, y, is, 0xFFFFFFFF);
             }
         } else if (fixed) {
-            SkillDraw.texC(g, SkillDraw.tex("seal_" + gn.seal().id), x, y, is, is, 0xFFFFFFFF);
+            SkillDraw.texC(g, SkillDraw.tex(SkillTree.icon("seal_" + gn.seal().id)), x, y, is, is, 0xFFFFFFFF);
         } else {
-            SkillDraw.texC(g, SkillDraw.tex(n.id()), x, y, is, is, tint);
+            SkillDraw.texC(g, SkillDraw.tex(SkillTree.icon(n.id())), x, y, is, is, tint);
         }
 
         // rim: bright when mastered, softer while ranks remain, pulsing when a rank can be bought
@@ -820,7 +868,7 @@ public class SkillTreeScreen extends Screen {
 
         // under the node: the level it waits for, or its rank pips (gold = bought)
         if (st == State.LEVEL) {
-            String lv = "Lv " + n.minLevel();
+            String lv = Skills.lock(p, n) == Lock.STAGE ? tr(Skills.stageKey(n)) : "Lv " + n.minLevel();
             float w = font.width(lv) * S + 6f;
             SkillDraw.nine(g, SkillDraw.PANEL_TIP, x - w / 2f, y + sz * 0.40f, w, 8.5f, 3f, 0xFFFFFFFF);
             SkillDraw.textC(g, font, lv, x, y + sz * 0.40f + 1.8f, argb(1f, SkillDraw.WARN), S, false);
@@ -905,7 +953,8 @@ public class SkillTreeScreen extends Screen {
             }
         }
         int rankLines = SkillDraw.wrapLines(font, rankLine, w - 14f, S);
-        String meta = tr(n.minLevel() > 0 ? "skill.bleachmod.screen.cost_level" : "skill.bleachmod.screen.cost", n.cost(), n.minLevel());
+        String meta = n.minStage() > 0 ? tr("skill.bleachmod.screen.cost_stage", n.cost(), tr(Skills.stageKey(n)))
+                : tr(n.minLevel() > 0 ? "skill.bleachmod.screen.cost_level" : "skill.bleachmod.screen.cost", n.cost(), n.minLevel());
         String alt = "";
         if (!n.group().isEmpty()) {
             List<Node> alts = SkillTree.alternatives(n);
@@ -939,7 +988,7 @@ public class SkillTreeScreen extends Screen {
         ty += 3f;
         ty = SkillDraw.wrap(g, font, rankLine, x + 9f, ty, w - 14f, argb(1f, r > 0 ? 0x8FE0FF : SkillDraw.TEXT_DIM), S, 1.5f);
         ty += 1f;
-        boolean lvOk = Progression.get(p).level() >= n.minLevel();
+        boolean lvOk = Progression.get(p).level() >= n.minLevel() && Progression.get(p).stage() >= n.minStage();
         SkillDraw.text(g, font, SkillDraw.fit(font, meta, w - 14f, S), x + 9f, ty, argb(1f, lvOk ? SkillDraw.TEXT_DIM : SkillDraw.WARN), S, false);
         ty += 8f;
         if (altLines > 0) {
@@ -951,7 +1000,7 @@ public class SkillTreeScreen extends Screen {
         int sc = switch (lock) {
             case NONE -> SkillDraw.GOLD;
             case MAXED -> SkillDraw.GOOD;
-            case LEVEL -> SkillDraw.WARN;
+            case LEVEL, STAGE -> SkillDraw.WARN;
             default -> SkillDraw.BAD;
         };
         SkillDraw.text(g, font, SkillDraw.fit(font, state, w - 14f, S), x + 9f, ty, argb(1f, sc), S, false);
@@ -1014,7 +1063,7 @@ public class SkillTreeScreen extends Screen {
         int path = Progression.effectivePath(soul);
         List<SkillBranch> rows = new ArrayList<>();
         for (SkillBranch b : SkillBranch.values()) {
-            if (b.tab == 0 || b.openTo(path) || everyBranch(p)) {
+            if ((b.tab == 0 || b.openTo(path) || everyBranch(p)) && visible(p, b)) {
                 rows.add(b);
             }
         }
@@ -1072,7 +1121,7 @@ public class SkillTreeScreen extends Screen {
         if (have > 0) {
             SkillDraw.glow(g, icx, icy, ic * 0.8f, b.color, 0.25f);
         }
-        SkillDraw.texC(g, SkillDraw.tex("seal_" + b.id), icx, icy, ic, ic, open ? 0xFFFFFFFF : 0xFF4A4E62);
+        SkillDraw.texC(g, SkillDraw.tex(SkillTree.icon("seal_" + b.id)), icx, icy, ic, ic, open ? 0xFFFFFFFF : 0xFF4A4E62);
         if (!open) {
             SkillDraw.texC(g, SkillDraw.LOCK, icx, icy, 7f, 7f, 0xFFFFFFFF);
         }
@@ -1320,8 +1369,8 @@ public class SkillTreeScreen extends Screen {
         G gn = byId(shotHover);
         FITTED[tab] = true;
         ZOOM[tab] = shotZoom;
-        PAN_X[tab] = gn == null ? 0f : -gn.x() * shotZoom;
-        PAN_Y[tab] = gn == null ? 0f : -gn.y() * shotZoom;
+        PAN_X[tab] = gn == null ? -(minX + maxX) / 2f * shotZoom : -gn.x() * shotZoom;
+        PAN_Y[tab] = gn == null ? -(minY + maxY) / 2f * shotZoom : -gn.y() * shotZoom;
         shotZoom = 0f;
     }
 }

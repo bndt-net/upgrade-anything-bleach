@@ -2,269 +2,62 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "particle": "bleachmod:block/sekkiseki_bar",
+    "particle": "bleachmod:block/sekkiseki",
     "bar": "bleachmod:block/sekkiseki_bar",
     "rail": "bleachmod:block/sekkiseki_rail",
-    "joint": "bleachmod:block/sekkiseki_joint",
-    "seal": "bleachmod:block/sekkiseki_seal"
+    "stone": "bleachmod:block/sekkiseki",
+    "seal": "bleachmod:block/sekkiseki_seal",
+    "joint": "bleachmod:block/sekkiseki_joint"
   },
   "elements": [
     {
-      "from": [
-        6.5,
-        12,
-        0
-      ],
-      "to": [
-        9.5,
-        15,
-        6
-      ],
+      "name": "foot_rail",
+      "from": [6.75, 1, 0],
+      "to": [9.25, 3.5, 5.75],
       "faces": {
-        "east": {
-          "uv": [
-            0,
-            0,
-            6,
-            3
-          ],
-          "texture": "#rail"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            6,
-            3
-          ],
-          "texture": "#rail"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            3,
-            6
-          ],
-          "texture": "#bar"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            3,
-            6
-          ],
-          "texture": "#bar"
-        },
-        "north": {
-          "uv": [
-            0,
-            0,
-            3,
-            3
-          ],
-          "texture": "#rail",
-          "cullface": "north"
-        }
+        "north": {"uv": [8, 0, 10.5, 2.5], "texture": "#joint", "cullface": "north"},
+        "east": {"uv": [0, 0, 5.75, 2.5], "texture": "#rail"},
+        "west": {"uv": [0, 0, 5.75, 2.5], "texture": "#rail"},
+        "up": {"uv": [0, 0, 2.5, 5.75], "texture": "#bar"},
+        "down": {"uv": [0, 0, 2.5, 5.75], "texture": "#bar"}
       }
     },
     {
-      "from": [
-        6.5,
-        1,
-        0
-      ],
-      "to": [
-        9.5,
-        4,
-        6
-      ],
+      "name": "head_rail",
+      "from": [6.75, 12.5, 0],
+      "to": [9.25, 15, 5.75],
       "faces": {
-        "east": {
-          "uv": [
-            0,
-            0,
-            6,
-            3
-          ],
-          "texture": "#rail"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            6,
-            3
-          ],
-          "texture": "#rail"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            3,
-            6
-          ],
-          "texture": "#bar"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            3,
-            6
-          ],
-          "texture": "#bar"
-        },
-        "north": {
-          "uv": [
-            0,
-            0,
-            3,
-            3
-          ],
-          "texture": "#rail",
-          "cullface": "north"
-        }
+        "north": {"uv": [8, 0, 10.5, 2.5], "texture": "#joint", "cullface": "north"},
+        "east": {"uv": [0, 0, 5.75, 2.5], "texture": "#rail"},
+        "west": {"uv": [0, 0, 5.75, 2.5], "texture": "#rail"},
+        "up": {"uv": [0, 0, 2.5, 5.75], "texture": "#bar"},
+        "down": {"uv": [0, 0, 2.5, 5.75], "texture": "#bar"}
       }
     },
     {
-      "from": [
-        7.0,
-        0,
-        1.667
-      ],
-      "to": [
-        9.0,
-        16,
-        3.667
-      ],
+      "name": "shaft",
+      "from": [6.5, 0, 1.167],
+      "to": [9.5, 16, 4.167],
       "faces": {
-        "north": {
-          "uv": [
-            3,
-            0,
-            5,
-            16
-          ],
-          "texture": "#bar"
-        },
-        "west": {
-          "uv": [
-            6,
-            0,
-            8,
-            16
-          ],
-          "texture": "#bar"
-        },
-        "south": {
-          "uv": [
-            10,
-            0,
-            12,
-            16
-          ],
-          "texture": "#bar"
-        },
-        "east": {
-          "uv": [
-            1,
-            0,
-            3,
-            16
-          ],
-          "texture": "#bar"
-        },
-        "up": {
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "texture": "#joint",
-          "cullface": "up"
-        },
-        "down": {
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "texture": "#joint",
-          "cullface": "down"
-        }
+        "north": {"uv": [0, 0, 3, 16], "texture": "#bar"},
+        "east": {"uv": [0, 0, 3, 16], "texture": "#bar"},
+        "south": {"uv": [0, 0, 3, 16], "texture": "#bar"},
+        "west": {"uv": [0, 0, 3, 16], "texture": "#bar"},
+        "up": {"uv": [8, 0, 11, 3], "texture": "#joint", "cullface": "up"},
+        "down": {"uv": [8, 0, 11, 3], "texture": "#joint", "cullface": "down"}
       }
     },
     {
-      "from": [
-        6.5,
-        7,
-        1.167
-      ],
-      "to": [
-        9.5,
-        9,
-        4.167
-      ],
+      "name": "shaft_band",
+      "from": [6, 7, 0.667],
+      "to": [10, 9, 4.667],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            3,
-            2
-          ],
-          "texture": "#seal"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            3,
-            2
-          ],
-          "texture": "#seal"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            3,
-            2
-          ],
-          "texture": "#seal"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            3,
-            2
-          ],
-          "texture": "#seal"
-        },
-        "up": {
-          "uv": [
-            0,
-            4,
-            3,
-            7
-          ],
-          "texture": "#seal"
-        },
-        "down": {
-          "uv": [
-            0,
-            4,
-            3,
-            7
-          ],
-          "texture": "#seal"
-        }
+        "north": {"uv": [0, 0, 3, 2], "texture": "#seal"},
+        "east": {"uv": [0, 0, 3, 2], "texture": "#seal"},
+        "south": {"uv": [0, 0, 3, 2], "texture": "#seal"},
+        "west": {"uv": [0, 0, 3, 2], "texture": "#seal"},
+        "up": {"uv": [0, 4, 3, 7], "texture": "#seal"},
+        "down": {"uv": [0, 4, 3, 7], "texture": "#seal"}
       }
     }
   ]

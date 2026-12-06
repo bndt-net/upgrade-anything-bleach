@@ -88,7 +88,8 @@ final class Techniques {
         if (!Unbound.pay(player, technique.cost() * Skills.bonus(player, SkillStat.TECHNIQUE_COST))) {
             return false;
         }
-        ready.put(technique, now + Math.round(technique.cooldown() * Skills.bonus(player, SkillStat.TECHNIQUE_COOLDOWN)));
+        // Never under 0.5 s (CombatStats.MIN_ABILITY_COOLDOWN), whatever the nodes take off.
+        ready.put(technique, now + CombatStats.cooldownFloor(Math.round(technique.cooldown() * Skills.bonus(player, SkillStat.TECHNIQUE_COOLDOWN))));
         // A technique only Creative allows (a form not yet earned, someone else's sword) counts for no quest.
         boolean earned = Unbound.earned(player, player.getMainHandItem(), form);
         Delayed.beginAct();
@@ -380,7 +381,7 @@ final class Techniques {
             dir = player.getLookAngle();
         }
         double distance = Math.min(CombatStats.FLASH_STING_RANGE, player.distanceTo(target) + CombatStats.FLASH_STING_OVERSHOOT);
-        Vec3 offset = Abilities.clearPath(player, dir, distance);
+        Vec3 offset = FlashStep.offsetOrStay(player, dir, distance);
         Vfx.play(level, player.position().add(0, 1, 0), VfxKind.FLASH_STING, offset, 1f, STING_COLOR);
         player.teleportTo(player.getX() + offset.x, player.getY() + offset.y, player.getZ() + offset.z);
         player.resetFallDistance();

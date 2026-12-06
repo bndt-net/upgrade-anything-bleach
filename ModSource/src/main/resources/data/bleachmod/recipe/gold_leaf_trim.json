@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "N": "minecraft:gold_nugget",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "NNN",
+    "PPP",
+    "NNN"
+  ],
+  "result": {
+    "id": "bleachmod:gold_leaf_trim",
+    "count": 3
+  }
+}

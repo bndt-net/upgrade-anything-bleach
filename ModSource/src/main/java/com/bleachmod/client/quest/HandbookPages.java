@@ -13,6 +13,7 @@ import com.bleachmod.core.SpiritPressure;
 import com.bleachmod.quest.HandbookHooks;
 import com.bleachmod.quest.MultiblockGuide;
 import com.bleachmod.quest.QuestBook;
+import com.bleachmod.quest.QuestRewards;
 import com.bleachmod.quest.StructureGuide;
 
 import net.minecraft.client.Minecraft;
@@ -117,6 +118,11 @@ final class HandbookPages {
         for (QuestBook.Quest q : QuestBook.all()) {
             for (QuestBook.Reward r : q.items()) {
                 questRewards.add(r.item());
+            }
+            for (int path : QuestRewards.PATHS) { // what the other paths get instead (QuestRewards)
+                for (QuestBook.Reward r : QuestRewards.pathItems(q, path)) {
+                    questRewards.add(r.item());
+                }
             }
         }
         this.all = mode == Mode.LORE ? loreEntries() : indexEntries();

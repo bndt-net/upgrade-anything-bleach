@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": [
+      "minecraft:calcite",
+      "minecraft:quartz_block"
+    ],
+    "N": "minecraft:gold_nugget"
+  },
+  "pattern": [
+    "CCC",
+    "CNC",
+    "CCC"
+  ],
+  "result": {
+    "id": "bleachmod:soul_king_marble",
+    "count": 8
+  }
+}

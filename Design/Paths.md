@@ -71,7 +71,7 @@ Attack powers on the keys: Soul Reaper 5 at stage 1 (Counter Stance, Zanjutsu Cu
 ## Quincy
 
 - **Quincy Cross** (`quincy_cross`, never craftable). Using it the first time makes a Human a Quincy. While it is in the inventory, use it (or press Z) to draw **Kojaku**, a bow of blue-white Reishi that lives in the main hand slot while held and vanishes when unselected. No arrows needed: each shot costs Reiatsu.
-- **Heilig Pfeil** (holy arrow): draw and release like a bow. Cost 2. Damage 7 at full draw (stage 1), 11 (stage 2), 16 (stage 3 and 4). Arrows fly straight, no gravity for 40 blocks. In Hueco Mundo Quincy techniques cost 20% less (Reishi-dense air).
+- **Heilig Pfeil** (holy arrow): draw and release like a bow. Cost 2. Damage 8.56 at full draw (stage 1), 11.77 (stage 2), 19.26 (stage 3 and 4) (raised 2026-12-05, `Balance.md` 16; the drawn arrow is the Quincy's basic attack and does not grow with technique power). Arrows fly straight, no gravity for 40 blocks. In Hueco Mundo Quincy techniques cost 20% less (Reishi-dense air).
 - Stage 2, **Ginrei Kojaku** (level 10 and 500 arrows landed): the bow becomes the wide spider-web bow. Special (X) **Licht Regen**: a volley of 12 arrows in a cone, 2 damage each since the balance pass of 2026-12-05 (every arrow now lands), cost 20.
 - **Hirenkyaku** (V): the Quincy flash step. Same as Shunpo but rides a platform of Reishi: can cross gaps and water, 10 blocks, cost 8.
 - **Blut Vene** (C, from level 20): toggled. While on: 50% less damage taken, drains 5 Reiatsu per second, and you cannot shoot (canon: Vene and Arterie share one system).
@@ -97,16 +97,16 @@ Fullbring pulls on the soul that sits in matter. Every Fullbringer can do the ba
 
 - **Memento** (`memento`, never craftable): a keepsake. Using it with 8 Hollow Fragments in the inventory makes a Human a Fullbringer and turns the Memento into the player's **Fullbring Focus** (`fullbring_focus`, soulbound, kept on death). The Focus must be carried for the keys to work.
 - **Passives, every stage** (the soul of matter answers you): no fall damage below 10 blocks, +20% mining speed, a higher jump (about two blocks: the ground pushes back), and running on water for 2 seconds at a time when sprinting.
-- **Bringer Light** (B): the signature step, pulled out of the ground's soul. 8 blocks, cost 4, 0.4 s cooldown, 3 steps in the air before the ground is needed again. In a form: 9 / 10 / 12 blocks and 4 / 5 / 5 air steps (Clad / Completed / True).
+- **Bringer Light** (B): the signature step, pulled out of the ground's soul. 8 blocks, cost 4, 0.5 s cooldown (0.4 until 2026-12-05: the 0.5 s floor, `Balance.md` 16.4), 3 steps in the air before the ground is needed again. In a form: 9 / 10 / 12 blocks and 4 / 5 / 5 air steps (Clad / Completed / True).
 - A Fullbringer can use any vanilla weapon; the form adds its bonuses on top.
 
 ### The basics (out of a form, the same for everyone)
 
 | Key | Move | Reiatsu | Cooldown | What it does |
 | --- | --- | --- | --- | --- |
-| Z, stage 1 only | **Dirty Boots** (`dirty_boots`): a stomp through the ground's soul | 10 | 3 s | 10.7 to everything within 4 blocks, thrown upward; x 1.25 when it lands on dirt, mud, sand or gravel |
+| Z, stage 1 only | **Dirty Boots** (`dirty_boots`): a stomp through the ground's soul | 10 | 3 s | 12.84 (10.7 until 2026-12-05) to everything within 4 blocks, thrown upward; x 1.25 when it lands on dirt, mud, sand or gravel |
 | V | **Bringer Blast** (`bringer_blast`): a black-edged green wave | 12 | 1.5 s | 12.84, first foe, knocks back |
-| N | **Soul Pull** (`soul_pull`): the block looked at (up to 10 away) is thrown at what stands between | 10 | 1.5 s | 10.7; uses up the block if it is dirt, stone, sand or gravel, else a Reishi copy flies |
+| N | **Soul Pull** (`soul_pull`): the block looked at (up to 10 away) is thrown at what stands between | 8 | 1.5 s | 11.77 (10.7 for 10 until 2026-12-05); uses up the block if it is dirt, stone, sand or gravel, else a Reishi copy flies |
 | Z, from stage 2 | the form on or off | 10 Clad, 40 Completed | 1 s | below |
 
 ### The forms
@@ -186,7 +186,7 @@ Cero, Bala, Rend and Gran Rey Cero need the main hand empty or holding the Seale
 | Key | Stage | Technique (id) | Reiatsu | Cooldown | Damage | Range, size | Drawback, notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | V | 1 and 2 | **Lunge** (`hollow_lunge`): a beast's leap, the flash step of the first two stages | 6, double in the air | 1 s | none | 6 blocks | shorter than Shunpo (8) |
-| X at stage 1, Sneak + X at stage 2 | 1 and 2 | **Rend** (`rend`): a claw sweep that hits every foe in front | 8 | 3 s | 6 (8 at stage 2) | cone 3.5 blocks long, 90° wide | gone at stage 3; the sword replaces it |
+| X at stage 1, Sneak + X at stage 2 | 1 and 2 | **Rend** (`rend`): a claw sweep that hits every foe in front | 6 | 3 s | 10.7 (12.84 at stage 2; 6.42 and 8.56 for 8 until 2026-12-05) | cone 3.5 blocks long, 90° wide | gone at stage 3; the sword replaces it |
 | X | 2 and up | **Cero** (`cero`): the red Cero the mod already has (`ProjectileKind.CERO`), growing with the stage (table below) | 30 at every stage | 2.5 s | 20 / 26 / 30 at stages 2 / 3 / 4 | blast 2.5 / 3.4 / 4.25, crater 2 / 2.7 / 3.4 | a 0.5 to 0.7 s wind-up; not while Hierro is on |
 | Z | 3 and up | draw or dismiss the **Sealed Blade** | 0 | 1 s | 11 / 1.6 in melee | | no upkeep: a drawn sword is not a release |
 | Sneak + X | 3 and up | **Bala** (`bala`): a fast hardened bolt from the fist (`ProjectileKind.BALA`) | 4 | 0.5 s | 8 | 24 blocks, no burst, no crater | loses most to heavy armour |

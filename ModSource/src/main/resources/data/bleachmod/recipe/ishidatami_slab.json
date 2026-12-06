@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "bleachmod:ishidatami"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "bleachmod:ishidatami_slab",
+    "count": 6
+  }
+}

@@ -35,7 +35,26 @@ public enum NpcKind {
     PRIVARON_DORDONI("privaron_dordoni",  Role.ESPADA,      0.6f, 1.9f,  900, 16,  12, 0.38, 46, 0.5, 14,   0, 0.5f, 0f, 103, BossEvent.BossBarColor.GREEN),
     PRIVARON_CIRUCCI("privaron_cirucci",  Role.ESPADA,      0.6f, 1.8f,  800, 15,  10, 0.36, 46, 0.0, 20,   0, 0.5f, 0f, 105, BossEvent.BossBarColor.PURPLE),
     PRIVARON_GANTENBAINNE("privaron_gantenbainne", Role.ESPADA, 0.7f, 2.0f, 1000, 18, 14, 0.44, 48, 0.0, 10, 0, 0.5f, 0f, 107, BossEvent.BossBarColor.RED),
-    KOTOTSU         ("kototsu",           Role.KOTOTSU,     6.0f, 6.0f,    1, 40,   0, 0.25,  0, 0.0, 20,   0, 0f,   0f,   0, null);
+    KOTOTSU         ("kototsu",           Role.KOTOTSU,     6.0f, 6.0f,    1, 40,   0, 0.25,  0, 0.0, 20,   0, 0f,   0f,   0, null),
+    // The Royal Guard, Squad Zero (Design/Dimensions.md "The Royal Palace"): hosts of the five palace stations. They
+    // never fight and cannot be hurt (RoyalGuardEntity), so health and attack are placeholders. Pressure 0: their
+    // spiritual pressure is veiled and never weighs on a visitor.
+    ICHIBE_HYOSUBE  ("ichibe_hyosube",    Role.ROYAL_GUARD, 0.8f, 2.2f,  100,  0,   0, 0.25,  0, 0.0, 20,   0, 0f,   0f,   0, null),
+    TENJIRO_KIRINJI ("tenjiro_kirinji",   Role.ROYAL_GUARD, 0.6f, 1.95f, 100,  0,   0, 0.25,  0, 0.0, 20,   0, 0f,   0f,   0, null),
+    KIRIO_HIKIFUNE  ("kirio_hikifune",    Role.ROYAL_GUARD, 0.6f, 1.85f, 100,  0,   0, 0.25,  0, 0.0, 20,   0, 0f,   0f,   0, null),
+    OETSU_NIMAIYA   ("oetsu_nimaiya",     Role.ROYAL_GUARD, 0.6f, 1.8f,  100,  0,   0, 0.25,  0, 0.0, 20,   0, 0f,   0f,   0, null),
+    SENJUMARU_SHUTARA("senjumaru_shutara",Role.ROYAL_GUARD, 0.6f, 1.9f,  100,  0,   0, 0.25,  0, 0.0, 20,   0, 0f,   0f,   0, null),
+    // The people of the sites (Design/Structures.md "People in the sites", FolkEntity): one per site that had nobody.
+    // Shinji spars (yields instead of dying, never kills), puts his mask on at half health; Ginjo, the Quincy and the
+    // pit master fight back when struck; Kukaku and the doctor never fight. Ratings sit with Factions.md / Balance.md:
+    // Shinji between Byakuya (50) and the Vasto Lordes (52 is his), Ginjo with the Privaron, the pit master over the
+    // Arrancar grunt (44), the Quincy a stage-2 player, Kukaku an ex-lieutenant, the doctor latent (sees ghosts).
+    VISORED_SHINJI  ("visored_shinji",    Role.VISORED,     0.6f, 1.9f,  600, 16,  12, 0.36, 52, 0.0, 18,   0, 0.5f, 0f,   0, null),
+    XCUTION_GINJO   ("xcution_ginjo",     Role.FULLBRINGER, 0.6f, 1.95f, 480, 16,  10, 0.36, 48, 0.5, 20,   0, 0f,   0f,   0, null),
+    QUINCY_WANDERER ("quincy_wanderer",   Role.QUINCY,      0.6f, 1.9f,  160, 10,   6, 0.32, 30, 0.0, 20,   0, 0f,   0f,   0, null),
+    PIT_MASTER      ("pit_master",        Role.PIT_MASTER,  0.8f, 2.3f,  400, 18,  14, 0.34, 46, 0.0, 20,   0, 0f,   0f,   0, null),
+    KUKAKU_SHIBA    ("kukaku_shiba",      Role.TOWNSFOLK,   0.6f, 1.8f,  100,  4,   0, 0.30, 35, 0.0, 20,   0, 0f,   0f,   0, null),
+    CLINIC_DOCTOR   ("clinic_doctor",     Role.TOWNSFOLK,   0.6f, 1.9f,   20,  1,   0, 0.28,  5, 0.0, 20,   0, 0f,   0f,   0, null);
 
     // ------------------------------------------------------------------ shared rules (Design/Factions.md)
 
@@ -56,6 +75,12 @@ public enum NpcKind {
     public static final int LOSER_WEAKNESS_TICKS = 60 * 20;
     /** Yamamoto also needs this spirit level to be challenged. */
     public static final int YAMAMOTO_LEVEL = 45;
+
+    /** Royal Guard: how far from the post they may stand before walking back, how far they turn to look at a player. */
+    public static final int GUARD_POST_RADIUS = 3;
+    public static final float GUARD_LOOK_RANGE = 8f;
+    /** Royal Guard: lines each one has (message.bleachmod.royal_guard.<id>.1 .. N), ticks between two lines. */
+    public static final int GUARD_LINES = 4, GUARD_TALK_COOLDOWN = 20;
 
     /** Espada: hall radius (never leave it), reset when no player is this close for this long. */
     public static final int HALL_RADIUS = 20;
@@ -234,6 +259,38 @@ public enum NpcKind {
     public static final double SHAKKAHO_MIN = 5, SHAKKAHO_MAX = 20, SHAKKAHO_BLAST = 2;
     public static final int SHAKKAHO_COOLDOWN = 80;
 
+    // ------------------------------------------------------------------ the people of the sites (FolkEntity)
+    /** Ticks between two lines of talk; lines each one has ({@code message.bleachmod.folk.<id>.1 .. N}). */
+    public static final int FOLK_TALK_COOLDOWN = 20, FOLK_LINES = 4;
+    /** How far from their spot they roam (the structure's guardHome radius; a spawn egg uses these too). */
+    public static final int SHINJI_HOME = 14, GINJO_HOME = 8, QUINCY_HOME = 10, PIT_MASTER_HOME = 6, KUKAKU_HOME = 4, DOCTOR_HOME = 4;
+    /** A fighter with nobody to fight for this long heals fully and (Shinji) takes the mask off. */
+    public static final int FOLK_CALM_TICKS = 30 * 20;
+    /** Shinji's spar: he rests this long after yielding; a beaten player is left at LOSER_HEALTH with Weakness. */
+    public static final int SPAR_REST_TICKS = 30 * 20;
+    /** Shinji's Hollow mask (phase 2): attack and speed this much over base. */
+    public static final double MASK_BONUS = 0.25;
+    /** Shinji masked: a red Cero from the hand. */
+    public static final float MASK_CERO_MULT = 1.3f, MASK_CERO_SIZE = 1.1f;
+    public static final int MASK_CERO_COLOR = 0xE8202A, MASK_CERO_COOLDOWN = 110;
+    /** Ginjo: the Cross of Scaffold's blade wave (Design/Paths.md, Fullbringer), from SHOT_MIN up to this range. */
+    public static final float GINJO_WAVE_MULT = 1.2f, GINJO_WAVE_SPEED = 1.8f;
+    public static final double GINJO_WAVE_RANGE = 18;
+    public static final int GINJO_WAVE_COOLDOWN = 70;
+    /** The Quincy: a volley of Heilig Pfeil (one player full draw at stage 1 is 8.56; a wanderer's is a little less). */
+    public static final float HEILIG_DAMAGE = 7f, HEILIG_SPEED = 2.8f;
+    public static final int HEILIG_SHOTS = 3, HEILIG_EVERY = 5, HEILIG_COOLDOWN = 60;
+    /** The pit master: a gold Cero (his unique), and a Bala volley as his odd shot (SHOT_COOLDOWN apart). */
+    public static final float PIT_CERO_MULT = 1.2f, PIT_CERO_SIZE = 1.1f;
+    public static final int PIT_CERO_COLOR = 0xE8B040, PIT_CERO_COOLDOWN = 120;
+    /** Kukaku: struck by a player, she punches back (no harm to her): damage, push, and a cooldown between punches. */
+    public static final float KUKAKU_PUNCH_DAMAGE = 3f;
+    public static final double KUKAKU_PUNCH_PUSH = 1.2, KUKAKU_PUNCH_LIFT = 0.35;
+    public static final int KUKAKU_PUNCH_COOLDOWN = 20;
+    /** The doctor: Regeneration (level 0-based) for a hurt player, once per player per DOCTOR_COOLDOWN ticks. */
+    public static final int DOCTOR_REGEN_TICKS = 10 * 20, DOCTOR_REGEN_LEVEL = 1, DOCTOR_COOLDOWN = 5 * 60 * 20;
+    public static final double DOCTOR_PANIC_SPEED = 1.4;
+
     /**
      * Duel rewards: item id, count, and an optional Zanpakuto spirit stored on the stack (name slips). Given once per
      * player, on the first win against that captain; ids that are not registered yet are skipped.
@@ -350,7 +407,27 @@ public enum NpcKind {
         return null;
     }
 
+    /** One of the people of the sites ({@link FolkEntity}). */
+    public boolean isFolk() {
+        return switch (this.role) {
+            case VISORED, FULLBRINGER, QUINCY, PIT_MASTER, TOWNSFOLK -> true;
+            default -> false;
+        };
+    }
+
+    /** Folk who never fight (Kukaku, the doctor). */
+    public boolean peaceful() {
+        return this.role == Role.TOWNSFOLK;
+    }
+
+    /** Folk who spar: never kill a player and yield instead of dying (Shinji). */
+    public boolean spars() {
+        return this.role == Role.VISORED;
+    }
+
     public enum Role {
-        SOUL_REAPER, GATEKEEPER, CAPTAIN, ARRANCAR, ESPADA, KOTOTSU
+        SOUL_REAPER, GATEKEEPER, CAPTAIN, ARRANCAR, ESPADA, KOTOTSU, ROYAL_GUARD,
+        /** The people of the sites (FolkEntity): a sparring Visored, a Fullbringer, a Quincy, the Proving Pit's host, townsfolk. */
+        VISORED, FULLBRINGER, QUINCY, PIT_MASTER, TOWNSFOLK
     }
 }

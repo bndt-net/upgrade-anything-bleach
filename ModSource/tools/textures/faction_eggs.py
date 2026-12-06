@@ -2,7 +2,7 @@
 (body colour, spots, a small motif) but with a tiny face/hair motif instead of a
 Hollow mask, because these are people.
 
-    python ModSource/tools/textures/faction_eggs.py
+    python ModSource/tools/textures/faction_eggs.py [id ...]
 """
 import os
 import sys
@@ -32,6 +32,19 @@ MOTIFS = {
     "starrk": ["hhhhhh", "hSSSSh", "SkSSkS", "SSssSS", "WkWkWk"],
     "kototsu": [".gggg.", "gGGGGg", "gGWWGg", "gGGGGg", ".gggg."],
     "urahara": [".GWGW.", "GWGWGW", "WWWWWW", "SkkkkS", "SSSSSS", ".hhhh."],
+    # Royal Guard (Zero Division)
+    "ichibe": [".SSSS.", "kkSSkk", "SkSSkS", "SkkkkS", "kkkkkk", ".kkkk."],
+    "tenjiro": ["hhhhh.", "hhhhhh", "hSSSSh", "SkSSkS", "SkkkkS", ".SSSS."],
+    "kirio": ["..hh..", ".hhhh.", "hSSSSh", "SkSSkS", "SSrrSS", ".SSSS."],
+    "oetsu": ["GGGGGG", "rrrrrr", "kkrrkk", "rrrrrr", "rWWWWr", ".rrrr."],
+    "senjumaru": ["g.hh.g", "hhhhhh", "hSSSSh", "rkSSkr", "SSSSSS", ".SrrS."],
+    # NPCs met in the world (structures and contacts)
+    "shinji": ["hhhhhh", "hhhhhh", "hkSSkh", "hWWWWh", "hSSSSh", "wwkkww", "..kk.."],
+    "ginjo": [".hhhh.", "hhhhhh", "hSSSSh", "hkSSkh", "SSssSS", "GGSSGG", "GGkrGG"],
+    "quincy": ["hhhhhh", "hhSShh", "hrSSrh", "SSSSSS", "WWrrWW", "WrrrrW", "..rr.."],
+    "pit_master": ["..hh..", ".hhhh.", "hkSSkh", "SrSSrS", "WWWWWW", "WkWkWk", "KK..KK"],
+    "kukaku": ["WWWWWW", "rrrrrr", "kkkkkk", "kSSSSk", "SGSSGS", "kSSSSk", ".WSSW."],
+    "clinic_doctor": ["hhhhhh", "hSSSSh", "wkwwkw", "SSSSSS", "ShhhhS", "WGrrGW", "W.rr.W"],
 }
 
 # id: (body, spot, motif, hair, accent, second)
@@ -50,6 +63,21 @@ MOBS = {
     "espada_starrk": ("7a5a40", "4a6ac8", "starrk", "4a3020", "ffffff", "ffffff"),
     "kototsu": ("141418", "2c2c34", "kototsu", "121014", "ffffff", "fff07a"),
     "urahara": ("2e4430", "d8d8c8", "urahara", "e8d070", "ffffff", "3e7a3a"),
+    # Royal Guard: white bodies with gold spots, each a slightly different white and gold
+    "ichibe_hyosube": ("f4f2ec", "e8c040", "ichibe", "121014", "ffffff", "ffffff"),
+    "tenjiro_kirinji": ("eeeef2", "f0d060", "tenjiro", "1e1c22", "ffffff", "ffffff"),
+    "kirio_hikifune": ("f6eef2", "d8a828", "kirio", "b874b0", "d04060", "ffffff"),
+    "oetsu_nimaiya": ("f0f0e6", "e8b848", "oetsu", "121014", "7a4a30", "2a2a30"),
+    "senjumaru_shutara": ("f4f0ea", "c89a2a", "senjumaru", "121014", "c8283a", "ffffff"),
+    # NPCs: Shinji in his white coat with blond spots, Ginjo's black coat with grey fur, the Quincy in white
+    # and Quincy blue, the pit master's tan skin with dark bracers, Kukaku in indigo and red, the doctor's
+    # white coat over a blue shirt and maroon tie
+    "visored_shinji": ("e8e8ec", "f0c060", "shinji", "f0c060", "ffffff", "ffffff"),
+    "xcution_ginjo": ("1c1c22", "a8a49a", "ginjo", "121014", "d8d8d8", "a8a49a"),
+    "quincy_wanderer": ("eaecf2", "2a5ac8", "quincy", "1e2030", "2a5ac8", "ffffff"),
+    "pit_master": ("c8956a", "3a2a22", "pit_master", "6a4a30", "e8b020", "ffffff"),
+    "kukaku_shiba": ("2c3260", "c8283a", "kukaku", "121014", "c8283a", "3aa860"),
+    "clinic_doctor": ("e8e8ec", "6a8ac8", "clinic_doctor", "5a4030", "8a1c28", "6a8ac8"),
 }
 
 
@@ -147,11 +175,14 @@ def kototsu_egg():
 EGG_DRAW = {"soul_reaper": soul_reaper_egg, "kototsu": kototsu_egg}   # eggs drawn whole instead of from a motif
 
 
-def main():
+def main(only=None):
+    """Draw every egg, or only the ids given on the command line."""
     for mob, args in MOBS.items():
+        if only and mob not in only:
+            continue
         spr = EGG_DRAW[mob]() if mob in EGG_DRAW else faction_egg(*args)
         spr.save(os.path.join(ITEM_DIR, mob + "_spawn_egg.png"))
 
 
 if __name__ == "__main__":
-    main()
+    main(set(sys.argv[1:]))

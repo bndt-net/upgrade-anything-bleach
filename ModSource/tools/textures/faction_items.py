@@ -12,7 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from pixlib import *  # noqa: E402,F401,F403
-from projectiles import ab, ab_xy, wave_crescent  # noqa: E402
+from projectiles import ab, ab_xy, wave_crescent, opaque, spark  # noqa: E402
+import refresh as RF  # noqa: E402
 
 SILVER = ramp("ffffff", "dfe6ee", "b4c0cc", "7e8a98", "4e5866")
 QB = ramp("ffffff", "d8f4ff", "9adcff", "4aa8f0", "1e6ac8", "103a80")   # Quincy reishi, light -> dark
@@ -29,6 +30,18 @@ def lit(x, y, cx, cy, r):
 
 def glow(s, col):
     s.outline(col)
+
+
+SOFT_GOLD = RF.soft_ramp(C("d8a830"), 6, 0.45)        # dark-first
+SOFT_BONE = RF.soft_ramp(C("e2dac6"), 6, 0.26, at=3)
+LACQ = RF.soft_ramp(C("2a1e26"), 6, 0.50)
+
+
+def finish(s, *extra):
+    """Refresh finish (STYLE.md): energy is opaque (no translucent glow); each part outlined in its own ink."""
+    opaque(s)
+    RF.finish_item(s, QB, SILVER, GOLD, BONE, GREEN, SOFT_GOLD, SOFT_BONE, LACQ, *extra)
+    return s
 
 
 # ============================================================================= Quincy
@@ -90,13 +103,13 @@ def kojaku():
         s.put(*p, cols[k])
     for p in line_pts(7, 26, 26, 7):
         if p not in limb:
-            s.put(*p, C("e8f8ff", 235))
+            s.put(*p, C("e8f8ff"))
     # grip: a small Quincy cross where the hand holds the bow
     gx, gy = 10, 10
     for (x, y) in [(gx, gy - 1), (gx, gy), (gx, gy + 1), (gx - 1, gy), (gx + 1, gy)]:
         s.put(x, y, QB[4] if (x, y) != (gx, gy) else QB[0])
-    s.outline(C("10408a"))
-    s.outline(C("4ab8ff", 80))
+    finish(s)
+    spark(s, 29, 3, C("ffffff"), QB[2])
     return s
 
 
@@ -136,9 +149,7 @@ def ginrei_kojaku():
     # sparks of reishi gathering at the tips
     for (x, y) in ((28, 3), (29, 2), (3, 28), (2, 29)):
         s.put(x, y, QB[1])
-    s.outline(C("10408a"), only=set(limb) | disc)
-    s.outline(C("6ac8ff", 90))
-    return s
+    return finish(s)
 
 
 def seele_schneider():
@@ -171,10 +182,7 @@ def seele_schneider():
         return None
 
     paint_uv(s, f)
-    s.outline(C("12304a"), only={p for p, c in s.px.items() if c in SILVER or c in (QB[3], QB[4])})
-    s.outline(C("1e6ac8"))
-    s.outline(C("6ac8ff", 70))
-    return s
+    return finish(s)
 
 
 def ginto():
@@ -204,15 +212,13 @@ def ginto():
 # ============================================================================= Fullbringer
 def locket(s, cx, cy, body, inset, rim_dark):
     shape = ellipse_set(cx, cy, 7.2, 8.4)
-    for (x, y) in shape:
-        l = lit(x, y, cx, cy, 8)
-        s.put(x, y, body[0] if l > 0.55 else body[1] if l > 0.0 else body[2] if l > -0.55 else body[3])
+    RF.soft_shade(s, shape, SOFT_GOLD, 1, 5, curve=0.3)
     for (x, y) in ellipse_set(cx, cy, 7.2, 8.4):
         if math.hypot((x - cx) / 7.2, (y - cy) / 8.4) > 0.86:
             pass
     ring = {(x, y) for (x, y) in ellipse_set(cx, cy, 5.2, 6.2) if math.hypot((x - cx) / 5.2, (y - cy) / 6.2) > 0.78}
-    for (x, y) in ring:
-        s.put(x, y, rim_dark if (x + y) % 2 else body[3])
+    for (x, y) in ring:                                  # an engraved rim: beads every third pixel
+        s.put(x, y, body[3] if (x * 2 + y) % 3 else rim_dark)
     for (x, y) in ellipse_set(cx, cy, 3.4, 4.2):
         s.put(x, y, inset[0] if lit(x, y, cx, cy, 4) > 0.3 else inset[1] if lit(x, y, cx, cy, 4) > -0.3 else inset[2])
     return shape
@@ -232,8 +238,7 @@ def memento():
         y = int(round(9 + 7 * math.sin(a)))
         s.put(x, y, GOLD[1] if i % 2 else GOLD[3])
     s.put(13, 18, C("ffffff"))
-    s.outline(C("2a1a06"))
-    return s
+    return finish(s)
 
 
 def fullbring_focus():
@@ -280,10 +285,9 @@ def heilig_pfeil():
                 c = QB[2] if b < 0 else QB[4]                  # fletching
             if c is not None:
                 s.put(x, y, c)
-    s.outline(C("10408a"))
-    s.outline(C("6ac8ff", 90))
-    for (a, b) in [(-12, -5), (-6, 5), (2, -5)]:
-        s.put(*ab_xy(a, b), C("dff6ff", 220))
+    finish(s)
+    for (a, b) in [(-11, -5), (2, -5)]:
+        spark(s, *ab_xy(a, b), C("ffffff"), QB[2])
     return s
 
 
@@ -291,9 +295,7 @@ def bringer_blast():
     """Black-edged green wave."""
     cols = [C("0a0e0a"), GREEN[4], GREEN[2], GREEN[0], GREEN[1], GREEN[3], C("0a140c")]
     s, pts = wave_crescent(cols, 1.4, 63)
-    s.outline(C("050806"))
-    s.outline(C("40ff60", 80))
-    return s
+    return finish(s, cols)
 
 
 def bringer_blade():
@@ -309,9 +311,7 @@ def bringer_blade():
                 t = (R - d) / max(w, 0.01)
                 c = C("0a140c") if t < 0.18 else GREEN[0] if t < 0.45 else GREEN[1] if t < 0.7 else GREEN[3]
                 s.put(x, y, c)
-    s.outline(C("050806"))
-    s.outline(C("40ff60", 80))
-    return s
+    return finish(s)
 
 
 def bala():
@@ -325,13 +325,12 @@ def bala():
             if r <= 1.0 and a > -4.2:
                 k = min(5, int((math.hypot((a - 6.5) / 8.5, (b + 0.8) / 5.0)) * 5.2))
                 s.put(x, y, cols[k])
-    s.outline(C("3a0418"))
-    for (bb, a0, a1) in [(-3.2, -13, -5), (0.0, -15, -5), (3.2, -12, -6), (-5.5, -9, -6), (5.6, -10, -7)]:
+    finish(s, cols)
+    for (bb, a0, a1) in [(-3.2, -13, -6), (0.0, -15, -6), (3.2, -12, -7), (-5.5, -9, -7), (5.6, -10, -8)]:
         for k in range(int(a0 * 2), int(a1 * 2)):
             p = ab_xy(k / 2.0, bb)
             if not s.has(*p):
-                s.put(*p, C("ff9ac4", 230) if abs(bb) < 4 else C("e02a6a", 200))
-    s.outline(C("ff3a80", 70))
+                s.put(*p, cols[2] if abs(bb) < 4 else cols[3])
     return s
 
 
@@ -356,9 +355,7 @@ def luz_de_la_luna():
                 c = GREEN[1] if b < 0 else GREEN[3]           # crossbar
             if c is not None:
                 s.put(x, y, c)
-    s.outline(C("063a14"))
-    s.outline(C("40ff60", 90))
-    return s
+    return finish(s)
 
 
 # ============================================================================= faction gear
@@ -507,87 +504,86 @@ def hogyoku():
 
 
 def royal_feast():
-    """A black lacquer jubako (tiered box), lid off, filled with a feast."""
+    """A black lacquer jubako (tiered box), lid off, heaped with a feast: rice with a nori band, salmon slices,
+    a rolled omelette, a shiso leaf and pink fish cake. Lacquer and food softly shaded, no dither."""
     s = Sprite(32)
-    lac = ramp("4a3a44", "2a1e26", "1a1218", "0e0a0e")
-    red = ramp("e04a3a", "b02a24", "7a1414")
-    # front face of two stacked tiers
-    for y in range(15, 29):
-        for x in range(4, 26):
-            c = lac[1]
-            if x == 4:
-                c = lac[0]
-            if x == 25:
-                c = lac[3]
-            if y in (21, 22):
-                c = GOLD[1] if y == 21 else GOLD[2]
-            if y == 28:
-                c = lac[3]
-            s.put(x, y, c)
-    # side face (depth to the right)
-    for y in range(12, 29):
-        for x in range(26, 30):
-            if y - (x - 26) * 0.75 >= 12 and y - (x - 26) * 0.75 <= 25 + (29 - x) * 0.0:
-                c = lac[2] if not (21 <= y - (x - 26) * 0 <= 22) else GOLD[3]
-                s.put(x, y, c)
-    # open top with the food (parallelogram)
+    red = RF.soft_ramp(C("b02a24"), 5, 0.40)
+    rice = RF.soft_ramp(C("eeeae0"), 4, 0.18, at=2)
+    salmon = RF.soft_ramp(C("f08458"), 4, 0.35)
+    egg = RF.soft_ramp(C("f0c838"), 4, 0.35)
+    leaf = RF.soft_ramp(C("3aa83a"), 4, 0.40)
+    front = {(x, y) for y in range(15, 29) for x in range(4, 26)}
+    side = {(x, y) for x in range(26, 30) for y in range(12, 29) if 12 + (x - 26) * -0.75 + 3 <= y + 0 and y <= 28 - (x - 26) * 0.75}
+    RF.soft_shade(s, front, LACQ, 1, 4)
+    RF.soft_shade(s, side, LACQ, 0, 2)
+    for (x, y) in front:
+        if y in (21, 22):
+            s.put(x, y, SOFT_GOLD[4] if y == 21 else SOFT_GOLD[2])
+        if x == 4:
+            s.put(x, y, LACQ[5])
+    for (x, y) in side:
+        if 21 - (x - 26) * 0.75 <= y <= 22 - (x - 26) * 0.75:
+            s.put(x, y, SOFT_GOLD[1])
     top = poly_set([(4, 14), (25, 14), (29, 10), (9, 10)])
-    for (x, y) in top:
-        s.put(x, y, red[1])
-    # compartments: rice, salmon, egg, greens
-    for (x, y) in poly_set([(6, 13), (14, 13), (17, 11), (10, 11)]):
-        s.put(x, y, C("ffffff") if (x + y) % 3 else C("e6e2d6"))
-    for (x, y) in poly_set([(16, 13), (24, 13), (27, 11), (19, 11)]):
-        s.put(x, y, C("ff8a5a") if (x + y) % 2 else C("ffb08a"))
-    # heaped food standing proud of the box
-    for (x, y) in ellipse_set(12, 9.5, 4, 2.5):
-        s.put(x, y, C("ffffff") if y < 9 else C("e6e2d6"))
-    s.put(12, 8, C("1a2a14"))
-    s.put(11, 9, C("1a2a14"))                        # nori strip on the rice
-    for (x, y) in [(19, 9), (20, 9), (21, 9), (19, 10), (20, 10), (21, 10), (22, 10)]:
-        s.put(x, y, C("f6d040") if y == 9 else C("d8a820"))   # tamagoyaki
-    for (x, y) in [(23, 8), (24, 8), (24, 9), (25, 9), (25, 10), (24, 7)]:
-        s.put(x, y, C("4ac040") if (x + y) % 2 else C("2a8a2a"))  # leaf
-    for (x, y) in [(16, 9), (17, 8), (16, 8)]:
-        s.put(x, y, C("ff9ab8"))                    # pink fish cake
-    # gold crest on the front
+    RF.soft_shade(s, top, red, 1, 3)
+    for (x, y) in top:                                  # the red rim of the open tier
+        if y == 14 or (x, y - 1) not in top:
+            s.put(x, y, red[4] if y < 14 else red[0])
+    rice_pts = ellipse_set(11.5, 10.0, 4.2, 2.8) | poly_set([(6, 13), (14, 13), (16, 11), (9, 11)])
+    RF.soft_shade(s, rice_pts, rice, 0, 3)
+    for y in range(8, 13):
+        s.put(11, y, C("1a2a14"))
+        s.put(12, y, C("24381c"))                       # nori band
+    for i, x0 in enumerate((16, 19, 22)):              # three salmon slices, white fat lines
+        sl = poly_set([(x0, 13), (x0 + 3, 13), (x0 + 4, 11), (x0 + 1, 11)])
+        RF.soft_shade(s, sl, salmon, 1, 3)
+        for (x, y) in sl:
+            if (x - y) % 3 == 0:
+                s.put(x, y, C("ffd8c4"))
+    roll = {(x, y) for x in range(18, 23) for y in range(8, 11)}
+    RF.soft_shade(s, roll, egg, 0, 3)
+    s.put(18, 9, egg[0])
+    s.put(18, 8, egg[1])
+    lf = {(24, 7), (25, 7), (24, 8), (25, 8), (26, 8), (25, 9), (26, 9), (27, 9), (26, 10)}
+    RF.soft_shade(s, lf, leaf, 0, 3)
+    for (x, y) in [(15, 8), (16, 8), (15, 9), (16, 9)]:
+        s.put(x, y, C("ffb4cc") if y == 8 else C("f07aa0"))  # pink fish cake
     for (x, y) in [(14, 17), (15, 17), (13, 18), (16, 18), (14, 19), (15, 19)]:
-        s.put(x, y, GOLD[1])
-    s.put(14, 18, GOLD[0])
-    s.put(15, 18, GOLD[2])
+        s.put(x, y, SOFT_GOLD[4])                       # gold crests on each tier
+    s.put(14, 18, SOFT_GOLD[5])
+    s.put(15, 18, SOFT_GOLD[2])
     for (x, y) in [(14, 24), (15, 24), (13, 25), (16, 25), (14, 26), (15, 26)]:
-        s.put(x, y, GOLD[2])
-    s.outline(C("050304"))
-    return s
+        s.put(x, y, SOFT_GOLD[3])
+    return finish(s, red, rice, salmon, egg, leaf)
 
 
 def hollow_mask_shard():
-    """A broken jaw piece of a Hollow mask with a row of teeth (an Arrancar's remnant)."""
+    """A broken jaw piece of a Hollow mask with a row of teeth (an Arrancar's remnant): bone shaded softly from
+    the top-left, a dark mouth line, square teeth, hard cracks running down from the broken top edge."""
     s = Sprite(32)
     rng = random.Random(5)
     shape = poly_set([(3, 14), (9, 9), (14, 12), (19, 8), (24, 11), (29, 9), (28, 17), (24, 23), (16, 27), (8, 25), (4, 20)])
-    for (x, y) in shape:
-        l = lit(x, y, 16, 17, 12)
-        s.put(x, y, BONE[0] if l > 0.45 else BONE[1] if l > -0.15 else BONE[2] if l > -0.6 else BONE[3])
-    # teeth along the top inner edge of the jaw
+    RF.soft_shade(s, shape, SOFT_BONE, 1, 5, curve=0.3)
+    RF.shade_edge(s, shape, SOFT_BONE)
+    mouth = C("2a1c1c")
     for x in range(8, 26):
         y = 16 + int(abs(x - 17) * 0.18)
-        s.put(x, y, C("2a1c1c"))
-        if x % 2 == 0:
-            s.put(x, y - 1, BONE[0])
-            s.put(x, y - 2, BONE[1] if x % 4 == 0 else None)
+        s.put(x, y, mouth)
+        if x % 3 != 0:                                  # upper teeth: two-pixel blocks, lit on top
+            s.put(x, y - 1, SOFT_BONE[5] if x % 3 == 1 else SOFT_BONE[3])
+            s.put(x, y + 1, SOFT_BONE[4] if x % 3 == 1 else SOFT_BONE[2])
         else:
-            s.put(x, y - 1, C("2a1c1c"))
-        s.put(x, y + 1, BONE[0] if x % 2 else C("6a6258"))
-    # cracks from the broken top edge
+            s.put(x, y - 1, mouth)
+            s.put(x, y + 1, mouth)
     for (x0, y0, n) in [(9, 10, 4), (19, 9, 5), (27, 11, 3)]:
         x, y = x0, y0
         for _ in range(n):
-            s.put(x, y, BONE[3])
+            s.put(x, y, SOFT_BONE[0])
+            if s.has(x + 1, y):
+                s.put(x + 1, y, SOFT_BONE[5])          # the crack's lit lip
             x += rng.choice((-1, 0, 1))
             y += 1
-    s.outline(keep=0.28)
-    return s
+    return finish(s)
 
 
 # ============================================================================= charms

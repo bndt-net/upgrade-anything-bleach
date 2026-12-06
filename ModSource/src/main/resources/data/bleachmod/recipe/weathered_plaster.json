@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "minecraft:white_concrete_powder",
+    "C": "minecraft:clay_ball"
+  },
+  "pattern": [
+    "PC",
+    "CP"
+  ],
+  "result": {
+    "id": "bleachmod:weathered_plaster",
+    "count": 4
+  }
+}

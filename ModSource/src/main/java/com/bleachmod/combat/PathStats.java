@@ -13,7 +13,7 @@ public final class PathStats {
     // ------------------------------------------------------------------ Heilig Pfeil
     public static final float COST_HEILIG_PFEIL = 2f;
     /** Damage at full draw by Quincy stage (index = stage; 0 unused). Stage 4 keeps stage 3's number. */
-    public static final float[] HEILIG_DAMAGE = {0f, 7.49f, 11.77f, 17.12f, 17.12f};
+    public static final float[] HEILIG_DAMAGE = {0f, 8.56f, 11.77f, 19.26f, 19.26f}; // early-game pass 2026-12-05 (Balance.md 16), was {0, 7.49, 11.77, 17.12, 17.12}
     /** Speed at full draw (blocks per tick). Not in spec. */
     public static final float HEILIG_SPEED = 3.0f;
     /** Arrows fly straight (no gravity) this far, then the Reishi dissolves. */
@@ -30,7 +30,7 @@ public final class PathStats {
     public static final float COST_LICHT_REGEN = 20f;
     public static final int LICHT_REGEN_ARROWS = 12;
     public static final int LICHT_REGEN_ARROWS_VOLLSTANDIG = 24;
-    public static final float LICHT_REGEN_DAMAGE = 2.14f;
+    public static final float LICHT_REGEN_DAMAGE = 2.68f; // early-game pass 2026-12-05 (Balance.md 16), was 2.14: the volley lost most to armour
     /** Cone half-angle in degrees. Not in spec. */
     public static final double LICHT_REGEN_HALF_ANGLE = 14;
     public static final int COOLDOWN_LICHT_REGEN = 40;
@@ -46,11 +46,11 @@ public final class PathStats {
     /** Each arrow of the burst: this share of a full-draw Heilig Pfeil of the stage. */
     public static final float PFEIL_BURST_SHARE = 0.5f;
     /** Seele Schneider: Slash (Sneak + V, stages 1 to 4): the Reishi blade's buzz-saw edge; it drinks Reishi from each foe cut. */
-    public static final float COST_SEELE_SLASH = 10f;
+    public static final float COST_SEELE_SLASH = 8f; // early-game pass 2026-12-05 (Balance.md 16), was 10
     public static final int COOLDOWN_SEELE_SLASH = 50;
     public static final double SEELE_SLASH_RANGE = 4;
     public static final double SEELE_SLASH_HALF_ANGLE = 45;
-    public static final float SEELE_SLASH_DAMAGE = 11.77f;
+    public static final float SEELE_SLASH_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 11.77
     public static final float SEELE_SLASH_REIATSU_BACK = 3f;
     /** Heizen (Sneak + B from stage 2; N below Blut Vene's level): a flat blade of light along the look, pierces. */
     public static final float COST_HEIZEN_ART = 14f;
@@ -188,15 +188,15 @@ public final class PathStats {
     /** Blocks a step: out of the forms, then by form. */
     public static final double BRINGER_LIGHT_DISTANCE = 8;
     public static final double[] BRINGER_LIGHT_FORM_DISTANCE = {9, 10, 12};
-    /** 0.4 s: a step can follow a step. */
-    public static final int COOLDOWN_BRINGER_LIGHT = 8;
+    /** 0.5 s, the shortest cooldown of any keyed move (CombatStats.MIN_ABILITY_COOLDOWN; was 8): a step can follow a step. */
+    public static final int COOLDOWN_BRINGER_LIGHT = 10;
     /** Steps in the air before the ground is needed again: out of the forms, then by form. */
     public static final int BRINGER_LIGHT_AIR_CHAIN = 3;
     public static final int[] BRINGER_LIGHT_FORM_AIR_CHAIN = {4, 5, 5};
 
     // ------------------------------------------------------------------ the basics, out of the forms
     /** Bringer Blast (V): a green wave, first foe, knockback. */
-    public static final float COST_BRINGER_BLAST = 12f;
+    public static final float COST_BRINGER_BLAST = 10f; // early-game pass 2026-12-05 (Balance.md 16), was 12
     public static final float BRINGER_BLAST_DAMAGE = 12.84f;
     public static final float BRINGER_SPEED = 1.5f;
     public static final double BRINGER_KNOCKBACK = 1.0;
@@ -205,14 +205,14 @@ public final class PathStats {
     public static final float COST_DIRTY_BOOTS = 10f;
     public static final int COOLDOWN_DIRTY_BOOTS = 3 * 20;
     public static final double DIRTY_BOOTS_RADIUS = 4;
-    public static final float DIRTY_BOOTS_DAMAGE = 10.7f;
+    public static final float DIRTY_BOOTS_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 10.7
     public static final double DIRTY_BOOTS_LIFT = 0.7;
     /** The dirtier the boots, the harder the kick: damage times this when a stomp lands on dirt, mud, sand or gravel. */
     public static final float DIRTY_BOOTS_DIRT_BONUS = 1.25f;
     /** Soul Pull (N): the block looked at is thrown at what stands between. */
-    public static final float COST_SOUL_PULL = 10f;
+    public static final float COST_SOUL_PULL = 8f; // early-game pass 2026-12-05 (Balance.md 16), was 10
     public static final double SOUL_PULL_RANGE = 10;
-    public static final float SOUL_PULL_DAMAGE = 10.7f;
+    public static final float SOUL_PULL_DAMAGE = 11.77f; // early-game pass 2026-12-05 (Balance.md 16), was 10.7
     public static final float SOUL_PULL_SPEED = 1.4f;
     public static final int COOLDOWN_SOUL_PULL = 30;
 
@@ -316,7 +316,7 @@ public final class PathStats {
     /** Claw damage by Hollow stage (index = stage; 0 unused), attack speed. Attribute modifiers while the hand is empty. */
     public static final float[] CLAW_DAMAGE = {0f, 6.42f, 8.56f, 8.56f, 8.56f};
     public static final float CLAW_SPEED = 1.6f;
-    public static final float SEALED_BLADE_DAMAGE = 11.77f;
+    public static final float SEALED_BLADE_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 11.77
     public static final float SEALED_BLADE_SPEED = 1.6f;
     public static final float RESURRECCION_CLAW_DAMAGE = 16.05f;
     public static final float RESURRECCION_CLAW_SPEED = 1.8f;
@@ -329,10 +329,10 @@ public final class PathStats {
     public static final float HOLLOW_AIR_COST_MULTIPLIER = 2f;
 
     // ------------------------------------------------------------------ Rend (X at stage 1, Sneak + X at stage 2)
-    public static final float COST_REND = 8f;
+    public static final float COST_REND = 6f; // early-game pass 2026-12-05 (Balance.md 16), was 8
     public static final int COOLDOWN_REND = 3 * 20;
-    public static final float REND_DAMAGE = 6.42f;
-    public static final float REND_DAMAGE_ADJUCHAS = 8.56f;
+    public static final float REND_DAMAGE = 10.7f; // early-game pass 2026-12-05 (Balance.md 16), was 6.42
+    public static final float REND_DAMAGE_ADJUCHAS = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 8.56
     public static final double REND_RANGE = 3.5;
     /** Half of the 90 degree sweep. */
     public static final double REND_HALF_ANGLE = 45;
@@ -364,20 +364,20 @@ public final class PathStats {
     public static final int COOLDOWN_HOLLOW_ROAR = 5 * 20;
     public static final double HOLLOW_ROAR_RANGE = 8;
     public static final double HOLLOW_ROAR_HALF_ANGLE = 40;
-    public static final float HOLLOW_ROAR_DAMAGE = 4.28f;
+    public static final float HOLLOW_ROAR_DAMAGE = 5.35f; // early-game pass 2026-12-05 (Balance.md 16), was 4.28
     public static final int HOLLOW_ROAR_SLOW_TICKS = 3 * 20;
     /** In Resurrección the roar is a released Hollow's: this many times the reach and damage. */
     public static final float HOLLOW_ROAR_RELEASED = 1.6f;
     /** Acid Spit (N at stages 1 and 2): a lobbed glob that poisons. */
     public static final float COST_ACID_SPIT = 6f;
     public static final int COOLDOWN_ACID_SPIT = 30;
-    public static final float ACID_SPIT_DAMAGE = 6.42f;
+    public static final float ACID_SPIT_DAMAGE = 8.56f; // early-game pass 2026-12-05 (Balance.md 16), was 6.42
     public static final float ACID_SPIT_SPEED = 1.1f;
     /** Pounce (Sneak + N at stages 1 and 2): a leap onto the foe in sight and a claw on landing. */
     public static final float COST_POUNCE = 8f;
     public static final int COOLDOWN_POUNCE = 3 * 20;
     public static final double POUNCE_RANGE = 10;
-    public static final float POUNCE_DAMAGE = 9.63f;
+    public static final float POUNCE_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 9.63
     /** Cero Doble (Sneak + N from stage 3): for a moment a shot that hits is swallowed and fired back as a Cero. */
     public static final float COST_CERO_DOBLE = 20f;
     public static final int COOLDOWN_CERO_DOBLE = 10 * 20;

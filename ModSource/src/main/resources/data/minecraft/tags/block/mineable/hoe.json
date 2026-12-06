@@ -6,6 +6,9 @@
     "bleachmod:rice_bale",
     "bleachmod:straw_mat",
     "bleachmod:thatch_stairs",
-    "bleachmod:thatch_slab"
+    "bleachmod:thatch_slab",
+    "bleachmod:cedar_leaves",
+    "bleachmod:maple_leaves",
+    "bleachmod:ginkgo_leaves"
   ]
 }

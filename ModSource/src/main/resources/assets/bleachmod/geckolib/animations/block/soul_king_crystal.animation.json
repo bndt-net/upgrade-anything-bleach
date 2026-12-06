@@ -1,0 +1,645 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"idle": {
+			"loop": true,
+			"animation_length": 16,
+			"bones": {
+				"orbit": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-360,
+								0
+							]
+						}
+					}
+				},
+				"shard_0": {
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							]
+						},
+						"8.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"shard_0_spin": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-360,
+								0
+							]
+						}
+					}
+				},
+				"shard_1": {
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							]
+						},
+						"4.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"8.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"12.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"shard_1_spin": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								360,
+								0
+							]
+						}
+					}
+				},
+				"shard_2": {
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							]
+						},
+						"8.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"shard_2_spin": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-360,
+								0
+							]
+						}
+					}
+				},
+				"shard_3": {
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							]
+						},
+						"4.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"8.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"12.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"shard_3_spin": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								360,
+								0
+							]
+						}
+					}
+				},
+				"shard_4": {
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							]
+						},
+						"8.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"shard_4_spin": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-360,
+								0
+							]
+						}
+					}
+				},
+				"shard_5": {
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							]
+						},
+						"4.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"8.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"12.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"shard_5_spin": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								360,
+								0
+							]
+						}
+					}
+				},
+				"shard_6": {
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							]
+						},
+						"8.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"shard_6_spin": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-360,
+								0
+							]
+						}
+					}
+				},
+				"shard_7": {
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							]
+						},
+						"4.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"8.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"12.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"shard_7_spin": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								360,
+								0
+							]
+						}
+					}
+				},
+				"shard_8": {
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							]
+						},
+						"8.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"shard_8_spin": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								-360,
+								0
+							]
+						}
+					}
+				},
+				"shard_9": {
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							]
+						},
+						"4.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"8.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"12.0": {
+							"vector": [
+								0,
+								-1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0,
+								1.2,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"shard_9_spin": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"16.0": {
+							"vector": [
+								0,
+								360,
+								0
+							]
+						}
+					}
+				},
+				"heart_light": {
+					"scale": {
+						"0.0": {
+							"vector": [
+								0.94,
+								0.96,
+								1
+							]
+						},
+						"4.0": {
+							"vector": [
+								1.04,
+								1.03,
+								1
+							],
+							"easing": "easeInOutSine"
+						},
+						"8.0": {
+							"vector": [
+								0.94,
+								0.96,
+								1
+							],
+							"easing": "easeInOutSine"
+						},
+						"12.0": {
+							"vector": [
+								1.04,
+								1.03,
+								1
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								0.94,
+								0.96,
+								1
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"crystal_glow": {
+					"scale": {
+						"0.0": {
+							"vector": [
+								1,
+								1,
+								1
+							]
+						},
+						"4.0": {
+							"vector": [
+								1.02,
+								1.01,
+								1.02
+							],
+							"easing": "easeInOutSine"
+						},
+						"8.0": {
+							"vector": [
+								1,
+								1,
+								1
+							],
+							"easing": "easeInOutSine"
+						},
+						"12.0": {
+							"vector": [
+								1.02,
+								1.01,
+								1.02
+							],
+							"easing": "easeInOutSine"
+						},
+						"16.0": {
+							"vector": [
+								1,
+								1,
+								1
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				}
+			}
+		}
+	}
+}

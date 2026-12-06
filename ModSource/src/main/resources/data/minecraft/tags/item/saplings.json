@@ -1,6 +1,9 @@
 {
   "values": [
     "bleachmod:persimmon_sapling",
-    "bleachmod:pine_sapling"
+    "bleachmod:pine_sapling",
+    "bleachmod:cedar_sapling",
+    "bleachmod:maple_sapling",
+    "bleachmod:ginkgo_sapling"
   ]
 }

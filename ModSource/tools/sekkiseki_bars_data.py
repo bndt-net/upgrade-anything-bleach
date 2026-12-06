@@ -71,13 +71,26 @@ def rail(y0, y1):
         "north": {"uv": [0, 0, 3, 3], "texture": RAIL, "cullface": "north"}}}
 
 
+
+def handmade(rel):
+    """True when tools/handmade.txt lists this file (relative to ModSource/): a Blockbench build owns it then."""
+    listed = os.path.join(os.path.dirname(os.path.abspath(__file__)), "handmade.txt")
+    with open(listed, encoding="utf-8") as f:
+        return rel in {line.strip() for line in f if line.strip() and not line.startswith("#")}
+
+
 def main():
     textures = {"particle": tex("sekkiseki_bar"), "bar": tex("sekkiseki_bar"), "rail": tex("sekkiseki_rail"),
                 "joint": tex("sekkiseki_joint"), "seal": tex("sekkiseki_seal")}
-    wd.block_model("sekkiseki_bars_post", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": textures,
-                                           "elements": [bar(8, 8, 0), cuff(8, 8)] + [joint(a, b) for a, b in RAILS]})
-    wd.block_model("sekkiseki_bars_arm", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": textures,
-                                          "elements": [rail(a, b) for a, b in RAILS] + [bar(8, ARM_BAR, 1), cuff(8, ARM_BAR)]})
+    # the two models are built in Blockbench now (tools/models/blocks/blockbench/sekkiseki_bars.js) unless unlisted
+    post_rel = "src/main/resources/assets/bleachmod/models/block/sekkiseki_bars_post.json"
+    arm_rel = "src/main/resources/assets/bleachmod/models/block/sekkiseki_bars_arm.json"
+    if not handmade(post_rel):
+        wd.block_model("sekkiseki_bars_post", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": textures,
+                                               "elements": [bar(8, 8, 0), cuff(8, 8)] + [joint(a, b) for a, b in RAILS]})
+    if not handmade(arm_rel):
+        wd.block_model("sekkiseki_bars_arm", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": textures,
+                                              "elements": [rail(a, b) for a, b in RAILS] + [bar(8, ARM_BAR, 1), cuff(8, ARM_BAR)]})
     parts = [{"apply": {"model": tex("sekkiseki_bars_post")}}]
     for side, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
         apply = {"model": tex("sekkiseki_bars_arm")}

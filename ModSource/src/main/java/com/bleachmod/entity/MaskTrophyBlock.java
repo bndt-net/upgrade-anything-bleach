@@ -27,8 +27,9 @@ public class MaskTrophyBlock extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty WALL = BooleanProperty.create("wall");
     private static final Map<Direction, VoxelShape> FLOOR_SHAPES = Shapes.rotateHorizontal(
-            Shapes.or(Block.box(3.0, 0.0, 5.0, 13.0, 1.0, 11.0), Block.box(2.0, 1.0, 7.0, 14.0, 15.0, 9.0)));
-    private static final Map<Direction, VoxelShape> WALL_SHAPES = Shapes.rotateHorizontal(Block.box(2.0, 1.0, 14.0, 14.0, 15.0, 16.0));
+            Shapes.or(Block.box(3.0, 0.0, 4.0, 13.0, 2.0, 12.0), Block.box(1.0, 2.0, 1.0, 15.0, 16.0, 15.0)));
+    /** The 3D mask on its plaque (tools/models/mask_blocks.py); horns past the block stay outside, like a dragon head. */
+    private static final Map<Direction, VoxelShape> WALL_SHAPES = Shapes.rotateHorizontal(Block.box(1.0, 1.0, 4.0, 15.0, 15.0, 16.0));
 
     public MaskTrophyBlock(Properties properties) {
         super(properties);

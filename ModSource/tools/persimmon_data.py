@@ -272,12 +272,18 @@ def rack_elements():
     return out
 
 
+
+def handmade(rel):
+    """True when tools/handmade.txt lists this file (relative to ModSource/): a Blockbench build owns it then."""
+    listed = os.path.join(os.path.dirname(os.path.abspath(__file__)), "handmade.txt")
+    with open(listed, encoding="utf-8") as f:
+        return rel in {line.strip() for line in f if line.strip() and not line.startswith("#")}
+
+
 def drying_rack():
-    wd.block_model("drying_rack", {
-        "parent": "minecraft:block/block", "ambientocclusion": False,
-        "textures": {"particle": tex("drying_rack_bamboo"), "bamboo": tex("drying_rack_bamboo"),
-                     "end": tex("drying_rack_bamboo_end"), "lashing": tex("drying_rack_lashing"), "cord": tex("drying_rack_rope")},
-        "elements": rack_elements()})
+    # the model is built in Blockbench now (tools/models/blocks/blockbench/drying_rack.js); only the blockstate is written here
+    if not handmade("src/main/resources/assets/bleachmod/models/block/drying_rack.json"):
+        drying_rack_model()
     variants = {}
     for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
         v = {"model": tex("drying_rack")}
@@ -285,6 +291,14 @@ def drying_rack():
             v["y"] = y
         variants[f"facing={facing}"] = v
     wd.blockstate("drying_rack", {"variants": variants})
+
+
+def drying_rack_model():
+    wd.block_model("drying_rack", {
+        "parent": "minecraft:block/block", "ambientocclusion": False,
+        "textures": {"particle": tex("drying_rack_bamboo"), "bamboo": tex("drying_rack_bamboo"),
+                     "end": tex("drying_rack_bamboo_end"), "lashing": tex("drying_rack_lashing"), "cord": tex("drying_rack_rope")},
+        "elements": rack_elements()})
 
 
 def main():

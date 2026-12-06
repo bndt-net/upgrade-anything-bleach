@@ -1,0 +1,97 @@
+From 91d301f104fab3607073739df284dd7625cea301 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 17:11:08 -0800
+Subject: [PATCH 50/53] Scaling: mob health 18% lower (+4.1% per S, cap +123%
+ +41% per tier); bosses' toughness above g 1 by 0.82 of the rise
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/main/java/com/upgradearsenal/Scaling.java | 30 +++++++++++++++----
+ .../java/com/upgradearsenal/ScalingTest.java  |  8 +++--
+ 2 files changed, 30 insertions(+), 8 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/Scaling.java b/src/main/java/com/upgradearsenal/Scaling.java
+index 5106b93..ec72672 100644
+--- a/src/main/java/com/upgradearsenal/Scaling.java
++++ b/src/main/java/com/upgradearsenal/Scaling.java
+@@ -35,13 +35,14 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+  *       The level is ours, or what another mod's path is worth in our levels ({@link #addStrength}), whichever is
+  *       higher: a player whose power lives in another mod counts like an equally advanced player of ours.</li>
+  *   <li><b>Mobs</b>: every hostile mob (vanilla, other mods', ours) that spawns near a player is buffed once from the
+- *       nearest player's S: max health +5% per S (cap +150% +50% per tier), attack +3% per S (cap +90% +30% per tier),
++ *       nearest player's S: max health +4.1% per S (cap +123% +41% per tier), attack +3% per S (cap +90% +30% per tier),
+  *       armour +S/10 (cap 4 + tier), knockback resistance +S/100 (cap 0.3). Bosses, allies, pets, props and boss
+  *       minions are never touched; a tag keeps it to once per mob.</li>
+  *   <li><b>Curse grades</b>: weighted picks of cursed spirits (and Titan kinds) lean toward the player's grade:
+  *       {@link #pick}. Weak ones keep their full weight and never vanish.</li>
+- *   <li><b>Bosses</b>: per person. The boss hits a player g times as hard and takes 1/g of that player's damage,
+- *       g = {@link #bossFactor} in 0.6 .. 3.0 (weak players below 1, strong above, NG+ on top).</li>
++ *   <li><b>Bosses</b>: per person. The boss hits a player g times as hard and takes 1/h of that player's damage,
++ *       g = {@link #bossFactor} in 0.6 .. 3.0 (weak players below 1, strong above, NG+ on top), h = g up to 1 and
++ *       1 + 0.82 (g - 1) above ({@link #bossHealthFactor}).</li>
+  * </ul>
+  * <b>Other mods.</b> {@link #addStrength} makes their path count as strength, for every rule above. Their hostile mobs
+  * are buffed like any other; their bosses get the per-person rule by carrying the tag {@code upgradearsenal.boss}. A mod
+@@ -157,8 +158,13 @@ public final class Scaling {
+ 
+     // ================================================================== mob buffs
+ 
++    /** Mob health per point of S, its cap at NG0 and the cap's rise per NG+ tier (18% below the first tuning: 5%, 1.5, 0.5). */
++    static final double HEALTH_PER_S = 0.041, HEALTH_CAP = 1.23, HEALTH_CAP_PER_TIER = 0.41;
++    /** Share of a boss's extra toughness (g above 1) that applies to a player's blows on it: 18% below g itself. */
++    static final double BOSS_HEALTH_SHARE = 0.82;
++
+     static double healthBonus(double s, int tier) {
+-        return Math.max(0, Math.min(0.05 * s, 1.5 + 0.5 * tier));
++        return Math.max(0, Math.min(HEALTH_PER_S * s, HEALTH_CAP + HEALTH_CAP_PER_TIER * tier));
+     }
+ 
+     static double damageBonus(double s, int tier) {
+@@ -312,11 +318,23 @@ public final class Scaling {
+         return Math.clamp(base * (1 + 0.12 * tier), 0.6, 3.0);
+     }
+ 
+-    /** What a hit becomes: boss to player times g, player to boss divided by g; anything else unchanged. */
++    /**
++     * How much tougher a boss is against this player: g where g is at most 1 (a weak player's discount stays whole),
++     * above that only {@link #BOSS_HEALTH_SHARE} of the rise.
++     */
++    public static double bossHealthFactor(ServerPlayer p) {
++        return bossHealthFactor(bossFactor(p));
++    }
++
++    static double bossHealthFactor(double g) {
++        return g <= 1.0 ? g : 1.0 + BOSS_HEALTH_SHARE * (g - 1.0);
++    }
++
++    /** What a hit becomes: boss to player times g, player to boss divided by the boss health factor; anything else unchanged. */
+     static float adjust(LivingEntity victim, Entity attacker, float amount) {
+         if (attacker == null || attacker == victim) return amount;
+         if (victim instanceof ServerPlayer p && isBoss(attacker)) return (float) (amount * bossFactor(p));
+-        if (attacker instanceof ServerPlayer p && isBoss(victim)) return (float) (amount / bossFactor(p));
++        if (attacker instanceof ServerPlayer p && isBoss(victim)) return (float) (amount / bossHealthFactor(p));
+         return amount;
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/ScalingTest.java b/src/main/java/com/upgradearsenal/ScalingTest.java
+index df08b2c..35479e2 100644
+--- a/src/main/java/com/upgradearsenal/ScalingTest.java
++++ b/src/main/java/com/upgradearsenal/ScalingTest.java
+@@ -62,8 +62,12 @@ final class ScalingTest {
+     }
+ 
+     private static void formulas() {
+-        ok("health cap NG0", Math.abs(Scaling.healthBonus(30, 0) - 1.5) < 1e-9 && Scaling.healthBonus(80, 0) == 1.5,
+-                "S30 " + Scaling.healthBonus(30, 0) + " S80 " + Scaling.healthBonus(80, 0));
++        ok("health cap NG0", Math.abs(Scaling.healthBonus(30, 0) - 1.23) < 1e-9 && Scaling.healthBonus(80, 0) == 1.23
++                        && Math.abs(Scaling.healthBonus(10, 0) - 0.41) < 1e-9,
++                "S10 " + Scaling.healthBonus(10, 0) + " S30 " + Scaling.healthBonus(30, 0) + " S80 " + Scaling.healthBonus(80, 0));
++        ok("boss health 18% below g above 1, whole below", Scaling.bossHealthFactor(0.6) == 0.6 && Scaling.bossHealthFactor(1.0) == 1.0
++                        && Math.abs(Scaling.bossHealthFactor(2.0) - 1.82) < 1e-9,
++                String.format("h(0.6) %.2f h(2.0) %.2f", Scaling.bossHealthFactor(0.6), Scaling.bossHealthFactor(2.0)));
+         ok("health cap grows with NG", Scaling.healthBonus(80, 4) > Scaling.healthBonus(80, 0), "" + Scaling.healthBonus(80, 4));
+         double weak = Scaling.bossFactor(0, 0), mid = Scaling.bossFactor(15, 0), top = Scaling.bossFactor(37, 0);
+         double ng = Scaling.bossFactor(37, 5), max = Scaling.bossFactor(40, 10);
+-- 
+2.49.0.windows.1
+

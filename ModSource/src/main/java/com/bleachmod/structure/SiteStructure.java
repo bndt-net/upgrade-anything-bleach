@@ -40,6 +40,8 @@ public final class SiteStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
+        // Seireitei, Las Noches and the Royal Palace: one per world, in their one chunk (UniqueSites)
+        if (!UniqueSites.mayStart(site, c.chunkPos())) return Optional.empty();
         RandomSource r = c.random();
         long seed = r.nextLong();
         Rotation turn = Rotation.getRandom(r);
@@ -47,8 +49,9 @@ public final class SiteStructure extends Structure {
         int x = c.chunkPos().getMiddleBlockX();
         int z = c.chunkPos().getMiddleBlockZ();
         if (site.placement == Site.Placement.PALACE) {
+            // the start chunk lies PALACE_START_DZ behind the landing, the site itself is set on the landing
             x = c.chunkPos().getMinBlockX();
-            z = c.chunkPos().getMinBlockZ();
+            z = c.chunkPos().getMinBlockZ() - Site.PALACE_START_DZ;
             if (palaceCentre(x) != x || palaceCentre(z) != z) return Optional.empty();
         }
         if (site.originGap() > 0 && nearOrigin(c.chunkPos().x(), c.chunkPos().z(), site.originGap())) return Optional.empty();

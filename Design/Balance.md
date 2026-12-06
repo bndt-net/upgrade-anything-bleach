@@ -15,7 +15,7 @@ Checked against the code as it stood on 2026-12-03 (`Progression.java`, `CombatS
 | 5 | High | **Adjuchas and Vasto Lordes kill faster than they can be fought.** Adjuchas Grimmjow hits for 20 twice a second (more than a Warden) and outruns a sprinting player: a level 20 player in Protection III diamond lasts 3 s and needs 30 s to kill it. Vasto Lordes are fought in Shikai (Bankai needs the kill): 72 to 102 s to kill, 6 s to die. | Lower attack and slower swings for classes 3 and 4, 2 less armour on Vasto Lordes. |
 | 6 | High | **The last bosses are the easiest.** A level 50 player in Bankai with the mask deals about 45 damage a second. Espada (1,000 to 1,500 health) and Yamamoto (1,400) die in 22 to 36 s, faster than a Vasto Lorde did twenty levels earlier. | Espada 2,000 to 3,000 health, Kenpachi 1,800, Yamamoto 2,800, with lower attack. |
 | 7 | High | **The nine swords are 2.4 times apart.** Suzumebachi does 166% of the average damage in Shikai and 158% in Bankai; Zabimaru 80% and 69%. Senkei can be kept up for ever. | Per-sword numbers in section 10; all nine land between 88% and 115%. |
-| 8 | High | **Upgrade Arsenal rescales our mobs.** Its `Scaling` module buffs every hostile mob near a strong pack player: up to +150% health, +90% attack, +4 armour. That covers every Hollow, Vasto Lorde, Arrancar and Espada (not captains). A Horned Hollow becomes 3,000 health and 61 attack. | Owner decision 1. |
+| 8 | High | **Upgrade Arsenal rescales our mobs.** Its `Scaling` module buffs every hostile mob near a strong pack player: up to +123% health, +90% attack, +4 armour. That covers every Hollow, Vasto Lorde, Arrancar and Espada (not captains). A Horned Hollow becomes 3,000 health and 61 attack. | Owner decision 1. |
 | 9 | High | **Pressure switches off ordinary monsters at Shikai, and scares away our own mobs.** From level 13 with Shikai held (which is free) no vanilla or pack monster starts a fight, and ordinary Hollows stop attacking too. In Bankai, Arrancar and four of the five Vasto Lordes run away from the player. | Wider gap bands; Hollows and Arrancar never refuse a fight; all Vasto Lordes count as bosses. |
 | 10 | High | **Pressure in PvP is an automatic win.** This pack is a PvP pack. A level 15 Shikai player gives Slowness II and Weakness II to any player who has not started the Bleach line, at no cost, in a 12 block radius. | Owner decision 2. |
 | 11 | Medium | **Tenshintai is guaranteed** by the quest for 5 Gillians, so the Vasto Lorde requirement for Bankai is optional for everyone. | Move it to the Adjuchas quest, rarer in loot, usable from level 33. |
@@ -42,7 +42,7 @@ Marked **V** verified in the reference sources, **A** assumed.
 | V | A living thing takes a full hit at most every 10 ticks (`damageCooldownTime > 10`). **Attack speed above 2.0 is wasted in melee.** Techniques reset the cooldown before they hit, so they are not limited. |
 | V | An effect's `onEffectStarted` runs on every re-application, so Absorption refills each time Chikasumi no Tate is cast. |
 | V | Weakness is −4 attack damage per level. On a Hollow with 6 attack that is most of its damage. |
-| V | Upgrade Arsenal `Scaling`: strength S = pack level (0 to 30) + gear (0 to 10) + 5 per NG+ tier; hostile mobs get +5% health and +3% attack per S (caps +150% and +90%), armour +S ÷ 10 (cap 4). A mob carrying the tag `upgradearsenal.scaled` is skipped. Its bosses have 350 to 500 health and 6 to 14 attack; its best armour (voidite) is 23 armour, 14 toughness; its best sword material adds 4.5 damage (netherite adds 4). |
+| V | Upgrade Arsenal `Scaling`: strength S = pack level (0 to 30) + gear (0 to 10) + 5 per NG+ tier; hostile mobs get +4.1% health and +3% attack per S (caps +123% and +90%; +5% and +150% before 2026-12-05), armour +S ÷ 10 (cap 4). A mob carrying the tag `upgradearsenal.scaled` is skipped. Its bosses have 350 to 500 health and 6 to 14 attack; its best armour (voidite) is 23 armour, 14 toughness; its best sword material adds 4.5 damage (netherite adds 4). |
 | A | Normal difficulty. On Hard every mob hit and Cero is 1.5 times larger. |
 | A | Overworld night spawn weights add up to 515 without us (vanilla 1.21 values: spider, skeleton, creeper, slime 100 each, zombie 95, enderman 10, witch 5, zombie villager 5). Ours add 35, so Hollows are 6.4% of night spawns. Other mods in the pack make that share smaller. |
 | A | Kill rates: a player hunting at night meets a Hollow every 4 to 5 minutes today (about 9 an hour with Hollow Dens); in Hueco Mundo about 2.5 ordinary Hollows, 1 Gillian or 0.6 Adjuchas a minute. Real play takes 1.5 to 1.8 times the pure hunting time (travel, deaths, gearing, exploring). |
@@ -56,7 +56,7 @@ Minutes and hours of play after the first Hollow kill.
 | Step | Target | As coded | As coded, with every shortcut | Proposed | Proposed, with every shortcut |
 | --- | --- | --- | --- | --- | --- |
 | Soul Reaper | first night | 2 min | 2 min | 2 min | 2 min |
-| Own Zanpakuto (Imprint 1000 when this was worked out; now 200 by default, option `asauchiImprintToAwaken`) | 45 to 60 min | 55 min | 5 to 10 min (Jinzen, Resonance) | 50 min | 30 min |
+| Own Zanpakuto (Imprint 1000 when this was worked out; now 25 by default, option `asauchiImprintToAwaken`) | 45 to 60 min | 55 min | 5 to 10 min (Jinzen, Resonance) | 50 min | 30 min |
 | Shikai (level 10) | 2.5 to 3 h, the first evening | about 20 h | about 2 h (Konso) | 2.5 to 3 h | 1.5 h |
 | Bankai (level 30) | 10 to 14 h, four or five sessions | about 34 h | about 8 h (Konso in Soul Society, quest Tenshintai) | 11.5 h | 6.5 h |
 | Stage 4 (level 40) | 16 to 20 h | about 44 h | about 16 h | 18 h | 10.5 h |
@@ -449,6 +449,8 @@ Other paths (`PathStats`):
 | Blut Vene, Hirenkyaku, Bringer Light, Soul Pull, Ginto, Seele Schneider, uniform, haori, Royal Guard robes (20 armour, 10.5 toughness) | | keep | Robes sit level with netherite, under the pack's voidite |
 
 #### Key powers (applied 2026-12-04)
+
+**Changed 2026-12-05:** the stage-1 rows (Counter Stance, Zanjutsu Cut, Senka, Byakurai, Pfeil Burst, Seele Schneider Slash, Dirty Boots, Bringer Blast, Soul Pull, Roar, Rend, Acid Spit, Pounce) were raised and some made cheaper, and every technique now grows with the spirit level: section 16.2 has the current numbers, which win over this table.
 
 Every role has at least two attacks at stage 1 and four by stage 2 on the four move keys (`Paths.md`, "Keys by role"). Costs sit between Shunpo (10) and Getsuga (20) for the basic moves and between Getsuga and a Bankai technique (30 to 50) for stage-3 moves; damage follows the sword techniques of the same stage (10 to 14 at stage 1 and 2, 16 to 26 at stage 3, 34 for the one Bankai finisher). Gathered moves wait through `Delayed.charge`. Every number is a named constant: Soul Reaper and sword moves in `CombatStats`, the other paths in `PathStats`.
 
@@ -852,7 +854,7 @@ Vanilla armour: `taken = hit × (1 − clamp(armour − hit ÷ (2 + toughness ÷
 
 Techniques are magic and ignore armour. Sustained technique damage at endgame is limited by energy: roughly 55 a second, 90 in a burst (estimate; more with fingers). Hollow Purple is (70 to 91) × power + **30% of the target's max health**; a Shrine world slash 14 × power + 15% (4% on the pack's own bosses).
 
-What the pack throws at that player **[1.5]**: every hostile mob is buffed once from the nearest player's strength S = level + gear (0 to 10): health +5% × S (cap +150%), attack +3% × S (cap +90%), armour + S ÷ 10 (cap 4). Its bosses instead scale per player by g (0.6 at level 0, 1.0 at S 15, 1.83 at level 30 in netherite; up to 3.0 in New Game Plus): they hit g times as hard and take 1 ÷ g of that player's damage.
+What the pack throws at that player **[1.5]**: every hostile mob is buffed once from the nearest player's strength S = level + gear (0 to 10): health +4.1% × S (cap +123%), attack +3% × S (cap +90%), armour + S ÷ 10 (cap 4). Its bosses instead scale per player by g (0.6 at level 0, 1.0 at S 15, 1.83 at level 30 in netherite; up to 3.0 in New Game Plus): they hit g times as hard and take 1 ÷ h of that player's damage, h = g up to 1 and 1 + 0.82 (g − 1) above (2026-12-05: health scaling 18% lower).
 
 | Stage (S, g) | Ordinary pack mobs as met | Pack bosses as met (effective health, attack) |
 | --- | --- | --- |
@@ -1028,7 +1030,7 @@ Owner request (2026-12-04): "scale enemies hp with how strong you get just like 
 | --- | --- |
 | Strength | S = level (0 to 30) + gear (0 to 10: +1 per 4 max health above 20, +1 per 5 armour, +1 per 4 toughness) + 5 per New Game Plus tier (0 to 10). Skills, techniques, artifacts and the chosen path are not read. A level 30 player in voidite is 40. |
 | Who counts | The nearest player within 128 blocks of the mob, spectators and fake players excluded. No average, no party size. |
-| Ordinary mobs | Every hostile mob (`Mob` and `Enemy`) of any mod that is not a boss, ally, pet, prop or minion: max health +5% per S (cap +150%, +50% per tier), attack attribute +3% per S (cap +90%, +30% per tier), armour + S / 10 (cap 4 + tier), knockback resistance + S / 100 (cap 0.3). Permanent modifiers, health stays full. |
+| Ordinary mobs | Every hostile mob (`Mob` and `Enemy`) of any mod that is not a boss, ally, pet, prop or minion: max health +4.1% per S (cap +123%, +41% per tier), attack attribute +3% per S (cap +90%, +30% per tier), armour + S / 10 (cap 4 + tier), knockback resistance + S / 100 (cap 0.3). Permanent modifiers, health stays full. |
 | When | Once, one tick after the mob appears; never for a mob loaded from disk; never again. The tag `upgradearsenal.scaled` marks a judged mob and makes the module skip a mob that carries it from the start. |
 | Bosses | Tag `upgradearsenal.boss`, its Disasters, the Ender Dragon, the Wither: never buffed. Per person: the boss hits a player g times as hard and takes 1 / g of that player's damage. g = 0.6 at S 0, 1.0 at S 15, 1.5 at S 30, 1.83 at S 40 (S without the tier part), x (1 + 0.12 per tier), kept within 0.6 to 3.0. Its Jujutsu, Hunter x Hunter, Titan, shifter and lair bosses all go this way; none scales by party size or has a rule of its own. |
 | Spawns | Weighted picks of cursed spirits and Titan kinds lean toward the player's grade (from the level). Weak kinds keep their weight. |
@@ -1118,7 +1120,7 @@ The same model from our own numbers (`Balance`), so a world plays the same with 
 | Part | Rule |
 | --- | --- |
 | Strength | S = path strength (15.2) + gear (0 to 10, Upgrade Arsenal's formula). 0 to 40. |
-| Ordinary enemies | health +5% per S up to `scalingHealthCap` (+150%), all damage +3% per S up to 0.6 of the cap (+90%), armour + S / 10 (cap 4), knockback resistance + S / 100 (cap 0.3); nearest player within 128 blocks; once, a tick after the mob appears. |
+| Ordinary enemies | health +4.1% per S up to `scalingHealthCap` (+123%), all damage +3% per S up to 0.73 of the cap (+90%), armour + S / 10 (cap 4), knockback resistance + S / 100 (cap 0.3); nearest player within 128 blocks; once, a tick after the mob appears. |
 | Bosses | per person, g = 0.6 at S 0, 1.0 at 15, +1 per 30 above, within 0.6 to 3.0. |
 | Base | 0.8 (Hollows) and 0.7 (the others) of the tables while scaling is on. |
 
@@ -1127,7 +1129,7 @@ The same model from our own numbers (`Balance`), so a world plays the same with 
 | `scaling` | true | | Off: every enemy has its table values for everyone, the base shares are not applied, and in the pack spiritual pressure counts for nothing in Upgrade Arsenal and our bosses lose its boss tag. |
 | `scalingStrengthPerLevel` | 0.4 | 0 to 2 | Strength a spirit level is worth; also what the pack is told. |
 | `scalingHealthCap` | 1.5 | 0 to 10 | Highest health bonus; damage stops at 0.6 of it. Not used in the pack. |
-| `asauchiImprintToAwaken` | 200 | 10 to 100000 | Imprint an Asauchi needs to awaken (not a scaling option; listed here with the rest of the file). |
+| `asauchiImprintToAwaken` | 25 | 10 to 100000 | Imprint an Asauchi needs to awaken (not a scaling option; listed here with the rest of the file). |
 
 When the bridge is running (`Balance.scaledBy`), our own buff and boss factor are off and Upgrade Arsenal's are used: one system at a time. A stock Upgrade Arsenal without `Scaling.addStrength` leaves ours running for our mobs (they carry `upgradearsenal.scaled`, so nothing is buffed twice) and sees a Soul Reaper through gear only, as before.
 
@@ -1138,3 +1140,89 @@ When the bridge is running (`Balance.scaledBy`), our own buff and boss factor ar
 - Mobs already in a world keep their state: they were never judged and are not judged when loaded, so they only drop to the 0.8 or 0.7 base. Bosses get the tag when they next join a level.
 - The damage bonus multiplies every blow of a buffed mob, where Upgrade Arsenal's own mobs get it on the attack attribute only. For our mobs this is on purpose.
 - Whether a pack player who has not awakened can come to fight Hollows often enough for the first-encounter sum to matter.
+
+## 16. Early game against Upgrade Arsenal (2026-12-05)
+
+Owner request (2026-12-05): "The other awakenings (Upgrade Arsenal's Cursed Energy, Heaven's Pact, Nen...) get more powerful quicker, and even in their base form they're a bit more powerful." Coordinator ruling the same day: balance against the **median** Upgrade Arsenal awakening, with the strongest one a bit above where Bleach sits; inside Bleach the four paths keep a clear order with none far ahead or behind. Read from `UpgradeArsenal/src/main/java/com/upgradearsenal/` as it stood on 2026-12-05 (another agent is narrowing UA's own spread at the same time, so its strongest numbers may come down). Nothing here was play-tested: every number is arithmetic.
+
+### 16.1 What Upgrade Arsenal gives
+
+| Thing | Number | Source |
+| --- | --- | --- |
+| Level cap, cost | 30 levels, level n = 30 × n² renown (level 1 = 30, 10 = 3,000, 30 = 27,000); renown only from kills (own mobs max health ÷ 3) | `Progress.java:17`, `:19`, `:72-115` |
+| Skill points | level + 1 (2 at level 1) | `Progress.java:65` |
+| Technique power | (1 + 0.025 × level) × 1.25 with the Potency node (2 points, no level gate): × 1.28 at level 1, × 1.53 at 9, × 1.72 at 19, × 2.19 at 30 | `Arts.java:185`, `SkillTree.java:135` |
+| Moves | move 1 at once; move 2 at level 3 (1 point), move 3 at level 8 (2), ultimate at 15 (4); costs and cooldowns do not scale with level | `SkillTree.java:129-131`, `Arts.java:168` |
+| Energy / aura pool | 60 + 2 × (0 to 60), mean 120 (4%: 320 to 400); does not grow with level | `Arts.java:161-164`, `Nen.java:454` |
+| Regeneration | 1.5% of the pool a second (1.8/s at 120); × 1.6 with the Flow node | `Arts.java:621`, `NenTree.java:286` |
+| Empowered hits | +30% melee at level 0 to +120% at level 30, max(3, 2% of the pool) a swing | `Punch.java:43-46` |
+| Low first move (Shrine) | Dismantle: 9 a hit, 22 blocks, cost 12, cooldown 20 | `TechAShrine.java:137`, `:166` |
+| **Median first move (Nen, Gon)** | Rock: 16 + 4% of max health, reach 4.5, after a charge; cost 14, cooldown 50 | `NenGon.java:48`, `:146` |
+| Strong first move (Limitless) | Blue: 2 every 5 ticks for 3 s within 3.5 blocks plus 6 at the end (about 30 in all), pulls in 9 blocks; cost 18, cooldown 70 | `Arts.java:101`, `:373-380` |
+| Second moves (level 3) | Red 11 + 3% max health, radius 6, cost 24, cooldown 90; Paper 12 on an 18-block line, cost 16, cooldown 70 | `Arts.java:102`, `:409-417`; `NenGon.java:49` |
+| Late (node at level 18) | Hollow Purple 70 + 30% of max health, 56 blocks | `Arts.java:392`, `:464` |
+| Heaven's Pact | no moves and no pool; a rolled attribute bundle from the start: Glass Cannon +10 attack and −10 health, Titan +16 health and +4 attack, Apex (3% of rolls) +20 health, +6 attack, +30% speed | `Pacts.java:55-76`, `:107-117` |
+
+So the median Upgrade Arsenal player (a move-using awakening, not the pact) has one move at the start worth about 20 damage a press for 14 energy at level 1 (Potency bought with the first points), 1.46 damage per energy; the strongest (Blue) about 38 in an area for 18, 2.1 per energy.
+
+### 16.2 What changed here
+
+| What | Before | After | Why |
+| --- | --- | --- | --- |
+| Technique power by level (`CombatStats.techniquePower`): every technique, Kido, Cero, Fullbring blast, Licht Regen and Pfeil Burst of every path; not the Quincy's drawn arrows (its basic attack, like a sword blow) | none: technique damage never grew with level | × (1 + 0.025 × level) up to level 10 (× 1.25), flat after | the pack's own rate (`Arts.java:185`), stopped at Shikai so the late game stays as tuned |
+| Empowered strike and guard reach their top values (`CombatStats.STANCE_FULL_LEVEL`) | at level 50 | at level 30 | the same curve by level as `Punch.java:43` (+30% to +120% over 30 levels) |
+| Asauchi | 5.35 | 6.42 | was under a vanilla iron sword (6) |
+| Byakurai (Soul Reaper, stage 1) | 9.63 for 10 | 12.84 for 8 | |
+| Zanjutsu Cut | 10.7 for 8 | 12.84 for 8 | |
+| Senka | 10.7 for 10 | 12.84 for 8 | |
+| Counter Stance | 12.84 | 14.98 | |
+| Heilig Pfeil, full draw (Quincy) | 7.49 / 11.77 / 17.12 / 17.12 by stage | 8.56 / 11.77 / 19.26 / 19.26 | stage 1 under every other basic attack; stage 3 at 76% of the Soul Reaper (section 7) |
+| Pfeil Burst (3 arrows at half a full draw) | 3 × 3.75 | 3 × 4.28 = 12.84 | follows Heilig Pfeil |
+| Licht Regen, each of 12 arrows | 2.14 | 2.68 | lost most of its damage to armour at stage 3 |
+| Seele Slash | 11.77 for 10 | 12.84 for 8 | |
+| Bringer Blast (Fullbringer) | 12.84 for 12 | 12.84 for 10 | |
+| Dirty Boots stomp (radius 4) | 10.7 | 12.84 (16.05 on dirt) | |
+| Soul Pull | 10.7 for 10 | 11.77 for 8 | |
+| Rend (Hollow) | 6.42 for 8; 8.56 at Adjuchas | 10.7 for 6; 12.84 at Adjuchas | the Hollow's stage 1 was the weakest kit of the four by about a quarter |
+| Acid Spit | 6.42 | 8.56 (and the poison) | |
+| Hollow's Roar | 4.28 | 5.35 | |
+| Pounce (stage 2) | 9.63 | 12.84 | |
+| Sealed Blade (Hollow, stages 3 and 4) | 11.77 | 12.84 | stage 3 has no form; it sat at about 68% of a Bankai |
+| Bringer Light cooldown | 8 ticks | 10 | the 0.5 s floor below |
+
+Unchanged on purpose: Shikai, Bankai, Vollständig, Completed and True Fullbring, Resurrección and every stage 3 and 4 technique's table number; the Reiatsu pool and regeneration (Systems lane; 100 and 1.5 a second against the pack's mean 120 and 1.8 is close enough once the early costs came down); the stage gates (level 10, 30, 40).
+
+### 16.3 Side by side
+
+Damage per press and per point of the resource, against a target with no armour; Upgrade Arsenal at the level a player reaches in the same time, with Potency. Bleach level ↔ pack level as in section 15.2 (level 10 Shikai ≈ pack level 9, level 30 Bankai ≈ 19, level 50 at stage 4 ≈ 28).
+
+| Stage | Upgrade Arsenal, strongest (Limitless) | Upgrade Arsenal, **median** (Nen, Gon) | Bleach before | Bleach after |
+| --- | --- | --- | --- | --- |
+| Start (pack level 1; Bleach level 0 to 5, stage 1) | Blue about 38 in an area for 18 (2.1 a point), 1 move; pool 120 | Rock 20.5 + 5% health for 14 (1.46 a point), 1 move; pool 120 | best move 9.6 to 12.8 for 8 to 12 (0.8 to 1.3 a point); 4 to 6 moves; pool 100 | 12.8 to 15 for 6 to 10 (1.3 to 1.8 a point), × 1.125 at level 5; 4 to 6 moves; pool 100. A full bar: about 160 damage against the median's 176 |
+| Mid (pack level 9; Bleach level 10, stage 2) | Red (11 + 3%) × 1.53 = 17 + 4.6% in radius 6 for 24; three moves | Paper 12 × 1.53 = 18 on a line for 16; Rock 24.5 + 6%; three moves | Getsuga 15 for 15 (1.0), Shakkaho 15 in an area | Getsuga 18.7 for 15 (1.25), Shakkaho 18.7, Licht Regen 12 × 3.35, Bringer Blade 20 |
+| Late (pack level 19 to 28; Bleach level 30 to 50, Bankai and stage 4) | Hollow Purple (70 + 30%) × 1.72 to 1.95 = 120 to 137 + 30 to 34% of health on a long cooldown; Domain | Gon's ultimate (cost 70, cooldown 3 minutes) and the third move × 1.72 to 1.95 | Black Getsuga 25.7 for 25, Gran Rey Cero 38.5 | the same × 1.25: Black Getsuga 32, Gran Rey Cero 48. Below the pack's ultimates, as before: Bankai is a sustained form, not one blow |
+
+The four Bleach paths at stage 1, level 0, sustained damage a second on one target (melee at the full swing rate plus the best move as 1.5 Reiatsu a second allows):
+
+| Path | Before | After | Note |
+| --- | --- | --- | --- |
+| Soul Reaper (sealed sword 7.49 @ 1.6, Byakurai or Zanjutsu Cut) | 12.0 + 1.9 = 13.9 | 12.0 + 2.4 = 14.4 | first; four moves, Shunpo |
+| Hollow (claws 6.42 @ 1.6, Rend) | 10.3 + 1.2 = 11.5 | 10.3 + 2.7 = 13.0 | second; heals by devouring |
+| Fullbringer (iron sword 6 @ 1.6, Bringer Blast) | 9.6 + 1.6 = 11.2 | 9.6 + 1.9 = 11.5 | grows with whatever weapon the pack gives |
+| Quincy (bow 7.49 / 8.56 a second at 40 blocks, Pfeil Burst) | 7.5 + 1.7 = 9.2 | 8.6 + 2.4 = 11.0 | last, but from 40 blocks away |
+
+Spread: 66% to 100% before, 76% to 100% after. At stage 3 (section 7's model) the Quincy moves from 76% to about 88% of the Soul Reaper and the Hollow's stage 3 from about 68% to 74%; the Fullbringer's 108% was left alone (it depends on the pack's weapon).
+
+### 16.4 The 0.5 s floor
+
+Owner request (2026-12-05): no keyed ability fires again in under 0.5 s. `CombatStats.MIN_ABILITY_COOLDOWN` = 10 ticks, applied after every cooldown multiplier (skill nodes, the forged sword's menuki, the Unbound relic) to Shunpo (20 ticks before multipliers), every sword technique (`Techniques.use`) and every path technique (`PathTechniques.use`). Raised outright: Bringer Light 8 → 10. Already at 10 or above and so untouched: Bala (10), the stance keys (10), every toggle (20). Left alone as held or drawn moves: the Quincy bow's Heilig Pfeil and Seele Schneider shots (the draw is the wait), held Ceros. The HUD's move slots show whatever the server sends, so they show the new cooldowns as they are.
+
+### 16.5 Flash steps
+
+Every step (Shunpo, Hirenkyaku, Bringer Light, Lunge, Sonido) and the dashes and leaps built on them (Senka, Rushing Cut, Flash Sting, Scaffold Rush, Pounce, Dirty Kick) land through one rule, `combat/FlashStep`: spots along the look line from the full range back toward the player, each one's column searched 6 blocks down and 4 up for a standing height (nearest the line first), counted only if the body fits, nothing harmful is there (lava, fire, magma, campfire, cactus, berry bush, powder snow, wither rose) and the body can get there through open space (straight, or over what is between, at most 2 blocks above the higher end). So a step climbs a ledge, drops off one, stops in front of a wall and never passes through one, never ends in lava or over the void. A step taken in the air may still end in the air over ground, as before. It is refused ("Nowhere to stand within reach of a step") only when no spot within the range counts; costs, ranges and cooldowns are unchanged. Numbers: `CombatStats.FLASH_*`. Game tests: `bleachmod:terrain` checks `flash_step_up`, `_down`, `_wall`, `_lava`, `_nowhere`, `_air`.
+
+### 16.6 Not determined
+
+- Nothing was played. The comparison is per press and per point of resource; the pack's percent-of-health damage, Black Flash crits and artifacts are left out.
+- The pack's median is taken from the moves read in full (Limitless, Gon, Dismantle); the other Hatsu and techniques were read for cost and cooldown only.
+- Sections 4, 5 and 7 are not recomputed with technique power; at level 10 and up every technique there is × 1.25.

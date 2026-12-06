@@ -293,6 +293,7 @@ public final class Quests {
         data.claimed.add(quest.id()); // first, so nothing that happens while paying can pay it again
         payItems(player, quest);
         payBonus(player, quest);
+        QuestRewards.payInsight(player, quest);
         if (quest.id().equals(data.pinned)) {
             data.pinned = nextOpen(data, Progression.path(player));
         }
@@ -302,9 +303,14 @@ public final class Quests {
         return true;
     }
 
-    /** The quest's item rewards. The caller has recorded the claim. */
+    /** The quest's item rewards for this player's path ({@link QuestRewards#items}). The caller has recorded the claim. */
     static void payItems(ServerPlayer player, QuestBook.Quest quest) {
-        for (QuestBook.Reward reward : quest.items()) {
+        giveAll(player, quest, QuestRewards.items(quest, QuestRewards.pathOf(player)));
+    }
+
+    /** Gives these rewards of a quest. */
+    static void giveAll(ServerPlayer player, QuestBook.Quest quest, List<QuestBook.Reward> rewards) {
+        for (QuestBook.Reward reward : rewards) {
             Identifier id = Identifier.tryParse(reward.item());
             if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
                 BleachMod.LOGGER.warn("Quest {}: reward item {} is not registered, skipped", quest.id(), reward.item());
@@ -323,11 +329,12 @@ public final class Quests {
         }
     }
 
-    /** The quest's spirit XP and Kan: what only this mod can pay. The caller has recorded the claim. */
+    /**
+     * The quest's spirit XP (renown on another mod's path, {@link QuestRewards#payGrowth}) and Kan: what only this mod can
+     * pay. The caller has recorded the claim.
+     */
     static void payBonus(ServerPlayer player, QuestBook.Quest quest) {
-        if (quest.xp() > 0) {
-            Progression.awardXp(player, quest.xp());
-        }
+        QuestRewards.payGrowth(player, quest, QuestRewards.pathOf(player));
         if (quest.kan() > 0) {
             Kan.give(player, quest.kan());
         }

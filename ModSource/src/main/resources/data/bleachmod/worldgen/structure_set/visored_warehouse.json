@@ -2,8 +2,9 @@
   "placement": {
     "type": "bleachmod:apart",
     "salt": 1149537105,
-    "separation": 23,
-    "spacing": 58
+    "separation": 22,
+    "spacing": 55,
+    "frequency": 0.99
   },
   "structures": [
     {

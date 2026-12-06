@@ -24,11 +24,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from PIL import Image  # noqa: E402
 from pixlib import BLOCK_DIR, C  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import refresh as R  # noqa: E402
+
 N = 16
 FRAMES = 16
 
 # warm white, dim..bright: the paper-lit cream of the doors up to pure white
-LIGHT = [C("ffeec2"), C("fff6da"), C("fffbec"), C("ffffff")]
+LIGHT = [C("ffe2a8"), C("ffeac0"), C("fff2d6"), C("fff8ea"), C("ffffff")]     # refresh: five close warm steps
 LACQUER = [C("0e0e12"), C("17171d"), C("22222a"), C("32323e")]
 GOLD = [C("8a6420"), C("d0a040"), C("f4d070"), C("fff0b0")]
 
@@ -56,9 +59,9 @@ def light_sheet():
             for x in range(N):
                 sy = (y + f) % N                 # sample lower rows as time passes: the pattern rises
                 v = light_value(x, sy)
-                k = 3 if v > 0.74 else 2 if v > 0.50 else 1 if v > 0.27 else 0
+                k = 4 if v > 0.80 else 3 if v > 0.64 else 2 if v > 0.46 else 1 if v > 0.28 else 0
                 if (x, sy) in sparks:
-                    k = 3
+                    k = 4
                 im.putpixel((x, f * N + y), LIGHT[k])
     return im
 
@@ -74,34 +77,31 @@ def glow_sheet():
                 sx = (x + f) % N
                 v = shaft(sx, 2.1) * height
                 a = 150 if v > 0.80 else 96 if v > 0.66 else 48 if v > 0.52 else 0
-                if a:
-                    im.putpixel((x, f * N + y), (255, 255, 255, a))
+                if a:                                   # warm at the faint edge of a shaft, white at its core
+                    im.putpixel((x, f * N + y), (255, 255, 255, a) if a == 150 else (255, 246, 222, a))
     return im
 
 
 def fitting():
-    """Black lacquer; rows 0-1 a gold band, a row of gold studs at y 7; tiles sideways."""
-    im = Image.new("RGBA", (N, N), LACQUER[1])
-    rng = random.Random(907)
-    for y in range(N):
-        for x in range(N):
-            k = 1
-            if y in (2, 15):
-                k = 0                                   # shadow under the band, and at the foot
-            elif (x * 3 + y * 5) % 11 == 0:
-                k = 2                                   # faint lacquer glints
-            elif rng.random() < 0.06:
-                k = 0
-            im.putpixel((x, y), LACQUER[k])
+    """Black lacquer, softly lit from the top-left (no speckle); rows 0-1 a gold band, lit on top and shaded
+    below, with a dark seam under it; two domed gold studs at y 7; tiles sideways."""
+    lac = R.soft_ramp(C("1c1c24"), 6, 0.55)
+    gold = R.soft_ramp(C("d0a040"), 5, 0.50)
+    t = R.Tile(N)
+    vals = {(x, y): -0.6 * y + 3.0 * R.field(907, N, ((1.0, 8), (0.5, 4)))[(x, y)] for y in range(N) for x in range(N)}
+    R.quantise(t, vals, lac, (1, 2, 3), (3, 5, 2))
     for x in range(N):
-        im.putpixel((x, 0), GOLD[2] if x % 4 else GOLD[3])
-        im.putpixel((x, 1), GOLD[1] if x % 4 else GOLD[0])
+        t.put(x, 0, gold[4] if x % 4 else gold[3])
+        t.put(x, 1, gold[2] if x % 4 else gold[1])
+        t.put(x, 2, lac[0])                               # the seam under the band
+        t.put(x, 15, lac[0])
     for x in (3, 11):
-        im.putpixel((x, 7), GOLD[2])
-        im.putpixel((x + 1, 7), GOLD[1])
-        im.putpixel((x, 8), GOLD[1])
-        im.putpixel((x + 1, 8), GOLD[0])
-    return im
+        t.put(x, 7, gold[4])
+        t.put(x + 1, 7, gold[2])
+        t.put(x, 8, gold[2])
+        t.put(x + 1, 8, gold[0])
+        t.put(x + 2, 8, lac[0])                           # each stud's small cast shadow
+    return t.image()
 
 
 def write(name, im, frametime=None):

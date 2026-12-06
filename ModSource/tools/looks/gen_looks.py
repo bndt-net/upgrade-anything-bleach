@@ -15,7 +15,8 @@ Conventions (must match LookLayer.submit and LookPieces.java):
     Outer skin layers (hat 0.5, jacket / sleeves / trousers 0.25) are cleared: head pieces sit at w <= -4.55,
     body / limb pieces 0.3 or more off the part.
   * the models carry no display transforms; the layer places them directly
-Uses the Modeler's heldkit / wornkit (tools/models/items) read-only: geometry, atlas packing, dithered painting.
+Uses the Modeler's heldkit / wornkit (tools/models/items) read-only: geometry, atlas packing, painting (the
+refreshed soft-ramp painter: heldkit.REFRESH_MODELS lists LookModel).
 """
 import json
 import math
@@ -144,8 +145,20 @@ def mask_full():
     eyes = mask_eyes()
     mouth = rect(-2.9, -3.45, 2.9, -2.25)
     crack = stroke([(-2.6, 4.2), (-2.2, 3.1), (-2.7, 2.2), (-2.3, 1.4)], 0.14)
+    sockets = diff(offset(eyes, 0.34), offset(eyes, 0.04))
+    hollows = union(ellipse(2.75, -2.0, 1.25, 0.38), ellipse(-2.75, -2.0, 1.25, 0.38))
+    brow_lit = union(poly([(0.3, 1.45), (4.1, 2.45), (4.1, 2.05), (0.4, 1.05)]),
+                     poly([(-0.3, 1.45), (-4.1, 2.45), (-4.1, 2.05), (-0.4, 1.05)]))
+
+    def skull_shade(U, V, W, n):
+        """Painted skull modelling on the face (the Hollow mask item's language): a shaded ring round each eye
+        slit, hollow shadows under the cheekbones, a lit band over the brow; front faces only."""
+        if n[2] > -0.5:
+            return np.zeros(len(U))
+        return (np.where(sockets(U, V) < 0, 1.7, 0.0) + np.where(hollows(U, V) < 0, 1.5, 0.0)
+                - np.where(brow_lit(U, V) < 0, 0.9, 0.0))
     bone = Mat("bone", BONE, tone=1.9, noise=0.16, hl=1.2, rim=1.2, ao=0.8,
-               pattern=combine(ink(STRIPE, 1, only_front=False), ink(crack, 2)),
+               pattern=combine(ink(STRIPE, 1, only_front=False), ink(crack, 2), wk.tone(skull_shade)),
                alts=[RED, ramp("9a907c", "7c7262", "5c5446")])
     void = Mat("void", VOID, tone=2.2, noise=0.1, hl=0.2, rim=0.2, ao=0.0)
     B = (-4.7, -4.7, 4.7, 4.75)
@@ -160,14 +173,16 @@ def mask_full():
     slab(m, rect(-0.5, -1.9, 0.5, 0.6), B, PX, -5.5, -5.25, bone.variant("nose", tone=1.5), name="nose")
     for s in (-1, 1):
         slab(m, ellipse(s * 2.9, -1.35, 0.95, 0.45), B, PX, -5.45, -5.25, bone.variant("cheek", tone=1.6), name="cheek")
-    # teeth: an upper and a lower row inside the mouth, staggered
+    # teeth: an upper and a lower row inside the mouth, staggered; each tooth darkens toward its gum
+    gum_top = wk.tone(lambda U, V, W, n: np.where(V > -2.45, 1.3, 0.0))
+    gum_bottom = wk.tone(lambda U, V, W, n: np.where(V < -3.25, 1.3, 0.0))
     for k in range(7):
         u = -2.4 + k * 0.8
-        vbox(m, (u - 0.27, -2.95, -5.15), (u + 0.27, -2.25, -4.8), bone.variant("tooth", tone=1.2, pattern=None),
+        vbox(m, (u - 0.27, -2.95, -5.15), (u + 0.27, -2.25, -4.8), bone.variant("tooth", tone=1.2, pattern=gum_top),
              name="tooth")
     for k in range(6):
         u = -2.0 + k * 0.8
-        vbox(m, (u - 0.27, -3.45, -5.15), (u + 0.27, -2.8, -4.8), bone.variant("tooth", tone=1.5, pattern=None),
+        vbox(m, (u - 0.27, -3.45, -5.15), (u + 0.27, -2.8, -4.8), bone.variant("tooth", tone=1.5, pattern=gum_bottom),
              name="tooth")
     # wraps: over the brow onto the top of the head, round both cheeks, under the chin
     side = bone.variant("wrap", tone=2.3)

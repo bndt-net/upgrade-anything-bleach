@@ -1,5 +1,8 @@
 package com.bleachmod.client;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.jspecify.annotations.Nullable;
 
 import com.bleachmod.BleachMod;
@@ -7,16 +10,28 @@ import com.bleachmod.world.BuildingBlocks;
 import com.bleachmod.world.GargantaPortalBlock;
 import com.bleachmod.world.HollowTide;
 import com.bleachmod.world.SenkaimonPortalBlock;
+import com.bleachmod.world.SoulKingCrystalBlockEntity;
+import com.bleachmod.world.SoulSocietyBlocks;
 import com.bleachmod.world.WorldBlocks;
 import com.bleachmod.world.WorldRules;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.model.DefaultedBlockGeoModel;
+import com.geckolib.renderer.GeoBlockRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -55,8 +70,10 @@ public final class WorldClient {
     public static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(WorldClient::onFogColor);
         // The zabuton's seat entity is invisible, but every entity type needs a renderer or the client crashes.
-        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
-                event.registerEntityRenderer(BuildingBlocks.SEAT.get(), NoopRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
+            event.registerEntityRenderer(BuildingBlocks.SEAT.get(), NoopRenderer::new);
+            event.registerBlockEntityRenderer(SoulSocietyBlocks.SOUL_KING_CRYSTAL_ENTITY.get(), c -> new CrystalRenderer<>(c));
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tickCrossings());
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, BleachMod.id("senkaimon_whiteout"), WorldClient::renderWhiteout);
@@ -196,6 +213,50 @@ public final class WorldClient {
         event.setRed(Mth.lerp(red, event.getRed(), ((c >> 16) & 0xFF) / 255f));
         event.setGreen(Mth.lerp(red, event.getGreen(), ((c >> 8) & 0xFF) / 255f));
         event.setBlue(Mth.lerp(red, event.getBlue(), (c & 0xFF) / 255f));
+    }
+
+    // ---- the Soul King's Crystal ----
+
+    /**
+     * The Soul King's Crystal: its GeckoLib model ({@code geckolib/models/block/soul_king_crystal.geo.json}), turned by the
+     * block's facing, with the glow mask drawn full-bright when the texture has one. The model stands on the floor centre
+     * of the block and is about 3 x 6 blocks, so the render box is widened to match.
+     */
+    static final class CrystalRenderer<R extends BlockEntityRenderState & GeoRenderState>
+            extends GeoBlockRenderer<SoulKingCrystalBlockEntity, R> {
+        CrystalRenderer(BlockEntityRendererProvider.Context context) {
+            super(context, new DefaultedBlockGeoModel<>(BleachMod.id("soul_king_crystal")));
+            withRenderLayer(new OptionalGlow<>(this));
+        }
+
+        /** The crystal's faces are partly see-through, so the Soul King inside shows: translucent, not GeckoLib's cutout. */
+        @Override
+        public RenderType getRenderType(R renderState, Identifier texture) {
+            return net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture);
+        }
+
+        @Override
+        public AABB getRenderBoundingBox(SoulKingCrystalBlockEntity crystal) {
+            BlockPos p = crystal.getBlockPos();
+            return new AABB(p.getX() - 1.5, p.getY(), p.getZ() - 1.5, p.getX() + 2.5, p.getY() + 6.5, p.getZ() + 2.5);
+        }
+    }
+
+    /** GeckoLib's auto glow layer, skipped while the {@code _glowmask} texture does not exist (a missing one would draw purple). */
+    static final class OptionalGlow<T extends GeoAnimatable, R extends GeoRenderState> extends AutoGlowingGeoLayer<T, Void, R> {
+        private final Map<Identifier, Boolean> present = new HashMap<>();
+
+        OptionalGlow(GeoRenderer<T, Void, R> renderer) {
+            super(renderer);
+        }
+
+        @Override
+        protected @Nullable RenderType getRenderType(R renderState) {
+            Identifier glow = getTextureResource(renderState);
+            boolean exists = this.present.computeIfAbsent(glow,
+                    id -> Minecraft.getInstance().getResourceManager().getResource(id).isPresent());
+            return exists ? super.getRenderType(renderState) : null;
+        }
     }
 
     private WorldClient() {

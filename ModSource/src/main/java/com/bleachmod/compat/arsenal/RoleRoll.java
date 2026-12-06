@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.bleachmod.BleachMod;
+import com.bleachmod.combat.SpiritRoll;
 import com.bleachmod.progression.PathKit;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
@@ -29,6 +30,9 @@ import net.minecraft.world.item.ItemStack;
  * overload shows the older title flicker instead). The Fate Die rerolls it: never the same role, the old role's items and
  * skills go, spirit level stays, the new role starts at stage 1. Pack only (this package loads Upgrade Arsenal); the
  * standalone mod still earns a discipline by binding an Asauchi, a Quincy Cross or a memento.
+ *
+ * <p>A roll that lands on Soul Reaper is followed by the Zanpakuto roll ({@code combat.SpiritRoll}): once this reveal
+ * has landed, a second, smaller spin on the same reel names the player's sword ({@link #spiritReel}).
  *
  * <p>Uses Upgrade Arsenal's newer hooks ({@code AwakenPaths.reroll}, {@code AwakenPaths.reveal}) by reflection, so an
  * older patched jar still runs: the role is then still rolled, shown in chat only, and the Fate Die does not reroll it.
@@ -105,6 +109,9 @@ final class RoleRoll {
      * result); without them the role is told in chat without the spin.
      */
     static boolean init() {
+        // The Zanpakuto roll (combat.SpiritRoll) waits for any reveal of ours or Upgrade Arsenal's, including a role
+        // roll still waiting to start.
+        SpiritRoll.busy = player -> WAITING.contains(player.getUUID()) || isSpinning(player);
         try {
             reveal = com.upgradearsenal.AwakenPaths.class.getMethod("reveal", ServerPlayer.class, List.class, Component.class,
                     Component.class, int.class, Runnable.class);
@@ -113,7 +120,7 @@ final class RoleRoll {
             reveal = null;
             spinning = null;
             revealIcons = null;
-            return false;
+            return false; // SpiritRoll keeps Bleach's own reveal
         }
         try {
             revealIcons = com.upgradearsenal.AwakenPaths.class.getMethod("reveal", ServerPlayer.class, List.class, List.class,
@@ -121,7 +128,31 @@ final class RoleRoll {
         } catch (ReflectiveOperationException | LinkageError e) {
             revealIcons = null; // an Upgrade Arsenal with the title spin but not the reel screen
         }
+        SpiritRoll.reel = RoleRoll::spiritReel;
         return true;
+    }
+
+    /**
+     * The Zanpakuto roll's reveal ({@link SpiritRoll#reel}): a second, smaller spin after the role's, on the same reel,
+     * with the spirits' Shikai icons and their odds as the subtitle. False when Upgrade Arsenal's reveal fails (SpiritRoll
+     * then plays Bleach's own title flicker).
+     */
+    private static boolean spiritReel(ServerPlayer player, List<String> names, List<String> icons, Component result,
+            Component subtitle, int rgb, Runnable after) {
+        if (reveal == null) {
+            return false;
+        }
+        try {
+            if (revealIcons != null) {
+                revealIcons.invoke(null, player, names, icons, result, subtitle, rgb, after);
+            } else {
+                reveal.invoke(null, player, names, result, subtitle, rgb, after);
+            }
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            BleachMod.LOGGER.error("Upgrade Arsenal's reveal failed for the Zanpakuto roll", e);
+            return false;
+        }
     }
 
     /** Every server tick of a player: a first roll that waited for a spin is made once the spin is over. */

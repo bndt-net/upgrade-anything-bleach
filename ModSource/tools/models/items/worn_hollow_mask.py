@@ -119,12 +119,59 @@ def hexrgb(h):
     return tuple(int(h[k:k + 2], 16) for k in (0, 2, 4))
 
 
+# The texture refresh (tools/textures/STYLE.md): close soft ramps, light from the top-left, crisp cells. The bone
+# eases from a lit forehead to a shaded jaw; ridges (brow, cheekbones, nose) are lit along their top and shaded
+# along their bottom; the bone under a ridge takes its shadow and the lower lip of each eye socket catches the
+# light; the red stripes darken down the face with their left column lit; each iris has a lit and a shaded half.
+# Only colours change: every cell keeps its letter, so the stepped geometry and the UVs are untouched.
+BONE_R = ["c9c3b6", "d6d1c6", "e1ddd2", "ebe7de", "f3f0e8", "fbfaf6"]      # dark -> light
+RED_R = ["8e161c", "a81c22", "c02226", "d42e2c", "e2463a", "ec6048"]
+RIDGES = "BCQ"
+
+
+def _cell(i, j):
+    return FACE[i][j] if 0 <= i < ROWS and 0 <= j < COLS else "."
+
+
+def cell_colour(i, j):
+    c = FACE[i][j]
+    up, down, left = _cell(i - 1, j), _cell(i + 1, j), _cell(i, j - 1)
+    f = (i + 0.8 * j) / (ROWS - 1 + 0.8 * (COLS - 1))      # 0 at the top-left, 1 at the bottom-right
+    lean = 4 if f < 0.3 else 3 if f < 0.68 else 2
+    if c == "W":
+        k = lean
+        if up in "BC":
+            k -= 1                       # shadow under a ridge
+        elif up in "ENM":
+            k += 1                       # the lit lower lip of a socket, nostril or the mouth
+        return BONE_R[max(0, min(5, k))]
+    if c == "s":
+        return BONE_R[max(0, lean - 1)]
+    if c == "w":
+        return BONE_R[1 if i <= 1 else 0]
+    if c in "BC":
+        k = 5 if up not in RIDGES else 3 if down not in RIDGES else 4
+        return BONE_R[k]
+    if c in "RQ":
+        k = (4 if i < 5 else 3 if i < 10 else 2 if i < 15 else 1) + (1 if c == "Q" else 0)
+        if left not in "RQ":
+            k += 1                       # the lit left column of each stripe
+        return RED_R[max(0, min(5, k))]
+    if c == "Y":
+        return "ffdc58" if left != "Y" else "dca42c"
+    if c == "T":
+        return BONE_R[5] if left != "T" else BONE_R[4]      # each upper tooth lit on its left
+    if c == "U":
+        return BONE_R[3] if left != "U" else BONE_R[2]
+    return CELL[c][0]
+
+
 def texture():
     img = np.zeros((TEX_SIZE, TEX_SIZE, 4), np.uint8)
     for i, row in enumerate(FACE):
         for j, c in enumerate(row):
             if c != ".":
-                img[i, j] = hexrgb(CELL[c][0]) + (255,)
+                img[i, j] = hexrgb(cell_colour(i, j)) + (255,)
     return img
 
 

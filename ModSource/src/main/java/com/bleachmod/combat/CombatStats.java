@@ -11,7 +11,7 @@ public final class CombatStats {
      * Imprint at which an Asauchi awakens: the default of the server option {@code asauchiImprintToAwaken}
      * ({@code core.Balance}). Rules and displays ask {@link #imprintMax()}, never this.
      */
-    public static final int IMPRINT_MAX = 200;
+    public static final int IMPRINT_MAX = 25;
 
     /** Imprint at which an Asauchi awakens on this server (the synced option, so clients show the server's number). */
     public static int imprintMax() {
@@ -41,7 +41,7 @@ public final class CombatStats {
 
     // ------------------------------------------------------------------ Forms (attack damage / attack speed as shown)
 
-    public static final float ASAUCHI_DAMAGE = 5.35f;
+    public static final float ASAUCHI_DAMAGE = 6.42f; // early-game pass 2026-12-05 (Balance.md 16), was 5.35: under an iron sword
     public static final float ASAUCHI_SPEED = 1.6f;
     public static final float SEALED_DAMAGE = 7.49f;
     public static final float SEALED_SPEED = 1.6f;
@@ -58,6 +58,20 @@ public final class CombatStats {
     public static final double BANKAI_MOVE_SPEED_BONUS = 0.30;
     /** Hollow Mask: +50% damage dealt. */
     public static final float MASK_DAMAGE_MULTIPLIER = 1.5f;
+
+    /**
+     * Technique power by spirit level (early-game pass 2026-12-05, Balance.md 16): every technique, Kido, Cero, arrow and
+     * Fullbring blast of every path deals {@code 1 + TECHNIQUE_POWER_PER_LEVEL x min(level, TECHNIQUE_POWER_FULL_LEVEL)}
+     * times its table number. Upgrade Arsenal's techniques grow 2.5% a level (Arts.java:185); ours grow at that rate up
+     * to level 10 (x 1.25, Shikai), then stay: the late game was tuned by stage and is left where it was.
+     */
+    public static final float TECHNIQUE_POWER_PER_LEVEL = 0.025f;
+    public static final int TECHNIQUE_POWER_FULL_LEVEL = 10;
+
+    /** The technique power multiplier for a spirit level (see {@link #TECHNIQUE_POWER_PER_LEVEL}). */
+    public static float techniquePower(int level) {
+        return 1f + TECHNIQUE_POWER_PER_LEVEL * Math.clamp(level, 0, TECHNIQUE_POWER_FULL_LEVEL);
+    }
 
     // ------------------------------------------------------------------ Ability costs (Reiatsu)
 
@@ -85,6 +99,36 @@ public final class CombatStats {
     public static final double SHUNPO_STEP = 0.25;
     /** A dash shorter than this is treated as blocked and costs nothing. */
     public static final double SHUNPO_MIN_DISTANCE = 1;
+
+    // ------------------------------------------------------------------ every flash step (FlashStep; owner request 2026-12-05)
+    // Shunpo, Hirenkyaku, Bringer Light, Lunge, Sonido and the dashes and leaps built on them always go: they land on the
+    // nearest safe standing spot near the look line, up or down a few blocks, short of a wall, never inside blocks, in
+    // lava or fire, over the void or through a wall. Refused only when there is nowhere to stand within the range.
+
+    /** How far above and below the look line (blocks) a standing spot is looked for. */
+    public static final double FLASH_SEARCH_UP = 4;
+    public static final double FLASH_SEARCH_DOWN = 6;
+    /** The way there may go this many blocks above the higher of start and landing, to clear a low wall or a fence. */
+    public static final int FLASH_HOP = 2;
+    /** Spacing (blocks) of the spots tried along the look line, from the full range back toward the player. */
+    public static final double FLASH_COLUMN_STEP = 0.5;
+    /** At most this many standing heights are tried in one column (nearest the look line first). */
+    public static final int FLASH_FLOORS_PER_COLUMN = 4;
+    /** Most box tests one step may make (a guard for odd terrain); after that the step takes what it found or refuses. */
+    public static final int FLASH_BOX_BUDGET = 6000;
+
+    // ------------------------------------------------------------------ the shortest cooldown (owner request 2026-12-05)
+
+    /**
+     * No keyed ability fires again sooner than this (0.5 s), whatever skill nodes, forge fittings and relics take off:
+     * the floor applied after every cooldown multiplier. Toggles, held and charged moves keep their own rules.
+     */
+    public static final int MIN_ABILITY_COOLDOWN = 10;
+
+    /** A cooldown after its multipliers: 0 stays 0 (no cooldown), anything else is at least {@link #MIN_ABILITY_COOLDOWN}. */
+    public static int cooldownFloor(int ticks) {
+        return ticks <= 0 ? 0 : Math.max(MIN_ABILITY_COOLDOWN, ticks);
+    }
 
     // ------------------------------------------------------------------ Player projectiles (not in spec)
 
@@ -134,25 +178,25 @@ public final class CombatStats {
     public static final float COST_COUNTER = 8f;
     public static final int COOLDOWN_COUNTER = 3 * 20;
     public static final int COUNTER_WINDOW_TICKS = 20;
-    public static final float COUNTER_DAMAGE = 12.84f;
+    public static final float COUNTER_DAMAGE = 14.98f; // early-game pass 2026-12-05 (Balance.md 16), was 12.84
     public static final double COUNTER_KNOCKBACK = 1.0;
     /** Zanjutsu Cut: one heavy, precise cut with the sealed blade (or bare hand). */
     public static final float COST_ZANJUTSU_CUT = 8f;
     public static final int COOLDOWN_ZANJUTSU_CUT = 2 * 20;
-    public static final float ZANJUTSU_CUT_DAMAGE = 10.7f;
+    public static final float ZANJUTSU_CUT_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 10.7
     public static final double ZANJUTSU_CUT_RANGE = 4.5;
     public static final double ZANJUTSU_CUT_HALF_ANGLE = 40;
     /** Senka (Hakuda): a flash step behind the foe and a blow to its back. */
-    public static final float COST_SENKA = 10f;
+    public static final float COST_SENKA = 8f; // early-game pass 2026-12-05 (Balance.md 16), was 10
     public static final int COOLDOWN_SENKA = 4 * 20;
     public static final double SENKA_RANGE = 10;
-    public static final float SENKA_DAMAGE = 10.7f;
+    public static final float SENKA_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 10.7
     public static final int SENKA_SLOW_TICKS = 2 * 20;
     /** Hado 4 Byakurai (stage 1): a piercing bolt of white lightning along the look line. */
-    public static final float COST_BYAKURAI = 10f;
+    public static final float COST_BYAKURAI = 8f; // early-game pass 2026-12-05 (Balance.md 16), was 10
     public static final int COOLDOWN_BYAKURAI = 30;
     public static final double BYAKURAI_RANGE = 24;
-    public static final float BYAKURAI_DAMAGE = 9.63f;
+    public static final float BYAKURAI_DAMAGE = 12.84f; // early-game pass 2026-12-05 (Balance.md 16), was 9.63
     /** Hado 31 Shakkaho (stage 2): a red ball that bursts. */
     public static final float COST_SHAKKAHO = 15f;
     public static final int COOLDOWN_SHAKKAHO = 40;
@@ -306,8 +350,45 @@ public final class CombatStats {
     public static final int AFFINITY_TEMPERING_STONE = 40;
     /** Suzumebachi: hits within this many ticks after a Shunpo. */
     public static final int AFFINITY_SHUNPO_WINDOW = 60;
-    /** Share of {@link #imprintMax()} from which the Asauchi tooltip hints at the leading spirit. */
+    /** Share of {@link #imprintMax()} from which the Asauchi tooltip whispers the rolled spirit's name. */
     public static final float AFFINITY_HINT_SHARE = 0.5f;
+
+    // ------------------------------------------------------------------ Zanpakuto roll (Design/Zanpakuto.md, "Which sword")
+
+    /**
+     * Rarity weights of the Zanpakuto roll ({@link SpiritRoll}), by spirit id; a spirit's share is its weight over the
+     * sum (they add up to 100, so each is a percentage). Balance.md section 5 puts every sword within 88 to 115% of the
+     * average, so rarity follows what the Bankai brings beyond damage: Ryujin Jakka (raw damage, fire, Zanjitsu Gokui,
+     * the Captain-Commander's sword) rarest; Zangetsu (the only Bankai with two passives, speed and long Shunpo) and
+     * Senbonzakura (two area Bankai techniques that pierce armour) rare; the two top single-target numbers next
+     * (Suzumebachi's Shikai at 115%, Zabimaru's Bankai at 111%); the control, range and sustain swords common.
+     */
+    public static final java.util.Map<String, Integer> SPIRIT_ROLL_WEIGHTS = java.util.Map.of(
+            "ryujin_jakka", 6,
+            "zangetsu", 8,
+            "senbonzakura", 8,
+            "suzumebachi", 11,
+            "zabimaru", 12,
+            "hyorinmaru", 13,
+            "shinso", 13,
+            "benihime", 14,
+            "sode_no_shirayuki", 15);
+    /** Weight of a spirit missing from {@link #SPIRIT_ROLL_WEIGHTS} (a new one still rolls, about as often as most). */
+    public static final int SPIRIT_ROLL_DEFAULT_WEIGHT = 12;
+    /** How often (ticks) a Soul Reaper with no rolled spirit, or an unseen one, is looked at. */
+    public static final int SPIRIT_ROLL_CHECK_TICKS = 10;
+    /** Wait before a reveal starts (ticks): the client has settled after a login or a path change. */
+    public static final int SPIRIT_ROLL_REVEAL_DELAY = 40;
+    /** Wait after another reveal (the pack's role reel) ends, so its result stays readable first (ticks). */
+    public static final int SPIRIT_ROLL_REVEAL_GAP = 70;
+    /** Bleach's own reveal (no Upgrade Arsenal): names flicker this many times, slowing from MIN to MAX ticks apart. */
+    public static final int SPIRIT_ROLL_FLICKERS = 16;
+    public static final int SPIRIT_ROLL_FLICKER_MIN_TICKS = 2;
+    public static final int SPIRIT_ROLL_FLICKER_MAX_TICKS = 8;
+    /** How long the landed name stays on screen (ticks). */
+    public static final int SPIRIT_ROLL_RESULT_TICKS = 70;
+    /** The pack's reel lands after about 86 ticks; one that has not reported by this many is closed (chat tells the result). */
+    public static final int SPIRIT_ROLL_PACK_TIMEOUT = 400;
     /** Ryujin Jakka: a biome at least this warm counts as hot (desert, savanna, badlands, Nether are 2.0). Not in spec. */
     public static final float HOT_BIOME_TEMPERATURE = 1.5f;
 
@@ -599,16 +680,21 @@ public final class CombatStats {
 
     // ------------------------------------------------------------------ One sword and the Ritual of Surrender (Expansion.md section 8)
 
-    /** Ticks of holding use to finish the Ritual of Surrender. */
+    /** Ticks of kneeling (or holding use at a Reforging Pool) to finish the Ritual of Surrender. */
     public static final int SURRENDER_TICKS = 10 * 20;
     public static final int SURRENDER_WEAKNESS_TICKS = 5 * 60 * 20;
-    /** Spirit Lanterns needed around the player, one in each quarter, within this many blocks. */
-    public static final int SURRENDER_LANTERNS = 4;
-    public static final int SURRENDER_LANTERN_RADIUS = 4;
-    /** The handbook's example ring: a lantern this many blocks out on each diagonal (must stay within the radius). */
-    public static final int SURRENDER_GUIDE_SPREAD = 2;
-    /** Ticks between "your ring is incomplete" hints to one player. */
+    /** Ticks between "lay your sword on the altar" hints to one player. */
     public static final int SURRENDER_HINT_TICKS = 30 * 20;
+    /** How far from a Surrender Altar a sneak-use with the sword earns that hint. */
+    public static final int SURRENDER_HINT_RADIUS = 6;
+    /** Ticks between checks of the Shrine of Surrender around its altar. */
+    public static final int SHRINE_CHECK_TICKS = 20;
+    /** How long the ghost outline of a shrine's missing blocks stays, and how often it is redrawn. */
+    public static final int SHRINE_GHOST_TICKS = 10 * 20;
+    public static final int SHRINE_GHOST_REDRAW_TICKS = 10;
+    /** Light of a consecrated altar, and of a bare one. */
+    public static final int SHRINE_LIGHT = 9;
+    public static final int ALTAR_LIGHT = 3;
     /** Pickup delay of an extra sword dropped at the player's feet. */
     public static final int EXTRA_SWORD_PICKUP_DELAY = 60;
     /** "Your soul already answers to a blade" is shown at most this often (ticks). */
@@ -1110,9 +1196,15 @@ public final class CombatStats {
     /** Empowered strikes: Reiatsu per hit, a share of the max Reiatsu, and never less than the floor. */
     public static final float STRIKE_COST_SHARE = 0.02f;
     public static final float STRIKE_COST_MIN = 3f;
-    /** Empowered strikes: damage bonus at spirit level 0 and at the level cap (linear between). */
+    /** Empowered strikes: damage bonus at spirit level 0 and at {@link #STANCE_FULL_LEVEL} (linear between). */
     public static final float STRIKE_BONUS_MIN = 0.30f;
     public static final float STRIKE_BONUS_MAX = 1.20f;
+    /**
+     * Spirit level at which the strike bonus and the guard reach their top values. Was the level cap (50); 30 since the
+     * early-game pass of 2026-12-05 (Balance.md 16): the same curve by level as Upgrade Arsenal's own (Punch.java:43,
+     * +30% at level 0 to +120% at its cap, 30), so the stance grows as fast as the pack's.
+     */
+    public static final int STANCE_FULL_LEVEL = 30;
     /** A swing and its damage must land within this many ticks to count as one melee hit. */
     public static final int STRIKE_SWING_WINDOW = 1;
     /**
@@ -1129,7 +1221,7 @@ public final class CombatStats {
     /** The Hollow path's stance colour: Cero red (Design/Paths.md, "Path rules"; VFX palette CERO_RED). */
     public static final int STANCE_HOLLOW_COLOR = 0xE0162B;
 
-    /** Guard: share of incoming damage taken away at spirit level 0 and at the level cap (linear between). */
+    /** Guard: share of incoming damage taken away at spirit level 0 and at {@link #STANCE_FULL_LEVEL} (linear between). */
     public static final float GUARD_MIN = 0.35f;
     public static final float GUARD_MAX = 0.60f;
     /** Guard: knockback resistance added while up (transient attribute modifier). */
@@ -1182,6 +1274,35 @@ public final class CombatStats {
     public static final int GOGGLES_HEAVY = 25;
     public static final int GOGGLES_CRUSHING = 40;
     public static final int GOGGLES_OVERWHELMING = 55;
+
+    // ------------------------------------------------------------------ Spring Water potions (CombatPotions)
+    // Bottled White Bone Hell water from the Kirinden. The spring itself (world/KakakuCannon, WorldRules) heals 2 per
+    // second, clears harmful effects and triples Reiatsu regeneration; every bottle is kept below that.
+
+    /** White Bone Hell effect colour: milky white, like the spring. Also the potions' tint. */
+    public static final int WHITE_BONE_HELL_COLOR = 0xF2EEE4;
+    /** Health healed per pulse; pulses every {@code INTERVAL >> amplifier} ticks: 0.5/s at I, 1/s at II (spring: 2/s). */
+    public static final float SPRING_WATER_HEAL = 1f;
+    public static final int SPRING_WATER_HEAL_INTERVAL = 40;
+    /** Reiatsu regeneration multiplier by amplifier I, II (spring: x3). Higher amplifiers use the last value. */
+    public static final float[] SPRING_WATER_REGEN_MULTIPLIER = {1.75f, 2.5f};
+    /** Spring Water: 60 s of I. Long (redstone): 3 min of I. Strong (glowstone): 30 s of II. */
+    public static final int SPRING_WATER_TICKS = 1200;
+    public static final int LONG_SPRING_WATER_TICKS = 3600;
+    public static final int STRONG_SPRING_WATER_TICKS = 600;
+
+    /** Reishi Infusion colour: pale reishi blue. */
+    public static final int REISHI_INFUSION_COLOR = 0xA8E4FF;
+    /** Reishi Infusion (instant): share of the drinker's max Reiatsu restored per level, I 20%, II 40%. */
+    public static final float REISHI_INFUSION_SHARE = 0.2f;
+
+    /** Hollow Ward colour: bone white with a grey cast. */
+    public static final int HOLLOW_WARD_COLOR = 0xD9D6CC;
+    /** Hollow Ward: damage taken from Hollows (attacker or the owner of the shot) is multiplied by this. */
+    public static final float HOLLOW_WARD_DAMAGE_MULTIPLIER = 0.8f;
+    /** Hollow Ward: 3 min. Long (redstone): 8 min. */
+    public static final int HOLLOW_WARD_TICKS = 3600;
+    public static final int LONG_HOLLOW_WARD_TICKS = 9600;
 
     private CombatStats() {
     }

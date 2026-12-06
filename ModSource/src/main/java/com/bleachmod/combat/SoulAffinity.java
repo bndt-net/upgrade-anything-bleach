@@ -28,8 +28,11 @@ import net.minecraft.world.level.biome.Biome.Precipitation;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Soul Affinity (Design/Zanpakuto.md): while the Imprint grows, the Asauchi keeps a tally per spirit; when it
- * completes, the highest tally names the sword. Also the public hooks for the {@code /bleach spirit} command.
+ * What an Asauchi becomes (Design/Zanpakuto.md, "Which sword"): the spirit a Name Slip fixed on it, else its owner's
+ * rolled spirit ({@link SpiritRoll}). Also the public hooks for the {@code /bleach spirit} command.
+ *
+ * <p>The Soul Affinity tallies (one per spirit, fed while the Imprint grows) are still kept on the stack, but since the
+ * Zanpakuto roll they decide nothing; their hooks stay so the callers in other files need not change.
  */
 public final class SoulAffinity {
     /** Recent Shunpo per player (game time), for Suzumebachi. */
@@ -46,15 +49,17 @@ public final class SoulAffinity {
     }
 
     /**
-     * Sets the spirit of the sword in the player's main hand. On an Asauchi it fixes the outcome (like a Name Slip);
-     * on a grown Zanpakuto it stores the spirit and swaps the item to that spirit's item of the same form.
-     * Returns false if the id is unknown or the player holds neither.
+     * An operator's {@code /bleach spirit}: makes {@code spiritId} the player's own spirit ({@link SpiritRoll#set}, no
+     * reveal), and the spirit of the sword in their main hand if any. On an Asauchi it fixes the outcome (like a Name
+     * Slip); on a grown Zanpakuto it stores the spirit and swaps the item to that spirit's item of the same form.
+     * Returns false only if the id is unknown.
      */
     public static boolean setSpirit(ServerPlayer player, String spiritId) {
         ZanpakutoSpirit spirit = ZanpakutoSpirit.byId(spiritId);
         if (spirit == null) {
             return false;
         }
+        SpiritRoll.set(player, spirit);
         Inventory inventory = player.getInventory();
         ItemStack held = player.getMainHandItem();
         if (held.is(CombatItems.ASAUCHI.get())) {
@@ -63,7 +68,7 @@ public final class SoulAffinity {
         }
         int form = ZanpakutoItem.formOf(held);
         if (form < 0) {
-            return false;
+            return true;
         }
         ItemStack swapped = held.transmuteCopy(CombatItems.sword(spirit, form));
         swapped.set(CombatComponents.SPIRIT.get(), spirit.id());
@@ -73,42 +78,29 @@ public final class SoulAffinity {
 
     // ------------------------------------------------------------------ outcome
 
-    /** What this Asauchi becomes: the Name Slip's spirit, else the single highest tally, else the owner's fallback. */
-    static ZanpakutoSpirit outcome(ItemStack asauchi, @Nullable UUID owner) {
+    /**
+     * What this Asauchi becomes as {@code owner} completes it: the spirit fixed on the stack (a Name Slip, an operator),
+     * else the owner's rolled spirit ({@link SpiritRoll#spiritFor}: rolled now if they have none yet). The tallies
+     * decide nothing any more (Design/Zanpakuto.md, "Which sword"). Server only.
+     */
+    static ZanpakutoSpirit outcome(ItemStack asauchi, ServerPlayer owner) {
         ZanpakutoSpirit fixed = ZanpakutoSpirit.byId(asauchi.get(CombatComponents.SPIRIT.get()));
-        if (fixed != null) {
-            return fixed;
+        return fixed != null ? fixed : SpiritRoll.spiritFor(owner);
+    }
+
+    /**
+     * What the tooltip may tell {@code viewer} this Asauchi will become: the spirit fixed on the stack, else the viewer's
+     * rolled spirit if the Asauchi is theirs. Null to say nothing (someone else's sword, or nothing rolled yet).
+     */
+    static @Nullable ZanpakutoSpirit foreseen(ItemStack asauchi, Player viewer) {
+        if (!Imprint.isOwner(asauchi, viewer)) {
+            return null;
         }
-        ZanpakutoSpirit top = highest(asauchi);
-        return top != null ? top : fallback(owner);
+        ZanpakutoSpirit fixed = ZanpakutoSpirit.byId(asauchi.get(CombatComponents.SPIRIT.get()));
+        return fixed != null ? fixed : SpiritRoll.of(viewer);
     }
 
-    /** The spirit with the single highest tally, or null if there are none or the top is tied. */
-    static @Nullable ZanpakutoSpirit highest(ItemStack asauchi) {
-        Map<String, Integer> tallies = asauchi.getOrDefault(CombatComponents.AFFINITY.get(), Map.of());
-        ZanpakutoSpirit best = null;
-        int bestValue = 0;
-        boolean tied = false;
-        for (ZanpakutoSpirit spirit : ZanpakutoSpirit.values()) {
-            int value = tallies.getOrDefault(spirit.id(), 0);
-            if (value > bestValue) {
-                best = spirit;
-                bestValue = value;
-                tied = false;
-            } else if (value == bestValue && value > 0) {
-                tied = true;
-            }
-        }
-        return tied ? null : best;
-    }
-
-    /** The same spirit every time for one player. */
-    static ZanpakutoSpirit fallback(@Nullable UUID owner) {
-        ZanpakutoSpirit[] all = ZanpakutoSpirit.values();
-        return owner == null ? ZanpakutoSpirit.ZANGETSU : all[Math.floorMod(owner.hashCode(), all.length)];
-    }
-
-    // ------------------------------------------------------------------ tallies
+    // ------------------------------------------------------------------ tallies (kept on the stack; they no longer pick the sword)
 
     static void add(ItemStack asauchi, ZanpakutoSpirit spirit, int amount) {
         if (amount <= 0 || !asauchi.is(CombatItems.ASAUCHI.get())) {

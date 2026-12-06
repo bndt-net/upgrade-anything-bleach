@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "bleachmod:seireitei_wall",
+    "minecraft:clay_ball"
+  ],
+  "result": {
+    "id": "bleachmod:weathered_plaster"
+  }
+}

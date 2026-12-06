@@ -138,3 +138,48 @@ src/main/resources/assets/bleachmod/textures/armor/tentoken.png
 # urahara (the trousers; hat, haori and geta are listed above)
 src/main/resources/assets/bleachmod/geckolib/models/armor/urahara_samue.geo.json
 src/main/resources/assets/bleachmod/textures/armor/urahara_samue.png
+
+# 2026-12-05, at the user's request ("model revamp for the multiblocks ... use blockbench ... the drying rack and
+# sekki sekki bars"): block models built in Blockbench (GeckoBench) as vanilla Java block models, one script per block
+# in tools/models/blocks/blockbench (shared helpers in blockkit.js; projects saved as <model>.bbmodel beside them).
+# Rerun a script after changing it; scene.js draws a built multiblock (great_forge, sekkiseki_bars, senkaimon).
+# persimmon_data.py and sekkiseki_bars_data.py skip the models listed here and still write the blockstates.
+src/main/resources/assets/bleachmod/models/block/soul_forge_0.json
+src/main/resources/assets/bleachmod/models/block/soul_forge_1.json
+src/main/resources/assets/bleachmod/models/block/soul_forge_2.json
+src/main/resources/assets/bleachmod/models/block/soul_forge_3.json
+src/main/resources/assets/bleachmod/models/block/soul_forge_4.json
+src/main/resources/assets/bleachmod/models/block/forge_anvil.json
+src/main/resources/assets/bleachmod/models/block/quench_trough.json
+src/main/resources/assets/bleachmod/models/block/bellows.json
+src/main/resources/assets/bleachmod/models/block/summoning_brazier.json
+src/main/resources/assets/bleachmod/models/block/summoning_brazier_lit.json
+src/main/resources/assets/bleachmod/models/block/spirit_lantern.json
+src/main/resources/assets/bleachmod/models/block/drying_rack.json
+src/main/resources/assets/bleachmod/models/block/sekkiseki_bars_post.json
+src/main/resources/assets/bleachmod/models/block/sekkiseki_bars_arm.json
+# The Great Forge once built: one animated GeckoLib model drawn over the finished forge by forge/client/ForgeHeartRenderer
+# while the Heart is kindled (drop hammer, cog winch, soul core, floor seal, beams, shimenawa, flue, tool rack), made by
+# tools/models/blocks/blockbench/great_forge.js on geokit.js with its animations (idle, strike, assemble) and glow mask.
+# frames.js draws still frames of the animations; scene.js great_forge_formed draws it over the blocks.
+src/main/resources/assets/bleachmod/geckolib/models/block/great_forge.geo.json
+src/main/resources/assets/bleachmod/geckolib/animations/block/great_forge.animation.json
+src/main/resources/assets/bleachmod/textures/block/great_forge.png
+src/main/resources/assets/bleachmod/textures/block/great_forge_glowmask.png
+# 2026-12-05, at the user's request ("lets make an actual multiblock or like ritual thing for the surrender"): the Altar of
+# Surrender block model (tools/models/blocks/blockbench/surrender_altar.js on blockkit.js) and the Shrine of Surrender once
+# consecrated, one animated GeckoLib model drawn over the shrine by combat/client/SurrenderAltarRenderer (torii beam and
+# sigil plaque, shimenawa and shide, circling talismans, light circle, the chain of the bond) made by surrender_shrine.js on
+# geokit.js with its animations (idle, ritual, sever, assemble) and glow mask. scene.js surrender_shrine_formed draws it.
+src/main/resources/assets/bleachmod/models/block/surrender_altar.json
+src/main/resources/assets/bleachmod/geckolib/models/block/surrender_shrine.geo.json
+src/main/resources/assets/bleachmod/geckolib/animations/block/surrender_shrine.animation.json
+src/main/resources/assets/bleachmod/textures/block/surrender_shrine.png
+src/main/resources/assets/bleachmod/textures/block/surrender_shrine_glowmask.png
+# 2026-12-05, at the user's request ("add a soul king in the crystal model"): the Soul King sealed in his crystal (block
+# soul_king_crystal; redesigned the same day as the anime's hanging red gem, no dais), one animated GeckoLib block model made by
+# tools/models/blocks/blockbench/soul_king_crystal.js (self-contained); idle animation and glow mask. Translucent.
+src/main/resources/assets/bleachmod/geckolib/models/block/soul_king_crystal.geo.json
+src/main/resources/assets/bleachmod/geckolib/animations/block/soul_king_crystal.animation.json
+src/main/resources/assets/bleachmod/textures/block/soul_king_crystal.png
+src/main/resources/assets/bleachmod/textures/block/soul_king_crystal_glowmask.png

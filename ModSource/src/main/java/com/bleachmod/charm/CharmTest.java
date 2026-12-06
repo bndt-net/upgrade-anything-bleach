@@ -57,7 +57,8 @@ public final class CharmTest extends GameTestInstance {
 
     private static final Map<String, Consumer<GameTestHelper>> CHECKS = Map.of(
             "inventory_click", CharmTest::inventoryClick,
-            "inventory_refusals", CharmTest::inventoryRefusals);
+            "inventory_refusals", CharmTest::inventoryRefusals,
+            "shared_link", CharmTest::sharedLink);
 
     private final String check;
 
@@ -90,6 +91,11 @@ public final class CharmTest extends GameTestInstance {
         Consumer<GameTestHelper> body = CHECKS.get(check);
         if (body == null) {
             throw helper.assertionException(Component.literal("Unknown charm check: " + check));
+        }
+        if (Charms.shared() && !check.equals("shared_link")) {
+            // Upgrade Arsenal owns the slots: its own self-test covers the inventory panel; ours stands down.
+            helper.succeed();
+            return;
         }
         body.accept(helper);
         helper.succeed();
@@ -177,6 +183,44 @@ public final class CharmTest extends GameTestInstance {
         dead.setHealth(0f);
         helper.assertFalse(Charms.clickSlot(dead, 0, false), "a dead player is refused");
         helper.assertTrue(dead.getData(ModAttachments.CHARMS).isEmpty(), "a dead player's slots did not change");
+    }
+
+    /**
+     * The link to Upgrade Arsenal's shared slots: it is made exactly when that API is there. Without it, the hooks read
+     * bleachmod's own slots and the migration does nothing. With it, an old bleachmod slot moves to the shared slots
+     * once, the old slot is emptied, and nothing is doubled.
+     */
+    private static void sharedLink(GameTestHelper helper) {
+        boolean api;
+        try {
+            Class.forName("com.upgradearsenal.Charms", false, CharmTest.class.getClassLoader()).getMethod("deathRule",
+                    java.util.function.BiFunction.class);
+            api = true;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            api = false;
+        }
+        helper.assertTrue(com.bleachmod.compat.arsenal.CharmBridge.linked() == api,
+                "the shared-slot link is made exactly when Upgrade Arsenal's charm API is present (" + api + ")");
+        List<Item> charms = charms(helper);
+        Item a = charms.get(0);
+        ServerPlayer player = player(helper, GameType.SURVIVAL);
+        player.setData(ModAttachments.CHARMS, CharmData.of(List.of(new ItemStack(a))));
+        if (!api) {
+            helper.assertTrue(com.bleachmod.compat.arsenal.CharmBridge.migrate(player) == 0, "no migration without Upgrade Arsenal");
+            helper.assertTrue(Charms.has(player, a) && slot(player, 0).is(a), "the hooks read bleachmod's own slots");
+            return;
+        }
+        Charms.clear(player);
+        player.setData(ModAttachments.CHARMS, CharmData.of(List.of(new ItemStack(a))));
+        helper.assertTrue(com.bleachmod.compat.arsenal.CharmBridge.migrate(player) == 1, "the old charm is moved");
+        helper.assertTrue(player.getData(ModAttachments.CHARMS).isEmpty(), "the old slots are empty");
+        helper.assertTrue(Charms.has(player, a), "the charm is in Upgrade Arsenal's slots");
+        helper.assertFalse(player.getInventory().contains(new ItemStack(a)), "and not doubled in the inventory");
+        helper.assertTrue(com.bleachmod.compat.arsenal.CharmBridge.migrate(player) == 0, "a second login moves nothing");
+        // the same charm again cannot be worn twice: it goes to the inventory
+        player.setData(ModAttachments.CHARMS, CharmData.of(List.of(new ItemStack(a))));
+        com.bleachmod.compat.arsenal.CharmBridge.migrate(player);
+        helper.assertTrue(player.getInventory().contains(new ItemStack(a)), "a charm that does not fit goes to the inventory");
     }
 
     // ---------------------------------------------------------------- helpers

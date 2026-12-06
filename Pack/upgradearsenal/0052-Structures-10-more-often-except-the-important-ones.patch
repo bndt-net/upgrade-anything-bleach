@@ -1,0 +1,305 @@
+From 472523770e2e46e7214e586dc46f0ffb462246fe Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 17:17:45 -0800
+Subject: [PATCH 52/53] Structures 10% more often, except the important ones
+
+Thirteen ordinary sets: spacing x 0.9535 (rounded), frequency makes up the
+rounding, separation scaled with spacing and kept below it; each lands at
++9.9% to +10.1% candidates per area. caves, cursed_sites, cursed_schools,
+detention_center, kin_settlements, cadet_training_ground,
+scout_supply_outpost, titan_forests, utgard_tower, watchtower,
+walled_homestead, wayside_ruin, sunken_shrine. The common ones are still
+capped per area by StructureApart, so they gain less where the cap bites.
+
+Left as they were: quest homes (buried_vault, ruined_keep, sky_sanctum,
+malevolent_shrine), boss lairs, Domains, Titan towns (titan_cities with
+the shifter altars, titan_villages), the Jujutsu arc sites
+(jjk_jujutsu_high, jjk_places), the twelve Hunter x Hunter sites and the
+Scout Regiment HQ. tools/structure_rates.py pins the new numbers (DENSER)
+so a rerun keeps them. Not tested in game; tools/structure_rates.md not
+regenerated.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../structure_set/cadet_training_ground.json   |  6 +++---
+ .../worldgen/structure_set/caves.json          |  6 +++---
+ .../worldgen/structure_set/cursed_schools.json |  4 ++--
+ .../worldgen/structure_set/cursed_sites.json   |  4 ++--
+ .../structure_set/detention_center.json        |  6 +++---
+ .../structure_set/kin_settlements.json         |  6 +++---
+ .../structure_set/scout_supply_outpost.json    |  6 +++---
+ .../worldgen/structure_set/sunken_shrine.json  |  4 ++--
+ .../worldgen/structure_set/titan_forests.json  |  6 +++---
+ .../worldgen/structure_set/utgard_tower.json   |  6 +++---
+ .../structure_set/walled_homestead.json        |  6 +++---
+ .../worldgen/structure_set/watchtower.json     |  6 +++---
+ .../worldgen/structure_set/wayside_ruin.json   |  4 ++--
+ tools/structure_rates.py                       | 18 ++++++++++++++++++
+ 14 files changed, 53 insertions(+), 35 deletions(-)
+
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/cadet_training_ground.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/cadet_training_ground.json
+index 9ecf4b4..9ac6914 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/cadet_training_ground.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/cadet_training_ground.json
+@@ -5,9 +5,9 @@
+       "other_set": "minecraft:villages"
+     },
+     "salt": 1104702613,
+-    "frequency": 0.987,
+-    "separation": 24,
+-    "spacing": 58,
++    "frequency": 0.976,
++    "separation": 23,
++    "spacing": 55,
+     "type": "upgradearsenal:apart"
+   },
+   "structures": [
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/caves.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/caves.json
+index ff3f5f0..5ea8b72 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/caves.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/caves.json
+@@ -2,9 +2,9 @@
+   "placement": {
+     "type": "minecraft:random_spread",
+     "salt": 640271193,
+-    "frequency": 0.92,
+-    "separation": 12,
+-    "spacing": 24,
++    "frequency": 0.85,
++    "separation": 11,
++    "spacing": 22,
+     "exclusion_zone": {
+       "chunk_count": 8,
+       "other_set": "minecraft:trial_chambers"
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_schools.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_schools.json
+index b89f1cb..7ba43fb 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_schools.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_schools.json
+@@ -5,9 +5,9 @@
+       "other_set": "minecraft:villages"
+     },
+     "salt": 560120023,
+-    "frequency": 0.92,
++    "frequency": 0.922,
+     "separation": 9,
+-    "spacing": 22,
++    "spacing": 21,
+     "type": "upgradearsenal:apart"
+   },
+   "structures": [
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_sites.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_sites.json
+index 69f2cdd..c4e97c8 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_sites.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/cursed_sites.json
+@@ -5,9 +5,9 @@
+       "other_set": "minecraft:villages"
+     },
+     "salt": 560120011,
+-    "frequency": 0.92,
++    "frequency": 0.889,
+     "separation": 7,
+-    "spacing": 16,
++    "spacing": 15,
+     "type": "upgradearsenal:apart"
+   },
+   "structures": [
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/detention_center.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/detention_center.json
+index bb3ce8d..4312bad 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/detention_center.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/detention_center.json
+@@ -5,9 +5,9 @@
+       "other_set": "minecraft:villages"
+     },
+     "salt": 560120037,
+-    "frequency": 0.967,
+-    "separation": 17,
+-    "spacing": 41,
++    "frequency": 0.962,
++    "separation": 16,
++    "spacing": 39,
+     "type": "upgradearsenal:apart"
+   },
+   "structures": [
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/kin_settlements.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/kin_settlements.json
+index 08a8cab..ea6ea41 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/kin_settlements.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/kin_settlements.json
+@@ -1,10 +1,10 @@
+ {
+   "placement": {
+     "type": "upgradearsenal:apart",
+-    "spacing": 41,
+-    "separation": 14,
++    "spacing": 39,
++    "separation": 13,
+     "salt": 771204401,
+-    "frequency": 0.967,
++    "frequency": 0.962,
+     "exclusion_zone": {
+       "chunk_count": 8,
+       "other_set": "minecraft:villages"
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_supply_outpost.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_supply_outpost.json
+index 0ace009..f77bbaa 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_supply_outpost.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/scout_supply_outpost.json
+@@ -1,13 +1,13 @@
+ {
+   "placement": {
+     "salt": 918273645,
+-    "frequency": 0.987,
++    "frequency": 0.941,
+     "exclusion_zone": {
+       "other_set": "minecraft:villages",
+       "chunk_count": 4
+     },
+-    "separation": 12,
+-    "spacing": 29,
++    "separation": 11,
++    "spacing": 27,
+     "type": "upgradearsenal:apart"
+   },
+   "structures": [
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/sunken_shrine.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/sunken_shrine.json
+index 4d9fb37..56b21b3 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/sunken_shrine.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/sunken_shrine.json
+@@ -1,9 +1,9 @@
+ {
+   "placement": {
+     "salt": 731904677,
+-    "frequency": 0.92,
++    "frequency": 0.922,
+     "separation": 9,
+-    "spacing": 22,
++    "spacing": 21,
+     "type": "upgradearsenal:apart"
+   },
+   "structures": [
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_forests.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_forests.json
+index de4146d..7e25c5a 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_forests.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/titan_forests.json
+@@ -1,10 +1,10 @@
+ {
+   "placement": {
+     "type": "upgradearsenal:apart",
+-    "spacing": 27,
+-    "separation": 11,
++    "spacing": 25,
++    "separation": 10,
+     "salt": 560120067,
+-    "frequency": 0.992,
++    "frequency": 0.936,
+     "exclusion_zone": {
+       "chunk_count": 16,
+       "other_set": "minecraft:villages"
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/utgard_tower.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/utgard_tower.json
+index 3a601d5..4ba571c 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/utgard_tower.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/utgard_tower.json
+@@ -5,9 +5,9 @@
+       "other_set": "minecraft:villages"
+     },
+     "salt": 918273656,
+-    "frequency": 0.962,
+-    "separation": 18,
+-    "spacing": 45,
++    "frequency": 0.922,
++    "separation": 17,
++    "spacing": 42,
+     "type": "upgradearsenal:apart"
+   },
+   "structures": [
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/walled_homestead.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/walled_homestead.json
+index b936222..5c6d12c 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/walled_homestead.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/walled_homestead.json
+@@ -5,9 +5,9 @@
+       "other_set": "minecraft:villages"
+     },
+     "salt": 731904622,
+-    "frequency": 0.92,
+-    "separation": 10,
+-    "spacing": 24,
++    "frequency": 0.85,
++    "separation": 9,
++    "spacing": 22,
+     "type": "upgradearsenal:apart"
+   },
+   "structures": [
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/watchtower.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/watchtower.json
+index 348ffb3..91cd262 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/watchtower.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/watchtower.json
+@@ -1,9 +1,9 @@
+ {
+   "placement": {
+     "salt": 731904633,
+-    "frequency": 0.982,
+-    "separation": 13,
+-    "spacing": 31,
++    "frequency": 0.945,
++    "separation": 12,
++    "spacing": 29,
+     "type": "upgradearsenal:apart"
+   },
+   "structures": [
+diff --git a/src/main/resources/data/upgradearsenal/worldgen/structure_set/wayside_ruin.json b/src/main/resources/data/upgradearsenal/worldgen/structure_set/wayside_ruin.json
+index c406308..57f3338 100644
+--- a/src/main/resources/data/upgradearsenal/worldgen/structure_set/wayside_ruin.json
++++ b/src/main/resources/data/upgradearsenal/worldgen/structure_set/wayside_ruin.json
+@@ -1,13 +1,13 @@
+ {
+   "placement": {
+     "salt": 731904611,
+-    "frequency": 0.92,
++    "frequency": 0.922,
+     "exclusion_zone": {
+       "other_set": "minecraft:villages",
+       "chunk_count": 3
+     },
+     "separation": 9,
+-    "spacing": 22,
++    "spacing": 21,
+     "type": "upgradearsenal:apart"
+   },
+   "structures": [
+diff --git a/tools/structure_rates.py b/tools/structure_rates.py
+index b08a71e..b332b21 100644
+--- a/tools/structure_rates.py
++++ b/tools/structure_rates.py
+@@ -87,6 +87,17 @@ OWN_TYPE = "upgradearsenal:apart"
+ # Spacing and separation of the common filler sets, thinned on purpose for StructureApart (not at FACTOR): written
+ # after the numbers above are worked out; frequency stays as worked out.
+ THINNED = {"wayside_ruin": (22, 9), "caves": (24, 12), "walled_homestead": (24, 10)}
++# Upgrade Arsenal's ordinary sets, 10% more often than the numbers above (owner, 2026-12-05): spacing x 0.9535, the
++# rest made up with frequency, separation scaled with spacing. Written last, as (spacing, separation, frequency). Not
++# here, so left as they were: quest homes, boss lairs, Domains, the Titan towns (districts, villages, hamlets), the
++# Jujutsu and Hunter x Hunter arc sites, the Scout Regiment HQ.
++DENSER = {
++    "caves": (22, 11, 0.85), "cursed_sites": (15, 7, 0.889), "cursed_schools": (21, 9, 0.922),
++    "detention_center": (39, 16, 0.962), "kin_settlements": (39, 13, 0.962), "cadet_training_ground": (55, 23, 0.976),
++    "scout_supply_outpost": (27, 11, 0.941), "titan_forests": (25, 10, 0.936), "utgard_tower": (42, 17, 0.922),
++    "watchtower": (29, 12, 0.945), "walled_homestead": (22, 9, 0.85), "wayside_ruin": (21, 9, 0.922),
++    "sunken_shrine": (21, 9, 0.922),
++}
+ # Spacing and frequency of the sets named as other_set above, for the estimate in the table (after this script).
+ VANILLA_SPACING = {"minecraft:villages": (34, 1.0)}
+ 
+@@ -196,6 +207,13 @@ def own_sets(factor, sep_floor, rows, problems):
+             row.update(spacing=(row["spacing"][0], pa["spacing"]), separation=(row["separation"][0], pa["separation"]),
+                        percent=100.0 * rate(pa["spacing"], row["frequency"][1]) / rate(row["spacing"][0], row["frequency"][0]),
+                        thinned=True, note="thinned for StructureApart (common filler set)")
++        if name[:-5] in DENSER:
++            pa = after["placement"]
++            pa["spacing"], pa["separation"], pa["frequency"] = DENSER[name[:-5]]
++            row.update(spacing=(row["spacing"][0], pa["spacing"]), separation=(row["separation"][0], pa["separation"]),
++                       frequency=(row["frequency"][0], pa["frequency"]),
++                       percent=100.0 * rate(pa["spacing"], pa["frequency"]) / rate(row["spacing"][0], row["frequency"][0]),
++                       note="10% more often than FACTOR")
+         new_text = edit_text(text, before["placement"], after["placement"])
+         parsed = json.loads(new_text)
+         if parsed != after:
+-- 
+2.49.0.windows.1
+

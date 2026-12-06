@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "bleachmod:block/weathered_plaster",
+        "weight": 3
+      },
+      {
+        "model": "bleachmod:block/weathered_plaster",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "bleachmod:block/weathered_plaster",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "bleachmod:block/weathered_plaster",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "bleachmod:block/weathered_plaster_patched"
+      },
+      {
+        "model": "bleachmod:block/weathered_plaster_patched",
+        "y": 90
+      },
+      {
+        "model": "bleachmod:block/weathered_plaster_patched",
+        "y": 180
+      },
+      {
+        "model": "bleachmod:block/weathered_plaster_patched",
+        "y": 270
+      }
+    ]
+  }
+}

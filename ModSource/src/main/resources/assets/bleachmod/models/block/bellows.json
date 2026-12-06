@@ -3,281 +3,335 @@
   "ambientocclusion": false,
   "textures": {
     "particle": "bleachmod:block/bellows_side",
-    "side": "bleachmod:block/bellows_side",
-    "top": "bleachmod:block/bellows_top",
-    "nozzle": "bleachmod:block/bellows_nozzle"
+    "board": "bleachmod:block/bellows_top",
+    "leather": "bleachmod:block/bellows_side",
+    "iron": "bleachmod:block/forge_iron",
+    "wood": "bleachmod:block/quench_trough",
+    "dark": "bleachmod:block/soul_forge_inner"
   },
   "elements": [
     {
-      "from": [
-        2,
-        0,
-        3
-      ],
-      "to": [
-        14,
-        2,
-        15
-      ],
+      "name": "runner",
+      "from": [2.5, 0, 3],
+      "to": [4.5, 1.5, 15],
       "faces": {
-        "north": {
-          "uv": [
-            2,
-            14,
-            14,
-            16
-          ],
-          "texture": "#top"
-        },
-        "south": {
-          "uv": [
-            2,
-            14,
-            14,
-            16
-          ],
-          "texture": "#top"
-        },
-        "east": {
-          "uv": [
-            3,
-            14,
-            15,
-            16
-          ],
-          "texture": "#top"
-        },
-        "west": {
-          "uv": [
-            3,
-            14,
-            15,
-            16
-          ],
-          "texture": "#top"
-        },
-        "up": {
-          "uv": [
-            2,
-            3,
-            14,
-            15
-          ],
-          "texture": "#top"
-        },
-        "down": {
-          "uv": [
-            2,
-            3,
-            14,
-            15
-          ],
-          "texture": "#top"
-        }
+        "north": {"uv": [11.5, 14.5, 13.5, 16], "texture": "#wood"},
+        "east": {"uv": [1, 14.5, 13, 16], "texture": "#wood"},
+        "south": {"uv": [2.5, 14.5, 4.5, 16], "texture": "#wood"},
+        "west": {"uv": [3, 14.5, 15, 16], "texture": "#wood"},
+        "up": {"uv": [2.5, 3, 4.5, 15], "texture": "#wood"},
+        "down": {"uv": [2.5, 1, 4.5, 13], "texture": "#wood", "cullface": "down"}
       }
     },
     {
-      "from": [
-        3,
-        2,
-        4
-      ],
-      "to": [
-        13,
-        7,
-        14
-      ],
+      "name": "runner",
+      "from": [11.5, 0, 3],
+      "to": [13.5, 1.5, 15],
       "faces": {
-        "north": {
-          "uv": [
-            3,
-            9,
-            13,
-            14
-          ],
-          "texture": "#side"
-        },
-        "south": {
-          "uv": [
-            3,
-            9,
-            13,
-            14
-          ],
-          "texture": "#side"
-        },
-        "east": {
-          "uv": [
-            4,
-            9,
-            14,
-            14
-          ],
-          "texture": "#side"
-        },
-        "west": {
-          "uv": [
-            4,
-            9,
-            14,
-            14
-          ],
-          "texture": "#side"
-        },
-        "up": {
-          "uv": [
-            3,
-            4,
-            13,
-            14
-          ],
-          "texture": "#side"
-        },
-        "down": {
-          "uv": [
-            3,
-            4,
-            13,
-            14
-          ],
-          "texture": "#side"
-        }
+        "north": {"uv": [2.5, 14.5, 4.5, 16], "texture": "#wood"},
+        "east": {"uv": [1, 14.5, 13, 16], "texture": "#wood"},
+        "south": {"uv": [11.5, 14.5, 13.5, 16], "texture": "#wood"},
+        "west": {"uv": [3, 14.5, 15, 16], "texture": "#wood"},
+        "up": {"uv": [11.5, 3, 13.5, 15], "texture": "#wood"},
+        "down": {"uv": [11.5, 1, 13.5, 13], "texture": "#wood", "cullface": "down"}
       }
     },
     {
-      "from": [
-        2,
-        7,
-        3
-      ],
-      "to": [
-        14,
-        9,
-        15
-      ],
+      "name": "lower_board",
+      "from": [2, 1.5, 6],
+      "to": [14, 2.5, 15],
       "faces": {
-        "north": {
-          "uv": [
-            2,
-            7,
-            14,
-            9
-          ],
-          "texture": "#top"
-        },
-        "south": {
-          "uv": [
-            2,
-            7,
-            14,
-            9
-          ],
-          "texture": "#top"
-        },
-        "east": {
-          "uv": [
-            3,
-            7,
-            15,
-            9
-          ],
-          "texture": "#top"
-        },
-        "west": {
-          "uv": [
-            3,
-            7,
-            15,
-            9
-          ],
-          "texture": "#top"
-        },
-        "up": {
-          "uv": [
-            2,
-            3,
-            14,
-            15
-          ],
-          "texture": "#top"
-        },
-        "down": {
-          "uv": [
-            2,
-            3,
-            14,
-            15
-          ],
-          "texture": "#top"
-        }
+        "north": {"uv": [2, 13.5, 14, 14.5], "texture": "#board"},
+        "east": {"uv": [1, 13.5, 10, 14.5], "texture": "#board"},
+        "south": {"uv": [2, 13.5, 14, 14.5], "texture": "#board"},
+        "west": {"uv": [6, 13.5, 15, 14.5], "texture": "#board"},
+        "up": {"uv": [2, 6, 14, 15], "texture": "#board"},
+        "down": {"uv": [2, 1, 14, 10], "texture": "#board"}
       }
     },
     {
-      "from": [
-        7,
-        3,
-        0
-      ],
-      "to": [
-        9,
-        5,
-        4
-      ],
+      "name": "lower_board_shoulder",
+      "from": [3.5, 1.5, 3.5],
+      "to": [12.5, 2.5, 6],
       "faces": {
-        "north": {
-          "uv": [
-            7,
-            11,
-            9,
-            13
-          ],
-          "texture": "#nozzle"
-        },
-        "south": {
-          "uv": [
-            7,
-            11,
-            9,
-            13
-          ],
-          "texture": "#nozzle"
-        },
-        "east": {
-          "uv": [
-            0,
-            11,
-            4,
-            13
-          ],
-          "texture": "#nozzle"
-        },
-        "west": {
-          "uv": [
-            0,
-            11,
-            4,
-            13
-          ],
-          "texture": "#nozzle"
-        },
-        "up": {
-          "uv": [
-            7,
-            0,
-            9,
-            4
-          ],
-          "texture": "#nozzle"
-        },
-        "down": {
-          "uv": [
-            7,
-            0,
-            9,
-            4
-          ],
-          "texture": "#nozzle"
-        }
+        "north": {"uv": [3.5, 13.5, 12.5, 14.5], "texture": "#board"},
+        "east": {"uv": [10, 13.5, 12.5, 14.5], "texture": "#board"},
+        "west": {"uv": [3.5, 13.5, 6, 14.5], "texture": "#board"},
+        "up": {"uv": [3.5, 3.5, 12.5, 6], "texture": "#board"},
+        "down": {"uv": [3.5, 10, 12.5, 12.5], "texture": "#board"}
+      }
+    },
+    {
+      "name": "lower_board_nose",
+      "from": [5.5, 1.5, 2],
+      "to": [10.5, 2.5, 3.5],
+      "faces": {
+        "north": {"uv": [5.5, 13.5, 10.5, 14.5], "texture": "#board"},
+        "east": {"uv": [12.5, 13.5, 14, 14.5], "texture": "#board"},
+        "west": {"uv": [2, 13.5, 3.5, 14.5], "texture": "#board"},
+        "up": {"uv": [5.5, 2, 10.5, 3.5], "texture": "#board"},
+        "down": {"uv": [5.5, 12.5, 10.5, 14], "texture": "#board"}
+      }
+    },
+    {
+      "name": "lower_board_handle",
+      "from": [6.5, 1.5, 15],
+      "to": [9.5, 2.5, 16],
+      "faces": {
+        "east": {"uv": [0, 13.5, 1, 14.5], "texture": "#board"},
+        "south": {"uv": [6.5, 13.5, 9.5, 14.5], "texture": "#board", "cullface": "south"},
+        "west": {"uv": [15, 13.5, 16, 14.5], "texture": "#board"},
+        "up": {"uv": [6.5, 15, 9.5, 16], "texture": "#board"},
+        "down": {"uv": [6.5, 0, 9.5, 1], "texture": "#board"}
+      }
+    },
+    {
+      "name": "pleat",
+      "from": [2.75, 2.5, 6.25],
+      "to": [13.25, 3.5, 14.5],
+      "faces": {
+        "north": {"uv": [2.75, 12.5, 13.25, 13.5], "texture": "#leather"},
+        "east": {"uv": [1.5, 12.5, 9.75, 13.5], "texture": "#leather"},
+        "south": {"uv": [2.75, 12.5, 13.25, 13.5], "texture": "#leather"},
+        "west": {"uv": [6.25, 12.5, 14.5, 13.5], "texture": "#leather"}
+      }
+    },
+    {
+      "name": "pleat_shoulder",
+      "from": [4.25, 2.5, 3.5],
+      "to": [11.75, 3.5, 6.25],
+      "faces": {
+        "north": {"uv": [4.25, 12.5, 11.75, 13.5], "texture": "#leather"},
+        "east": {"uv": [9.75, 12.5, 12.5, 13.5], "texture": "#leather"},
+        "west": {"uv": [3.5, 12.5, 6.25, 13.5], "texture": "#leather"}
+      }
+    },
+    {
+      "name": "pleat",
+      "from": [3.5, 3.5, 7],
+      "to": [12.5, 4.5, 13.75],
+      "faces": {
+        "north": {"uv": [3.5, 11.5, 12.5, 12.5], "texture": "#leather"},
+        "east": {"uv": [2.25, 11.5, 9, 12.5], "texture": "#leather"},
+        "south": {"uv": [3.5, 11.5, 12.5, 12.5], "texture": "#leather"},
+        "west": {"uv": [7, 11.5, 13.75, 12.5], "texture": "#leather"}
+      }
+    },
+    {
+      "name": "pleat_shoulder",
+      "from": [5, 3.5, 4.25],
+      "to": [11, 4.5, 7],
+      "faces": {
+        "north": {"uv": [5, 11.5, 11, 12.5], "texture": "#leather"},
+        "east": {"uv": [9, 11.5, 11.75, 12.5], "texture": "#leather"},
+        "west": {"uv": [4.25, 11.5, 7, 12.5], "texture": "#leather"}
+      }
+    },
+    {
+      "name": "pleat",
+      "from": [2.75, 4.5, 6.25],
+      "to": [13.25, 5.5, 14.5],
+      "faces": {
+        "north": {"uv": [2.75, 10.5, 13.25, 11.5], "texture": "#leather"},
+        "east": {"uv": [1.5, 10.5, 9.75, 11.5], "texture": "#leather"},
+        "south": {"uv": [2.75, 10.5, 13.25, 11.5], "texture": "#leather"},
+        "west": {"uv": [6.25, 10.5, 14.5, 11.5], "texture": "#leather"}
+      }
+    },
+    {
+      "name": "pleat_shoulder",
+      "from": [4.25, 4.5, 3.5],
+      "to": [11.75, 5.5, 6.25],
+      "faces": {
+        "north": {"uv": [4.25, 10.5, 11.75, 11.5], "texture": "#leather"},
+        "east": {"uv": [9.75, 10.5, 12.5, 11.5], "texture": "#leather"},
+        "west": {"uv": [3.5, 10.5, 6.25, 11.5], "texture": "#leather"}
+      }
+    },
+    {
+      "name": "pleat",
+      "from": [3.5, 5.5, 7],
+      "to": [12.5, 6.5, 13.75],
+      "faces": {
+        "north": {"uv": [3.5, 9.5, 12.5, 10.5], "texture": "#leather"},
+        "east": {"uv": [2.25, 9.5, 9, 10.5], "texture": "#leather"},
+        "south": {"uv": [3.5, 9.5, 12.5, 10.5], "texture": "#leather"},
+        "west": {"uv": [7, 9.5, 13.75, 10.5], "texture": "#leather"}
+      }
+    },
+    {
+      "name": "pleat_shoulder",
+      "from": [5, 5.5, 4.25],
+      "to": [11, 6.5, 7],
+      "faces": {
+        "north": {"uv": [5, 9.5, 11, 10.5], "texture": "#leather"},
+        "east": {"uv": [9, 9.5, 11.75, 10.5], "texture": "#leather"},
+        "west": {"uv": [4.25, 9.5, 7, 10.5], "texture": "#leather"}
+      }
+    },
+    {
+      "name": "upper_board",
+      "from": [2, 6.5, 6],
+      "to": [14, 7.5, 15],
+      "faces": {
+        "north": {"uv": [2, 8.5, 14, 9.5], "texture": "#board"},
+        "east": {"uv": [1, 8.5, 10, 9.5], "texture": "#board"},
+        "south": {"uv": [2, 8.5, 14, 9.5], "texture": "#board"},
+        "west": {"uv": [6, 8.5, 15, 9.5], "texture": "#board"},
+        "up": {"uv": [2, 6, 14, 15], "texture": "#board"},
+        "down": {"uv": [2, 1, 14, 10], "texture": "#board"}
+      }
+    },
+    {
+      "name": "upper_board_shoulder",
+      "from": [3.5, 6.5, 3.5],
+      "to": [12.5, 7.5, 6],
+      "faces": {
+        "north": {"uv": [3.5, 8.5, 12.5, 9.5], "texture": "#board"},
+        "east": {"uv": [10, 8.5, 12.5, 9.5], "texture": "#board"},
+        "west": {"uv": [3.5, 8.5, 6, 9.5], "texture": "#board"},
+        "up": {"uv": [3.5, 3.5, 12.5, 6], "texture": "#board"},
+        "down": {"uv": [3.5, 10, 12.5, 12.5], "texture": "#board"}
+      }
+    },
+    {
+      "name": "upper_board_nose",
+      "from": [5.5, 6.5, 2],
+      "to": [10.5, 7.5, 3.5],
+      "faces": {
+        "north": {"uv": [5.5, 8.5, 10.5, 9.5], "texture": "#board"},
+        "east": {"uv": [12.5, 8.5, 14, 9.5], "texture": "#board"},
+        "west": {"uv": [2, 8.5, 3.5, 9.5], "texture": "#board"},
+        "up": {"uv": [5.5, 2, 10.5, 3.5], "texture": "#board"},
+        "down": {"uv": [5.5, 12.5, 10.5, 14], "texture": "#board"}
+      }
+    },
+    {
+      "name": "upper_board_handle",
+      "from": [6.5, 6.5, 15],
+      "to": [9.5, 7.5, 16],
+      "faces": {
+        "east": {"uv": [0, 8.5, 1, 9.5], "texture": "#board"},
+        "south": {"uv": [6.5, 8.5, 9.5, 9.5], "texture": "#board", "cullface": "south"},
+        "west": {"uv": [15, 8.5, 16, 9.5], "texture": "#board"},
+        "up": {"uv": [6.5, 15, 9.5, 16], "texture": "#board"},
+        "down": {"uv": [6.5, 0, 9.5, 1], "texture": "#board"}
+      }
+    },
+    {
+      "name": "strap",
+      "from": [1.75, 7.5, 7],
+      "to": [14.25, 7.75, 8],
+      "faces": {
+        "north": {"uv": [1.75, 8.25, 14.25, 8.5], "texture": "#iron"},
+        "east": {"uv": [8, 8.25, 9, 8.5], "texture": "#iron"},
+        "south": {"uv": [1.75, 8.25, 14.25, 8.5], "texture": "#iron"},
+        "west": {"uv": [7, 8.25, 8, 8.5], "texture": "#iron"},
+        "up": {"uv": [1.75, 7, 14.25, 8], "texture": "#iron"}
+      }
+    },
+    {
+      "name": "strap",
+      "from": [1.75, 7.5, 12],
+      "to": [14.25, 7.75, 13],
+      "faces": {
+        "north": {"uv": [1.75, 8.25, 14.25, 8.5], "texture": "#iron"},
+        "east": {"uv": [3, 8.25, 4, 8.5], "texture": "#iron"},
+        "south": {"uv": [1.75, 8.25, 14.25, 8.5], "texture": "#iron"},
+        "west": {"uv": [12, 8.25, 13, 8.5], "texture": "#iron"},
+        "up": {"uv": [1.75, 12, 14.25, 13], "texture": "#iron"}
+      }
+    },
+    {
+      "name": "collar",
+      "from": [6, 3, 1],
+      "to": [10, 6, 2.5],
+      "faces": {
+        "north": {"uv": [6, 10, 10, 13], "texture": "#iron"},
+        "east": {"uv": [13.5, 10, 15, 13], "texture": "#iron"},
+        "south": {"uv": [6, 10, 10, 13], "texture": "#iron"},
+        "west": {"uv": [1, 10, 2.5, 13], "texture": "#iron"},
+        "up": {"uv": [6, 1, 10, 2.5], "texture": "#iron"},
+        "down": {"uv": [6, 13.5, 10, 15], "texture": "#iron"}
+      }
+    },
+    {
+      "name": "nozzle",
+      "from": [7, 3.5, 0],
+      "to": [9, 5.5, 1],
+      "faces": {
+        "north": {"uv": [7, 10.5, 9, 12.5], "texture": "#dark", "cullface": "north"},
+        "east": {"uv": [15, 10.5, 16, 12.5], "texture": "#iron"},
+        "south": {"uv": [7, 10.5, 9, 12.5], "texture": "#iron"},
+        "west": {"uv": [0, 10.5, 1, 12.5], "texture": "#iron"},
+        "up": {"uv": [7, 0, 9, 1], "texture": "#iron"},
+        "down": {"uv": [7, 15, 9, 16], "texture": "#iron"}
+      }
+    },
+    {
+      "name": "nozzle_lip",
+      "from": [6.5, 3, 0],
+      "to": [9.5, 3.5, 1],
+      "faces": {
+        "north": {"uv": [6.5, 12.5, 9.5, 13], "texture": "#iron", "cullface": "north"},
+        "east": {"uv": [15, 12.5, 16, 13], "texture": "#iron"},
+        "south": {"uv": [6.5, 12.5, 9.5, 13], "texture": "#iron"},
+        "west": {"uv": [0, 12.5, 1, 13], "texture": "#iron"},
+        "up": {"uv": [6.5, 0, 9.5, 1], "texture": "#iron"},
+        "down": {"uv": [6.5, 15, 9.5, 16], "texture": "#iron"}
+      }
+    },
+    {
+      "name": "post",
+      "from": [7, 0, 14.5],
+      "to": [9, 13, 16],
+      "faces": {
+        "north": {"uv": [7, 3, 9, 16], "texture": "#wood"},
+        "east": {"uv": [0, 3, 1.5, 16], "texture": "#wood"},
+        "south": {"uv": [7, 3, 9, 16], "texture": "#wood", "cullface": "south"},
+        "west": {"uv": [14.5, 3, 16, 16], "texture": "#wood"},
+        "up": {"uv": [7, 14.5, 9, 16], "texture": "#wood"},
+        "down": {"uv": [7, 0, 9, 1.5], "texture": "#wood", "cullface": "down"}
+      }
+    },
+    {
+      "name": "post_cap",
+      "from": [6.5, 13, 14],
+      "to": [9.5, 14, 16],
+      "faces": {
+        "north": {"uv": [6.5, 2, 9.5, 3], "texture": "#iron"},
+        "east": {"uv": [0, 2, 2, 3], "texture": "#iron"},
+        "south": {"uv": [6.5, 2, 9.5, 3], "texture": "#iron", "cullface": "south"},
+        "west": {"uv": [14, 2, 16, 3], "texture": "#iron"},
+        "up": {"uv": [6.5, 14, 9.5, 16], "texture": "#iron"},
+        "down": {"uv": [6.5, 0, 9.5, 2], "texture": "#iron"}
+      }
+    },
+    {
+      "name": "arm",
+      "from": [7.25, 12, 4],
+      "to": [8.75, 13, 15.5],
+      "rotation": {"angle": -22.5, "axis": "x", "origin": [8, 12.5, 15]},
+      "faces": {
+        "north": {"uv": [7.25, 3, 8.75, 4], "texture": "#wood"},
+        "east": {"uv": [0.5, 3, 12, 4], "texture": "#wood"},
+        "south": {"uv": [7.25, 3, 8.75, 4], "texture": "#wood"},
+        "west": {"uv": [4, 3, 15.5, 4], "texture": "#wood"},
+        "up": {"uv": [7.25, 4, 8.75, 15.5], "texture": "#wood"},
+        "down": {"uv": [7.25, 0.5, 8.75, 12], "texture": "#wood"}
+      }
+    },
+    {
+      "name": "chain",
+      "from": [7.75, 7.75, 9.25],
+      "to": [8.25, 10, 9.75],
+      "faces": {
+        "north": {"uv": [7.75, 6, 8.25, 8.25], "texture": "#iron"},
+        "east": {"uv": [6.25, 6, 6.75, 8.25], "texture": "#iron"},
+        "south": {"uv": [7.75, 6, 8.25, 8.25], "texture": "#iron"},
+        "west": {"uv": [9.25, 6, 9.75, 8.25], "texture": "#iron"},
+        "up": {"uv": [7.75, 9.25, 8.25, 9.75], "texture": "#iron"},
+        "down": {"uv": [7.75, 6.25, 8.25, 6.75], "texture": "#iron"}
       }
     }
   ]

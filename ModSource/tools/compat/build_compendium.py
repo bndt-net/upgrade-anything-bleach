@@ -413,7 +413,7 @@ SPECIAL_FROM = {
     "asauchi": [
         f"An ordinary sword that wears out after long use may come back as an Asauchi.|minecraft:iron_sword|topic:bleach_asauchi",
         f"Struck from an Asauchi Billet at a kindled Great Forge, once you have reached Bankai.|{NS}:asauchi_billet|topic:bleach_build_great_forge",
-        f"The Ritual of Surrender trades your sword for a blank one.|{NS}:spirit_lantern|topic:bleach_build_surrender_ring",
+        f"The Ritual of Surrender trades your sword for a blank one.|{NS}:surrender_altar|topic:bleach_build_surrender_shrine",
     ],
     "kojaku": [f"Drawn from the Quincy Cross with the release key. It vanishes when you put it away.|{NS}:quincy_cross|topic:bleach_quincy"],
     "ginrei_kojaku": [f"Your bow becomes it at the second Quincy stage.|{NS}:quincy_cross|topic:bleach_quincy"],
@@ -454,7 +454,7 @@ topics = []
 TOPIC_HOMES = [
     (r"bleach_(welcome|foes)", SERIES, "Overview"),
     (r"bleach_(awakening|reiatsu|paths|one_path|asauchi|skill_tree)", SERIES, "The power"),
-    (r"bleach_(soul_reaper|release|mask|surrender|build_surrender_ring|konso)", SERIES, "Soul Reaper"),
+    (r"bleach_(soul_reaper|release|mask|surrender|build_surrender_shrine|konso)", SERIES, "Soul Reaper"),
     (r"bleach_(imprint|affinity|sword_.*)", SERIES, "Zanpakuto"),
     (r"bleach_quincy", SERIES, "Quincy"),
     (r"bleach_fullbringer", SERIES, "Fullbringer"),
@@ -550,7 +550,7 @@ topic("bleach_asauchi", "Getting an Asauchi", "asauchi", [
     "- The Great Forge: once you have reached Bankai, strike an Asauchi Billet at a kindled Great Forge.",
     "You hold one sword at a time. To change it, perform the Ritual of Surrender.",
     "@link topic:bleach_build_great_forge|The Great Forge",
-    "@link topic:bleach_build_surrender_ring|Ritual of Surrender",
+    "@link topic:bleach_build_surrender_shrine|Ritual of Surrender",
     "@items bleachmod:asauchi bleachmod:asauchi_billet",
 ])
 topic("bleach_reiatsu", "Reiatsu and spiritual pressure", "condensed_reishi", [
@@ -681,9 +681,9 @@ topic("bleach_mask", "The Hollow Mask", "hollow_mask", [
     "@link mob:bleachmod:vasto_horned|The Horned Hollow",
     "@items bleachmod:hollow_mask bleachmod:mask_fragment_charm",
 ])
-topic("bleach_surrender", "Ritual of Surrender", "spirit_lantern", [
-    lang(f"guide.{NS}.build.surrender_ring.what").split("\n")[0],
-    "@link topic:bleach_build_surrender_ring|The ring, layer by layer",
+topic("bleach_surrender", "Ritual of Surrender", "surrender_altar", [
+    lang(f"guide.{NS}.build.surrender_shrine.what").split("\n")[0],
+    "@link topic:bleach_build_surrender_shrine|The shrine, layer by layer",
 ])
 for spirit, sealed, shikai, bankai, tech1, tech2 in SWORDS:
     t1 = ", ".join(lang(f"technique.{NS}.{t}") for t in tech1)
@@ -901,12 +901,15 @@ builds = {
         "- The blocks between may be anything.",
         "@items bleachmod:summoning_brazier minecraft:bone_block bleachmod:spirit_lantern",
     ]),
-    "surrender_ring": ("spirit_lantern", [
-        "# One layer",
-        f"- You kneel in the middle.",
-        f"- {const(IMP, 'SURRENDER_LANTERNS')} Spirit Lanterns, one in each quarter around you, each no more than {const(IMP, 'SURRENDER_LANTERN_RADIUS')} blocks away. The ring in the Handbook puts them {const(IMP, 'SURRENDER_GUIDE_SPREAD')} blocks out on each diagonal.",
-        "- Or kneel on a Reforging Pool instead.",
-        "@items bleachmod:spirit_lantern bleachmod:reforging_pool",
+    "surrender_shrine": ("surrender_altar", [
+        "# Layer by layer, the altar's front to the south",
+        "- Layer 1: a 5 by 5 floor of Ishidatami.",
+        "- Layer 2: the Altar of Surrender one block in from the north edge, facing south. An Incense Burner just south of it, a Meditation Mat south of that. A Vermilion Pillar on each corner.",
+        "- Layer 3: a Vermilion Pillar on each corner.",
+        "- Layer 4: a Spirit Lantern on each corner pillar.",
+        "The altar is placed facing you; the mat goes in front of it. Use the altar empty-handed to see what is missing.",
+        "Lay your sealed sword on the altar, then kneel (sneak) on the mat for 10 seconds. Kneeling on a Reforging Pool with the sword in hand works too.",
+        "@items bleachmod:surrender_altar bleachmod:ishidatami bleachmod:incense_burner bleachmod:meditation_mat bleachmod:vermilion_pillar bleachmod:spirit_lantern bleachmod:reforging_pool",
     ]),
     "great_forge": ("forge_heart", [
         "# Layer by layer, hearth to the north",

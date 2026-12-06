@@ -167,7 +167,7 @@ final class SeireiteiLayouts {
             if (Math.abs(k) <= 12) continue;
             for (int[] p : new int[][] {{k, -m + 2}, {k, m - 2}, {m - 2, k}, {-m + 2, k}}) {
                 b.pillar(p[0], p[1], 1, OUTER_WALL_H - 1, wall);
-                b.set(p[0], 1, p[1], SoulDetail.footing());
+                b.set(p[0], 1, p[1], SiteBlocks.riverStone());
             }
         }
 
@@ -189,7 +189,10 @@ final class SeireiteiLayouts {
                 }
     }
 
-    /** The ground's top block: pale floor everywhere, kerbs along the avenues and the streets. */
+    /**
+     * The ground's top block: pale floor in the wards, ishidatami flagstones on the avenues, the streets and the alley
+     * inside the wall, kerbs along the avenues and the streets.
+     */
     private static BlockState paving(int x, int z, BlockState floor, BlockState kerb) {
         int ax = Math.abs(x);
         int az = Math.abs(z);
@@ -200,6 +203,7 @@ final class SeireiteiLayouts {
         boolean sz = street(az);
         if (sx && !sz && (ax == CELL + 1 || ax == CELL + 6 || ax == 47 + CELL + 1 || ax == 47 + CELL + 6)) return kerb;
         if (sz && !sx && (az == CELL + 1 || az == CELL + 6 || az == 47 + CELL + 1 || az == 47 + CELL + 6)) return kerb;
+        if (ew || south || sx || sz || Math.max(ax, az) > 94 + CELL) return SiteBlocks.ishidatami();
         return floor;
     }
 
@@ -219,7 +223,7 @@ final class SeireiteiLayouts {
         int gh = GATE_H;
         int h = OUTER_WALL_H;
         g.air(-gw, 1, -m - 2, gw, h + 4, -m + 2);
-        for (int x : new int[] {-gw - 2, -gw - 1, gw + 1, gw + 2}) g.fill(x, 1, -m - 1, x, gh + 2, -m + 1, Detail.pineLog(Y));
+        for (int x : new int[] {-gw - 2, -gw - 1, gw + 1, gw + 2}) g.fill(x, 1, -m - 1, x, gh + 2, -m + 1, SiteBlocks.vermilionPillar(Y));
         g.fill(-gw - 2, gh + 1, -m - 2, gw + 2, gh + 2, -m + 2, Detail.strippedPine(Direction.Axis.X));
         g.fill(-gw - 2, gh + 3, -m - 1, gw + 2, h + 1, -m + 1, SiteBlocks.seireiteiWall());
         SoulDetail.orangeRoof(g, -gw - 3, -m - 1, gw + 3, -m + 1, h + 2, 1);
@@ -228,7 +232,7 @@ final class SeireiteiLayouts {
             g.set(x, gh, -m + 2, SoulDetail.hangingLamp());
         }
         for (int sgn : new int[] {-1, 1}) g.fill(sgn * (gw + 3), 1, -m + 2, sgn * (2 * gw + 3), gh, -m + 2, Detail.pinePlanks());
-        g.fill(-gw, 0, -m - 2, gw, 0, -m + 2, SoulDetail.kerb());
+        g.fill(-gw, 0, -m - 2, gw, 0, -m + 2, SiteBlocks.ishidatami());
         for (int x : new int[] {-gw - 4, gw + 4}) {
             SoulDetail.tallToro(g, x, 1, -m - 3);
             SoulDetail.tallToro(g, x, 1, -m + 4);
@@ -253,7 +257,8 @@ final class SeireiteiLayouts {
                 SoulDetail.machiya(h, 3, 4, a.chance(sgn, 9, zc, 0.6));
             }
             for (int z : new int[] {-10, 0, 10}) {
-                Detail.blackPine(a, sgn * 14, z, 4 + Math.floorMod(z, 2), sgn > 0 ? 3 : 1);
+                if (z == 0) SoulDetail.ginkgoTree(a, sgn * 14, z, 9);
+                else Detail.blackPine(a, sgn * 14, z, 4 + Math.floorMod(z, 2), sgn > 0 ? 3 : 1);
                 SoulDetail.tallToro(a, sgn * 5, 1, z);
             }
         }
@@ -272,7 +277,7 @@ final class SeireiteiLayouts {
         SoulDetail.roofedGate(b, z1, 2, 4);
         // the hall
         int hx1 = -14, hx2 = 4, hz1 = -3, hz2 = 4, cx = -5;
-        SoulDetail.hall(b, hx1, hz1, hx2, hz2, 1, 6, 2, 4, Detail.pinePlanks());
+        SoulDetail.hall(b, hx1, hz1, hx2, hz2, 1, 6, 2, 4, SiteBlocks.blackLacquer());
         SoulDetail.shojiBand(b, hx1, hz1, hx2, hz2, 4, 3, 4);
         SoulDetail.doorway(b, cx, 1, hz1, 2, 4);
         b.fill(hx1 + 2, 2, hz1 + 2, hx2 - 2, 2, hz2 - 2, Detail.tatami());
@@ -281,13 +286,15 @@ final class SeireiteiLayouts {
         b.set(cx + 1, 2, 1, Detail.zabuton());
         b.set(cx, 2, 2, SoulDetail.teapot(SOUTH));
         b.set(hx1 + 2, 2, hz2 - 2, Detail.bonsai());
+        b.set(hx1 + 3, 2, hz2 - 2, SiteBlocks.byobu(NORTH));
+        b.set(hx1 + 4, 2, hz2 - 2, SiteBlocks.byobu(NORTH));
         b.set(hx2 - 2, 2, hz2 - 2, SoulDetail.swordStand(NORTH));
         for (int x : new int[] {hx1 + 4, hx2 - 4}) b.set(x, 6, 1, SoulDetail.hangingLamp());
         // the walk from the gate, the kura, the garden
-        line(b, 0, z1, cx, hz1 - 2, 0, SiteBlocks.seireiteiFloor());
-        line(b, 1, z1, cx + 1, hz1 - 2, 0, SiteBlocks.seireiteiFloor());
+        line(b, 0, z1, cx, hz1 - 2, 0, SiteBlocks.ishidatami());
+        line(b, 1, z1, cx + 1, hz1 - 2, 0, SiteBlocks.ishidatami());
         SoulDetail.kura(b.sub(12, 0, 2, Rotation.NONE, salt), 2, 2, 5);
-        Detail.blackPine(b, 14, -5, 5, salt);
+        SoulDetail.mapleTree(b, 14, -5, 6);
         Detail.toro(b, 3, 1, -6);
         Detail.toro(b, -3, 1, -6);
         SoulDetail.tsukubai(b, 8, -5);
@@ -330,7 +337,7 @@ final class SeireiteiLayouts {
      * point-down inside it, and the execution pier running out east over the cliff to the binding post.
      */
     private static void sokyokuHill(Builder b) {
-        BlockState floor = SiteBlocks.seireiteiFloor();
+        BlockState floor = SiteBlocks.ishidatami();
         BlockState grass = SiteBlocks.soulGrass();
         BlockState earth = SiteBlocks.soulDirt();
         BlockState core = SoulDetail.footing();
@@ -360,7 +367,10 @@ final class SeireiteiLayouts {
         int[][] pines = {{-12, -28, 0}, {13, 22, 2}, {-15, 18, 1}, {10, -32, 3}, {-9, 30, 2}, {16, -6, 0}, {-14, -4, 1}, {12, 8, 3}};
         for (int[] p : pines) {
             if (!b.touches(p[0] - 3, p[1] - 3, p[0] + 3, p[1] + 3)) continue;
-            Detail.blackPine(b.sub(p[0], hillHeight(b, p[0], p[1]), p[1], Rotation.NONE, 40 + p[2]), 0, 0, 4 + p[2] % 2, p[2]);
+            Builder t = b.sub(p[0], hillHeight(b, p[0], p[1]), p[1], Rotation.NONE, 40 + p[2]);
+            // every third tree a tall cedar among the pines
+            if (Math.floorMod(p[0] + p[1], 3) == 0) SoulDetail.cedarTree(t, 0, 0, 12 + p[2]);
+            else Detail.blackPine(t, 0, 0, 4 + p[2] % 2, p[2]);
         }
 
         // the stairs: straight flights north and south from the plateau down to the streets, cut through the rock
@@ -373,12 +383,12 @@ final class SeireiteiLayouts {
                 if (y < 1) break;
                 for (int x = -2; x <= 2; x++) {
                     b.fill(x, 1, z, x, y - 1, z, core);
-                    b.set(x, y, z, SiteBlocks.stair(Blocks.STONE_BRICK_STAIRS, up, false));
+                    b.set(x, y, z, SiteBlocks.stair(SiteBlocks.ishidatamiStairs(), up, false));
                     b.air(x, y + 1, z, x, y + 5, z);
                 }
                 for (int x : new int[] {-3, 3}) {
-                    b.fill(x, 1, z, x, y, z, s(Blocks.STONE_BRICKS));
-                    b.set(x, y + 1, z, s(Blocks.STONE_BRICK_WALL));
+                    b.fill(x, 1, z, x, y, z, SiteBlocks.riverStone());
+                    b.set(x, y + 1, z, SiteBlocks.riverStoneWall());
                     if (i % 6 == 0) b.set(x, y + 2, z, Detail.stoneLantern());
                 }
             }
@@ -497,7 +507,7 @@ final class SeireiteiLayouts {
                 // a white pier down to the ground (or to the hill's slope), a lantern hung under the deck
                 int g = Math.max(0, hillHeight(h, x, bz - HILL_Z));
                 b.fill(x, g + 1, bz - 1, x, y0 - 2, bz + 1, white);
-                b.fill(x, g + 1, bz - 1, x, g + 2, bz + 1, SoulDetail.footing());
+                b.fill(x, g + 1, bz - 1, x, g + 2, bz + 1, SiteBlocks.riverStone());
                 b.set(x, y0 + 2, bz - 2, SoulDetail.lamp());
                 b.set(x, y0 + 2, bz + 2, SoulDetail.lamp());
             }
@@ -516,10 +526,11 @@ final class SeireiteiLayouts {
         int W = YARD;
         int D = YARD;
         BlockState wall = SiteBlocks.seireiteiWall();
-        BlockState floor = SiteBlocks.seireiteiFloor();
-        BlockState planks = SiteBlocks.rukonPlanks();
-        BlockState lantern = div == Div.SECOND ? SiteBlocks.spiritLantern() : SoulDetail.lamp();
+        BlockState floor = SiteBlocks.ishidatami();
         boolean grand = div == Div.FIRST;
+        // the First's hall is floored in black lacquer
+        BlockState planks = grand ? SiteBlocks.blackLacquer() : SiteBlocks.rukonPlanks();
+        BlockState lantern = div == Div.SECOND ? SiteBlocks.spiritLantern() : SoulDetail.lamp();
         int R = 8;
         int ringZ = -D + 11;
         int hz1 = ringZ + R + 4;
@@ -544,7 +555,7 @@ final class SeireiteiLayouts {
                 if (Math.abs(x) != W && Math.abs(z) != D) return;
                 double n = b.noise(x, 3, z);
                 if (n < 0.08) b.air(x, 3, z, x, YARD_WALL_H + 3, z);
-                else if (n < 0.2) b.set(x, 3, z, s(Blocks.CRACKED_STONE_BRICKS));
+                else if (n < 0.2) b.set(x, 3, z, SiteBlocks.weatheredPlaster());
             });
         }
         SoulDetail.roofedGate(b, -D, 3, YARD_WALL_H);
@@ -553,12 +564,12 @@ final class SeireiteiLayouts {
 
         // the hall on a pale plinth: engawa, dark posts proud of white walls, shoji, an orange hip roof
         int fy = 2;
-        b.fill(-hw - 2, 1, hz1 - 1, hw + 2, fy - 1, hz2 + 2, SoulDetail.footing());
+        b.fill(-hw - 2, 1, hz1 - 1, hw + 2, fy - 1, hz2 + 2, SiteBlocks.riverStone());
         int ridge = SoulDetail.hall(b, -hw, hz1, hw, hz2, fy, top, 2, 5, planks);
         SoulDetail.shojiBand(b, -hw, hz1, hw, hz2, 5, fy + 2, fy + 4);
         SoulDetail.shojiBand(b, -hw, hz1, hw, hz2, 5, top - 2, top - 2);
         SoulDetail.doorway(b, 0, 1, hz1, fy + 1, fy + 3);
-        SoulDetail.steps(b, -3, 3, hz1 - 2, fy, Blocks.STONE_BRICK_STAIRS, SoulDetail.footing());
+        SoulDetail.steps(b, -3, 3, hz1 - 2, fy, SiteBlocks.ishidatamiStairs(), SiteBlocks.riverStone());
         if (grand) {
             // the First's hall wears gold on its ridge ends and a second, smaller roof over the ridge
             b.fill(-hw + 6, ridge - 1, (hz1 + hz2) / 2 - 1, hw - 6, ridge + 1, (hz1 + hz2) / 2 + 1, wall);
@@ -596,7 +607,7 @@ final class SeireiteiLayouts {
                         b.set(x, fy + 2, z, SoulDetail.reishiLamp());
                         b.set(x, fy + 1, z + 1, s(Blocks.BREWING_STAND));
                     }
-                    default -> b.set(x, fy + 1, z, SoulDetail.swordStand(in));
+                    default -> b.set(x, fy + 1, z, Math.floorMod(z - hz1, 4) == 3 ? SiteBlocks.swordRack(in) : SoulDetail.swordStand(in));
                 }
             }
             b.fill(x, fy + 3, hz1 + 3, x, fy + 3, iz2 - 1, SiteBlocks.slab(Detail.pineSlab(), true));
@@ -605,6 +616,11 @@ final class SeireiteiLayouts {
         }
         b.set(-3, fy + 2, iz2 - 1, lantern);
         b.set(3, fy + 2, iz2 - 1, SoulDetail.teapot(NORTH));
+        if (grand) {
+            // byobu screens at the ends of the dais, the war drums either side of the hall's steps
+            for (int x : new int[] {-6, -5, 5, 6}) b.set(x, fy + 1, iz2, SiteBlocks.byobu(NORTH));
+            for (int x : new int[] {-8, 8}) b.set(x, 1, hz1 - 3, SiteBlocks.taikoDrum(NORTH));
+        }
         for (int x = -hw + 5; x <= hw - 5; x += 5)
             for (int z = hz1 + 4; z <= iz2 - 2; z += 5) b.set(x, top, z, SoulDetail.hangingLamp());
 
@@ -630,7 +646,7 @@ final class SeireiteiLayouts {
             case TENTH -> Math.abs(x) <= 1 ? s(Blocks.PACKED_ICE) : pick(b, x, 0, z, 0.12, s(Blocks.SNOW_BLOCK), 0, floor, floor);
             case ELEVENTH -> {
                 double n = b.noise(x, 0, z);
-                yield n < 0.14 ? s(Blocks.COBBLESTONE) : n < 0.26 ? s(Blocks.GRAVEL) : n < 0.34 ? s(Blocks.CRACKED_STONE_BRICKS)
+                yield n < 0.14 ? SiteBlocks.riverStone() : n < 0.26 ? s(Blocks.GRAVEL) : n < 0.34 ? s(Blocks.COBBLESTONE)
                         : n < 0.42 ? s(Blocks.COARSE_DIRT) : n < 0.46 ? SiteBlocks.mc("black_concrete") : floor;
             }
             case SEVENTH -> Math.abs(x) >= 10 ? pick(b, x, 0, z, 0.85, s(Blocks.GRAVEL), 0.1, s(Blocks.MOSS_BLOCK), floor) : floor;
@@ -684,6 +700,7 @@ final class SeireiteiLayouts {
                         if (!rim && b.chance(x, 1, z, 0.12)) b.set(x, 1, z, s(Blocks.LILY_PAD));
                     });
                     for (int z : new int[] {-13, -9}) b.set(sgn * 11, 1, z, SoulDetail.koiBasin());
+                    SoulDetail.shishiOdoshi(b, sgn * 17, -11, sgn > 0 ? WEST : EAST);
                     b.set(sgn * 14, 1, -3, SoulDetail.footing());
                     b.set(sgn * 14, 2, -3, Detail.bonsai());
                 }
@@ -695,7 +712,7 @@ final class SeireiteiLayouts {
                     b.set(q[0] + 1, 1, q[1], s(Blocks.COBBLESTONE));
                     b.set(q[0], 2, q[1], s(Blocks.MOSSY_COBBLESTONE));
                 }
-                Detail.blackPine(b, 14, -3, 5, 1);
+                SoulDetail.mapleTree(b, 14, -3, 6);
                 Detail.blackPine(b, -14, -15, 5, 3);
                 b.set(-14, 1, -9, SoulDetail.footing());
                 b.set(-14, 2, -9, Detail.bonsai());
@@ -772,8 +789,9 @@ final class SeireiteiLayouts {
                 for (int z = -1; z >= -6; z--) b.set(11, 1, z, SiteBlocks.slab(Detail.pineSlab(), false));
                 b.set(11, 1, -7, Detail.pinePlanks());
                 b.set(12, 1, -7, Detail.pinePlanks());
-                Detail.blackPine(b, -14, -12, 6, 1);
+                SoulDetail.cedarTree(b, -14, -12, 15);
                 b.set(-14, 1, -4, SoulDetail.koiBasin());
+                SoulDetail.shishiOdoshi(b, 9, -9, EAST);
             }
             case SIXTH -> {
                 for (int x : new int[] {-W + 5, W - 5})
@@ -892,11 +910,11 @@ final class SeireiteiLayouts {
 
         // the Chamber
         int x1 = -14, x2 = 14, z1 = -6, z2 = 16, fy = 2, top = 13;
-        c.fill(x1 - 2, 1, z1 - 1, x2 + 2, fy - 1, z2 + 2, SoulDetail.footing());
+        c.fill(x1 - 2, 1, z1 - 1, x2 + 2, fy - 1, z2 + 2, SiteBlocks.riverStone());
         SoulDetail.hall(c, x1, z1, x2, z2, fy, top, 2, 4, floor);
         SoulDetail.shojiBand(c, x1, z1, x2, z2, 4, top - 3, top - 2);
         SoulDetail.doorway(c, 0, 1, z1, fy + 1, fy + 3);
-        SoulDetail.steps(c, -3, 3, z1 - 2, fy, Blocks.STONE_BRICK_STAIRS, SoulDetail.footing());
+        SoulDetail.steps(c, -3, 3, z1 - 2, fy, SiteBlocks.ishidatamiStairs(), SiteBlocks.riverStone());
         plaque(c, 46, z1, top);
         int cz = 6;
         c.columns(x1 + 2, z1 + 2, x2 - 2, z2 - 2, (x, z) -> {
@@ -941,16 +959,16 @@ final class SeireiteiLayouts {
                 pick(k, x, 0, z, 0.6, SiteBlocks.soulGrass(), 0.2, s(Blocks.GRAVEL), s(Blocks.MOSS_BLOCK))));
         SoulDetail.seireiteiWall(k, -W, -W, W, W, 5, 0);
         SoulDetail.roofedGate(k, -W, 2, 5);
-        k.fill(-1, 0, -W, 1, 0, -8, floor);
-        k.fill(-5, 0, -9, 1, 0, -8, floor);
+        k.fill(-1, 0, -W, 1, 0, -8, SiteBlocks.ishidatami());
+        k.fill(-5, 0, -9, 1, 0, -8, SiteBlocks.ishidatami());
 
         // the house
         int x1 = -15, x2 = 5, z1 = -4, z2 = 12, fy = 2, top = 8;
-        k.fill(x1 - 2, 1, z1 - 1, x2 + 2, fy - 1, z2 + 2, SoulDetail.footing());
-        SoulDetail.hall(k, x1, z1, x2, z2, fy, top, 2, 4, Detail.engawa());
+        k.fill(x1 - 2, 1, z1 - 1, x2 + 2, fy - 1, z2 + 2, SiteBlocks.riverStone());
+        SoulDetail.hall(k, x1, z1, x2, z2, fy, top, 2, 4, SiteBlocks.blackLacquer());
         SoulDetail.shojiBand(k, x1, z1, x2, z2, 4, fy + 2, fy + 4);
         SoulDetail.doorway(k, -5, 1, z1, fy + 1, fy + 3);
-        SoulDetail.steps(k, -6, -4, z1 - 3, fy, Blocks.STONE_BRICK_STAIRS, SoulDetail.footing());
+        SoulDetail.steps(k, -6, -4, z1 - 3, fy, SiteBlocks.ishidatamiStairs(), SiteBlocks.riverStone());
         k.fill(x1 + 2, fy + 1, z1 + 2, x2 - 2, fy + 1, z2 - 2, Detail.tatami());
         // the partition: shoji with a fusuma door
         k.fill(-6, fy + 1, z1 + 2, -6, top - 1, z2 - 2, Detail.shoji());
@@ -966,10 +984,14 @@ final class SeireiteiLayouts {
         k.set(-12, fy, 9, s(Blocks.CAMPFIRE));
         k.set(-12, fy + 1, 9, SoulDetail.kettle(NORTH));
         k.set(x1 + 2, fy + 1, z2 - 2, Detail.bonsai());
+        k.set(x1 + 2, fy + 1, 0, SiteBlocks.byobu(EAST));
+        k.set(x1 + 2, fy + 1, 1, SiteBlocks.byobu(EAST));
         // the sword room
         k.set(0, fy + 1, z2 - 2, SoulDetail.banner(6, NORTH));
         for (int x : new int[] {-3, 3}) k.set(x, fy + 1, z2 - 2, SoulDetail.swordStand(NORTH));
         k.set(x2 - 2, fy + 1, z1 + 2, Detail.bonsai());
+        k.set(x2 - 2, fy + 1, 4, SiteBlocks.byobu(WEST));
+        k.set(x2 - 2, fy + 1, 5, SiteBlocks.byobu(WEST));
         for (int x : new int[] {-11, -1})
             for (int z : new int[] {1, 8}) k.set(x, top, z, SoulDetail.hangingLamp());
 
@@ -983,7 +1005,7 @@ final class SeireiteiLayouts {
                 k.set(x, 0, z, s(Blocks.WATER));
                 if (d < 0.8 && k.chance(x, 1, z, 0.07)) k.set(x, 1, z, s(Blocks.LILY_PAD));
             } else if (d <= 1.2) {
-                k.set(x, 0, z, s(Blocks.MOSSY_COBBLESTONE));
+                k.set(x, 0, z, k.chance(x, 0, z, 0.35) ? s(Blocks.MOSSY_COBBLESTONE) : SiteBlocks.riverStone());
             }
         });
         for (int z = pz - 6; z <= pz + 6; z++) {
@@ -996,12 +1018,13 @@ final class SeireiteiLayouts {
             if (az == 6) k.set(px, 1, z, SiteBlocks.slab(Detail.pineSlab(), false));
         }
         for (int[] q : new int[][] {{4, -13}, {4, -7}, {18 - 1, -12}}) k.set(q[0], 1, q[1], SoulDetail.koiBasin());
+        SoulDetail.shishiOdoshi(k, 17, -8, WEST);
 
         SoulDetail.kura(k.sub(13, 0, 8, Rotation.NONE, 181), 2, 2, 5);
         cherry(k, 15, -16 + 1);
         cherry(k, -15, -15);
         cherry(k, -10, -12);
-        Detail.blackPine(k, -16, 16, 5, 1);
+        SoulDetail.mapleTree(k, -16, 16, 6);
         SoulDetail.tallToro(k, -3, 1, -15);
         SoulDetail.tallToro(k, 3, 1, -15);
         SoulDetail.tallToro(k, 4, 1, -2);
@@ -1029,12 +1052,12 @@ final class SeireiteiLayouts {
         int z2 = 14;
         int fy = 2;
         int top = 9;
-        b.fill(x1 - 2, 1, z1 - 1, x2 + 2, fy - 1, z2 + 2, SoulDetail.footing());
+        b.fill(x1 - 2, 1, z1 - 1, x2 + 2, fy - 1, z2 + 2, SiteBlocks.riverStone());
         SoulDetail.hall(b, x1, z1, x2, z2, fy, top, 2, 5, planks);
         SoulDetail.shojiBand(b, x1, z1, x2, z2, 5, fy + 2, fy + 4);
         for (int cx0 : new int[] {-8, 8}) {
             SoulDetail.doorway(b, cx0, 1, z1, fy + 1, fy + 3);
-            SoulDetail.steps(b, cx0 - 1, cx0 + 1, z1 - 2, fy, Blocks.STONE_BRICK_STAIRS, SoulDetail.footing());
+            SoulDetail.steps(b, cx0 - 1, cx0 + 1, z1 - 2, fy, SiteBlocks.ishidatamiStairs(), SiteBlocks.riverStone());
             b.set(cx0 - 2, top, z1 - 1, SoulDetail.hangingLamp());
             b.set(cx0 + 2, top, z1 - 1, SoulDetail.hangingLamp());
         }
@@ -1051,7 +1074,7 @@ final class SeireiteiLayouts {
                 b.set(x, fy + 1, z - 1, Detail.zabuton());
             }
         b.fill(-11, fy + 2, z2 - 1, -4, fy + 4, z2 - 1, SiteBlocks.mc("black_concrete"));
-        for (int z = 0; z <= 8; z += 4) b.set(x1 + 2, fy + 1, z, SoulDetail.swordStand(EAST));
+        for (int z = 0; z <= 8; z += 4) b.set(x1 + 2, fy + 1, z, SiteBlocks.swordRack(EAST));
         b.dummy(-13, fy + 1, 11, NORTH);
         b.dummy(-2, fy + 1, 11, NORTH);
         for (int x : new int[] {-12, -4})
@@ -1077,7 +1100,7 @@ final class SeireiteiLayouts {
         for (int x : new int[] {-W + 3, W - 3}) SoulDetail.tallToro(b, x, 1, z1 - 3);
         for (int x : new int[] {-3, 3}) SoulDetail.tallToro(b, x, 1, -W + 3);
         Detail.blackPine(b, -W + 3, -W + 4, 5, 1);
-        Detail.blackPine(b, W - 3, -W + 4, 6, 3);
+        SoulDetail.mapleTree(b, W - 3, -W + 4, 6);
     }
 
     /**
@@ -1097,13 +1120,13 @@ final class SeireiteiLayouts {
                 b.set(x, 0, z, s(Blocks.WATER));
                 if (b.chance(x, 1, z, 0.08) && d < 6) b.set(x, 1, z, s(Blocks.LILY_PAD));
             } else if (d <= 8) {
-                b.set(x, 0, z, s(Blocks.MOSSY_COBBLESTONE));
+                b.set(x, 0, z, b.chance(x, 0, z, 0.35) ? s(Blocks.MOSSY_COBBLESTONE) : SiteBlocks.riverStone());
             } else if (d <= 16) {
                 b.set(x, 0, z, pick(b, x, 0, z, 0.7, SiteBlocks.soulGrass(), 0.2, s(Blocks.MOSS_BLOCK), s(Blocks.GRAVEL)));
             }
         });
         // the walk from the side gates to the bridge
-        for (int sgn : new int[] {-1, 1}) b.fill(sgn * 8, 0, -1, sgn * 18, 0, 1, SiteBlocks.seireiteiFloor());
+        for (int sgn : new int[] {-1, 1}) b.fill(sgn * 8, 0, -1, sgn * 18, 0, 1, SiteBlocks.ishidatami());
         for (int x = -7; x <= 7; x++) {
             int ax = Math.abs(x);
             int y = ax >= 5 ? 1 : 2;
@@ -1116,11 +1139,12 @@ final class SeireiteiLayouts {
         }
         for (int[] q : new int[][] {{-12, -12}, {12, -12}, {-12, 12}}) cherry(b, q[0], q[1]);
         Detail.blackPine(b, -15, 5, 5, 1);
-        Detail.blackPine(b, 15, -5, 6, 3);
+        SoulDetail.ginkgoTree(b, 15, -5, 10);
+        SoulDetail.shishiOdoshi(b, -6, -5, EAST);
         for (int[] q : new int[][] {{-10, -4}, {10, 4}, {0, -11}}) SoulDetail.tallToro(b, q[0], 1, q[1]);
         SoulDetail.azumaya(b, 12, 12, 0);
         b.set(12, 1, 12, SoulDetail.teapot(NORTH));
-        Detail.steppingStones(b, 8, 4, 11, 9, SiteBlocks.seireiteiFloor());
+        Detail.steppingStones(b, 8, 4, 11, 9, SiteBlocks.ishidatami());
         SoulDetail.tsukubai(b, 9, 14);
         b.set(-5, 1, 9, SoulDetail.koiBasin());
         b.set(5, 1, -9, SoulDetail.koiBasin());

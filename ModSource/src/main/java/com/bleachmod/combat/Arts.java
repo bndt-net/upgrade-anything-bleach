@@ -82,7 +82,9 @@ final class Arts {
         Vec3 dir = away.lengthSqr() < 1.0E-4 ? Techniques.flatLook(player) : away.normalize();
         Vec3 behind = target.position().add(dir.scale(target.getBbWidth() / 2 + 0.9));
         AABB box = player.getBoundingBox().move(behind.subtract(start));
-        Vec3 to = level.noCollision(player, box) ? behind : start.add(Abilities.clearPath(player, dir, start.distanceTo(target.position())));
+        // No room at its back: the nearest footing on the way to it (FlashStep), or no step at all.
+        Vec3 to = level.noCollision(player, box) ? behind
+                : start.add(FlashStep.offsetOrStay(player, dir, start.distanceTo(target.position()) - (target.getBbWidth() / 2 + 0.6)));
         float yaw = (float) Math.toDegrees(Math.atan2(-(target.getX() - to.x), target.getZ() - to.z));
         player.teleportTo(level, to.x, to.y, to.z, Set.<Relative>of(), yaw, player.getXRot(), false);
         player.resetFallDistance();
@@ -196,7 +198,7 @@ final class Arts {
     /** Zangetsu Shikai, Rushing Cut: a flash step along the look, cutting everything on the way. */
     static void rushingCut(ServerPlayer player, ServerLevel level) {
         Vec3 start = player.position();
-        Vec3 offset = Abilities.clearPath(player, player.getLookAngle(), CombatStats.RUSHING_CUT_DISTANCE);
+        Vec3 offset = FlashStep.offsetOrStay(player, player.getLookAngle(), CombatStats.RUSHING_CUT_DISTANCE);
         Vec3 chestFrom = chest(player);
         for (LivingEntity target : Techniques.onLine(player, chestFrom, chestFrom.add(player.getLookAngle().scale(offset.length() + 1)), 0.8)) {
             Techniques.hurt(player, target, CombatStats.RUSHING_CUT_DAMAGE);

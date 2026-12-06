@@ -2,8 +2,9 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 1149537303,
-    "separation": 16,
-    "spacing": 39,
+    "separation": 15,
+    "spacing": 37,
+    "frequency": 0.99,
     "exclusion_zone": {
       "other_set": "bleachmod:las_noches_origin",
       "chunk_count": 9

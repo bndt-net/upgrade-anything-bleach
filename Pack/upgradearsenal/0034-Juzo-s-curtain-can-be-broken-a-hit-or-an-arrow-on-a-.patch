@@ -1,0 +1,287 @@
+From 5b713a04dc18438885e54e959d01e19cd7aa4fe1 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 14:08:33 -0800
+Subject: [PATCH 34/53] Juzo's curtain can be broken: a hit or an arrow on a
+ stake brings it down
+
+Juzo Kumiya's stake curtain promised "break a stake and it falls", but the
+stakes are invisible armour stands and vanilla ArmorStand.hurtServer refuses
+every hit on an invisible stand, so nothing could ever break one and the
+curtain always ran its full ten seconds. A melee hit (AttackEntityEvent) or a
+projectile (ProjectileImpactEvent) on a stake now breaks it, with no armour
+stand or end rod drop.
+
+Self-tests: Juzo's curtain left alone, hit and shot; every rollable
+technique's four moves against a cursed-site veil (domains open it, other
+moves damage the wall, nobody slips out); Boogie Woogie clapping out through
+the veil with a target outside.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/DungeonsTest.java | 103 +++++++++++++++++-
+ .../java/com/upgradearsenal/Menagerie.java    |  10 +-
+ .../com/upgradearsenal/MenagerieFoes.java     |  16 +++
+ .../com/upgradearsenal/MenagerieTest.java     |  50 +++++++++
+ 4 files changed, 177 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/DungeonsTest.java b/src/main/java/com/upgradearsenal/DungeonsTest.java
+index 97d759b..e08d80f 100644
+--- a/src/main/java/com/upgradearsenal/DungeonsTest.java
++++ b/src/main/java/com/upgradearsenal/DungeonsTest.java
+@@ -102,6 +102,7 @@ final class DungeonsTest {
+             d.gift = "limitless";
+             d.renown = 0;
+             life(l, fake);
++            everyArt(l, fake);
+         } catch (Throwable t) {
+             ok("life", false, t.toString());
+             UpgradeArsenal.LOG.error("SELFTEST exception", t);
+@@ -1000,5 +1001,105 @@ final class DungeonsTest {
+                         + ", chests " + chests + "/" + p.chests.size() + ", saved piece equal " + trip + ", ground just outside differs by at most "
+                         + worst + " (more than 4 at " + steep + " of " + samples + "), referenced in " + refs + "/" + chunks + " chunks, " + ms / Math.max(1, chunks) + " ms per chunk with terrain");
+     }
+-
++    /**
++     * Every cursed technique against a standing veil, cast through the real pipeline: its four moves from just inside the
++     * wall, looking at it. A domain must tear the veil open; anything else must count as a blow; the caster must stay
++     * held and nothing may throw.
++     */
++    private static void everyArt(ServerLevel l, ServerPlayer p) {
++        BlockPos origin = new BlockPos(p.getBlockX() - 900, -61, p.getBlockZ() + 900);
++        DungeonSite s = build(DungeonKind.SCHOOL_GRADE_3, 4321, origin);
++        if (s == null) {
++            ok("every art", false, "no site");
++            return;
++        }
++        DungeonVeil.TEST.add(p);
++        PlayerData d = PlayerData.get(p);
++        String skills = d.skills;
++        int max = d.maxEnergy;
++        try {
++            for (Arts.Art art : Arts.all()) {
++                if (!Arts.rollable(art)) continue;
++                d.path = "energy";
++                d.gift = art.id();
++                d.skills = "m2,m3,ult";
++                d.maxEnergy = 2000;
++                StringBuilder out = new StringBuilder();
++                boolean good = true;
++                List<Arts.Move> moves = List.of(art.m1(), art.m2(), art.m3(), art.ult());
++                for (int i = 0; i < 4; i++) {
++                    Arts.Move m = moves.get(i);
++                    free(s);
++                    enter(s, p);
++                    p.setHealth(p.getMaxHealth());
++                    put(p, s.centre().add(0, s.radius() - 5, 0));
++                    p.setXRot(-90);
++                    p.setYRot(0);
++                    for (Arts.Move any : moves) Arts.setCooldown(p, any, 0);
++                    tick(2);
++                    d.energy = 20000;
++                    d.selected = i;
++                    String result;
++                    try {
++                        boolean fired = Arts.cast(l, p);
++                        tick(2);
++                        Scheduler.fastForward(10);
++                        tick(2);
++                        double taken = s.veiled() ? s.wallTaken(DungeonVeil.now(l)) : -1;
++                        boolean held = s.veiled() ? s.trapped.contains(p.getUUID()) && s.inside(p.position()) : true;
++                        // the veil's own rule (DungeonVeil.domain): a move named "Domain Expansion..." tears it open; any other
++                        // move, a domain in all but name included (Copy's Full Manifestation), is a blow that may or may not break it
++                        boolean domain = m.name().startsWith("Domain Expansion");
++                        result = !fired ? "refused" : !s.veiled() ? "OPEN" : String.format("hit %.1f", taken);
++                        if (fired && domain && s.veiled()) good = false;
++                        if (fired && !domain && s.veiled() && taken <= 0) good = false;
++                        if (!held) {
++                            good = false;
++                            result += " ESCAPED";
++                        }
++                    } catch (Throwable t) {
++                        good = false;
++                        result = "threw " + t;
++                        UpgradeArsenal.LOG.error("SELFTEST exception", t);
++                    }
++                    out.append(m.name()).append(": ").append(result).append("; ");
++                    Scheduler.fastForward(400);
++                }
++                ok("veil vs " + art.id(), good, out.toString());
++            }
++            // Boogie Woogie's own way out, cast for real: clap at something beyond the wall.
++            d.gift = "boogie";
++            d.skills = "m2,m3,ult";
++            for (int k = 0; k < 2; k++) {
++                free(s);
++                enter(s, p);
++                Vec3 inside = s.centre().add(0, s.radius() - 4, 0);
++                put(p, inside);
++                tick(2);
++                net.minecraft.world.entity.animal.pig.Pig pig = net.minecraft.world.entity.EntityTypes.PIG.create(l, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
++                Vec3 out = s.centre().add(0, s.radius() + 5 + k * 6, 0);
++                pig.snapTo(out.x, out.y, out.z, 0f, 0f);
++                pig.setNoAi(true);
++                pig.setNoGravity(true);
++                l.addFreshEntity(pig);
++                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, pig.position().add(0, 0.4, 0));
++                Arts.setCooldown(p, Arts.byId("boogie").m1(), 0);
++                d.energy = 20000;
++                d.selected = 0;
++                boolean fired = Arts.cast(l, p);
++                Vec3 after = p.position();
++                tick(k == 0 ? 1 : 3);
++                boolean free = !s.trapped.contains(p.getUUID()) && !s.inside(p.position());
++                ok("veil boogie woogie clap out" + (k == 0 ? "" : " (veil ticks late)"), fired && free && s.veiled() && s.inside(pig.position()),
++                        "fired " + fired + ", moved to " + after + ", now " + p.position() + ", free " + free + ", pig inside " + s.inside(pig.position()));
++                pig.discard();
++            }
++        } finally {
++            d.skills = skills;
++            d.maxEnergy = max;
++            for (Arts.Art art : Arts.all()) for (Arts.Move m : List.of(art.m1(), art.m2(), art.m3(), art.ult())) Arts.setCooldown(p, m, 0);
++            free(s);
++            DungeonVeil.TEST.remove(p);
++        }
++    }
+ }
+diff --git a/src/main/java/com/upgradearsenal/Menagerie.java b/src/main/java/com/upgradearsenal/Menagerie.java
+index 72d90d0..3af8c6c 100644
+--- a/src/main/java/com/upgradearsenal/Menagerie.java
++++ b/src/main/java/com/upgradearsenal/Menagerie.java
+@@ -285,9 +285,17 @@ public final class Menagerie {
+         else MenagerieMoves.EYES.put(p.getUUID(), p.level().getGameTime() + 120);
+     }
+ 
+-    /** Snowballs break the kiln's wind-ups. */
++    /** Juzo's curtain stakes break to a hit (vanilla ignores hits on invisible armour stands). */
++    @SubscribeEvent
++    public static void onAttack(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
++        if (event.getEntity().level().isClientSide()) return;
++        if (MenagerieFoes.breakStake(event.getTarget())) event.setCanceled(true);
++    }
++
++    /** Snowballs break the kiln's wind-ups; any projectile breaks one of Juzo's curtain stakes. */
+     @SubscribeEvent
+     public static void onImpact(ProjectileImpactEvent event) {
++        if (event.getRayTraceResult() instanceof EntityHitResult stake && !stake.getEntity().level().isClientSide() && MenagerieFoes.breakStake(stake.getEntity())) return;
+         if (!(event.getProjectile() instanceof Snowball) || !(event.getRayTraceResult() instanceof EntityHitResult hit)) return;
+         if (!(hit.getEntity() instanceof CreatureEntity e) || !e.def().id.equals("curse_kiln") || e.level().isClientSide()) return;
+         CreatureMoves.Move m = e.currentMove();
+diff --git a/src/main/java/com/upgradearsenal/MenagerieFoes.java b/src/main/java/com/upgradearsenal/MenagerieFoes.java
+index f02fd70..9206b54 100644
+--- a/src/main/java/com/upgradearsenal/MenagerieFoes.java
++++ b/src/main/java/com/upgradearsenal/MenagerieFoes.java
+@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.world.BossEvent;
+ import net.minecraft.world.effect.MobEffects;
++import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.EntitySpawnReason;
+ import net.minecraft.world.entity.EntityTypes;
+ import net.minecraft.world.entity.EquipmentSlot;
+@@ -32,6 +33,8 @@ final class MenagerieFoes {
+     private MenagerieFoes() {}
+ 
+     static final List<String> HUMANS = List.of("haruta", "juzo", "kechizu", "eso", "miguel");
++    /** Juzo's curtain stakes. They are invisible armour stands, which vanilla never lets anything hurt, so a hit is handled here. */
++    static final String STAKE_TAG = "upgradearsenal.stake";
+     static final List<String> BOSSES = List.of("choso", "kenjaku", "uraume", "naoya_spirit", "naoya_skull");
+ 
+     static final int LILAC = 0xC8A0E8, APRON = 0x4A78B8, TURQ = 0x3FB8B0, WING = 0xB0283A, ROPE = 0xE0A040;
+@@ -141,6 +144,7 @@ final class MenagerieFoes {
+             s.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.END_ROD));
+             s.addTag(Abilities.TEMP_TAG);
+             s.addTag(Fx.FX_TAG);
++            s.addTag(STAKE_TAG);
+             if (l.addFreshEntity(s)) stakes.add(s);
+         }
+         Vfx.world(l, Vfx.DOME, c, null, 10f, 200, 0x10182A, APRON, null);
+@@ -684,6 +688,18 @@ final class MenagerieFoes {
+         return Disasters.def(id) == null ? null : Disasters.spawn(l, at, id, yaw);
+     }
+ 
++    /**
++     * A melee hit or a projectile on one of Juzo's stakes breaks it (the curtain then falls on its next check). Vanilla
++     * refuses all damage to an invisible armour stand, so before this the curtain could not be broken at all.
++     */
++    static boolean breakStake(Entity hit) {
++        if (!(hit instanceof ArmorStand s) || !s.entityTags().contains(STAKE_TAG) || s.isRemoved() || !(s.level() instanceof ServerLevel l)) return false;
++        Vfx.world(l, Vfx.SHARDS, s.position().add(0, 1.6, 0), null, 1.2f, 10, APRON, 0xFFFFFF, null);
++        Fx.sound(l, s.position(), SoundEvents.WOOD_BREAK, 1.2f, 0.8f);
++        s.discard(); // no armour stand or end rod drops
++        return true;
++    }
++
+     /** Leftover helpers of a fight (stakes) near a point: for the self-test. */
+     static int stakes(ServerLevel l, Vec3 c) {
+         return l.getEntitiesOfClass(ArmorStand.class, new AABB(c, c).inflate(24), s -> s.entityTags().contains(Fx.FX_TAG)).size();
+diff --git a/src/main/java/com/upgradearsenal/MenagerieTest.java b/src/main/java/com/upgradearsenal/MenagerieTest.java
+index 704da62..eedf624 100644
+--- a/src/main/java/com/upgradearsenal/MenagerieTest.java
++++ b/src/main/java/com/upgradearsenal/MenagerieTest.java
+@@ -43,6 +43,7 @@ final class MenagerieTest {
+             pool(l);
+             humans(l, fake, home);
+             luck(l, fake, home);
++            curtain(l, fake, home);
+             drops(l, fake, home);
+             guarantees(l, fake);
+             hatching(l, fake, home);
+@@ -178,6 +179,55 @@ final class MenagerieTest {
+         check("humans' moves", all, sb.isEmpty() ? "every move strikes once, lands and ends" : sb.toString());
+     }
+ 
++    /** Juzo's stake curtain: it holds on its own, and one hit on a stake (melee or arrow) brings it down, with no drops. */
++    private static void curtain(ServerLevel l, ServerPlayer fake, Vec3 home) {
++        StringBuilder sb = new StringBuilder();
++        boolean all = true;
++        for (int round = 0; round < 3; round++) {
++            CreatureEntity e = Disasters.spawn(l, home.add(3, 0, 0), "juzo", 90f);
++            for (int i = 0; i <= e.def().spawnTicks + 1; i++) e.serverTick(l);
++            Mob dummy = EntityTypes.ZOMBIE.create(l, EntitySpawnReason.MOB_SUMMONED);
++            dummy.snapTo(home.x, home.y, home.z, -90f, 0f);
++            dummy.setNoAi(true);
++            l.addFreshEntity(dummy);
++            e.forcedTarget = dummy;
++            e.setTarget(dummy);
++            int at = e.def().moveIndex("stake_curtain");
++            CreatureMoves.Move m = e.def().moves.get(at);
++            e.startMove(at);
++            for (int t = 0; t <= m.windup() + 1; t++) e.serverTick(l);
++            e.setNoAi(true);
++            List<net.minecraft.world.entity.decoration.ArmorStand> stakes = l.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class,
++                    e.getBoundingBox().inflate(24), s -> s.entityTags().contains(Fx.FX_TAG));
++            int up = stakes.size();
++            String how = round == 0 ? "left alone" : round == 1 ? "hit" : "shot";
++            if (round == 1 && !stakes.isEmpty()) {
++                fake.snapTo(stakes.get(0).getX() + 1.5, stakes.get(0).getY(), stakes.get(0).getZ(), 90f, 0f);
++                fake.attack(stakes.get(0));
++            } else if (round == 2 && !stakes.isEmpty()) {
++                var arrow = EntityTypes.ARROW.create(l, EntitySpawnReason.MOB_SUMMONED);
++                var s0 = stakes.get(0);
++                arrow.snapTo(s0.getX() - 3, s0.getY() + 1, s0.getZ(), 0f, 0f);
++                arrow.setOwner(fake);
++                arrow.setDeltaMovement(2.5, 0, 0);
++                l.addFreshEntity(arrow);
++                for (int t = 0; t < 4; t++) arrow.tick();
++                arrow.discard();
++            }
++            Scheduler.fastForward(25);
++            int left = MenagerieFoes.stakes(l, e.position());
++            int drops = l.getEntitiesOfClass(ItemEntity.class, e.getBoundingBox().inflate(24)).size();
++            boolean ok = up >= 3 && (round == 0 ? left == up : left == 0) && drops == 0;
++            all &= ok;
++            sb.append(how).append(": ").append(up).append(" stakes, ").append(left).append(" standing a second later, ").append(drops).append(" drops; ");
++            Scheduler.fastForward(220);
++            e.discard();
++            dummy.discard();
++        }
++        check("juzo's curtain breaks", all, sb.toString());
++        clear(l, home);
++    }
++
+     private static void luck(ServerLevel l, ServerPlayer fake, Vec3 home) {
+         CreatureEntity h = Disasters.spawn(l, home.add(4, 0, 0), "haruta", 0f);
+         for (int i = 0; i <= h.def().spawnTicks + 1; i++) h.serverTick(l);
+-- 
+2.49.0.windows.1
+

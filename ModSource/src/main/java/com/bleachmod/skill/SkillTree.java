@@ -1,13 +1,22 @@
 package com.bleachmod.skill;
 
+import static com.bleachmod.skill.SkillBranch.ADJUCHAS;
 import static com.bleachmod.skill.SkillBranch.ARRANCAR;
-import static com.bleachmod.skill.SkillBranch.CROSS;
+import static com.bleachmod.skill.SkillBranch.ASAUCHI;
+import static com.bleachmod.skill.SkillBranch.BANKAI;
+import static com.bleachmod.skill.SkillBranch.BEAST;
+import static com.bleachmod.skill.SkillBranch.BLUT;
+import static com.bleachmod.skill.SkillBranch.CLAD;
+import static com.bleachmod.skill.SkillBranch.COMPLETED;
 import static com.bleachmod.skill.SkillBranch.FULLBRING;
 import static com.bleachmod.skill.SkillBranch.HAKUDA;
 import static com.bleachmod.skill.SkillBranch.HOHO;
 import static com.bleachmod.skill.SkillBranch.HOLLOW;
 import static com.bleachmod.skill.SkillBranch.KIDO;
 import static com.bleachmod.skill.SkillBranch.QUINCY;
+import static com.bleachmod.skill.SkillBranch.RESURRECCION;
+import static com.bleachmod.skill.SkillBranch.SHIKAI;
+import static com.bleachmod.skill.SkillBranch.VOLLSTANDIG;
 import static com.bleachmod.skill.SkillBranch.ZANJUTSU;
 import static com.bleachmod.skill.SkillStat.ARRANCAR_REGEN;
 import static com.bleachmod.skill.SkillStat.ARROW_COST;
@@ -21,12 +30,13 @@ import static com.bleachmod.skill.SkillStat.CERO_DAMAGE;
 import static com.bleachmod.skill.SkillStat.CLAD_ARMOR;
 import static com.bleachmod.skill.SkillStat.DANKU;
 import static com.bleachmod.skill.SkillStat.DESCORRER_COOLDOWN;
-import static com.bleachmod.skill.SkillStat.DEVOUR;
 import static com.bleachmod.skill.SkillStat.DEVOUR_GAIN;
 import static com.bleachmod.skill.SkillStat.FLASH_COOLDOWN;
 import static com.bleachmod.skill.SkillStat.FLASH_COST;
 import static com.bleachmod.skill.SkillStat.FLASH_RANGE;
+import static com.bleachmod.skill.SkillStat.FORM_GUARD;
 import static com.bleachmod.skill.SkillStat.FORM_MELEE;
+import static com.bleachmod.skill.SkillStat.FORM_SPEED;
 import static com.bleachmod.skill.SkillStat.FULLBRING_DAMAGE;
 import static com.bleachmod.skill.SkillStat.GONZUI;
 import static com.bleachmod.skill.SkillStat.HEALTH;
@@ -35,6 +45,7 @@ import static com.bleachmod.skill.SkillStat.HOLLOW_REGEN;
 import static com.bleachmod.skill.SkillStat.IAIDO;
 import static com.bleachmod.skill.SkillStat.IMPRINT_GAIN;
 import static com.bleachmod.skill.SkillStat.INSTINCT;
+import static com.bleachmod.skill.SkillStat.JINZEN_REGEN;
 import static com.bleachmod.skill.SkillStat.KNOCKBACK_RESIST;
 import static com.bleachmod.skill.SkillStat.LICHT_REGEN_ARROWS;
 import static com.bleachmod.skill.SkillStat.MASKED_SPEED;
@@ -42,12 +53,15 @@ import static com.bleachmod.skill.SkillStat.MASK_UPKEEP;
 import static com.bleachmod.skill.SkillStat.MELEE_KNOCKBACK;
 import static com.bleachmod.skill.SkillStat.MINING;
 import static com.bleachmod.skill.SkillStat.NONE;
+import static com.bleachmod.skill.SkillStat.OWN_FULLBRING;
 import static com.bleachmod.skill.SkillStat.REACH;
 import static com.bleachmod.skill.SkillStat.REIATSU_MAX;
 import static com.bleachmod.skill.SkillStat.REIATSU_REGEN;
 import static com.bleachmod.skill.SkillStat.REISHI_GATHER;
 import static com.bleachmod.skill.SkillStat.RELEASE_UPKEEP;
 import static com.bleachmod.skill.SkillStat.SAFE_FALL;
+import static com.bleachmod.skill.SkillStat.SEALED_DAMAGE;
+import static com.bleachmod.skill.SkillStat.SEALED_SPEED;
 import static com.bleachmod.skill.SkillStat.SEELE_DAMAGE;
 import static com.bleachmod.skill.SkillStat.SHUNKO_COST;
 import static com.bleachmod.skill.SkillStat.SHUNKO_DAMAGE;
@@ -70,6 +84,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import com.bleachmod.progression.Stage;
+
 /**
  * THE table: every node, its place on the tree screen, its ranks, costs, level gate, prerequisites and effect, and
  * every other number of the skill tree (points curve, reset price, keystone timings). Design/SkillTree.md explains
@@ -78,7 +94,8 @@ import java.util.Map;
  * line in that form). COMMON class.
  *
  * <p>Grid: x / y in node units (the screen spaces them 56 x 54), y = -1 is the row of branch seals, y grows down.
- * Ids are saved in player data: never rename one.
+ * Ids are saved in player data: never rename one. A node may move to another branch or change its name, prerequisites
+ * and gates; {@link Skills#repair} refunds whatever an old save holds that the table no longer allows.
  */
 public final class SkillTree {
     // ------------------------------------------------------------------ points and reset
@@ -126,6 +143,21 @@ public final class SkillTree {
     /** Shunkō: wind burst damage and cost change. */
     public static final double SHUNKO_DAMAGE_PER = 0.30;
     public static final double SHUNKO_COST_PER = -0.30;
+    /** Jinzen: how far counts as standing still (blocks a second); Kaidō uses the same. */
+    public static final double JINZEN_STILL = 0.15;
+    /** Bankai Burst: radius, damage, how far foes are thrown, cooldown (ticks). */
+    public static final double BANKAI_BURST_RADIUS = 5.0;
+    public static final float BANKAI_BURST_DAMAGE = 8f;
+    public static final double BANKAI_BURST_KNOCKBACK = 1.2;
+    public static final int BANKAI_BURST_COOLDOWN = 600;
+    /** Inner World (Asauchi keystone): health share, Resistance length and level, cooldown (ticks). */
+    public static final float SPIRIT_HEALTH = 0.25f;
+    public static final int SPIRIT_TICKS = 100;
+    public static final int SPIRIT_AMPLIFIER = 0;
+    public static final int SPIRIT_COOLDOWN = 1800;
+    /** Call the Name (Shikai keystone): how long after a release (ticks) melee blows deal more, and how much more. */
+    public static final int NAME_TICKS = 120;
+    public static final float NAME_BONUS = 0.15f;
     /** Hollow Instinct: health share under which it works. */
     public static final float INSTINCT_HEALTH = 0.5f;
     /** Bōsō: health left, Strength and Regeneration length, cooldown. */
@@ -144,6 +176,35 @@ public final class SkillTree {
     public static final float GONZUI_COST = 0.20f;
     /** High-Speed Regeneration (Hollow path): ticks without being hurt before it heals. */
     public static final int AR_REGEN_DELAY = 100;
+    /** Ginrei Kojaku (Quincy keystone): every Nth Heilig Pfeil in a row on the same foe deals this much more. */
+    public static final int KOJAKU_EVERY = 5;
+    public static final float KOJAKU_BONUS = 0.10f;
+    /** Sklaverei (Quincy keystone, Letzt Stil): entering Vollstandig pulls the Reishi out of the foes around. */
+    public static final double SKLAVEREI_RADIUS = 6.0;
+    public static final float SKLAVEREI_DAMAGE = 4f;
+    public static final float SKLAVEREI_GAIN = 5f;
+    public static final float SKLAVEREI_MAX = 30f;
+    /** Cooldown (ticks) of the three release keystones of the other paths (Sklaverei, True Fullbring, Release Roar). */
+    public static final int RELEASE_KEY_COOLDOWN = 1200;
+    /** Fragment Hunter (Fullbringer keystone): Reiatsu back for each Hollow killed. */
+    public static final float HUNT_REIATSU = 8f;
+    /** Own Fullbring, per rank in a form: Cross of Scaffold's reach, Brazo Derecha's toughness, Dirty Boots' speed. */
+    public static final double OWN_SCAFFOLD_REACH = 0.25;
+    public static final double OWN_GIANT_TOUGHNESS = 1.0;
+    public static final double OWN_BOOTS_SPEED = 0.04;
+    /** True Fullbring (keystone): entering the Completed form heals and shields. */
+    public static final float TRUE_HEAL = 4f;
+    public static final int TRUE_TICKS = 200;
+    /** Ravenous (Hollow keystone): health a Hollow kill gives back while under half health. */
+    public static final float RAVENOUS_HEAL = 4f;
+    /** Pesquisa (Hollow keystone): every period, foes within the radius glow. */
+    public static final int PESQUISA_PERIOD = 100;
+    public static final double PESQUISA_RADIUS = 32;
+    public static final int PESQUISA_GLOW_TICKS = 60;
+    /** Release Roar (Hollow keystone): entering Resurreccion. */
+    public static final double ROAR_RADIUS = 6.0;
+    public static final float ROAR_DAMAGE = 6f;
+    public static final int ROAR_SLOW_TICKS = 60;
 
     // ------------------------------------------------------------------ node record
 
@@ -156,9 +217,11 @@ public final class SkillTree {
 
     /**
      * One node. {@code cost} is per rank; {@code requires} lists nodes that need at least one rank; nodes sharing a
-     * non-empty {@code group} are alterations (one of them only). {@code args} are extra numbers for the description.
+     * non-empty {@code group} are alterations (one of them only). {@code minStage} is the path stage it waits for
+     * ({@link Stage}, 0 = none; Creative skips it as it skips the level). {@code inRelease} is the sword release (0 sealed,
+     * 1 Shikai, 2 Bankai) the node's stats count in, or -1 for always. {@code args} are extra numbers for the description.
      */
-    public record Node(String id, SkillBranch branch, int x, int y, int maxRank, int cost, int minLevel,
+    public record Node(String id, SkillBranch branch, int x, int y, int maxRank, int cost, int minLevel, int minStage, int inRelease,
                        List<Effect> effects, List<String> requires, String group, boolean keystone, Fmt fmt,
                        List<String> args) {
         /** Lang key of the name; {@code key() + ".desc"} is the description. */
@@ -211,6 +274,17 @@ public final class SkillTree {
         return r == Math.rint(r) ? Long.toString(Math.round(r)) : String.format(Locale.ROOT, "%s", r);
     }
 
+    /**
+     * Icons the Artist has not drawn yet ({@code ModSource/tools/textures/skill_icons.py}): the texture each new node or
+     * seal borrows meanwhile. Remove an entry once {@code textures/gui/skill/<id>.png} exists. Empty: every icon is drawn.
+     */
+    private static final Map<String, String> ICON_STAND_IN = Map.of();
+
+    /** The texture name (under {@code textures/gui/skill/}) for a node id or a {@code seal_<branch>} name. */
+    public static String icon(String name) {
+        return ICON_STAND_IN.getOrDefault(name, name);
+    }
+
     private static String sec(int ticks) {
         return num(ticks / 20.0);
     }
@@ -225,7 +299,8 @@ public final class SkillTree {
     private static final Map<SkillStat, List<Node>> BY_STAT = new EnumMap<>(SkillStat.class);
 
     static {
-        // Hoho (movement), x -7..-5
+        // Zankensoki: the four arts, every path. Each column runs from its basic node (row 0) to its keystone (row 4).
+        // Hoho (movement), x -7..-5. Senka (x_senka, an old id) is the Shunpo strike, so it is Hoho's second master node.
         add(n("hh_swift", HOHO, -6, 0, 3, 1, 0, SPEED, 0.03).pct());
         add(n("hh_landing", HOHO, -7, 1, 2, 1, 0, SAFE_FALL, 3).req("hh_swift").num());
         add(n("hh_cost", HOHO, -5, 1, 3, 1, 5, FLASH_COST, -0.08).req("hh_swift").pct());
@@ -233,10 +308,10 @@ public final class SkillTree {
         add(n("hh_quick", HOHO, -6, 2, 2, 1, 10, FLASH_COOLDOWN, -0.10).req("hh_cost").pct());
         add(n("hh_range", HOHO, -5, 2, 2, 1, 15, FLASH_RANGE, 1).req("hh_cost").num());
         add(n("hh_utsusemi", HOHO, -6, 4, 1, 3, 30, NONE, 0).req("hh_quick").key(sec(UTSUSEMI_WINDOW), sec(UTSUSEMI_COOLDOWN)));
+        add(n("x_senka", HOHO, -5, 4, 1, 2, 20, NONE, 0).req("hh_range").key(sec(SENKA_WINDOW), pct(SENKA_BONUS)));
 
         // Zanjutsu (swordsmanship), x -3..-1
         add(n("zj_basics", ZANJUTSU, -2, 0, 3, 1, 0, SWORD_DAMAGE, 0.02).pct());
-        add(n("zj_bond", ZANJUTSU, -3, 0, 2, 1, 0, IMPRINT_GAIN, 0.10).pct());
         add(n("zj_sweep", ZANJUTSU, -3, 1, 2, 1, 5, SWEEP, 0.15).req("zj_basics").pct());
         add(n("zj_rhythm", ZANJUTSU, -1, 1, 3, 1, 10, TECHNIQUE_COOLDOWN, -0.04).req("zj_basics").pct());
         add(n("zj_iaido", ZANJUTSU, -2, 2, 2, 1, 10, IAIDO, 0.08).req("zj_basics").pct().args(sec(IAIDO_FRESH_TICKS)));
@@ -244,66 +319,128 @@ public final class SkillTree {
         add(n("zj_release", ZANJUTSU, -1, 2, 3, 1, 20, RELEASE_UPKEEP, -0.04).req("zj_rhythm").pct());
         add(n("zj_ryote", ZANJUTSU, -2, 4, 1, 3, 25, NONE, 0).req("zj_iaido").key(num(RYOTE_EVERY), pct(RYOTE_BONUS)));
 
-        // Hakuda (body), x 1..3
+        // Hakuda (body and bare hands), x 1..3: the body on the left, the fists on the right; Shunko (x_shunko, an old id)
+        // is Hakuda wrapped in Kido, the fists' second master node.
         add(n("hk_conditioning", HAKUDA, 2, 0, 4, 1, 0, HEALTH, 1).num());
         add(n("hk_iron", HAKUDA, 1, 1, 3, 1, 5, TOUGHNESS, 1).req("hk_conditioning").num());
         add(n("hk_fist", HAKUDA, 3, 1, 3, 1, 0, UNARMED_DAMAGE, 1).req("hk_conditioning").num());
         add(n("hk_stance", HAKUDA, 1, 2, 2, 1, 10, KNOCKBACK_RESIST, 0.10).req("hk_iron").pct());
         add(n("hk_throw", HAKUDA, 3, 2, 2, 1, 10, MELEE_KNOCKBACK, 0.3).req("hk_fist").num());
         add(n("hk_secondwind", HAKUDA, 1, 3, 1, 2, 15, NONE, 0).req("hk_stance").key(pct(SECOND_WIND_HEALTH), sec(SECOND_WIND_TICKS), sec(SECOND_WIND_COOLDOWN)));
-        add(n("hk_sokotsu", HAKUDA, 3, 4, 1, 3, 25, NONE, 0).req("hk_throw").key(pct(SOKOTSU_ECHO), num(SOKOTSU_RADIUS)));
+        add(n("hk_sokotsu", HAKUDA, 2, 4, 1, 3, 25, NONE, 0).req("hk_throw").key(pct(SOKOTSU_ECHO), num(SOKOTSU_RADIUS)));
+        add(n("x_shunko", HAKUDA, 3, 4, 1, 3, 30, UNARMED_DAMAGE, 1).req("hk_throw").also(SHUNKO_DAMAGE, SHUNKO_DAMAGE_PER).also(SHUNKO_COST, SHUNKO_COST_PER).key(pct(SHUNKO_DAMAGE_PER), pct(-SHUNKO_COST_PER)));
 
-        // Kido (spirit), x 5..7
+        // Kido (spirit), x 5..7: the Reiatsu itself, then Hado (one incantation, two ways) and Bakudo leading to Kaido
         add(n("kd_pool", KIDO, 6, 0, 3, 1, 0, REIATSU_MAX, 0.04).pct());
         add(n("kd_regen", KIDO, 5, 1, 3, 1, 5, REIATSU_REGEN, 0.04).req("kd_pool").pct());
         add(n("kd_sense", KIDO, 7, 1, 1, 1, 5, NONE, 0).req("kd_pool").key(sec(REIRAKU_PERIOD), num(REIRAKU_RADIUS), sec(REIRAKU_GLOW_TICKS)));
         add(n("kd_hado", KIDO, 6, 2, 3, 1, 10, TECHNIQUE_DAMAGE, 0.04).req("kd_pool").group("kido_way").pct());
-        add(n("kd_incant", KIDO, 7, 2, 3, 1, 10, TECHNIQUE_COST, -0.04).req("kd_sense").group("kido_way").pct());
-        add(n("kd_danku", KIDO, 5, 3, 2, 1, 20, DANKU, -0.06).req("kd_regen").pct());
-        add(n("kd_kaido", KIDO, 6, 4, 1, 3, 25, NONE, 0).req("kd_regen").key(num(KAIDO_COST), num(KAIDO_HEAL)));
+        add(n("kd_incant", KIDO, 7, 2, 3, 1, 10, TECHNIQUE_COST, -0.04).req("kd_pool").group("kido_way").pct());
+        add(n("kd_danku", KIDO, 7, 3, 2, 1, 20, DANKU, -0.06).req("kd_sense").pct());
+        add(n("kd_kaido", KIDO, 6, 4, 1, 3, 25, NONE, 0).req("kd_danku").key(num(KAIDO_COST), num(KAIDO_HEAL)));
 
-        // Cross-art nodes (between their two arts)
-        add(n("x_senka", CROSS, -4, 5, 1, 2, 20, NONE, 0).req("hh_range", "zj_reach").key(sec(SENKA_WINDOW), pct(SENKA_BONUS)));
-        add(n("x_shunko", CROSS, 4, 5, 1, 3, 30, UNARMED_DAMAGE, 1).req("hk_throw", "kd_danku").also(SHUNKO_DAMAGE, SHUNKO_DAMAGE_PER).also(SHUNKO_COST, SHUNKO_COST_PER).key(pct(SHUNKO_DAMAGE_PER), pct(-SHUNKO_COST_PER)));
+        // Soul Reaper tab: the sword's road in three sections, each under its own seal (x = seal - 1 .. seal + 1), each from
+        // its root (row 0) to its keystone (row 3), each waiting for its stage. Stats marked .in(r) count only in that
+        // release (0 sealed, 1 Shikai, 2 Bankai), so the sections add choice more than power: one release at a time.
+        // Asauchi (stage 1), seal x -4. zj_bond keeps its old id (the shared tab's "Zanpakuto Bond"); Skills.repair
+        // refunds it to other paths.
+        add(n("zj_bond", ASAUCHI, -4, 0, 2, 1, 0, JINZEN_REGEN, 0.5).num());
+        add(n("as_bond", ASAUCHI, -5, 1, 3, 1, 0, IMPRINT_GAIN, 0.10).req("zj_bond").pct());
+        add(n("as_edge", ASAUCHI, -3, 1, 2, 1, 0, SEALED_DAMAGE, 0.03).req("zj_bond").in(0).pct());
+        add(n("as_swift", ASAUCHI, -3, 2, 2, 1, 5, SEALED_SPEED, 0.04).req("as_edge").in(0).pct());
+        add(n("as_spirit", ASAUCHI, -4, 3, 1, 3, 8, NONE, 0).req("as_swift").key(pct(SPIRIT_HEALTH), sec(SPIRIT_TICKS), sec(SPIRIT_COOLDOWN)));
+        // Shikai (Shikai stage), seal x 0.
+        add(n("zp_shikai", SHIKAI, 0, 0, 3, 1, 0, FORM_MELEE, 0.02).stage(Stage.SHIKAI).pct());
+        add(n("sk_upkeep", SHIKAI, -1, 1, 2, 1, 0, RELEASE_UPKEEP, -0.04).req("zp_shikai").stage(Stage.SHIKAI).in(1).pct());
+        add(n("sk_tech", SHIKAI, 1, 1, 2, 1, 0, TECHNIQUE_DAMAGE, 0.03).req("zp_shikai").stage(Stage.SHIKAI).in(1).pct());
+        add(n("sk_shunpo", SHIKAI, -1, 2, 2, 1, 15, FLASH_COST, -0.10).req("sk_upkeep").stage(Stage.SHIKAI).in(1).pct());
+        add(n("sk_cost", SHIKAI, 1, 2, 2, 1, 15, TECHNIQUE_COST, -0.04).req("sk_tech").stage(Stage.SHIKAI).in(1).pct());
+        add(n("sk_name", SHIKAI, 0, 3, 1, 3, 20, NONE, 0).req("sk_cost").stage(Stage.SHIKAI).key(sec(NAME_TICKS), pct(NAME_BONUS)));
+        // Bankai (Bankai stage), seal x 4.
+        add(n("zp_bankai", BANKAI, 4, 0, 3, 1, 0, FORM_GUARD, -0.04).stage(Stage.BANKAI).pct());
+        add(n("bk_upkeep", BANKAI, 3, 1, 3, 1, 0, RELEASE_UPKEEP, -0.04).req("zp_bankai").stage(Stage.BANKAI).in(2).pct());
+        add(n("bk_tech", BANKAI, 5, 1, 2, 1, 0, TECHNIQUE_DAMAGE, 0.03).req("zp_bankai").stage(Stage.BANKAI).in(2).pct());
+        add(n("bk_speed", BANKAI, 3, 2, 2, 1, 35, FORM_SPEED, 0.05).req("bk_upkeep").stage(Stage.BANKAI).in(2).pct());
+        add(n("zp_burst", BANKAI, 4, 3, 1, 3, 35, NONE, 0).req("bk_tech").stage(Stage.BANKAI).key(num(BANKAI_BURST_RADIUS), num(BANKAI_BURST_DAMAGE), sec(BANKAI_BURST_COOLDOWN)));
 
-        // Hollowfication (Soul Reaper path)
-        add(n("hl_instinct", HOLLOW, 0, 0, 2, 1, 20, INSTINCT, 0.04).pct().args(pct(INSTINCT_HEALTH)));
-        add(n("hl_endure", HOLLOW, -1, 1, 3, 1, 40, MASK_UPKEEP, -0.04).req("hl_instinct").pct());
-        add(n("hl_cero", HOLLOW, 1, 1, 3, 1, 40, CERO_DAMAGE, 0.04).req("hl_instinct").pct());
-        add(n("hl_regen", HOLLOW, -1, 2, 2, 1, 40, HOLLOW_REGEN, 0.4).req("hl_endure").num());
-        add(n("hl_cero_cost", HOLLOW, 1, 2, 2, 1, 40, CERO_COST, -0.05).req("hl_cero").pct());
-        add(n("hl_speed", HOLLOW, -1, 3, 2, 1, 40, MASKED_SPEED, 0.05).req("hl_regen").pct());
-        add(n("hl_devour", HOLLOW, 1, 3, 2, 1, 40, DEVOUR, 2).req("hl_cero_cost").num());
-        add(n("hl_boso", HOLLOW, 0, 4, 1, 3, 40, NONE, 0).req("hl_regen").key(num(BOSO_HEALTH), sec(BOSO_TICKS), num(BOSO_COOLDOWN / 1200.0)));
+        // Visored (branch HOLLOW), x 7..9 (seal 8): not part of the plain Soul Reaper tree. Its seal and nodes only show once the
+        // Visored stage is reached (SkillBranch.shownFrom). Left: the Hollow body, middle: the instinct, right: Cero.
+        add(n("hl_endure", HOLLOW, 8, 0, 3, 1, 0, MASK_UPKEEP, -0.04).stage(Stage.VISORED).pct());
+        add(n("hl_regen", HOLLOW, 7, 1, 2, 1, 0, HOLLOW_REGEN, 0.4).req("hl_endure").stage(Stage.VISORED).num());
+        add(n("hl_cero", HOLLOW, 9, 1, 3, 1, 0, CERO_DAMAGE, 0.04).req("hl_endure").stage(Stage.VISORED).pct());
+        add(n("hl_speed", HOLLOW, 7, 2, 2, 1, 0, MASKED_SPEED, 0.05).req("hl_regen").stage(Stage.VISORED).pct());
+        add(n("hl_instinct", HOLLOW, 8, 2, 2, 1, 0, INSTINCT, 0.04).req("hl_endure").stage(Stage.VISORED).pct().args(pct(INSTINCT_HEALTH)));
+        add(n("hl_cero_cost", HOLLOW, 9, 2, 2, 1, 0, CERO_COST, -0.05).req("hl_cero").stage(Stage.VISORED).pct());
+        add(n("hl_boso", HOLLOW, 8, 3, 1, 3, 0, NONE, 0).req("hl_instinct").stage(Stage.VISORED).key(num(BOSO_HEALTH), sec(BOSO_TICKS), num(BOSO_COOLDOWN / 1200.0)));
 
-        // Quincy path
-        add(n("qc_pfeil", QUINCY, 0, 0, 3, 1, 0, ARROW_COST, -0.10).pct());
-        add(n("qc_gather", QUINCY, -1, 1, 2, 1, 10, REISHI_GATHER, 0.05).req("qc_pfeil").pct());
-        add(n("qc_licht", QUINCY, 1, 1, 1, 2, 10, LICHT_REGEN_ARROWS, 1).req("qc_pfeil").num());
-        add(n("qc_vene", QUINCY, -1, 2, 3, 1, 20, BLUT_VENE_DRAIN, -0.10).req("qc_gather").pct());
-        add(n("qc_arterie", QUINCY, 1, 2, 2, 1, 20, ARROW_DAMAGE, 0.04).req("qc_licht").pct());
-        add(n("qc_seele", QUINCY, 1, 3, 2, 1, 20, SEELE_DAMAGE, 0.06).req("qc_arterie").pct());
-        add(n("qc_ransotengai", QUINCY, 0, 4, 1, 3, 30, NONE, 0).req("qc_vene").key(pct(RANSOTENGAI_HEALTH)));
+        // The other path tabs: like the Soul Reaper's, sections that follow the path's road, each under its own seal
+        // (x = seal - 1 .. seal + 1), each from its root (row 0) to its keystone, each waiting for its stage. .in(2)
+        // stats count only in the path's second release (Vollstandig, Completed or True Fullbring, Resurreccion), .in(1)
+        // only in Clad. Old ids keep their names; Skills.repair refunds a rank whose new prerequisite or stage is missing.
+        // Quincy. Heilig Bogen (stage 1), seal x -4.
+        add(n("qc_pfeil", QUINCY, -4, 0, 3, 1, 0, ARROW_COST, -0.10).pct());
+        add(n("qc_gather", QUINCY, -5, 1, 2, 1, 10, REISHI_GATHER, 0.05).req("qc_pfeil").pct());
+        add(n("qc_licht", QUINCY, -3, 1, 1, 2, 10, LICHT_REGEN_ARROWS, 1).req("qc_pfeil").stage(Stage.SHIKAI).num());
+        add(n("qb_hiren", QUINCY, -5, 2, 2, 1, 10, FLASH_COST, -0.08).req("qc_gather").pct());
+        add(n("qb_kojaku", QUINCY, -4, 3, 1, 3, 15, NONE, 0).req("qc_licht").stage(Stage.SHIKAI).key(num(KOJAKU_EVERY), pct(KOJAKU_BONUS)));
+        // Blut (from Ginrei Kojaku, stage 2), seal x 0.
+        add(n("qc_vene", BLUT, 0, 0, 3, 1, 20, BLUT_VENE_DRAIN, -0.10).stage(Stage.SHIKAI).pct());
+        add(n("bl_veins", BLUT, -1, 1, 2, 1, 20, HEALTH, 1).req("qc_vene").stage(Stage.SHIKAI).num());
+        add(n("qc_arterie", BLUT, 1, 1, 2, 1, 20, ARROW_DAMAGE, 0.04).req("qc_vene").stage(Stage.SHIKAI).pct());
+        add(n("bl_anchor", BLUT, -1, 2, 2, 1, 25, KNOCKBACK_RESIST, 0.10).req("bl_veins").stage(Stage.SHIKAI).pct());
+        add(n("qc_seele", BLUT, 1, 2, 2, 1, 20, SEELE_DAMAGE, 0.06).req("qc_arterie").stage(Stage.SHIKAI).pct());
+        add(n("qc_ransotengai", BLUT, 0, 3, 1, 3, 30, NONE, 0).req("qc_vene").stage(Stage.SHIKAI).key(pct(RANSOTENGAI_HEALTH)));
+        // Vollstandig (stage 3; Letzt Stil at stage 4), seal x 4.
+        add(n("vs_halo", VOLLSTANDIG, 4, 0, 3, 1, 30, RELEASE_UPKEEP, -0.04).stage(Stage.BANKAI).in(2).pct());
+        add(n("vs_absorb", VOLLSTANDIG, 3, 1, 2, 1, 30, TECHNIQUE_COST, -0.04).req("vs_halo").stage(Stage.BANKAI).in(2).pct());
+        add(n("vs_wings", VOLLSTANDIG, 5, 1, 2, 1, 30, FORM_SPEED, 0.05).req("vs_halo").stage(Stage.BANKAI).in(2).pct());
+        add(n("vs_mantle", VOLLSTANDIG, 3, 2, 2, 1, 35, FORM_GUARD, -0.04).req("vs_absorb").stage(Stage.BANKAI).in(2).pct());
+        add(n("vs_sklaverei", VOLLSTANDIG, 4, 3, 1, 3, 40, NONE, 0).req("vs_mantle").stage(Stage.VISORED)
+                .key(num(SKLAVEREI_RADIUS), num(SKLAVEREI_DAMAGE), num(SKLAVEREI_GAIN), sec(RELEASE_KEY_COOLDOWN)));
 
-        // Fullbring path
-        add(n("fb_matter", FULLBRING, 0, 0, 2, 1, 0, MINING, 0.10).pct());
-        add(n("fb_bringer", FULLBRING, -1, 1, 2, 1, 5, BRINGER_CHAIN, 1).req("fb_matter").num());
-        add(n("fb_blast", FULLBRING, 1, 1, 3, 1, 5, FULLBRING_DAMAGE, 0.04).req("fb_matter").pct());
-        add(n("fb_clad", FULLBRING, -1, 2, 2, 1, 10, CLAD_ARMOR, 1).req("fb_bringer").num());
-        add(n("fb_focus", FULLBRING, 1, 2, 2, 1, 15, FORM_MELEE, 0.02).req("fb_blast").pct());
-        add(n("fb_reach", FULLBRING, 1, 3, 2, 1, 15, SOUL_PULL_RANGE, 2).req("fb_focus").num());
-        add(n("fb_boots", FULLBRING, 0, 4, 1, 3, 30, NONE, 0).req("fb_clad").key(pct(BOOTS_PER_HEALTH), pct(BOOTS_MAX), sec(BOOTS_WINDOW)));
+        // Fullbringer. Soul of Matter (stage 1), seal x -4.
+        add(n("fb_matter", FULLBRING, -4, 0, 2, 1, 0, MINING, 0.10).pct());
+        add(n("fb_bringer", FULLBRING, -5, 1, 2, 1, 5, BRINGER_CHAIN, 1).req("fb_matter").num());
+        add(n("fb_blast", FULLBRING, -3, 1, 3, 1, 5, FULLBRING_DAMAGE, 0.04).req("fb_matter").pct());
+        add(n("fb_reach", FULLBRING, -3, 2, 2, 1, 15, SOUL_PULL_RANGE, 2).req("fb_blast").num());
+        add(n("fs_hunt", FULLBRING, -4, 3, 1, 3, 8, NONE, 0).req("fb_bringer").key(num(HUNT_REIATSU)));
+        // Clad (stage 2), seal x 0.
+        add(n("fb_clad", CLAD, 0, 0, 2, 1, 10, CLAD_ARMOR, 1).stage(Stage.SHIKAI).num());
+        add(n("fc_upkeep", CLAD, -1, 1, 2, 1, 10, RELEASE_UPKEEP, -0.05).req("fb_clad").stage(Stage.SHIKAI).in(1).pct());
+        add(n("fb_focus", CLAD, 1, 1, 2, 1, 15, FORM_MELEE, 0.02).req("fb_clad").stage(Stage.SHIKAI).pct());
+        add(n("fc_rhythm", CLAD, -1, 2, 2, 1, 15, TECHNIQUE_COOLDOWN, -0.05).req("fc_upkeep").stage(Stage.SHIKAI).in(1).pct());
+        add(n("fk_own", CLAD, 1, 2, 2, 1, 20, OWN_FULLBRING, 1).req("fb_focus").stage(Stage.SHIKAI)
+                .args(num(OWN_SCAFFOLD_REACH), num(OWN_GIANT_TOUGHNESS), pct(OWN_BOOTS_SPEED)));
+        add(n("fb_boots", CLAD, 0, 3, 1, 3, 30, NONE, 0).req("fb_clad").stage(Stage.SHIKAI).key(pct(BOOTS_PER_HEALTH), pct(BOOTS_MAX), sec(BOOTS_WINDOW)));
+        // Completed (stage 3; True Fullbring at stage 4), seal x 4.
+        add(n("fp_upkeep", COMPLETED, 4, 0, 3, 1, 30, RELEASE_UPKEEP, -0.04).stage(Stage.BANKAI).in(2).pct());
+        add(n("fp_cost", COMPLETED, 3, 1, 2, 1, 30, TECHNIQUE_COST, -0.04).req("fp_upkeep").stage(Stage.BANKAI).in(2).pct());
+        add(n("fp_speed", COMPLETED, 5, 1, 2, 1, 30, FORM_SPEED, 0.05).req("fp_upkeep").stage(Stage.BANKAI).in(2).pct());
+        add(n("fp_guard", COMPLETED, 3, 2, 2, 1, 35, FORM_GUARD, -0.04).req("fp_cost").stage(Stage.BANKAI).in(2).pct());
+        add(n("fp_true", COMPLETED, 4, 3, 1, 3, 40, NONE, 0).req("fp_guard").stage(Stage.VISORED).key(num(TRUE_HEAL), sec(TRUE_TICKS), sec(RELEASE_KEY_COOLDOWN)));
 
-        // Hollow path (Design/SkillTree.md, "Hollow (Hollow path)")
-        add(n("ar_devour", ARRANCAR, 0, 0, 2, 1, 0, DEVOUR_GAIN, 0.25).pct());
-        add(n("ar_regen", ARRANCAR, -1, 1, 2, 1, 5, ARRANCAR_REGEN, 0.3).req("ar_devour").num().args(sec(AR_REGEN_DELAY)));
-        add(n("ar_cero", ARRANCAR, 1, 1, 3, 1, 10, CERO_DAMAGE, 0.04).req("ar_devour").pct());
-        add(n("ar_cero_cost", ARRANCAR, 1, 2, 2, 1, 10, CERO_COST, -0.05).req("ar_cero").pct());
-        add(n("ar_hierro", ARRANCAR, -1, 2, 2, 1, 30, HIERRO_DRAIN, -0.10).req("ar_regen").pct());
-        add(n("ar_descorrer", ARRANCAR, -2, 2, 1, 1, 30, DESCORRER_COOLDOWN, -0.5).req("ar_regen").pct());
-        add(n("ar_bala", ARRANCAR, 2, 3, 2, 1, 30, BALA_COST, -0.05).req("ar_cero_cost").pct());
-        add(n("ar_granrey", ARRANCAR, 1, 3, 1, 1, 40, BLOOD_PRICE, -2).req("ar_cero_cost").num());
-        add(n("ar_gonzui", ARRANCAR, 0, 3, 1, 3, 25, GONZUI, 1).req("ar_cero").key(sec(GONZUI_TICKS), pct(GONZUI_DAMAGE), pct(GONZUI_COST)));
+        // Hollow path. Hollow (stage 1), seal x -6.
+        add(n("ar_devour", BEAST, -6, 0, 2, 1, 0, DEVOUR_GAIN, 0.25).pct());
+        add(n("ar_regen", BEAST, -7, 1, 2, 1, 5, ARRANCAR_REGEN, 0.3).req("ar_devour").num().args(sec(AR_REGEN_DELAY)));
+        add(n("hb_lunge", BEAST, -5, 1, 2, 1, 5, FLASH_COST, -0.10).req("ar_devour").pct());
+        add(n("ar_gonzui", BEAST, -6, 2, 1, 3, 25, GONZUI, 1).req("ar_devour").key(sec(GONZUI_TICKS), pct(GONZUI_DAMAGE), pct(GONZUI_COST)));
+        // Adjuchas (stage 2), seal x -2.
+        add(n("ar_cero", ADJUCHAS, -2, 0, 3, 1, 10, CERO_DAMAGE, 0.04).stage(Stage.SHIKAI).pct());
+        add(n("ar_cero_cost", ADJUCHAS, -3, 1, 2, 1, 10, CERO_COST, -0.05).req("ar_cero").stage(Stage.SHIKAI).pct());
+        add(n("ha_hide", ADJUCHAS, -1, 1, 2, 1, 15, HEALTH, 1).req("ar_cero").stage(Stage.SHIKAI).num());
+        add(n("ha_ravenous", ADJUCHAS, -2, 2, 1, 3, 20, NONE, 0).req("ar_cero").stage(Stage.SHIKAI).key(num(RAVENOUS_HEAL)));
+        // Arrancar (stage 3), seal x 2.
+        add(n("ar_hierro", ARRANCAR, 2, 0, 2, 1, 30, HIERRO_DRAIN, -0.10).stage(Stage.BANKAI).pct());
+        add(n("ar_bala", ARRANCAR, 1, 1, 2, 1, 30, BALA_COST, -0.05).req("ar_hierro").stage(Stage.BANKAI).pct());
+        add(n("ar_descorrer", ARRANCAR, 3, 1, 1, 1, 30, DESCORRER_COOLDOWN, -0.5).req("ar_hierro").stage(Stage.BANKAI).pct());
+        add(n("ar_pesquisa", ARRANCAR, 2, 2, 1, 3, 35, NONE, 0).req("ar_hierro").stage(Stage.BANKAI)
+                .key(sec(PESQUISA_PERIOD), num(PESQUISA_RADIUS), sec(PESQUISA_GLOW_TICKS)));
+        // Resurreccion (stage 4), seal x 6.
+        add(n("ar_granrey", RESURRECCION, 6, 0, 1, 1, 40, BLOOD_PRICE, -2).stage(Stage.VISORED).num());
+        add(n("hr_upkeep", RESURRECCION, 5, 1, 3, 1, 40, RELEASE_UPKEEP, -0.04).req("ar_granrey").stage(Stage.VISORED).in(2).pct());
+        add(n("hr_speed", RESURRECCION, 7, 1, 2, 1, 40, FORM_SPEED, 0.05).req("ar_granrey").stage(Stage.VISORED).in(2).pct());
+        add(n("hr_roar", RESURRECCION, 6, 2, 1, 3, 40, NONE, 0).req("ar_granrey").stage(Stage.VISORED)
+                .key(num(ROAR_RADIUS), num(ROAR_DAMAGE), sec(ROAR_SLOW_TICKS), sec(RELEASE_KEY_COOLDOWN)));
     }
 
     // ------------------------------------------------------------------ table access
@@ -350,7 +487,7 @@ public final class SkillTree {
     // ------------------------------------------------------------------ builder
 
     private static void add(Builder b) {
-        Node node = new Node(b.id, b.branch, b.x, b.y, b.ranks, b.cost, b.level, List.copyOf(b.effects), List.copyOf(b.requires),
+        Node node = new Node(b.id, b.branch, b.x, b.y, b.ranks, b.cost, b.level, b.stage, b.release, List.copyOf(b.effects), List.copyOf(b.requires),
                 b.group, b.keystone, b.fmt, List.copyOf(b.args));
         if (NODES.put(node.id(), node) != null) {
             throw new IllegalStateException("Duplicate skill node " + node.id());
@@ -372,6 +509,8 @@ public final class SkillTree {
         final List<String> requires = new ArrayList<>();
         final List<String> args = new ArrayList<>();
         String group = "";
+        int stage;
+        int release = -1;
         boolean keystone;
         Fmt fmt = Fmt.NONE;
 
@@ -395,6 +534,18 @@ public final class SkillTree {
 
         Builder group(String g) {
             group = g;
+            return this;
+        }
+
+        /** The path stage the node waits for ({@link Stage}). */
+        Builder stage(int s) {
+            stage = s;
+            return this;
+        }
+
+        /** The sword release the node's stats count in (0 sealed, 1 Shikai, 2 Bankai). */
+        Builder in(int r) {
+            release = r;
             return this;
         }
 

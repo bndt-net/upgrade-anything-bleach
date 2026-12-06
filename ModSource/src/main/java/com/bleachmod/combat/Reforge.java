@@ -66,6 +66,7 @@ public final class Reforge {
         }
         Inventory inventory = player.getInventory();
         setSpirit(player, swordInOffhand ? Inventory.SLOT_OFFHAND : inventory.getSelectedSlot(), spirit);
+        SpiritRoll.set(player, spirit); // the player's rolled spirit follows the reforged sword
         nameSlip.consume(1, player);
         player.sendSystemMessage(Component.translatable("message.bleachmod.reforge.done", Component.translatable(spirit.nameKey()))
                 .withStyle(ChatFormatting.AQUA));

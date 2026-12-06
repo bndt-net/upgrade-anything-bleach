@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:paper",
+    "N": "minecraft:gold_nugget",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PNP",
+    "PNP",
+    "S S"
+  ],
+  "result": {
+    "id": "bleachmod:byobu_screen",
+    "count": 2
+  }
+}

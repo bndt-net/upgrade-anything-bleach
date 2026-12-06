@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * A paper talisman bearing one spirit's name ({@link CombatComponents#SPIRIT}). Used with the owner's Asauchi in the
- * other hand, it fixes what the Asauchi becomes. Consumed. A blank slip (no name stored, e.g. from a loot table that
+ * other hand, it fixes what the Asauchi becomes and makes that spirit the player's rolled one ({@link SpiritRoll#set}). Consumed. A blank slip (no name stored, e.g. from a loot table that
  * sets none) shows a random name the first time it is used.
  */
 public class NameSlipItem extends Item {
@@ -54,6 +54,7 @@ public class NameSlipItem extends Item {
             return InteractionResult.FAIL;
         }
         sword.set(CombatComponents.SPIRIT.get(), spirit.id());
+        SpiritRoll.set(serverPlayer, spirit); // the slip renames the soul's sword too (the rolled spirit)
         slip.consume(1, player);
         player.sendSystemMessage(Component.translatable("message.bleachmod.name_slip_used", Component.translatable(spirit.nameKey()))
                 .withStyle(ChatFormatting.AQUA));

@@ -140,9 +140,11 @@ public final class WorldBlocks {
         Ores.init();
         BuildingBlocks.init();
         DecorationBlocks.init();
+        SoulSocietyBlocks.init();
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BuildingBlocks.ENTITIES.register(modBus);
+        SoulSocietyBlocks.BLOCK_ENTITIES.register(modBus);
     }
 
     private WorldBlocks() {

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#bleachmod:maple_logs"
+  ],
+  "result": {
+    "id": "bleachmod:rukon_planks",
+    "count": 4
+  }
+}

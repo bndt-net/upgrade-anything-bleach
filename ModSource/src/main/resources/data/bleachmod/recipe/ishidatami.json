@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "minecraft:cobblestone",
+    "A": "minecraft:andesite"
+  },
+  "pattern": [
+    "CA",
+    "AC"
+  ],
+  "result": {
+    "id": "bleachmod:ishidatami",
+    "count": 4
+  }
+}

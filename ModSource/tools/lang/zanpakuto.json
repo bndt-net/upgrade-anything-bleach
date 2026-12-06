@@ -1,0 +1,10 @@
+{
+  "message.bleachmod.zanpakuto_roll.heading": "Your Zanpakuto...",
+  "message.bleachmod.zanpakuto_roll.share": "%s%% of Soul Reapers",
+  "message.bleachmod.zanpakuto_roll.result": "Your Zanpakuto: %s [%s%% of Soul Reapers].",
+  "message.bleachmod.zanpakuto_roll.wake": "Its name sleeps in your Asauchi. Fill its Imprint and it will wake as this sword.",
+  "message.bleachmod.zanpakuto_roll.rerolled": "The bond is cut. Your soul reaches for a different blade...",
+  "tooltip.bleachmod.spirit_whisper": "It whispers of %s...",
+  "test_instance.type.bleachmod.spirit_roll": "Bleach Zanpakuto roll check",
+  "test_instance.description.bleachmod.spirit_roll": "Check: %s"
+}

@@ -151,6 +151,17 @@ public final class WorldRules {
     public static final float SPRING_HEAL = 2f;
     public static final int SPRING_HEAL_INTERVAL = 20;
     public static final int SPRING_LIGHT = 10;
+    /** The potion a glass bottle fills with at the spring (registered by the Combat lane; looked up by id). */
+    public static final String SPRING_WATER_POTION = "spring_water";
+    /**
+     * How the spring looks and sounds (client only). The game calls animateTick on a given block only about once every
+     * two to three seconds, so each call draws a small burst rather than a single wisp; "one in N" is per call.
+     */
+    public static final int SPRING_STEAM_COLUMN_ONE_IN = 2;
+    public static final int SPRING_MIST_PUFFS = 2;
+    public static final int SPRING_BUBBLE_ONE_IN = 2;
+    public static final int SPRING_SOUND_ONE_IN = 40;
+    public static final float SPRING_SOUND_VOLUME = 0.25f;
 
     // ---- Hueco Mundo, the land itself (Design/Expansion.md 21.1) ----
     /** Reishi-dense air: Reiatsu regenerates 50% faster in Hueco Mundo. */

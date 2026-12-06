@@ -2,8 +2,8 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 1149537022,
-    "separation": 16,
-    "spacing": 41,
+    "separation": 15,
+    "spacing": 39,
     "exclusion_zone": {
       "other_set": "bleachmod:lost_expedition_camp",
       "chunk_count": 4

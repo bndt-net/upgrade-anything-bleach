@@ -134,19 +134,35 @@ public final class QuestBook {
                 .give("spirit_lantern", 4).give("onigiri", 4).xp(150).pay(Tier.MODEST).add();
         q("rukongai", 3, "rukon_planks").needs("gate_between_worlds").obj(QuestEvent.ENTER_DIMENSION, "soul_society", 1)
                 .give("dango", 6).give("bento", 1).xp(300).pay(Tier.FAIR).finale().add();
+        // Captain duels (Design/Factions.md, "Duels"; BossLine): a captain yields instead of dying and Duels.playerWon fires
+        // KILL_HOLLOW with the captain's id. Only a Soul Reaper's Zanpakuto can challenge, so these are the Soul Reaper's.
+        // Each needs only the Rukongai: the duel itself asks for the rank, and a win before the quest opened would be lost.
+        q("duel_soi_fon", 3, "suzumebachi").needs("rukongai").obj(QuestEvent.KILL_HOLLOW, "captain_soi_fon", 1)
+                .give("soul_candy", 4).give("healing_salve", 2).give("minecraft:golden_apple", 2).give("minecraft:diamond", 2)
+                .pay(Tier.FAIR).role(SoulData.PATH_SOUL_REAPER).add();
+        q("duel_byakuya", 3, "senbonzakura").needs("rukongai").obj(QuestEvent.KILL_HOLLOW, "captain_byakuya", 1)
+                .give("tempering_stone", 1).give("healing_salve", 3).give("minecraft:diamond", 4).pay(Tier.HARD).role(SoulData.PATH_SOUL_REAPER).add();
+        q("duel_hitsugaya", 3, "hyorinmaru").needs("rukongai").obj(QuestEvent.KILL_HOLLOW, "captain_hitsugaya", 1)
+                .give("tempering_stone", 1).give("healing_salve", 3).give("minecraft:diamond", 4).pay(Tier.HARD).role(SoulData.PATH_SOUL_REAPER).add();
+        q("duel_kenpachi", 3, "kenpachi_eyepatch").needs("rukongai").obj(QuestEvent.KILL_HOLLOW, "captain_kenpachi", 1)
+                .give("tempering_stone", 1).give("minecraft:golden_apple", 2).give("minecraft:diamond", 6)
+                .pay(Tier.SEVERE).role(SoulData.PATH_SOUL_REAPER).add();
+        q("duel_yamamoto", 3, "ryujin_jakka").needs("rukongai").obj(QuestEvent.KILL_HOLLOW, "captain_yamamoto", 1)
+                .give("tempering_stone", 2).give("minecraft:golden_apple", 4).give("minecraft:diamond", 8)
+                .give("minecraft:netherite_ingot", 1).pay(Tier.LEGEND).role(SoulData.PATH_SOUL_REAPER).add();
 
         // ============================================================ Chapter 4: Hueco Mundo
         q("garganta", 4, "garganta_shard").needs("ask_its_name").obj(QuestEvent.ENTER_DIMENSION, "hueco_mundo", 1)
                 .give("garganta_shard", 2).give("healing_salve", 2).pay(Tier.FAIR).main().add();
         q("menos_grande", 4, "gillian_mask").needs("garganta").obj(QuestEvent.KILL_TIER, "2", 1)
-                .give("bandage", 4).give("soul_candy", 4).xp(400).pay(Tier.FAIR).main().add();
+                .give("bandage", 4).give("soul_candy", 4).give("minecraft:golden_apple", 2).give("minecraft:diamond", 2).xp(400).pay(Tier.FAIR).main().add();
         // Tenshintai is no longer a quest reward (Design/Expansion.md section 5): Urahara and loot are its sources.
         q("forest_of_menos", 4, "menos_shard").needs("menos_grande").obj(QuestEvent.KILL_TIER, "2", 5)
                 .give("menos_shard", 4).give("healing_salve", 3).pay(Tier.HARD).add();
         q("adjuchas", 4, "adjuchas_fang").needs("menos_grande").obj(QuestEvent.KILL_TIER, "3", 3)
-                .give("tempering_stone", 1).xp(800).pay(Tier.HARD).main().add();
+                .give("tempering_stone", 1).give("minecraft:golden_apple", 2).give("minecraft:diamond", 3).xp(800).pay(Tier.HARD).main().add();
         q("vasto_lorde", 4, "vasto_core").needs("adjuchas").obj(QuestEvent.KILL_TIER, "4", 1)
-                .give("healing_salve", 4).give("minecraft:golden_apple", 2).xp(1200).pay(Tier.SEVERE).main().add();
+                .give("healing_salve", 4).give("minecraft:golden_apple", 2).give("minecraft:diamond", 4).xp(1200).pay(Tier.SEVERE).main().add();
         q("bankai", 4, "tensa_zangetsu").needs("vasto_lorde").obj(QuestEvent.STAGE, "3", 1)
                 .give("garganta_shard", 3).give("tempering_stone", 2).give("minecraft:golden_apple", 4).give("minecraft:diamond", 6)
                 .pay(Tier.SEVERE).main().finale().add();
@@ -155,7 +171,7 @@ public final class QuestBook {
         // The main line ends at Ban-kai: from here every path goes its own way. The Horned Hollow is everyone's (it is the
         // Quincy's and the Hollow's stage-4 deed); the mask is the Soul Reaper's alone, and a Fullbringer has no stage 4.
         q("the_other_me", 5, "vasto_horned_mask").needs("bankai").obj(QuestEvent.KILL_HOLLOW, "vasto_horned", 1)
-                .give("healing_salve", 4).give("minecraft:golden_apple", 2).xp(2000).pay(Tier.LEGEND).add();
+                .give("healing_salve", 4).give("minecraft:golden_apple", 2).give("minecraft:diamond", 6).xp(2000).pay(Tier.LEGEND).add();
         q("visored", 5, "hollow_mask").needs("the_other_me").obj(QuestEvent.STAGE, "4", 1)
                 .give("vasto_core", 5).give("minecraft:golden_apple", 2).pay(Tier.SEVERE).role(SoulData.PATH_SOUL_REAPER).add();
         q("cero", 5, "cero").needs("visored").obj(QuestEvent.ABILITY, "cero", 10)
@@ -205,6 +221,14 @@ public final class QuestBook {
                 .obj(QuestEvent.KILL_HOLLOW, "first_vasto_ulquiorra", 1).obj(QuestEvent.KILL_HOLLOW, "first_vasto_white", 1)
                 .obj(QuestEvent.KILL_HOLLOW, "first_vasto_horned", 1)
                 .give("minecraft:golden_apple", 3).xp(2500).pay(Tier.LEGEND).add();
+        // The named Hollows (BossLine): every kill of the kind counts (KILL_HOLLOW with the kind's id), so these have no
+        // prerequisites either. The pack's quest screen can call each one with a Trial Seal.
+        q("the_grand_fisher", 7, "grand_fisher_mask").obj(QuestEvent.KILL_HOLLOW, "grand_fisher", 1)
+                .give("healing_salve", 2).give("bandage", 2).give("minecraft:golden_apple", 2).xp(300).pay(Tier.MODEST).add();
+        q("hooleer_hunt", 7, "hooleer_mask").obj(QuestEvent.KILL_HOLLOW, "hooleer", 1)
+                .give("healing_salve", 3).give("minecraft:golden_apple", 1).give("minecraft:diamond", 3).xp(600).pay(Tier.HARD).add();
+        q("runuganga_hunt", 7, "runuganga_mask").obj(QuestEvent.KILL_HOLLOW, "runuganga", 1)
+                .give("healing_salve", 3).give("minecraft:golden_apple", 1).give("minecraft:diamond", 3).xp(600).pay(Tier.HARD).add();
         q("complete_bestiary", 7, "soul_handbook").obj(QuestEvent.KILL_HOLLOW, "first_*", 20)
                 .give("hollow_mask_shard", 2).give("minecraft:golden_apple", 3).xp(3000).pay(Tier.LEGEND).add();
         q("mask_for_the_wall", 7, "grand_fisher_mask").have("#hollow_masks", 1)
@@ -249,9 +273,21 @@ public final class QuestBook {
         q("the_privaron", 8, "privaron_number_103").needs("garganta")
                 .obj(QuestEvent.KILL_HOLLOW, "privaron_dordoni", 1).obj(QuestEvent.KILL_HOLLOW, "privaron_cirucci", 1)
                 .obj(QuestEvent.KILL_HOLLOW, "privaron_gantenbainne", 1)
-                .give("minecraft:golden_apple", 2).xp(1500).pay(Tier.SEVERE).add();
+                .give("minecraft:golden_apple", 2).give("minecraft:diamond", 6).give("minecraft:netherite_scrap", 2).xp(1500).pay(Tier.SEVERE).add();
         q("exile_key", 8, "exile_key").needs("the_privaron").have("exile_key", 1)
                 .pay(Tier.HARD).add();
+        // The Espada in their halls (BossLine; Design/Balance.md section 10). EspadaEntity fires KILL_HOLLOW with the
+        // Espada's id for every player with a fifth of the damage. Each needs only Hueco Mundo: they can be fought in any
+        // order, and a kill before the quest opened would be lost. The Espada pays its own Sigil; the quest never does.
+        q("sixth_espada", 8, "espada_sigil_6").needs("garganta").obj(QuestEvent.KILL_HOLLOW, "espada_grimmjow", 1)
+                .give("tempering_stone", 1).give("minecraft:golden_apple", 2).give("minecraft:diamond", 6).pay(Tier.SEVERE).add();
+        q("fifth_espada", 8, "espada_sigil_5").needs("garganta").obj(QuestEvent.KILL_HOLLOW, "espada_nnoitra", 1)
+                .give("tempering_stone", 1).give("minecraft:golden_apple", 2).give("minecraft:diamond", 6).pay(Tier.SEVERE).add();
+        q("fourth_espada", 8, "espada_sigil_4").needs("garganta").obj(QuestEvent.KILL_HOLLOW, "espada_ulquiorra", 1)
+                .give("tempering_stone", 1).give("minecraft:golden_apple", 3).give("minecraft:diamond", 8).pay(Tier.LEGEND).add();
+        q("primera_espada", 8, "espada_sigil_1").needs("garganta").obj(QuestEvent.KILL_HOLLOW, "espada_starrk", 1)
+                .give("tempering_stone", 2).give("minecraft:enchanted_golden_apple", 1).give("minecraft:diamond", 8)
+                .give("minecraft:netherite_ingot", 1).pay(Tier.LEGEND).add();
         // Needs only Hueco Mundo: the vault opens with the exile key or the four Espada sigils, and its trigger fires once.
         q("what_the_vault_keeps", 8, "hogyoku").needs("garganta").have("hogyoku", 1)
                 .obj(QuestEvent.OPEN_GATE, "las_noches_vault", 1)

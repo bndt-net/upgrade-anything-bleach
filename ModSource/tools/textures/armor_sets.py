@@ -28,107 +28,193 @@ from PIL import Image  # noqa: E402
 
 import garments  # noqa: E402
 
+import refresh as R  # noqa: E402
+
 # ----------------------------------------------------------------------------- palettes
-BLK = ramp("4a4a56", "2c2c34", "1c1c22", "101014")          # Shihakusho black: h m d k
-WHT = ramp("ffffff", "eeeef0", "cfd0d8", "a6a8b4")          # white cloth
-BONE = ramp("ffffff", "efe9dc", "d2cbbb", "a49c8a")
-GOLD = ramp("fff2a0", "f0c848", "c8961c", "86600e")
-QBLUE = ramp("7ab4ff", "3a7ae0", "2452a8", "16326e")         # Quincy blue
-ABLUE = ramp("6a8ce0", "3a5cb8", "26408a", "182a5c")         # Academy blue
-VIOL = ramp("8a6ab8", "5e4290", "422c6a", "2a1a46")          # Royal violet
-HIDE = ramp("7e8796", "5c6474", "424856", "2a2e38")          # Adjuchas ash hide
-LEATH = ramp("6e5a4a", "4e3e32", "382c24", "221a14")
-YEL = ramp("ffe680", "f0c030", "c08a10", "7a5408")            # Onmitsukido obi
-RED = ramp("f05a4a", "c42a2a", "8a1414", "520a0a")
+# Refresh (STYLE.md): every material is a soft ramp. The light-first 4-shade lists (0 light .. 3 dark) keep the
+# older drawing code readable; the dark-first 6-shade S* ramps are for the soft-shaded parts.
+
+
+def lf4(base, spread=0.32):
+    """A soft ramp of 4 close shades, light-first (index 0 = lightest), as the older icon code expects."""
+    return list(reversed(R.soft_ramp(C(base), 4, spread)))
+
+
+BLK = lf4("2e2e38", 0.45)        # Shihakusho black
+WHT = lf4("e4e5ec", 0.18)        # white cloth
+BONE = lf4("e6dfcc", 0.22)
+GOLD = lf4("e2b444", 0.40)
+QBLUE = lf4("3a7ae0", 0.38)      # Quincy blue
+ABLUE = lf4("3a5cb8", 0.36)      # Academy blue
+VIOL = lf4("5e4290", 0.40)       # Royal violet
+HIDE = lf4("5c6474", 0.36)       # Adjuchas ash hide
+LEATH = lf4("4e3e32", 0.38)
+YEL = lf4("f0c030", 0.38)        # Onmitsukido obi
+RED = lf4("c42a2a", 0.38)
 SKIN_EYE = C("08080a")
+
+SBLK = R.soft_ramp(C("2e2e38"), 6, 0.45)
+SWHT = R.soft_ramp(C("e2e3ea"), 6, 0.20, at=3)
+SGOLD = R.soft_ramp(C("e2b444"), 6, 0.42)
+SVIOL = R.soft_ramp(C("5e4290"), 6, 0.42)
+SABLUE = R.soft_ramp(C("3a5cb8"), 6, 0.38)
+SQBLUE = R.soft_ramp(C("3a7ae0"), 6, 0.40)
+SRED = R.soft_ramp(C("c42a2a"), 6, 0.38)
+SBONE = R.soft_ramp(C("e2dac6"), 6, 0.26, at=3)
+SHIDE = R.soft_ramp(C("5c6474"), 6, 0.38)
+SLEATH = R.soft_ramp(C("4e3e32"), 6, 0.40)
+SYEL = R.soft_ramp(C("f0c030"), 6, 0.38)
+ALL_RAMPS = (BLK, WHT, BONE, GOLD, QBLUE, ABLUE, VIOL, HIDE, LEATH, YEL, RED,
+             SBLK, SWHT, SGOLD, SVIOL, SABLUE, SQBLUE, SRED, SBONE, SHIDE, SLEATH, SYEL)
+
+
+def finish(s, *extra):
+    """The refresh outline: each part's own ink (R.finish_item) instead of one near-black line."""
+    R.finish_item(s, *(ALL_RAMPS + extra))
+    return s
 
 
 def fur(gx, gy, pal, seed=0):
-    """Shaggy hide: hashed noise with short darker vertical strands."""
-    h = ((gx * 73856093) ^ (gy * 19349663) ^ (seed * 83492791)) & 0xffff
-    k = (h >> 3) % 9
+    """Shaggy hide without noise: soft blotches (a smooth field) quantised onto the hide, and short darker
+    strands hanging in every fifth column."""
+    f = R.field(seed + 31, 32, ((1.0, 8), (0.5, 4)))[(gx % 32, gy % 32)]
     if (gx * 31 + seed) % 5 == 0 and gy % 3 != 0:
         return pal[2]
-    return pal[0] if k == 0 else pal[2] if k in (1, 2) else pal[1]
+    return pal[0] if f > 0.75 else pal[2] if f < 0.3 else pal[1]
 
 
 # ============================================================================= item icons
 OUT_DARK = C("060608")
 OUT_WHITE = C("3a3a46")
 
+# Robe cuts: every robe in the family has its own silhouette (STYLE.md section 6).
+#   kosode   the Shihakusho cut: sleeves to the waist, body to the knee
+#   short    short sleeves ending above the sash (the Academy's student kosode)
+#   hanging  a haori: long square sleeves hanging to the hem, a longer body
+#   furisode deep sleeves that hang in a point below the hands (the Kido Corps robe)
+#   fitted   narrow tailored sleeves with cuffs, a hem that flares out (the Arrancar jacket)
+#   mantle   the kosode under a capelet that stands out past the shoulders (the Royal Guard)
+CUTS = {"kosode": (2, 22, 27), "short": (2, 15, 27), "hanging": (1, 27, 29), "furisode": (1, 29, 28),
+        "fitted": (4, 24, 26), "mantle": (2, 22, 28)}
 
-def robe_icon(cl, under=None, lapel=None, sash=None, cuff=None, vfill=None, outline=OUT_DARK):
-    """Kosode front view (same cut as shihakusho_kosode). cl = cloth ramp h m d k;
-    under = under-collar (light, shade); lapel = lapel colour beside the V; sash =
-    (light, shade); cuff = sleeve-end colour; vfill = colour inside the V."""
+
+def robe_shape(cut):
+    """-> (left sleeve, right sleeve, body, collar) pixel sets for a cut."""
+    out_x, sbot, bbot = CUTS[cut]
+    L, Rr, body, collar = set(), set(), set(), set()
+    for y in range(2, 31):
+        for x in range(0, 32):
+            flare = 0
+            if cut == "fitted" and y >= 21:
+                flare = (y - 20) // 2
+            if cut == "hanging" and y >= 22:
+                flare = 1
+            if 9 - flare <= x <= 22 + flare and 4 <= y <= bbot:
+                body.add((x, y))
+            if 2 <= y <= 3 and 12 <= x <= 19:
+                collar.add((x, y))
+            sl_in = 8
+            if cut == "fitted" and y > 8:
+                out = 4 + (y - 8) // 6
+            else:
+                out = out_x
+            bot = sbot
+            if cut == "furisode":
+                bot = 18 + int((x - out_x) * 1.6) if x <= 8 else 18 + int((31 - out_x - x) * 1.6)
+                bot = min(sbot, bot)
+            if 5 <= y <= bot and out <= x <= sl_in and not (x == out and y == bot and cut in ("kosode", "short")):
+                L.add((x, y))
+            if 5 <= y <= bot and 31 - sl_in <= x <= 31 - out and not (x == 31 - out and y == bot and cut in ("kosode", "short")):
+                Rr.add((x, y))
+            if y == 4 and out + 1 <= x <= 30 - out:
+                (L if x < 9 else Rr if x > 22 else body).add((x, y))
+    return L, Rr, body, collar
+
+
+def robe_icon(cl, under=None, lapel=None, sash=None, cuff=None, vfill=None, outline=None, cut="kosode",
+              haori=None, hem=None, extra=None):
+    """Front view of a robe, refresh style. cl is the cloth's soft ramp (dark-first, 6 shades; a light-first
+    4-shade list also works), shaded softly from the top-left part by part: the left sleeve lit, the body, the
+    right sleeve a step darker, one fold down each sleeve and a crease at the hem. under = (light, shade) of the
+    under-collar showing in the V, lapel = (colour,) beside it, sash = (light, shade), cuff = (light, shade),
+    vfill = the colour inside the V. haori = a ramp for a haori worn over it (sleeves, side panels, shoulders);
+    hem(s, parts) draws a hem pattern; extra(s, parts) anything else. Outlined with each part's own ink."""
+    if len(cl) == 4:
+        cl = R.soft_ramp(cl[1], 6, 0.36)
     s = Sprite(32)
-    P = {"h": cl[0], "m": cl[1], "d": cl[2], "k": cl[3]}
-    under = under or (WHT[0], WHT[2])
-    sash = sash or (WHT[0], WHT[2])
-    vfill = vfill or cl[3]
-
-    def lx(y):
-        return 12 + (y - 3) * 0.3
-
-    def rx(y):
-        return 19 - (y - 3) * 0.3
-
-    for y in range(2, 29):
-        for x in range(1, 31):
-            body = 9 <= x <= 22 and 4 <= y <= 27
-            sleeve = (2 <= x <= 8 or 23 <= x <= 29) and 5 <= y <= 22 and not (x in (2, 29) and y == 22)
-            shoulder = 4 <= y <= 5 and 3 <= x <= 28
-            collar_back = 2 <= y <= 3 and 12 <= x <= 19
-            if not (body or sleeve or shoulder or collar_back):
+    L, Rr, body, collar = robe_shape(cut)
+    under = under or (SWHT[5], SWHT[3])
+    sash = sash or (SWHT[5], SWHT[3])
+    vfill = vfill or cl[0]
+    out_x = CUTS[cut][0]
+    hr = haori or cl
+    panels = {(x, y) for (x, y) in body if (x <= 12 or x >= 19) and y >= 4} if haori else set()
+    inner = body - panels
+    R.soft_shade(s, L, hr, 2, 4)
+    R.soft_shade(s, Rr, hr, 1, 3)
+    R.soft_shade(s, inner, cl, 1, 4, light=(1.0, 0.6))
+    if panels:
+        R.soft_shade(s, {p for p in panels if p[0] <= 12}, hr, 2, 4)
+        R.soft_shade(s, {p for p in panels if p[0] >= 19}, hr, 1, 3)
+    for part_, rp in ((L, hr), (Rr, hr), (inner, cl)):
+        R.rim_light(s, part_, rp)
+        R.shade_edge(s, part_, rp)
+    for (x, y) in collar:
+        s.put(x, y, cl[4] if y == 2 else vfill)
+    # one fold down each sleeve, a crease in the skirt
+    fold = (out_x + 8) // 2 + 1
+    for y in range(9, 30):
+        for x in (fold, 31 - fold):
+            if (x, y) in L or (x, y) in Rr:
+                s.put(x, y, R.step(hr, s.get(x, y), -1))
+                if (x - 1, y) in L | Rr:
+                    s.put(x - 1, y, R.step(hr, s.get(x - 1, y), +1))
+    bbot = max(y for (_, y) in body)
+    for y in range(bbot - 5, bbot + 1):
+        for x in (12, 19):
+            if (x, y) in inner:
+                s.put(x, y, R.step(cl, s.get(x, y), -1))
+    # V collar
+    for y in range(3, 18):
+        a, b = 12 + (y - 3) * 0.3, 19 - (y - 3) * 0.3
+        for x in range(32):
+            if (x, y) not in body and (x, y) not in collar:
                 continue
-            c = P["m"]
-            if collar_back:
-                c = P["h"] if y == 2 else vfill
-            if sleeve and not body:
-                if x in (2, 23):
-                    c = P["h"]
-                elif x in (8, 29) or y == 22:
-                    c = P["d"]
-                elif x in (5, 26) and 9 <= y <= 20:
-                    c = P["d"]
-                elif x in (4, 25) and 9 <= y <= 20:
-                    c = P["h"]
-                if cuff is not None and y in (20, 21):
-                    c = cuff[0] if y == 20 else cuff[1]
-            if body:
-                if x == 9:
-                    c = P["h"]
-                if x == 22:
-                    c = P["d"]
-                if y >= 22 and x in (12, 19):
-                    c = P["d"]
-                if y >= 22 and x in (11, 18):
-                    c = P["h"]
-                if y == 27:
-                    c = P["d"]
-            if 3 <= y <= 17:
-                a, b = lx(y), rx(y)
-                if int(a) == x:
-                    c = under[0]
-                elif int(b + 0.5) == x and y <= 12:
-                    c = under[1] if y > 9 else under[0]
-                elif int(a) - 1 == x or int(a) - 2 == x:
-                    c = lapel[0] if lapel else P["h"]
-                elif int(a) < x < int(b + 0.5) and y <= 12:
-                    c = vfill
-            if 9 <= x <= 22 and 18 <= y <= 20:
-                c = sash[0] if y < 20 else sash[1]
-                if x == 22:
-                    c = sash[1]
-            s.put(x, y, c)
-    s.outline(outline)
-    return s
+            if int(a) == x:
+                s.put(x, y, under[0])
+            elif int(b + 0.5) == x and y <= 12:
+                s.put(x, y, under[1] if y > 9 else under[0])
+            elif x in (int(a) - 1, int(a) - 2) and (x, y) in inner:
+                s.put(x, y, lapel[0] if lapel else R.step(cl, s.get(x, y), 1))
+            elif int(a) < x < int(b + 0.5) and y <= 12:
+                s.put(x, y, vfill)
+    # sash
+    for (x, y) in inner:
+        if 18 <= y <= 20:
+            s.put(x, y, sash[0] if y < 20 else sash[1])
+    # cuffs
+    if cuff is not None:
+        for part_ in (L, Rr):
+            bot = {}
+            for (x, y) in part_:
+                bot[x] = max(bot.get(x, 0), y)
+            for x, yb in bot.items():
+                if yb >= 10:
+                    s.put(x, yb - 1, cuff[0])
+                    s.put(x, yb, cuff[1])
+    parts = {"L": L, "R": Rr, "body": body, "inner": inner, "panels": panels, "collar": collar}
+    if hem:
+        hem(s, parts)
+    if extra:
+        extra(s, parts)
+    return finish(s, cl, hr, [C("14100e")])
 
 
 # --- individual icons ---------------------------------------------------------
 def academy_kosode():
-    return robe_icon(WHT, under=(ABLUE[1], ABLUE[2]), lapel=(ABLUE[1],), sash=(ABLUE[1], ABLUE[2]),
-                     cuff=(ABLUE[1], ABLUE[2]), vfill=WHT[2], outline=OUT_WHITE)
+    """The student kosode: white, short sleeves, Academy blue on the collar, sash and cuffs."""
+    return robe_icon(SWHT, under=(SABLUE[3], SABLUE[1]), lapel=(SABLUE[3],), sash=(SABLUE[3], SABLUE[1]),
+                     cuff=(SABLUE[3], SABLUE[1]), vfill=SWHT[2], cut="short")
 
 
 def quincy_tunic():
@@ -143,14 +229,18 @@ def quincy_tunic():
             if body or sleeve or collar:
                 shape.add((x, y))
     shape |= {(x, 2) for x in range(11, 21)}
+    sl_l = {p for p in shape if p[0] <= 8}
+    sl_r = {p for p in shape if p[0] >= 23}
+    R.soft_shade(s, sl_l, SWHT, 2, 5)
+    R.soft_shade(s, sl_r, SWHT, 1, 3)
+    R.soft_shade(s, shape - sl_l - sl_r, SWHT, 1, 5, light=(1.0, 0.5))
+    for part_ in (sl_l, sl_r, shape - sl_l - sl_r):
+        R.rim_light(s, part_, SWHT)
+        R.shade_edge(s, part_, SWHT)
     for (x, y) in shape:
-        c = WHT[1]
-        if x in (3, 23, 9):
-            c = WHT[0]
-        if x in (8, 28, 22):
-            c = WHT[2]
+        c = s.get(x, y)
         if (x in (5, 26)) and 8 <= y <= 22:
-            c = WHT[2]
+            c = R.step(SWHT, c, -1)
         if y <= 4 and 11 <= x <= 20:
             c = QBLUE[1] if y > 2 else QBLUE[0]     # blue high collar
         if 15 <= x <= 16 and y >= 5:
@@ -164,8 +254,7 @@ def quincy_tunic():
     for (x, y) in [(12, 8), (12, 9), (12, 10), (12, 11), (12, 12), (11, 9), (13, 9), (10, 9), (14, 9)]:
         s.put(x, y, QBLUE[1])
     s.put(12, 8, QBLUE[0])
-    s.outline(OUT_WHITE)
-    return s
+    return finish(s)
 
 
 def quincy_mantle():
@@ -175,20 +264,21 @@ def quincy_mantle():
     hood = poly_set([(15.5, 1), (22, 6), (23, 13), (8, 13), (9, 6)])
     cape = poly_set([(8, 11), (23, 11), (29, 29), (2, 29)])
     shape = hood | cape
+    hood_top = {p for p in hood if p[1] < 13}
+    R.soft_shade(s, hood_top, SWHT, 2, 5)
+    R.soft_shade(s, shape - hood_top, SWHT, 1, 5, light=(1.0, 0.4))
+    for (x, y) in shape - hood_top:
+        half = 7.5 + (y - 11) * 0.36
+        k = ((x - 15.5) / half) * 3.5
+        frac = k - math.floor(k)
+        if frac < 0.12 and y > 13:
+            s.put(x, y, R.step(SWHT, s.get(x, y), -2))   # the cape falls in four soft folds
+        elif frac < 0.28 and y > 13:
+            s.put(x, y, R.step(SWHT, s.get(x, y), 1))
+    R.shade_edge(s, shape, SWHT)
     for (x, y) in shape:
-        if (x, y) in hood and y < 13:
-            d = -0.7 * (x - 15.5) - 0.5 * (y - 7)
-            c = WHT[0] if d > 2 else WHT[1] if d > -2.5 else WHT[2]
-        else:
-            half = 7.5 + (y - 11) * 0.36
-            k = ((x - 15.5) / half) * 3.5
-            frac = k - math.floor(k)
-            c = WHT[2] if frac < 0.15 else WHT[0] if frac < 0.32 else WHT[1]
-            if x - 15.5 > half - 1.2:
-                c = WHT[3]
         if y >= 27:
-            c = QBLUE[1] if y == 27 else QBLUE[2]
-        s.put(x, y, c)
+            s.put(x, y, SQBLUE[3] if y == 27 else SQBLUE[1])
     # shadowed opening of the hood, trimmed in blue
     opening = poly_set([(15.5, 5), (19, 8), (19, 13), (12, 13), (12, 8)])
     for (x, y) in opening:
@@ -204,8 +294,7 @@ def quincy_mantle():
     for cx in (6, 11, 20, 25):
         for (x, y) in [(cx, 21), (cx, 22), (cx, 23), (cx, 24), (cx - 1, 22), (cx + 1, 22)]:
             s.put(x, y, QBLUE[1])
-    s.outline(OUT_WHITE)
-    return s
+    return finish(s)
 
 
 def shade_level(x, y, cx=13, cy=6, r=9):
@@ -214,94 +303,91 @@ def shade_level(x, y, cx=13, cy=6, r=9):
 
 
 def captains_haori():
-    s = robe_icon(BLK)
-    # white haori over it: wide sleeves and the outer body panels
-    for (x, y), c in list(s.px.items()):
-        if c == OUT_DARK:
-            continue
-        sleeve = (x <= 8 or x >= 23)
-        panel = (9 <= x <= 11 or 20 <= x <= 22) and y >= 4
-        shoulder = y in (4, 5)
-        if sleeve or panel or shoulder:
-            if c in (BLK[0],):
-                n = WHT[0]
-            elif c in (BLK[2], BLK[3]):
-                n = WHT[2]
-            else:
-                n = WHT[1]
-            if (x, y) in ((11, y),) or x == 20:
-                n = WHT[2]
-            s.put(x, y, n)
-    # haori lapel lines and hem diamonds
-    for y in range(4, 28):
-        s.put(12, y, WHT[0]) if y > 17 else None
-        s.put(19, y, WHT[2]) if y > 12 else None
-    # black sawtooth (hishigata) hem on the haori body panels and sleeves
-    for x in range(9, 23):
-        if 12 < x < 19:
-            continue
-        k = x % 4
-        s.put(x, 25, BLK[3] if k == 1 else s.get(x, 25))
-        s.put(x, 26, BLK[3] if k in (0, 1, 2) else s.get(x, 26))
-        s.put(x, 27, BLK[3])
-    for x in list(range(2, 9)) + list(range(23, 30)):
-        k = x % 4
-        if s.has(x, 20):
-            s.put(x, 20, BLK[3] if k == 1 else s.get(x, 20))
-            s.put(x, 21, BLK[3] if k in (0, 1, 2) else s.get(x, 21))
-            if s.has(x, 22):
-                s.put(x, 22, BLK[3])
-    s.outline(OUT_WHITE)
-    return s
+    """The captain's white haori over the black kosode: long hanging sleeves, a black sawtooth band at the hem
+    of the sleeves and body panels."""
+    def hem(s, parts):
+        for part_ in (parts["L"], parts["R"], parts["panels"]):
+            bot = {}
+            for (x, y) in part_:
+                bot[x] = max(bot.get(x, 0), y)
+            for x, yb in bot.items():
+                k = x % 4
+                s.put(x, yb, SBLK[1])
+                s.put(x, yb - 1, SBLK[1] if k in (0, 1, 2) else s.get(x, yb - 1))
+                s.put(x, yb - 2, SBLK[2] if k == 1 else s.get(x, yb - 2))
+    return robe_icon(SBLK, cut="hanging", haori=SWHT, hem=hem)
 
 
 def royal_guard_robe():
-    s = robe_icon(WHT, under=(GOLD[1], GOLD[2]), lapel=(GOLD[1],), sash=(VIOL[1], VIOL[2]),
-                  cuff=(GOLD[1], GOLD[2]), vfill=VIOL[2], outline=OUT_WHITE)
-    for (x, y) in [(15, 18), (16, 18), (15, 19), (16, 19)]:
-        s.put(x, y, GOLD[0] if y == 18 else GOLD[1])
-    for x in range(9, 23):
-        s.put(x, 27, GOLD[2])
-    return s
+    """Royal Guard robe: white with gold collar and cuffs, a violet sash with a gold clasp, under a gold-edged
+    white capelet that stands out past the shoulders."""
+    def extra(s, parts):
+        cape = set()
+        for y in range(3, 11):
+            half = 9 + (y - 3) * 1.6
+            for x in range(32):
+                if abs(x + 0.5 - 16) <= half and not (12 <= x <= 19 and y >= 4 and abs(x + 0.5 - 16) < 4.5 - (y - 4) * 0.2):
+                    cape.add((x, y))
+        R.soft_shade(s, cape, SWHT, 2, 5)
+        for (x, y) in cape:
+            if (x, y + 1) not in cape:
+                s.put(x, y, SGOLD[3])
+                s.put(x, y + 1, SGOLD[1]) if (x, y + 1) in s.px else None
+        for (x, y) in [(15, 18), (16, 18), (15, 19), (16, 19)]:
+            s.put(x, y, SGOLD[5] if y == 18 else SGOLD[3])
+        for (x, y) in parts["body"]:
+            if y == max(yy for (xx, yy) in parts["body"] if xx == x):
+                s.put(x, y, SGOLD[2])
+    return robe_icon(SWHT, under=(SGOLD[4], SGOLD[2]), lapel=(SGOLD[3],), sash=(SVIOL[3], SVIOL[1]),
+                     cuff=(SGOLD[4], SGOLD[2]), vfill=SVIOL[1], cut="mantle", extra=extra)
 
 
 def arrancar_jacket():
-    s = robe_icon(WHT, under=(BLK[1], BLK[2]), lapel=(WHT[0],), sash=(WHT[1], WHT[2]),
-                  cuff=(BLK[1], BLK[2]), vfill=BLK[2], outline=OUT_WHITE)
-    # black high collar lining at the back of the neck, black closure line below the V
-    for x in range(12, 20):
-        s.put(x, 2, BLK[1])
-        s.put(x, 3, BLK[2])
-    for y in range(18, 28):
-        s.put(16, y, BLK[2])
-    for x in range(9, 23):
-        s.put(x, 27, BLK[2])
-    return s
+    """Arrancar jacket: white, fitted sleeves with black cuffs, a black-lined high collar standing up behind
+    the neck, a black closure line and a hem that flares out."""
+    def extra(s, parts):
+        for (x, y) in [(11, 1), (12, 1), (19, 1), (20, 1), (11, 2), (20, 2)]:
+            s.put(x, y, SWHT[5] if x < 16 else SWHT[3])
+        for x in range(12, 20):
+            s.put(x, 2, SBLK[3])
+            s.put(x, 3, SBLK[1])
+        for y in range(18, 27):
+            if (16, y) in parts["body"]:
+                s.put(16, y, SBLK[2])
+        bot = {}
+        for (x, y) in parts["body"]:
+            bot[x] = max(bot.get(x, 0), y)
+        for x, yb in bot.items():
+            s.put(x, yb, SBLK[2])
+    return robe_icon(SWHT, under=(SBLK[3], SBLK[1]), lapel=(SWHT[5],), sash=(SWHT[4], SWHT[2]),
+                     cuff=(SBLK[3], SBLK[1]), vfill=SBLK[1], cut="fitted", extra=extra)
 
 
 def kido_robe():
-    s = robe_icon(BLK, cuff=(WHT[0], WHT[2]))
-    # violet cord across the chest and a red seal tag at the knot
-    for i in range(10):
-        s.put(20 - i, 6 + i, VIOL[0])
-        s.put(21 - i, 6 + i, VIOL[2])
-    for (x, y) in [(11, 16), (12, 16), (11, 17), (12, 17)]:
-        s.put(x, y, RED[1])
-    s.put(11, 21, RED[1])
-    s.put(11, 22, RED[2])
-    return s
+    """Kido Corps robe: black, with deep sleeves hanging in points below the hands, white cuff lines, a violet
+    cord across the chest and a red seal tag at its knot."""
+    def extra(s, parts):
+        for i in range(10):
+            s.put(20 - i, 6 + i, SVIOL[4])
+            s.put(21 - i, 6 + i, SVIOL[2])
+        for (x, y) in [(11, 16), (12, 16), (11, 17), (12, 17)]:
+            s.put(x, y, SRED[4] if y == 16 else SRED[2])
+        s.put(11, 21, SRED[3])
+        s.put(11, 22, SRED[1])
+    return robe_icon(SBLK, cuff=(SWHT[5], SWHT[3]), cut="furisode", extra=extra)
 
 
 def kido_hood():
     s = Sprite(32)
     # tall pointed cowl falling onto the shoulders
     hood = poly_set([(15.5, 1), (22, 7), (25, 16), (29, 28), (2, 28), (6, 16), (9, 7)])
+    R.soft_shade(s, hood, SBLK, 1, 5, light=(1.0, 0.7))
+    R.shade_edge(s, hood, SBLK)
     for (x, y) in hood:
-        d = -0.7 * (x - 15.5) - 0.45 * (y - 12)
-        c = BLK[0] if d > 3 else BLK[1] if d > -3 else BLK[2]
         if y >= 26:
-            c = VIOL[1] if y == 26 else VIOL[2]
-        s.put(x, y, c)
+            s.put(x, y, SVIOL[4] if y == 26 else SVIOL[2])
+        elif x == 22 and 10 < y < 26 or (x == 21 and 7 < y <= 10):
+            s.put(x, y, SBLK[1])                          # the fold where the cowl turns to the shoulder
     # violet trim down the front edges
     for y in range(8, 26):
         s.put(int(9.5 - (y - 8) * 0.25), y, VIOL[0]) if y > 16 else None
@@ -319,20 +405,18 @@ def kido_hood():
     # two faint eyes glowing in the dark either side of the seal
     s.put(13, 15, C("8a7ad0"))
     s.put(18, 15, C("8a7ad0"))
-    s.outline(OUT_DARK)
-    return s
+    return finish(s)
 
 
 def onmitsu_hood():
     s = Sprite(32)
     head = ellipse_set(15.5, 14, 10, 11)
-    for (x, y) in head:
-        lv = 0 if (x - 15.5) * -0.6 + (y - 14) * -0.6 > 5 else 1 if (x - 15.5) * -0.6 + (y - 14) * -0.6 > -3 else 2
-        s.put(x, y, BLK[lv])
+    R.soft_shade(s, head, SBLK, 0, 5, curve=0.4)
+    R.rim_light(s, head, SBLK)
     # wrap folds
     for x in range(7, 25):
         if s.has(x, 20):
-            s.put(x, 20, BLK[0] if x % 3 == 0 else BLK[2])
+            s.put(x, 20, SBLK[4] if x % 3 == 0 else SBLK[1])
     # eye slit with skin and eyes
     for x in range(8, 24):
         for y in (13, 14, 15):
@@ -344,9 +428,8 @@ def onmitsu_hood():
     s.put(19, 13, C("ffffff"))
     # knot tails flying from the back of the head
     for (x, y) in [(25, 18), (26, 19), (27, 20), (28, 21), (26, 21), (27, 22), (28, 23), (29, 24)]:
-        s.put(x, y, BLK[1])
-    s.outline(OUT_DARK)
-    return s
+        s.put(x, y, SBLK[3] if y < 22 else SBLK[2])
+    return finish(s)
 
 
 def onmitsu_garb():
@@ -371,29 +454,26 @@ def onmitsu_garb():
     # obi bow ends
     for (x, y) in [(22, 22), (23, 23), (21, 23), (22, 24), (23, 25)]:
         s.put(x, y, YEL[0] if y < 24 else YEL[2])
-    s.outline(OUT_DARK)
     # forearm guards floating beside (detached sleeves)
     for (x0, y0) in [(1, 10), (27, 10)]:
         for y in range(y0, y0 + 9):
             for x in range(x0, x0 + 4):
                 s.put(x, y, BLK[0] if x == x0 else BLK[2] if x == x0 + 3 else (BLK[0] if (y + x) % 3 == 0 else BLK[1]))
-    s.outline(OUT_DARK)
-    return s
+    return finish(s)
 
 
 def bone_helm():
     s = Sprite(32)
     skull = ellipse_set(15.5, 13, 10.5, 10) | poly_set([(7, 17), (24, 17), (22, 27), (9, 27)])
-    for (x, y) in skull:
-        lv = 0 if (x - 13) * -0.6 + (y - 8) * -0.6 > 3 else 1 if (x - 15.5) * -0.6 + (y - 14) * -0.6 > -4 else 2
-        if (x + 1, y) not in skull or (x, y + 1) not in skull:
-            lv = 3
-        s.put(x, y, BONE[lv])
+    R.soft_shade(s, skull, SBONE, 1, 5, curve=0.5)
+    R.shade_edge(s, skull, SBONE)
+    for (x, y) in skull:                                  # the cheekbone ridge throws a shadow under it
+        if y == 19 and 8 <= x <= 23 and x not in (15, 16):
+            s.put(x, y, R.step(SBONE, s.get(x, y), -1))
     # horns
     for side in (-1, 1):
         pts = [(15.5 + side * 8, 6), (15.5 + side * 12, 1), (15.5 + side * 11, 6), (15.5 + side * 9, 9)]
-        for (x, y) in poly_set(pts):
-            s.put(x, y, BONE[0] if side < 0 else BONE[2])
+        R.soft_shade(s, poly_set(pts), SBONE, 2 if side < 0 else 1, 5 if side < 0 else 3)
     # ridge
     for y in range(3, 11):
         s.put(15, y, BONE[2])
@@ -407,8 +487,7 @@ def bone_helm():
         s.put(x, 23, C("2a1c1c"))
         s.put(x, 24, BONE[0] if x % 2 else BONE[2])
         s.put(x, 25, C("2a1c1c") if x % 2 == 0 else BONE[1])
-    s.outline(keep=0.28)
-    return s
+    return finish(s)
 
 
 def bone_cuirass():
@@ -436,22 +515,21 @@ def bone_cuirass():
     for x in range(8, 24):
         s.put(x, 26, BONE[2])
         s.put(x, 27, BONE[3])
-    s.outline(C("2a2018"))
-    return s
+    return finish(s)
 
 
 def adjuchas_mask():
     s = Sprite(32)
     mask = poly_set([(5, 6), (11, 3), (20, 3), (26, 6), (27, 14), (23, 22), (19, 28), (12, 28), (8, 22), (4, 14)])
-    for (x, y) in mask:
-        lv = 0 if (x - 12) * -0.6 + (y - 8) * -0.6 > 2 else 1 if (x - 15.5) * -0.6 + (y - 15) * -0.6 > -5 else 2
-        if (x + 1, y) not in mask or (x, y + 1) not in mask:
-            lv = 3
-        s.put(x, y, BONE[lv])
+    R.soft_shade(s, mask, SBONE, 1, 5, curve=0.4)
+    R.shade_edge(s, mask, SBONE)
+    for y in range(5, 12):                                # the brow ridge down the middle
+        s.put(15, y, SBONE[5])
+        s.put(16, y, SBONE[2])
     # ears / horns swept back
     for side in (-1, 1):
-        for (x, y) in poly_set([(15.5 + side * 6, 4), (15.5 + side * 12, 0), (15.5 + side * 10, 7)]):
-            s.put(x, y, BONE[1] if side < 0 else BONE[2])
+        R.soft_shade(s, poly_set([(15.5 + side * 6, 4), (15.5 + side * 12, 0), (15.5 + side * 10, 7)]), SBONE,
+                     2 if side < 0 else 1, 4 if side < 0 else 3)
     # slanted eyes with red glow
     for side in (-1, 1):
         eye = poly_set([(15.5 + side * 2, 13), (15.5 + side * 9, 10), (15.5 + side * 8, 14), (15.5 + side * 3, 15)])
@@ -470,8 +548,7 @@ def adjuchas_mask():
         s.put(x, 21, BONE[0])
     for x in (11, 12, 14, 15, 16, 17, 19, 20):
         s.put(x, 22, SKIN_EYE)
-    s.outline(keep=0.28)
-    return s
+    return finish(s)
 
 
 def adjuchas_mantle():
@@ -501,8 +578,7 @@ def adjuchas_mantle():
         s.put(x, y, HIDE[3])
     for (x, y) in ellipse_set(15.5, 15.5, 2.6, 2.6):
         s.put(x, y, SKIN_EYE)
-    s.outline(C("12141a"))
-    return s
+    return finish(s)
 
 
 ICONS = {

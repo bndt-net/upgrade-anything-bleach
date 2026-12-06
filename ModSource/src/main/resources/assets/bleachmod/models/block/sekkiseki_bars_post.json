@@ -2,285 +2,87 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "particle": "bleachmod:block/sekkiseki_bar",
+    "particle": "bleachmod:block/sekkiseki",
     "bar": "bleachmod:block/sekkiseki_bar",
-    "rail": "bleachmod:block/sekkiseki_rail",
-    "joint": "bleachmod:block/sekkiseki_joint",
-    "seal": "bleachmod:block/sekkiseki_seal"
+    "stone": "bleachmod:block/sekkiseki",
+    "seal": "bleachmod:block/sekkiseki_seal",
+    "joint": "bleachmod:block/sekkiseki_joint"
   },
   "elements": [
     {
-      "from": [
-        7.0,
-        0,
-        7.0
-      ],
-      "to": [
-        9.0,
-        16,
-        9.0
-      ],
+      "name": "shaft",
+      "from": [6.5, 0, 6.5],
+      "to": [9.5, 16, 9.5],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            2,
-            16
-          ],
-          "texture": "#bar"
-        },
-        "west": {
-          "uv": [
-            3,
-            0,
-            5,
-            16
-          ],
-          "texture": "#bar"
-        },
-        "south": {
-          "uv": [
-            7,
-            0,
-            9,
-            16
-          ],
-          "texture": "#bar"
-        },
-        "east": {
-          "uv": [
-            10,
-            0,
-            12,
-            16
-          ],
-          "texture": "#bar"
-        },
-        "up": {
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "texture": "#joint",
-          "cullface": "up"
-        },
-        "down": {
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "texture": "#joint",
-          "cullface": "down"
-        }
+        "north": {"uv": [0, 0, 3, 16], "texture": "#bar"},
+        "east": {"uv": [0, 0, 3, 16], "texture": "#bar"},
+        "south": {"uv": [0, 0, 3, 16], "texture": "#bar"},
+        "west": {"uv": [0, 0, 3, 16], "texture": "#bar"},
+        "up": {"uv": [8, 0, 11, 3], "texture": "#joint", "cullface": "up"},
+        "down": {"uv": [8, 0, 11, 3], "texture": "#joint", "cullface": "down"}
       }
     },
     {
-      "from": [
-        6.5,
-        7,
-        6.5
-      ],
-      "to": [
-        9.5,
-        9,
-        9.5
-      ],
+      "name": "shaft_band",
+      "from": [6, 7, 6],
+      "to": [10, 9, 10],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            3,
-            2
-          ],
-          "texture": "#seal"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            3,
-            2
-          ],
-          "texture": "#seal"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            3,
-            2
-          ],
-          "texture": "#seal"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            3,
-            2
-          ],
-          "texture": "#seal"
-        },
-        "up": {
-          "uv": [
-            0,
-            4,
-            3,
-            7
-          ],
-          "texture": "#seal"
-        },
-        "down": {
-          "uv": [
-            0,
-            4,
-            3,
-            7
-          ],
-          "texture": "#seal"
-        }
+        "north": {"uv": [0, 0, 3, 2], "texture": "#seal"},
+        "east": {"uv": [0, 0, 3, 2], "texture": "#seal"},
+        "south": {"uv": [0, 0, 3, 2], "texture": "#seal"},
+        "west": {"uv": [0, 0, 3, 2], "texture": "#seal"},
+        "up": {"uv": [0, 4, 3, 7], "texture": "#seal"},
+        "down": {"uv": [0, 4, 3, 7], "texture": "#seal"}
       }
     },
     {
-      "from": [
-        6,
-        12,
-        6
-      ],
-      "to": [
-        10,
-        15,
-        10
-      ],
+      "name": "base",
+      "from": [5.75, 0, 5.75],
+      "to": [10.25, 4, 10.25],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            4,
-            3
-          ],
-          "texture": "#joint"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            4,
-            3
-          ],
-          "texture": "#joint"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            4,
-            3
-          ],
-          "texture": "#joint"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            3
-          ],
-          "texture": "#joint"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#joint"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#joint"
-        }
+        "north": {"uv": [5.75, 12, 10.25, 16], "texture": "#stone"},
+        "east": {"uv": [5.75, 12, 10.25, 16], "texture": "#stone"},
+        "south": {"uv": [5.75, 12, 10.25, 16], "texture": "#stone"},
+        "west": {"uv": [5.75, 12, 10.25, 16], "texture": "#stone"},
+        "up": {"uv": [5.75, 5.75, 10.25, 10.25], "texture": "#stone"},
+        "down": {"uv": [5.75, 5.75, 10.25, 10.25], "texture": "#stone", "cullface": "down"}
       }
     },
     {
-      "from": [
-        6,
-        1,
-        6
-      ],
-      "to": [
-        10,
-        4,
-        10
-      ],
+      "name": "base_step",
+      "from": [6.25, 4, 6.25],
+      "to": [9.75, 4.5, 9.75],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            4,
-            3
-          ],
-          "texture": "#joint"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            4,
-            3
-          ],
-          "texture": "#joint"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            4,
-            3
-          ],
-          "texture": "#joint"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            3
-          ],
-          "texture": "#joint"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#joint"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#joint"
-        }
+        "north": {"uv": [6.25, 11.5, 9.75, 12], "texture": "#stone"},
+        "east": {"uv": [6.25, 11.5, 9.75, 12], "texture": "#stone"},
+        "south": {"uv": [6.25, 11.5, 9.75, 12], "texture": "#stone"},
+        "west": {"uv": [6.25, 11.5, 9.75, 12], "texture": "#stone"},
+        "up": {"uv": [6.25, 6.25, 9.75, 9.75], "texture": "#stone"}
+      }
+    },
+    {
+      "name": "capital",
+      "from": [5.75, 12, 5.75],
+      "to": [10.25, 16, 10.25],
+      "faces": {
+        "north": {"uv": [5.75, 0, 10.25, 4], "texture": "#stone"},
+        "east": {"uv": [5.75, 0, 10.25, 4], "texture": "#stone"},
+        "south": {"uv": [5.75, 0, 10.25, 4], "texture": "#stone"},
+        "west": {"uv": [5.75, 0, 10.25, 4], "texture": "#stone"},
+        "up": {"uv": [5.75, 5.75, 10.25, 10.25], "texture": "#stone", "cullface": "up"},
+        "down": {"uv": [5.75, 5.75, 10.25, 10.25], "texture": "#stone"}
+      }
+    },
+    {
+      "name": "capital_step",
+      "from": [6.25, 11.5, 6.25],
+      "to": [9.75, 12, 9.75],
+      "faces": {
+        "north": {"uv": [6.25, 4, 9.75, 4.5], "texture": "#stone"},
+        "east": {"uv": [6.25, 4, 9.75, 4.5], "texture": "#stone"},
+        "south": {"uv": [6.25, 4, 9.75, 4.5], "texture": "#stone"},
+        "west": {"uv": [6.25, 4, 9.75, 4.5], "texture": "#stone"},
+        "down": {"uv": [6.25, 6.25, 9.75, 9.75], "texture": "#stone"}
       }
     }
   ]

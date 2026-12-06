@@ -76,18 +76,18 @@ Give every dispatched agent exactly one role, its owned paths, and what "done" l
 
 ## Choosing the model for a subagent
 
-Pick the model that is best at the task, not the model the chat happens to be running on. Set it explicitly on every dispatch.
+Pick the model that is best at the task, not the model the chat happens to be running on. Set it explicitly on every dispatch. Never dispatch a subagent on `fable`, and do not use a forked subagent while the chat itself runs on Fable (a fork inherits the chat's model).
 
 | Kind of task | Model |
 |---|---|
-| Architecture, cross-lane design, hard debugging, anything where a wrong call is expensive | `fable` |
+| Architecture, cross-lane design, hard debugging, anything where a wrong call is expensive | `opus` |
 | Substantial code against an unfamiliar API (systems, combat, entity AI, worldgen, quest logic, screens) | `opus` |
 | Visual work drawn by code where the look matters (textures, GeckoLib models and animations) | `opus` |
 | Well-specified production work: JSON data files, recipes, loot tables, lang entries, docs | `sonnet` |
 | Lookups, file moves, listing, simple search-and-report | `haiku` |
-| Review | a different model from the one that wrote the work, `opus` or `fable` |
+| Review | a different model from the one that wrote the work: `opus`, or `sonnet` when `opus` wrote it |
 
-If a task turns out harder than its model can handle (two failed attempts at the same problem), re-dispatch it one step up rather than retrying.
+If a task turns out harder than its model can handle (two failed attempts at the same problem), re-dispatch it one step up rather than retrying. `opus` is the top step: if it fails twice, report the problem to the main chat instead of re-dispatching.
 
 ## Disciplines (every role)
 

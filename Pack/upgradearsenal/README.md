@@ -202,7 +202,7 @@ same run gave 3,250 pass and 90 fail.
 - The model itself is unchanged. Strength S = level + gear (0 to 10: +1 per 4 extra max health, per 5 armour, per 4
   toughness) + 5 per New Game Plus tier. Every hostile mob (`Mob` and `Enemy`, not a boss, not an ally, pet, prop or
   minion) is buffed once, a tick after it appears and never when loaded from disk, from the nearest player within 128
-  blocks: max health +5% per S (cap +150%, +50% per tier), attack +3% per S (cap +90%, +30% per tier), armour + S / 10
+  blocks: max health +4.1% per S (cap +123%, +41% per tier), attack +3% per S (cap +90%, +30% per tier), armour + S / 10
   (cap 4 + tier), knockback resistance + S / 100 (cap 0.3). A mob carrying the tag `upgradearsenal.scaled` is skipped
   (the module adds the tag itself when it judges a mob). Bosses (tag `upgradearsenal.boss`, Disasters, the dragon, the
   Wither) are never buffed: per person, a boss hits a player g times as hard and takes 1 / g of that player's damage,

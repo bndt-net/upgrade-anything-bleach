@@ -1,0 +1,606 @@
+From 49be5f891ce6e92268a10896c7b7d40aee8d8775 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 16:28:57 -0800
+Subject: [PATCH 46/53] Sharper icons for six pouch prizes: Gojo's blindfold,
+ Omen Die, Ko Charm, Sealed Remnant, Nape Whetstone, Titan's Heart
+
+Redrawn by scripts under tools/<name>/draw.py with hard-edged pixel detail.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../textures/item/gojo_blindfold.png          | Bin 177 -> 352 bytes
+ .../textures/item/relic_ko_charm.png          | Bin 226 -> 291 bytes
+ .../textures/item/relic_nape_whetstone.png    | Bin 185 -> 309 bytes
+ .../textures/item/relic_omen_die.png          | Bin 210 -> 322 bytes
+ .../textures/item/relic_titans_heart.png      | Bin 216 -> 398 bytes
+ .../textures/item/sealed_remnant.png          | Bin 209 -> 365 bytes
+ tools/gojo_blindfold/draw.py                  |  73 ++++++++++++++++++
+ tools/relic_ko_charm/draw.py                  |  70 +++++++++++++++++
+ tools/relic_nape_whetstone/draw.py            |  72 +++++++++++++++++
+ tools/relic_omen_die/draw.py                  |  71 +++++++++++++++++
+ tools/relic_titans_heart/draw.py              |  72 +++++++++++++++++
+ tools/sealed_remnant/draw.py                  |  72 +++++++++++++++++
+ 12 files changed, 430 insertions(+)
+ create mode 100644 tools/gojo_blindfold/draw.py
+ create mode 100644 tools/relic_ko_charm/draw.py
+ create mode 100644 tools/relic_nape_whetstone/draw.py
+ create mode 100644 tools/relic_omen_die/draw.py
+ create mode 100644 tools/relic_titans_heart/draw.py
+ create mode 100644 tools/sealed_remnant/draw.py
+
+diff --git a/src/main/resources/assets/upgradearsenal/textures/item/gojo_blindfold.png b/src/main/resources/assets/upgradearsenal/textures/item/gojo_blindfold.png
+index 36e0973b71a506576e2e885dbb9c1f837b6496e2..8a7308229e211e7ed390c69eb5e939ffd0312b7e 100644
+GIT binary patch
+delta 326
+zcmV-M0lEIM0pJ3VBYy!WNkl<Zc${NkU|?XVIP(8L1G%8$$p8P(zWx7Ct|5#tLpp32
+z8M(Ol@EY>%+b2e>25><&iik+zwe8KDXBdXDfHcE2^6&^SJa}*ot7ZiSEif&opaG`O
+zo!R#vWC$b30Fb1BkQl>-a|f_G6Xr?-BL@a1CMJewPwp{D$$uz;3}IjbNrE)Hctyb#
+zV#6Rgm>Oij0wTmD<iMPgnpt4_(zzpGTF=M^t`H;!!vFsL1KW;b0J5e#w=OWKs2QM$
+zA&Y~&>EIHEYQU=(kKh8>_@6$#W8mWxLJ@!R;09_mDnLV-5CFxJii#eCjDiNkfjz4r
+zE&zr6g9q1$PCtnt%`g|RzyxtcA36ZJ7Ni+u$elZv5C#wnKo;G(bBX-ShwKuH4FMSd
+Y0K)-^5pLs;umAu607*qoM6N<$f={@OsQ>@~
+
+delta 150
+zcmV;H0BQf=0<i&*BYyyRNkl<Zc${Nk7zGpqMi9ZnBk-Rb&0oHJU}OO?1O$ZOf+8Xk
+z3~%1NKv9TG?81d(3{2>PVp<*yT6PH-nn7YPabyD-L4=Hq(tlEH28r?T@G;!Dae)!+
+z0#Y?oH4qud0U$4HXc&MkWg^Q2BtWqNWC4&DsAd=dJ(4szEDvq2A^-pY07*qoM6N<$
+Ef?2UN=l}o!
+
+diff --git a/src/main/resources/assets/upgradearsenal/textures/item/relic_ko_charm.png b/src/main/resources/assets/upgradearsenal/textures/item/relic_ko_charm.png
+index 4d3f5eb41cd1a5312b7b5d1d86606dfc16b644b1..227b1dd1dca3faa1dd13a3ae2bacd799c41a9455 100644
+GIT binary patch
+delta 264
+zcmV+j0r&pm0iyztB!B8jL_t(|oMU9b0Zin${v-3xJo?6nOD$H-|G({k8?dcN<v+TC
+zFu=rs13cZ(f=i0w|C^rwM7iS0GMoSSYzF~GWDPLC;?saNOiZAD24P~@AeX@`VM6xL
+z?|Z8lT-107vXKE3qeuxOx&%J<t4p^SE}eM+7h{1jKoZ2Tk$*L#7!Xi#4lcL{3mfJI
+zbie{*oW8LRs~<stRVj?YR3nJN4$XEH1D@hZI1HB{a)&N`VzATWgA0QqfDy(a6!*wp
+z02xxZ<{3CGpkxq`Ax$AtSPcN#4gz~_eL+b?a4(=MBo<&80J4D;008a2qI`wHZS?>E
+O002ovPDHLkU;%=S&u}0B
+
+delta 198
+zcmV;%06G7o0^$LXB!8(%L_t(|oMT|X14Kon{(~?+H8=rC<AocKz!;w)EVzweU^ujY
+z4?bz!28fDC{XgBK#=xij1I+j9QDZPIVfg?0%`--HwM@7*hcSG*x(bXzpv<2SEQi+s
+zQ8djU8U#ResI3H6Lzu960cI;YjSVm{PzadN1z^r5+kj6voIktz@C$~njh`6MV}c2p
+z1Clf?xkZu-Sa8{f4zSq{0*u%Uz!u-wG!GL10NvJ1zztGi1^@s607*qoM6N<$g0VbP
+AEC2ui
+
+diff --git a/src/main/resources/assets/upgradearsenal/textures/item/relic_nape_whetstone.png b/src/main/resources/assets/upgradearsenal/textures/item/relic_nape_whetstone.png
+index 93d1ba087e4776fc0c5e03a3d0fb28a8d00d2581..245bbc7a4b06a0160c11bb2e6479f708c49bfe4c 100644
+GIT binary patch
+delta 282
+zcmV+#0p<R=0kr~<B!B!#L_t(|oMT`Z2(a(b|Nj(e1_6=`k&ux455m}7z(`0Vh(2}Y
+z8kldUqXnj4ym-Wj*8mALji=6CL6Ogi3xgZPNQ_1)DJd}h?AbH8+H+^lG0dCP!N5X_
+zMkgyHhMq}tP+Y?Z(hSlF(gZTq$ixV&5!p6u8ts1VVMv&927ls$va&jcuC6AyB)W|t
+zgON32xS+s6g5d&}4P0>Aqz<e$A_I`^;6Rjs8UO<@gOpTM;2Kx$xx^6Wq6gOqivbYL
+z0wQibdB>n8BLtS<y0r<+Hu&`b%!g@4*9i9lax8eMu)z&7(2&7uBRasE4nPKNyYmaL
+gM!Wzy-4g-;qZ0>}fSkfRXaE2J07*qoM6N<$f`##X>;M1&
+
+delta 157
+zcmV;O0Al~O0=WT@B!7TOL_t(|oMT`ZQb1Hh>OTmRt?}UTb6|{Y2n!*NAbQQ_EnxoH
+z%QqNK9X*JmhLKo}AOO<5ck5<`*KeLNVl_Y%helkQQ4A0jk@}BKBR<V=14N;kv1tSW
+zT$(|E3C18tGl~JHpc+6lv6|stfO*5&+ZV181PE!SUP@ya(iQ*!+UsZ`hqLLO00000
+LNkvXXu0mjfObtL4
+
+diff --git a/src/main/resources/assets/upgradearsenal/textures/item/relic_omen_die.png b/src/main/resources/assets/upgradearsenal/textures/item/relic_omen_die.png
+index c5852c9310a4045d8535e9f9e2814ca0fc349008..c7f400bd4963d2cf395db1f2cb989edab3bb8945 100644
+GIT binary patch
+delta 296
+zcmV+@0oVT00m1^1BYy!2Nkl<Zc${Nkpb#+Pl2DQm`H#%M_u>s!wT!ql-hFTi%zyjr
+z5|}o#O2KLnBR-AiY|2m!H#*XVVGtusGrEm1%{^~kf$0(vF}NWx7l906fth~xz%nqc
+zpr!*?2r>kw5hk`})hZNMv7m>+gIibN2El9t0g%RLXqvGafPZd~n3N2|zHPf0Z~+!{
+zfp<xZ;B29Jad5WOq%&~#vpf?xn+cm{Sir&fFwHP=WW$({4S?AQ3pf}bW+O}-*##`<
+zUO;v>GC<aZ447byb!+xuRe%m|-FXJaFo2N~BYboif<j#23ShAS)3jm>Bz90zA~Jv(
+uv}!>C+<+OA79n70#Bc#FgJ1wxZUg|ecYmAK-BhCh0000<MNUMnLSTa9g?gp{
+
+delta 183
+zcmV;o07(DB0@4AHBYyyyNkl<Zc${Nkpb#)(6BHGZ`j1Wg^_yoH>KU<VzI$yeR@;=d
+zyfF-6#HRV%yPH@I;1W{DFocO%%^(1ht1j|G@gfsW)eH;_QOOg)7$0E5r+L}j0x-sB
+z2onQ^fCZNXvdthi$p#S8NHs4o!5E;p1;z1-bq8=N2FbPdZ7@Pf2aM>7KyeI;Yis~r
+lGgbp&hF}xNmKO#d000U>M!*kUk>mgX002ovPDHLkV1m;ENRI#j
+
+diff --git a/src/main/resources/assets/upgradearsenal/textures/item/relic_titans_heart.png b/src/main/resources/assets/upgradearsenal/textures/item/relic_titans_heart.png
+index b00750484922e88e88e2317cefcdbb4af1a81cf4..2d7926d541dc030c0e7d2bc1187fc919fd616d49 100644
+GIT binary patch
+delta 372
+zcmV-)0gL|F0geNZBYy!^Nkl<Zc${NkfPybyzWhIS?A(6_8~`K-QiD^H0SeT(c>aSh
+zvOG)-Sq^3xBf7#UzdA5`*`_9jTi?Dgg2YZVm7!Q@QP%~Q16j<3%|$mJ-GLhj(tPdG
+z9k3=427!4YL0~y6D<ei0WZN%IDr4x_1L1?%An@%2gb#C>MSoor*Z>${LDu}@&?$xr
+z7c+(zhn_Kf<I-XHv||@okqnZ{rWvR){J3)kZU7Uy^S^NkfN7ZKicM!2_&nSgY#yy(
+zNMSew7CZOi6Q%(#4xM5k1*AwwfL+c6;($WbZOs9Knv8N1FvOV91wc**IT_~sY1670
+z&P`c>(@-WD18wGtJ9nO;C;(}O*$iUC{6FW#3$Pw0Y^H(~!d!tOj;0wSB{D#x6cklp
+zh1Z_Jy?{+KP6I$847Tyz7X~9C9=JxBSCQ3Y7=UaD$bfUdzF=q~3Si5X*Z=_ap}n9}
+S?zP?k0000<MNUMnLSTY>p`29!
+
+delta 189
+zcmV;u07Czc1K0tOBYyy&Nkl<Zc${Nkpb#*k3y6wH{fDt%zj?-pOAH2B&@~_Lt^~86
+zY+TL|dV~S25hMoUg8)bj*$_rtnqff3KN5w%{n0Cid5^xqUBZO!1!Tq8_~?L%6vYG$
+zAOt|p$7#UpH_sSDk31k~2(tfC48Ug#K5-^w4#;GX4d{wtd^U93F$}<F2tLgqz{r3D
+rfYL>h92Z{A1c9iC)PLk;JWK%q<DqEWR+zw<00000NkvXXu0mjfAm~uX
+
+diff --git a/src/main/resources/assets/upgradearsenal/textures/item/sealed_remnant.png b/src/main/resources/assets/upgradearsenal/textures/item/sealed_remnant.png
+index 63ab0b0510e013501b10b861a808acbcacb1d4ab..d6e462c391d6d5e788367959f23198a3c786c111 100644
+GIT binary patch
+delta 339
+zcmV-Z0j&Pf0qp{iBYy!jNkl<Zc${Nkzyrj%6#j!SHn}{L1z5%50HpEUf^Yxxtkz%{
+z0@A!H?-^K(376&_)2=a`Iq(3?H<5?|i^1e4ok?Ika%>j^P6Mz32@WF+L*SBPXifz2
+zzq~q!g3s-lgf%>vV9v!RdCDXTj?pcE8^8bsEn(X*3^6;i41a}&X+{ncCS(l}20bW-
+zz-&f#0Z0vUm@vKi_JGkNON+t8L4iR>O$#guvH_b5K;kPdl%R$I0~!F?aOTAlFnf_k
+z0K<(h-{5i}ahMBm8UV9NNg;><25wzC!r<Z82M#B6z=$pJT)A}(>{Mj_ofj7vo_x5*
+z@Z!fgumvzS6HKycFvT!efWihHfC3NZMHCmnT!F3u<Y$=eAONxz20#&jVgRy1Ae*oO
+lkO3f#SY1HKH85L|`2f$#u2uSe7r_7k002ovPDHLkV1hr<iar1U
+
+delta 182
+zcmV;n07?Jt0?`4GBYyyxNkl<Zc${Nkpd}C$k@`<a4HG`iZelqE4Phc=1F|953}eJ*
+zGd{z1y_&-C`pq*&tOkfeo$Zxi2Ig;Da0<l$bj?`3;04u8$U7JYh>A%4pHQ|4r)FG+
+zFd{ph6ae!M69a{Si7E!Xe)EhG<RoGNa%?anOMt>cnavWf<}bUyj-x~+iWfi<AO*x~
+k#&7|$OR$NfYo-bS08~y#a(ZB>zyJUM07*qoM6N<$f{cnt?f?J)
+
+diff --git a/tools/gojo_blindfold/draw.py b/tools/gojo_blindfold/draw.py
+new file mode 100644
+index 0000000..ed9d3d3
+--- /dev/null
++++ b/tools/gojo_blindfold/draw.py
+@@ -0,0 +1,73 @@
++"""Gojo Clan Blindfold texture for Upgrade Arsenal: a loop of black cloth band, tied in a knot at the side with a
++hanging tail, as Satoru Gojo wears it; the front band has a cool sheen and fold creases, and one small blue
++glint stands for the Six Eyes under it.
++
++16x16 in the mod's item style (dark outline, flat lit-top-left ramps, no anti-aliasing), drawn by this script so it
++can be regenerated.
++
++    python tools/gojo_blindfold/draw.py                 # from the UpgradeArsenal folder
++    python tools/gojo_blindfold/draw.py --preview DIR   # also writes a 12x preview into DIR
++"""
++import os
++import sys
++
++from PIL import Image
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(os.path.dirname(HERE))
++ITEM_DIR = os.path.join(ROOT, "src", "main", "resources", "assets", "upgradearsenal", "textures", "item")
++N = 16
++NAME = "gojo_blindfold"
++
++#   . empty   O outline   h 1 2 3 4 black cloth, sheen to darkest   c fold crease   K k knot   T t tail
++#   s S Six Eyes glint
++ART = [
++    ".s..............",
++    "sSs.............",
++    ".s.OOOOOOOO.....",
++    ".OO44444444OOO..",
++    "O443OOOOOO34KKO.",
++    "O32O......O2KkKO",
++    "O2hOOOOOOOOhKkKO",
++    "O1hhh11hhh112KKO",
++    "O111c11111c1OTTO",
++    "O222c2222c22OTtO",
++    ".O3333333333OtTO",
++    "..OOOOOOOOOOOTtO",
++    "............OtTO",
++    ".............OtO",
++    "..............O.",
++    "................",
++]
++
++PAL = {
++    "O": (10, 10, 14), "4": (30, 30, 40), "3": (42, 42, 56), "2": (58, 60, 78), "1": (80, 84, 108),
++    "h": (126, 134, 168), "K": (60, 62, 80), "k": (34, 34, 46), "T": (74, 78, 100), "t": (46, 46, 60),
++    "c": (44, 46, 60), "s": (120, 196, 255), "S": (230, 246, 255),
++}
++
++
++def sprite():
++    assert len(ART) == N and all(len(r) == N for r in ART), "ART must be 16 rows of 16"
++    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
++    for y, row in enumerate(ART):
++        for x, ch in enumerate(row):
++            if ch in PAL:
++                im.putpixel((x, y), PAL[ch] + (255,))
++    return im
++
++
++def main(argv):
++    im = sprite()
++    im.save(os.path.join(ITEM_DIR, NAME + ".png"))
++    print("wrote " + NAME + ".png")
++    if "--preview" in argv:
++        out_dir = argv[argv.index("--preview") + 1]
++        os.makedirs(out_dir, exist_ok=True)
++        sheet = Image.new("RGBA", (200, 200), (58, 58, 58, 255))
++        sheet.alpha_composite(im.resize((192, 192), Image.NEAREST), (4, 4))
++        sheet.save(os.path.join(out_dir, NAME + "_preview.png"))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+diff --git a/tools/relic_ko_charm/draw.py b/tools/relic_ko_charm/draw.py
+new file mode 100644
+index 0000000..53f39b3
+--- /dev/null
++++ b/tools/relic_ko_charm/draw.py
+@@ -0,0 +1,70 @@
++"""Ko Charm relic texture for Upgrade Arsenal: a tiny clenched fist of beaten gold on a bail ring, the thumb across the
++fingers, with loose sparks of Nen around it (Gon's Ko: all the aura in one fist).
++
++16x16 in the mod's item style (dark outline, flat lit-top-left ramps, no anti-aliasing), drawn by this script so it
++can be regenerated.
++
++    python tools/relic_ko_charm/draw.py                 # from the UpgradeArsenal folder
++    python tools/relic_ko_charm/draw.py --preview DIR   # also writes a 12x preview into DIR
++"""
++import os
++import sys
++
++from PIL import Image
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(os.path.dirname(HERE))
++ITEM_DIR = os.path.join(ROOT, "src", "main", "resources", "assets", "upgradearsenal", "textures", "item")
++N = 16
++NAME = "relic_ko_charm"
++
++#   . empty   O outline   a 1 2 3 4 gold, light to dark   y Nen spark
++ART = [
++    "......OOOO......",
++    ".....Oa..3O.....",
++    ".....O2..3O..y..",
++    "......O23O......",
++    "..OO.OOOOOOOOO..",
++    ".OaaOaaOaaOaa2O.",
++    "yOa14a14a14a12O.",
++    ".O114114114123O.",
++    ".O224224224233O.",
++    ".OOOOOOOOO4233O.",
++    ".Oaa11111aO333O.",
++    ".O22222222O433Oy",
++    "..OOOOOOOO4443O.",
++    "...O33333344O...",
++    "...O44444444O...",
++    "...OOOOOOOOOO...",
++]
++
++PAL = {
++    "O": (52, 30, 10), "a": (255, 246, 184), "1": (250, 212, 98), "2": (228, 166, 60), "3": (182, 114, 36),
++    "4": (120, 68, 22), "y": (255, 236, 140),
++}
++
++
++def sprite():
++    assert len(ART) == N and all(len(r) == N for r in ART), "ART must be 16 rows of 16"
++    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
++    for y, row in enumerate(ART):
++        for x, ch in enumerate(row):
++            if ch in PAL:
++                im.putpixel((x, y), PAL[ch] + (255,))
++    return im
++
++
++def main(argv):
++    im = sprite()
++    im.save(os.path.join(ITEM_DIR, NAME + ".png"))
++    print("wrote " + NAME + ".png")
++    if "--preview" in argv:
++        out_dir = argv[argv.index("--preview") + 1]
++        os.makedirs(out_dir, exist_ok=True)
++        sheet = Image.new("RGBA", (200, 200), (58, 58, 58, 255))
++        sheet.alpha_composite(im.resize((192, 192), Image.NEAREST), (4, 4))
++        sheet.save(os.path.join(out_dir, NAME + "_preview.png"))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+diff --git a/tools/relic_nape_whetstone/draw.py b/tools/relic_nape_whetstone/draw.py
+new file mode 100644
+index 0000000..6baf501
+--- /dev/null
++++ b/tools/relic_nape_whetstone/draw.py
+@@ -0,0 +1,72 @@
++"""Nape Whetstone relic texture for Upgrade Arsenal: a two-layer Survey Corps whetstone in three-quarter view (fine
++blue-grey stone over coarse tan), a wet sheen on top and a glint for the edge it keeps.
++
++16x16 in the mod's item style (dark outline, flat lit-top-left ramps, no anti-aliasing), drawn by this script so it
++can be regenerated.
++
++    python tools/relic_nape_whetstone/draw.py                 # from the UpgradeArsenal folder
++    python tools/relic_nape_whetstone/draw.py --preview DIR   # also writes a 12x preview into DIR
++"""
++import os
++import sys
++
++from PIL import Image
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(os.path.dirname(HERE))
++ITEM_DIR = os.path.join(ROOT, "src", "main", "resources", "assets", "upgradearsenal", "textures", "item")
++N = 16
++NAME = "relic_nape_whetstone"
++
++#   . empty   O outline   h a 1 w fine stone top, edge light to base, wet streak   2 3 fine stone sides
++#   t T d coarse layer, light to dark   s S glint
++ART = [
++    "................",
++    ".............S..",
++    "............SsS.",
++    ".........OO..S..",
++    ".......OOaaOO...",
++    ".....OOaa1111OO.",
++    "...OOaa11ww1112O",
++    ".OOaa11ww11h222O",
++    "Oa121w111h2222tO",
++    "O3a1111h2222tttO",
++    "OT333h2222ttttO.",
++    "OTTT3322tdttOO..",
++    "OdTTdTttdtOO....",
++    ".OOdTTttOO......",
++    "...OOdOO........",
++    ".....O..........",
++]
++
++PAL = {
++    "O": (24, 24, 30), "a": (226, 236, 244), "1": (172, 186, 200), "w": (198, 212, 226), "h": (238, 244, 250),
++    "2": (122, 134, 150), "3": (88, 98, 114), "t": (184, 128, 82), "T": (136, 88, 54), "d": (98, 60, 36),
++    "s": (255, 255, 255), "S": (190, 226, 255),
++}
++
++
++def sprite():
++    assert len(ART) == N and all(len(r) == N for r in ART), "ART must be 16 rows of 16"
++    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
++    for y, row in enumerate(ART):
++        for x, ch in enumerate(row):
++            if ch in PAL:
++                im.putpixel((x, y), PAL[ch] + (255,))
++    return im
++
++
++def main(argv):
++    im = sprite()
++    im.save(os.path.join(ITEM_DIR, NAME + ".png"))
++    print("wrote " + NAME + ".png")
++    if "--preview" in argv:
++        out_dir = argv[argv.index("--preview") + 1]
++        os.makedirs(out_dir, exist_ok=True)
++        sheet = Image.new("RGBA", (200, 200), (58, 58, 58, 255))
++        sheet.alpha_composite(im.resize((192, 192), Image.NEAREST), (4, 4))
++        sheet.save(os.path.join(out_dir, NAME + "_preview.png"))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+diff --git a/tools/relic_omen_die/draw.py b/tools/relic_omen_die/draw.py
+new file mode 100644
+index 0000000..b3da126
+--- /dev/null
++++ b/tools/relic_omen_die/draw.py
+@@ -0,0 +1,71 @@
++"""Omen Die relic texture for Upgrade Arsenal: an ivory die in three-quarter view whose every face shows the same
++crimson eye instead of pips (its lore: every face shows the same mark, and it is not a number).
++
++16x16 in the mod's item style (dark outline, flat lit-top-left ramps, no anti-aliasing), drawn by this script so it
++can be regenerated.
++
++    python tools/relic_omen_die/draw.py                 # from the UpgradeArsenal folder
++    python tools/relic_omen_die/draw.py --preview DIR   # also writes a 12x preview into DIR
++"""
++import os
++import sys
++
++from PIL import Image
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(os.path.dirname(HERE))
++ITEM_DIR = os.path.join(ROOT, "src", "main", "resources", "assets", "upgradearsenal", "textures", "item")
++N = 16
++NAME = "relic_omen_die"
++
++#   . empty   O outline   a 1 top face, light   2 left face   3 4 right face, dark   h lit corner edge
++#   m crimson eye   k its pupil
++ART = [
++    "................",
++    "......OOOO......",
++    "....OOaa11OO....",
++    "..OOaa1mmmm1OO..",
++    ".Oaa11mmkkmm11O.",
++    ".O22111mmmm133O.",
++    ".O222211113333O.",
++    ".O222222h33333O.",
++    ".O22mmm2h3mmm3O.",
++    ".O2mmkmmhmmkmmO.",
++    ".O22mmm2h3mmm3O.",
++    ".O222222h33333O.",
++    ".O422222h33344O.",
++    "..OO4222h344OO..",
++    "....OO22h4OO....",
++    "......OOOO......",
++]
++
++PAL = {
++    "O": (34, 24, 20), "a": (255, 248, 222), "1": (236, 222, 176), "2": (204, 184, 132), "3": (160, 136, 90),
++    "4": (122, 100, 64), "h": (226, 210, 160), "m": (186, 26, 38), "k": (70, 6, 16),
++}
++
++
++def sprite():
++    assert len(ART) == N and all(len(r) == N for r in ART), "ART must be 16 rows of 16"
++    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
++    for y, row in enumerate(ART):
++        for x, ch in enumerate(row):
++            if ch in PAL:
++                im.putpixel((x, y), PAL[ch] + (255,))
++    return im
++
++
++def main(argv):
++    im = sprite()
++    im.save(os.path.join(ITEM_DIR, NAME + ".png"))
++    print("wrote " + NAME + ".png")
++    if "--preview" in argv:
++        out_dir = argv[argv.index("--preview") + 1]
++        os.makedirs(out_dir, exist_ok=True)
++        sheet = Image.new("RGBA", (200, 200), (58, 58, 58, 255))
++        sheet.alpha_composite(im.resize((192, 192), Image.NEAREST), (4, 4))
++        sheet.save(os.path.join(out_dir, NAME + "_preview.png"))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+diff --git a/tools/relic_titans_heart/draw.py b/tools/relic_titans_heart/draw.py
+new file mode 100644
+index 0000000..c00865e
+--- /dev/null
++++ b/tools/relic_titans_heart/draw.py
+@@ -0,0 +1,72 @@
++"""Titan's Heart relic texture for Upgrade Arsenal: an anatomical heart of raw Titan muscle (pale sinew striations,
++the dark coronary groove, the vena cava and the aortic arch on top), giving off the steam a Titan's flesh does.
++
++16x16 in the mod's item style (dark outline, flat lit-top-left ramps, no anti-aliasing), drawn by this script so it
++can be regenerated.
++
++    python tools/relic_titans_heart/draw.py                 # from the UpgradeArsenal folder
++    python tools/relic_titans_heart/draw.py --preview DIR   # also writes a 12x preview into DIR
++"""
++import os
++import sys
++
++from PIL import Image
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(os.path.dirname(HERE))
++ITEM_DIR = os.path.join(ROOT, "src", "main", "resources", "assets", "upgradearsenal", "textures", "item")
++N = 16
++NAME = "relic_titans_heart"
++
++#   . empty   O outline   a 1 2 3 4 muscle, light to dark   f sinew   4 coronary groove   p P aortic arch
++#   v w vena cava and pulmonary trunk   s S steam
++ART = [
++    "..sS......Ss....",
++    ".S..OO...OOOO.s.",
++    "...OvvO.OppppO.S",
++    "...OvwOOpPOOpPO.",
++    "..OavwaapPvvOPO.",
++    ".Oa1a1f111vw22O.",
++    ".Oa1f1114f2223O.",
++    ".O11f1114f22233O",
++    "..O1f1114f2f233O",
++    "..O11f14f22f233O",
++    "...O2f142f2233O.",
++    "...O22f42f233O..",
++    "....O224f233O...",
++    "....O33433OO....",
++    ".....O34O.......",
++    "......OO........",
++]
++
++PAL = {
++    "O": (38, 10, 12), "a": (248, 156, 130), "1": (224, 94, 76), "2": (188, 58, 50), "3": (138, 34, 36),
++    "4": (88, 16, 24), "f": (238, 166, 146), "p": (238, 140, 130), "P": (196, 94, 94), "v": (128, 88, 138),
++    "w": (88, 58, 102), "s": (244, 244, 244), "S": (198, 198, 206),
++}
++
++
++def sprite():
++    assert len(ART) == N and all(len(r) == N for r in ART), "ART must be 16 rows of 16"
++    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
++    for y, row in enumerate(ART):
++        for x, ch in enumerate(row):
++            if ch in PAL:
++                im.putpixel((x, y), PAL[ch] + (255,))
++    return im
++
++
++def main(argv):
++    im = sprite()
++    im.save(os.path.join(ITEM_DIR, NAME + ".png"))
++    print("wrote " + NAME + ".png")
++    if "--preview" in argv:
++        out_dir = argv[argv.index("--preview") + 1]
++        os.makedirs(out_dir, exist_ok=True)
++        sheet = Image.new("RGBA", (200, 200), (58, 58, 58, 255))
++        sheet.alpha_composite(im.resize((192, 192), Image.NEAREST), (4, 4))
++        sheet.save(os.path.join(out_dir, NAME + "_preview.png"))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+diff --git a/tools/sealed_remnant/draw.py b/tools/sealed_remnant/draw.py
+new file mode 100644
+index 0000000..41cfcd6
+--- /dev/null
++++ b/tools/sealed_remnant/draw.py
+@@ -0,0 +1,72 @@
++"""Sealed Remnant texture for Upgrade Arsenal: a cluster of cursed violet crystal held down by a paper ofuda (brushed
++strokes over a red hanko), with cursed energy leaking off the top as wisps.
++
++16x16 in the mod's item style (dark outline, flat lit-top-left ramps, no anti-aliasing), drawn by this script so it
++can be regenerated.
++
++    python tools/sealed_remnant/draw.py                 # from the UpgradeArsenal folder
++    python tools/sealed_remnant/draw.py --preview DIR   # also writes a 12x preview into DIR
++"""
++import os
++import sys
++
++from PIL import Image
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(os.path.dirname(HERE))
++ITEM_DIR = os.path.join(ROOT, "src", "main", "resources", "assets", "upgradearsenal", "textures", "item")
++N = 16
++NAME = "sealed_remnant"
++
++#   . empty   O outline   a 1 2 3 4 cursed crystal, light to dark   p q ofuda paper, lit and shaded
++#   r brush ink   R hanko   w W cursed wisps
++ART = [
++    ".......OO.....w.",
++    "......Oa2O...wW.",
++    ".....Oa123O...w.",
++    ".....Oa1234O....",
++    ".O...OppppqO....",
++    "OaO..OprrrqO.O..",
++    "Oa1O.OpprpqOO3O.",
++    "Oa12OOprrrqO234O",
++    ".Oa1O3pprpq3O34O",
++    ".Oa12OpRRpqO234O",
++    ".Oa123ORRqO1234O",
++    "..Oa12Oa1234O34O",
++    "..O1223O12344O4O",
++    "...OOOOO2344OOO.",
++    ".....O444444O...",
++    "......OOOOOO....",
++]
++
++PAL = {
++    "O": (22, 10, 32), "a": (206, 160, 246), "1": (154, 96, 214), "2": (110, 58, 172), "3": (74, 34, 124),
++    "4": (46, 18, 82), "p": (244, 234, 206), "q": (206, 188, 146), "r": (190, 30, 40), "R": (150, 18, 30),
++    "w": (110, 52, 160), "W": (170, 110, 230),
++}
++
++
++def sprite():
++    assert len(ART) == N and all(len(r) == N for r in ART), "ART must be 16 rows of 16"
++    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
++    for y, row in enumerate(ART):
++        for x, ch in enumerate(row):
++            if ch in PAL:
++                im.putpixel((x, y), PAL[ch] + (255,))
++    return im
++
++
++def main(argv):
++    im = sprite()
++    im.save(os.path.join(ITEM_DIR, NAME + ".png"))
++    print("wrote " + NAME + ".png")
++    if "--preview" in argv:
++        out_dir = argv[argv.index("--preview") + 1]
++        os.makedirs(out_dir, exist_ok=True)
++        sheet = Image.new("RGBA", (200, 200), (58, 58, 58, 255))
++        sheet.alpha_composite(im.resize((192, 192), Image.NEAREST), (4, 4))
++        sheet.save(os.path.join(out_dir, NAME + "_preview.png"))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+-- 
+2.49.0.windows.1
+

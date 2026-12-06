@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:terrain",
+  "check": "flash_step_nowhere",
+  "environment": "minecraft:default",
+  "structure": "bleachmod:combat_test/terrain_box",
+  "max_ticks": 100,
+  "required": true
+}

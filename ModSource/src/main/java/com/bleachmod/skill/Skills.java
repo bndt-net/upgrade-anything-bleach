@@ -1,7 +1,10 @@
 package com.bleachmod.skill;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.bleachmod.combat.Paths;
 import com.bleachmod.combat.Unbound;
 import com.bleachmod.core.ModKeys;
 import com.bleachmod.progression.Progression;
@@ -23,7 +26,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class Skills {
     /** Why a node cannot take another rank right now ({@code NONE}: it can). Checked in this order. */
-    public enum Lock { NONE, MAXED, NOT_AWAKENED, WRONG_PATH, RIVAL, REQUIRES, LEVEL, POINTS }
+    public enum Lock { NONE, MAXED, NOT_AWAKENED, WRONG_PATH, RIVAL, REQUIRES, STAGE, LEVEL, POINTS }
 
     // ------------------------------------------------------------------ data
 
@@ -49,18 +52,30 @@ public final class Skills {
 
     // ------------------------------------------------------------------ points
 
-    /** Points earned: a pure function of the saved spirit level, stage and path (Design/SkillTree.md, "Points"). */
+    /**
+     * Points earned: a pure function of the saved spirit level, stage and path, plus the bonus points from outside that
+     * formula ({@link SoulData#bonusSkillPoints}, the pack's Awakening Insight) (Design/SkillTree.md, "Points").
+     */
     public static int pointsEarned(Player player) {
         SoulData soul = Progression.get(player);
         if (!soul.isAwakened() && Unbound.active(player)) {
             // Creative without the awakening: the points an awakened soul of this level would have, so the tree can
             // be tried; they still have to be spent in order (owner report 2026-12-05).
-            return SkillTree.AWAKEN_POINTS + Math.max(0, soul.level());
+            return SkillTree.AWAKEN_POINTS + Math.max(0, soul.level()) + Math.max(0, soul.bonusSkillPoints());
         }
         return pointsEarned(soul);
     }
 
+    /** The level formula ({@link #levelPoints}) plus the bonus points. 0 before the awakening. */
     public static int pointsEarned(SoulData data) {
+        if (!data.isAwakened()) {
+            return 0;
+        }
+        return levelPoints(data) + Math.max(0, data.bonusSkillPoints());
+    }
+
+    /** Points from spirit level, stage and path alone (57 at most on a four-stage path); 0 before the awakening. */
+    public static int levelPoints(SoulData data) {
         if (!data.isAwakened()) {
             return 0;
         }
@@ -141,6 +156,9 @@ public final class Skills {
             if (r <= 0 || !(creative || soul.isAwakened() && node.branch().openTo(path))) {
                 continue;
             }
+            if (node.inRelease() >= 0 && soul.release() != node.inRelease()) {
+                continue; // a Shikai or Bankai node counts only in that release, an Asauchi blade node only sealed
+            }
             for (Effect e : node.effects()) {
                 if (e.stat() == stat) {
                     sum += e.perRank() * r;
@@ -170,6 +188,47 @@ public final class Skills {
         SkillEffects.refresh(player);
     }
 
+    /**
+     * Refunds what a save holds that the tree no longer allows (run on login; Design/SkillTree.md, "Old saves"). Every
+     * rank stays unless: its node needs a prerequisite with no rank (prerequisites changed on 2026-12-05); or, outside
+     * Creative, its node belongs to another path's branch (Jinzen, once the shared "Zanpakuto Bond", is the Soul
+     * Reaper's now) or waits for a stage the player has not reached (the Visored nodes used to wait for level 40 only).
+     * Repeated until nothing changes, since a refunded node can strand the nodes after it. Removed ids (Devour) already
+     * count for nothing. The points come back by themselves: they are counted from the ranks. Returns the points refunded.
+     */
+    public static int repair(ServerPlayer player) {
+        SkillData data = get(player);
+        if (data.isEmpty()) {
+            return 0;
+        }
+        boolean creative = Unbound.active(player);
+        SoulData soul = Progression.get(player);
+        int path = Progression.effectivePath(soul);
+        Map<String, Integer> ranks = new HashMap<>(data.ranks());
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Node node : SkillTree.all()) {
+                if (ranks.getOrDefault(node.id(), 0) <= 0) {
+                    continue;
+                }
+                boolean keep = node.requires().stream().allMatch(r -> ranks.getOrDefault(r, 0) > 0)
+                        && (creative || soul.isAwakened() && node.branch().openTo(path) && soul.stage() >= node.minStage());
+                if (!keep) {
+                    ranks.remove(node.id());
+                    changed = true;
+                }
+            }
+        }
+        SkillData next = new SkillData(ranks);
+        int refunded = pointsSpent(data) - pointsSpent(next);
+        if (refunded > 0) {
+            set(player, next);
+            player.sendSystemMessage(Component.translatable("skill.bleachmod.repair.done", refunded).withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+        return refunded;
+    }
+
     /** Call right after a Shunpo, Hirenkyaku or Bringer Light moved the player (Utsusemi and Senka start here). */
     public static void onFlashStep(ServerPlayer player) {
         SkillEffects.flashStepped(player);
@@ -187,7 +246,7 @@ public final class Skills {
 
     /**
      * Why {@code node} cannot take another rank now, or {@link Lock#NONE}. Creative opens every tab whatever the path,
-     * stage, level or awakening, but still needs the prerequisites, honours the alternative lock and costs points
+     * stage (the node's stage gate, {@link Lock#STAGE}), level or awakening, but still needs the prerequisites, honours the alternative lock and costs points
      * (owner report 2026-12-05: Creative let any node be bought out of order and drove the points negative). Outside
      * Creative a player who has not awakened learns nothing, and an awakened player with no discipline yet
      * ({@code effectivePath} none) can learn the shared arts and no path's branch. Ranks bought in Creative work outside
@@ -214,6 +273,9 @@ public final class Skills {
             if (rank(data, req) <= 0) {
                 return Lock.REQUIRES;
             }
+        }
+        if (!creative && soul.stage() < node.minStage()) {
+            return Lock.STAGE;
         }
         if (!creative && soul.level() < node.minLevel()) {
             return Lock.LEVEL;
@@ -263,9 +325,17 @@ public final class Skills {
                 yield Component.translatable("skill.bleachmod.state.requires",
                         req == null ? Component.literal("?") : Component.translatable(req.key()));
             }
+            case STAGE -> Component.translatable("skill.bleachmod.state.stage", Component.translatable(stageKey(node)));
             case LEVEL -> Component.translatable("skill.bleachmod.state.level", node.minLevel(), Progression.get(player).level());
             case POINTS -> Component.translatable("skill.bleachmod.state.points");
         };
+    }
+
+    /** Lang key of the stage a node waits for, in its own path's words (Ginrei Kojaku, Clad Fullbring, Adjuchas...). */
+    public static String stageKey(Node node) {
+        int path = node.branch().path;
+        return path == SoulData.PATH_SOUL_REAPER || path < 0
+                ? Stage.key(node.minStage()) : Paths.stageKey(path, node.minStage());
     }
 
     /** Server: buys one rank. Returns null on success or the reason it was refused. */

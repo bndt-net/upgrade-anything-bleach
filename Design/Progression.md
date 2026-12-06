@@ -8,7 +8,7 @@ The spec for the Combat lane. Numbers here are the starting values; keep them as
 | --- | --- | --- |
 | Human | start | Cannot see, hear or touch Hollows (or Plus souls) until latent Reiatsu reaches 5 (spirit sense); from then on can see and fight them with ordinary weapons. See `Expansion.md` section 2 |
 | Soul Reaper | use an **Asauchi** for the first time (it binds to you) | Reiatsu bar, spirit levels, Shunpo |
-| (own Zanpakuto) | the Asauchi's **Imprint** reaches 200 (server option `asauchiImprintToAwaken`) | The Asauchi becomes your sealed Zanpakuto |
+| (own Zanpakuto) | the Asauchi's **Imprint** reaches 25 (server option `asauchiImprintToAwaken`) | The Asauchi becomes your sealed Zanpakuto |
 | Shikai | spirit level 10 + 60 seconds of **Jinzen** with the sealed Zanpakuto | Your sword's Shikai form and its special (see `Zanpakuto.md`) |
 | Bankai | spirit level 30 + kill a Vasto Lorde (or use a **Tenshintai**, level 33) | Your sword's Bankai form and its stronger special |
 | Visored | spirit level 40 + kill the Horned Hollow | Hollow Mask mode, Cero |
@@ -28,6 +28,7 @@ Numbers live in `Progression.java` (and `HollowKind.xpScale`); `Balance.md` sect
 | Reiatsu pool | 100 + 10 per level, +100 at Bankai, +100 at Visored, plus rank bonus (+10 at rank 2, +20 at rank 3, +40 at rank 4 and above, `Factions.md`) |
 | Reiatsu regeneration | 1.5 per second + 0.15 per level, times rank (x1.15 at Captain, x1.25 at Captain-Commander) and gear; none while in Bankai or masked |
 | Level bonuses | +0.1 attack damage and +0.2 health per level |
+| Bonus skill points | `SoulData.bonusSkillPoints` (saved, synced, 0 for old saves): +1 per Upgrade Arsenal Awakening Insight (Domains, its bosses) used on the Bleach path, through `AwakenPaths.skillPoints` and `Progression.addBonusSkillPoints`. Added on top of the level formula in `SkillTree.md` "Points"; kept through death, a change of path and a skill-tree reset; only `/bleach reset` clears it (`/bleach skills bonus <n>` sets it) |
 
 ## What can and cannot be crafted
 
@@ -55,7 +56,7 @@ Discipline 10: **no crafting for earned things.** Asauchi, Zanpakuto, Hollow Mas
 
 ## One sword and the Ritual of Surrender
 
-A player has **one Zanpakuto at a time**: the inventory (hotbar, main, off hand, charm slots, cursor) never holds more than one Asauchi-or-Zanpakuto. A second one stays where it is with "Your soul already answers to a blade." (`combat/OneSword.java`). The only way to change swords is the **Ritual of Surrender**: kneel (sneak) on a Reforging Pool or inside four Spirit Lanterns (one per quarter, within 4 blocks), hold use for 10 seconds. The sword dissolves, its Imprint, Soul Affinity and Shikai and Bankai flags are lost, spirit level and stage are kept, and the player receives a blank Asauchi. It costs all current Reiatsu and gives Weakness for 5 minutes (`combat/Surrender.java`, `CombatStats.SURRENDER_*`).
+A player has **one Zanpakuto at a time**: the inventory (hotbar, main, off hand, charm slots, cursor) never holds more than one Asauchi-or-Zanpakuto. A second one stays where it is with "Your soul already answers to a blade." (`combat/OneSword.java`). The only way to change swords is the **Ritual of Surrender**, at the **Shrine of Surrender**: lay the sealed sword on the Altar of Surrender and kneel (sneak) on the mat in front of it for 10 seconds (or kneel on a Reforging Pool holding the sword and hold use for 10 seconds). The sword dissolves, its Imprint, Soul Affinity and Shikai and Bankai flags are lost, spirit level and stage are kept, and the player receives a blank Asauchi; a new Zanpakuto is rolled for it, never the spirit given up (`Zanpakuto.md`, "Which sword"). It costs all current Reiatsu and gives Weakness for 5 minutes (`combat/Surrender.java`, `combat/SurrenderShrine.java`, `CombatStats.SURRENDER_*` and `SHRINE_*`).
 
 ### The three sources of an Asauchi
 
@@ -65,7 +66,7 @@ A player has **one Zanpakuto at a time**: the inventory (hotbar, main, off hand,
 
 ## Asauchi → Zanpakuto (Imprint)
 
-The Asauchi is a blank sword. It stores an **Imprint** value (0 to 200 by default; the server option `asauchiImprintToAwaken` in `bleachmod-balance.toml` sets the total, 10 to 100000) and its owner. Only the owner's actions grow it. A bar on the item tooltip shows progress.
+The Asauchi is a blank sword. It stores an **Imprint** value (0 to 25 by default; the server option `asauchiImprintToAwaken` in `bleachmod-balance.toml` sets the total, 10 to 100000) and its owner. Only the owner's actions grow it. A bar on the item tooltip shows progress.
 
 | Source | Imprint |
 | --- | --- |
@@ -84,7 +85,7 @@ Ways to speed it up:
 | **Spirit Thread** | item | Use: 5 minutes of Resonance, which doubles all Imprint gains. Consumed. |
 | **Tempering Stone** | item | Use while holding the Asauchi: +400 Imprint. Consumed. On a grown Zanpakuto: +300 spirit XP instead. |
 
-At 1000 the Asauchi turns into the owner's sealed Zanpakuto, keeping its enchantments. Which of the nine swords it becomes depends on how it was raised: see Soul Affinity in `Zanpakuto.md`. Jinzen keeps working on the sealed sword: 60 seconds in total sets the Jinzen flag needed for Shikai.
+At 1000 the Asauchi turns into the owner's sealed Zanpakuto, keeping its enchantments. Which of the nine swords it becomes was rolled when the player became a Soul Reaper (the Zanpakuto roll, by rarity weight, shown as a short spin): see "Which sword" in `Zanpakuto.md`. The Soul Affinity tallies no longer decide it. Jinzen keeps working on the sealed sword: 60 seconds in total sets the Jinzen flag needed for Shikai.
 
 ## Forms and abilities
 
@@ -178,9 +179,10 @@ The pack's main mod, Upgrade Arsenal, gives each player one awakened power: Curs
   - With the first roll the player also gets one Upgrade Arsenal Fate Die, when the patched jar has the reroll hook.
   - **The Fate Die rerolls the role.** Never the same role again; the others keep their weights among themselves. The old role's items are taken (bound swords; the Focus; the Cross; for a Hollow a drawn Sealed Blade, any retired Bound Mask and the Devoured points), and `Progression.forsake` clears stage, release, mask, rank and the skill tree (points refunded). Spirit level and XP are kept. The new role starts at stage 1 with a full pool and its starter.
   - A player who picked the card before the roll existed (not awakened, or awake with no discipline) is rolled at their next login. An older patched jar still rolls, shows the result in chat only, and its Fate Die does not reroll.
+  - **A Soul Reaper's sword is rolled next** (owner's ruling of 2026-12-05; `combat/SpiritRoll.java`): once the role's reel has landed, a second, smaller spin on the same reel names the Zanpakuto the Asauchi will become, by rarity weight. Weights, rules and the migration of existing players: `Zanpakuto.md`, "Which sword". A Fate Die that takes the player off the Soul Reaper path forgets the sword; landing on Soul Reaper later rolls it again.
   - **This is pack-only, and there it departs from discipline 10** ("no crafting for earned things", which also means an Asauchi, a Cross and a Focus are earned): by the owner's ruling of 2026-12-04 the pack hands the role and its first item out by chance. The standalone mod is unchanged: with no Upgrade Arsenal there is no card and no roll, and a role is still earned by an Asauchi, a Quincy Cross, a Memento or the Broken Chain.
 - **Awakened, no discipline yet** (`SoulData.isUndecided()`: stage 1, no path, `FLAG_UNDECIDED`): since the role roll above, the card no longer leaves anyone in this state; it remains for `/bleach path undecided` and as the rule for what such a player can do. Before the roll: the card hands out nothing (rule 10). An Asauchi, a Quincy Cross or a Memento is still earned, and binding one decides Soul Reaper, Quincy or Fullbringer, with no refusal and no second awakening; Reiatsu, level and XP carry over. Until then the player has no path's abilities (the ability keys only say so; no Shunpo, release, mask, bow or Fullbring), no rank (a rank earned as a Human waits for a Soul Reaper), no stage above 1 and no "become a Soul Reaper" quest step. Items that only need Reiatsu work as for any awakened player. A save from before paths existed (stage 1 or more, no path, no flag) is still a Soul Reaper.
-- **Skill tree**: only an awakened player has one. Before that the tree's key and Upgrade Arsenal's K say "Awaken your Reiatsu first", the inventory button is not there, and the server refuses every purchase and reset (Creative included). Once awakened, K opens the Bleach skill tree (`AwakenPaths.opener`, looked up by name; an Upgrade Arsenal without it keeps showing its card), as it opens Upgrade Arsenal's tree for its own powers. With no discipline yet the four arts and the cross-art nodes can be learned; the Hollowfication, Quincy and Fullbring tabs open with their discipline.
+- **Skill tree**: only an awakened player has one. Before that the tree's key and Upgrade Arsenal's K say "Awaken your Reiatsu first", the inventory button is not there, and the server refuses every purchase and reset (Creative included). Once awakened, K opens the Bleach skill tree (`AwakenPaths.opener`, looked up by name; an Upgrade Arsenal without it keeps showing its card), as it opens Upgrade Arsenal's tree for its own powers. With no discipline yet the Common Tree (Hoho, Zanjutsu, Hakuda, Kido) can be learned; the Soul Reaper, Quincy, Fullbringer and Hollow tabs open with their path, and the Soul Reaper tab's Visored section only at the Visored stage (`Design/SkillTree.md`).
 - **Spirit XP from the pack's enemies** (`compat/arsenal/PackKillXp.java`, pack audit 2026-12-04): Upgrade Arsenal pays its players renown for a Hollow, so a Reiatsu player is paid spirit XP for a hostile mob of the `upgradearsenal` namespace, by its base max health: under 40 pays 10, from 40 a common Hollow's 25, from 120 a Gillian's 100, from 300 an Adjuchas's 250, from 800 half a Vasto Lorde's (750). Standalone nothing changes.
 - **Earning it first**: a player with no power who binds an Asauchi, a Quincy Cross or a Memento awakens on that discipline as always, and the Reiatsu path is recorded in Upgrade Arsenal (`AwakenPaths.claim`).
 - **Switching in**: a player holding Cursed Energy, a pact or Nen who binds an Asauchi, a Quincy Cross or a Memento is refused with a warning. Using the item again within 10 seconds wipes the Upgrade Arsenal path (skill points refunded, the same wipe as its switch items) and the awakening goes on. (A refused Asauchi is already bound to the player; using it again inside the window is the confirm.)

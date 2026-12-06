@@ -1,6 +1,9 @@
 {
   "values": [
     "bleachmod:persimmon_leaves",
-    "bleachmod:pine_leaves"
+    "bleachmod:pine_leaves",
+    "bleachmod:cedar_leaves",
+    "bleachmod:maple_leaves",
+    "bleachmod:ginkgo_leaves"
   ]
 }

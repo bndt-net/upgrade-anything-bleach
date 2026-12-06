@@ -1,0 +1,336 @@
+From 52341a1bdc8093a3bcd5de3f3056dff9b2ed599f Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 14:24:31 -0800
+Subject: [PATCH 36/53] Technique balance table: far-ahead kits pay more and
+ wait longer, far-behind damage kits recover sooner
+
+A measured 20-second fight of every technique and Hatsu against three
+dummies at three stages (BalanceProbe, development only:
+gradlew runSelfTest -Pselftest.only=modules:BalanceProbe) showed the
+sustained damage of the strongest kits at up to 3.9x the median, and some
+damage kits at a fifth of it. Every kit is energy-limited in that fight, so
+damage per point of energy sets sustained damage.
+
+ArtBalance holds one table: per technique a cost multiplier on its
+non-ultimate moves, +5 or +10 ticks on its short moves (own cooldown up to
+60 ticks), and for the weakest damage kits a shorter non-ultimate cooldown.
+Damage, range and duration are not changed. Utility kits (Boogie Woogie,
+Ranta, Morel, Kurapika, Love Rendezvous) are left alone.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/ArtBalance.java   | 117 ++++++++++++++
+ src/main/java/com/upgradearsenal/Arts.java    |   6 +-
+ .../java/com/upgradearsenal/BalanceProbe.java | 147 ++++++++++++++++++
+ 3 files changed, 267 insertions(+), 3 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/ArtBalance.java
+ create mode 100644 src/main/java/com/upgradearsenal/BalanceProbe.java
+
+diff --git a/src/main/java/com/upgradearsenal/ArtBalance.java b/src/main/java/com/upgradearsenal/ArtBalance.java
+new file mode 100644
+index 0000000..4f5eec6
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/ArtBalance.java
+@@ -0,0 +1,117 @@
++package com.upgradearsenal;
++
++import java.util.HashMap;
++import java.util.Map;
++
++/**
++ * The technique balance table (Shonen Awakening 2.5.4): per technique or Hatsu, a multiplier on the energy cost of
++ * its non-ultimate moves, extra cooldown ticks on its short moves (own cooldown at most {@link #SHORT} ticks) and, for
++ * kits far below the median, a shorter cooldown on its non-ultimate moves. Damage, range and duration are never
++ * touched here. The numbers come from {@link BalanceProbe}: a measured
++ * 20-second fight at three stages against three dummies, where every kit is limited by its energy, so damage per
++ * point of energy is what sets sustained damage. Techniques far above the median pay more and wait longer; damage
++ * damage kits far below it pay less or recover sooner. Utility kits (Boogie Woogie, Ranta's eyes, Morel's smoke, Kurapika's chains, Love
++ * Rendezvous) are left as they are: their worth is not damage.
++ */
++final class ArtBalance {
++    private ArtBalance() {}
++
++    /** Moves with an own cooldown up to this many ticks count as short (the ones the extra cooldown is added to). */
++    static final int SHORT = 60;
++
++    /** cost: multiplier on energy cost; extraCooldown: ticks added to short moves; cooldown: multiplier on non-ultimate cooldowns. */
++    record Tune(double cost, int extraCooldown, double cooldown) {}
++
++    /** Technique id -> tune. Above the median: cost up and +5 or +10 ticks; below: cost down. */
++    static final Map<String, Tune> TABLE = Map.ofEntries(
++            // far above the median (sustained damage at mid stage, area and single target averaged, before -> after)
++            Map.entry("projection", new Tune(3.5, 10, 1.0)),            // x3.9
++            Map.entry("dabura", new Tune(2.6, 10, 1.0)),                // x2.7
++            Map.entry("nen_shizuku", new Tune(2.0, 10, 1.0)),           // x2.4
++            Map.entry("granite_blast", new Tune(2.0, 10, 1.0)),         // x2.4
++            Map.entry("star_rage", new Tune(1.9, 10, 1.0)),             // x2.1
++            Map.entry("flames", new Tune(1.8, 10, 1.0)),                // x2.0
++            Map.entry("nen_gon", new Tune(1.9, 10, 1.0)),               // x2.0
++            Map.entry("copy", new Tune(1.6, 10, 1.0)),                  // x2.0
++            Map.entry("disaster_tides", new Tune(1.4, 5, 1.0)),         // x1.5
++            Map.entry("nen_uvogin", new Tune(1.5, 5, 1.0)),             // x1.4
++            Map.entry("mythical_beast_amber", new Tune(1.1, 5, 1.0)),   // x1.3
++            Map.entry("shrine", new Tune(1.2, 5, 1.0)),                 // x1.3
++            Map.entry("straw", new Tune(1.0, 5, 1.0)),                  // x1.24
++            Map.entry("deadly_sentencing", new Tune(1.0, 5, 1.0)),      // x1.22
++            // far below it (damage kits): cheaper where energy limits them, quicker where their cooldowns do
++            Map.entry("limitless", new Tune(0.6, 0, 1.0)),              // x0.31
++            Map.entry("cats_cradle", new Tune(0.85, 0, 1.0)),           // x0.67
++            Map.entry("cursed_spirit_manipulation", new Tune(0.9, 0, 1.0)), // x0.71
++            Map.entry("jinichi", new Tune(0.8, 0, 0.75)),               // x0.25
++            Map.entry("black_bird", new Tune(0.8, 0, 0.75)),            // x0.19
++            Map.entry("nen_hisoka", new Tune(1.0, 0, 0.75)),            // x0.50
++            Map.entry("angel", new Tune(1.0, 0, 0.75)),                 // x0.52
++            Map.entry("ice_formation", new Tune(0.8, 0, 0.75)),         // x0.57
++            Map.entry("speech", new Tune(1.0, 0, 0.8)));                // x0.69
++
++    private static Map<String, String> artOf;
++    private static Map<String, Boolean> ultimate;
++
++    private static void index() {
++        if (artOf != null) return;
++        Map<String, String> owners = new HashMap<>();
++        Map<String, Boolean> ults = new HashMap<>();
++        for (Arts.Art a : Arts.all()) {
++            for (Arts.Move m : new Arts.Move[] {a.m1(), a.m2(), a.m3(), a.ult()}) own(owners, ults, m.name(), a.id(), m == a.ult());
++            for (SkillTree.Extra x : SkillTree.extras(a.id())) own(owners, ults, x.move().name(), a.id(), false);
++        }
++        if (owners.isEmpty()) return; // arts not registered yet: try again next time
++        artOf = owners;
++        ultimate = ults;
++    }
++
++    /** A move several kits share (the Nen basics Zetsu, Ren, Gyo, En, Ken and Ko) belongs to none: "" marks it. */
++    private static void own(Map<String, String> owners, Map<String, Boolean> ults, String move, String art, boolean ult) {
++        String was = owners.putIfAbsent(move, art);
++        if (was != null && !was.equals(art)) owners.put(move, "");
++        ults.putIfAbsent(move, ult);
++    }
++
++    /** The tune for this move: none for shared moves, toggles and cast-again-to-end moves. */
++    private static Tune tune(Arts.Move m) {
++        index();
++        if (artOf == null || Arts.floorFree(m)) return null;
++        String art = artOf.get(m.name());
++        return art == null ? null : TABLE.get(art);
++    }
++
++    /** Development only (gradlew runSelfTest -Pselftest.only=modules:ArtBalance): logs every move the table changes. */
++    public static void selfTest(net.minecraft.server.level.ServerLevel l, net.minecraft.server.level.ServerPlayer p) {
++        index();
++        int changed = 0;
++        for (Arts.Art a : Arts.all()) {
++            if (!TABLE.containsKey(a.id())) continue;
++            java.util.List<Arts.Move> all = new java.util.ArrayList<>(java.util.List.of(a.m1(), a.m2(), a.m3(), a.ult()));
++            for (SkillTree.Extra x : SkillTree.extras(a.id())) all.add(x.move());
++            for (Arts.Move m : all) {
++                long cd = Math.round(cooldown(m));
++                long cost = Math.round(m.cost() * costMult(m));
++                if (cd == m.cooldown() && cost == m.cost()) continue;
++                changed++;
++                UpgradeArsenal.LOG.info("BALTUNE {} | {} | cost {} -> {} | cooldown {} -> {} ticks", a.id(), m.name(), m.cost(), cost, m.cooldown(), cd);
++            }
++        }
++        SelfTest.check("art balance table", changed > 0 && costMult(Arts.byId("projection").ult()) == 1.0, changed + " moves changed, ultimates keep their cost");
++    }
++
++    /** Multiplier on this move's energy cost (1 for ultimates and techniques not in the table). */
++    static double costMult(Arts.Move m) {
++        Tune t = tune(m);
++        if (t == null || Boolean.TRUE.equals(ultimate.get(m.name()))) return 1.0;
++        return t.cost();
++    }
++
++    /** This move's own cooldown after the table: times the kit's multiplier (not ultimates), plus the extra ticks on short moves. */
++    static double cooldown(Arts.Move m) {
++        Tune t = tune(m);
++        if (t == null) return m.cooldown();
++        boolean ult = Boolean.TRUE.equals(ultimate.get(m.name()));
++        return m.cooldown() * (ult ? 1.0 : t.cooldown()) + (m.cooldown() <= SHORT ? t.extraCooldown() : 0);
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/Arts.java b/src/main/java/com/upgradearsenal/Arts.java
+index 3e56840..978bebb 100644
+--- a/src/main/java/com/upgradearsenal/Arts.java
++++ b/src/main/java/com/upgradearsenal/Arts.java
+@@ -253,7 +253,7 @@ public final class Arts {
+      * (artifact quirks, Emperor Time, a kill refund) still leave at least that long between two casts.
+      */
+     public static int cooldownFor(ServerPlayer p, Move m) {
+-        int cd = (int) Math.max(1, Math.round(m.cooldown() * Stats.cooldownMult(p, m)));
++        int cd = (int) Math.max(1, Math.round(ArtBalance.cooldown(m) * Stats.cooldownMult(p, m)));
+         return floored(p, m) ? Math.max(Config.minCooldownTicks(), cd) : cd;
+     }
+ 
+@@ -357,13 +357,13 @@ public final class Arts {
+     /** The energy this player pays for the move: the tree's Efficiency, then every Stats source. */
+     public static int cost(ServerPlayer p, Move m) {
+         PlayerData d = PlayerData.get(p);
+-        int cost = (int) Math.round(m.cost() * (d.hasSkill("efficiency") ? 0.75 : 1.0) * Stats.costMult(p, m));
++        int cost = (int) Math.round(m.cost() * ArtBalance.costMult(m) * (d.hasSkill("efficiency") ? 0.75 : 1.0) * Stats.costMult(p, m));
+         return Math.max(1, Math.min(cost, maxEnergy(d)));
+     }
+ 
+     /** Cost without per-player Stats (no player at hand). Prefer cost(ServerPlayer, Move). */
+     static int cost(PlayerData d, Move m) {
+-        int cost = (int) Math.round(m.cost() * (d.hasSkill("efficiency") ? 0.75 : 1.0));
++        int cost = (int) Math.round(m.cost() * ArtBalance.costMult(m) * (d.hasSkill("efficiency") ? 0.75 : 1.0));
+         // A small reserve must still be able to afford every move from a full pool.
+         return Math.max(1, Math.min(cost, maxEnergy(d)));
+     }
+diff --git a/src/main/java/com/upgradearsenal/BalanceProbe.java b/src/main/java/com/upgradearsenal/BalanceProbe.java
+new file mode 100644
+index 0000000..bd72032
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/BalanceProbe.java
+@@ -0,0 +1,147 @@
++package com.upgradearsenal;
++
++import java.util.ArrayList;
++import java.util.List;
++import net.minecraft.commands.arguments.EntityAnchorArgument;
++import net.minecraft.core.BlockPos;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.EntityTypes;
++import net.minecraft.world.entity.Mob;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.phys.Vec3;
++
++/**
++ * Development only: a measured fight of every technique and Hatsu against three 600-health dummies, at three
++ * stages (start: level 3, first move; mid: level 15, three moves; late: level 30, all four), with the real energy
++ * reserve and regeneration. Run with gradlew runSelfTest -Pselftest.only=modules:BalanceProbe; it logs one
++ * "BALANCE" line per technique and stage and changes nothing.
++ */
++final class BalanceProbe {
++    private BalanceProbe() {}
++
++    static final int WINDOW = 400;
++    static boolean DEBUG = false;
++    static final float DUMMY_HP = 600f;
++
++    public static void selfTest(ServerLevel l, ServerPlayer p) {
++        BlockPos base = new BlockPos(p.getBlockX() + 2000, 200, p.getBlockZ() + 2000);
++        for (int x = -12; x <= 12; x++) for (int z = -12; z <= 24; z++) l.setBlock(base.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2);
++        Vec3 stand = Vec3.atBottomCenterOf(base);
++        // a forced, entity-ticking arena (no player is near it) on a difficulty where the dummies are not despawned
++        for (int cx = (base.getX() - 16) >> 4; cx <= (base.getX() + 32) >> 4; cx++) for (int cz = (base.getZ() - 16) >> 4; cz <= (base.getZ() + 32) >> 4; cz++) l.setChunkForced(cx, cz, true);
++        net.minecraft.world.Difficulty was = l.getDifficulty();
++        l.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
++        for (int i = 0; i < 40; i++) l.tick(() -> false);
++        PlayerData d = PlayerData.get(p);
++        String path = d.path, gift = d.gift, skills = d.skills;
++        int renown = d.renown, max = d.maxEnergy;
++        try {
++            for (Arts.Art art : Arts.all()) {
++                boolean nen = Nen.isHatsu(art.id());
++                if (!nen && !Arts.rollable(art)) continue;
++                if (DEBUG && !art.id().equals("shrine")) continue;
++                StringBuilder sb = new StringBuilder();
++                for (int stage = 0; stage < 3; stage++) {
++                    d.path = nen ? Nen.PATH : "energy";
++                    d.gift = art.id();
++                    d.skills = stage == 0 ? "" : stage == 1 ? "m2,m3" : "m2,m3,ult";
++                    d.renown = Progress.renownFor(stage == 0 ? 3 : stage == 1 ? 15 : 30);
++                    d.maxEnergy = 120;
++                    sb.append(stage == 0 ? "start " : stage == 1 ? " | mid " : " | late ").append(fight(l, p, art, stand));
++                }
++                UpgradeArsenal.LOG.info("BALANCE {} {} {}", nen ? "nen" : "energy", art.id(), sb);
++            }
++        } finally {
++            l.getServer().setDifficulty(was, true);
++            for (int cx = (base.getX() - 16) >> 4; cx <= (base.getX() + 32) >> 4; cx++) for (int cz = (base.getZ() - 16) >> 4; cz <= (base.getZ() + 32) >> 4; cz++) l.setChunkForced(cx, cz, false);
++            d.path = path;
++            d.gift = gift;
++            d.skills = skills;
++            d.renown = renown;
++            d.maxEnergy = max;
++        }
++    }
++
++    private static String fight(ServerLevel l, ServerPlayer p, Arts.Art art, Vec3 stand) {
++        PlayerData d = PlayerData.get(p);
++        // nothing left over from the last fight: summons, projectiles, lingering scheduled hits
++        Scheduler.fastForward(600);
++        for (net.minecraft.world.entity.Entity e : l.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(stand, stand).inflate(48), e -> !(e instanceof ServerPlayer))) e.discard();
++        for (int i = 0; i < 5; i++) l.tick(() -> false);
++        List<Arts.Move> moves = Arts.unlocked(d, art);
++        for (Arts.Move m : List.of(art.m1(), art.m2(), art.m3(), art.ult())) Arts.setCooldown(p, m, 0);
++        int maxUnits = Arts.maxEnergy(d) * 10;
++        d.energy = maxUnits;
++        p.setHealth(p.getMaxHealth());
++        p.removeAllEffects();
++        Vec3[] spots = {stand.add(-1.5, 0, 3.5), stand.add(0, 0, 4), stand.add(1.5, 0, 3.5)};
++        Mob[] dummies = new Mob[3];
++        double total = 0, single = 0, burst = 0;
++        int spent = 0, casts = 0;
++        String err = "";
++        for (int t = 0; t < WINDOW; t++) {
++            for (int i = 0; i < 3; i++) {
++                if (dummies[i] == null || !dummies[i].isAlive() || dummies[i].isRemoved()) {
++                    if (dummies[i] != null) dummies[i].discard();
++                    dummies[i] = dummy(l, spots[i]);
++                }
++                dummies[i].snapTo(spots[i].x, spots[i].y, spots[i].z, 180f, 0f);
++                dummies[i].setDeltaMovement(Vec3.ZERO);
++            }
++            p.snapTo(stand.x, stand.y, stand.z, 0f, 0f);
++            p.setDeltaMovement(Vec3.ZERO);
++            p.lookAt(EntityAnchorArgument.Anchor.EYES, dummies[1].getEyePosition());
++            // the most valuable ready and affordable move: ultimate first, then down to the first move
++            for (int i = Math.min(moves.size(), 4) - 1; i >= 0; i--) {
++                Arts.Move m = moves.get(i);
++                if (Arts.cooldownLeft(p, m) > 0 || d.energy < Arts.cost(p, m) * 10) continue;
++                d.selected = i;
++                int before = d.energy;
++                try {
++                    if (Arts.cast(l, p)) {
++                        casts++;
++                        spent += Math.max(0, before - d.energy);
++                        break;
++                    }
++                } catch (RuntimeException e) {
++                    err = " threw " + e;
++                }
++            }
++            l.tick(() -> false);
++            Scheduler.fastForward(1);
++            if (d.energy < maxUnits) d.energy = Math.min(maxUnits, d.energy + Math.max(1, (int) Math.round(maxUnits * 0.00375)));
++            if (DEBUG && t < 8) UpgradeArsenal.LOG.info("BALDBG {} t{} hp {} {} {} alive {} enemies {} look {} pos {} dummy {} chunkTicking {}", art.id(), t, dummies[0].getHealth(), dummies[1].getHealth(), dummies[2].getHealth(),
++                    dummies[1].isAlive(), U.enemies(l, stand, 10, p).size(), p.getLookAngle(), p.position(), dummies[1].position(), l.isPositionEntityTicking(dummies[1].blockPosition()));
++            for (int i = 0; i < 3; i++) {
++                Mob m = dummies[i];
++                float lost = m.isAlive() ? DUMMY_HP - m.getHealth() : DUMMY_HP;
++                if (lost <= 0) continue;
++                total += lost;
++                if (i == 1) single += lost;
++                if (t < 60) burst += lost;
++                if (m.isAlive()) m.setHealth(DUMMY_HP);
++            }
++        }
++        for (Mob m : dummies) if (m != null) m.discard();
++        Scheduler.fastForward(200);
++        double secs = WINDOW / 20.0;
++        return String.format("dps %.1f single %.1f burst3s %.0f energy/s %.1f casts %d%s",
++                total / secs, single / secs, burst, spent / 10.0 / secs, casts, err);
++    }
++
++    private static Mob dummy(ServerLevel l, Vec3 at) {
++        Mob z = EntityTypes.HUSK.create(l, EntitySpawnReason.MOB_SUMMONED);
++        z.snapTo(at.x, at.y, at.z, 180f, 0f);
++        z.setNoAi(true);
++        z.setPersistenceRequired();
++        Mobs.attr(z, Attributes.MAX_HEALTH, DUMMY_HP);
++        Mobs.attr(z, Attributes.ARMOR, 0);
++        Mobs.attr(z, Attributes.KNOCKBACK_RESISTANCE, 1.0);
++        z.setHealth(DUMMY_HP);
++        l.addFreshEntity(z);
++        return z;
++    }
++}
+-- 
+2.49.0.windows.1
+

@@ -41,6 +41,64 @@ public final class CombatEffects {
      */
     public static final DeferredHolder<MobEffect, MobEffect> NEGACION = REGISTER.register("negacion", NegacionEffect::new);
 
+    /**
+     * Bottled White Bone Hell spring water ({@link CombatPotions}): heals steadily, clears harmful effects when it starts,
+     * and multiplies Reiatsu regeneration through {@link FactionGear#regenMultiplier}. Numbers in {@link CombatStats}.
+     */
+    public static final DeferredHolder<MobEffect, MobEffect> WHITE_BONE_HELL = REGISTER.register("white_bone_hell", WhiteBoneHell::new);
+
+    /** Instant: restores a share of max Reiatsu ({@link CombatStats#REISHI_INFUSION_SHARE} per level). */
+    public static final DeferredHolder<MobEffect, MobEffect> REISHI_INFUSION = REGISTER.register("reishi_infusion", ReishiInfusion::new);
+
+    /** Less damage from Hollows. The reduction is in {@link CombatPotions#onIncomingDamage}. */
+    public static final DeferredHolder<MobEffect, MobEffect> HOLLOW_WARD = REGISTER.register("hollow_ward",
+            () -> new Marker(MobEffectCategory.BENEFICIAL, CombatStats.HOLLOW_WARD_COLOR));
+
+    private static final class WhiteBoneHell extends MobEffect {
+        WhiteBoneHell() {
+            super(MobEffectCategory.BENEFICIAL, CombatStats.WHITE_BONE_HELL_COLOR);
+        }
+
+        @Override
+        public boolean shouldApplyEffectTickThisTick(int tickCount, int amplification) {
+            int interval = CombatStats.SPRING_WATER_HEAL_INTERVAL >> amplification;
+            return interval <= 0 || tickCount % interval == 0;
+        }
+
+        @Override
+        public boolean applyEffectTick(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity mob, int amplification) {
+            if (mob.getHealth() < mob.getMaxHealth()) {
+                mob.heal(CombatStats.SPRING_WATER_HEAL);
+            }
+            return true;
+        }
+
+        @Override
+        public void onEffectStarted(net.minecraft.world.entity.LivingEntity mob, int amplifier) {
+            if (!mob.level().isClientSide()) {
+                CombatPotions.clearHarmful(mob);
+            }
+        }
+    }
+
+    private static final class ReishiInfusion extends net.minecraft.world.effect.InstantaneousMobEffect {
+        ReishiInfusion() {
+            super(MobEffectCategory.BENEFICIAL, CombatStats.REISHI_INFUSION_COLOR);
+        }
+
+        @Override
+        public boolean applyEffectTick(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity mob, int amplification) {
+            CombatPotions.restoreReiatsu(mob, amplification, 1.0);
+            return true;
+        }
+
+        @Override
+        public void applyInstantaneousEffect(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.Entity source,
+                net.minecraft.world.entity.Entity owner, net.minecraft.world.entity.LivingEntity mob, int amplification, double scale) {
+            CombatPotions.restoreReiatsu(mob, amplification, scale);
+        }
+    }
+
     private static final class NegacionEffect extends MobEffect {
         NegacionEffect() {
             super(MobEffectCategory.NEUTRAL, CombatStats.NEGACION_COLOR);

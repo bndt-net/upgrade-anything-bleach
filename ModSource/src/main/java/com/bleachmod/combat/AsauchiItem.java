@@ -91,10 +91,7 @@ public class AsauchiItem extends BladeItem {
                 imprint, CombatStats.imprintMax()).withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable(stack.has(CombatComponents.OWNER.get()) ? "tooltip.bleachmod.bound" : "tooltip.bleachmod.unbound")
                 .withStyle(ChatFormatting.DARK_AQUA));
-        if (imprint >= CombatStats.imprintMax() * CombatStats.AFFINITY_HINT_SHARE && stack.has(CombatComponents.OWNER.get())) {
-            ZanpakutoSpirit leading = SoulAffinity.outcome(stack, stack.get(CombatComponents.OWNER.get()));
-            builder.accept(Component.translatable(leading.hintKey()).withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
-        }
+        // From half the Imprint on, SpiritRoll's tooltip listener whispers the owner's rolled spirit above this line.
         builder.accept(Component.translatable("tooltip.bleachmod.jinzen_hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

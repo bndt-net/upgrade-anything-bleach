@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "C": "minecraft:copper_ingot",
+    "T": "minecraft:charcoal"
+  },
+  "pattern": [
+    " N ",
+    "CTC",
+    " C "
+  ],
+  "result": {
+    "id": "bleachmod:incense_burner"
+  }
+}

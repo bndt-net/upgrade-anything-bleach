@@ -24,7 +24,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** What the ability keys do. Installed as {@code Net.abilityHandler}; runs on the server thread. */
@@ -279,9 +278,9 @@ final class Abilities {
         }
         double max = (FormEffects.has(player, ZanpakutoSpirit.Trait.LONG_SHUNPO) ? CombatStats.SHUNPO_DISTANCE_BANKAI : CombatStats.SHUNPO_DISTANCE)
                 + Skills.bonus(player, SkillStat.FLASH_RANGE);
-        Vec3 offset = clearPath(player, player.getLookAngle(), max);
-        if (offset.length() < CombatStats.SHUNPO_MIN_DISTANCE) {
-            player.sendOverlayMessage(Component.translatable("message.bleachmod.shunpo_blocked"));
+        Vec3 offset = FlashStep.landing(player, player.getLookAngle(), max); // up or down onto the nearest safe footing
+        if (offset == null) {
+            player.sendOverlayMessage(Component.translatable("message.bleachmod.flash_step_nowhere"));
             return 0;
         }
         float cost = CombatStats.COST_SHUNPO * Progression.shunpoCostMultiplier(player) * ArmorSets.shunpoCostMultiplier(player)
@@ -311,27 +310,10 @@ final class Abilities {
             Quests.trigger(player, QuestEvent.ABILITY, "shunpo", 1);
         }
         // A menuki on the forged sword shortens the cooldown (Design/Expansion.md section 10).
-        return Math.round(CombatStats.COOLDOWN_SHUNPO * com.bleachmod.forge.ForgeHooks.shunpoCooldownMultiplier(player)
+        // Never under 0.5 s (CombatStats.MIN_ABILITY_COOLDOWN), whatever shortens it.
+        return CombatStats.cooldownFloor(Math.round(CombatStats.COOLDOWN_SHUNPO * com.bleachmod.forge.ForgeHooks.shunpoCooldownMultiplier(player)
                 * com.bleachmod.entity.EntityHooks.unboundShunpoCooldownMultiplier(player)
-                * Skills.bonus(player, SkillStat.FLASH_COOLDOWN));
-    }
-
-    /**
-     * The furthest offset along {@code direction}, up to {@code max} blocks, that the player's box can move to through
-     * open space only. Stops at the first block in the way, so it never ends inside or beyond a wall.
-     */
-    static Vec3 clearPath(ServerPlayer player, Vec3 direction, double max) {
-        Vec3 dir = direction.normalize();
-        AABB box = player.getBoundingBox();
-        Vec3 best = Vec3.ZERO;
-        for (double t = CombatStats.SHUNPO_STEP; t <= max + 1.0E-6; t += CombatStats.SHUNPO_STEP) {
-            Vec3 offset = dir.scale(t);
-            if (!player.level().noCollision(player, box.move(offset))) {
-                break;
-            }
-            best = offset;
-        }
-        return best;
+                * Skills.bonus(player, SkillStat.FLASH_COOLDOWN)));
     }
 
     // ------------------------------------------------------------------ Hollow Mask

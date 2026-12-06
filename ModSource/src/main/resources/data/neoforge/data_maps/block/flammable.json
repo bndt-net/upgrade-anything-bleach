@@ -167,6 +167,58 @@
     "bleachmod:hell_butterfly_banner": {
       "burn_odds": 60,
       "ignite_odds": 30
+    },
+    "bleachmod:cedar_log": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "bleachmod:maple_log": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "bleachmod:cedar_planks": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:vermilion_planks": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:vermilion_pillar": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:black_lacquer_planks": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:taiko_drum": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:sword_rack": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "bleachmod:cedar_leaves": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:maple_leaves": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:ginkgo_leaves": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:byobu_screen": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "bleachmod:shishi_odoshi": {
+      "burn_odds": 60,
+      "ignite_odds": 30
     }
   }
 }

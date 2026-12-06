@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bamboo",
+    "S": "minecraft:cobblestone"
+  },
+  "pattern": [
+    "B B",
+    "BBB",
+    "SSS"
+  ],
+  "result": {
+    "id": "bleachmod:shishi_odoshi"
+  }
+}

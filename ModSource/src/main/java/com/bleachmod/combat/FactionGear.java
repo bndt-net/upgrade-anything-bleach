@@ -56,6 +56,7 @@ public final class FactionGear {
         if (TrainingGear.sittingOnMat(player)) {
             m *= CombatStats.MAT_REGEN_MULTIPLIER;
         }
+        m *= CombatPotions.regenMultiplier(player); // White Bone Hell (bottled spring water)
         return m;
     }
 

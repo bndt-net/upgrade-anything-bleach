@@ -27,6 +27,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from PIL import Image  # noqa: E402
 from pixlib import BLOCK_DIR, C  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import refresh as R  # noqa: E402
+
 SIZE = 48                 # three blocks
 CX = SIZE / 2.0
 TOOTH = 8                 # one tooth every 8 px down each side, the two sides half a tooth apart
@@ -45,6 +48,10 @@ RIM = [C("c8fff6"), C("2fd6c8")]           # the lit edge of the torn air
 INNER = [C("14585c"), C("4a2390")]         # just inside it: teal on one side's teeth, purple on the other's
 DEEP = C("1a0f2e")
 FRINGE = C("7a3bd1")                       # frayed air just outside the tear
+# Refresh (STYLE.md): the rim steps softly from the lit teal edge into the void (teal on the lit left teeth, purple
+# on the shaded right teeth), then black; the fringe is a crisp line, lit on the left, shaded on the right.
+TEAL = R.soft_ramp(C("2fd6c8"), 5, 0.55)
+PURP = R.soft_ramp(C("5a2aa8"), 5, 0.55)
 
 
 def tri(y, phase):
@@ -104,23 +111,26 @@ def tear_sheet(stage):
             d = depth[y][x]
             if d == 0:
                 continue
-            side = 0 if x < CX else 1
+            lit = x < CX
+            rp = TEAL if lit else PURP
             if d == 1:
-                c = RIM[0] if (y + side) % 3 == 0 else RIM[1]
+                c = RIM[0] if lit else TEAL[2]
             elif d == 2:
-                c = INNER[side]
+                c = rp[3] if lit else rp[2]
             elif d == 3:
+                c = rp[1]
+            elif d == 4:
                 c = DEEP
             else:
                 c = BLACK
             im.putpixel((x, y), c)
-    # frayed air: a broken line of purple just outside the rim
+    # frayed air: a crisp line just outside the rim, light purple on the lit side, deep on the other
     for y in range(SIZE):
         for x in range(SIZE):
-            if mask[y][x] or (x + y) % 2:
+            if mask[y][x]:
                 continue
             if any(0 <= x + dx < SIZE and mask[y][x + dx] for dx in (-1, 1)):
-                im.putpixel((x, y), FRINGE)
+                im.putpixel((x, y), FRINGE if x < CX else PURP[1])
     return im
 
 
@@ -134,29 +144,31 @@ def current_sheet():
     for f in range(FRAMES):
         for x, y0, speed, length, colour in streaks:
             head = (y0 + f * speed) % N
+            rp = R.soft_ramp(C(colour), 5, 0.5)
             for i in range(length):
-                a = (170, 120, 84, 56, 36)[i]
-                r, g, b, _ = C(colour)
+                a = (200, 150, 110, 80, 56)[i]          # the current stays see-through; each step one shade darker
+                r, g, b, _ = rp[4 - i]
                 im.putpixel((x, f * N + (head - i) % N), (r, g, b, a))
     return im
 
 
 def splinter():
-    """A sliver of broken air: dark glass with one lit edge."""
-    im = Image.new("RGBA", (N, N), C("0b0714"))
-    for y in range(N):
-        for x in range(N):
-            k = (x + y) % 7
-            if k == 0:
-                im.putpixel((x, y), C("3a1d6e"))
-            elif k == 1 and (x * 3 + y) % 5 == 0:
-                im.putpixel((x, y), C("2fd6c8"))
+    """A sliver of broken air: dark violet glass shaded softly from the top-left, two crisp fracture lines with a
+    teal lit lip, a lit top and left edge and a shaded bottom and right edge."""
+    glass = R.soft_ramp(C("1c1034"), 6, 0.55)
+    t = R.Tile(N)
+    vals = {(x, y): -(x + y) + 4.0 * R.field(61)[(x, y)] for y in range(N) for x in range(N)}
+    R.quantise(t, vals, glass, (1, 2, 3, 4), (2, 4, 4, 2))
+    for (x0, y0, x1, y1) in ((3, 15, 12, 2), (9, 15, 15, 7)):
+        for (x, y) in R.line_pts(x0, y0, x1, y1):
+            t.put(x, y, glass[0])
+            t.put(x + 1, y, C("2fd6c8") if (x + y) % 4 else C("c8fff6"))
     for i in range(N):
-        im.putpixel((i, 0), C("2fd6c8") if i % 3 else C("c8fff6"))
-        im.putpixel((0, i), C("2fd6c8") if i % 4 else C("c8fff6"))
-        im.putpixel((i, N - 1), C("1a0f2e"))
-        im.putpixel((N - 1, i), C("1a0f2e"))
-    return im
+        t.put(i, 0, C("2fd6c8") if i % 5 else C("c8fff6"))
+        t.put(0, i, C("2fd6c8") if i % 6 else C("c8fff6"))
+        t.put(i, N - 1, glass[0])
+        t.put(N - 1, i, glass[0])
+    return t.image()
 
 
 def main():

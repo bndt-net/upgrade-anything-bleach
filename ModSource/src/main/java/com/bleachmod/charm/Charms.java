@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.function.IntFunction;
 
 import com.bleachmod.BleachMod;
+import com.bleachmod.compat.arsenal.CharmBridge;
 import com.bleachmod.core.ModAttachments;
 import com.bleachmod.core.ModKeys;
 
@@ -26,9 +27,13 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -36,6 +41,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Charm slots (Design/Expansion.md section 1): three slots per player, saved in the {@code bleachmod:charms} attachment,
  * synced to every client that can see the player (drawn on the body), dropped on death unless keepInventory. Shared hooks for other lanes: {@link #has(Player, Item)},
  * {@link #has(Player, TagKey)}, {@link #equipped(Player)}. Work on both sides (the owner's client has the slots).
+ *
+ * <p>With Upgrade Arsenal's shared charm slots present ({@link CharmBridge#linked()}, the pack), the charm slots are
+ * Upgrade Arsenal's: the hooks, {@link #open}, {@link #clear} and {@link #remove} act on those, the inventory column,
+ * the charm screen and the body layer of this mod stand down, and the old slots are moved over at login. Without it,
+ * everything here works on its own as before.
  */
 public final class Charms {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, BleachMod.MODID);
@@ -45,15 +55,46 @@ public final class Charms {
     /** Soul Chain Link: keeps one random other charm on a death that drops them, then breaks. Looked up by id. */
     private static final Identifier SOUL_CHAIN_LINK = BleachMod.id("soul_chain_link");
 
+    /** Gigai Charm (goods lane): its charm slots are kept with the inventory. Looked up by id. */
+    private static final Identifier GIGAI_CHARM = BleachMod.id("gigai_charm");
+
     public static void init(IEventBus modBus) {
         MENUS.register(modBus);
         NeoForge.EVENT_BUS.addListener(Charms::onDrops);
+        // With Upgrade Arsenal's shared charm slots (compat.arsenal.CharmBridge): the hooks below read those, the old
+        // slots are moved there, and the Soul Chain Link and Gigai Charm become Upgrade Arsenal death rules.
+        if (CharmBridge.linked()) {
+            CharmBridge.registerDeathRule(SOUL_CHAIN_LINK, GIGAI_CHARM);
+            NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (LivingDeathEvent event) -> {
+                if (event.getEntity() instanceof ServerPlayer player) {
+                    CharmBridge.beforeDeath(player, GIGAI_CHARM);
+                }
+            });
+            NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+                if (event.getEntity() instanceof ServerPlayer player) {
+                    CharmBridge.migrate(player);
+                }
+            });
+            NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
+                if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) {
+                    CharmBridge.migrate(player);
+                }
+            });
+        }
+    }
+
+    /** True when the charm slots are Upgrade Arsenal's ({@link CharmBridge}); bleachmod's own slots then stand down. */
+    public static boolean shared() {
+        return CharmBridge.linked();
     }
 
     // ------------------------------------------------------------------ hooks
 
     /** True if one of the player's charm slots holds this item. */
     public static boolean has(Player player, Item item) {
+        if (CharmBridge.linked()) {
+            return CharmBridge.has(player, item);
+        }
         for (ItemStack stack : equipped(player)) {
             if (stack.is(item)) {
                 return true;
@@ -64,6 +105,9 @@ public final class Charms {
 
     /** True if one of the player's charm slots holds an item in this tag. */
     public static boolean has(Player player, TagKey<Item> tag) {
+        if (CharmBridge.linked()) {
+            return CharmBridge.has(player, tag);
+        }
         for (ItemStack stack : equipped(player)) {
             if (stack.is(tag)) {
                 return true;
@@ -74,6 +118,9 @@ public final class Charms {
 
     /** The non-empty stacks in the player's charm slots. Read-only: do not modify them. */
     public static List<ItemStack> equipped(Player player) {
+        if (CharmBridge.linked()) {
+            return CharmBridge.equipped(player);
+        }
         CharmData data = player.getData(ModAttachments.CHARMS);
         List<ItemStack> out = new ArrayList<>(CharmData.SIZE);
         for (ItemStack stack : data.slots()) {
@@ -112,7 +159,7 @@ public final class Charms {
      * other container open (the carried stack then belongs to the player's own inventory menu).
      */
     public static boolean canEditFromInventory(ServerPlayer player) {
-        return player.isAlive() && !player.isSpectator() && player.containerMenu == player.inventoryMenu;
+        return !CharmBridge.linked() && player.isAlive() && !player.isSpectator() && player.containerMenu == player.inventoryMenu;
     }
 
     /**
@@ -195,12 +242,20 @@ public final class Charms {
         if (!player.isAlive() || player.isSpectator()) {
             return;
         }
+        if (CharmBridge.linked()) {
+            CharmBridge.open(player);
+            return;
+        }
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new CharmMenu(id, inventory, new CharmMenu.Backed(p)),
                 Component.translatable("container.bleachmod.charms")));
     }
 
     /** Empties the player's charm slots (the charms are destroyed). Returns how many were removed. */
     public static int clear(ServerPlayer player) {
+        if (CharmBridge.linked()) {
+            player.setData(ModAttachments.CHARMS, CharmData.EMPTY);
+            return CharmBridge.clear(player);
+        }
         int count = equipped(player).size();
         if (player.containerMenu instanceof CharmMenu) {
             player.closeContainer();
@@ -214,6 +269,9 @@ public final class Charms {
      * other slots are left as they are. Returns how many were removed. Server only.
      */
     public static int remove(ServerPlayer player, Item item) {
+        if (CharmBridge.linked()) {
+            return CharmBridge.remove(player, item);
+        }
         CharmData data = player.getData(ModAttachments.CHARMS);
         List<ItemStack> slots = new ArrayList<>(data.slots());
         int removed = 0;

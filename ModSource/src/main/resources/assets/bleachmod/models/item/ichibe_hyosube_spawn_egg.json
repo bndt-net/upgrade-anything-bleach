@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bleachmod:item/ichibe_hyosube_spawn_egg"
+  }
+}

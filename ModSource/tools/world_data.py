@@ -29,10 +29,20 @@ NS = "bleachmod"
 
 # ------------------------------------------------------------------ io
 
-def write(path, obj):
+def newline_of(path):
+    """The line ending a file already uses (so a rewrite never turns the whole file over); LF for a new file."""
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            if b"\r\n" in f.read():
+                return "\r\n"
+    return "\n"
+
+
+def write(path, obj, ensure_ascii=True):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, indent=2)
+    nl = newline_of(path)
+    with open(path, "w", encoding="utf-8", newline=nl) as f:
+        json.dump(obj, f, indent=2, ensure_ascii=ensure_ascii)
         f.write("\n")
 
 
@@ -147,9 +157,7 @@ def lang(key, text):
 def write_lang():
     existing = read(LANG) if os.path.exists(LANG) else {}
     existing.update(LANG_ENTRIES)
-    with open(LANG, "w", encoding="utf-8") as f:
-        json.dump(existing, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+    write(LANG, existing, ensure_ascii=False)
 
 
 # ------------------------------------------------------------------ loot and recipes

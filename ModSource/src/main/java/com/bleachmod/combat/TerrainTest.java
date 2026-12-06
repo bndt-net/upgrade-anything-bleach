@@ -38,7 +38,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
- * Game tests of the terrain rules in {@link WorldDamage}, run by {@code gradlew runGameTestServer}: test type
+ * Game tests of the terrain rules in {@link WorldDamage} and of where a flash step lands ({@link FlashStep}), run by {@code gradlew runGameTestServer}: test type
  * {@code bleachmod:terrain}, {@code "check": "<name>"} in {@code data/bleachmod/test_instance/terrain/<name>.json}, in the
  * empty 9 x 7 x 9 box {@code bleachmod:combat_test/terrain_box}. Each check uses its own detached server player as the
  * caster (as {@code charm.CharmTest} does). Changes are carried out a tick or more after they are planned, so the checks
@@ -61,7 +61,14 @@ public final class TerrainTest extends GameTestInstance {
             Map.entry("spike_shatters", TerrainTest::spikeShatters),
             Map.entry("spike_spares_entity", TerrainTest::spikeSparesEntity),
             Map.entry("ring_cracks_ring", TerrainTest::ringCracksRing),
-            Map.entry("mob_mark_needs_griefing", TerrainTest::mobMarkNeedsGriefing));
+            Map.entry("mob_mark_needs_griefing", TerrainTest::mobMarkNeedsGriefing),
+            // Flash steps (FlashStep), in the same box: they land on footing up or down, short of walls, never in lava.
+            Map.entry("flash_step_up", TerrainTest::flashStepUp),
+            Map.entry("flash_step_down", TerrainTest::flashStepDown),
+            Map.entry("flash_step_wall", TerrainTest::flashStepWall),
+            Map.entry("flash_step_lava", TerrainTest::flashStepLava),
+            Map.entry("flash_step_nowhere", TerrainTest::flashStepNowhere),
+            Map.entry("flash_step_air", TerrainTest::flashStepAir));
 
     private final String check;
 
@@ -316,6 +323,96 @@ public final class TerrainTest extends GameTestInstance {
             }
             helper.succeedWhen(() -> helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 2, 4)));
         });
+    }
+
+    // ---------------------------------------------------------------- flash steps (FlashStep)
+
+    /** An empty box with a stone floor at y 0 and a player standing at (x, y, 4.5), on the ground or not. */
+    private static ServerPlayer stepper(GameTestHelper helper, double x, double y, boolean onGround) {
+        fill(helper, 0, 1, 0, 8, 6, 8, Blocks.AIR);
+        fill(helper, 0, 0, 0, 8, 0, 8, Blocks.STONE);
+        ServerPlayer player = player(helper, GameType.SURVIVAL);
+        player.setPos(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)).add(x, y, 4.5));
+        player.setOnGround(onGround);
+        return player;
+    }
+
+    /** Where the step ends, in the box's own coordinates; fails the test when the step was refused. */
+    private static Vec3 step(GameTestHelper helper, ServerPlayer player, Vec3 direction, double max) {
+        Vec3 offset = FlashStep.landing(player, direction, max);
+        if (offset == null) {
+            throw helper.assertionException(Component.literal("the step was refused"));
+        }
+        return player.position().add(offset).subtract(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)));
+    }
+
+    private static void near(GameTestHelper helper, double actual, double expected, String what) {
+        if (Math.abs(actual - expected) > 1.0E-3) {
+            throw helper.assertionException(Component.literal(what + ": expected " + expected + ", got " + actual));
+        }
+    }
+
+    private static void check(GameTestHelper helper, boolean ok, String what) {
+        if (!ok) {
+            throw helper.assertionException(Component.literal(what));
+        }
+    }
+
+    /** Looking level at a ledge two blocks high: the step climbs onto it. */
+    private static void flashStepUp(GameTestHelper helper) {
+        ServerPlayer player = stepper(helper, 1.5, 1, true);
+        fill(helper, 5, 1, 0, 8, 2, 8, Blocks.STONE);
+        Vec3 to = step(helper, player, new Vec3(1, 0, 0), 6);
+        near(helper, to.y, 3, "feet on top of the ledge");
+        check(helper, to.x > 5, "landed on the ledge, x " + to.x);
+        helper.succeed();
+    }
+
+    /** Looking level off a two-block drop: the step goes down onto the floor below, the full range. */
+    private static void flashStepDown(GameTestHelper helper) {
+        ServerPlayer player = stepper(helper, 1.5, 3, true);
+        fill(helper, 0, 1, 0, 3, 2, 8, Blocks.STONE);
+        Vec3 to = step(helper, player, new Vec3(1, 0, 0), 6);
+        near(helper, to.y, 1, "feet on the floor below");
+        near(helper, to.x, 7.5, "the full range");
+        helper.succeed();
+    }
+
+    /** A wall too high to climb: the step stops in front of it, never beyond, and looking a little down changes nothing. */
+    private static void flashStepWall(GameTestHelper helper) {
+        ServerPlayer player = stepper(helper, 1.5, 1, true);
+        fill(helper, 5, 1, 0, 5, 6, 8, Blocks.STONE);
+        Vec3 to = step(helper, player, new Vec3(1, -0.2, 0), 7);
+        check(helper, to.x <= 5 - 0.3 + 1.0E-6, "stopped short of the wall, x " + to.x);
+        check(helper, to.x >= 2.5, "still stepped, x " + to.x);
+        near(helper, to.y, 1, "on the floor");
+        helper.succeed();
+    }
+
+    /** A lava pool ahead: the step lands before it, not in it. */
+    private static void flashStepLava(GameTestHelper helper) {
+        ServerPlayer player = stepper(helper, 1.5, 1, true);
+        fill(helper, 5, 1, 0, 8, 1, 8, Blocks.LAVA);
+        Vec3 to = step(helper, player, new Vec3(1, 0, 0), 7);
+        check(helper, to.x + 0.3 <= 5 + 1.0E-6, "landed before the lava, x " + to.x);
+        helper.succeed();
+    }
+
+    /** Walled in: nowhere to stand within reach, so the step is refused. */
+    private static void flashStepNowhere(GameTestHelper helper) {
+        ServerPlayer player = stepper(helper, 4.5, 1, true);
+        fill(helper, 5, 1, 0, 8, 6, 8, Blocks.STONE);
+        check(helper, FlashStep.landing(player, new Vec3(1, 0, 0), 6) == null, "a step into solid stone was not refused");
+        helper.succeed();
+    }
+
+    /** Mid-jump over flat ground: the step lands on the floor, not in the air. */
+    private static void flashStepAir(GameTestHelper helper) {
+        ServerPlayer player = stepper(helper, 1.5, 3.5, false);
+        Vec3 to = step(helper, player, new Vec3(1, 0, 0), 5);
+        near(helper, to.y, 1, "feet on the floor");
+        near(helper, to.x, 6.5, "the full range");
+        helper.succeed();
     }
 
     // ---------------------------------------------------------------- helpers

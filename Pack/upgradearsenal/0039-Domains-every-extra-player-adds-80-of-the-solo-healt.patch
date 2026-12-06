@@ -1,0 +1,110 @@
+From 3ddaa7beda45bbabff32715cb4d6b16156946626 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 14:40:27 -0800
+Subject: [PATCH 39/53] Domains: every extra player adds 80% of the solo health
+ to the waves and the guardian
+
+A full party barely made a Domain harder: wave enemies got +25% health per
+extra player and the guardian +60%, added to the difficulty's share. Now
+the solo health (difficulty share) is multiplied by
+1 + DOMAIN_HEALTH_PER_EXTRA_PLAYER (0.8) x (players - 1): x1.8, x2.6, x3.4
+for two, three and four. Solo runs and damage are unchanged; each extra
+player still brings two more enemies a wave. The guide says so.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/ArtifactTest.java | 14 ++++++++++
+ .../java/com/upgradearsenal/DomainRun.java    | 26 +++++++++++++++++--
+ .../assets/upgradearsenal/guide/topics.json   |  1 +
+ 3 files changed, 39 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ArtifactTest.java b/src/main/java/com/upgradearsenal/ArtifactTest.java
+index eb6c3c4..f0eb092 100644
+--- a/src/main/java/com/upgradearsenal/ArtifactTest.java
++++ b/src/main/java/com/upgradearsenal/ArtifactTest.java
+@@ -119,6 +119,20 @@ final class ArtifactTest {
+         check("ranks by difficulty", low <= 2 && high >= 4, "I max " + low + ", VIII min " + high);
+         PlayerData fresh = new PlayerData();
+         check("difficulty gates", DomainRewards.maxFor(fresh) == 1, "new player: " + DomainRewards.maxFor(fresh));
++        // ---- party health: solo unchanged, x1.8 / x2.6 / x3.4 for two, three and four players
++        StringBuilder hp = new StringBuilder();
++        boolean party = true;
++        for (int dif : new int[] {1, 8}) {
++            float w1 = DomainRun.waveHealth(dif, 1), g1 = DomainRun.guardianHealth(dif, 1);
++            party &= Math.abs(w1 - (1f + 0.35f * (dif - 1))) < 1e-4f && Math.abs(g1 - (4f + dif)) < 1e-4f;
++            for (int n = 1; n <= 4; n++) {
++                float f = 1f + 0.8f * (n - 1);
++                party &= Math.abs(DomainRun.waveHealth(dif, n) - w1 * f) < 1e-4f && Math.abs(DomainRun.guardianHealth(dif, n) - g1 * f) < 1e-4f;
++                hp.append(DomainRewards.ROMAN[dif]).append(" x").append(n).append(": wave ").append(String.format("%.2f", DomainRun.waveHealth(dif, n)))
++                        .append(" guardian ").append(String.format("%.2f", DomainRun.guardianHealth(dif, n))).append("; ");
++            }
++        }
++        check("domain party health", party, hp.toString());
+ 
+         // ---- the chooser grants the chosen set and clears the pending reward
+         var inv = fake.getInventory();
+diff --git a/src/main/java/com/upgradearsenal/DomainRun.java b/src/main/java/com/upgradearsenal/DomainRun.java
+index 6d7153d..3290891 100644
+--- a/src/main/java/com/upgradearsenal/DomainRun.java
++++ b/src/main/java/com/upgradearsenal/DomainRun.java
+@@ -204,6 +204,28 @@ public final class DomainRun {
+         }
+     }
+ 
++    /**
++     * Each player beyond the first adds this much of the solo health to every wave enemy and the guardian: x1.8 for
++     * two, x2.6 for three, x3.4 for four. Multiplies the difficulty's health; each extra player also brings two more
++     * enemies a wave.
++     */
++    static final float DOMAIN_HEALTH_PER_EXTRA_PLAYER = 0.8f;
++
++    /** Health multiplier for a party of this size (1 for a solo run). */
++    static float partyHealth(int partySize) {
++        return 1f + DOMAIN_HEALTH_PER_EXTRA_PLAYER * Math.max(0, partySize - 1);
++    }
++
++    /** A wave enemy's health as a multiple of its own: the difficulty's share times the party's. */
++    static float waveHealth(int difficulty, int partySize) {
++        return (1f + 0.35f * (difficulty - 1)) * partyHealth(partySize);
++    }
++
++    /** The guardian's health as a multiple of its own. */
++    static float guardianHealth(int difficulty, int partySize) {
++        return (4f + difficulty) * partyHealth(partySize);
++    }
++
+     void spawnWave(int partySize) {
+         wave++;
+         boolean guardian = wave > waves;
+@@ -228,14 +250,14 @@ public final class DomainRun {
+             if (at == null) at = new Vec3(c.x, c.y, c.z + 6);
+             String id = ids.isEmpty() ? "" : ids.get(lo + r.nextInt(hi - lo + 1));
+             LivingEntity e = spawn(at, id);
+-            if (e != null) scale(e, 0.35f * (difficulty - 1) + 0.25f * (partySize - 1), 0.12f * (difficulty - 1));
++            if (e != null) scale(e, waveHealth(difficulty, partySize) - 1f, 0.12f * (difficulty - 1));
+         }
+         if (guardian) {
+             int gi = ids.isEmpty() ? 0 : Mth.clamp(difficulty + 1 + arena.kind().ordinal() % 2, 2, ids.size() - 1);
+             Vec3 at = new Vec3(c.x, c.y + 1, c.z - 11);
+             LivingEntity g = spawn(at, ids.isEmpty() ? "" : ids.get(gi));
+             if (g != null) {
+-                scale(g, 3f + difficulty + 0.6f * (partySize - 1), 0.25f * difficulty);
++                scale(g, guardianHealth(difficulty, partySize) - 1f, 0.25f * difficulty);
+                 g.setCustomName(Component.literal(arena.kind().guardian).withColor(arena.kind().rgb));
+                 g.setCustomNameVisible(true);
+                 g.addTag(ArtifactRelics.GUARDIAN_TAG); // may drop a carried relic
+diff --git a/src/main/resources/assets/upgradearsenal/guide/topics.json b/src/main/resources/assets/upgradearsenal/guide/topics.json
+index 1bf8089..e6f4419 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/topics.json
++++ b/src/main/resources/assets/upgradearsenal/guide/topics.json
+@@ -2171,6 +2171,7 @@
+         "Domains are sealed arenas found across the overworld, each guarded by a Domain Gate. Right-click the gate and choose a difficulty.",
+         "- Difficulty I to V open as you level (V at level 18). VI, VII and VIII need New Game Plus tiers 1, 2 and 3.",
+         "- Everyone standing in the arena joins. The arena is sealed: survive every wave of cursed spirits and beat the guardian before time runs out.",
++        "- More players make it tougher: each player beyond the first adds 80% of the solo health to every enemy and the guardian (x1.8 for two, x2.6 for three, x3.4 for four) and brings two more enemies a wave.",
+         "- When it is cleared, each player picks ONE of the Domain's two sets and gets 1 or 2 artifacts of it, plus Sealed Remnant. Higher difficulty means more stars.",
+         "- A Domain recovers for 8 minutes per player. A Binding Vow Seal skips the wait. The walls of a Domain can never be broken.",
+         "- If you close the reward screen, press O to claim it later.",
+-- 
+2.49.0.windows.1
+

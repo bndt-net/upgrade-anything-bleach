@@ -71,6 +71,8 @@ public final class EntityInit {
                 case CAPTAIN -> CaptainEntity::new;
                 case ESPADA -> EspadaEntity::new;
                 case ARRANCAR -> HostileNpc::new;
+                case ROYAL_GUARD -> RoyalGuardEntity::new;
+                case VISORED, FULLBRINGER, QUINCY, PIT_MASTER, TOWNSFOLK -> FolkEntity::new;
                 default -> NpcEntity::new;
             };
             NPCS.put(k, ENTITIES.registerEntityType(k.id, factory, MobCategory.MISC,
@@ -129,6 +131,12 @@ public final class EntityInit {
         NeoForge.EVENT_BUS.addListener(HollowSpawns::onPotentialSpawns);
         NeoForge.EVENT_BUS.addListener(Duels::onLivingDeath);
         SpiritSense.register(); // spirit sense: targeting, contact, effects, blasts, sight refresh
+        // The Royal Guard's pressure is veiled both ways: a player's pressure never slows or shoos them off their post.
+        var friendly = SpiritPressure.friendly;
+        // Kukaku and the doctor (townsfolk) are friends of players too: a player's pressure never presses them.
+        SpiritPressure.friendly = e -> e instanceof RoyalGuardEntity || e instanceof FolkEntity f && f.kind().peaceful() || friendly.test(e);
+        NeoForge.EVENT_BUS.addListener(FolkEntity::onLivingDeath); // Shinji's spar: nobody dies
+        NeoForge.EVENT_BUS.addListener(BossInsight::onDrops); // Upgrade Arsenal's Awakening Insight from our bosses
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Grudges::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(Grudges::onServerTick);
         NeoForge.EVENT_BUS.addListener(EspadaReturns::onLevelTick);

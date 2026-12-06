@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:folk",
+  "check": "boss_insight",
+  "environment": "minecraft:default",
+  "structure": "bleachmod:combat_test/terrain_box",
+  "max_ticks": 40,
+  "required": true
+}

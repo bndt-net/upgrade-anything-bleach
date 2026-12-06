@@ -1,6 +1,9 @@
 {
   "values": [
     "bleachmod:pine_planks",
-    "bleachmod:persimmon_planks"
+    "bleachmod:persimmon_planks",
+    "bleachmod:vermilion_planks",
+    "bleachmod:black_lacquer_planks",
+    "bleachmod:cedar_planks"
   ]
 }

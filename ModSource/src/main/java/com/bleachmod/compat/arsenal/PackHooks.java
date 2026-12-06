@@ -11,8 +11,11 @@ import com.bleachmod.core.SpiritPressure;
 import com.bleachmod.progression.Progression;
 import com.bleachmod.progression.SoulData;
 import com.bleachmod.progression.Stage;
+import com.bleachmod.skill.Skills;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +28,8 @@ import net.minecraft.world.entity.player.Player;
  * ({@link #RENOWN_TO_XP}). Rewards only (quests, arcs, veils, towns, training): Upgrade Arsenal keeps kill renown out
  * of this hook, so {@link PackKillXp} goes on paying for kills.</li>
  * <li>{@code AwakenPaths.sightOutput}: what Cursed Sight shows for a Reiatsu player ({@link #sight}).</li>
+ * <li>{@code AwakenPaths.skillPoints}: skill points Upgrade Arsenal would give a Reiatsu player (its Awakening Insight)
+ * become bonus points in the Bleach skill tree ({@link Progression#addBonusSkillPoints}), with a chat line.</li>
  * <li>{@code Protect.guard}: Upgrade Arsenal's attacks spare this mod's structures as ours do
  * ({@link WorldDamage#protectedStructureAt}).</li>
  * <li>{@code SpiritPressure.outsideRating}: a player with no Bleach role is rated from {@code Scaling.level}
@@ -51,6 +56,9 @@ final class PackHooks {
     static final double SIGHT_FLOOR = 0.55;
     static final double SIGHT_PER_LEVEL = 0.06;
 
+    /** Lang key of the chat line for skill points from Upgrade Arsenal: amount, points free to spend (tools/lang/compat.json). */
+    static final String SKILL_POINTS_GAINED = "message.bleachmod.arsenal_skill_points";
+
     /** Lang key shown while the Titan form seals Bleach powers (tools/lang/compat.json). */
     static final String TITAN_SEALED = "message.bleachmod.titan_form_sealed";
 
@@ -72,6 +80,19 @@ final class PackHooks {
         ToDoubleFunction<ServerPlayer> sight = PackHooks::sight;
         (call("com.upgradearsenal.AwakenPaths", "sightOutput", new Class<?>[] {String.class, ToDoubleFunction.class}, PathBridge.ID, sight)
                 ? linked : missing).add("sightOutput");
+        BiConsumer<ServerPlayer, Integer> skillPoints = PackHooks::skillPoints;
+        (call("com.upgradearsenal.AwakenPaths", "skillPoints", new Class<?>[] {String.class, BiConsumer.class}, PathBridge.ID, skillPoints)
+                ? linked : missing).add("skillPoints");
+    }
+
+    /** {@code AwakenPaths.skillPoints}: Upgrade Arsenal's skill points become bonus points in the Bleach skill tree. */
+    static void skillPoints(ServerPlayer player, Integer amount) {
+        if (amount == null || amount <= 0) {
+            return;
+        }
+        Progression.addBonusSkillPoints(player, amount);
+        player.sendSystemMessage(Component.translatable(SKILL_POINTS_GAINED, amount, Math.max(0, Skills.pointsFree(player)))
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 
     /** {@code Protect.guard}: this mod's structures are protected from Upgrade Arsenal's attacks too. */

@@ -138,6 +138,15 @@
     "bleachmod:quincy_brick_stairs",
     "bleachmod:quincy_brick_slab",
     "bleachmod:quincy_brick_wall",
-    "bleachmod:stepping_stones"
+    "bleachmod:stepping_stones",
+    "bleachmod:ishidatami",
+    "bleachmod:ishidatami_slab",
+    "bleachmod:ishidatami_stairs",
+    "bleachmod:river_stone",
+    "bleachmod:river_stone_wall",
+    "bleachmod:weathered_plaster",
+    "bleachmod:soul_king_marble",
+    "bleachmod:gold_leaf_trim",
+    "bleachmod:incense_burner"
   ]
 }

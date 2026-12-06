@@ -26,10 +26,10 @@ Writes into assets/bleachmod/textures/block/ (16x16 each) unless noted:
     sekkiseki_bar.png                 an upright stone bar, three pixels wide, lit from the left
     sekkiseki_rail.png                the same stone lying down, three pixels high
     sekkiseki_joint.png               the block where bar and rail meet: face (4x3 at 0,0) and top (4x4 at 8,0)
-    sekkiseki_seal.png                the cuff round each bar: dark slate inlaid with lilac (3x2 at 0,0; top 3x3 at 0,4)
+    sekkiseki_seal.png                the carved band round each bar: darker grey stone, a sunk line (3x2 at 0,0; top 3x3 at 0,4)
     ../item/sekkiseki_bars.png        the lattice seen from the front, for the inventory
 
-The stone and its lilac veins use the palette of sekkiseki.png and sekkiseki_bricks.png (tools/textures/combat_new.py).
+The stone uses the pale grey-white palette of sekkiseki.png (tools/textures/blocks.py, redrawn 2026-12-05).
 The older persimmon_leaves_stage0..3, persimmon_sapling, drying_rack_wood and block/sekkiseki_bars images are no longer
 used by any model. Drawn pixel by pixel, no official artwork.
 """
@@ -40,7 +40,10 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from PIL import Image  # noqa: E402
-from pixlib import BLOCK_DIR, ITEM_DIR, C  # noqa: E402
+from pixlib import BLOCK_DIR, ITEM_DIR, C, Sprite  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import refresh as R  # noqa: E402
 
 N = 16
 CLEAR = (0, 0, 0, 0)
@@ -60,98 +63,93 @@ def put(im, x, y, colour):
 
 # ------------------------------------------------------------------ persimmon wood
 
+BARK = R.soft_ramp(C("4b3c2f"), 6, 0.38)                  # dark..light
+SAP = R.soft_ramp(C("dcc69a"), 6, 0.22)                  # the pale sapwood
+HEART = R.soft_ramp(C("3a2e28"), 5, 0.40)                # the black kurogaki figure
+
+
 def persimmon_log():
-    """Plates of bark between dark cracks: strips of different widths running up the trunk, the plates in each strip a
-    different set of lengths (drawn as rows, then turned upright)."""
-    rng = random.Random(41)
-    im = new("1f1611")
-    heights = (4, 3, 5, 4)
-    widths = ((4, 3, 5, 4), (5, 4, 3, 4), (3, 5, 4, 4), (4, 4, 5, 3))
-    y = 0
-    for r, h in enumerate(heights):
-        x = (r * 3 + 1) % N
-        for w in widths[r]:
-            base = rng.choice(("42342a", "544434", "544434", "4b3c2f"))
-            for yy in range(y, y + h - 1):
-                for xx in range(x, x + w - 1):
-                    c = base
-                    if yy == y and xx < x + w - 2:
-                        c = "6a5642"                       # the lit top edge of a plate
-                    elif yy == y + h - 2 and h > 3:
-                        c = "382c23"                       # its shaded foot
-                    elif rng.random() < 0.12:
-                        c = "7a654c"
-                    put(im, xx, yy, c)
-            x += w
-        y += h
-    return im.transpose(Image.Transpose.TRANSPOSE)
+    """Old kaki bark breaks into small square plates: deep fissures run up the trunk (R.bark_plates) and every
+    plate is broken again across, so the bark reads as a grid of blocky plates, each lit along its top and left."""
+    t = R.bark_plates(BARK, 43, fissures=(0, 4, 8, 12), wave=0.7)
+    for y in range(N):
+        segs, cur = [], []
+        for x in range(N):
+            if t.get(x, y) == BARK[0]:
+                if cur:
+                    segs.append(cur)
+                cur = []
+            else:
+                cur.append(x)
+        if cur:
+            segs.append(cur)
+        for i, seg in enumerate(segs):
+            if (y + 3 * i + (i // 2)) % 5 == 0:                # a crack across this plate
+                for x in seg:
+                    t.put(x, y, BARK[0])
+                    t.put(x, y + 1, BARK[min(5, 4 if x == seg[0] else 3)])
+                    t.put(x, y - 1, BARK[1])
+    return t.image()
 
 
 def end_grain(bark):
-    """Pale rings round a black heart that sends a few streaks outward."""
-    im = new("e2cfa4")
-    for y in range(N):
-        for x in range(N):
+    """Clean rings (R.rings) of pale sapwood round the black kurogaki heart, which sends a few dark streaks out
+    toward the bark; a drying check splits the heart."""
+    rim = BARK if bark else R.soft_ramp(C("b89a6a"), 6, 0.30)
+    t = R.rings(SAP, rim, center=(7.5, 7.5), late=(3, 5, 7), heart=3, check=None)
+    for y in range(1, N - 1):
+        for x in range(1, N - 1):
             dx, dy = x - 7.5, y - 7.5
             r = math.hypot(dx, dy)
             a = math.atan2(dy, dx)
-            edge = max(abs(dx), abs(dy))
-            heart = 2.3 + 0.9 * math.sin(3 * a + 1.0)
-            if bark and edge > 7:
-                c = "2a1f18" if (x + y) % 3 else "544434"
-            elif r < heart - 0.8:
-                c = "241d1a"
+            heart = 2.2 + 0.9 * math.sin(3 * a + 1.0)
+            if r < heart - 0.9:
+                t.put(x, y, HEART[1])
             elif r < heart:
-                c = "4a3a30"
-            elif r < 6.2 and abs(math.sin(2.5 * a + 0.4)) > 0.985:
-                c = "5c4a3c"                               # a black streak running out from the heart
-            elif int(r + 0.35 * math.sin(4 * a)) % 2 == 0:
-                c = "d6bf90"
-            else:
-                c = "e2cfa4"
-            if not bark and edge > 7:
-                c = "c9ae82"
-            put(im, x, y, c)
-    return im
+                t.put(x, y, HEART[2])
+            elif r < 6.0 and abs(math.sin(2.5 * a + 0.4)) > 0.985:
+                t.put(x, y, HEART[3])                       # a black streak running out from the heart
+    for (x, y) in R.line_pts(8, 8, 11, 11):                 # a drying check
+        t.put(x, y, HEART[0])
+    return t.image()
 
 
 def stripped_persimmon_log():
+    """Pale wood in lengthwise streaks (runs of three close shades, a lit left edge to each streak band), two
+    black figure lines wandering down it, each with a lit edge beside it."""
     rng = random.Random(77)
-    im = new("e0cda2")
+    t = R.Tile(N)
     for x in range(N):
-        tone = ("e0cda2", "d6c092", "e8d8b0", "d6c092", "e0cda2", "c9b282")[x % 6]
-        for y in range(N):
-            put(im, x, y, tone if rng.random() > 0.08 else "c9b282")
-    # two black streaks that wander down the wood and meet themselves at the tile's edge
+        bias = (1, 0, 0, -1)[x % 4]
+        y = rng.randrange(N)
+        done = 0
+        while done < N:
+            ln = rng.randint(3, 7)
+            k = max(1, min(5, 3 + bias + rng.choice((0, 0, -1, 1))))
+            for i in range(min(ln, N - done)):
+                t.put(x, y + done + i, SAP[k])
+            done += ln
     for x0, amp, phase in ((4, 1.2, 0.0), (11, 0.8, 2.0)):
         for y in range(N):
             x = int(round(x0 + amp * math.sin(2 * math.pi * y / N + phase)))
-            put(im, x, y, "3a2e28")
-            if y % 3 == 0:
-                put(im, x + 1, y, "6b5848")
-    return im
+            t.put(x, y, HEART[1])
+            t.put(x + 1, y, HEART[3] if y % 4 else SAP[1])
+            t.put(x - 1, y, SAP[5])
+    return t.image()
 
 
 def persimmon_planks():
-    """Four boards. Pale wood, with the black figure running along two of them."""
-    im = new("d9c294")
-    joints = (5, 12, 2, 9)
-    for b in range(4):
-        top = b * 4
-        for x in range(N):
-            put(im, x, top, "e8d6aa")
-            put(im, x, top + 1, "d9c294" if (x + b) % 5 else "d2b988")
-            put(im, x, top + 2, "d2b988" if (x * 3 + b) % 7 else "c8ae7c")
-            put(im, x, top + 3, "8f7850")
-        for yy in (top, top + 1, top + 2):
-            put(im, joints[b], yy, "8f7850")
+    """Pale boards in the modern plank style, with the black figure running along two of them."""
+    t = R.planks(R.soft_ramp(C("d0b684"), 6, 0.48, sat=0.0), 31, (5, 12, 2, 9), face=3)
     for b, phase, length in ((0, 0.5, 11), (2, 3.0, 13)):
-        start = joints[b] + 1
+        start = (5, 12, 2, 9)[b] + 2
         for i in range(length):
             x = start + i
-            y = b * 4 + 1 + int(round(0.5 + 0.5 * math.sin(2 * math.pi * i / 8.0 + phase)))
-            put(im, x, y, "3a2e28" if i % 4 else "5c4a3c")
-    return im
+            y = b * 4 + int(round(0.5 + 0.5 * math.sin(2 * math.pi * i / 8.0 + phase)))
+            t.put(x, y, HEART[1] if i % 4 else HEART[3])
+            if y + 1 < b * 4 + 3:
+                t.put(x, y + 1, SAP[2])
+    return t.image()
 
 
 # ------------------------------------------------------------------ persimmon leaves, fruit, sapling
@@ -159,16 +157,20 @@ def persimmon_planks():
 # The crown is drawn in greys and coloured by the game with the biome's foliage colour, exactly as vanilla oak leaves
 # are (goods/client/GoodsClient registers the tint; the leaf cube's faces carry tintindex 0). The greys are vanilla
 # oak's four (185, 152, 119, 104); only the midrib is a touch lighter than anything vanilla has.
-FOLIAGE = {"rim": "777777", "body": "989898", "lit": "b9b9b9", "rib": "d0d0d0"}
-FOLIAGE_DEEP = "686868"
 # The sapling is not tinted (no vanilla sapling is): its leaves are those greys under a mid foliage green.
-LEAF = {"rim": "315318", "body": "3e6a24", "lit": "4b812c", "rib": "5c9a36"}
-TURNING = {"rim": "8a3a10", "body": "d8702a", "lit": "eea040", "rib": "f8d070"}
 
 
-def leaf(im, cx, cy, angle, a=3.3, b=1.8, colours=LEAF, wrap=True):
-    """One broad oval leaf with a pale midrib, lit along one side."""
+GREY = [C(h) for h in ("4e4e4e", "5e5e5e", "6c6c6c", "7c7c7c", "8c8c8c", "9c9c9c", "adadad", "bdbdbd", "cccccc")]
+LEAF_R = R.soft_ramp(C("3e6a24"), 6, 0.35)
+TURN_R = R.soft_ramp(C("d8702a"), 6, 0.38)
+
+
+def leaf(im, cx, cy, angle, a=3.3, b=1.8, ramp_=None, lo=1, hi=4, wrap=True):
+    """One broad oval leaf, shaded softly from the top-left on its ramp, a pale midrib, a shaded lower rim.
+    im is a Sprite (or Tile). Returns its pixels."""
+    ramp_ = ramp_ or LEAF_R
     ca, sa = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    pts, rib, rim = set(), set(), set()
     for py in range(-5, 6):
         for px in range(-5, 6):
             x, y = int(math.floor(cx)) + px, int(math.floor(cy)) + py
@@ -180,141 +182,208 @@ def leaf(im, cx, cy, angle, a=3.3, b=1.8, colours=LEAF, wrap=True):
             d = u * u + v * v
             if d > 1.0:
                 continue
-            if d > 0.62:
-                c = colours["rim"]
-            elif abs(v) < 0.28 and abs(u) < 0.8:
-                c = colours["rib"]
-            elif v < 0:
-                c = colours["lit"]
-            else:
-                c = colours["body"]
-            put(im, x, y, c)
+            pts.add((x % N, y % N) if wrap else (x, y))
+            if abs(v) < 0.26 and abs(u) < 0.8:
+                rib.add((x % N, y % N) if wrap else (x, y))
+            elif d > 0.6 and dx + dy > 0:
+                rim.add((x % N, y % N) if wrap else (x, y))
+    R.soft_shade(im, pts, ramp_, lo, hi)
+    for p in rim:
+        im.put(*p, ramp_[max(0, lo - 1)])
+    for p in rib:
+        im.put(*p, ramp_[min(len(ramp_) - 1, hi + 1)])
+    return pts
+
+
+def _oval(cx, cy, angle, a, b):
+    ca, sa = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    out, rib = set(), set()
+    for py in range(-6, 7):
+        for px in range(-6, 7):
+            x, y = int(math.floor(cx)) + px, int(math.floor(cy)) + py
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            u = (dx * ca + dy * sa) / a
+            v = (-dx * sa + dy * ca) / b
+            if u * u + v * v <= 1.0:
+                out.add((x % N, y % N))
+                if abs(v) < 0.3 and -0.6 < u < 0.7:
+                    rib.add((x % N, y % N))
+    return out, rib
 
 
 def persimmon_foliage():
-    """Leaves with open air between them, about as much as vanilla oak leaves show, so a crown lets light and sight through.
-    A few pixels of the crown's dark hang behind the leaves' lower edges to give them depth; the rest is clear."""
+    """Clumps of broad oval leaves with depth: each clump is three or four leaves fanned out from a centre. Big dark
+    clumps sit behind, lit clumps in front; each clump is shaded softly from its top-left, has a shaded under edge
+    and, in front, pale midribs. See-through gaps between. Greys only: the biome tints them in game."""
     rng = random.Random(1203)
-    im = new()
-    spots = [(2, 2, 35), (9, 1, -30), (14, 4, 60), (5, 6, -55), (11, 7, 25), (1, 10, -20), (7, 11, 70), (13, 12, -40),
-             (4, 14, 20), (10, 15, -65)]
-    for cx, cy, angle in spots:
-        leaf(im, cx + rng.random() * 0.6, cy + rng.random() * 0.6, angle, a=3.3, b=1.7, colours=FOLIAGE)
-    shaded = []
-    for y in range(N):
-        for x in range(N):
-            if im.getpixel((x, y))[3] == 0 and im.getpixel((x, (y - 1) % N))[3] and (x * 5 + y * 3) % 3 == 0:
-                shaded.append((x, y))
-    for x, y in shaded:
-        put(im, x, y, FOLIAGE_DEEP)
-    return im
+    t = R.Tile(N)
+    layers = [([(3, 3), (12, 2), (8, 11), (0, 11)], 2.8, 1.4, (1, 3), False),
+              ([(8, 5), (14, 9), (3, 8), (12, 15)], 2.9, 1.5, (3, 5), False),
+              ([(5, 14), (11, 9), (15, 3), (5, 1)], 2.6, 1.4, (5, 7), True)]
+    for centres, la, lb, (lo, hi), ribs in layers:
+        for (cx, cy) in centres:
+            base = rng.uniform(0, 360)
+            pts, rib = set(), set()
+            for k in range(3):
+                ang = base + k * 120 + rng.uniform(-15, 15)
+                ox = cx + 0.5 + math.cos(math.radians(ang)) * la * 0.8
+                oy = cy + 0.5 + math.sin(math.radians(ang)) * la * 0.8
+                o, r_ = _oval(ox, oy, ang, la, lb)
+                pts |= o
+                rib |= r_
+            R.soft_shade(t, pts, GREY, lo, hi)
+            for (x, y) in pts:
+                if ((x, (y + 1) % N) not in pts) or (((x + 1) % N, y) not in pts and ((x + 1) % N, (y + 1) % N) not in pts):
+                    t.put(x, y, GREY[max(0, lo - 1)])
+            if ribs:
+                for p_ in rib:
+                    t.put(*p_, GREY[hi + 1])
+    return t.image()
 
 
 def persimmon_blossom():
-    im = new()
-    for cx, cy in ((3, 3), (11, 2), (7, 8), (13, 11), (2, 13)):
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            put(im, cx + dx, cy + dy, "f8f0d0")
-        put(im, cx, cy, "e8c860")
-    return im
+    """Small cream bell flowers seen from below: four petals (the lit one lighter), a gold eye, one bud."""
+    cream = R.soft_ramp(C("f0e4b8"), 5, 0.25)
+    t = R.Tile(N)
+    for cx, cy in ((3, 3), (11, 2), (7, 8), (13, 11)):
+        t.put(cx - 1, cy, cream[4])
+        t.put(cx, cy - 1, cream[4])
+        t.put(cx + 1, cy, cream[2])
+        t.put(cx, cy + 1, cream[1])
+        t.put(cx, cy, C("d8b048"))
+    t.put(2, 13, cream[3])                             # a bud and its calyx
+    t.put(2, 14, cream[1])
+    t.put(1, 14, C("4b812c"))
+    t.put(3, 14, C("3e6a24"))
+    return t.image()
 
 
-def fruit(size, lit, body, shade, deep, calyx, calyx_dark):
-    """Three faces of one fruit side by side: side at x 0, top (with its calyx) at x 4, underside at x 8."""
-    im = new()
+def fruit(size, base, calyx):
+    """Three faces of one fruit side by side: side at x 0, top (with its calyx) at x 4, underside at x 8.
+    base and calyx are hex colours; each face is shaded softly from the top-left."""
+    rp = R.soft_ramp(C(base), 6, 0.42)
+    cx_ = R.soft_ramp(C(calyx), 4, 0.35)
+    t = Sprite(N)
     last = size - 1
     for y in range(size):
         for x in range(size):
-            side = body
-            if y == last or x == last:
-                side = shade
-            if x == last and y == last:
-                side = deep
-            if (x, y) == (1, 0) or (x, y) == (0, 1):
-                side = lit
-            put(im, x, y, side)
+            f = (x + y) / (2.0 * last)
+            t.put(x, y, rp[5] if (x, y) == (0, 0) else rp[4 - int(round(f * 3))])
             corner = x in (0, last) and y in (0, last)
             inner = 0 < x < last and 0 < y < last
-            put(im, 4 + x, y, body if corner else calyx_dark if inner else calyx)
-            under = shade if x in (0, last) or y in (0, last) else body
-            if size == 4 and inner and (x + y) % 2 == 0:
-                under = deep
-            put(im, 8 + x, y, under)
-    return im
+            t.put(4 + x, y, rp[3] if corner else cx_[1] if inner else cx_[3 if x + y < last else 2])
+            t.put(8 + x, y, rp[1] if x in (0, last) or y in (0, last) else rp[2])
+    if size == 4:
+        t.put(9, 1, rp[3])
+    return t.image()
 
 
 def persimmon_sprout():
-    im = new()
+    t = Sprite(N)
+    stem = R.soft_ramp(C("6b4a2a"), 4, 0.35)
     for y in range(6, 16):
-        put(im, 8 if y > 9 else 7, y, "6b4a2a")
-    put(im, 8, 15, "4a321a")
-    leaf(im, 4.6, 11.4, 20, a=2.9, b=1.6, wrap=False)
-    leaf(im, 11.6, 9.2, -25, a=3.0, b=1.7, colours=TURNING, wrap=False)
-    leaf(im, 4.2, 6.6, -15, a=2.8, b=1.6, wrap=False)
-    leaf(im, 8.4, 3.4, 80, a=3.0, b=1.7, wrap=False)
-    return im
+        t.put(8 if y > 9 else 7, y, stem[2] if y % 4 else stem[1])
+    t.put(8, 15, stem[0])
+    leaf(t, 4.6, 11.4, 20, 2.9, 1.6, LEAF_R, 1, 4, wrap=False)
+    leaf(t, 11.6, 9.2, -25, 3.0, 1.7, TURN_R, 1, 4, wrap=False)
+    leaf(t, 4.2, 6.6, -15, 2.8, 1.6, LEAF_R, 2, 4, wrap=False)
+    leaf(t, 8.4, 3.4, 80, 3.0, 1.7, LEAF_R, 2, 5, wrap=False)
+    return t.image()
 
 
 # ------------------------------------------------------------------ drying rack
+BAMBOO = R.soft_ramp(C("d2b86e"), 6, 0.35)
+HEMP = R.soft_ramp(C("6a5238"), 5, 0.38)
+
 
 def drying_rack_bamboo():
-    """Culms two pixels wide: a lit side and a shaded side, a dark node with a pale lip every eight pixels."""
-    im = new()
+    """Culms two pixels wide: a lit side and a shaded side that drift softly along their length, a dark node with a
+    pale swollen lip every eight pixels."""
+    t = R.Tile(N)
+    f = R.field(88, N, ((1.0, 8), (0.5, 4)))
     for x in range(N):
         culm = x // 2
         node = (3 + culm * 3) % 8
         for y in range(N):
-            c = "e6d08a" if x % 2 == 0 else "b89a52"
             k = (y - node) % 8
+            lvl = (4 if x % 2 == 0 else 2) - (1 if culm in (2, 5) else 0) + (1 if culm == 6 and x % 2 else 0)
             if k == 0:
-                c = "7a6428"
+                lvl = 0 if x % 2 else 1
             elif k == 7:
-                c = "f2e2a6" if x % 2 == 0 else "cdb268"
-            elif (x * 5 + y * 3) % 11 == 0:
-                c = "d6bc74" if x % 2 == 0 else "a88a44"
-            put(im, x, y, c)
-    return im
+                lvl = 5 if x % 2 == 0 else 3
+            t.put(x, y, BAMBOO[max(0, min(5, lvl))])
+    return t.image()
 
 
 def drying_rack_bamboo_end():
-    im = new("8a7436")
+    """A cut bamboo end: the green-gold skin, a pale wall ring lit from the top-left, and the dark hollow centre
+    whose far (lower right) inner wall catches the light."""
+    skin = R.soft_ramp(C("a08a3a"), 5, 0.35)
+    t = R.Tile(N)
     for y in range(N):
         for x in range(N):
-            if (x + y) % 2 == 0:
-                put(im, x, y, "5e4c20")
-    return im
+            dx, dy = x - 7.5, y - 7.5
+            r = math.hypot(dx, dy)
+            lit = (dx + dy) < 0
+            if r > 7.6:
+                c = skin[1]
+            elif r > 6.6:
+                c = skin[3] if lit else skin[1]
+            elif r > 4.4:
+                c = BAMBOO[5 if (lit and r > 5.6) else 4 if lit else 3 if r > 5.6 else 2]
+            elif r > 3.5:
+                c = BAMBOO[0] if lit else BAMBOO[2]
+            else:
+                c = R.soft_ramp(C("3a2c14"), 4, 0.3)[1 if lit or r < 2.2 else 2]
+            t.put(x, y, c)
+    return t.image()
 
 
 def drying_rack_lashing():
-    im = new()
+    """Hemp rope wound round the joint: diagonal strands, each lit along its upper edge and shaded below,
+    with a dark groove between strands."""
+    t = R.Tile(N)
     for y in range(N):
         for x in range(N):
-            put(im, x, y, ("7a6244", "5a4630", "3a2c1c")[(x + y) % 3])
-    return im
+            ph = (x + y) % 4
+            t.put(x, y, HEMP[(0, 4, 3, 2)[ph]])
+    for (x, y) in ((3, 0), (9, 6), (13, 2), (6, 11)):          # a few frayed fibres
+        t.put(x, y, HEMP[4])
+    return t.image()
 
 
 # ------------------------------------------------------------------ sekkiseki lattice
 
-STONE = {"lit": "e8e9ec", "face": "dcdce4", "worn": "c4c3d0", "shade": "a29fb4", "deep": "7a7690", "vein": "b6a6d2"}
+# pale grey-white Sekkiseki with faint grey veins (the same stone as block/sekkiseki.png, tools/textures/blocks.py)
+STONE = {"lit": "f2f3f5", "face": "e2e3e7", "worn": "d3d5da", "shade": "b4b7bf", "deep": "8e929c", "vein": "bcbfc6"}
+# the carved band round each bar: a darker grey course of the same stone, cut with one sunk line
+BAND = {"lit": "c9ccd2", "face": "a9adb6", "groove": "7c808b", "shade": "8f939d"}
+
+
+STONE_R = R.soft_ramp(C("dfe0e5"), 6, 0.26, at=3)      # dark..light, the same grey-white stone
+BAND_R = R.soft_ramp(C("a9adb6"), 5, 0.30)
 
 
 def sekkiseki_bar():
-    """Strips three pixels wide: lit edge, face, shaded edge; chisel nicks and the odd lilac vein."""
-    rng = random.Random(909)
-    im = new()
+    """Strips three pixels wide: lit edge, face, shaded edge. The face drifts softly between two shades along the
+    bar; a few chisel nicks and one faint grey vein."""
+    t = R.Tile(N)
+    f = R.field(909, N, ((1.0, 8), (0.5, 4)))
     for x in range(N):
-        col = (STONE["lit"], STONE["face"], STONE["shade"])[x % 3]
         for y in range(N):
-            c = col
-            roll = rng.random()
-            if x % 3 == 1 and roll < 0.10:
-                c = STONE["worn"]
-            elif x % 3 == 1 and roll < 0.14:
-                c = STONE["vein"]
-            elif x % 3 == 0 and roll < 0.08:
-                c = STONE["face"]
-            put(im, x, y, c)
-    return im
+            k = x % 3
+            v = f[(x - k, y)]
+            lvl = (5, 3, 1)[k]
+            if k == 1 and v > 0.62:
+                lvl = 4
+            elif k == 1 and v < 0.28:
+                lvl = 2
+            t.put(x, y, STONE_R[lvl])
+    for (x, y) in ((1, 5), (4, 12), (10, 3), (13, 9), (7, 14)):
+        t.put(x, y, STONE_R[1])                               # chisel nicks
+    for (x, y) in ((7, 4), (7, 5), (8, 6)):
+        t.put(x, y, STONE_R[2])                               # a faint vein
+    return t.image()
 
 
 def sekkiseki_rail():
@@ -322,66 +391,71 @@ def sekkiseki_rail():
 
 
 def sekkiseki_joint():
-    """A dressed block: a 4x3 face with a lilac stud at (0,0), its 4x4 top at (8,0)."""
-    im = new(STONE["face"])
+    """A dressed block: a 4x3 face at (0,0) with a sunk dot in the middle, its 4x4 top at (8,0); the rest of the
+    sheet is plain dressed stone, softly varied."""
+    t = R.soft_tile(STONE_R, 911, shades=(3, 4), weights=(3, 2))
     for x in range(4):
         for y in range(3):
-            c = STONE["face"]
+            c = STONE_R[3]
             if y == 0 or x == 0:
-                c = STONE["lit"]
+                c = STONE_R[5]
             if y == 2 or x == 3:
-                c = STONE["shade"]
-            put(im, x, y, c)
-    put(im, 1, 1, "9a7ad0")
+                c = STONE_R[1]
+            t.put(x, y, c)
+    t.put(1, 1, STONE_R[0])
+    t.put(2, 1, STONE_R[2])
     for x in range(4):
         for y in range(4):
-            put(im, 8 + x, y, STONE["worn"] if x in (0, 3) or y in (0, 3) else STONE["face"])
-    return im
+            c = STONE_R[4] if x == 0 or y == 0 else STONE_R[2] if x == 3 or y == 3 else STONE_R[3]
+            t.put(8 + x, y, c)
+    return t.image()
 
 
 def sekkiseki_seal():
-    """The cuff: slate with a lilac inlay. Face 3x2 at (0,0), top 3x3 at (0,4)."""
-    im = new("5c5874")
-    for x, c in enumerate(("7a7690", "c9a8ff", "5c5874")):
-        put(im, x, 0, c)
-    for x, c in enumerate(("7a7690", "9a7ad0", "4a4660")):
-        put(im, x, 1, c)
+    """The carved band round each bar: darker grey stone with a sunk line. Face 3x2 at (0,0); top 3x3 at (0,4)."""
+    t = R.soft_tile(BAND_R, 913, shades=(2, 3), weights=(3, 2))
+    for x, k in enumerate((4, 2, 1)):
+        t.put(x, 0, BAND_R[k])
+    for x in range(3):
+        t.put(x, 1, BAND_R[0])
     for x in range(3):
         for y in range(3):
-            put(im, x, 4 + y, "5c5874" if (x, y) == (1, 1) else "7a7690")
-    return im
+            t.put(x, 4 + y, BAND_R[0] if (x, y) == (1, 1) else BAND_R[4] if x == 0 or y == 0 else BAND_R[2])
+    return t.image()
 
 
 def sekkiseki_bars_icon():
-    """Front view: three bars through a head and a foot rail, a cuff on each bar."""
-    im = new()
+    """Front view: three bars through a head and a foot rail, a carved band on each bar; shaded softly and
+    outlined in the stone's own dark."""
+    t = Sprite(N)
     bars = (2, 7, 12)
+    rails = set()
     for top in (1, 12):
-        for x in range(N):
-            put(im, x, top, STONE["lit"])
-            put(im, x, top + 1, STONE["face"])
-            put(im, x, top + 2, STONE["shade"])
+        for x in range(1, N - 1):
+            t.put(x, top, STONE_R[5])
+            t.put(x, top + 1, STONE_R[3])
+            t.put(x, top + 2, STONE_R[1])
+            rails |= {(x, top), (x, top + 1), (x, top + 2)}
     for bx in bars:
-        for y in range(N):
-            put(im, bx, y, STONE["lit"])
-            put(im, bx + 1, y, STONE["shade"] if top_or_foot(y) else STONE["face"])
-        put(im, bx - 1, 7, "7a7690")
-        put(im, bx, 7, "c9a8ff")
-        put(im, bx + 1, 7, "5c5874")
-        put(im, bx - 1, 8, "7a7690")
-        put(im, bx, 8, "9a7ad0")
-        put(im, bx + 1, 8, "4a4660")
+        for y in range(0, N):
+            if (bx, y) in rails:
+                continue
+            t.put(bx, y, STONE_R[5] if y < 8 else STONE_R[4])
+            t.put(bx + 1, y, STONE_R[2])
+        t.put(bx - 1, 7, BAND_R[4])
+        t.put(bx, 7, BAND_R[3])
+        t.put(bx + 1, 7, BAND_R[1])
+        t.put(bx + 2, 7, BAND_R[1])
+        for x in range(bx - 1, bx + 3):
+            t.put(x, 8, BAND_R[0])
         for top in (1, 12):                        # the joint blocks stand a pixel wider than the bar
-            put(im, bx - 1, top, STONE["lit"])
-            put(im, bx - 1, top + 1, STONE["lit"])
-            put(im, bx, top + 1, "9a7ad0")
-            put(im, bx + 2, top + 1, STONE["shade"])
-            put(im, bx + 2, top + 2, STONE["deep"])
-    return im
-
-
-def top_or_foot(y):
-    return y in (3, 14)
+            t.put(bx, top + 1, STONE_R[4])
+            t.put(bx + 1, top + 1, STONE_R[0])
+    for y in range(N):
+        for x in (0, N - 1):
+            t.put(x, y, None)
+    R.finish_item(t, STONE_R, BAND_R)
+    return t.image()
 
 
 def main():
@@ -392,8 +466,8 @@ def main():
     save(persimmon_planks(), "persimmon_planks")
     save(persimmon_foliage(), "persimmon_foliage")
     save(persimmon_blossom(), "persimmon_blossom")
-    save(fruit(3, "d8ec88", "8cb040", "5e8a2a", "426a1c", "4e8a2a", "2f5a16"), "persimmon_fruit_green")
-    save(fruit(4, "ffc878", "f48a24", "c85a10", "883408", "6f9a34", "4a5e1e"), "persimmon_fruit_ripe")
+    save(fruit(3, "8cb040", "3e7a22"), "persimmon_fruit_green")
+    save(fruit(4, "f08424", "6f9a34"), "persimmon_fruit_ripe")
     save(persimmon_sprout(), "persimmon_sprout")
     save(drying_rack_bamboo(), "drying_rack_bamboo")
     save(drying_rack_bamboo_end(), "drying_rack_bamboo_end")

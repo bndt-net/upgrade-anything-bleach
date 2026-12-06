@@ -117,6 +117,15 @@ public final class CreatureSounds {
             case ESPADA_NNOITRA, PRIVARON_GANTENBAINNE -> person(0.85f);
             case ESPADA_STARRK -> person(0.9f);
             case PRIVARON_CIRUCCI -> person(1.25f);
+            case ICHIBE_HYOSUBE -> person(0.75f);
+            case TENJIRO_KIRINJI -> person(0.95f);
+            case KIRIO_HIKIFUNE, SENJUMARU_SHUTARA -> person(1.15f);
+            case OETSU_NIMAIYA -> person(1.05f);
+            case XCUTION_GINJO -> person(0.85f);
+            case PIT_MASTER -> person(0.8f);
+            case QUINCY_WANDERER -> person(1.05f);
+            case KUKAKU_SHIBA -> person(1.15f);
+            case CLINIC_DOCTOR -> person(0.9f);
             default -> person(1.0f); // Soul Reapers, Ulquiorra, Dordoni (the Kototsu is not an NpcEntity)
         };
     }
@@ -211,6 +220,10 @@ public final class CreatureSounds {
         DISC(l(SoundEvents.TRIDENT_THROW::value, 1.2f, 1.2f)),
         DRAGON_FIST(l(SoundEvents.GENERIC_EXPLODE::value, 1.5f, 1.2f), l(RELEASE_RYUJIN_JAKKA, 1.0f, 1.3f)),
         HIERRO(l(v(SoundEvents.ANVIL_LAND), 0.6f, 1.6f)),
+        /** Ginjo's Cross of Scaffold blade wave. */
+        BLADE_WAVE(l(NPC_BLADE, 1.5f, 0.9f), l(v(SoundEvents.BREEZE_WHIRL), 0.8f, 1.2f)),
+        /** The Quincy's Heilig Pfeil: a bow loosed, a bright ring of Reishi. */
+        HEILIG_PFEIL(l(v(SoundEvents.ARROW_SHOOT), 1.0f, 1.4f), l(v(SoundEvents.AMETHYST_BLOCK_CHIME), 0.6f, 1.6f)),
         /** A gated explosion (Ulquiorra's Lanza, hazard blasts): the vanilla blast sound, heard only by those who perceive. */
         BLAST(l(SoundEvents.GENERIC_EXPLODE::value, 4.0f, 0.75f)),
         CHALLENGE(l(NPC_BLADE_RING, 1.0f, 1.2f), l(REIATSU_PRESSURE, 0.6f, 1.0f)),
@@ -224,6 +237,8 @@ public final class CreatureSounds {
         SHIKAI_SUZUMEBACHI(l(RELEASE_SUZUMEBACHI, 2.0f, 1.0f), l(TechniqueSoundEvents.SHIKAI, 1.2f, 1.1f)),
         RESURRECCION(l(RELEASE_RESURRECCION, 2.5f, 1.0f), l(TechniqueSoundEvents.BANKAI, 1.5f, 0.8f)),
         SEGUNDA_ETAPA(l(RELEASE_RESURRECCION, 3.0f, 0.8f), l(REIATSU_PRESSURE, 2.0f, 0.6f)),
+        /** A Visored's Hollow mask coming on: a Hollow's roar through a person's throat, the pressure jumping. */
+        MASK_ON(l(HOLLOW_ROAR, 1.5f, 1.25f), l(REIATSU_PRESSURE, 1.5f, 0.8f)),
         // Others
         KOTOTSU_RUMBLE_CUE(l(KOTOTSU_RUMBLE, 4.0f, 1.0f)),
         KOTOTSU_ROAR_CUE(l(KOTOTSU_ROAR, 4.0f, 1.0f));
@@ -254,6 +269,7 @@ public final class CreatureSounds {
             case PRIVARON_DORDONI -> Cue.KICK;
             case CAPTAIN_KENPACHI, ESPADA_NNOITRA, JIDANBO -> Cue.HEAVY_BLADE;
             case PRIVARON_GANTENBAINNE, KOTOTSU -> null; // Gantenbainne's punch flurry plays PUNCH itself
+            case KUKAKU_SHIBA, CLINIC_DOCTOR -> null; // they never strike; Kukaku's punch back plays PUNCH itself
             default -> Cue.BLADE;
         };
     }
@@ -266,6 +282,7 @@ public final class CreatureSounds {
             case CAPTAIN_KENPACHI -> Cue.KENPACHI_UNLEASHED;
             case CAPTAIN_YAMAMOTO -> Cue.BANKAI_RYUJIN_JAKKA;
             case CAPTAIN_SOI_FON -> Cue.SHIKAI_SUZUMEBACHI;
+            case VISORED_SHINJI -> Cue.MASK_ON;
             default -> phase >= 3 ? Cue.SEGUNDA_ETAPA : Cue.RESURRECCION;
         };
     }

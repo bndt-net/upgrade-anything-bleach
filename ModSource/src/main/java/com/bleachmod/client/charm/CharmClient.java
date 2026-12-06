@@ -1,6 +1,9 @@
 package com.bleachmod.client.charm;
 
+import com.bleachmod.BleachMod;
 import com.bleachmod.charm.Charms;
+import com.bleachmod.compat.arsenal.CharmBridge;
+import com.bleachmod.core.ModKeys;
 import com.bleachmod.client.hud.AbilityKeys;
 import com.bleachmod.net.OpenCharmsPayload;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -9,6 +12,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -39,11 +43,39 @@ public final class CharmClient {
         });
         modBus.addListener((RegisterMenuScreensEvent event) -> event.register(Charms.MENU.get(), CharmScreen::new));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
+        if (Charms.shared()) {
+            // Upgrade Arsenal owns the charm slots: its inventory panel, screen and body layer draw them. Bleach only
+            // tells it where each Bleach charm sits on the body (same table, same worn models).
+            registerAnchors();
+            return;
+        }
         modBus.addListener(CharmLayer::registerModels);
         modBus.addListener((RegisterRenderStateModifiersEvent event) -> event.registerAvatarEntityModifier(CharmLayer.MODIFIER));
         modBus.addListener(CharmClient::addLayers);
         CharmInventory.init();
         CharmShots.init();
+    }
+
+    /**
+     * Hands every row of {@link CharmAnchors} (with its {@code <id>_worn} model and pairing) to Upgrade Arsenal's charm
+     * layer, and {@link CharmAnchors#DEFAULT} for any other {@code #bleachmod:charms} item. Before models load: this
+     * runs at mod construction, and Upgrade Arsenal registers the worn models as standalone models.
+     */
+    private static void registerAnchors() {
+        int count = 0;
+        for (Identifier id : CharmAnchors.wornIds()) {
+            CharmAnchors.Anchor a = CharmAnchors.get(id);
+            CharmBridge.anchor(id, a.part().name(), numbers(a), a.group(), CharmAnchors.wornModel(id), CharmAnchors.paired(id));
+            count++;
+        }
+        CharmAnchors.Anchor d = CharmAnchors.DEFAULT;
+        CharmBridge.anchorTag(ModKeys.CHARMS, d.part().name(), numbers(d), d.group());
+        BleachMod.LOGGER.info("Charm slots: {} worn-charm anchors handed to Upgrade Arsenal", count);
+    }
+
+    private static float[] numbers(CharmAnchors.Anchor a) {
+        return new float[] {a.x(), a.y(), a.z(), a.yaw(), a.pitch(), a.roll(), a.scale(), a.stepX(), a.stepY(), a.stepZ(),
+                a.slimDx(), a.slimScaleX()};
     }
 
     private static void addLayers(EntityRenderersEvent.AddLayers event) {

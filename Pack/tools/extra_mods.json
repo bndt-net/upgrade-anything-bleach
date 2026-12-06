@@ -1,7 +1,7 @@
 {
  "minecraft": "26.3",
  "loader": "neoforge",
- "note": "Extra set on top of the Upgrade Anything base pack; every file is a pinned Modrinth download. Tested 2026-12-04 with the 2.5.0-preview-bleach profile jars: client in a world for 75 s with no errors (111 jars), and again for 90 s with the patched Chunks Fade In jar added (112 jars); game-test server 35/35 (Distant Horizons left out of the server harness). No shader loader: Iris 1.11.7 is the only Iris for 26.3 and conflicts with Sodium 0.9.3+ and Distant Horizons 3.4.0. Sounds is client-only (it crashes a dedicated server). Rename this file to extra_mods.json to put the set in the build. CurseForge ids: looked up 2026-12-04 through api.cfwidget.com and CurseForge's own file pages; every file has a projectID/fileID. 98 are the same bytes as the Modrinth file (same name and size); Macaw's Paths and Pavings and Jacaranda are not, see differs_from_modrinth on those two entries. Default Options 26.3.0.1 (client only, needs Balm, which the set already has) was added 2026-12-04 to ship the pack's key defaults from overrides/config/defaultoptions/; its Modrinth and CurseForge files have the same name and size. It was added after the load tests above and has not been run in the client yet.",
+ "note": "Extra set on top of the Upgrade Anything base pack; every file is a pinned Modrinth download. Tested 2026-12-04 with the 2.5.0-preview-bleach profile jars: client in a world for 75 s with no errors (111 jars), and again for 90 s with the patched Chunks Fade In jar added (112 jars); game-test server 35/35 (Distant Horizons left out of the server harness). No shader loader: Iris 1.11.7 is the only Iris for 26.3 and conflicts with Sodium 0.9.3+ and Distant Horizons 3.4.0. Sounds is client-only (it crashes a dedicated server). Rename this file to extra_mods.json to put the set in the build. CurseForge ids: looked up 2026-12-04 through api.cfwidget.com and CurseForge's own file pages; every file has a projectID/fileID. 98 are the same bytes as the Modrinth file (same name and size); Macaw's Paths and Pavings and Jacaranda are not, see differs_from_modrinth on those two entries. Default Options 26.3.0.1 (client only, needs Balm, which the set already has) was added 2026-12-04 to ship the pack's key defaults from overrides/config/defaultoptions/; its Modrinth and CurseForge files have the same name and size. It was added after the load tests above and has not been run in the client yet. GraveStone Mod 1.0.41+26.3 (henkelmax) was added 2026-12-05 on owner request: a grave holds a dead player's items. Corail Tombstone has no 26.3 build. Not load-tested yet.",
  "left_out_after_testing": {
   "iris": "Iris 1.11.7 is the only Iris for 26.3; current Sodium (0.9.3+) declares it incompatible and Distant Horizons 3.4.0 crashes against it.",
   "complementary-reimagined": "Shader pack; needs Iris.",
@@ -418,7 +418,7 @@
    "version": "3.4.0-26.3",
    "path": "mods/DistantHorizons-3.4.0-26.3-fabric-neoforge.jar",
    "client": "optional",
-   "server": "optional",
+   "server": "required",
    "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/76CRwgQe/DistantHorizons-3.4.0-26.3-fabric-neoforge.jar",
    "size": 30645374,
    "sha1": "a2ca060622d127ca42db295112c8986423fb53c9",
@@ -2015,6 +2015,26 @@
     "page": "https://www.curseforge.com/minecraft/texture-packs/hyper-punchy/files/9364126",
     "file_name": "HyperPunchy-v2.8.zip",
     "matched_by": "file name and size match"
+   }
+  },
+  {
+   "project": "gravestone-mod",
+   "title": "GraveStone Mod",
+   "dependency_only": false,
+   "version": "1.0.41+26.3",
+   "path": "mods/gravestone-neoforge-1.0.41+26.3.jar",
+   "client": "required",
+   "server": "required",
+   "url": "https://cdn.modrinth.com/data/RYtXKJPr/versions/9Ns9qBAE/gravestone-neoforge-1.0.41%2B26.3.jar",
+   "size": 335428,
+   "sha1": "b0448f93ac74ce259a9c043ac56cab2b63e46377",
+   "sha512": "5d692ea328b548bab3ecf4adf83db79ae559a02d0b197a28c87a4139267efabfb5733373c338c1ba731026fb2a4d5ab33effe67a2f7ba17373bbc9bc0acc3d09",
+   "curseforge": {
+    "projectID": 238551,
+    "fileID": 9027231,
+    "page": "https://www.curseforge.com/minecraft/mc-mods/gravestone-mod/files/9027231",
+    "file_name": "gravestone-neoforge-1.0.41+26.3.jar",
+    "matched_by": "same file name and size"
    }
   }
  ]

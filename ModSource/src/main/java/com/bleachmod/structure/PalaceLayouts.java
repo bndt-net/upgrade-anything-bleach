@@ -28,9 +28,17 @@ import net.minecraft.world.level.block.state.BlockState;
  * landing to the palace and the two front stations, the palace to the three nearest stations, and the stations round
  * the ring; each bridge is its own piece, drawn after the islands.</p>
  *
- * <p>Materials: Seireitei floor and wall for every floor and wall, soul silver rims and beams, Reishi crystal lights in
- * the floors and at the tips of the hanging spires, orange kawara roofs with gold ridge ends, shoji, engawa boards,
- * tatami, the mod's lanterns and tea things. No Sekkiseki anywhere a visitor walks.</p>
+ * <p>Materials (2026-12): Soul King marble for every wall and the white of the floors, Seireitei floor checked into it,
+ * soul silver rims and post feet, gold leaf trim on the beams, eaves and ridge ends, Reishi crystal lights in the floors
+ * and at the tips of the hanging spires, orange kawara roofs, shoji, black lacquer floors with vermilion pillars inside
+ * the castle, byobu screens and incense burners in the rooms, ginkgo trees on the islands, a taiko drum at the landing.
+ * No Sekkiseki anywhere a visitor walks.</p>
+ *
+ * <p>Size (2026-12, owner: the whole palace about 25 blocks bigger each way): x -123..123, z -12..179 (247 x 192),
+ * y -60..57. The plan is the old one spread out (x by 1.25, z by 1.3), every island's radius and the castle and its
+ * pillar grown by 1.25. That reaches further from the landing than a structure start may (8 chunks), so the start
+ * sits {@link Site#PALACE_START_DZ} blocks behind the landing (see {@link SiteStructure}); local (0, 0) is still the
+ * landing.</p>
  */
 final class PalaceLayouts {
     private PalaceLayouts() {
@@ -40,41 +48,123 @@ final class PalaceLayouts {
     private record Disc(int x, int y, int z, int r) {
     }
 
-    private static final Disc LANDING = new Disc(0, 0, 0, 9);
-    private static final Disc CENTRAL = new Disc(0, 8, 60, 24);
-    private static final Disc KIRINDEN = new Disc(-52, 2, 30, 18);
-    private static final Disc GATONDEN = new Disc(52, 2, 30, 18);
-    private static final Disc HOODEN = new Disc(-80, 4, 84, 18);
-    private static final Disc SENJUDEN = new Disc(80, 4, 84, 18);
-    private static final Disc TEMPLE = new Disc(0, 6, 120, 18);
+    private static final Disc LANDING = new Disc(0, 0, 0, 11);
+    private static final Disc CENTRAL = new Disc(0, 4, 78, 30);
+    private static final Disc KIRINDEN = new Disc(-65, 2, 39, 22);
+    private static final Disc GATONDEN = new Disc(65, 2, 39, 22);
+    private static final Disc HOODEN = new Disc(-100, 4, 109, 22);
+    private static final Disc SENJUDEN = new Disc(100, 4, 109, 22);
+    private static final Disc TEMPLE = new Disc(0, 6, 156, 22);
 
     /** How deep an island's underside hangs per block of radius, and the longest spire under it. */
     private static final double DEPTH_PER_R = 0.55;
     private static final int SPIRE_MAX = 5;
     /** The palace pillar under the central island: its foot (local y), its radius at the top and at the foot. */
-    static final int PILLAR_FOOT = -44;
-    private static final double PILLAR_R_TOP = 7.5, PILLAR_R_FOOT = 2.5;
-    /** The palace's three tiers (half widths, floor and beam heights, eave depth) round the central island's centre. */
-    static final int[][] TIERS = {{13, 11, 19, 3}, {9, 22, 29, 3}, {5, 32, 38, 0}};
+    static final int PILLAR_FOOT = -56;
+    private static final double PILLAR_R_TOP = 9.5, PILLAR_R_FOOT = 3.0;
+    /** The plinth under the castle: half width and height over the island floor. */
+    private static final int PLINTH = 19, PLINTH_H = 4;
+    /**
+     * The castle's three tiers round the central island's centre: half width, floor and beam heights (local y of the
+     * site), eave depth. The crowning roof's finial tops out at local y 56 (world Y 317; the build height ends at 319).
+     */
+    static final int[][] TIERS = {{16, 8, 18, 4}, {11, 22, 31, 4}, {6, 35, 42, 0}};
 
     static final List<Site.Part> PARTS = List.of(
-            new Site.Part(-10, -9, -10, 10, 10, 10), // 0 landing disc
-            new Site.Part(-25, -48, 35, 25, 56, 85), // 1 central island: the palace, its pillar, the shrine
-            new Site.Part(-71, -17, 11, -33, 24, 49), // 2 Kirinden
-            new Site.Part(33, -17, 11, 71, 24, 49), // 3 Gatonden
-            new Site.Part(-99, -15, 65, -61, 26, 103), // 4 Hooden
-            new Site.Part(61, -15, 65, 99, 26, 103), // 5 Senjuden
-            new Site.Part(-19, -13, 101, 19, 34, 139), // 6 Ichibe's temple
-            new Site.Part(-3, -4, 0, 3, 11, 60), // 7 bridge landing - palace
-            new Site.Part(-55, -4, -3, 3, 5, 33), // 8 bridge landing - Kirinden
-            new Site.Part(-3, -4, -3, 55, 5, 33), // 9 bridge landing - Gatonden
-            new Site.Part(-55, -2, 27, 3, 11, 63), // 10 bridge palace - Kirinden
-            new Site.Part(-3, -2, 27, 55, 11, 63), // 11 bridge palace - Gatonden
-            new Site.Part(-3, 2, 57, 3, 11, 123), // 12 bridge palace - temple
-            new Site.Part(-83, -2, 27, -49, 7, 87), // 13 bridge Kirinden - Hooden
-            new Site.Part(49, -2, 27, 83, 7, 87), // 14 bridge Gatonden - Senjuden
-            new Site.Part(-83, 0, 81, 3, 9, 123), // 15 bridge Hooden - temple
-            new Site.Part(-3, 0, 81, 83, 9, 123)); // 16 bridge Senjuden - temple
+            new Site.Part(-12, -15, -12, 12, 10, 12), // 0 landing disc
+            new Site.Part(-31, -60, 47, 31, 57, 109), // 1 central island: the castle, its pillar, the shrine
+            new Site.Part(-88, -20, 16, -42, 24, 62), // 2 Kirinden
+            new Site.Part(42, -20, 16, 88, 24, 62), // 3 Gatonden
+            new Site.Part(-123, -18, 86, -77, 26, 132), // 4 Hooden
+            new Site.Part(77, -18, 86, 123, 26, 132), // 5 Senjuden
+            new Site.Part(-23, -16, 133, 23, 34, 179), // 6 Ichibe's temple
+            new Site.Part(-3, -4, 0, 3, 7, 78), // 7 bridge landing - palace
+            new Site.Part(-68, -4, -3, 3, 5, 42), // 8 bridge landing - Kirinden
+            new Site.Part(-3, -4, -3, 68, 5, 42), // 9 bridge landing - Gatonden
+            new Site.Part(-68, -2, 36, 3, 7, 81), // 10 bridge palace - Kirinden
+            new Site.Part(-3, -2, 36, 68, 7, 81), // 11 bridge palace - Gatonden
+            new Site.Part(-3, 0, 75, 3, 9, 159), // 12 bridge palace - temple
+            new Site.Part(-103, -2, 36, -62, 7, 112), // 13 bridge Kirinden - Hooden
+            new Site.Part(62, -2, 36, 103, 7, 112), // 14 bridge Gatonden - Senjuden
+            new Site.Part(-103, 0, 106, 3, 9, 159), // 15 bridge Hooden - temple
+            new Site.Part(-3, 0, 106, 103, 9, 159)); // 16 bridge Senjuden - temple
+
+    /**
+     * Where the palace's people stand (for the Creature lane's Squad Zero and the Soul King's crystal): the island
+     * (its piece index in {@link #PARTS}), the spot in that island's frame (x, z of the island centre, y 0 its floor;
+     * the spot is the block the feet stand in), and the way they face. Each keeper has a clear 2 x 2 x 3 spot (x..x+1,
+     * z..z+1); the crystal a clear 5 x 5 x 6 room centred on its block under its mount plate, {@link #CRYSTAL_HANG}
+     * above it. Built by {@link #people}.
+     */
+    record Spot(String name, String id, int island, int x, int y, int z, Direction facing) {
+        /** The spot in the site's local frame (local (0, 0, 0) is the landing floor). */
+        int siteX() {
+            return disc(island).x + x;
+        }
+
+        int siteY() {
+            return disc(island).y + y;
+        }
+
+        int siteZ() {
+            return disc(island).z + z;
+        }
+    }
+
+    static final List<Spot> SPOTS = List.of(
+            new Spot("Ichibe Hyosube", "bleachmod:ichibe_hyosube", 6, 0, 1, 3, NORTH), // in the hall of names, before the ink pool
+            new Spot("Tenjiro Kirinji", "bleachmod:tenjiro_kirinji", 2, 7, 1, 0, WEST), // at the spring's step
+            new Spot("Kirio Hikifune", "bleachmod:kirio_hikifune", 3, -7, 1, 0, EAST), // at the head of the feast table
+            new Spot("Oetsu Nimaiya", "bleachmod:oetsu_nimaiya", 4, -8, 1, 7, WEST), // at the forge anvil
+            new Spot("Senjumaru Shutara", "bleachmod:senjumaru_shutara", 5, 4, 1, -3, WEST), // in the weaving hall
+            // the crystal block on the floor of the castle's top tier
+            new Spot("Soul King", "bleachmod:soul_king_crystal", 1, 0, TIERS[2][1] + 1 - CENTRAL.y, 0, NORTH));
+
+    /**
+     * How far above its block the Soul King's crystal's ceiling sits: the model hangs on wires reaching 6 blocks up,
+     * so the mount plate is at y + 6. It is the top tier's beam course (TIERS[2] floor 35, beam 42), whose coffered
+     * ceiling {@link #central} draws.
+     */
+    private static final int CRYSTAL_HANG = 6;
+
+    /** Spawn range of a keeper round its spot. */
+    private static final int KEEPER_RANGE = 6;
+
+    private static Disc disc(int part) {
+        return switch (part) {
+            case 0 -> LANDING;
+            case 1 -> CENTRAL;
+            case 2 -> KIRINDEN;
+            case 3 -> GATONDEN;
+            case 4 -> HOODEN;
+            case 5 -> SENJUDEN;
+            default -> TEMPLE;
+        };
+    }
+
+    /**
+     * Clears each spot of this island and places its keeper ({@link Builder#keeper}, nothing while the entity id is not
+     * registered) or the Soul King's crystal (nothing while the block is not registered). Called last in an island's
+     * layout so nothing is built over a spot.
+     */
+    private static void people(Builder b, int island) {
+        for (Spot s : SPOTS) {
+            if (s.island != island) continue;
+            Builder e = on(b, disc(island), 70 + island);
+            if (s.id.endsWith("_crystal")) {
+                // the crystal hangs on four wires from the ceiling 6 above its block: a clear 5 x 5 x 6 room under a
+                // soul silver mount plate with a gold leaf boss, where the wire ends meet
+                e.air(s.x - 2, s.y, s.z - 2, s.x + 2, s.y + CRYSTAL_HANG - 1, s.z + 2);
+                e.fill(s.x - 1, s.y + CRYSTAL_HANG, s.z - 1, s.x + 1, s.y + CRYSTAL_HANG, s.z + 1, SoulDetail.soulSilver());
+                e.set(s.x, s.y + CRYSTAL_HANG, s.z, SiteBlocks.goldLeafTrim());
+                BlockState crystal = SiteBlocks.ofOrNull(s.id);
+                if (crystal != null) e.set(s.x, s.y, s.z, SiteBlocks.with(crystal, "facing", s.facing.getSerializedName()));
+            } else {
+                e.air(s.x, s.y, s.z, s.x + 1, s.y + 2, s.z + 1);
+                e.keeper(s.x, s.y, s.z, s.id, s.facing, KEEPER_RANGE);
+            }
+        }
+    }
 
     /** The bridges of parts 7.. in order: from, to. */
     private static final Disc[][] BRIDGES = {{LANDING, CENTRAL}, {LANDING, KIRINDEN}, {LANDING, GATONDEN}, {CENTRAL, KIRINDEN},
@@ -94,6 +184,7 @@ final class PalaceLayouts {
                 if (i >= 0 && i < BRIDGES.length) bridge(b, BRIDGES[i][0], BRIDGES[i][1], i);
             }
         }
+        if (part <= 6) people(b, part);
     }
 
     /** The islands a disc has bridges to (its rim pillars keep clear of those mouths). */
@@ -116,7 +207,7 @@ final class PalaceLayouts {
      */
     private static void disc(Builder b, Disc d) {
         BlockState floor = SiteBlocks.seireiteiFloor();
-        BlockState white = SiteBlocks.seireiteiWall();
+        BlockState white = SiteBlocks.soulKingMarble();
         BlockState silver = SoulDetail.soulSilver();
         BlockState light = SoulDetail.reishiCrystal();
         BlockState cloud = SiteBlocks.mc("white_wool");
@@ -200,7 +291,7 @@ final class PalaceLayouts {
         BlockState deck = SiteBlocks.seireiteiFloor();
         BlockState rail = SoulDetail.soulSilver();
         BlockState slab = SiteBlocks.slab(Blocks.SMOOTH_QUARTZ_SLAB, false);
-        BlockState under = SiteBlocks.seireiteiWall();
+        BlockState under = SiteBlocks.soulKingMarble();
         for (int i = 0; i <= steps; i++) {
             double t = i / (double) steps;
             double px = from.x + dx * t;
@@ -243,19 +334,24 @@ final class PalaceLayouts {
         int ax = x1 - over, bx = x2 + over, az = z1 - over, bz = z2 + over;
         int k = Math.min(bx - ax, bz - az) / 2;
         boolean alongX = (bx - ax) >= (bz - az);
+        BlockState gold = SiteBlocks.goldLeafTrim();
         if (alongX) {
-            b.set(ax + k, ridge, (az + bz) / 2, s(Blocks.GOLD_BLOCK));
-            b.set(bx - k, ridge, (az + bz) / 2, s(Blocks.GOLD_BLOCK));
+            b.set(ax + k, ridge, (az + bz) / 2, gold);
+            b.set(bx - k, ridge, (az + bz) / 2, gold);
         } else {
-            b.set((ax + bx) / 2, ridge, az + k, s(Blocks.GOLD_BLOCK));
-            b.set((ax + bx) / 2, ridge, bz - k, s(Blocks.GOLD_BLOCK));
+            b.set((ax + bx) / 2, ridge, az + k, gold);
+            b.set((ax + bx) / 2, ridge, bz - k, gold);
         }
         return ridge;
     }
 
-    /** Posts at the corners and every {@code bay} along the outline: soul silver foot, white pillar, gold cap at {@code top}. */
+    /**
+     * Posts at the corners and every {@code bay} along the outline: soul silver foot, white pillar, and at {@code top}
+     * the beam course of gold leaf trim.
+     */
     private static void posts(Builder b, int x1, int z1, int x2, int z2, int y0, int top, int bay) {
         BlockState pillar = log(Blocks.QUARTZ_PILLAR, Direction.Axis.Y);
+        BlockState gold = SiteBlocks.goldLeafTrim();
         for (int x = x1; x <= x2; x++)
             for (int z = z1; z <= z2; z++) {
                 boolean edgeX = x == x1 || x == x2;
@@ -265,10 +361,8 @@ final class PalaceLayouts {
                 if (postHere) {
                     b.set(x, y0 + 1, z, SoulDetail.soulSilver());
                     b.pillar(x, z, y0 + 2, top - 1, pillar);
-                    b.set(x, top, z, s(Blocks.GOLD_BLOCK));
-                } else {
-                    b.set(x, top, z, SoulDetail.soulSilver());
                 }
+                b.set(x, top, z, gold);
             }
     }
 
@@ -291,7 +385,7 @@ final class PalaceLayouts {
      */
     private static int palaceHall(Builder b, int x1, int z1, int x2, int z2, int y0, int top, int bay, boolean open) {
         if (!open) {
-            b.walls(x1, y0 + 1, z1, x2, top - 1, z2, SiteBlocks.seireiteiWall());
+            b.walls(x1, y0 + 1, z1, x2, top - 1, z2, SiteBlocks.soulKingMarble());
             shoji(b, x1, z1, x2, z2, bay, top - 3, top - 2);
         }
         posts(b, x1, z1, x2, z2, y0, top, bay);
@@ -301,13 +395,17 @@ final class PalaceLayouts {
     /**
      * One tier of a castle: an engawa floor at y0, white walls from y0 + 1 up to the eaves with shoji high in each bay,
      * posts and a soul silver beam at {@code top}, then a skirt roof of orange kawara stepping in from {@code over} blocks
-     * out to the wall line, closed by a tiled deck that is the next tier's floor. Hollow inside, lit by Reishi lamps.
+     * out to the wall line, closed by a tiled deck that is the next tier's floor. Hollow inside, lit by Reishi lamps:
+     * a black lacquer floor inside a vermilion border, a vermilion pillar in each inner corner.
      */
     private static void tier(Builder b, int x1, int z1, int x2, int z2, int y0, int top, int over, int bay) {
         int roofY = top + over;
-        b.fill(x1, y0, z1, x2, y0, z2, Detail.engawa());
+        b.fill(x1, y0, z1, x2, y0, z2, SiteBlocks.vermilionPlanks());
+        b.fill(x1 + 2, y0, z1 + 2, x2 - 2, y0, z2 - 2, SiteBlocks.blackLacquer());
         b.air(x1 + 1, y0 + 1, z1 + 1, x2 - 1, roofY - 1, z2 - 1);
-        b.walls(x1, y0 + 1, z1, x2, roofY - 1, z2, SiteBlocks.seireiteiWall());
+        b.walls(x1, y0 + 1, z1, x2, roofY - 1, z2, SiteBlocks.soulKingMarble());
+        for (int[] c : new int[][] {{x1 + 2, z1 + 2}, {x2 - 2, z1 + 2}, {x1 + 2, z2 - 2}, {x2 - 2, z2 - 2}})
+            b.pillar(c[0], c[1], y0 + 1, roofY - 1, SiteBlocks.vermilionPillar(Direction.Axis.Y));
         shoji(b, x1, z1, x2, z2, bay, top - 3, top - 2);
         posts(b, x1, z1, x2, z2, y0, top, bay);
         Block tiles = Detail.orangeKawaraStairs();
@@ -323,10 +421,19 @@ final class PalaceLayouts {
                 b.set(bx, y, z, SiteBlocks.stair(tiles, WEST, false));
             }
             if (k == over) {
-                // the corners of the lowest eave kicked up, white rafter ends under it
+                // a gold leaf fascia under the lowest eave
+                for (int x = ax; x <= bx; x++) {
+                    b.set(x, y - 1, az, SiteBlocks.goldLeafTrim());
+                    b.set(x, y - 1, bz, SiteBlocks.goldLeafTrim());
+                }
+                for (int z = az + 1; z < bz; z++) {
+                    b.set(ax, y - 1, z, SiteBlocks.goldLeafTrim());
+                    b.set(bx, y - 1, z, SiteBlocks.goldLeafTrim());
+                }
+                // the corners of the lowest eave kicked up, gold leaf under them
                 for (int[] c : new int[][] {{ax, az}, {bx, az}, {ax, bz}, {bx, bz}}) {
                     b.set(c[0], y + 1, c[1], SiteBlocks.slab(Detail.orangeKawaraSlab(), false));
-                    b.set(c[0], y - 1, c[1], s(Blocks.GOLD_BLOCK));
+                    b.set(c[0], y - 1, c[1], SiteBlocks.goldLeafTrim());
                 }
             }
         }
@@ -344,18 +451,22 @@ final class PalaceLayouts {
         rimPillars(b, LANDING, 6);
         b.set(0, 0, 0, SoulDetail.soulSilver());
         b.air(0, 1, 0, 0, 3, 0);
-        // a white-and-gold gate where the bridge to the palace leaves the landing, so arrivals see the way
+        // a vermilion-and-gold gate where the bridge to the palace leaves the landing, so arrivals see the way
         int gz = LANDING.r - 2;
         for (int x : new int[] {-3, 3}) {
             b.set(x, 1, gz, SoulDetail.soulSilver());
-            b.pillar(x, gz, 2, 6, log(Blocks.QUARTZ_PILLAR, Direction.Axis.Y));
+            b.pillar(x, gz, 2, 6, SiteBlocks.vermilionPillar(Direction.Axis.Y));
         }
-        b.fill(-4, 6, gz, 4, 6, gz, s(Blocks.GOLD_BLOCK));
-        b.fill(-5, 7, gz, 5, 7, gz, SiteBlocks.seireiteiWall());
+        b.fill(-4, 6, gz, 4, 6, gz, SiteBlocks.goldLeafTrim());
+        b.fill(-5, 7, gz, 5, 7, gz, SiteBlocks.vermilionPlanks());
         b.set(-6, 7, gz, SiteBlocks.stair(Blocks.QUARTZ_STAIRS, EAST, true));
         b.set(6, 7, gz, SiteBlocks.stair(Blocks.QUARTZ_STAIRS, WEST, true));
         b.fill(-5, 8, gz, 5, 8, gz, SiteBlocks.slab(Detail.orangeKawaraSlab(), false));
         b.set(0, 5, gz, Detail.paperLantern(true));
+        // the taiko drum that greets arrivals, on a marble step beside the gate
+        b.set(-6, 1, gz - 2, SiteBlocks.soulKingMarble());
+        b.set(-6, 2, gz - 2, SiteBlocks.taikoDrum(EAST));
+        b.set(6, 1, gz - 2, SiteBlocks.incenseBurner(WEST));
     }
 
     // ---------------------------------------------------------------- the Soul King's palace
@@ -371,63 +482,86 @@ final class PalaceLayouts {
         rimPillars(b, d, 10);
         pillar(b, d);
         Builder e = on(b, d, 61);
-        BlockState white = SiteBlocks.seireiteiWall();
+        BlockState white = SiteBlocks.soulKingMarble();
         BlockState floor = SiteBlocks.seireiteiFloor();
 
-        // the plinth, three high, soul silver along its top edge, steps on the landing side
-        int p = 15;
-        e.fill(-p, 1, -p, p, 2, p, white);
-        e.fill(-p, 3, -p, p, 3, p, floor);
-        e.walls(-p, 3, -p, p, 3, p, SoulDetail.soulSilver());
-        for (int k = 0; k < 3; k++) {
-            e.fill(-2, 1 + k, -p - 3 + k, 2, 1 + k, -p - 3 + k, SiteBlocks.stair(Blocks.QUARTZ_STAIRS, SOUTH, false));
-            if (k > 0) e.fill(-2, 1, -p - 3 + k, 2, k, -p - 3 + k, white);
+        // the plinth, four high, soul silver along its top edge, steps on the landing side
+        int p = PLINTH;
+        int ph = PLINTH_H;
+        e.fill(-p, 1, -p, p, ph - 1, p, white);
+        e.fill(-p, ph, -p, p, ph, p, floor);
+        e.walls(-p, ph, -p, p, ph, p, SoulDetail.soulSilver());
+        for (int k = 0; k < ph; k++) {
+            e.fill(-3, 1 + k, -p - ph + k, 3, 1 + k, -p - ph + k, SiteBlocks.stair(Blocks.QUARTZ_STAIRS, SOUTH, false));
+            if (k > 0) e.fill(-3, 1, -p - ph + k, 3, k, -p - ph + k, white);
         }
-        e.fill(-2, 3, -p, 2, 3, -p, floor);
+        e.fill(-3, ph, -p, 3, ph, -p, floor);
 
         // the three tiers and the crowning roof
         for (int[] t : TIERS) {
             int h = t[0];
             if (t[3] > 0) tier(e, -h, -h, h, h, t[1] - d.y, t[2] - d.y, t[3], 4);
             else {
-                tier(e, -h, -h, h, h, t[1] - d.y, t[2] - d.y, 0, 5);
+                tier(e, -h, -h, h, h, t[1] - d.y, t[2] - d.y, 0, 4);
                 int ridge = palaceRoof(e, -h, -h, h, h, t[2] - d.y + 1, 2);
                 e.set(0, ridge + 1, 0, SoulDetail.soulSilver());
-                e.pillar(0, 0, ridge + 2, ridge + 4, SoulDetail.reishiCrystal());
-                e.set(0, ridge + 5, 0, s(Blocks.GOLD_BLOCK));
+                e.pillar(0, 0, ridge + 2, ridge + 3, SoulDetail.reishiCrystal());
+                e.set(0, ridge + 4, 0, SiteBlocks.goldLeafTrim());
             }
         }
+        // the top tier's sanctum: incense burners either side of the Soul King's crystal, byobu screens behind it
+        int sy = TIERS[2][1] - d.y + 1;
+        for (int x : new int[] {-4, 4}) e.set(x, sy, 0, SiteBlocks.incenseBurner(NORTH));
+        for (int x = -3; x <= 3; x++) e.set(x, sy, 4, SiteBlocks.byobu(NORTH));
+        // its coffered ceiling at the beam course, the crystal's hang above its block: white marble coffers between
+        // gold leaf beams, a gold cornice round the walls; the 3 x 3 coffer over the crystal is its mount (see people)
+        int cy = TIERS[2][2] - d.y;
+        int ch = TIERS[2][0] - 1;
+        for (int x = -ch; x <= ch; x++)
+            for (int z = -ch; z <= ch; z++) {
+                boolean beam = Math.abs(x) == 2 || Math.abs(z) == 2 || Math.abs(x) == ch || Math.abs(z) == ch;
+                e.set(x, cy, z, beam ? SiteBlocks.goldLeafTrim() : white);
+            }
+        // the great hall of the lowest tier: byobu screens down both sides behind the door, incense before them
+        int hy = TIERS[0][1] - d.y + 1;
+        for (int z = -10; z <= 10; z += 2) {
+            if (Math.abs(z) <= 2) continue;
+            e.set(-12, hy, z, SiteBlocks.byobu(EAST));
+            e.set(12, hy, z, SiteBlocks.byobu(WEST));
+        }
+        for (int x : new int[] {-6, 6}) e.set(x, hy, -10, SiteBlocks.incenseBurner(SOUTH));
 
         // the palace door: a soul silver frame, the leaves of spirit steel, chains across and down, a Reishi seal
-        int fy = 3;
+        int fy = ph;
         int wz = -TIERS[0][0];
-        e.fill(-3, fy + 1, wz, 3, fy + 8, wz, SoulDetail.soulSilver());
-        e.fill(-2, fy + 1, wz, 2, fy + 7, wz, SoulDetail.spiritSteel());
-        e.fill(-2, fy + 4, wz - 1, 2, fy + 4, wz - 1, SiteBlocks.with(SiteBlocks.mc("iron_chain"), "axis", "x"));
-        e.fill(0, fy + 1, wz - 1, 0, fy + 7, wz - 1, SiteBlocks.mc("iron_chain"));
-        e.set(0, fy + 4, wz - 1, SoulDetail.reishiCrystal());
-        e.fill(-3, fy + 9, wz - 1, 3, fy + 9, wz - 1, SiteBlocks.stair(Detail.orangeKawaraStairs(), SOUTH, false));
-        for (int x : new int[] {-5, 5}) {
+        e.fill(-4, fy + 1, wz, 4, fy + 10, wz, SoulDetail.soulSilver());
+        e.fill(-3, fy + 1, wz, 3, fy + 9, wz, SoulDetail.spiritSteel());
+        e.fill(-3, fy + 5, wz - 1, 3, fy + 5, wz - 1, SiteBlocks.with(SiteBlocks.mc("iron_chain"), "axis", "x"));
+        e.fill(0, fy + 1, wz - 1, 0, fy + 9, wz - 1, SiteBlocks.mc("iron_chain"));
+        e.set(0, fy + 5, wz - 1, SoulDetail.reishiCrystal());
+        e.fill(-4, fy + 11, wz - 1, 4, fy + 11, wz - 1, SiteBlocks.stair(Detail.orangeKawaraStairs(), SOUTH, false));
+        e.fill(-4, fy + 10, wz - 1, 4, fy + 10, wz - 1, SiteBlocks.goldLeafTrim());
+        for (int x : new int[] {-6, 6}) {
             e.set(x, fy + 1, wz - 2, SoulDetail.soulSilver());
-            e.set(x, fy + 2, wz - 2, s(Blocks.STONE_BRICK_WALL));
+            e.set(x, fy + 2, wz - 2, SiteBlocks.riverStoneWall());
             e.set(x, fy + 3, wz - 2, Detail.stoneLantern());
         }
 
         // the processional way from the landing bridge to the steps, stone lanterns either side
-        for (int z = -d.r + 1; z <= -p - 4; z++) {
-            e.fill(-1, 0, z, 1, 0, z, floor);
-            e.set(-2, 0, z, SoulDetail.soulSilver());
-            e.set(2, 0, z, SoulDetail.soulSilver());
+        for (int z = -d.r + 1; z <= -p - ph - 1; z++) {
+            e.fill(-2, 0, z, 2, 0, z, floor);
+            e.set(-3, 0, z, SoulDetail.soulSilver());
+            e.set(3, 0, z, SoulDetail.soulSilver());
         }
-        for (int z : new int[] {-21, -19}) {
-            for (int x : new int[] {-4, 4}) SoulDetail.tallToro(e, x, 1, z);
+        for (int z : new int[] {-28, -25}) {
+            for (int x : new int[] {-5, 5}) SoulDetail.tallToro(e, x, 1, z);
         }
         // a path round the plinth and on to the temple bridge
         for (int z = p + 1; z <= d.r - 1; z++) e.fill(-1, 0, z, 1, 0, z, floor);
 
         // the Mimihagi shrine: a white hokora with soul silver trim and its chest of books, offerings, two bonsai
-        int sx = -19;
-        int sz = 2;
+        int sx = -24;
+        int sz = 3;
         e.fill(sx - 1, 1, sz, sx + 1, 1, sz + 1, white);
         e.set(sx, 2, sz + 1, SoulDetail.soulSilver());
         e.set(sx, 2, sz, SiteBlocks.shutter(Detail.pineTrapdoor(), NORTH));
@@ -435,21 +569,28 @@ final class PalaceLayouts {
         e.fill(sx - 1, 3, sz + 2, sx + 1, 3, sz + 2, SiteBlocks.stair(Detail.orangeKawaraStairs(), NORTH, false));
         e.fill(sx - 1, 3, sz, sx + 1, 3, sz + 1, Detail.orangeKawara());
         e.fill(sx - 1, 4, sz, sx + 1, 4, sz + 1, SiteBlocks.slab(Detail.orangeKawaraSlab(), false));
-        e.set(sx, 5, sz, s(Blocks.GOLD_BLOCK));
+        e.set(sx, 5, sz, SiteBlocks.goldLeafTrim());
         e.chest(sx, 1, sz - 1, NORTH, "royal_palace_shrine");
         e.set(sx - 2, 1, sz - 1, SoulDetail.teaCup());
-        e.set(sx + 2, 1, sz - 1, s(Blocks.CANDLE));
+        e.set(sx + 2, 1, sz - 1, SiteBlocks.incenseBurner(NORTH));
         e.set(sx - 2, 1, sz + 2, Detail.bonsai());
         e.set(sx + 2, 1, sz + 2, Detail.bonsai());
         SoulDetail.tallToro(e, sx - 2, 1, sz - 3);
         SoulDetail.tallToro(e, sx + 2, 1, sz - 3);
 
         // gardens in the four quarters round the plinth: koi basins, bonsai on white stands
-        for (int[] q : new int[][] {{17, 6}, {17, -6}, {-17, 9}, {10, 18}, {-10, 18}}) {
+        for (int[] q : new int[][] {{22, 8}, {22, -8}, {-22, 12}, {8, 23}, {-8, 23}}) {
             e.set(q[0], 1, q[1], SoulDetail.koiBasin());
             e.set(q[0] + 1, 1, q[1], white);
             e.set(q[0] + 1, 2, q[1], Detail.bonsai());
         }
+        // ginkgo trees round the castle
+        SoulDetail.ginkgoTree(e, 24, 0, 11);
+        SoulDetail.ginkgoTree(e, -23, -11, 10);
+        SoulDetail.ginkgoTree(e, 14, 23, 12);
+        SoulDetail.ginkgoTree(e, -14, 23, 11);
+        SoulDetail.ginkgoTree(e, 12, -24, 10);
+        SoulDetail.ginkgoTree(e, -12, -24, 10);
     }
 
     /**
@@ -459,7 +600,7 @@ final class PalaceLayouts {
     private static void pillar(Builder b, Disc d) {
         int top = d.y - 2;
         int foot = PILLAR_FOOT;
-        BlockState white = SiteBlocks.seireiteiWall();
+        BlockState white = SiteBlocks.soulKingMarble();
         BlockState rib = log(Blocks.QUARTZ_PILLAR, Direction.Axis.Y);
         BlockState silver = SoulDetail.soulSilver();
         int m = (int) Math.ceil(PILLAR_R_TOP);
@@ -537,12 +678,16 @@ final class PalaceLayouts {
         e.set(13, 1, -3, SoulDetail.kettle(WEST));
         e.set(10, 1, 3, SoulDetail.teaCup());
         e.set(11, 4, 0, SoulDetail.hangingLamp());
-        // koi basins and stone lanterns by the water
+        e.set(13, 1, 1, SiteBlocks.byobu(WEST));
+        e.set(13, 1, 2, SiteBlocks.byobu(WEST));
+        // koi basins and stone lanterns by the water, a shishi-odoshi tipping into the spring
         e.set(7, 1, -5, SoulDetail.koiBasin());
         e.set(7, 1, 5, SoulDetail.koiBasin());
         SoulDetail.tallToro(e, 7, 1, -3);
         SoulDetail.tallToro(e, 7, 1, 3);
+        SoulDetail.shishiOdoshi(e, 5, -5, WEST);
         Detail.blackPine(e, -12, -6, 5, 1);
+        SoulDetail.ginkgoTree(e, -5, 14, 10);
     }
 
     /**
@@ -556,8 +701,10 @@ final class PalaceLayouts {
         Builder e = on(b, d, 63);
         int ridge = palaceHall(e, -8, -6, 8, 6, 0, 6, 4, true);
         // the upper tier: a short white clerestory on the ridge and a small roof over it
-        e.fill(-3, ridge - 1, -1, 3, ridge, 1, SiteBlocks.seireiteiWall());
+        e.fill(-3, ridge - 1, -1, 3, ridge, 1, SiteBlocks.soulKingMarble());
         palaceRoof(e, -3, -1, 3, 1, ridge + 1, 1);
+        // a byobu screen behind the head of the table
+        for (int z = -1; z <= 1; z++) e.set(-8, 1, z, SiteBlocks.byobu(EAST));
         // the table: pine boards on trestles, cushions both sides, the feast laid on it
         e.fill(-5, 1, -3, 5, 1, 3, Detail.tatami());
         e.fill(-5, 1, -1, 4, 1, 1, SiteBlocks.slab(Detail.pineSlab(), true));
@@ -608,6 +755,7 @@ final class PalaceLayouts {
         SoulDetail.persimmonTree(e, -5, -12, 4);
         SoulDetail.tallToro(e, -10, 1, 0);
         SoulDetail.tallToro(e, 10, 1, -8);
+        SoulDetail.ginkgoTree(e, -14, -7, 10);
     }
 
     /**
@@ -662,6 +810,7 @@ final class PalaceLayouts {
         e.set(8, 1, 4, SoulDetail.mat());
         SoulDetail.tallToro(e, 3, 1, -7);
         SoulDetail.tallToro(e, 9, 1, 1);
+        SoulDetail.ginkgoTree(e, 12, -10, 10);
     }
 
     /**
@@ -692,7 +841,9 @@ final class PalaceLayouts {
         e.set(6, 1, -1, s(Blocks.CHISELED_BOOKSHELF));
         e.set(7, 1, -1, SoulDetail.soulSilver());
         e.set(7, 2, -1, Detail.paperLantern(false));
-        e.set(0, 0, 0, s(Blocks.GOLD_BLOCK));
+        e.set(0, 0, 0, SiteBlocks.goldLeafTrim());
+        e.set(-7, 1, 5, SiteBlocks.byobu(NORTH));
+        e.set(-6, 1, 5, SiteBlocks.byobu(NORTH));
         e.dummy(-2, 1, -4, SOUTH);
         e.dummy(2, 1, -4, SOUTH);
         for (int x = -4; x <= 4; x += 4)
@@ -707,6 +858,7 @@ final class PalaceLayouts {
         e.set(11, 1, 7, Detail.teaTable());
         e.set(11, 2, 7, SoulDetail.teapot(NORTH));
         SoulDetail.tallToro(e, 10, 1, 1);
+        SoulDetail.ginkgoTree(e, -14, -10, 10);
     }
 
     /**
@@ -719,12 +871,11 @@ final class PalaceLayouts {
         disc(b, d);
         rimPillars(b, d, 8);
         Builder e = on(b, d, 66);
-        BlockState white = SiteBlocks.seireiteiWall();
         // the hall: a lower tier with a skirt roof, an upper tier and the crowning roof
         tier(e, -8, -1, 8, 11, 0, 7, 2, 4);
         tier(e, -5, 2, 5, 8, 9, 14, 0, 5);
         int ridge = palaceRoof(e, -5, 2, 5, 8, 15, 2);
-        e.set(0, ridge + 1, 5, s(Blocks.GOLD_BLOCK));
+        e.set(0, ridge + 1, 5, SiteBlocks.goldLeafTrim());
         // the door towards the palace
         e.air(-1, 1, -1, 1, 4, -1);
         e.set(-3, 1, -3, s(Blocks.BELL));
@@ -739,14 +890,15 @@ final class PalaceLayouts {
             e.set(x, 1, 3, SiteBlocks.with(s(Blocks.LECTERN), "facing", "north"));
             e.set(x, 1, 6, SoulDetail.mat());
         }
-        for (int x : new int[] {-6, -3, 3, 6}) e.set(x, 1, 1, s(Blocks.CANDLE));
-        // the gate of white posts on the palace bridge side
+        for (int x : new int[] {-5, -3, 3, 5}) e.set(x, 1, 1, s(Blocks.CANDLE));
+        for (int x : new int[] {-3, 3}) e.set(x, 1, 8, SiteBlocks.incenseBurner(NORTH));
+        // the gate of vermilion posts on the palace bridge side
         int gz = -12;
         for (int x : new int[] {-3, 3}) {
             e.set(x, 1, gz, SoulDetail.soulSilver());
-            e.pillar(x, gz, 2, 6, white);
+            e.pillar(x, gz, 2, 6, SiteBlocks.vermilionPillar(Direction.Axis.Y));
         }
-        e.fill(-4, 6, gz, 4, 6, gz, s(Blocks.GOLD_BLOCK));
+        e.fill(-4, 6, gz, 4, 6, gz, SiteBlocks.goldLeafTrim());
         e.fill(-5, 7, gz, 5, 7, gz, SiteBlocks.slab(Detail.orangeKawaraSlab(), false));
         e.set(0, 5, gz, Detail.paperLantern(true));
         for (int z = gz; z <= -2; z++) e.fill(-1, 0, z, 1, 0, z, SiteBlocks.seireiteiFloor());

@@ -110,6 +110,11 @@ public class ForgeAnvilBlockEntity extends StationBlockEntity {
         double y = pos.getY() + pieceHeight() + 0.05;
         double z = pos.getZ() + 0.5;
         String key = result == Forging.PERFECT ? "perfect" : result == Forging.GOOD ? "good" : "miss";
+        BlockState below = level.getBlockState(pos.below());
+        if (below.is(ForgeBlocks.FORGE_HEART.get()) && below.getValue(ForgeHeartBlock.KINDLED)
+                && level.getBlockEntity(pos.below()) instanceof ForgeHeartBlockEntity heart) {
+            heart.strikeAnimation(); // the Great Forge's drop hammer falls with the blow
+        }
         ChatFormatting colour = result == Forging.PERFECT ? ChatFormatting.GOLD : result == Forging.GOOD ? ChatFormatting.YELLOW : ChatFormatting.RED;
         player.sendOverlayMessage(Component.translatable("message.bleachmod.forge.strike." + key, w.strikes(), needed).withStyle(colour));
         level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, result == Forging.MISS ? 0.4f : 0.8f,

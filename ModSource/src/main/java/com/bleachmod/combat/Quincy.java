@@ -217,7 +217,10 @@ final class Quincy {
     static void heiligPfeil(ServerPlayer player, ServerLevel level) {
         int stage = Math.clamp(Unbound.stage(player), 1, PathStats.HEILIG_DAMAGE.length - 1);
         float damage = arrowDamage(player, PathStats.HEILIG_DAMAGE[stage] * drawPower);
-        arrow(player, damage, PathStats.HEILIG_SPEED * drawPower, player.getLookAngle());
+        BleachProjectile shot = arrow(player, damage, PathStats.HEILIG_SPEED * drawPower, player.getLookAngle());
+        if (shot != null) {
+            shot.setBasic(true); // the bow is the Quincy's sword: no technique power (CombatStats.techniquePower)
+        }
         level.playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT, player.getSoundSource(), 1f, 1.4f + drawPower * 0.4f);
     }
 
@@ -227,8 +230,11 @@ final class Quincy {
 
     static void seeleShot(ServerPlayer player, ServerLevel level) {
         ItemStack blade = player.getOffhandItem().split(1);
-        Projectiles.shootStack(player, blade, arrowDamage(player, PathStats.SEELE_SCHNEIDER_ARROW_DAMAGE * drawPower),
+        BleachProjectile shot = Projectiles.shootStack(player, blade, arrowDamage(player, PathStats.SEELE_SCHNEIDER_ARROW_DAMAGE * drawPower),
                 PathStats.HEILIG_SPEED * drawPower, null, player.getLookAngle());
+        if (shot != null) {
+            shot.setBasic(true);
+        }
         level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), player.getSoundSource(), 1f, 1.6f);
     }
 

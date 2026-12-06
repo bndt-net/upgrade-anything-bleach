@@ -1,0 +1,70 @@
+# Bleach VFX screenshot run: kinds=38 of 214 treatments=0 jobs=64 expectedShots=194
+# options: screenEffects=2 reducedMotion=false fancyGlow=true bigMoments=true window=960x540 wielder=armour stand
+# columns: kind pass peakParticles peakEffects peakMeshes worstFrameMs shots ages sounds error
+# baseline (empty scene, far camera) worstFrameMs=5.7
+GETSUGA_IMPACT pass=noon peakParticles=39 peakEffects=1 peakMeshes=7 worstFrameMs=19.7 shots=3 ages=1,4,9 sounds=bleachmod:technique.getsuga_impact error=none
+CERO_IMPACT pass=noon peakParticles=47 peakEffects=1 peakMeshes=6 worstFrameMs=3.2 shots=3 ages=1,8,18 sounds=bleachmod:technique.cero_impact error=none
+SHUNPO pass=noon peakParticles=32 peakEffects=1 peakMeshes=3 worstFrameMs=3.1 shots=3 ages=1,4,9 sounds=bleachmod:technique.shunpo error=none
+SLASH pass=noon peakParticles=12 peakEffects=1 peakMeshes=0 worstFrameMs=2.4 shots=3 ages=1,3,6 sounds=bleachmod:technique.slash error=none
+GETSUGA_TRAIL pass=noon peakParticles=22 peakEffects=1 peakMeshes=2 worstFrameMs=2.8 shots=3 ages=2,8,16 sounds=bleachmod:technique.getsuga_launch,bleachmod:technique.slash error=none
+CERO_TRAIL pass=noon peakParticles=25 peakEffects=1 peakMeshes=5 worstFrameMs=2.8 shots=3 ages=2,8,16 sounds=bleachmod:technique.cero_fire error=none
+QUINCY_ARROW_TRAIL pass=noon peakParticles=7 peakEffects=1 peakMeshes=1 worstFrameMs=2.2 shots=3 ages=2,8,16 sounds=none error=none
+LICHT_REGEN pass=noon peakParticles=35 peakEffects=1 peakMeshes=2 worstFrameMs=2.3 shots=3 ages=1,7,16 sounds=none error=none
+HIRENKYAKU pass=noon peakParticles=14 peakEffects=1 peakMeshes=1 worstFrameMs=2.0 shots=3 ages=1,3,7 sounds=none error=none
+BRINGER_LIGHT pass=noon peakParticles=16 peakEffects=1 peakMeshes=1 worstFrameMs=1.9 shots=3 ages=1,3,6 sounds=none error=none
+BRINGER_BLAST pass=noon peakParticles=27 peakEffects=1 peakMeshes=2 worstFrameMs=2.7 shots=3 ages=1,6,13 sounds=none error=none
+FULLBRING_CLAD pass=noon peakParticles=25 peakEffects=1 peakMeshes=0 worstFrameMs=2.1 shots=3 ages=2,12,30 sounds=none error=none
+EMPOWERED_HIT pass=noon peakParticles=11 peakEffects=1 peakMeshes=1 worstFrameMs=1.9 shots=3 ages=1,3,6 sounds=none error=none
+HOLLOW_LUNGE pass=noon peakParticles=14 peakEffects=1 peakMeshes=4 worstFrameMs=4.5 shots=3 ages=1,4,9 sounds=entity.goat.long_jump error=none
+REND pass=noon peakParticles=7 peakEffects=1 peakMeshes=3 worstFrameMs=2.5 shots=3 ages=1,4,10 sounds=bleachmod:technique.slash error=none
+BALA_TRAIL pass=noon peakParticles=7 peakEffects=1 peakMeshes=2 worstFrameMs=2.5 shots=3 ages=2,8,16 sounds=bleachmod:technique.cero_fire error=none
+BALA_IMPACT pass=noon peakParticles=9 peakEffects=1 peakMeshes=0 worstFrameMs=1.9 shots=3 ages=1,3,6 sounds=bleachmod:technique.cero_impact error=none
+SONIDO pass=noon peakParticles=11 peakEffects=1 peakMeshes=2 worstFrameMs=2.0 shots=3 ages=1,3,7 sounds=bleachmod:technique.sonido(MISSING) error=none
+HIERRO_ON pass=noon peakParticles=14 peakEffects=1 peakMeshes=0 worstFrameMs=1.8 shots=3 ages=1,5,12 sounds=bleachmod:technique.hierro(MISSING) error=none
+HIERRO_BLOCK pass=noon peakParticles=6 peakEffects=1 peakMeshes=0 worstFrameMs=2.0 shots=3 ages=1,3,6 sounds=bleachmod:technique.hierro(MISSING) error=none
+REL_RESURRECCION pass=noon peakParticles=88 peakEffects=3 peakMeshes=6 worstFrameMs=4.0 shots=3 ages=12,26,60 sounds=bleachmod:technique.pressure_drone,bleachmod:technique.bankai,bleachmod:technique.pressure_heartbeat,entity.ravager.roar,bleachmod:technique.cero_impact,block.bone_block.place error=none
+KIDO_BYAKURAI pass=noon peakParticles=26 peakEffects=1 peakMeshes=3 worstFrameMs=2.6 shots=3 ages=1,3,7 sounds=none error=none
+SOKATSUI_WAVE pass=noon peakParticles=61 peakEffects=1 peakMeshes=3 worstFrameMs=2.0 shots=3 ages=1,8,19 sounds=none error=none
+KIDO_ROPE pass=noon peakParticles=11 peakEffects=1 peakMeshes=2 worstFrameMs=2.0 shots=3 ages=1,5,12 sounds=none error=none
+KIDO_BIND pass=noon peakParticles=15 peakEffects=1 peakMeshes=4 worstFrameMs=1.9 shots=3 ages=1,10,22 sounds=none error=none
+SEELE_SLASH pass=noon peakParticles=10 peakEffects=1 peakMeshes=0 worstFrameMs=1.8 shots=3 ages=1,3,7 sounds=none error=none
+QUINCY_CAGE pass=noon peakParticles=9 peakEffects=1 peakMeshes=7 worstFrameMs=2.0 shots=3 ages=1,10,24 sounds=none error=none
+HOLLOW_ROAR pass=noon peakParticles=56 peakEffects=1 peakMeshes=4 worstFrameMs=2.2 shots=3 ages=1,5,12 sounds=none error=none
+CERO_DOBLE_OPEN pass=noon peakParticles=14 peakEffects=1 peakMeshes=2 worstFrameMs=1.8 shots=3 ages=1,6,13 sounds=none error=none
+EL_DIRECTO pass=noon peakParticles=15 peakEffects=1 peakMeshes=2 worstFrameMs=1.8 shots=3 ages=1,4,10 sounds=none error=none
+FULLBRING_IMPACT pass=noon peakParticles=19 peakEffects=1 peakMeshes=3 worstFrameMs=1.8 shots=3 ages=1,4,9 sounds=none error=none
+SHAKKAHO_TRAIL pass=noon peakParticles=24 peakEffects=1 peakMeshes=1 worstFrameMs=3.4 shots=3 ages=2,8,16 sounds=item.firecharge.use error=none
+SHAKKAHO_IMPACT pass=noon peakParticles=31 peakEffects=1 peakMeshes=4 worstFrameMs=3.1 shots=3 ages=1,7,16 sounds=entity.generic.explode,bleachmod:technique.flame_whoosh error=none
+REISHI_IMPACT pass=noon peakParticles=6 peakEffects=1 peakMeshes=1 worstFrameMs=1.8 shots=3 ages=1,3,7 sounds=none error=none
+MOB_ACID_SPLASH pass=noon peakParticles=22 peakEffects=1 peakMeshes=3 worstFrameMs=2.4 shots=3 ages=1,12,50 sounds=none error=none
+ACID_TRAIL pass=noon peakParticles=18 peakEffects=1 peakMeshes=1 worstFrameMs=2.3 shots=3 ages=2,8,16 sounds=none error=none
+ACID_SPLASH pass=noon peakParticles=27 peakEffects=1 peakMeshes=1 worstFrameMs=1.8 shots=3 ages=1,12,50 sounds=entity.slime.squish,block.lava.extinguish error=none
+ACID_MUZZLE pass=noon peakParticles=11 peakEffects=1 peakMeshes=1 worstFrameMs=1.6 shots=3 ages=1,3,7 sounds=none error=none
+GETSUGA_IMPACT pass=self-before peakParticles=39 peakEffects=1 peakMeshes=7 worstFrameMs=3.3 shots=2 ages=1,8 sounds=bleachmod:technique.getsuga_impact error=none
+GETSUGA_IMPACT pass=self peakParticles=39 peakEffects=1 peakMeshes=7 worstFrameMs=2.4 shots=2 ages=1,8 sounds=bleachmod:technique.getsuga_impact error=none
+CERO_IMPACT pass=self-before peakParticles=47 peakEffects=1 peakMeshes=6 worstFrameMs=3.1 shots=2 ages=1,8 sounds=bleachmod:technique.cero_impact error=none
+CERO_IMPACT pass=self peakParticles=47 peakEffects=1 peakMeshes=6 worstFrameMs=2.9 shots=2 ages=1,8 sounds=bleachmod:technique.cero_impact error=none
+SHUNPO pass=self-before peakParticles=32 peakEffects=1 peakMeshes=3 worstFrameMs=3.0 shots=2 ages=1,8 sounds=bleachmod:technique.shunpo error=none
+SHUNPO pass=self peakParticles=32 peakEffects=1 peakMeshes=2 worstFrameMs=2.7 shots=2 ages=1,8 sounds=bleachmod:technique.shunpo error=none
+GETSUGA_TRAIL pass=self-before peakParticles=20 peakEffects=1 peakMeshes=2 worstFrameMs=3.1 shots=2 ages=1,8 sounds=bleachmod:technique.getsuga_launch,bleachmod:technique.slash error=none
+GETSUGA_TRAIL pass=self peakParticles=17 peakEffects=1 peakMeshes=2 worstFrameMs=2.5 shots=2 ages=1,8 sounds=bleachmod:technique.getsuga_launch,bleachmod:technique.slash error=none
+CERO_TRAIL pass=self-before peakParticles=24 peakEffects=1 peakMeshes=5 worstFrameMs=3.0 shots=2 ages=1,8 sounds=bleachmod:technique.cero_fire error=none
+CERO_TRAIL pass=self peakParticles=24 peakEffects=1 peakMeshes=5 worstFrameMs=2.5 shots=2 ages=1,8 sounds=bleachmod:technique.cero_fire error=none
+LICHT_REGEN pass=self-before peakParticles=35 peakEffects=1 peakMeshes=2 worstFrameMs=3.5 shots=2 ages=1,8 sounds=none error=none
+LICHT_REGEN pass=self peakParticles=35 peakEffects=1 peakMeshes=2 worstFrameMs=2.5 shots=2 ages=1,8 sounds=none error=none
+SONIDO pass=self-before peakParticles=11 peakEffects=1 peakMeshes=2 worstFrameMs=1.9 shots=2 ages=1,8 sounds=bleachmod:technique.sonido(MISSING) error=none
+SONIDO pass=self peakParticles=11 peakEffects=1 peakMeshes=1 worstFrameMs=4.0 shots=2 ages=1,8 sounds=bleachmod:technique.sonido(MISSING) error=none
+REL_RESURRECCION pass=self-before peakParticles=86 peakEffects=3 peakMeshes=4 worstFrameMs=3.8 shots=4 ages=6,25,28,36 sounds=bleachmod:technique.pressure_drone,bleachmod:technique.bankai,bleachmod:technique.pressure_heartbeat,entity.ravager.roar,bleachmod:technique.cero_impact,block.bone_block.place error=none
+REL_RESURRECCION pass=self peakParticles=86 peakEffects=3 peakMeshes=4 worstFrameMs=4.7 shots=4 ages=6,25,28,36 sounds=bleachmod:technique.pressure_drone,bleachmod:technique.bankai,bleachmod:technique.pressure_heartbeat,entity.ravager.roar,bleachmod:technique.cero_impact,block.bone_block.place error=none
+GRAN_REY_CERO_CHARGE pass=hold-before peakParticles=48 peakEffects=2 peakMeshes=11 worstFrameMs=2.7 shots=6 ages=20,64,72,75,80,90 sounds=bleachmod:technique.cero_charge,bleachmod:technique.pressure_heartbeat error=none
+GRAN_REY_CERO_CHARGE pass=hold peakParticles=48 peakEffects=2 peakMeshes=10 worstFrameMs=3.1 shots=6 ages=20,64,72,75,80,90 sounds=bleachmod:technique.cero_charge,bleachmod:technique.pressure_heartbeat error=none
+CERO_CHARGE pass=hold-before peakParticles=46 peakEffects=2 peakMeshes=9 worstFrameMs=2.7 shots=5 ages=20,38,42,45,52 sounds=bleachmod:technique.cero_charge error=none
+CERO_CHARGE pass=hold peakParticles=46 peakEffects=2 peakMeshes=8 worstFrameMs=4.0 shots=5 ages=20,38,42,45,52 sounds=bleachmod:technique.cero_charge error=none
+GETSUGA_CHARGE pass=hold-before peakParticles=37 peakEffects=2 peakMeshes=5 worstFrameMs=4.5 shots=5 ages=10,24,27,30,36 sounds=none error=none
+GETSUGA_CHARGE pass=hold peakParticles=37 peakEffects=2 peakMeshes=4 worstFrameMs=4.0 shots=5 ages=10,24,27,30,36 sounds=none error=none
+QUINCY_ARROW_TRAIL pass=hold-before peakParticles=7 peakEffects=1 peakMeshes=1 worstFrameMs=3.3 shots=3 ages=2,5,9 sounds=none error=none
+QUINCY_ARROW_TRAIL pass=hold peakParticles=6 peakEffects=1 peakMeshes=1 worstFrameMs=3.1 shots=3 ages=2,5,9 sounds=none error=none
+ACID_TRAIL pass=hold-before peakParticles=16 peakEffects=1 peakMeshes=1 worstFrameMs=2.7 shots=3 ages=2,5,9 sounds=none error=none
+ACID_TRAIL pass=hold peakParticles=16 peakEffects=1 peakMeshes=1 worstFrameMs=4.3 shots=3 ages=2,5,9 sounds=none error=none
+TOTAL jobs=64 kinds=41 shots=194 errors=0 missingSounds=bleachmod:technique.hierro,bleachmod:technique.sonido maxPeakParticles=88 (REL_RESURRECCION/noon) maxWorstFrameMs=19.7 (GETSUGA_IMPACT/noon) baselineWorstFrameMs=5.7 seconds=118
+VFXSHOTS DONE

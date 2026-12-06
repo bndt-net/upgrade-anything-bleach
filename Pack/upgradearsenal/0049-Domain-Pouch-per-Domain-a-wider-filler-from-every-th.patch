@@ -1,0 +1,640 @@
+From 45e0b5c0598e37c4c037bdb8febb05ada3b5e1a4 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 16:53:36 -0800
+Subject: [PATCH 49/53] Domain Pouch per Domain: a wider filler from every
+ theme, each Domain's own goods, a themed rare reel, +1 SKILL POINT on the
+ reels
+
+- Shared filler: the old seven plus cursed crystal, cursed steel, cursed rounds, Greed Island
+  cards, gas canisters, ultrahard blades and steel, ultrahard blend, silver, bronze, the towns'
+  roasts and rice bowls; grenades and mythril from III, infernite from V. Never twice a pouch.
+- Each of the fifteen Domains has four goods of its own (DomainHaul.THEMED): the first empty
+  reel always takes one, and they stay in the draw for the others. The tooltip names them.
+- The rare reel's entries count double in the Domains whose theme they fit; its chance does not
+  change. The tooltip shows each Domain's split.
+- Awakening Insight gets its own moment on the screen, smaller than a jackpot: a white then
+  purple flash over its reel, a ring, and +1 SKILL POINT over the cabinet. The odds are the same
+  in every Domain.
+- Self-tests: a pouch of every Domain, both sets, at I, III, V, VI and VIII (five rewards, real
+  items within a stack, only the chosen set's pieces, themed first reel, ordinary filler,
+  rare lean). Then a run in every Domain: party health, no drops, the clear's renown and pouch
+  for every participant, and the relic chance with its cap.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../ClientDomainPouchScreen.java              |  23 +-
+ .../java/com/upgradearsenal/DomainHaul.java   | 223 +++++++++++++++---
+ .../com/upgradearsenal/DomainPouchItem.java   |   2 +-
+ .../java/com/upgradearsenal/DomainTest.java   | 199 ++++++++++++++++
+ .../assets/upgradearsenal/guide/topics.json   |   4 +-
+ 5 files changed, 418 insertions(+), 33 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java b/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java
+index 8cb6b8f..425b5ff 100644
+--- a/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java
++++ b/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java
+@@ -89,7 +89,9 @@ public class ClientDomainPouchScreen extends ClientUiScreen {
+             ArtifactItem piece = Artifacts.piece(set.id(), slot);
+             if (piece != null) out.add(new ItemStack(piece));
+         }
+-        for (DomainHaul.Filler f : DomainHaul.FILLER) {
++        List<DomainHaul.Filler> fill = new ArrayList<>(DomainHaul.themed(kind));
++        fill.addAll(DomainHaul.FILLER);
++        for (DomainHaul.Filler f : fill) {
+             Item it = f.item().get();
+             if (it != null && it != Items.AIR) out.add(new ItemStack(it));
+         }
+@@ -193,6 +195,7 @@ public class ClientDomainPouchScreen extends ClientUiScreen {
+         }
+ 
+         if (jackpotReel >= 0) jackpot(g, cx, my0, jl, now);
++        for (int i = 0; i < n; i++) if (DomainHaul.hit(reels.get(i)) == DomainHaul.Hit.INSIGHT) insight(g, mx0 + i * (REEL_W + REEL_GAP), my0, t - stopAt(i), now);
+ 
+         if (t >= resultAt()) result(g, cx, RESULT_Y, t - resultAt(), in);
+         else ClientUiDraw.textC(g, this.font, "Click: skip   ·   Enter / Esc: collect now", cx, vh - 12f, argb(in * 0.6f, ClientUiTheme.TEXT_FAINT), 0.6f, false);
+@@ -319,6 +322,24 @@ public class ClientDomainPouchScreen extends ClientUiScreen {
+         pose.popMatrix();
+     }
+ 
++    /**
++     * Awakening Insight's own moment, smaller than a jackpot: a white then purple flash over its reel, a second ring and
++     * "+1 SKILL POINT" over the cabinet, held a little over a second.
++     */
++    private void insight(GuiGraphicsExtractor g, float x, float y, float land, double now) {
++        if (land < 0f || land > 2.1f) return;
++        float cxR = x + REEL_W / 2f, cyR = y + REEL_H / 2f;
++        if (land < 0.3f) ClientUiDraw.rectAdd(g, x + 3f, y + 3f, REEL_W - 6f, REEL_H - 6f, argb(0.75f * (1f - land / 0.3f), 0xFFFFFF));
++        if (land < 0.9f) ClientUiDraw.glow(g, cxR, cyR, 50f + 40f * land, AwakeningInsight.RGB, 0.6f * (1f - land / 0.9f));
++        float q = clamp01((land - 0.08f) / 0.5f);
++        if (land > 0.08f && q < 1f) ClientUiDraw.addC(g, ClientUiDraw.RING, cxR, cyR, 24f + 70f * ClientUiDraw.easeOutCubic(q), 24f + 70f * ClientUiDraw.easeOutCubic(q),
++                argb(1f - q, 0xFFFFFF));
++        float a = clamp01(land / 0.12f) * clamp01((2.1f - land) / 0.4f);
++        float pop = 0.75f * (1f + 0.25f * ClientUiDraw.easeOutBack(clamp01(land / 0.2f)) * clamp01(1f - (land - 0.2f) / 0.25f));
++        int col = ClientUiDraw.lerpRgb(AwakeningInsight.RGB, 0xFFFFFF, 0.35f + 0.25f * Mth.sin((float) now * 8f));
++        ClientUiDraw.textC(g, this.font, "+1 SKILL POINT", cxR, y - 9f - 3f * ClientUiDraw.easeOutCubic(clamp01(land / 0.4f)), argb(a, col), pop, true);
++    }
++
+     /** Two shutter doors over a box: open 0 = shut, 1 = gone. */
+     private static void doors(GuiGraphicsExtractor g, float x, float y, float w, float h, float open, int rgb, float alpha) {
+         if (open >= 0.999f) return;
+diff --git a/src/main/java/com/upgradearsenal/DomainHaul.java b/src/main/java/com/upgradearsenal/DomainHaul.java
+index e65080e..39088fb 100644
+--- a/src/main/java/com/upgradearsenal/DomainHaul.java
++++ b/src/main/java/com/upgradearsenal/DomainHaul.java
+@@ -2,7 +2,11 @@ package com.upgradearsenal;
+ 
+ import java.util.ArrayList;
+ import java.util.Comparator;
++import java.util.EnumMap;
++import java.util.EnumSet;
+ import java.util.List;
++import java.util.Map;
++import java.util.Set;
+ import java.util.function.Predicate;
+ import java.util.function.Supplier;
+ import net.minecraft.core.registries.BuiltInRegistries;
+@@ -18,10 +22,12 @@ import net.minecraft.world.item.Items;
+  * <p>
+  * The pouch's own rolls ({@link DomainRewards#roll}: set pieces, Binding Vow Seal, carried relic, Star of Providence,
+  * Awakening Insight) are made first and are exactly as before; then the rare reel (min(0.18, 0.02 + 0.02 x difficulty),
+- * one item of {@link #RARE}) and Sukuna's Finger (10% at every difficulty). Each hit takes a reel; every reel left
+- * empty gets a filler of {@link #FILLER}, scaled by difficulty. The reels are ordered worst first, so the best hit
+- * lands last. In the rare case of more than five hits the lowest ones are still given, under the reels with the
+- * remnant. Pure apart from the player's caps, so the self-test rolls it with a fixed random. COMMON class.
++ * one item of {@link #RARE}, the entries of the Domain's theme at double weight) and Sukuna's Finger (10% at every
++ * difficulty). Each hit takes a reel; every reel left empty gets a filler, scaled by difficulty: the first from the
++ * Domain's own {@link #THEMED} pool, the rest from that pool and the shared {@link #FILLER} of every theme of the mod.
++ * The reels are ordered worst first, so the best hit lands last. In the rare case of more than five hits the lowest
++ * ones are still given, under the reels with the remnant. Pure apart from the player's caps, so the self-test rolls
++ * it with a fixed random. COMMON class.
+  */
+ public final class DomainHaul {
+     private DomainHaul() {}
+@@ -33,8 +39,22 @@ public final class DomainHaul {
+     /** The rare reel: {@link #RARE_BASE} plus {@link #RARE_PER_DIFFICULTY} a difficulty, at most {@link #RARE_CAP}. */
+     public static final float RARE_BASE = 0.02f, RARE_PER_DIFFICULTY = 0.02f, RARE_CAP = 0.18f;
+ 
+-    /** One entry of the rare pool: its weight, the item, and when it is capped for this player (re-picked). */
+-    record Rare(String name, int weight, Supplier<ItemStack> make, Predicate<ServerPlayer> capped) {}
++    /**
++     * One entry of the rare pool: its weight, the item, when it is capped for this player (re-picked), and the Domains
++     * whose theme it fits (double weight there; the rare reel's own chance does not change).
++     */
++    record Rare(String name, int weight, Supplier<ItemStack> make, Predicate<ServerPlayer> capped, Set<DomainKind> lean) {
++        Rare(String name, int weight, Supplier<ItemStack> make, Predicate<ServerPlayer> capped) {
++            this(name, weight, make, capped, Set.of());
++        }
++
++        int weightIn(DomainKind kind) {
++            return kind != null && lean.contains(kind) ? weight * LEAN : weight;
++        }
++    }
++
++    /** How much more often a rare entry of the Domain's theme comes up there. */
++    public static final int LEAN = 2;
+ 
+     /**
+      * The rare reel's pool. Items the 14% rarity pass touched; none is story-locked or one per world. The Six Eyes
+@@ -42,31 +62,153 @@ public final class DomainHaul {
+      * relic roll never gives.
+      */
+     static final List<Rare> RARE = List.of(
+-            new Rare("Infinite Void Shard", 20, () -> new ItemStack(SixEyes.VOID_SHARD.get()), SixEyes::active),
+-            new Rare("Gojo's Blindfold", 20, () -> new ItemStack(SixEyes.BLINDFOLD.get()), SixEyes::active),
+-            new Rare("Omen Die (Fortune relic, grade III)", 20, () -> ArtifactRelics.make("omen_die", ArtifactRelics.MAX_GRADE), p -> false),
+-            new Rare("Fate Die", 20, () -> optional("fate_die", 1), p -> false),
+-            new Rare("Shifter Spinal Fluid", 20, () -> new ItemStack(Aot2.FLUID.get()), p -> false));
+-
+-    /** One filler: its weight, the item, and how many at difficulty d (min + per x d, plus up to spread more). */
+-    record Filler(int weight, Supplier<Item> item, float min, float per, int spread) {
++            new Rare("Infinite Void Shard", 20, () -> new ItemStack(SixEyes.VOID_SHARD.get()), SixEyes::active,
++                    EnumSet.of(DomainKind.INFINITY, DomainKind.SHADOWS, DomainKind.SEVERANCE)),
++            new Rare("Gojo's Blindfold", 20, () -> new ItemStack(SixEyes.BLINDFOLD.get()), SixEyes::active,
++                    EnumSet.of(DomainKind.INFINITY, DomainKind.COFFINS, DomainKind.ROOKERY)),
++            new Rare("Omen Die (Fortune relic, grade III)", 20, () -> ArtifactRelics.make("omen_die", ArtifactRelics.MAX_GRADE), p -> false,
++                    EnumSet.of(DomainKind.DEN, DomainKind.STAGE, DomainKind.LOOM)),
++            new Rare("Fate Die", 20, () -> optional("fate_die", 1), p -> false,
++                    EnumSet.of(DomainKind.DEN, DomainKind.CRIMSON, DomainKind.ATELIER, DomainKind.BASTION)),
++            new Rare("Shifter Spinal Fluid", 20, () -> new ItemStack(Aot2.FLUID.get()), p -> false,
++                    EnumSet.of(DomainKind.CALDERA, DomainKind.AURA, DomainKind.STORM, DomainKind.FROZEN)));
++
++    /**
++     * One filler: its weight, the item, how many at difficulty d (min + per x d, plus up to spread more, at most a
++     * stack) and the lowest difficulty it comes at.
++     */
++    record Filler(int weight, Supplier<Item> item, float min, float per, int spread, int from) {
++        Filler(int weight, Supplier<Item> item, float min, float per, int spread) {
++            this(weight, item, min, per, spread, 1);
++        }
++
+         ItemStack make(int d, RandomSource r) {
+             Item it = item.get();
+             if (it == null || it == Items.AIR) return ItemStack.EMPTY;
+             int n = Math.max(1, (int) (min + per * d) + (spread > 0 ? r.nextInt(spread + 1) : 0));
+             return new ItemStack(it, Math.min(n, it.getDefaultMaxStackSize()));
+         }
++
++        /** The item's name for the odds and the self-test; "?" when it is not installed. */
++        String name() {
++            Item it = item.get();
++            return it == null || it == Items.AIR ? "?" : new ItemStack(it).getHoverName().getString();
++        }
++    }
++
++    /** A filler of this mod, looked up by id (a missing one gives nothing, and the self-test names it). */
++    private static Filler ua(int weight, String id, float min, float per, int spread, int from) {
++        return new Filler(weight, () -> BuiltInRegistries.ITEM.getOptional(UpgradeArsenal.id(id)).orElse(Items.AIR), min, per, spread, from);
++    }
++
++    private static Filler ua(int weight, String id, float min, float per, int spread) {
++        return ua(weight, id, min, per, spread, 1);
++    }
++
++    private static Filler mc(int weight, Item item, float min, float per, int spread, int from) {
++        return new Filler(weight, () -> item, min, per, spread, from);
++    }
++
++    private static Filler mc(int weight, Item item, float min, float per, int spread) {
++        return mc(weight, item, min, per, spread, 1);
+     }
+ 
+-    /** The filler of empty reels: a good haul at the top, nothing on the level of set pieces. Never twice in one pouch. */
++    /**
++     * The shared filler of empty reels, from every theme of the mod (Jujutsu, Hunter, the Walls, the smeltery, the
++     * towns' kitchens): materials, ammunition, coins, cards, food. Nothing on the level of set pieces, relics or the
++     * rare reel; the better metals only from the middle difficulties. Never twice in one pouch.
++     */
+     static final List<Filler> FILLER = List.of(
+-            new Filler(20, () -> Items.EXPERIENCE_BOTTLE, 3, 1f, 3),
+-            new Filler(16, () -> Items.EMERALD, 4, 1f, 3),
++            // the old seven
++            mc(20, Items.EXPERIENCE_BOTTLE, 3, 1f, 3),
++            mc(16, Items.EMERALD, 4, 1f, 3),
+             new Filler(14, () -> GreedIsland.HUNTER_COIN.get(), 2, 0.5f, 2),
+             new Filler(14, () -> Relics.CURSE_JADE.get(), 3, 0.75f, 2),
+             new Filler(12, () -> GreedIsland.CARD_PACK.get(), 1, 0.15f, 0),
+-            new Filler(12, () -> Items.DIAMOND, 1, 0.34f, 1),
+-            new Filler(12, () -> Items.GOLDEN_APPLE, 1, 0.25f, 0));
++            mc(12, Items.DIAMOND, 1, 0.34f, 1),
++            mc(12, Items.GOLDEN_APPLE, 1, 0.25f, 0),
++            // Jujutsu
++            ua(10, "cursed_crystal", 2, 0.5f, 2),
++            ua(8, "cursed_steel_ingot", 1, 0.4f, 1),
++            ua(6, "cursed_round", 4, 1f, 3),
++            // Hunter x Hunter
++            ua(8, "greed_island_card", 1, 0.4f, 1),
++            // the Walls
++            ua(8, "gas_canister", 2, 0.5f, 2),
++            ua(6, "ultrahard_blade", 2, 0.5f, 2),
++            ua(8, "ultrahard_steel_ingot", 1, 0.4f, 1),
++            ua(4, "grenade_bundle", 1, 0.2f, 0, 3),
++            // the smeltery's metals
++            ua(10, "silver_ingot", 2, 0.6f, 2),
++            ua(8, "bronze_ingot", 3, 0.6f, 2),
++            ua(6, "ultrahard_blend", 2, 0.5f, 2),
++            ua(6, "mythril_ingot", 1, 0.3f, 1, 3),
++            ua(5, "infernite_ingot", 1, 0.25f, 1, 5),
++            // the towns' kitchens
++            ua(6, "cooked_boar_meat", 3, 0.5f, 2),
++            ua(5, "stag_roast", 2, 0.5f, 2),
++            ua(4, "crow_koi_rice_bowl", 1, 0.25f, 1));
++
++    /**
++     * Each Domain's own filler, after its name and its sets: the first empty reel of a pouch always takes one of these,
++     * and they stay in the draw for the other empty reels. The same kind of goods as {@link #FILLER}.
++     */
++    static final Map<DomainKind, List<Filler>> THEMED = themed();
++
++    private static Map<DomainKind, List<Filler>> themed() {
++        Map<DomainKind, List<Filler>> m = new EnumMap<>(DomainKind.class);
++        // Sukuna's shrine and Nanami's overtime: cursed leftovers, blades' steel, a talisman
++        m.put(DomainKind.SEVERANCE, List.of(ua(12, "cursed_residue", 3, 1f, 2), ua(10, "cursed_steel_ingot", 2, 0.4f, 1),
++                ua(8, "sealing_talisman", 1, 0.25f, 1), mc(8, Items.BONE_BLOCK, 2, 0.5f, 2)));
++        // Megumi's shadows and the snake: pearls of the dark, cursed crystal, echo shards from IV
++        m.put(DomainKind.SHADOWS, List.of(mc(12, Items.ENDER_PEARL, 2, 0.5f, 2), ua(10, "cursed_crystal", 3, 0.6f, 2),
++                mc(6, Items.ECHO_SHARD, 1, 0.2f, 0, 4), mc(8, Items.INK_SAC, 4, 1f, 3)));
++        // Choso's blood: blood rounds, redstone, cursed rounds
++        m.put(DomainKind.CRIMSON, List.of(ua(12, "blood_round", 3, 0.75f, 2), mc(10, Items.REDSTONE, 8, 2f, 4),
++                ua(10, "cursed_round", 5, 1f, 3), mc(6, Items.NETHER_WART, 4, 1f, 3)));
++        // the volcano and the restricted body: infernite, blaze rods, magma cream
++        m.put(DomainKind.CALDERA, List.of(ua(10, "raw_infernite", 2, 0.5f, 1), ua(8, "infernite_ingot", 1, 0.3f, 1),
++                mc(10, Items.BLAZE_ROD, 2, 0.5f, 2), mc(8, Items.MAGMA_CREAM, 3, 0.75f, 2)));
++        // the gamblers: gold, cards and coins, a gold block from VI
++        m.put(DomainKind.DEN, List.of(mc(12, Items.GOLD_INGOT, 4, 1f, 3), ua(10, "greed_island_card", 2, 0.5f, 1),
++                ua(10, "hunter_coin", 4, 1f, 3), mc(4, Items.GOLD_BLOCK, 1, 0.15f, 0, 6)));
++        // Gojo's hall: lapis, radiant crystal, pearls
++        m.put(DomainKind.INFINITY, List.of(mc(12, Items.LAPIS_LAZULI, 6, 2f, 4), ua(10, "cave_radiant_crystal", 2, 0.5f, 2),
++                mc(10, Items.ENDER_PEARL, 2, 0.5f, 2), mc(6, Items.AMETHYST_SHARD, 4, 1f, 3)));
++        // the coffins and the exorcist: talismans, cursed steel, candles
++        m.put(DomainKind.COFFINS, List.of(ua(10, "sealing_talisman", 1, 0.3f, 1), ua(10, "cursed_steel_ingot", 2, 0.4f, 1),
++                mc(8, Items.CANDLE, 3, 0.5f, 2), ua(8, "cursed_residue", 3, 1f, 2)));
++        // the frozen spire: iceburst, blue ice, ice crystal growths
++        m.put(DomainKind.FROZEN, List.of(ua(12, "iceburst_stone", 3, 0.75f, 2), mc(10, Items.BLUE_ICE, 4, 1f, 3),
++                ua(8, "cave_iceburst_crystal", 2, 0.5f, 1), mc(6, Items.SNOWBALL, 8, 2f, 4)));
++        // the hunters' arena: coins, cards, a hunter's roast
++        m.put(DomainKind.AURA, List.of(ua(12, "hunter_coin", 4, 1f, 3), ua(10, "greed_island_card", 2, 0.5f, 1),
++                ua(8, "cooked_boar_meat", 4, 0.75f, 2), new Filler(6, () -> GreedIsland.CARD_PACK.get(), 1, 0.25f, 0)));
++        // the storm: copper, lightning rods, silver
++        m.put(DomainKind.STORM, List.of(mc(12, Items.COPPER_INGOT, 6, 2f, 4), mc(8, Items.LIGHTNING_ROD.weathering().unaffected(), 1, 0.25f, 1),
++                ua(10, "silver_ingot", 3, 0.75f, 2), mc(6, Items.GLOW_INK_SAC, 3, 0.75f, 2)));
++        // Mahito's atelier: cursed leftovers, moth dust, soul torches
++        m.put(DomainKind.ATELIER, List.of(ua(12, "cursed_residue", 3, 1f, 2), ua(10, "moth_dust", 3, 0.75f, 2),
++                mc(8, Items.SOUL_TORCH, 6, 1.5f, 4), mc(6, Items.SCULK, 6, 1.5f, 4)));
++        // Mei Mei's crows and Rika's ring: crow drumsticks, feathers, rounds
++        m.put(DomainKind.ROOKERY, List.of(ua(12, "cooked_crow_drumstick", 3, 0.75f, 2), mc(10, Items.FEATHER, 6, 1.5f, 4),
++                ua(8, "cursed_round", 4, 1f, 3), ua(6, "crow_koi_rice_bowl", 1, 0.25f, 1)));
++        // the stage: fireworks, glowstone, amethyst
++        m.put(DomainKind.STAGE, List.of(mc(12, Items.FIREWORK_ROCKET, 6, 1.5f, 4), mc(10, Items.GLOWSTONE_DUST, 6, 1.5f, 4),
++                mc(8, Items.AMETHYST_SHARD, 4, 1f, 3), ua(6, "firefly_bottle", 1, 0.25f, 1)));
++        // the demon gate: crying obsidian, blaze powder, cursed crystal
++        m.put(DomainKind.BASTION, List.of(mc(10, Items.CRYING_OBSIDIAN, 3, 0.75f, 2), mc(10, Items.BLAZE_POWDER, 3, 0.75f, 2),
++                ua(10, "cursed_crystal", 3, 0.6f, 2), mc(6, Items.GHAST_TEAR, 1, 0.2f, 0, 4)));
++        // the thread loom: string, leads, cards
++        m.put(DomainKind.LOOM, List.of(mc(12, Items.STRING, 8, 2f, 4), mc(8, Items.LEAD, 1, 0.3f, 1),
++                ua(8, "greed_island_card", 2, 0.5f, 1), mc(6, Items.WOOL.white(), 4, 1f, 3)));
++        return m;
++    }
++
++    /** The Domain's own filler (empty for an unknown one). */
++    static List<Filler> themed(DomainKind kind) {
++        return kind == null ? List.of() : THEMED.getOrDefault(kind, List.of());
++    }
+ 
+     /** One pouch's rewards: {@link #REELS} on the reels (worst first), and the rest given with them. */
+     public record Haul(List<ItemStack> reels, List<ItemStack> extras) {
+@@ -91,20 +233,30 @@ public final class DomainHaul {
+             else hits.add(s);
+         }
+         if (r.nextFloat() < rareChance(d)) {
+-            ItemStack rare = rare(p, r);
++            ItemStack rare = rare(p, r, RARE, kind);
+             if (!rare.isEmpty()) hits.add(rare);
+         }
+         // the finger's own roll; at the cap it gives nothing and its reel takes a filler
+         if (r.nextFloat() < FINGER_CHANCE && !fingerCapped(p)) hits.add(new ItemStack(Fingers.FINGER.get()));
+         hits.sort(Comparator.comparingInt(DomainHaul::value));
+         while (hits.size() > REELS) extras.add(hits.remove(0));
+-        List<Filler> left = new ArrayList<>(FILLER);
++        // the first empty reel takes the Domain's own filler, the rest draw from it and the shared one; never one item twice
++        List<Filler> theme = new ArrayList<>();
++        for (Filler f : themed(kind)) if (d >= f.from()) theme.add(f);
++        List<Filler> left = new ArrayList<>(theme);
++        for (Filler f : FILLER) if (d >= f.from()) left.add(f);
+         List<ItemStack> reels = new ArrayList<>();
+         while (reels.size() + hits.size() < REELS && !left.isEmpty()) {
+-            Filler f = pick(left, Filler::weight, r);
++            List<Filler> from = reels.isEmpty() && !theme.isEmpty() ? theme : left;
++            Filler f = pick(from, Filler::weight, r);
+             left.remove(f);
++            theme.remove(f);
+             ItemStack s = f.make(d, r);
+-            if (!s.isEmpty()) reels.add(s);
++            if (s.isEmpty()) continue;
++            boolean twice = false;
++            for (ItemStack x : reels) twice |= x.is(s.getItem());
++            for (ItemStack x : hits) twice |= x.is(s.getItem());
++            if (!twice) reels.add(s);
+         }
+         reels.addAll(hits);
+         return new Haul(reels, extras);
+@@ -116,14 +268,19 @@ public final class DomainHaul {
+ 
+     /** One item of the rare pool; an entry capped for this player is re-picked among the rest. */
+     static ItemStack rare(ServerPlayer p, RandomSource r) {
+-        return rare(p, r, RARE);
++        return rare(p, r, RARE, null);
+     }
+ 
+     static ItemStack rare(ServerPlayer p, RandomSource r, List<Rare> pool) {
++        return rare(p, r, pool, null);
++    }
++
++    /** As {@link #rare(ServerPlayer, RandomSource, List)}, with the entries of this Domain's theme at double weight. */
++    static ItemStack rare(ServerPlayer p, RandomSource r, List<Rare> pool, DomainKind kind) {
+         List<Rare> open = new ArrayList<>();
+         for (Rare x : pool) if (p == null || !x.capped().test(p)) open.add(x);
+         while (!open.isEmpty()) {
+-            Rare x = pick(open, Rare::weight, r);
++            Rare x = pick(open, e -> e.weightIn(kind), r);
+             ItemStack s = x.make().get();
+             if (!s.isEmpty()) return s;
+             open.remove(x); // not installed: re-pick
+@@ -189,20 +346,28 @@ public final class DomainHaul {
+         return def == null ? "" : def.family();
+     }
+ 
+-    /** The pouch's odds beyond {@link DomainRewards#odds}: the reels, the finger and the rare reel. */
++    /** The pouch's odds beyond {@link DomainRewards#odds} for no Domain in particular. */
+     public static List<String> odds(int difficulty) {
++        return odds(difficulty, null);
++    }
++
++    /** The pouch's odds beyond {@link DomainRewards#odds}: the reels, the finger and the rare reel (as this Domain weighs it). */
++    public static List<String> odds(int difficulty, DomainKind kind) {
+         int d = Math.max(1, Math.min(DomainRewards.MAX, difficulty));
+         List<String> out = new ArrayList<>();
+         out.add("Sukuna's Finger: " + Math.round(FINGER_CHANCE * 100) + "%");
+         StringBuilder rare = new StringBuilder("Rare reel: " + Math.round(rareChance(d) * 100) + "% (");
+         int total = 0;
+-        for (Rare x : RARE) total += x.weight();
++        for (Rare x : RARE) total += x.weightIn(kind);
+         for (int i = 0; i < RARE.size(); i++) {
+             Rare x = RARE.get(i);
+-            rare.append(i == 0 ? "" : ", ").append(x.name()).append(' ').append(Math.round(100f * x.weight() / total)).append('%');
++            rare.append(i == 0 ? "" : ", ").append(x.name()).append(' ').append(Math.round(100f * x.weightIn(kind) / total)).append('%');
+         }
+         out.add(rare.append(')').toString());
+-        out.add(REELS + " rewards: empty reels get XP bottles, emeralds, Hunter coins, curse jade, card packs, diamonds or golden apples");
++        StringBuilder theme = new StringBuilder();
++        for (Filler f : themed(kind)) if (d >= f.from()) theme.append(theme.isEmpty() ? "" : ", ").append(f.name());
++        out.add(REELS + " rewards: empty reels get materials, coins, cards, ammunition or food"
++                + (theme.isEmpty() ? "" : ", the first always this Domain's own (" + theme + ")"));
+         return out;
+     }
+ }
+diff --git a/src/main/java/com/upgradearsenal/DomainPouchItem.java b/src/main/java/com/upgradearsenal/DomainPouchItem.java
+index 82ce5ce..cc83551 100644
+--- a/src/main/java/com/upgradearsenal/DomainPouchItem.java
++++ b/src/main/java/com/upgradearsenal/DomainPouchItem.java
+@@ -46,7 +46,7 @@ public class DomainPouchItem extends Item {
+         ArtifactSets.Set set = ArtifactSets.get(data.set());
+         out.accept(Component.literal("Set: " + (set == null ? data.set() : set.name())).withColor(set == null ? 0xAAAAAA : set.rgb()));
+         for (String line : DomainRewards.odds(d)) out.accept(Component.literal(" · " + line).withStyle(ChatFormatting.GRAY));
+-        for (String line : DomainHaul.odds(d)) out.accept(Component.literal(" · " + line).withStyle(ChatFormatting.GRAY));
++        for (String line : DomainHaul.odds(d, kind)) out.accept(Component.literal(" · " + line).withStyle(ChatFormatting.GRAY));
+         out.accept(Component.literal("Use to open").withStyle(ChatFormatting.YELLOW));
+         super.appendHoverText(stack, ctx, display, out, flag);
+     }
+diff --git a/src/main/java/com/upgradearsenal/DomainTest.java b/src/main/java/com/upgradearsenal/DomainTest.java
+index c86194d..79d3613 100644
+--- a/src/main/java/com/upgradearsenal/DomainTest.java
++++ b/src/main/java/com/upgradearsenal/DomainTest.java
+@@ -38,6 +38,8 @@ final class DomainTest {
+             pouchItem(l, p);
+             pouchLogout(l, p);
+             haulOdds(l, p);
++            everyDomainPouch();
++            everyDomainRun(l, p);
+             clearReward(l, p);
+             insightItem(l, p);
+             insightOutside(l, p);
+@@ -509,4 +511,201 @@ final class DomainTest {
+             force(l, a.centre(), false);
+         }
+     }
++
++    /**
++     * A pouch of every Domain, both sets, at I, III, V, VI and VIII: always five rewards, every one a real item within a
++     * stack, the pieces of the chosen set only, the first empty reel the Domain's own filler, every filler an ordinary
++     * item (common or uncommon, never a piece, relic, rare or finger), and the rare reel leaning to the Domain's theme
++     * with the same total odds.
++     */
++    static void everyDomainPouch() {
++        StringBuilder sb = new StringBuilder();
++        boolean all = true;
++        java.util.Set<String> missing = new java.util.TreeSet<>();
++        for (DomainHaul.Filler f : DomainHaul.FILLER) if (f.name().equals("?")) missing.add("shared");
++        for (DomainKind k : DomainKind.values()) {
++            boolean ok = true;
++            int themed = 0, fillerPouches = 0, pouches = 0, rares = 0, leaned = 0;
++            java.util.Set<String> sets = new java.util.TreeSet<>();
++            java.util.Set<net.minecraft.world.item.Item> themeItems = new java.util.HashSet<>();
++            for (DomainHaul.Filler f : DomainHaul.themed(k)) {
++                if (f.name().equals("?")) missing.add(k.id);
++                themeItems.add(f.item().get());
++            }
++            ok &= DomainHaul.themed(k).size() >= 3 && ArtifactSets.get(k.setA) != null && ArtifactSets.get(k.setB) != null;
++            for (int d : new int[] {1, 3, 5, 6, 8}) {
++                for (int choice = 0; choice <= 1; choice++) {
++                    for (int i = 0; i < 300; i++) {
++                        DomainHaul.Haul h = DomainHaul.roll(null, k, choice, d, RandomSource.create(77_000L * (k.ordinal() + 1) + 1000L * d + 500L * choice + i));
++                        pouches++;
++                        ok &= h.reels().size() == DomainHaul.REELS;
++                        boolean firstFiller = true;
++                        for (ItemStack x : h.all()) {
++                            ok &= !x.isEmpty() && x.getCount() >= 1 && x.getCount() <= x.getMaxStackSize()
++                                    && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(x.getItem()) != null;
++                            if (x.getItem() instanceof ArtifactItem ai) {
++                                sets.add(ai.set);
++                                ok &= ai.set.equals(k.set(choice));
++                            }
++                        }
++                        for (ItemStack x : h.reels()) {
++                            DomainHaul.Hit hit = DomainHaul.hit(x);
++                            if (hit == DomainHaul.Hit.RARE) {
++                                rares++;
++                                for (DomainHaul.Rare r : DomainHaul.RARE) if (r.lean().contains(k) && ItemStack.isSameItem(x, r.make().get())) leaned++;
++                            }
++                            if (hit != DomainHaul.Hit.FILLER) continue;
++                            ok &= x.getRarity() == net.minecraft.world.item.Rarity.COMMON || x.getRarity() == net.minecraft.world.item.Rarity.UNCOMMON;
++                            if (firstFiller) {
++                                fillerPouches++;
++                                if (themeItems.contains(x.getItem())) themed++;
++                                firstFiller = false;
++                            }
++                        }
++                    }
++                }
++            }
++            // the lean: the theme's entries at double weight, the same pool and the same total chance
++            int total = 0, lean = 0;
++            for (DomainHaul.Rare r : DomainHaul.RARE) {
++                total += r.weightIn(k);
++                if (r.lean().contains(k)) lean += r.weightIn(k);
++            }
++            double share = rares == 0 ? 0 : leaned / (double) rares;
++            ok &= themed == fillerPouches && sets.equals(new java.util.TreeSet<>(List.of(k.setA, k.setB))) && lean > 0
++                    && Math.abs(share - lean / (double) total) < 0.12;
++            all &= ok;
++            sb.append(k.id).append(ok ? " ok" : " FAILED").append(" (sets ").append(sets).append(", themed first reel ").append(themed).append('/').append(fillerPouches)
++                    .append(", rare ").append(rares).append(" leaning ").append(String.format("%.2f want %.2f", share, lean / (double) total)).append("); ");
++        }
++        all &= missing.isEmpty();
++        check("every Domain's pouch", all, (missing.isEmpty() ? "" : "missing filler items in " + missing + "; ") + sb);
++        // the shared filler, for the report
++        StringBuilder pool = new StringBuilder();
++        for (DomainHaul.Filler f : DomainHaul.FILLER) pool.append(f.name()).append(' ').append(f.weight()).append(f.from() > 1 ? " from " + DomainRewards.ROMAN[f.from()] : "").append(", ");
++        UpgradeArsenal.LOG.info("SELFTEST INFO pouch shared filler {}", pool);
++        // seeds for the per-Domain recording: VI, set A; one ordinary pouch each, and the first Awakening Insight
++        StringBuilder demo = new StringBuilder();
++        for (DomainKind k : DomainKind.values()) {
++            long plain = -1, insight = -1;
++            for (long seed = 0; seed < 2000 && (plain < 0 || insight < 0); seed++) {
++                List<ItemStack> reels = DomainHaul.roll(null, k, 0, 6, RandomSource.create(seed)).reels();
++                DomainHaul.Hit best = DomainHaul.hit(reels.get(reels.size() - 1));
++                if (plain < 0 && best == DomainHaul.Hit.PIECE) plain = seed;
++                if (insight < 0 && best == DomainHaul.Hit.INSIGHT) insight = seed;
++            }
++            demo.append(k.id).append(" plain ").append(plain).append(" insight ").append(insight).append("; ");
++        }
++        UpgradeArsenal.LOG.info("SELFTEST INFO pouch domain seeds {}", demo);
++    }
++
++    /**
++     * Tasks 5 to 7 in every Domain: wave and guardian health by party size, no drops from its mobs, the clear's renown and
++     * pouch for every participant (an offline one owed), and the carried relic's chance with its cap. One arena floor,
++     * its kind swapped for each Domain; the difficulties go round I to VIII.
++     */
++    static void everyDomainRun(ServerLevel l, ServerPlayer p) {
++        BlockPos centre = new BlockPos(p.getBlockX() + 3400, 200, p.getBlockZ() + 3000);
++        for (int x = -DomainPiece.R - 2; x <= DomainPiece.R + 2; x++)
++            for (int z = -DomainPiece.R - 2; z <= DomainPiece.R + 2; z++) l.setBlock(centre.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 2);
++        force(l, centre, true);
++        PlayerData pd = PlayerData.get(p);
++        ArtifactLoadout lo = ArtifactLoadout.get(p);
++        String path = pd.path, pending = lo.pending;
++        int renown = pd.renown, ng = pd.ngTier, clears = lo.clears;
++        java.util.Map<String, Long> cooldowns = new java.util.HashMap<>(lo.cooldowns);
++        StringBuilder sb = new StringBuilder();
++        boolean all = true;
++        try {
++            pd.path = "energy";
++            pd.ngTier = 3; // VI to VIII open; the clear renown then has its NG+ bonus
++            for (DomainKind k : DomainKind.values()) {
++                int d = k.ordinal() % DomainRewards.MAX + 1;
++                String key = l.dimension() + "@" + centre.asLong();
++                Domains.ARENAS.remove(key);
++                Domains.Arena a = Domains.arena(l, centre, k, centre.offset(DomainPiece.GATE));
++                for (ItemEntity i : items(l, a)) i.discard();
++                lo.pending = "";
++                lo.cooldowns.remove(k.id);
++                DomainRun.begin(l, a, p, d);
++                DomainRun run = DomainRun.RUNS.get(a.key());
++                if (run == null || a.kind() != k) {
++                    all = false;
++                    sb.append(k.id).append(" no run; ");
++                    continue;
++                }
++                // health by party size (two players), waves and guardian
++                boolean health = true;
++                int mobs = 0;
++                run.spawnWave(2);
++                for (LivingEntity e : run.mobs) {
++                    mobs++;
++                    health &= near(modifier(e, "domain_health"), DomainRun.waveHealth(d, 2) - 1f);
++                }
++                for (LivingEntity e : List.copyOf(run.mobs)) kill(l, p, e);
++                run.mobs.clear();
++                run.wave = run.waves;
++                run.spawnWave(2);
++                LivingEntity guardian = null;
++                for (LivingEntity e : run.mobs) if (e.getCustomName() != null && e.getCustomName().getString().equals(k.guardian)) guardian = e;
++                health &= guardian != null && near(modifier(guardian, "domain_health"), DomainRun.guardianHealth(d, 2) - 1f);
++                for (LivingEntity e : List.copyOf(run.mobs)) kill(l, p, e);
++                run.mobs.clear();
++                boolean drops = items(l, a).isEmpty() && mobs > 0;
++                // the clear: renown and a pouch for the player here, owed to one who logged off
++                java.util.UUID offline = java.util.UUID.randomUUID();
++                run.participants.add(offline);
++                int r0 = pd.renown;
++                run.clear(List.of(p));
++                boolean clear = pd.renown - r0 == Ascension.renown(p, DomainRewards.clearRenown(d)) && lo.pending.equals(k.id + ":" + d)
++                        && (k.id + ":" + d).equals(DomainPouches.OWED.remove(offline));
++                DomainRewards.choose(p, 1);
++                DomainPouch pouch = null;
++                for (ItemStack s : takeAll(p)) if (s.get(Artifacts.POUCH.get()) != null) pouch = s.get(Artifacts.POUCH.get());
++                clear &= pouch != null && pouch.kind().equals(k.id) && pouch.difficulty() == d && pouch.choice() == 1;
++                // the carried relic: min(0.31, 0.10 + 0.04 x difficulty), here and at VIII
++                boolean relic = true;
++                for (int rd : new int[] {d, 8}) {
++                    RandomSource r = RandomSource.create(4321L + k.ordinal() * 10 + rd);
++                    int n = 3000, hits = 0;
++                    for (int i = 0; i < n; i++) {
++                        for (ItemStack s : DomainRewards.roll(k, i & 1, rd, r)) {
++                            if (s.getItem() instanceof ArtifactRelicItem && !s.is(Artifacts.RELIC_ITEMS.get("star_of_providence").get())) {
++                                hits++;
++                                break;
++                            }
++                        }
++                    }
++                    relic &= Math.abs(hits / (double) n - DomainRewards.relicChance(rd)) < 0.03 && DomainRewards.relicChance(rd) <= DomainRewards.RELIC_CAP + 1e-6f;
++                }
++                boolean ok = health && drops && clear && relic;
++                all &= ok;
++                sb.append(k.id).append(' ').append(DomainRewards.ROMAN[d]).append(ok ? " ok" : " FAILED").append(" (health ").append(health).append(", no drops ")
++                        .append(drops).append(", clear ").append(clear).append(", relic ").append(relic).append("); ");
++                DomainRun.stopAll();
++            }
++        } finally {
++            pd.path = path;
++            pd.ngTier = ng;
++            pd.renown = renown;
++            lo.pending = pending;
++            lo.clears = clears;
++            lo.cooldowns.clear();
++            lo.cooldowns.putAll(cooldowns);
++            DomainRun.stopAll();
++            Domains.ARENAS.remove(l.dimension() + "@" + centre.asLong());
++            force(l, centre, false);
++        }
++        check("every Domain's run (party health, no drops, clear reward, relic cap)", all, sb.toString());
++    }
++
++    private static double modifier(LivingEntity e, String name) {
++        var inst = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
++        var m = inst == null ? null : inst.getModifier(UpgradeArsenal.id(name));
++        return m == null ? 0 : m.amount();
++    }
++
++    private static boolean near(double a, double b) {
++        return Math.abs(a - b) < 1e-3;
++    }
+ }
+diff --git a/src/main/resources/assets/upgradearsenal/guide/topics.json b/src/main/resources/assets/upgradearsenal/guide/topics.json
+index 93bfef3..6061639 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/topics.json
++++ b/src/main/resources/assets/upgradearsenal/guide/topics.json
+@@ -2177,8 +2177,8 @@
+         "- When it is cleared, everyone who took part gets the reward: the party, anyone who stepped onto the floor during the trial, those who fell, and those still recovering from this Domain. A player who was offline gets it at their next login.",
+         "- Clear renown, to every one of them: I 28, II 50, III 95, IV 150, V 205, VI 230, VII 275, VIII 320. Kills in the trial pay their usual renown on top.",
+         "- Each player then picks ONE of the Domain's two sets and gets a Domain Pouch of it (at their feet when the inventory is full). Use the pouch to open it: a slot machine like Hakari's pachinko opens with five reels that stop one at a time, worst first, so the best prize lands last. Each reel flashes in its prize's colour; a carried relic, a rare item or Sukuna's Finger hits the jackpot. Then Collect (or Enter, or Esc) puts everything in your inventory. Closing the screen or logging out gives it all too, and nothing is ever given twice. Its tooltip lists the odds. One pouch opens at a time.",
+-        "- Every pouch gives five prizes on its reels, plus its Sealed Remnant under them. The pouch's own rolls (below) take a reel each when they hit; every reel left empty gets a filler that grows with the difficulty: Bottles o' Enchanting, emeralds, Hunter coins, curse jade, a Greed Island card pack, diamonds or golden apples (never the same one twice in a pouch).",
+-        "- Sukuna's Finger: a roll of its own, 10% at every difficulty (nothing if you have already eaten all 20). The rare reel: 2% plus 2% per difficulty, at most 18% (I 4%, IV 10%, VIII 18%), one of Infinite Void Shard, Gojo's Blindfold, Omen Die (a Fortune relic, grade III), Fate Die or Shifter Spinal Fluid, 20% each. The Six Eyes pieces are re-picked once your Six Eyes are awake.",
++        "- Every pouch gives five prizes on its reels, plus its Sealed Remnant under them. The pouch's own rolls (below) take a reel each when they hit; every reel left empty gets a filler that grows with the difficulty (never the same one twice in a pouch). The first empty reel always takes the Domain's own goods (blood rounds and redstone in the Crimson Vein, gold and cards in the Gambler's Den, iceburst and blue ice on the Frozen Spire, and so on: the pouch's tooltip names them); the others draw from those and the goods of every corner of the mod: Bottles o' Enchanting, emeralds, diamonds, golden apples, Hunter coins, Greed Island cards and card packs, curse jade, cursed crystal and steel, cursed rounds, gas canisters, ultrahard blades, steel and blend, silver, bronze, mythril (from III), infernite (from V), grenades (from III) and the towns' roasts and rice bowls.",
++        "- Sukuna's Finger: a roll of its own, 10% at every difficulty (nothing if you have already eaten all 20). The rare reel: 2% plus 2% per difficulty, at most 18% (I 4%, IV 10%, VIII 18%), one of Infinite Void Shard, Gojo's Blindfold, Omen Die (a Fortune relic, grade III), Fate Die or Shifter Spinal Fluid, 20% each; in a Domain whose theme fits one of them it counts double (the Six Eyes pieces in the Hall of Infinity, the dice in the Gambler's Den), and the tooltip shows that Domain's split. The rare reel's own chance never changes. The Six Eyes pieces are re-picked once your Six Eyes are awake.",
+         "- A pouch holds 1 artifact of the chosen set at I and II, 1 or 2 (even odds) at III to V, 2 at VI to VIII, plus 2 x difficulty to 2 x difficulty + 2 Sealed Remnant. From IV a Binding Vow Seal at 8% per difficulty (32% at IV, 64% at VIII). At VII and VIII a Star of Providence at 3% and 6%.",
+         "- An Awakening Insight (+1 skill point), a roll of its own: 4% plus 4% per difficulty, at most 36% (I 8%, II 12%, III 16%, IV 20%, V 24%, VI 28%, VII 32%, VIII 36%).",
+         "- Stars by difficulty: I 1★ 60%, 2★ 40%. II 1★ 10%, 2★ 55%, 3★ 35%. III 2★ 30%, 3★ 55%, 4★ 15%. IV 3★ 50%, 4★ 45%, 5★ 5%. V 3★ 20%, 4★ 60%, 5★ 20%. VI 4★ 60%, 5★ 40%. VII 4★ 40%, 5★ 60%. VIII 4★ 20%, 5★ 80%.",
+-- 
+2.49.0.windows.1
+

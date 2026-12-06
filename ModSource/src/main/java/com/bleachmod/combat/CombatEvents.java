@@ -139,6 +139,11 @@ final class CombatEvents {
             if (technique) {
                 // Skill tree (Hado doctrine). Sword blows are not touched here: SkillEffects adds the Zanjutsu nodes itself.
                 factor *= com.bleachmod.skill.Skills.bonus(player, com.bleachmod.skill.SkillStat.TECHNIQUE_DAMAGE);
+                // Technique power grows with the spirit level, as the pack's does (CombatStats.techniquePower); the
+                // Quincy's drawn arrows are its basic attack, like a sword blow, and are left out.
+                if (!(source.getDirectEntity() instanceof BleachProjectile shot && shot.basic())) {
+                    factor *= CombatStats.techniquePower(Progression.get(player).level());
+                }
             }
             if (Progression.get(player).masked()) {
                 factor *= CombatStats.MASK_DAMAGE_MULTIPLIER;

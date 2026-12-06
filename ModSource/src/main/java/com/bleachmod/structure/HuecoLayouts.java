@@ -210,6 +210,9 @@ final class HuecoLayouts {
             b.set(x, 1, z, HuecoDetail.sekkisekiBricks());
             b.set(x, 2, z, Detail.mask(PIT_TROPHIES[k], in, false));
         }
+        // the pit master watches from the top tier (drawn last)
+        int[] m = Site.PIT_MASTER_SPOT;
+        b.guardHome(m[0], m[1], m[2], Site.PIT_MASTER, true, m[0], m[1], m[2], Site.PIT_MASTER_RADIUS);
     }
 
     /** The champions' masks on the Proving Pit's rim (Entity lane's mask blocks). */
@@ -770,6 +773,8 @@ final class HuecoLayouts {
         // two Adjuchas hold the courtyard
         b.guard(-4, 1, -4, Site.ADJUCHAS);
         b.guard(4, 1, -4, Site.ADJUCHAS);
+        // and an Arrancar keeps the domed chamber, before the chest (added 2026-12-05, drawn last)
+        b.guardHome(0, f + 1, cz + 2, Site.ARRANCAR, true, 0, f + 1, cz, Site.OUTPOST_RADIUS);
     }
 
     // ================================================================ Menos pit (Hueco Mundo caverns)

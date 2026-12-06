@@ -63,6 +63,10 @@ final class NpcMoves {
             case SOUL_REAPER -> 0xFF3A1E;
             case JIDANBO -> 0xC8A070;
             case ARRANCAR -> 0xD8202A;
+            case VISORED_SHINJI -> NpcKind.MASK_CERO_COLOR;
+            case XCUTION_GINJO -> 0xE8F5E0;
+            case QUINCY_WANDERER -> 0xBFE8FF;
+            case PIT_MASTER -> NpcKind.PIT_CERO_COLOR;
             default -> 0xE0162B;
         };
     }
@@ -96,7 +100,17 @@ final class NpcMoves {
             // The eyepatch comes off: his pressure erupts as soon as the release pose ends.
             npc.forcedSignature = phase >= 2 ? 1 : -1;
         }
+        if (k == NpcKind.VISORED_SHINJI) setMask(npc, phase >= 2);
         npc.setNoGravity(k.flies(phase));
+    }
+
+    private static final Identifier MASK_DAMAGE = BleachMod.id("visored_mask_damage");
+    private static final Identifier MASK_SPEED = BleachMod.id("visored_mask_speed");
+
+    /** Shinji's Hollow mask: on means MASK_BONUS more damage and speed. */
+    static void setMask(NpcEntity npc, boolean on) {
+        modifier(npc.getAttribute(Attributes.ATTACK_DAMAGE), MASK_DAMAGE, on ? NpcKind.MASK_BONUS : 0);
+        modifier(npc.getAttribute(Attributes.MOVEMENT_SPEED), MASK_SPEED, on ? NpcKind.MASK_BONUS : 0);
     }
 
     /** Kenpachi's eyepatch: off means +50% damage and speed. */
@@ -290,6 +304,20 @@ final class NpcMoves {
                     ? balaVolley(npc, target) : 0;
             case JIDANBO -> dist <= NpcKind.JIDANBO_SLAM_REACH ? jidanboSlam(npc, target) : 0;
             case SOUL_REAPER -> sees && dist >= NpcKind.SHAKKAHO_MIN && dist <= NpcKind.SHAKKAHO_MAX ? shakkaho(npc, target) : 0;
+            // Shinji: Hado 31 while sealed, a red Cero once the mask is on
+            case VISORED_SHINJI -> npc.phase() >= 2
+                    ? sees && dist >= NpcKind.SHOT_MIN && dist <= NpcKind.SHOT_MAX && !com.bleachmod.combat.CombatHooks.sealed(npc)
+                            ? cero(npc, target, level, channel(npc, target, Anim.A_SPECIAL), false, NpcKind.MASK_CERO_MULT,
+                                    NpcKind.MASK_CERO_COLOR, NpcKind.MASK_CERO_SIZE, NpcKind.MASK_CERO_COOLDOWN)
+                            : 0
+                    : sees && dist >= NpcKind.SHAKKAHO_MIN && dist <= NpcKind.SHAKKAHO_MAX ? shakkaho(npc, target) : 0;
+            case XCUTION_GINJO -> sees && dist >= NpcKind.SHOT_MIN && dist <= NpcKind.GINJO_WAVE_RANGE ? bladeWave(npc, target) : 0;
+            case QUINCY_WANDERER -> sees && dist >= NpcKind.SHOT_MIN && dist <= NpcKind.SHOT_MAX ? heiligVolley(npc, target) : 0;
+            case PIT_MASTER -> sees && dist >= NpcKind.SHOT_MIN && dist <= NpcKind.SHOT_MAX && !SpiritSense.sealed(npc)
+                    && !com.bleachmod.combat.CombatHooks.sealed(npc)
+                    ? cero(npc, target, level, channel(npc, target, Anim.A_SPECIAL), false, NpcKind.PIT_CERO_MULT, NpcKind.PIT_CERO_COLOR,
+                            NpcKind.PIT_CERO_SIZE, NpcKind.PIT_CERO_COOLDOWN)
+                    : 0;
             default -> 0;
         };
     }
@@ -928,10 +956,49 @@ final class NpcMoves {
         return begin(npc, m, NpcKind.SHAKKAHO_COOLDOWN);
     }
 
+    /** Ginjo: the Cross of Scaffold swung at range, a pale crescent of Fullbring (the player's blade wave). */
+    private static int bladeWave(NpcEntity npc, LivingEntity target) {
+        NpcEntity.Move m = quick(npc, target, Anim.A_SPECIAL);
+        m.hit = (n, l, mv) -> {
+            BleachProjectile shot = Projectiles.shootAt(n, ProjectileKind.BRINGER_BLADE, atk(n, NpcKind.GINJO_WAVE_MULT), NpcKind.GINJO_WAVE_SPEED,
+                    mv.target);
+            if (shot != null) {
+                Vec3 from = hand(n);
+                shot.setPos(from.x, from.y, from.z);
+            }
+            CreatureSounds.play(n, CreatureSounds.Cue.BLADE_WAVE);
+        };
+        return begin(npc, m, NpcKind.GINJO_WAVE_COOLDOWN);
+    }
+
+    /** The Quincy: Heilig Pfeil, drawn and loosed one after another from the spirit bow. */
+    private static int heiligVolley(NpcEntity npc, LivingEntity target) {
+        int length = NpcKind.QUICK_HIT + NpcKind.HEILIG_SHOTS * NpcKind.HEILIG_EVERY;
+        NpcEntity.Move m = new NpcEntity.Move(npc, target, Anim.A_SPECIAL, NpcKind.QUICK_HIT, length, false);
+        m.tick = (n, l, mv) -> {
+            if (mv.age < NpcKind.QUICK_HIT || (mv.age - NpcKind.QUICK_HIT) % NpcKind.HEILIG_EVERY != 0 || mv.count >= NpcKind.HEILIG_SHOTS) return;
+            BleachProjectile shot = Projectiles.shootAt(n, ProjectileKind.HEILIG_PFEIL, NpcKind.HEILIG_DAMAGE, NpcKind.HEILIG_SPEED, mv.target);
+            if (shot != null) {
+                Vec3 from = hand(n);
+                shot.setPos(from.x, from.y, from.z);
+            }
+            CreatureSounds.play(n, CreatureSounds.Cue.HEILIG_PFEIL);
+            mv.count++;
+        };
+        return begin(npc, m, NpcKind.HEILIG_COOLDOWN);
+    }
+
     // ------------------------------------------------------------------ ranged extra
 
-    /** Dordoni released: a pale green Cero, his one ranged attack outside the signatures. True if it started. */
+    /**
+     * The odd ranged shot between signatures: Dordoni released, a pale green Cero; the pit master, a Bala volley. True
+     * if it started.
+     */
     static boolean tryShot(NpcEntity npc, LivingEntity target, ServerLevel level) {
+        if (npc.kind() == NpcKind.PIT_MASTER && !SpiritSense.sealed(npc)) {
+            balaVolley(npc, target);
+            return true;
+        }
         if (npc.kind() != NpcKind.PRIVARON_DORDONI || npc.phase() < 2 || SpiritSense.sealed(npc)) return false;
         cero(npc, target, level, channel(npc, target, Anim.A_CAST), false, NpcKind.DORDONI_CERO_MULT, NpcKind.DORDONI_CERO_COLOR,
                 NpcKind.DORDONI_CERO_SIZE, 0);

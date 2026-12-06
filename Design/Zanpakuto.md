@@ -2,9 +2,33 @@
 
 The spec for the nine Zanpakuto a player's Asauchi can become. It extends `Progression.md` (stages, Imprint, keys and costs stay as written there). Appearance notes for the artist are in `Research/ResearchLibrary.md`, section "Zanpakuto roster and Senkaimon".
 
-## How a sword chooses its name (Soul Affinity)
+## Which sword (the Zanpakuto roll)
 
-An Asauchi takes the shape of its wielder's soul. While the Imprint grows, the Asauchi keeps a tally for each spirit. When the Imprint is full (200 by default, server option `asauchiImprintToAwaken`), the spirit with the highest tally becomes the sword. A tie, or an Asauchi with no tallies, falls back to a spirit picked from the player's UUID, so it is always the same for that player.
+Owner's ruling of 2026-12-05: "Add a sub-roll for the Soul Reaper that decides the sword that you get." An Asauchi takes the shape of its wielder's soul, and that shape is rolled once, when the player becomes a Soul Reaper (`combat/SpiritRoll.java`).
+
+- **When.** By any route: the pack's role roll landing on Soul Reaper, binding an Asauchi, `/bleach path soul_reaper`, or a Soul Reaper from before the roll at their next login. The server picks one spirit from every spirit the mod has, by the weights below, and stores it in the player's data (`SoulData.zanpakuto`: saved, synced, kept through death).
+- **What is shown.** In the pack, right after the role's reel has landed (and a short pause to read it), a second, smaller spin on the same Upgrade Arsenal reel lands on the sword, with the nine Shikai icons and the odds as its subtitle. Without Upgrade Arsenal, Bleach's own reveal: the names flicker as a title, slowing down with clicks, then land on the sword in its colour with a chime. Either way a chat line follows: "Your Zanpakuto: Hyorinmaru [13% of Soul Reapers]." A reveal cut short by a logout plays again at the next login.
+- **Awakening.** When the Imprint is full (25 by default, server option `asauchiImprintToAwaken`), the Asauchi becomes the rolled spirit. An Asauchi from loot, a worn-out sword or the Great Forge follows its owner's roll once it is bound. If somehow nothing was rolled yet, it is rolled at that moment.
+- **Changing it.** Only an operator (`/bleach spirit <name>`), a Name Slip, the Reforging Pool, or the Ritual of Surrender (below). Leaving the Soul Reaper path clears it (the Fate Die, `/bleach path`, Upgrade Arsenal's reset); coming back rolls again.
+- **Players from before the roll.** A Soul Reaper who carries a grown sword of their own (inventory, charm slots, cursor or ender chest) keeps it: its spirit is stored with no spin. One past Shikai with neither their sword nor an Asauchi on them waits until the sword turns up. A Soul Reaper whose Asauchi has not awakened is rolled at the next login, with the spin. An Asauchi a Name Slip already named keeps that name.
+
+Weights (`CombatStats.SPIRIT_ROLL_WEIGHTS`; they sum to 100, so each is the percentage). `Balance.md` section 5 puts all nine within 88 to 115% of the average damage, so rarity follows what a Bankai brings beyond damage and how heavy the sword is in the story:
+
+| Spirit | Weight | Why |
+| --- | --- | --- |
+| Ryujin Jakka | 6 | Rarest: raw damage, fire, Zanjitsu Gokui; the Captain-Commander's sword |
+| Zangetsu | 8 | The only Bankai with two passives (speed, long Shunpo) |
+| Senbonzakura | 8 | Two area Bankai techniques that pierce armour |
+| Suzumebachi | 11 | The top Shikai figure (115%) |
+| Zabimaru | 12 | The top Bankai figure (111%) |
+| Hyorinmaru | 13 | Control (freeze, wings) |
+| Shinso | 13 | Range |
+| Benihime | 14 | Sustain (shield, heal) |
+| Sode no Shirayuki | 15 | Control (area freeze), the lowest Bankai figure (91%) |
+
+### Soul Affinity tallies (no longer decide)
+
+Before the roll, the spirit with the highest tally became the sword. The Asauchi still keeps a tally per spirit while the Imprint grows, but it decides nothing; it is kept for later use.
 
 | Spirit | What feeds its tally (+1 each unless noted) |
 | --- | --- |
@@ -20,10 +44,12 @@ An Asauchi takes the shape of its wielder's soul. While the Imprint grows, the A
 
 Rules:
 
-- The tooltip of an Asauchi with Imprint at half the total or more shows a hint line for the leading spirit ("It hums like cold wind"), never the name.
-- **Name Slip** (`name_slip`, uncraftable loot): a paper talisman bearing one spirit's name (stored on the stack). Use it while holding your Asauchi in the other hand to fix the outcome to that spirit. Consumed. This is how a player gets the sword they want.
-- The spirit is stored on the sword stack and never changes afterwards.
-- `/bleach spirit <name>` (game masters) sets the held sword's spirit for testing.
+- The tooltip of the owner's Asauchi with Imprint at half the total or more whispers the rolled spirit ("It whispers of Hyorinmaru...", the name in its colour), then that spirit's hint line ("It hums like cold wind...").
+- **Name Slip** (`name_slip`, uncraftable loot): a paper talisman bearing one spirit's name (stored on the stack). Use it while holding your Asauchi in the other hand to fix the outcome to that spirit; it also becomes the player's rolled spirit. Consumed. This is how a player gets the sword they want instead of the one they rolled.
+- **Ritual of Surrender** (`Progression.md`): giving the sword up rolls a new spirit for the blank Asauchi, never the one given up (as the Fate Die never rolls the same role), with the reveal.
+- **Reforging Pool**: reforging a grown sword with a Name Slip also makes the slip's spirit the player's rolled one.
+- The spirit is stored on the sword stack and never changes afterwards, except by the Reforging Pool.
+- `/bleach spirit <name>` (game masters) sets the player's rolled spirit, and the held sword's spirit if they hold one.
 
 ## Items
 

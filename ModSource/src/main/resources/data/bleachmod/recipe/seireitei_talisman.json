@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:spirit_paper",
+    "bleachmod:spirit_paper",
+    "bleachmod:reishi_crystal",
+    "bleachmod:pine_log",
+    "bleachmod:soul_dirt"
+  ],
+  "result": {
+    "id": "bleachmod:seireitei_talisman"
+  }
+}

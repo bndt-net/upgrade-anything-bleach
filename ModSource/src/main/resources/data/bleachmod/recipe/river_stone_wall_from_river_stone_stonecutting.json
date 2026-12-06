@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:river_stone",
+  "result": {
+    "id": "bleachmod:river_stone_wall"
+  }
+}

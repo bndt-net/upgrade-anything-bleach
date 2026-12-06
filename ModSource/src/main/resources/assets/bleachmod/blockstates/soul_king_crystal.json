@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/soul_king_crystal"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/soul_king_crystal"
+    },
+    "facing=south": {
+      "model": "bleachmod:block/soul_king_crystal"
+    },
+    "facing=west": {
+      "model": "bleachmod:block/soul_king_crystal"
+    }
+  }
+}

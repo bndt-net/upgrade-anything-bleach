@@ -7,9 +7,13 @@ import java.util.function.Predicate;
 import com.bleachmod.BleachMod;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
@@ -23,8 +27,8 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
  * <ul>
  * <li><b>Progress</b> stays here ({@link QuestData}, fed by {@link Quests#trigger}). The pack's goals read it
  * ({@link #progress}); nothing is counted twice.</li>
- * <li><b>Claims</b> are made in the pack's screen. It gives the items; {@link #paid} gives what only this mod can (spirit
- * XP, Kan) and records the claim here too, so a world that later loses Upgrade Arsenal does not offer the reward again.
+ * <li><b>Claims</b> are made in the pack's screen. It gives the path-neutral items; {@link #paid} gives what only this
+ * mod can (the items of the player's path, spirit XP or renown, Kan: {@link QuestRewards}) and records the claim here too, so a world that later loses Upgrade Arsenal does not offer the reward again.
  * The handbook's own Claim is refused.</li>
  * <li><b>Old saves</b>: {@link #reconcile} tells the pack which quests were claimed in the handbook before (it marks
  * them paid without paying), and hands over, once, rewards that were earned but never claimed where the pack already
@@ -37,6 +41,8 @@ public final class PackQuests {
     public static final String MOD = "upgradearsenal";
     /** Shown for a reward handed over by {@link #reconcile}: how many rewards. */
     static final String DELIVERED = "quest.bleachmod.pack.delivered";
+    /** Chat line after a claim in the pack's screen: the items given for the player's path. */
+    static final String PATH_ITEMS = "quest.bleachmod.pack.path_items";
 
     private static volatile boolean active;
 
@@ -81,8 +87,9 @@ public final class PackQuests {
     }
 
     /**
-     * The pack's screen has just paid this quest's items: records the claim here and pays the quest's spirit XP and Kan.
-     * Does nothing the second time.
+     * The pack's screen has just paid this quest's path-neutral items ({@link QuestRewards#neutral}): records the claim
+     * here and pays everything that depends on the player's path, which the pack's screen cannot know: the items that
+     * change with the path ({@link QuestRewards#pathItems}), spirit XP or renown, and Kan. Does nothing the second time.
      *
      * @return whether anything was paid
      */
@@ -91,9 +98,30 @@ public final class PackQuests {
         if (!data.claimed.add(quest.id())) {
             return false;
         }
+        List<QuestBook.Reward> gear = QuestRewards.pathItems(quest, QuestRewards.pathOf(player));
+        Quests.giveAll(player, quest, gear);
         Quests.payBonus(player, quest);
+        if (!gear.isEmpty()) {
+            player.sendSystemMessage(Component.translatable(PATH_ITEMS, names(gear)).withStyle(ChatFormatting.GOLD));
+        }
         Quests.sync(player);
         return true;
+    }
+
+    /** "2 x Quincy Tunic, 1 x Shunko Wraps": the items a claim in the pack's screen gave for the player's path. */
+    private static Component names(List<QuestBook.Reward> rewards) {
+        MutableComponent out = Component.empty();
+        for (int i = 0; i < rewards.size(); i++) {
+            QuestBook.Reward r = rewards.get(i);
+            Identifier id = Identifier.tryParse(r.item());
+            if (i > 0) {
+                out.append(", ");
+            }
+            out.append(r.count() + " x ");
+            out.append(id != null && BuiltInRegistries.ITEM.containsKey(id)
+                    ? new ItemStack(BuiltInRegistries.ITEM.getValue(id)).getHoverName() : Component.literal(r.item()));
+        }
+        return out;
     }
 
     /**
@@ -123,6 +151,7 @@ public final class PackQuests {
                 data.claimed.add(quest.id()); // first, so nothing that happens while paying can pay it again
                 Quests.payItems(player, quest);
                 Quests.payBonus(player, quest);
+                QuestRewards.payInsight(player, quest);
                 delivered++;
             }
         }

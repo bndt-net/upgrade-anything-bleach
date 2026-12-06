@@ -47,6 +47,7 @@ public final class StructureInit {
         PIECES.register(modBus);
         SiteApart.init(modBus);
         StructureBlocks.init(modBus);
+        Talismans.init(modBus);
     }
 
     private StructureInit() {

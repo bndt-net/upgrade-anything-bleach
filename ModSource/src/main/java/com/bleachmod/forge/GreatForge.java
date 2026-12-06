@@ -108,6 +108,14 @@ public final class GreatForge {
 
     /** True if the structure is complete in some rotation. */
     public static boolean complete(net.minecraft.world.level.BlockGetter level, BlockPos heart) {
+        return rotation(level, heart) >= 0;
+    }
+
+    /**
+     * The rotation (0..3, quarter turns clockwise seen from above: 0 hearth north, 1 east, 2 south, 3 west) in which the
+     * structure is complete, or -1 if it is complete in none.
+     */
+    public static int rotation(net.minecraft.world.level.BlockGetter level, BlockPos heart) {
         rotations:
         for (int r = 0; r < 4; r++) {
             for (Part part : PARTS) {
@@ -115,9 +123,9 @@ public final class GreatForge {
                     continue rotations;
                 }
             }
-            return true;
+            return r;
         }
-        return false;
+        return -1;
     }
 
     /** The name of what belongs at a fault: the block, or "empty space" for the chimney gap. */

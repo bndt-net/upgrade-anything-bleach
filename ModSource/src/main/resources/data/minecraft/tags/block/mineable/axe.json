@@ -47,6 +47,17 @@
     "bleachmod:andon",
     "bleachmod:tansu",
     "bleachmod:scroll_shelf",
-    "bleachmod:sake_barrel"
+    "bleachmod:sake_barrel",
+    "bleachmod:vermilion_planks",
+    "bleachmod:vermilion_pillar",
+    "bleachmod:black_lacquer_planks",
+    "bleachmod:cedar_log",
+    "bleachmod:cedar_planks",
+    "bleachmod:maple_log",
+    "bleachmod:taiko_drum",
+    "bleachmod:sword_rack",
+    "bleachmod:shishi_odoshi",
+    "bleachmod:byobu_screen",
+    "bleachmod:surrender_altar"
   ]
 }

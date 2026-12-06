@@ -1,0 +1,576 @@
+From d34bdb7f12df1c47b42ac67af61e9f2296554d81 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 15:46:12 -0800
+Subject: [PATCH 43/53] Awakening Insight: a +1 skill point item from Domain
+ Pouches and bosses
+
+New item upgradearsenal:awakening_insight (foil, used up): +1 skill point. On an
+outside awakening path the point goes to that path's handler, registered with
+AwakenPaths.skillPoints(id, handler); otherwise it is one of our bonus points.
+
+Drops: a separate Domain Pouch roll of min(0.36, 0.04 + 0.04 x difficulty)
+(I 8%, IV 20%, VII 32%, VIII 36%), shown as its own result in the roll; and a
+10% chance from UA bosses killed by a player outside Domains (named bosses,
+boss-family creatures from Trial Seals and lair altars, lair bosses, Hunter
+quest bosses, anything with the UA boss tag). Domain mobs still drop nothing.
+
+Drawn texture (tools/awakening_insight/draw.py), lang, guide entries, and
+self-tests for the item, the outside-path hook and the odds.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/Artifacts.java    |   7 ++
+ .../java/com/upgradearsenal/AwakenPaths.java  |  44 +++++++++
+ .../com/upgradearsenal/AwakeningInsight.java  |  88 ++++++++++++++++++
+ .../com/upgradearsenal/DomainPouches.java     |  17 +++-
+ .../com/upgradearsenal/DomainRewards.java     |   5 +-
+ .../java/com/upgradearsenal/DomainTest.java   |  77 ++++++++++++++-
+ .../assets/upgradearsenal/guide/sources.json  |   9 ++
+ .../assets/upgradearsenal/guide/topics.json   |   5 +-
+ .../items/awakening_insight.json              |   6 ++
+ .../assets/upgradearsenal/lang/en_us.json     |   1 +
+ .../models/item/awakening_insight.json        |   6 ++
+ .../textures/item/awakening_insight.png       | Bin 0 -> 299 bytes
+ tools/awakening_insight/draw.py               |  71 ++++++++++++++
+ 13 files changed, 329 insertions(+), 7 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/AwakeningInsight.java
+ create mode 100644 src/main/resources/assets/upgradearsenal/items/awakening_insight.json
+ create mode 100644 src/main/resources/assets/upgradearsenal/models/item/awakening_insight.json
+ create mode 100644 src/main/resources/assets/upgradearsenal/textures/item/awakening_insight.png
+ create mode 100644 tools/awakening_insight/draw.py
+
+diff --git a/src/main/java/com/upgradearsenal/Artifacts.java b/src/main/java/com/upgradearsenal/Artifacts.java
+index 1c40c2d..7717838 100644
+--- a/src/main/java/com/upgradearsenal/Artifacts.java
++++ b/src/main/java/com/upgradearsenal/Artifacts.java
+@@ -95,6 +95,12 @@ public final class Artifacts {
+     public static final DeferredItem<DomainPouchItem> POUCH_ITEM = ITEMS.registerItem("domain_pouch", DomainPouchItem::new,
+             p -> p.stacksTo(16).rarity(Rarity.EPIC));
+ 
++    /** One skill point, used up (AwakeningInsight). In this register so the Upgrader never sells skill points. */
++    public static final DeferredItem<AbilityItem> INSIGHT = ITEMS.registerItem("awakening_insight",
++            p -> new AbilityItem(p, ModItems.spec().ability(20, AwakeningInsight::use).foil()
++                    .tip("Your power understood a little better", "Right-click: +1 skill point (used up)",
++                            "Sometimes in Domain Pouches and from bosses")), p -> p.stacksTo(16).rarity(Rarity.EPIC).fireResistant());
++
+     public static ArtifactItem piece(String set, ArtifactSlot slot) {
+         List<DeferredItem<ArtifactItem>> list = PIECES.get(set);
+         return list == null ? null : list.get(slot.ordinal()).get();
+@@ -119,6 +125,7 @@ public final class Artifacts {
+         NeoForge.EVENT_BUS.register(ArtifactQuirks.class);
+         Stats.register(ArtifactStats.INSTANCE);
+         NeoForge.EVENT_BUS.register(ArtifactRelics.class);
++        NeoForge.EVENT_BUS.register(AwakeningInsight.class);
+         Stats.register(ArtifactRelics.INSTANCE);
+         RollLuck.luck = ArtifactRelics::luck;
+     }
+diff --git a/src/main/java/com/upgradearsenal/AwakenPaths.java b/src/main/java/com/upgradearsenal/AwakenPaths.java
+index ce9d035..7bf1122 100644
+--- a/src/main/java/com/upgradearsenal/AwakenPaths.java
++++ b/src/main/java/com/upgradearsenal/AwakenPaths.java
+@@ -317,6 +317,50 @@ public final class AwakenPaths {
+         }
+     }
+ 
++    private static final Map<String, java.util.function.BiConsumer<ServerPlayer, Integer>> SKILL_POINTS = new LinkedHashMap<>();
++
++    /**
++     * Server only: skill points our items give to this outside path's holder (one who holds none of ours), such as an
++     * Awakening Insight. Without a handler the point is banked as one of ours ({@code PlayerData.bonusPoints}), as for
++     * everyone else. With one, it reaches the handler as (player, points) instead, and the other mod turns it into its
++     * own progress. Only JDK and Minecraft types, so it can be registered by reflection, like {@link #renown}.
++     */
++    public static synchronized void skillPoints(String id, java.util.function.BiConsumer<ServerPlayer, Integer> handler) {
++        if (id == null || id.isEmpty() || handler == null) return;
++        SKILL_POINTS.put(id, handler);
++    }
++
++    /**
++     * Hands skill points to the handler of the player's outside path. True when a handler took them (the caller then
++     * gives nothing of ours); false when the player holds one of our paths, no outside path, or one without a handler.
++     */
++    static boolean skillPointsTo(ServerPlayer p, int points) {
++        java.util.function.BiConsumer<ServerPlayer, Integer> h;
++        synchronized (AwakenPaths.class) {
++            if (SKILL_POINTS.isEmpty() || points <= 0) return false;
++        }
++        if (!PlayerData.get(p).path.isEmpty()) return false;
++        String o = outside(p);
++        if (o.isEmpty()) return false;
++        synchronized (AwakenPaths.class) {
++            h = SKILL_POINTS.get(o);
++        }
++        if (h == null) return false;
++        try {
++            h.accept(p, points);
++            return true;
++        } catch (RuntimeException e) {
++            UpgradeArsenal.LOG.error("Awakening: skill points for path {} failed", o, e);
++            return false;
++        }
++    }
++
++    /** Self-test only: forgets a path registered by the test, with its skill-point handler. */
++    static synchronized void forgetForTest(String id) {
++        PATHS.remove(id);
++        SKILL_POINTS.remove(id);
++    }
++
+     private static final Map<String, java.util.function.ToDoubleFunction<ServerPlayer>> SIGHT = new LinkedHashMap<>();
+ 
+     /**
+diff --git a/src/main/java/com/upgradearsenal/AwakeningInsight.java b/src/main/java/com/upgradearsenal/AwakeningInsight.java
+new file mode 100644
+index 0000000..5bd216a
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/AwakeningInsight.java
+@@ -0,0 +1,88 @@
++package com.upgradearsenal;
++
++import net.minecraft.ChatFormatting;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
++import net.minecraft.world.entity.boss.wither.WitherBoss;
++import net.minecraft.world.item.ItemStack;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.neoforge.common.util.FakePlayer;
++import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
++
++/**
++ * Awakening Insight: one skill point, used up. Found in Domain Pouches ({@link #pouchChance}) and dropped now and then
++ * by the mod's own bosses killed outside a Domain ({@link #BOSS_CHANCE}). The point goes to an outside path's own
++ * handler when it has one ({@link AwakenPaths#skillPointsTo}), else it is banked as one of ours
++ * ({@code PlayerData.bonusPoints}), like Hunter's Insight. COMMON class.
++ */
++public final class AwakeningInsight {
++    private AwakeningInsight() {}
++
++    /** Chance that a boss of the mod drops one, killed by a player outside a Domain. */
++    public static final double BOSS_CHANCE = 0.10;
++    /** Domain Pouch: min(POUCH_CAP, POUCH_BASE + POUCH_PER_DIFFICULTY x difficulty), its own roll. */
++    public static final float POUCH_BASE = 0.04f;
++    public static final float POUCH_PER_DIFFICULTY = 0.04f;
++    public static final float POUCH_CAP = 0.36f;
++    public static final int RGB = 0xC8A0FF;
++
++    /** I 8%, II 12%, III 16%, IV 20%, V 24%, VI 28%, VII 32%, VIII 36%. */
++    public static float pouchChance(int difficulty) {
++        return Math.min(POUCH_CAP, POUCH_BASE + POUCH_PER_DIFFICULTY * Math.max(1, Math.min(DomainRewards.MAX, difficulty)));
++    }
++
++    public static ItemStack stack(int n) {
++        return new ItemStack(Artifacts.INSIGHT.get(), n);
++    }
++
++    /** The item's use: +1 skill point (to the outside path's handler if it takes it), the item used up. */
++    static boolean use(ServerLevel l, ServerPlayer p, ItemStack stack) {
++        if (AwakenPaths.skillPointsTo(p, 1)) {
++            U.tell(p, "Your awakening deepens: +1 skill point.", ChatFormatting.LIGHT_PURPLE);
++        } else {
++            PlayerData d = PlayerData.get(p);
++            d.bonusPoints++;
++            U.tell(p, "Your awakening deepens: +1 skill point (" + Progress.points(d) + " to spend).", ChatFormatting.LIGHT_PURPLE);
++            Net.sync(p);
++        }
++        if (!p.isCreative()) stack.shrink(1);
++        Vfx.world(l, Vfx.RING, p.position().add(0, 0.06, 0), null, 2f, 14, RGB, 0xFFE58A, null);
++        Vfx.world(l, Vfx.PILLAR, p.position(), null, 0.6f, 14, RGB, 0xFFFFFF, null);
++        Fx.sound(l, p.position(), SoundEvents.PLAYER_LEVELUP, 0.8f, 1.2f);
++        Fx.sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 0.8f);
++        return true;
++    }
++
++    /**
++     * A boss of this mod outside a Domain: a boss-tagged mob of ours or a vanilla type we made a boss (named bosses,
++     * cursed-spirit and disaster bosses, Trial Seal and lair-altar bosses, arc bosses, Hunter x Hunter bosses, Dabura,
++     * a wild Mahoraga), or a lair-altar boss. Not another mod's boss, not the Ender Dragon or the Wither, not a Domain
++     * mob, not a prop, minion or ally.
++     */
++    static boolean eligible(LivingEntity e) {
++        var tags = e.entityTags();
++        if (tags.contains(DomainRun.TAG) || tags.contains(Creatures.PROP_TAG) || tags.contains(Foes.MINION_TAG) || tags.contains(U.ALLY_TAG)) return false;
++        if (e instanceof EnderDragon || e instanceof WitherBoss) return false;
++        String ns = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace();
++        if (!ns.equals(UpgradeArsenal.MODID) && !ns.equals("minecraft")) return false;
++        return Scaling.isBoss(e) || tags.contains(Lairs.TAG) || tags.contains(HxhQuest.BOSS_TAG);
++    }
++
++    static boolean rollBoss(RandomSource r) {
++        return r.nextDouble() < BOSS_CHANCE;
++    }
++
++    @SubscribeEvent
++    public static void onDrops(LivingDropsEvent event) {
++        LivingEntity dead = event.getEntity();
++        if (!(dead.level() instanceof ServerLevel l) || !eligible(dead)) return;
++        ServerPlayer p = Ascension.killer(dead, event.getSource().getEntity());
++        if (p == null || p instanceof FakePlayer || !rollBoss(l.getRandom())) return;
++        Foes.drop(event, l, stack(1));
++        U.tell(p, "An Awakening Insight falls from " + dead.getName().getString() + ".", ChatFormatting.LIGHT_PURPLE);
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/DomainPouches.java b/src/main/java/com/upgradearsenal/DomainPouches.java
+index 20837e4..5318c2e 100644
+--- a/src/main/java/com/upgradearsenal/DomainPouches.java
++++ b/src/main/java/com/upgradearsenal/DomainPouches.java
+@@ -32,7 +32,7 @@ public final class DomainPouches {
+ 
+     /** Ticks the reels spin before the first piece comes out. */
+     static final int SPIN = 24;
+-    /** Ticks between two pieces. Two to six pieces: 2.0 to 3.4 seconds in all (three or four, the usual: 2.3 to 2.7). */
++    /** Ticks between two pieces. Two to seven pieces: 2.0 to 3.7 seconds in all (three or four, the usual: 2.3 to 2.7). */
+     static final int POP = 7;
+     /** Ticks the result stays on the reels after the last piece. */
+     static final int TAIL = 8;
+@@ -159,15 +159,23 @@ public final class DomainPouches {
+     private static void pop(ServerLevel l, ServerPlayer p, Opening o, ItemStack s, Vec3 at) {
+         ArtifactData d = s.get(Artifacts.DATA.get());
+         boolean relic = s.getItem() instanceof ArtifactRelicItem;
+-        int rank = d != null ? d.rank() : 1;
+-        int rgb = relic ? GOLD : d != null ? ArtifactItem.rankRgb(rank) : s.is(Artifacts.VOW.get()) ? 0xD58CFF : 0xB0B0B0;
+-        o.a = o.b = o.c = relic ? 7 : d != null ? rank : 1 + l.getRandom().nextInt(9);
++        boolean insight = s.is(Artifacts.INSIGHT.get());
++        int rank = d != null ? d.rank() : insight ? 4 : 1;
++        int rgb = relic ? GOLD : insight ? AwakeningInsight.RGB : d != null ? ArtifactItem.rankRgb(rank) : s.is(Artifacts.VOW.get()) ? 0xD58CFF : 0xB0B0B0;
++        o.a = o.b = o.c = relic ? 7 : insight ? 3 : d != null ? rank : 1 + l.getRandom().nextInt(9);
+         Vfx.world(l, Vfx.BURST, at, null, relic ? 1.6f : 0.5f + 0.15f * rank, 8, rgb, WHITE, null);
+         Vfx.world(l, Vfx.RING, at.add(0, -0.3, 0), null, 0.6f + 0.15f * rank, 8, rgb, WHITE, null);
+         Fx.sound(l, at, SoundEvents.NOTE_BLOCK_BELL.value(), 1f, TechC.note(12 + 4 * Math.min(4, rank - 1)));
+         Fx.sound(l, at, SoundEvents.ITEM_PICKUP, 0.6f, 0.8f + 0.1f * rank);
+         if (d != null && rank >= 4) Fx.sound(l, at, SoundEvents.NOTE_BLOCK_PLING.value(), 1f, TechC.note(14 + 2 * rank));
+         if (relic) jackpot(l, p, s);
++        if (insight) {
++            // its own result: a violet pillar, the level-up chime and a title of its own
++            Vfx.world(l, Vfx.PILLAR, p.position(), null, 0.7f, 20, rgb, 0xFFE58A, null);
++            Fx.sound(l, at, SoundEvents.PLAYER_LEVELUP, 0.9f, 1.5f);
++            Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.9f);
++            U.title(p, Component.literal("INSIGHT").withColor(rgb), Component.literal("3  3  3   |   Awakening Insight: +1 skill point").withColor(0xE8DAFF), 2, 30, 10);
++        }
+         DomainRewards.giveOne(p, s);
+     }
+ 
+@@ -198,6 +206,7 @@ public final class DomainPouches {
+             ItemStack last = o.items.get(o.given - 1);
+             ArtifactData d = last.get(Artifacts.DATA.get());
+             if (last.getItem() instanceof ArtifactRelicItem) out.append(Component.literal("JACKPOT! ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
++            if (last.is(Artifacts.INSIGHT.get())) out.append(Component.literal("INSIGHT! ").withColor(AwakeningInsight.RGB).withStyle(ChatFormatting.BOLD));
+             out.append(Component.literal(last.getHoverName().getString() + (d == null ? "" : " " + "★".repeat(d.rank())))
+                     .withColor(d == null ? 0xCCCCCC : ArtifactItem.rankRgb(d.rank())));
+         }
+diff --git a/src/main/java/com/upgradearsenal/DomainRewards.java b/src/main/java/com/upgradearsenal/DomainRewards.java
+index d2ade5b..5888aab 100644
+--- a/src/main/java/com/upgradearsenal/DomainRewards.java
++++ b/src/main/java/com/upgradearsenal/DomainRewards.java
+@@ -97,6 +97,8 @@ public final class DomainRewards {
+         if (r.nextFloat() < relicChance(difficulty)) out.add(ArtifactRelics.roll(r, difficulty >= 7 ? 3 : difficulty >= 4 ? 2 : 1));
+         // very rarely, at the top ranks only: a Fortune relic
+         if (difficulty >= 7 && r.nextFloat() < 0.03f * (difficulty - 6)) out.add(ArtifactRelics.make("star_of_providence", ArtifactRelics.MAX_GRADE));
++        // its own roll, last (earlier draws, and so the rolls of a given seed, are as before): a skill point
++        if (r.nextFloat() < AwakeningInsight.pouchChance(difficulty)) out.add(AwakeningInsight.stack(1));
+         return out;
+     }
+ 
+@@ -114,6 +116,7 @@ public final class DomainRewards {
+         if (d >= 4) out.add("Binding Vow Seal: " + Math.round(Math.min(1f, 0.08f * d) * 100) + "%");
+         out.add("Carried relic: " + Math.round(relicChance(d) * 100) + "% (grade " + (d >= 7 ? "III" : d >= 4 ? "II" : "I") + ")");
+         if (d >= 7) out.add("Star of Providence: " + Math.round(0.03f * (d - 6) * 100) + "%");
++        out.add("Awakening Insight (+1 skill point): " + Math.round(AwakeningInsight.pouchChance(d) * 100) + "%");
+         return out;
+     }
+ 
+@@ -123,7 +126,7 @@ public final class DomainRewards {
+         ArtifactData d = s.get(Artifacts.DATA.get());
+         String stars = d == null ? "" : " " + "★".repeat(d.rank());
+         U.tell(p, "  + " + (s.getCount() > 1 ? s.getCount() + "x " : "") + name + stars,
+-                d == null ? (s.getItem() instanceof ArtifactRelicItem ? ChatFormatting.YELLOW : ChatFormatting.GRAY) : ArtifactItem.rankColor(d.rank()));
++                d == null ? (s.getItem() instanceof ArtifactRelicItem ? ChatFormatting.YELLOW : s.is(Artifacts.INSIGHT.get()) ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY) : ArtifactItem.rankColor(d.rank()));
+         DomainPouches.give(p, s.copy());
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/DomainTest.java b/src/main/java/com/upgradearsenal/DomainTest.java
+index 0d182ed..b6e45dd 100644
+--- a/src/main/java/com/upgradearsenal/DomainTest.java
++++ b/src/main/java/com/upgradearsenal/DomainTest.java
+@@ -38,6 +38,9 @@ final class DomainTest {
+             pouchItem(l, p);
+             pouchLogout(l, p);
+             clearReward(l, p);
++            insightItem(l, p);
++            insightOutside(l, p);
++            insightOdds(l, p);
+         } finally {
+             DomainPouches.OPENING.clear();
+             var inv = p.getInventory();
+@@ -150,7 +153,7 @@ final class DomainTest {
+         }
+         int ticks = DomainPouches.SPIN + 1 + runOut(p);
+         got.addAll(takeAll(p));
+-        boolean timing = ticks >= 40 && ticks <= 72;
++        boolean timing = ticks >= 40 && ticks <= 74;
+         check("pouch roll fixed random", started && early == 0 && first == 1 && same(got, want) && timing,
+                 "spin " + early + " then " + first + "; " + ticks + " ticks; " + names(got));
+     }
+@@ -196,6 +199,78 @@ final class DomainTest {
+                 "1 out before, " + (got.size() - 1) + " given at logout; " + names(got));
+     }
+ 
++    /** Awakening Insight: +1 skill point of ours, used up. */
++    static void insightItem(ServerLevel l, ServerPlayer p) {
++        PlayerData d = PlayerData.get(p);
++        int before = d.bonusPoints;
++        ItemStack stack = AwakeningInsight.stack(2);
++        boolean fired = ((AbilityItem) Artifacts.INSIGHT.get()).fire(l, p, stack);
++        check("insight gives a point", fired && d.bonusPoints == before + 1 && stack.getCount() == 1,
++                "bonus points " + before + " -> " + d.bonusPoints + ", " + stack.getCount() + " left of 2");
++        d.bonusPoints = before;
++    }
++
++    /** On an outside path with a skill-point handler the point goes to the handler, not to us. */
++    static void insightOutside(ServerLevel l, ServerPlayer p) {
++        PlayerData d = PlayerData.get(p);
++        String path = d.path, outside = d.outside;
++        int before = d.bonusPoints;
++        int[] got = {0};
++        String id = "selftest_insight";
++        try {
++            AwakenPaths.register(id, "Self-test", List.of("test"), 0xFFFFFF, "minecraft:stone", x -> false, x -> {}, x -> {});
++            AwakenPaths.skillPoints(id, (who, n) -> got[0] += n);
++            d.path = "";
++            d.outside = id;
++            ItemStack stack = AwakeningInsight.stack(1);
++            ((AbilityItem) Artifacts.INSIGHT.get()).fire(l, p, stack);
++            boolean routed = got[0] == 1 && d.bonusPoints == before && stack.isEmpty();
++            // one of our paths: the handler is not asked
++            d.path = "energy";
++            boolean ours = !AwakenPaths.skillPointsTo(p, 1) && got[0] == 1;
++            check("insight outside path hook", routed && ours, "handler got " + got[0] + ", our bonus points " + before + " -> " + d.bonusPoints
++                    + ", with one of our paths the handler is skipped " + ours);
++        } finally {
++            AwakenPaths.forgetForTest(id);
++            d.path = path;
++            d.outside = outside;
++            d.bonusPoints = before;
++        }
++    }
++
++    /** Pouch odds min(0.36, 0.04 + 0.04 x difficulty) by table and over many rolls; bosses one in ten; who counts as a boss. */
++    static void insightOdds(ServerLevel l, ServerPlayer p) {
++        float[] want = {0, 0.08f, 0.12f, 0.16f, 0.20f, 0.24f, 0.28f, 0.32f, 0.36f};
++        boolean table = true;
++        for (int d = 1; d <= 8; d++) table &= Math.abs(AwakeningInsight.pouchChance(d) - want[d]) < 1e-5f;
++        DomainKind k = DomainKind.values()[0];
++        StringBuilder sb = new StringBuilder();
++        boolean rates = true;
++        for (int d : new int[] {1, 4, 7, 8}) {
++            RandomSource r = RandomSource.create(555 + d);
++            int n = 4000, hits = 0;
++            for (int i = 0; i < n; i++) for (ItemStack s : DomainRewards.roll(k, 0, d, r)) if (s.is(Artifacts.INSIGHT.get())) hits++;
++            double rate = hits / (double) n;
++            rates &= Math.abs(rate - want[d]) < 0.025;
++            sb.append(DomainRewards.ROMAN[d]).append(String.format(" %.3f ", rate));
++        }
++        check("insight pouch odds", table && rates, "I 8% IV 20% VII 32% VIII 36%; measured " + sb);
++        RandomSource r = RandomSource.create(4242);
++        int hits = 0, n = 20000;
++        for (int i = 0; i < n; i++) if (AwakeningInsight.rollBoss(r)) hits++;
++        net.minecraft.world.entity.monster.zombie.Zombie z = EntityTypes.ZOMBIE.create(l, EntitySpawnReason.MOB_SUMMONED);
++        boolean plain = AwakeningInsight.eligible(z);
++        z.addTag(Mobs.BOSS_TAG);
++        boolean boss = AwakeningInsight.eligible(z);
++        z.addTag(DomainRun.TAG);
++        boolean domain = AwakeningInsight.eligible(z);
++        z.discard();
++        StringBuilder list = new StringBuilder();
++        for (String id : Bosses.ids()) list.append(id).append(' ');
++        check("insight boss drop", Math.abs(hits / (double) n - AwakeningInsight.BOSS_CHANCE) < 0.006 && !plain && boss && !domain,
++                String.format("%.3f over %d kills; plain zombie %s, boss-tagged %s, in a Domain %s; named bosses: %s", hits / (double) n, n, plain, boss, domain, list));
++    }
++
+     /** A clear: every participant (one who fell, one offline) gets the clear renown, a reward to choose and the cooldown. */
+     static void clearReward(ServerLevel l, ServerPlayer p) {
+         int[] want = {0, 28, 50, 95, 150, 205, 230, 275, 320};
+diff --git a/src/main/resources/assets/upgradearsenal/guide/sources.json b/src/main/resources/assets/upgradearsenal/guide/sources.json
+index 87cf095..1fb4e44 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/sources.json
++++ b/src/main/resources/assets/upgradearsenal/guide/sources.json
+@@ -2687,6 +2687,15 @@
+         "Sometimes won in Domains of difficulty IV or higher.|upgradearsenal:domain_gate|topic:domains"
+       ]
+     },
++    {
++      "match": "awakening_insight",
++      "chapter": "progression",
++      "group": "Levels",
++      "from": [
++        "Sometimes in a Domain Pouch (8% at I up to 36% at VIII).|upgradearsenal:domain_gate|topic:domains",
++        "Dropped by bosses of this pack one time in ten, killed outside a Domain.|minecraft:wither_skeleton_skull|topic:leveling"
++      ]
++    },
+     {
+       "match": "domain_pouch",
+       "chapter": "artifacts",
+diff --git a/src/main/resources/assets/upgradearsenal/guide/topics.json b/src/main/resources/assets/upgradearsenal/guide/topics.json
+index f8229f6..bb3e92e 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/topics.json
++++ b/src/main/resources/assets/upgradearsenal/guide/topics.json
+@@ -419,6 +419,8 @@
+         "- Levels run from 0 to 30. Level n needs 30 x n x n renown: level 10 is 3,000, level 20 is 12,000, level 30 is 27,000.",
+         "- Grades: Grade 4 up to level 4, Grade 3 from 5, Grade 2 from 10, Grade 1 from 16, Special Grade from 24.",
+         "- Every level gives one skill point, and you begin with one. Each Ascension adds five more for good.",
++        "@items awakening_insight",
++        "An Awakening Insight is one more skill point: use it and it is gone. Bosses of this pack drop one now and then (one in ten, killed outside a Domain), and Domain Pouches hold one at 8% (I) up to 36% (VIII). On a path of another mod that takes skill points, the point goes to that path.",
+         "- Monsters of other mods and vanilla pay little, and from level 10 only one kill in three pays at all.",
+         "@items reversal_talisman",
+         "A Reversal Talisman forgets every node you learned and gives all the points back; use it twice within five seconds (or sneak and use it). It does not change your path.",
+@@ -2176,6 +2178,7 @@
+         "- Clear renown, to every one of them: I 28, II 50, III 95, IV 150, V 205, VI 230, VII 275, VIII 320. Kills in the trial pay their usual renown on top.",
+         "- Each player then picks ONE of the Domain's two sets and gets a Domain Pouch of it (at their feet when the inventory is full). Use the pouch to open it: the reels spin like Idle Death Gamble's and the pieces come out one by one, coloured by their stars; a carried relic hits the jackpot. Its tooltip lists the odds. One pouch opens at a time; logging out mid-roll gives you the rest at once.",
+         "- A pouch holds 1 artifact of the chosen set at I and II, 1 or 2 (even odds) at III to V, 2 at VI to VIII, plus 2 x difficulty to 2 x difficulty + 2 Sealed Remnant. From IV a Binding Vow Seal at 8% per difficulty (32% at IV, 64% at VIII). At VII and VIII a Star of Providence at 3% and 6%.",
++        "- An Awakening Insight (+1 skill point), a roll of its own: 4% plus 4% per difficulty, at most 36% (I 8%, II 12%, III 16%, IV 20%, V 24%, VI 28%, VII 32%, VIII 36%).",
+         "- Stars by difficulty: I 1★ 60%, 2★ 40%. II 1★ 10%, 2★ 55%, 3★ 35%. III 2★ 30%, 3★ 55%, 4★ 15%. IV 3★ 50%, 4★ 45%, 5★ 5%. V 3★ 20%, 4★ 60%, 5★ 20%. VI 4★ 60%, 5★ 40%. VII 4★ 40%, 5★ 60%. VIII 4★ 20%, 5★ 80%.",
+         "- The waves and the guardian drop nothing (experience only): the pouch is a Domain's only loot. It may hold a carried relic: 14% at I, 4% more each difficulty, at most 31% (I 14%, II 18%, III 22%, IV 26%, V 30%, VI to VIII 31%).",
+         "- After a clear, the Domain recovers for 8 minutes for everyone who was in it: until then you cannot open a new trial there (a Binding Vow Seal skips the wait), but you can still join someone else's and win a pouch. The walls of a Domain can never be broken.",
+@@ -2195,7 +2198,7 @@
+         "- Starlit Stage: Twenty-Four Frames or Star Chart Charm.",
+         "- Demon Gate Bastion: Demon Realm Sigil or Veil Warden.",
+         "- Thread Loom: Cradle Threadwork or Zetsu Shroud.",
+-        "@items domain_gate domain_pouch binding_vow_seal"
++        "@items domain_gate domain_pouch binding_vow_seal awakening_insight"
+       ]
+     },
+     {
+diff --git a/src/main/resources/assets/upgradearsenal/items/awakening_insight.json b/src/main/resources/assets/upgradearsenal/items/awakening_insight.json
+new file mode 100644
+index 0000000..77b36b7
+--- /dev/null
++++ b/src/main/resources/assets/upgradearsenal/items/awakening_insight.json
+@@ -0,0 +1,6 @@
++{
++  "model": {
++    "type": "minecraft:model",
++    "model": "upgradearsenal:item/awakening_insight"
++  }
++}
+diff --git a/src/main/resources/assets/upgradearsenal/lang/en_us.json b/src/main/resources/assets/upgradearsenal/lang/en_us.json
+index c3cc3bc..84a8296 100644
+--- a/src/main/resources/assets/upgradearsenal/lang/en_us.json
++++ b/src/main/resources/assets/upgradearsenal/lang/en_us.json
+@@ -1601,6 +1601,7 @@
+   "item.upgradearsenal.sealed_remnant": "Sealed Remnant",
+   "item.upgradearsenal.binding_vow_seal": "Binding Vow Seal",
+   "item.upgradearsenal.domain_pouch": "Domain Pouch",
++  "item.upgradearsenal.awakening_insight": "Awakening Insight",
+   "screen.upgradearsenal.artifacts": "Artifacts",
+   "screen.upgradearsenal.domain": "Domain Gate",
+   "screen.upgradearsenal.domain_reward": "Domain Reward",
+diff --git a/src/main/resources/assets/upgradearsenal/models/item/awakening_insight.json b/src/main/resources/assets/upgradearsenal/models/item/awakening_insight.json
+new file mode 100644
+index 0000000..c0d8afd
+--- /dev/null
++++ b/src/main/resources/assets/upgradearsenal/models/item/awakening_insight.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "upgradearsenal:item/awakening_insight"
++  }
++}
+diff --git a/src/main/resources/assets/upgradearsenal/textures/item/awakening_insight.png b/src/main/resources/assets/upgradearsenal/textures/item/awakening_insight.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..63f3a5101ef65af44759dc777c73d652a8257566
+GIT binary patch
+literal 299
+zcmV+`0o4A9P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0002;Nkl<Zc${Nk
+zpe6Wl?f-v5Y8Y`zNbzaFH9z}w1E)Hiny;<;|9@HD8!(M*7`p42uxZ{i=Q^B!;mBKt
+z7=t+|E&>4oEk;HR1Ei2NgES%oY=(dUBeLeFw^A6MpIU<5UknTk8#X;*XjvtK875Ll
+zeujfLs}L9p%IuE(_fzRX2@@t{gCZviGcdee4aU++bzlqzATb<(1(~xv|1Cr0#85E%
+z={+O~VTc$uz({ErFrtS=Pr?y6|H6eEaQ2O7Cm7DWnu8I5jOez&41s9|X#@dmnn3^@
+xh{$Okq^M+p4N;o0x&YZF$cExlM>0Uqp#Zayr%{w@R;>U4002ovPDHLkV1fXua;g9T
+
+literal 0
+HcmV?d00001
+
+diff --git a/tools/awakening_insight/draw.py b/tools/awakening_insight/draw.py
+new file mode 100644
+index 0000000..9821d75
+--- /dev/null
++++ b/tools/awakening_insight/draw.py
+@@ -0,0 +1,71 @@
++"""Awakening Insight item texture for Upgrade Arsenal: a cut violet gem with a gold setting and an open eye of light.
++
++16x16 in the mod's item style (dark outline, flat lit-top-left ramps, no anti-aliasing), with three loose sparks like
++Hunter's Insight so the two read as a pair, but in the awakening colours (violet and gold) instead of green.
++
++    python tools/awakening_insight/draw.py                 # from the UpgradeArsenal folder
++    python tools/awakening_insight/draw.py --preview DIR   # also writes a 12x preview into DIR
++"""
++import os
++import sys
++
++from PIL import Image
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(os.path.dirname(HERE))
++ITEM_DIR = os.path.join(ROOT, "src", "main", "resources", "assets", "upgradearsenal", "textures", "item")
++N = 16
++
++#   . empty   O outline   1-4 violet gem, light to dark   g G d gold setting   w white   e eye light   s spark
++ART = [
++    "................",
++    ".......s........",
++    "......OOO.......",
++    ".....O121O....s.",
++    "....O11223O.....",
++    "...O1122233O....",
++    "..OgGGGGGGGdO...",
++    ".O12wweeeww34O..",
++    ".O1weeOOeew34O..",
++    ".O12wweeeww34O..",
++    "..OgGGGGGGGdO...",
++    "...O2223334O....",
++    "....O23344O.....",
++    ".s...O344O......",
++    "......OOO.......",
++    "............s...",
++]
++
++PAL = {
++    "O": (26, 14, 40),
++    "1": (214, 170, 255), "2": (166, 110, 236), "3": (118, 62, 196), "4": (78, 36, 140),
++    "g": (255, 232, 140), "G": (230, 178, 48), "d": (150, 100, 20),
++    "w": (255, 255, 255), "e": (255, 236, 170),
++    "s": (240, 214, 255),
++}
++
++
++def sprite():
++    assert len(ART) == N and all(len(r) == N for r in ART), "ART must be 16 rows of 16"
++    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
++    for y, row in enumerate(ART):
++        for x, ch in enumerate(row):
++            if ch in PAL:
++                im.putpixel((x, y), PAL[ch] + (255,))
++    return im
++
++
++def main(argv):
++    im = sprite()
++    im.save(os.path.join(ITEM_DIR, "awakening_insight.png"))
++    print("wrote awakening_insight.png")
++    if "--preview" in argv:
++        out_dir = argv[argv.index("--preview") + 1]
++        os.makedirs(out_dir, exist_ok=True)
++        sheet = Image.new("RGBA", (200, 200), (58, 58, 58, 255))
++        sheet.alpha_composite(im.resize((192, 192), Image.NEAREST), (4, 4))
++        sheet.save(os.path.join(out_dir, "awakening_insight_preview.png"))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+-- 
+2.49.0.windows.1
+

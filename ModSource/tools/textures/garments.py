@@ -1358,18 +1358,55 @@ def save_set(name):
 
 # ============================================================================ inventory icons (32x32)
 OUT = C("08080c")
+sys.path.insert(0, HERE)
+import refresh as R  # noqa: E402
+
+# Refresh (STYLE.md): the icons draw on soft ramps (close, even steps, hue-shifted) made from the layer palettes,
+# and each part is outlined in its own ink. The worn layers keep the palettes above; while an icon is drawn the
+# palette names point at their soft versions (_soft_icon).
+_PAL_NAMES = ("BLACK", "NINJA", "WHITE", "STRAW", "QBLUE", "ABLUE", "VIOL", "GOLD", "BONE", "UNDER", "LEATH",
+              "HIDE", "RED", "CORD", "LACQ", "MASKB", "YELLOW")
+_SPREAD = {"WHITE": 0.22, "BONE": 0.24, "MASKB": 0.24, "CORD": 0.34, "BLACK": 0.45, "NINJA": 0.45, "LACQ": 0.45}
 
 
-def hakama_icon(M, H, base=2.2, trim=None, knot="front", stripe=None):
-    """Front view of a hakama: himo band with knot, 5 pleats fanning from the waist,
-    split legs, heavy hem."""
+def _soft6(r, spread):
+    """Light-first 6-shade soft ramp around the middle of a light-first 6-shade palette."""
+    return list(reversed(R.soft_ramp(r[2], 6, spread, at=3)))
+
+
+def _soft_icon(fn):
+    def wrapped():
+        g = globals()
+        saved = {k: g[k] for k in _PAL_NAMES}
+        try:
+            for k in _PAL_NAMES:
+                g[k] = _soft6(saved[k], _SPREAD.get(k, 0.38))
+            return fn()
+        finally:
+            g.update(saved)
+    wrapped.__name__ = fn.__name__
+    wrapped.__doc__ = fn.__doc__
+    return wrapped
+
+
+def _ink(s):
+    g = globals()
+    R.finish_item(s, *[g[k] for k in _PAL_NAMES])
+    return s
+
+
+def hakama_icon(M, H, base=2.2, trim=None, knot="front", stripe=None, profile=None, after=None, bot=27):
+    """Front view of a hakama: himo band with knot, 5 pleats fanning from the waist, split legs, heavy hem.
+    profile(t) -> half width at height t (0 waist .. 1 hem) gives each set its own silhouette; after(s) draws
+    what stands outside it (ties, sash tails, a front board)."""
     s = Sprite(32)
-    top, bot = 6, 27
+    top = 6
     cx = 15.5
+    profile = profile or (lambda t: 7.5 + 4.5 * t)
     shape = set()
     for y in range(top, bot + 1):
         t = (y - top) / float(bot - top)
-        half = 7.5 + 4.5 * t
+        half = profile(t)
         for x in range(32):
             if abs(x + 0.5 - cx) <= half:
                 shape.add((x, y))
@@ -1381,13 +1418,13 @@ def hakama_icon(M, H, base=2.2, trim=None, knot="front", stripe=None):
                 shape.discard((x, y))
     for (x, y) in shape:
         t = (y - top) / float(bot - top)
-        u = (x + 0.5 - cx) / (7.5 + 4.5 * t)            # -1..1 across
+        u = (x + 0.5 - cx) / profile(t)                 # -1..1 across
         lvl = base + 0.03 * (y - top)
         # 5 pleat creases fanning out from the waist
         cs = [-0.62, -0.28, 0.06, 0.38, 0.7]
         for c in cs:
             cpos = c * (0.55 + 0.45 * t)
-            d = (u - cpos) * (7.5 + 4.5 * t)
+            d = (u - cpos) * profile(t)
             if abs(d) < 0.5:
                 lvl += 1.8
                 break
@@ -1419,8 +1456,45 @@ def hakama_icon(M, H, base=2.2, trim=None, knot="front", stripe=None):
                 {"a": T(H, 0), "b": T(H, 1), "c": T(H, 2), "d": T(H, 3)}, 8, 5)
     if stripe is not None:
         stripe(s)
-    s.outline(OUT)
+    if after is not None:
+        after(s)
+    _ink(s)
     return s
+
+
+def _ties(side_x, length, ramp_, dx=-1):
+    """Two cloth ties hanging from a bow at (side_x, 7), drifting outward."""
+    def draw(s):
+        for k, off in enumerate((0, 2)):
+            for i in range(length - k * 3):
+                x = side_x + dx * (off + i // 4)
+                y = 8 + i
+                s.put(x, y, T(ramp_, 1.0 + (i / max(1, length)) * 2.4))
+                s.put(x - dx, y, T(ramp_, 2.6 + (i / max(1, length)) * 2.0)) if not s.has(x - dx, y) else None
+        s.stamp(["ab", "bc"], {"a": T(ramp_, 0), "b": T(ramp_, 1), "c": T(ramp_, 3)}, side_x - 1, 5)
+    return draw
+
+
+def _sash_tails(s):
+    """The Kido sash: a broad white band whose two tails fly out past the hips to either side."""
+    for side in (-1, 1):
+        for i in range(9):
+            x0 = 15.5 + side * (8 + i)
+            for w in range(3):
+                y = 7 + i // 2 + w
+                s.put(int(x0), y, T(WHITE, 0.6 + w * 0.9 + (1.0 if side > 0 else 0)))
+        s.put(int(15.5 + side * 16), 12, T(VIOL, 1.4))
+
+
+def _koshi_ita(s):
+    """The Royal Guard hakama's stiff gold back-board, standing up above the waist band."""
+    for y in range(1, 5):
+        half = 3 + (4 - y) * 0.6
+        for x in range(32):
+            if abs(x + 0.5 - 15.5) <= half:
+                s.put(x, y, T(GOLD, 0.4 + (y - 1) * 0.55 + (0.8 if x > 15 else 0)))
+    s.put(15, 2, T(VIOL, 1.0))
+    s.put(16, 2, T(VIOL, 2.0))
 
 
 def trousers_icon():
@@ -1456,7 +1530,7 @@ def trousers_icon():
         s.put(x, 6, T(B, 2.6))
     s.stamp(["..a..", ".abc.", "abbcd", ".c.d."], {"a": C("ffffff"), "b": T(CORD, 1), "c": T(CORD, 2), "d": T(CORD, 4)},
             13, 4)
-    s.outline(OUT)
+    _ink(s)
     return s
 
 
@@ -1493,7 +1567,7 @@ def greaves_icon():
     s.put(17, 21, None)
     for x in range(8, 24):
         s.put(x, 4, T(LEATH, 1.6 + (x % 2)))
-    s.outline(OUT)
+    _ink(s)
     return s
 
 
@@ -1524,7 +1598,7 @@ def wraps_icon():
         s.put(x, 6, T(YELLOW, 2.6))
     s.stamp(["ab", "bc", "bc", "cd", "c.", "d."],
             {"a": T(YELLOW, 0), "b": T(YELLOW, 1), "c": T(YELLOW, 2), "d": T(YELLOW, 3)}, 10, 7)
-    s.outline(OUT)
+    _ink(s)
     return s
 
 
@@ -1552,7 +1626,7 @@ def hide_leggings_icon():
     for x in range(8, 24):
         s.put(x, 4, T(MASKB, 1.0 if x % 3 else 2.6))
         s.put(x, 5, T(HIDE, 4.4))
-    s.outline(OUT)
+    _ink(s)
     return s
 
 
@@ -1632,7 +1706,7 @@ def _pair(paint):
     s = Sprite(32)
     for ox, oy, d in BOOT_PAIR:
         paint(s, ox, oy, d)
-    s.outline(OUT)
+    _ink(s)
     return s
 
 
@@ -1767,12 +1841,21 @@ def _kido_sash_stripe(s):
             {"p": T(VIOL, 1), "q": T(VIOL, 2), "r": T(VIOL, 3), "o": T(RED, 1), "s": T(RED, 3)}, 11, 6)
 
 
+# Every hakama has its own silhouette (STYLE.md section 6): the Shihakusho's even flare with a front knot, the
+# Academy's narrow straight legs with long ties at the hip, the Arrancar's ballooning legs gathered at the ankle,
+# the Royal Guard's bell flare under a gold back-board, the Kido Corps' slim legs under a sash flying out.
 ICONS = {
     "shihakusho_hakama": lambda: hakama_icon(BLACK, WHITE, base=2.6),
-    "academy_hakama": lambda: hakama_icon(ABLUE, ramp("c2d2fa", "9cb4ee", "7a94dc", "5e78c4", "465ea6", "304280")),
-    "arrancar_hakama": lambda: hakama_icon(WHITE, BLACK, base=1.5, knot="side"),
-    "royal_guard_hakama": lambda: hakama_icon(VIOL, GOLD, trim=GOLD),
-    "kido_sash": lambda: hakama_icon(BLACK, WHITE, base=2.6, knot=None, stripe=_kido_sash_stripe),
+    "academy_hakama": lambda: hakama_icon(ABLUE, _soft6(ramp("c2d2fa", "9cb4ee", "7a94dc", "5e78c4", "465ea6", "304280"), 0.3),
+                                          knot="side", profile=lambda t: 6.6 + 1.6 * t,
+                                          after=_ties(8, 13, _soft6(ramp("c2d2fa", "9cb4ee", "7a94dc", "5e78c4", "465ea6", "304280"), 0.3))),
+    "arrancar_hakama": lambda: hakama_icon(WHITE, BLACK, base=1.5, knot="side",
+                                           profile=lambda t: 7.5 + 6.2 * math.sin(math.pi * min(1.0, t * 0.78))
+                                           - (2.2 * (t - 0.85) / 0.15 if t > 0.85 else 0)),
+    "royal_guard_hakama": lambda: hakama_icon(VIOL, GOLD, trim=GOLD, profile=lambda t: 7.5 + 7.6 * t ** 1.6,
+                                              after=_koshi_ita),
+    "kido_sash": lambda: hakama_icon(BLACK, WHITE, base=2.6, knot=None, stripe=_kido_sash_stripe,
+                                     profile=lambda t: 6.6 + 1.2 * t, after=_sash_tails),
     "quincy_trousers": trousers_icon,
     "bone_greaves": greaves_icon,
     "onmitsu_leggings": wraps_icon,
@@ -1783,6 +1866,7 @@ ICONS = {
     "bone_sabatons": sabatons_icon,
     "adjuchas_claws": claws_icon,
 }
+ICONS = {k: _soft_icon(f) for k, f in ICONS.items()}
 
 
 # ============================================================================ 3D preview

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bleachmod:ishidatami",
+  "result": {
+    "id": "bleachmod:ishidatami_slab",
+    "count": 2
+  }
+}

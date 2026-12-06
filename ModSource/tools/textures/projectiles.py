@@ -1,4 +1,10 @@
-"""Projectile display sprites (32x32): Getsuga Tensho, Cero orbs, acid, leech."""
+"""Projectile display sprites (32x32): Getsuga Tensho, Cero orbs, acid, leech.
+
+Refresh (STYLE.md): no translucent glows. Energy is opaque pixels: soft ramps quantised across each shape (a
+white-hot core, the colour, a deep rim), one ink outline in the shape's own darkest hue, sparks as small opaque
+crosses. The four orbs differ in silhouette: the Cero has a spiked corona, the green Cero a charge ring around
+it, the black Cero crackling arcs, and Shakkaho a flame tail.
+"""
 import math
 import os
 import random
@@ -7,72 +13,140 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pixlib import *  # noqa: E402,F401,F403
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import refresh as RF  # noqa: E402
 
-def crescent(cols, rim, glow=None):
-    """Crescent wave bulging to the right. cols = colours from the leading
-    (outer) edge to the trailing (inner) edge."""
+
+def opaque(s, keep=140):
+    """No translucent pixels: faint ones go, the rest become solid."""
+    for p, c in list(s.px.items()):
+        if c[3] < keep:
+            del s.px[p]
+        elif c[3] < 255:
+            s.px[p] = (c[0], c[1], c[2], 255)
+    return s
+
+
+def spark(s, x, y, hi, lo):
+    """A small opaque sparkle cross."""
+    for (dx, dy) in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        if not s.has(x + dx, y + dy):
+            s.put(x + dx, y + dy, hi if (dx, dy) == (0, 0) else lo)
+
+
+def ink_of(c):
+    return lambda col: RF.ink(c)
+
+
+def crescent(rp, core, jag=0.0, seed=0, trail=None):
+    """Crescent wave bulging to the right, refresh style: rp is the energy's soft ramp (dark-first); the shading
+    runs from the white-hot leading edge (core) through the ramp's lights to its deep trailing edge. jag > 0
+    makes the leading edge ragged (spikes); trail(s) draws opaque wisps behind it."""
     s = Sprite(32)
+    rng = random.Random(seed)
+    spikes = [rng.uniform(0, 1) for _ in range(40)]
     o = (9.0, 15.5, 15.5)    # outer circle cx, cy, r
     i = (3.0, 15.5, 15.0)    # inner circle
+    shades = [core] + list(reversed(rp))
     for y in range(32):
         for x in range(32):
             d1 = math.hypot(x - o[0], y - o[1])
             d2 = math.hypot(x - i[0], y - i[1])
-            if d1 <= o[2] and d2 > i[2]:
-                dout = o[2] - d1
+            extra = jag * spikes[y % 40] * (1 if (y % 4) < 2 else 0)
+            if d1 <= o[2] + extra and d2 > i[2]:
+                dout = max(0.0, o[2] - d1)
                 din = d2 - i[2]
                 t = dout / (dout + din + 1e-6)
-                k = min(len(cols) - 1, int(t * len(cols)))
-                s.put(x, y, cols[k])
-    s.outline(rim)
-    if glow is not None:
-        s.outline(glow)
+                t += 0.06 * (y - 15.5) / 15.5             # the lower tip a little darker
+                k = max(0, min(len(shades) - 1, int(t * len(shades))))
+                s.put(x, y, shades[k])
+    if trail:
+        trail(s)
+    RF.finish_item(s, rp, outline_of=ink_of(rp[0]))
     return s
 
 
 def getsuga_tensho():
-    return crescent([C("2ec8ff"), C("bff4ff"), C("ffffff"), C("ffffff"), C("bff0ff"),
-                     C("74d4ff"), C("4aa8f0", 200)], C("0e7ac0"), C("40c0ff", 90))
+    """Ichigo's Getsuga: a pale blue-white crescent, two thin echo arcs trailing behind it."""
+    rp = RF.soft_ramp(C("4aa8f0"), 6, 0.45)
+
+    def trail(s):
+        for k, (cx, r) in enumerate(((-2.5, 13.0), (-6.5, 11.5))):
+            for a in range(-60, 61, 2):
+                t = math.radians(a)
+                x, y = int(round(cx + r * math.cos(t))), int(round(15.5 + r * 1.05 * math.sin(t)))
+                if not s.has(x, y) and abs(a) < 52 - k * 10:
+                    s.put(x, y, rp[3 - k])
+    return crescent(rp, C("ffffff"), trail=trail)
 
 
 def getsuga_tensho_black():
-    return crescent([C("ff3a3a"), C("a00c18"), C("1a0408"), C("080204"), C("080204"),
-                     C("1e0508"), C("4a0a12", 220)], C("d0101c"), C("ff2030", 100))
+    """The Hollowfied Getsuga: black with a red rim, a ragged, spiking leading edge."""
+    rp = [C("080204"), C("1a0408"), C("3a0810"), C("6a0c18"), C("a8101e"), C("e02a30")]
+    return crescent(rp, C("ff5a4a"), jag=2.6, seed=5)
 
 
-def orb(cols, edge, glow):
-    """cols = core .. outer, ring by ring; core offset to the top-left."""
+def orb(rp, core, cx=15.5, cy=15.5, r=9.5):
+    """A sphere of energy: soft shades from the white-hot heart (up and left of centre) out to the ramp's deep
+    rim. rp = dark-first soft ramp, core = the heart's colour. Returns (sprite, orb pixels)."""
     s = Sprite(32)
-    cx, cy, r = 15.5, 15.5, 10.5
-    for (x, y) in ellipse_set(cx, cy, r, r):
-        d = math.hypot(x - (cx - 1.6), y - (cy - 1.6)) / (r + 1.6)
-        k = min(len(cols) - 1, int(d * len(cols)))
-        s.put(x, y, cols[k])
-    # flickering energy spikes around the rim
-    rng = random.Random(11)
-    for a in range(0, 360, 30):
-        rr = r + 1 + rng.randint(0, 2)
-        x = int(round(cx + rr * math.cos(math.radians(a + 8))))
-        y = int(round(cy + rr * math.sin(math.radians(a + 8))))
-        s.put(x, y, cols[-2])
-    s.outline(edge)
-    s.outline(glow)
-    return s
+    shades = [core] + list(reversed(rp))
+    pts = ellipse_set(cx, cy, r, r)
+    for (x, y) in pts:
+        d = math.hypot(x - (cx - 1.8), y - (cy - 1.8)) / (r + 1.8)
+        k = min(len(shades) - 1, int((d ** 0.9) * len(shades)))
+        s.put(x, y, shades[k])
+    return s, pts
 
 
 def cero():
-    return orb([C("ffffff"), C("ffffff"), C("ffd8c8"), C("ff7a5a"), C("f02a20"), C("c4101a"), C("8a0812")],
-               C("5a0408"), C("ff2a20", 90))
+    """Red Cero: a red orb inside a corona of eight sharp spikes."""
+    rp = RF.soft_ramp(C("e02a22"), 6, 0.45)
+    s, pts = orb(rp, C("fff4ec"), r=8.5)
+    for k in range(8):
+        a = math.radians(k * 45 + 22.5)
+        tip = (15.5 + 14.5 * math.cos(a), 15.5 + 14.5 * math.sin(a))
+        side = [(15.5 + 8.0 * math.cos(a + d), 15.5 + 8.0 * math.sin(a + d)) for d in (-0.28, 0.28)]
+        for p in poly_set([side[0], tip, side[1]]):
+            if p not in pts:
+                s.put(*p, rp[3] if math.cos(a) + math.sin(a) < 0 else rp[1])
+    RF.finish_item(s, rp, outline_of=ink_of(rp[0]))
+    return s
 
 
 def cero_green():
-    return orb([C("ffffff"), C("ffffff"), C("e0ffd0"), C("8cf06a"), C("3cd03a"), C("1c9a2a"), C("0e6a1c")],
-               C("063a10"), C("40ff60", 90))
+    """Green Cero: a green orb wrapped by a tilted charge ring that passes in front of it."""
+    rp = RF.soft_ramp(C("3cd03a"), 6, 0.45)
+    s, pts = orb(rp, C("f4ffe8"), r=8.0)
+    ring = ramp("f4ffe8", "b8f0a0", "6ad060")
+    for k in range(0, 360, 2):
+        t = math.radians(k)
+        x = 15.5 + 14.0 * math.cos(t)
+        y = 15.5 + 5.0 * math.sin(t) - 3.0 * math.cos(t)
+        p = (int(round(x)), int(round(y)))
+        front = math.sin(t) > 0
+        if front or p not in pts:
+            s.put(*p, ring[0] if front and math.cos(t) < 0.3 else ring[1] if front else ring[2])
+    RF.finish_item(s, rp, ring, outline_of=ink_of(rp[0]))
+    return s
 
 
 def cero_black():
-    return orb([C("2a0a12"), C("140408"), C("080204"), C("050103"), C("08020a"), C("400812"), C("c41020")],
-               C("ff2a2a"), C("ff1020", 100))
+    """Black Cero: a black orb with a red rim, red lightning arcs crackling off it."""
+    rp = [C("050103"), C("0c0306"), C("1a050a"), C("2a0810"), C("4a0a14"), C("6a0c18")]
+    s, pts = orb(rp, C("3a0a12"), r=9.0)
+    for (x, y) in pts:
+        if math.hypot(x - 15.5, y - 15.5) > 8.0:
+            s.put(x, y, C("c41020") if x + y < 31 else C("8a0a18"))
+    arcs = [[(5, 6), (3, 4), (4, 2), (1, 0)], [(26, 6), (28, 4), (27, 2), (30, 1)], [(26, 26), (28, 27), (27, 29), (31, 30)],
+            [(6, 26), (3, 27), (4, 29), (1, 31)], [(15, 4), (16, 2), (15, 0)], [(27, 15), (29, 14), (31, 16)]]
+    for arc in arcs:
+        for i in range(len(arc) - 1):
+            for p in line_pts(*arc[i], *arc[i + 1]):
+                if p not in pts:
+                    s.put(*p, C("ff5a4a") if i == 0 else C("e02a30"))
+    RF.finish_item(s, outline_of=lambda c: C("2a0408"))
+    return s
 
 
 def acid_spit():
@@ -129,7 +203,7 @@ def acid_spit():
     for p in [(23, 13), (18, 17), (11, 19)]:
         if p in body:
             s.put(*p, C("24320a"))
-    s.outline(C("1c2606"))
+    RF.finish_item(s, acid)
     # wet highlight: bright arc riding the leading (upper right) curve + spec dot
     for (x, y), _ in body.items():
         dx, dy = x + 0.5 - hx, y + 0.5 - hy
@@ -141,10 +215,9 @@ def acid_spit():
     s.put(16, 8, acid[4])
     s.put(15, 9, acid[4])
     # a few fizzing fumes lifting off the glob
-    s.put(29, 5, C("d8f070", 160))
-    s.put(27, 2, C("d8f070", 110))
-    s.put(12, 3, C("d8f070", 110))
-    return s
+    spark(s, 28, 4, acid[5], acid[3])                  # fizzing fumes: opaque sparkles
+    s.put(12, 3, acid[4])
+    return opaque(s)
 
 
 def leech_bomb():
@@ -213,11 +286,8 @@ def leech_bomb():
     ]
     s.stamp(mask, {"W": C("f2ede0"), "b": C("ffffff"), "w": C("bdb4a2"),
                    "k": C("100810"), "o": C("140a16")}, 22, 9)
-    s.outline(C("140a16"))
-    # glow escaping below the cracks
-    s.put(15, 19, C("ffb030", 150))
-    s.put(10, 22, C("ff9020", 110))
-    return s
+    RF.finish_item(s, flesh, hot)
+    return opaque(s)
 
 
 # ---------------------------------------------------------------------------
@@ -335,7 +405,7 @@ def dragon(big):
     for tx_ in ([21.5, 24.5, 27.5] if not big else [20.5, 23, 25.5, 28]):
         s.put(*TP((tx_, 9.6 - (tx_ - 19) * 0.08)), C("ffffff"))
         s.put(*TP((tx_ - 1, 11.6 + (tx_ - 19) * 0.22)), C("ffffff"))
-    s.outline(C("12305e"))
+    RF.finish_item(s, ICE)
     # whisker streaming back from the snout
     for i in range(11):
         t = i / 10
@@ -355,8 +425,7 @@ def dragon(big):
                 p = (x + dx * i, y + dy * i)
                 if not s.has(*p):
                     s.put(*p, ICE[0] if i == ln - 1 else ICE[2])
-        s.outline(C("8ad8f6", 70))
-    return s
+    return opaque(s)
 
 
 def ice_dragon():
@@ -412,11 +481,10 @@ def wave_crescent(cols, ragged, seed):
 def flame_wave():
     cols = [C("fffbe0"), C("ffe866"), C("ffb22a"), C("ff8a1e"), C("f0601a"), C("c03a14"), C("7a2410")]
     s, pts = wave_crescent(cols, 2.2, 31)
-    s.outline(C("4a1408"))
-    s.outline(C("ff8a2a", 80))
-    for p in [(27, 12), (22, 2), (29, 6), (11, 6)]:
+    RF.finish_item(s, cols)
+    for p in [(27, 12), (22, 2), (11, 6)]:
         if not s.has(*p):
-            s.put(*p, C("ffd060", 200))
+            spark(s, p[0], p[1], C("fffbe0"), C("ffb22a"))
     return s
 
 
@@ -428,7 +496,7 @@ def nake():
     for (x, y), (t, b) in pts.items():
         if 0.4 < t < 0.6 and abs(b) < 9:
             s.put(x, y, C("ffffff") if abs(b) < 5 else C("ffe0ec"))
-    s.outline(C("2a0208"))
+    RF.finish_item(s, cols)
     # black flecks scattered off the ragged edges
     edge = [p for p in s.px]
     for _ in range(16):
@@ -438,7 +506,6 @@ def nake():
             if not s.has(*q) and s.inb(*q):
                 s.put(*q, C("0a0204"))
                 break
-    s.outline(C("e0204a", 60))
     return s
 
 
@@ -461,7 +528,7 @@ def hikotsu_taiho():
                 rel += 0.12 * (1 if b > 0 else 0)          # shadow on the lower right
                 k = 0 if rel < 0.22 else 1 if rel < 0.42 else 2 if rel < 0.62 else 3 if rel < 0.82 else 4
                 s.put(x, y, cols[min(5, k)])
-    s.outline(C("3a0410"))
+    RF.finish_item(s, cols)
     # shock rings behind the head
     for a0, rb, al in [(-4.0, 11.5, 255), (-12.0, 13.0, 210)]:
         for k in range(0, 360, 3):
@@ -470,8 +537,7 @@ def hikotsu_taiho():
             p = ab_xy(a, b)
             if not s.has(*p):
                 s.put(*p, C("ffe8ec", al) if math.cos(t) > 0 else C("ff6070", al))
-    s.outline(C("ff3040", 70))
-    return s
+    return opaque(s)
 
 
 def raikoben_missile():
@@ -505,7 +571,7 @@ def raikoben_missile():
         for (a, b) in [(-9.5, 5.0), (-8.5, 5.2), (-10.5, 5.8), (-9.5, 6.2), (-11.2, 6.8), (-8.0, 4.6), (-10.2, 4.6)]:
             p = ab_xy(a, side * b)
             s.put(*p, blk[1] if side < 0 else blk[2])
-    s.outline(C("1a1004"))
+    RF.finish_item(s, gold, blk)
     # short exhaust flame
     for y in range(32):
         for x in range(32):
@@ -514,14 +580,28 @@ def raikoben_missile():
                 w = 2.8 * (a + 15.5) / 6.2
                 if abs(b) <= w + 0.3 and not s.has(x, y):
                     rel = abs(b) / (w + 0.3)
-                    s.put(x, y, C("ffffff") if rel < 0.35 and a > -12.5 else C("fff07a") if rel < 0.7 else C("ffa020", 220))
+                    s.put(x, y, C("ffffff") if rel < 0.35 and a > -12.5 else C("fff07a") if rel < 0.7 else C("ffa020"))
     return s
 
 
 def shakkaho():
-    """Kido Hado 31 Shakkaho: a red ball of Reiatsu, orange-white heart, hard dark rim (VFX pass 6)."""
-    return orb([C("ffffff"), C("fff4d8"), C("ffc078"), C("ff7a3a"), C("ff3a1e"), C("d0180e"), C("8a0c06")],
-               C("4a0604"), C("ff3a1e", 90))
+    """Kido Hado 31 Shakkaho: a red ball of Reiatsu with an orange-white heart, its flame tail streaming back to
+    the lower left (it flies to the upper right)."""
+    rp = RF.soft_ramp(C("ff3a1e"), 6, 0.42)
+    s, pts = orb(rp, C("fff4d8"), cx=18.5, cy=13.5, r=8.0)
+    fire = ramp("ffc078", "ff7a3a", "d0180e")
+    for y in range(32):
+        for x in range(32):
+            if (x, y) in pts:
+                continue
+            a, b = ab(x, y, 18.5, 13.5)
+            if -21 < a < -4:
+                w = 7.6 * (1 - (-a - 4) / 17.0) ** 0.8 + 1.2 * math.sin(a * 0.9)
+                if abs(b) <= w:
+                    rel = abs(b) / max(1.0, w)
+                    s.put(x, y, fire[0] if rel < 0.3 and a > -12 else fire[1] if rel < 0.7 else fire[2])
+    RF.finish_item(s, rp, fire, outline_of=ink_of(rp[0]))
+    return s
 
 
 ALL = {

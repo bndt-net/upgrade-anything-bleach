@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#minecraft:planks",
+    "D": "minecraft:black_dye",
+    "H": "minecraft:honeycomb"
+  },
+  "pattern": [
+    "PPP",
+    "DHD",
+    "PPP"
+  ],
+  "result": {
+    "id": "bleachmod:black_lacquer_planks",
+    "count": 6
+  }
+}

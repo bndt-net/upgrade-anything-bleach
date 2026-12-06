@@ -14,14 +14,16 @@ public final class CombatInit {
         CombatItems.init();
         CombatBlocks.init();
         CombatBlocks.REGISTER.register(modBus);
+        CombatBlocks.BLOCK_ENTITIES.register(modBus);
         CombatItems.REGISTER.register(modBus);
         CombatComponents.REGISTER.register(modBus);
         CombatEffects.REGISTER.register(modBus);
+        CombatPotions.REGISTER.register(modBus); // Spring Water potions; brewing mixes are data (recipe/brewing/)
         CombatEntities.REGISTER.register(modBus);
         CombatAttachments.REGISTER.register(modBus);
         WorldDamage.GAME_RULES.register(modBus); // bleachmod:zanpakuto_terrain
         com.bleachmod.quest.MultiblockGuide.register(Summoning::guide); // handbook Structures tab
-        com.bleachmod.quest.MultiblockGuide.register(Surrender::guide);
+        com.bleachmod.quest.MultiblockGuide.register(SurrenderShrine::guide);
         modBus.addListener(HollowSense::registerPayloads);
         modBus.addListener(Goggles::registerPayloads);
         modBus.addListener(CombatEntities::onAttributes);
@@ -34,10 +36,12 @@ public final class CombatInit {
         NeoForge.EVENT_BUS.addListener(CombatEvents::onDeath);
         NeoForge.EVENT_BUS.addListener(MaskMastery::onDeath);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(CombatPotions::onIncomingDamage); // Hollow Ward
         NeoForge.EVENT_BUS.addListener(CombatEvents::onLogout);
         NeoForge.EVENT_BUS.addListener(Delayed::onServerTick);
         NeoForge.EVENT_BUS.addListener(CombatInit::onServerStopped);
         NeoForge.EVENT_BUS.addListener(SoulAffinity::onEntityInteract);
+        SpiritRoll.init(); // the Zanpakuto roll: tick check, reveal, the Asauchi's whisper (Design/Zanpakuto.md)
         NeoForge.EVENT_BUS.addListener(KikanshinkiItem::onChangeTarget);
         // Caja Negacion (Design/Expansion.md 23.2): a boxed mob takes no damage and neither hunts nor is hunted.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Negacion::onIncomingDamage);

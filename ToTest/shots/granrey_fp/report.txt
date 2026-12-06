@@ -1,0 +1,24 @@
+# Bleach VFX screenshot run: kinds=11 of 214 treatments=0 jobs=18 expectedShots=61
+# options: screenEffects=2 reducedMotion=false fancyGlow=true bigMoments=true window=960x540 wielder=armour stand
+# columns: kind pass peakParticles peakEffects peakMeshes worstFrameMs shots ages sounds error
+# baseline (empty scene, far camera) worstFrameMs=4.1
+QUINCY_ARROW_TRAIL pass=noon peakParticles=16 peakEffects=1 peakMeshes=1 worstFrameMs=8.8 shots=3 ages=2,8,16 sounds=none error=none
+EMPOWERED_HIT pass=noon peakParticles=13 peakEffects=1 peakMeshes=1 worstFrameMs=3.0 shots=3 ages=1,3,6 sounds=none error=none
+REND pass=noon peakParticles=18 peakEffects=1 peakMeshes=3 worstFrameMs=3.8 shots=3 ages=1,5,12 sounds=bleachmod:technique.slash error=none
+BALA_TRAIL pass=noon peakParticles=13 peakEffects=1 peakMeshes=2 worstFrameMs=2.4 shots=3 ages=2,8,16 sounds=bleachmod:technique.cero_fire error=none
+BALA_IMPACT pass=noon peakParticles=13 peakEffects=1 peakMeshes=1 worstFrameMs=2.6 shots=3 ages=1,3,6 sounds=bleachmod:technique.cero_impact error=none
+HIERRO_ON pass=noon peakParticles=12 peakEffects=1 peakMeshes=2 worstFrameMs=2.8 shots=3 ages=1,5,12 sounds=bleachmod:technique.hierro(MISSING) error=none
+HIERRO_BLOCK pass=noon peakParticles=11 peakEffects=1 peakMeshes=1 worstFrameMs=2.3 shots=3 ages=1,3,6 sounds=bleachmod:technique.hierro(MISSING) error=none
+REISHI_IMPACT pass=noon peakParticles=14 peakEffects=1 peakMeshes=1 worstFrameMs=2.2 shots=3 ages=1,3,7 sounds=none error=none
+ACID_TRAIL pass=noon peakParticles=16 peakEffects=1 peakMeshes=1 worstFrameMs=1.9 shots=3 ages=2,5,8 sounds=none error=none
+ACID_TRAIL pass=cam peakParticles=16 peakEffects=1 peakMeshes=1 worstFrameMs=2.8 shots=3 ages=2,5,8 sounds=none error=none
+ACID_SPLASH pass=noon peakParticles=27 peakEffects=1 peakMeshes=1 worstFrameMs=2.3 shots=3 ages=1,12,50 sounds=entity.slime.squish,block.lava.extinguish error=none
+ACID_SPLASH pass=cam peakParticles=27 peakEffects=1 peakMeshes=1 worstFrameMs=2.6 shots=3 ages=1,12,50 sounds=entity.slime.squish,block.lava.extinguish error=none
+ACID_MUZZLE pass=noon peakParticles=11 peakEffects=1 peakMeshes=1 worstFrameMs=1.8 shots=3 ages=1,3,7 sounds=none error=none
+ACID_MUZZLE pass=cam peakParticles=11 peakEffects=1 peakMeshes=1 worstFrameMs=1.8 shots=3 ages=1,3,7 sounds=none error=none
+GRAN_REY_CERO_CHARGE pass=hold peakParticles=47 peakEffects=2 peakMeshes=10 worstFrameMs=6.7 shots=6 ages=20,64,72,75,80,90 sounds=bleachmod:technique.cero_charge,bleachmod:technique.pressure_heartbeat error=none
+CERO_CHARGE pass=hold peakParticles=46 peakEffects=2 peakMeshes=8 worstFrameMs=2.7 shots=5 ages=20,38,42,45,52 sounds=bleachmod:technique.cero_charge error=none
+GETSUGA_CHARGE pass=hold peakParticles=38 peakEffects=2 peakMeshes=4 worstFrameMs=3.1 shots=5 ages=10,24,27,30,36 sounds=none error=none
+ACID_TRAIL pass=hold peakParticles=16 peakEffects=1 peakMeshes=1 worstFrameMs=1.9 shots=3 ages=2,5,9 sounds=none error=none
+TOTAL jobs=18 kinds=14 shots=61 errors=0 missingSounds=bleachmod:technique.hierro maxPeakParticles=47 (GRAN_REY_CERO_CHARGE/hold) maxWorstFrameMs=8.8 (QUINCY_ARROW_TRAIL/noon) baselineWorstFrameMs=4.1 seconds=50
+VFXSHOTS DONE

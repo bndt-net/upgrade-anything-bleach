@@ -1,0 +1,179 @@
+From bf35e3da85cd3a2daa2ee5740b5fe98ec60137f2 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 14:13:09 -0800
+Subject: [PATCH 35/53] Techniques and Hatsu: 0.5 s minimum cooldown, even
+ after a reset
+
+Cooldown reductions go down to x0.3, so every move under 34 ticks could
+drop to 3-9 ticks, and resets (Lucky set quirk, Limitless set quirk,
+Pitou's kill refund, Emperor Time) let a move fire again on the very next
+tick. Every cast technique and Hatsu move now waits at least
+Config minCooldownTicks (default 10 ticks = 0.5 s, 0 turns it off)
+between two casts, whatever cut or reset its cooldown. Toggles (Infinity,
+Infinity Flight, Zetsu, Ren, Gyo, En, Ken) and cast-again-to-end moves
+(Halo Wings, Eye Lock) are exempt; held moves keep flowing (the hold is
+not a recast). The HUD sweep shows the floor through cooldownLeft and
+cooldownTotal.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/main/java/com/upgradearsenal/Arts.java    | 54 ++++++++++++++++---
+ src/main/java/com/upgradearsenal/Config.java  | 13 +++++
+ src/main/java/com/upgradearsenal/Sorcery.java | 18 +++++++
+ 3 files changed, 78 insertions(+), 7 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/Arts.java b/src/main/java/com/upgradearsenal/Arts.java
+index 66c05ec..3e56840 100644
+--- a/src/main/java/com/upgradearsenal/Arts.java
++++ b/src/main/java/com/upgradearsenal/Arts.java
+@@ -211,11 +211,50 @@ public final class Arts {
+         return castOrCycle(l, p, false);
+     }
+ 
+-    /** Ticks until this move can be cast again (0 = ready). */
++    /** Ticks until this move can be cast again (0 = ready), counting the minimum cooldown after its last cast. */
+     public static int cooldownLeft(ServerPlayer p, Move m) {
++        long now = p.level().getGameTime();
+         Map<String, Long> cds = COOLDOWNS.get(p.getUUID());
+-        if (cds == null) return 0;
+-        return (int) Math.max(0, cds.getOrDefault(m.name(), 0L) - p.level().getGameTime());
++        long ready = Math.max(cds == null ? 0L : cds.getOrDefault(m.name(), 0L), floorReady(p, m));
++        return (int) Math.max(0, ready - now);
++    }
++
++    // ------------------------------------------------------------------ minimum cooldown
++
++    /** Game time of each move's last cast, by player and move name: the minimum cooldown is measured from it. */
++    private static final Map<UUID, Map<String, Long>> FIRED = new HashMap<>();
++    /** Self-tests turn the floor on for their fake player (it is off for fake players otherwise, see {@link #floored}). */
++    static boolean floorFakes;
++
++    /**
++     * Moves the minimum cooldown never applies to: toggles (switching one off must answer at once) and moves whose
++     * second press ends what the first started (Halo Wings: land; Eye Lock: let go).
++     */
++    static boolean floorFree(Move m) {
++        String d = m.desc();
++        return d.startsWith("Toggle") || d.contains("Cast again to ");
++    }
++
++    private static boolean floored(ServerPlayer p, Move m) {
++        if (floorFree(m) || Config.minCooldownTicks() <= 0) return false;
++        return floorFakes || !(p instanceof net.neoforged.neoforge.common.util.FakePlayer);
++    }
++
++    /** When the minimum cooldown after this move's last cast runs out (0 when it does not apply). */
++    private static long floorReady(ServerPlayer p, Move m) {
++        Map<String, Long> fired = FIRED.get(p.getUUID());
++        Long at = fired == null ? null : fired.get(m.name());
++        return at == null || !floored(p, m) ? 0L : at + Config.minCooldownTicks();
++    }
++
++    /**
++     * This move's cooldown for this player: its own length times every reduction, never below the minimum cooldown
++     * (Config minCooldownTicks, 10 ticks = 0.5 s) unless the move is exempt. Resets and cuts of a running cooldown
++     * (artifact quirks, Emperor Time, a kill refund) still leave at least that long between two casts.
++     */
++    public static int cooldownFor(ServerPlayer p, Move m) {
++        int cd = (int) Math.max(1, Math.round(m.cooldown() * Stats.cooldownMult(p, m)));
++        return floored(p, m) ? Math.max(Config.minCooldownTicks(), cd) : cd;
+     }
+ 
+     /**
+@@ -242,8 +281,7 @@ public final class Arts {
+     public static int cooldownTotal(ServerPlayer p, Move m) {
+         Map<String, Integer> totals = TOTALS.get(p.getUUID());
+         Integer t = totals == null ? null : totals.get(m.name());
+-        return t != null && cooldownLeft(p, m) > 0 ? Math.max(t, cooldownLeft(p, m))
+-                : (int) Math.max(1, Math.round(m.cooldown() * Stats.cooldownMult(p, m)));
++        return t != null && cooldownLeft(p, m) > 0 ? Math.max(t, cooldownLeft(p, m)) : cooldownFor(p, m);
+     }
+ 
+     /** Cooldown lengths set by {@link #setCooldown}, by player and move name. */
+@@ -278,7 +316,7 @@ public final class Arts {
+         Move m = moves.get(d.selected);
+         long now = l.getGameTime();
+         Map<String, Long> cds = COOLDOWNS.computeIfAbsent(p.getUUID(), k -> new HashMap<>());
+-        long ready = cds.getOrDefault(m.name(), 0L);
++        long ready = Math.max(cds.getOrDefault(m.name(), 0L), floorReady(p, m));
+         if (now < ready) {
+             return Abilities.fail(p, m.name() + " ready in " + ((ready - now) / 20 + 1) + "s");
+         }
+@@ -296,7 +334,8 @@ public final class Arts {
+         }
+         if (!fired) return false;
+         d.energy -= cost * 10;
+-        long cd = Math.max(1, Math.round(m.cooldown() * Stats.cooldownMult(p, m)));
++        long cd = cooldownFor(p, m);
++        if (floored(p, m)) FIRED.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(m.name(), now);
+         // Keeps a longer cooldown the technique set during the cast (setCooldown); otherwise the move's own.
+         if (cds.merge(m.name(), now + cd, Math::max) == now + cd) {
+             Map<String, Integer> totals = TOTALS.get(p.getUUID());
+@@ -681,6 +720,7 @@ public final class Arts {
+         STILLNESS.remove(id);
+         COOLDOWNS.remove(id);
+         TOTALS.remove(id);
++        FIRED.remove(id);
+         SPINNING.remove(id);
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/Config.java b/src/main/java/com/upgradearsenal/Config.java
+index 08ca428..ebfb436 100644
+--- a/src/main/java/com/upgradearsenal/Config.java
++++ b/src/main/java/com/upgradearsenal/Config.java
+@@ -34,10 +34,23 @@ public final class Config {
+             .comment("How much longer each turn of Mahoraga's wheel of adaptation takes. 1.0 = the old pace, 2.0 = twice as long per step.")
+             .defineInRange("mahoragaAdaptSlowdown", 2.0, 0.5, 5.0);
+ 
++    public static final ModConfigSpec.IntValue MIN_COOLDOWN = B
++            .comment("Shortest cooldown (in ticks, 20 = 1 s) of any cursed technique or Hatsu move after every reduction, and the shortest time between two casts of one move even when a quirk or skill resets its cooldown. Toggles and cast-again-to-end moves are exempt. 0 turns the floor off.")
++            .defineInRange("minCooldownTicks", 10, 0, 40);
++
+     public static final ModConfigSpec SPEC = B.build();
+ 
+     private Config() {}
+ 
++    /** The minimum technique cooldown in ticks (10 when the config is not loaded yet). */
++    public static int minCooldownTicks() {
++        try {
++            return MIN_COOLDOWN.get();
++        } catch (IllegalStateException e) {
++            return 10;
++        }
++    }
++
+     public static boolean blockDamage() {
+         try {
+             return BLOCK_DAMAGE.get();
+diff --git a/src/main/java/com/upgradearsenal/Sorcery.java b/src/main/java/com/upgradearsenal/Sorcery.java
+index bacc07c..747c7d2 100644
+--- a/src/main/java/com/upgradearsenal/Sorcery.java
++++ b/src/main/java/com/upgradearsenal/Sorcery.java
+@@ -346,6 +346,24 @@ public final class Sorcery {
+                 "cooling " + cooling + ", set 50 -> " + set + ", reset -> recast");
+         Arts.resetCooldown(fake, first);
+ 
++        // Minimum cooldown: a reset cannot fire one move twice within Config minCooldownTicks; toggles are exempt.
++        Arts.floorFakes = true;
++        try {
++            d.energy = 5000;
++            d.selected = 0;
++            boolean once = Arts.focus(level, fake, ItemStack.EMPTY);
++            Arts.resetCooldown(fake, first);
++            int left = Arts.cooldownLeft(fake, first);
++            boolean twice = Arts.focus(level, fake, ItemStack.EMPTY);
++            boolean exempt = Arts.floorFree(Arts.byId("limitless").m3()) && Arts.floorFree(TechFAngel.WINGS) && !Arts.floorFree(first);
++            SelfTest.check("art_min_cooldown", once && !twice && left > 0 && left <= Config.minCooldownTicks() && exempt
++                            && Arts.cooldownFor(fake, first) >= Config.minCooldownTicks(),
++                    "cast " + once + ", recast after a reset " + twice + ", " + left + " ticks left, toggles exempt " + exempt);
++        } finally {
++            Arts.floorFakes = false;
++            Arts.resetCooldown(fake, first);
++        }
++
+         // Skill tree purchases.
+         d.skills = "";
+         d.renown = 2500;
+-- 
+2.49.0.windows.1
+

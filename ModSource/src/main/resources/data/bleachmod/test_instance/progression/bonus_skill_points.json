@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:progression",
+  "check": "bonus_skill_points",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 20,
+  "required": true
+}

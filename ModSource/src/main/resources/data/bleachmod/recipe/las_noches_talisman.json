@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:hollow_fragment",
+    "bleachmod:hollow_fragment",
+    "bleachmod:menos_shard",
+    "bleachmod:quartz_tree_log",
+    "bleachmod:hueco_sand"
+  ],
+  "result": {
+    "id": "bleachmod:las_noches_talisman"
+  }
+}

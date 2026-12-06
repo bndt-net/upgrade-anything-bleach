@@ -1,0 +1,1369 @@
+From b93211d724ac854d3735321c0280735bc35826e3 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 15:04:35 -0800
+Subject: [PATCH 42/53] Domains: every participant gets clear renown and a
+ Domain Pouch, opened with an Idle Death Gamble roll
+
+Clear: everyone who took part (the party at the start, anyone who stepped onto
+the floor later, those who fell, those still recovering from this Domain) gets
+the clear renown (DomainRewards.CLEAR_RENOWN: I 28, II 50, III 95, IV 150,
+V 205, VI 230, VII 275, VIII 320, via Progress.addRenown, shown in the clear
+title and message) and the set choice; an offline participant gets it at their
+next login (in memory). The Domain cooldown now only gates starting a new
+trial there (Binding Vow Seal skips it); it no longer withholds rewards.
+
+The set choice gives a Domain Pouch (data component upgradearsenal:domain_pouch:
+kind, set, difficulty; tooltip names them, lists the odds and says "Use to
+open"; at the player's feet when the inventory is full). Using it: the server
+rolls DomainRewards.roll at once (31% relic cap), then the reels spin for 1.2 s
+with Idle Death Gamble's shutter doors and spin sounds and the pieces pop out
+one every 7 ticks, coloured by stars; a carried relic plays the gamble's
+jackpot effect, fanfare and title. One pouch at a time; logout or server stop
+gives the rest at once. Cloth tinted by the Domain's colour (item tint
+upgradearsenal:domain_pouch); texture drawn by tools/domain_pouch/draw.py.
+/artifact pouch <domain> <difficulty> [open [seed]] for operators. Guide,
+sources and lang updated. DomainTest: relic rate over 4000 rolls, fixed-random
+roll, open via the item (second open refused), give on logout, clear reward to
+a fallen and an offline participant, renown table.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/ArtifactItem.java |  11 +
+ .../java/com/upgradearsenal/ArtifactTest.java |  18 +-
+ .../java/com/upgradearsenal/Artifacts.java    |  35 +++
+ .../upgradearsenal/ClientArtifactScreen.java  |   8 +-
+ .../com/upgradearsenal/ClientArtifacts.java   |   2 +
+ .../upgradearsenal/ClientDomainPouchTint.java |  33 +++
+ .../ClientDomainRewardScreen.java             |   4 +-
+ .../java/com/upgradearsenal/DomainPouch.java  |  28 ++
+ .../com/upgradearsenal/DomainPouchItem.java   |  52 ++++
+ .../com/upgradearsenal/DomainPouches.java     | 241 ++++++++++++++++++
+ .../com/upgradearsenal/DomainRewards.java     |  78 +++++-
+ .../java/com/upgradearsenal/DomainRun.java    |  57 +++--
+ .../java/com/upgradearsenal/DomainTest.java   | 220 +++++++++++++++-
+ src/main/java/com/upgradearsenal/Domains.java |   2 +
+ .../java/com/upgradearsenal/TechCGamble.java  |   5 +
+ .../assets/upgradearsenal/guide/sources.json  |  12 +-
+ .../assets/upgradearsenal/guide/topics.json   |  12 +-
+ .../upgradearsenal/items/domain_pouch.json    |  11 +
+ .../assets/upgradearsenal/lang/en_us.json     |   1 +
+ .../models/item/domain_pouch.json             |   7 +
+ .../textures/item/domain_pouch.png            | Bin 0 -> 238 bytes
+ .../textures/item/domain_pouch_cloth.png      | Bin 0 -> 213 bytes
+ tools/domain_pouch/draw.py                    |  98 +++++++
+ 23 files changed, 874 insertions(+), 61 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/ClientDomainPouchTint.java
+ create mode 100644 src/main/java/com/upgradearsenal/DomainPouch.java
+ create mode 100644 src/main/java/com/upgradearsenal/DomainPouchItem.java
+ create mode 100644 src/main/java/com/upgradearsenal/DomainPouches.java
+ create mode 100644 src/main/resources/assets/upgradearsenal/items/domain_pouch.json
+ create mode 100644 src/main/resources/assets/upgradearsenal/models/item/domain_pouch.json
+ create mode 100644 src/main/resources/assets/upgradearsenal/textures/item/domain_pouch.png
+ create mode 100644 src/main/resources/assets/upgradearsenal/textures/item/domain_pouch_cloth.png
+ create mode 100644 tools/domain_pouch/draw.py
+
+diff --git a/src/main/java/com/upgradearsenal/ArtifactItem.java b/src/main/java/com/upgradearsenal/ArtifactItem.java
+index d9d8355..330a92c 100644
+--- a/src/main/java/com/upgradearsenal/ArtifactItem.java
++++ b/src/main/java/com/upgradearsenal/ArtifactItem.java
+@@ -39,6 +39,17 @@ public class ArtifactItem extends Item {
+     }
+ 
+     /** Chat colour of a star rank. */
++    /** The star rank's colour as RGB (screens, the Domain Pouch's pops). */
++    public static int rankRgb(int rank) {
++        return switch (rank) {
++            case 1 -> 0xB0B0B0;
++            case 2 -> 0x7AE88C;
++            case 3 -> 0x6FB0FF;
++            case 4 -> 0xD58CFF;
++            default -> 0xFFD75E;
++        };
++    }
++
+     public static ChatFormatting rankColor(int rank) {
+         return switch (rank) {
+             case 1 -> ChatFormatting.GRAY;
+diff --git a/src/main/java/com/upgradearsenal/ArtifactTest.java b/src/main/java/com/upgradearsenal/ArtifactTest.java
+index f0eb092..1375ad2 100644
+--- a/src/main/java/com/upgradearsenal/ArtifactTest.java
++++ b/src/main/java/com/upgradearsenal/ArtifactTest.java
+@@ -141,15 +141,20 @@ final class ArtifactTest {
+             kept.add(inv.getItem(i).copy());
+             inv.setItem(i, ItemStack.EMPTY); // room for the reward whatever the earlier tests left behind
+         }
+-        int before = count(fake, k.setA);
+         lo.pending = k.id + ":3";
+         DomainRewards.choose(fake, 0);
+-        check("chooser", lo.pending.isEmpty() && count(fake, k.setA) > before, "pieces of " + k.setA + ": " + before + " -> " + count(fake, k.setA));
++        DomainPouch got = null;
++        for (int i = 0; i < inv.getContainerSize(); i++) {
++            DomainPouch x = inv.getItem(i).get(Artifacts.POUCH.get());
++            if (x != null) got = x;
++        }
++        check("chooser", lo.pending.isEmpty() && got != null && got.kind().equals(k.id) && got.choice() == 0 && got.difficulty() == 3
++                && got.set().equals(k.setA), "pouch " + got);
+         for (int i = 0; i < inv.getContainerSize(); i++) inv.setItem(i, kept.get(i));
+         for (int i = 0; i < inv.getContainerSize(); i++) {
+             ItemStack s = inv.getItem(i);
+             if (s.getItem() instanceof ArtifactItem || s.getItem() instanceof ArtifactRelicItem || s.is(Artifacts.RESIDUE.get())
+-                    || s.is(Artifacts.VOW.get())) inv.setItem(i, ItemStack.EMPTY);
++                    || s.is(Artifacts.VOW.get()) || s.is(Artifacts.POUCH_ITEM.get())) inv.setItem(i, ItemStack.EMPTY);
+         }
+ 
+         // ---- the arena design: gate at the entrance, walls closed except the door, floor everywhere inside
+@@ -231,11 +236,4 @@ final class ArtifactTest {
+         for (Arts.Art x : arts) if (RollLuck.weight(fake, x) != RollLuck.base(x)) neutral = false; // the fake carries no Fortune relic
+         check("fortune neutral without relics", neutral, "");
+     }
+-
+-    private static int count(ServerPlayer p, String set) {
+-        int n = 0;
+-        var inv = p.getInventory();
+-        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).getItem() instanceof ArtifactItem ai && ai.set.equals(set)) n++;
+-        return n;
+-    }
+ }
+diff --git a/src/main/java/com/upgradearsenal/Artifacts.java b/src/main/java/com/upgradearsenal/Artifacts.java
+index 5685c09..1c40c2d 100644
+--- a/src/main/java/com/upgradearsenal/Artifacts.java
++++ b/src/main/java/com/upgradearsenal/Artifacts.java
+@@ -45,6 +45,10 @@ public final class Artifacts {
+             b -> b.persistent(com.mojang.serialization.Codec.intRange(1, ArtifactRelics.MAX_GRADE))
+                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+ 
++    /** A Domain Pouch's contents: Domain, chosen set, difficulty. */
++    public static final Supplier<DataComponentType<DomainPouch>> POUCH = COMPONENTS.registerComponentType("domain_pouch",
++            b -> b.persistent(DomainPouch.CODEC).networkSynchronized(DomainPouch.STREAM));
++
+     static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, UpgradeArsenal.MODID);
+     public static final Supplier<AttachmentType<ArtifactLoadout>> LOADOUT = ATTACHMENTS.register("artifacts",
+@@ -87,6 +91,10 @@ public final class Artifacts {
+                     "the seal is spent and the trial opens at once.", "Sometimes won in Domains of difficulty IV or higher.")),
+             p -> p.stacksTo(16).rarity(Rarity.EPIC));
+ 
++    /** A cleared Domain's reward, opened by using it (DomainPouches). */
++    public static final DeferredItem<DomainPouchItem> POUCH_ITEM = ITEMS.registerItem("domain_pouch", DomainPouchItem::new,
++            p -> p.stacksTo(16).rarity(Rarity.EPIC));
++
+     public static ArtifactItem piece(String set, ArtifactSlot slot) {
+         List<DeferredItem<ArtifactItem>> list = PIECES.get(set);
+         return list == null ? null : list.get(slot.ordinal()).get();
+@@ -235,6 +243,17 @@ public final class Artifacts {
+                     if (!p.getInventory().add(s)) p.drop(s, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                     return 1;
+                 })))
++                // /artifact pouch <domain> <difficulty> [open [seed]]: a Domain Pouch (first set), or open one at once
++                .then(Commands.literal("pouch").then(Commands.argument("domain", StringArgumentType.word())
++                        .suggests((c, b) -> {
++                            for (DomainKind k : DomainKind.values()) b.suggest(k.id);
++                            return b.buildFuture();
++                        })
++                        .then(Commands.argument("difficulty", IntegerArgumentType.integer(1, DomainRewards.MAX))
++                                .executes(c -> pouchCommand(c, false, -1L))
++                                .then(Commands.literal("open").executes(c -> pouchCommand(c, true, -1L))
++                                        .then(Commands.argument("seed", com.mojang.brigadier.arguments.LongArgumentType.longArg(0, Long.MAX_VALUE))
++                                                .executes(c -> pouchCommand(c, true, com.mojang.brigadier.arguments.LongArgumentType.getLong(c, "seed"))))))))
+                 .then(Commands.literal("cooldowns").executes(c -> {
+                     ServerPlayer p = c.getSource().getPlayerOrException();
+                     ArtifactLoadout.get(p).cooldowns.clear();
+@@ -243,6 +262,22 @@ public final class Artifacts {
+                 })));
+     }
+ 
++    private static int pouchCommand(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, boolean open, long seed)
++            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
++        ServerPlayer p = c.getSource().getPlayerOrException();
++        DomainKind kind = DomainKind.of(StringArgumentType.getString(c, "domain"));
++        if (kind == null) {
++            c.getSource().sendFailure(Component.literal("Unknown Domain"));
++            return 0;
++        }
++        int d = IntegerArgumentType.getInteger(c, "difficulty");
++        if (!open) {
++            DomainPouches.give(p, DomainPouches.stack(kind, 0, d));
++            return 1;
++        }
++        return DomainPouches.open(p, new DomainPouch(kind.id, 0, d), seed < 0 ? p.getRandom() : RandomSource.create(seed)) ? 1 : 0;
++    }
++
+     public static void selfTest(ServerLevel level, ServerPlayer fake) {
+         ArtifactTest.run(level, fake);
+     }
+diff --git a/src/main/java/com/upgradearsenal/ClientArtifactScreen.java b/src/main/java/com/upgradearsenal/ClientArtifactScreen.java
+index 3443c1c..1ab9dce 100644
+--- a/src/main/java/com/upgradearsenal/ClientArtifactScreen.java
++++ b/src/main/java/com/upgradearsenal/ClientArtifactScreen.java
+@@ -209,13 +209,7 @@ public class ClientArtifactScreen extends ClientUiScreen {
+     }
+ 
+     static int rankRgb(int rank) {
+-        return switch (rank) {
+-            case 1 -> 0xB0B0B0;
+-            case 2 -> 0x7AE88C;
+-            case 3 -> 0x6FB0FF;
+-            case 4 -> 0xD58CFF;
+-            default -> 0xFFD75E;
+-        };
++        return ArtifactItem.rankRgb(rank);
+     }
+ 
+     private static void item(GuiGraphicsExtractor g, ItemStack s, float x, float y, float scale) {
+diff --git a/src/main/java/com/upgradearsenal/ClientArtifacts.java b/src/main/java/com/upgradearsenal/ClientArtifacts.java
+index 656ab10..5ccbe8b 100644
+--- a/src/main/java/com/upgradearsenal/ClientArtifacts.java
++++ b/src/main/java/com/upgradearsenal/ClientArtifacts.java
+@@ -39,6 +39,8 @@ public final class ClientArtifacts {
+ 
+     public static void init(IEventBus modBus) {
+         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(KEY));
++        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources e) ->
++                e.register(UpgradeArsenal.id("domain_pouch"), ClientDomainPouchTint.CODEC));
+         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> {
+             e.register(ArtifactNet.Sync.TYPE, (payload, ctx) -> ctx.enqueueWork(() -> {
+                 List<ItemStack> s = empty();
+diff --git a/src/main/java/com/upgradearsenal/ClientDomainPouchTint.java b/src/main/java/com/upgradearsenal/ClientDomainPouchTint.java
+new file mode 100644
+index 0000000..361d513
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/ClientDomainPouchTint.java
+@@ -0,0 +1,33 @@
++package com.upgradearsenal;
++
++import com.mojang.serialization.MapCodec;
++import net.minecraft.client.color.item.ItemTintSource;
++import net.minecraft.client.multiplayer.ClientLevel;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.item.ItemStack;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Item tint "upgradearsenal:domain_pouch": a Domain Pouch's cloth takes its Domain's colour (the texture's cloth layer
++ * is drawn in greys for this). CLIENT class.
++ */
++public final class ClientDomainPouchTint implements ItemTintSource {
++    static final ClientDomainPouchTint INSTANCE = new ClientDomainPouchTint();
++    static final MapCodec<ClientDomainPouchTint> CODEC = MapCodec.unit(INSTANCE);
++    /** An unknown or missing Domain: the gate's violet. */
++    static final int FALLBACK = 0x7A3FC8;
++
++    private ClientDomainPouchTint() {}
++
++    @Override
++    public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
++        DomainPouch data = stack.get(Artifacts.POUCH.get());
++        DomainKind kind = data == null ? null : data.domain();
++        return 0xFF000000 | (kind == null ? FALLBACK : kind.rgb);
++    }
++
++    @Override
++    public MapCodec<ClientDomainPouchTint> type() {
++        return CODEC;
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/ClientDomainRewardScreen.java b/src/main/java/com/upgradearsenal/ClientDomainRewardScreen.java
+index c472b04..160f369 100644
+--- a/src/main/java/com/upgradearsenal/ClientDomainRewardScreen.java
++++ b/src/main/java/com/upgradearsenal/ClientDomainRewardScreen.java
+@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
+ 
+ import static com.upgradearsenal.ClientUiDraw.argb;
+ 
+-/** After a Domain clear: two cards, one per set; click one to take its reward. Esc keeps it for later (O). CLIENT class. */
++/** After a Domain clear: two cards, one per set; click one to take a Domain Pouch of it. Esc keeps it for later (O). CLIENT class. */
+ public class ClientDomainRewardScreen extends ClientUiScreen {
+     private final ArtifactNet.Reward reward;
+     private final DomainKind kind;
+@@ -35,7 +35,7 @@ public class ClientDomainRewardScreen extends ClientUiScreen {
+         }
+         int d = Math.max(1, Math.min(DomainRewards.MAX, reward.difficulty()));
+         ClientUiDraw.textC(g, this.font, "DOMAIN CLEARED", cx, 8f, argb(in, ClientUiTheme.GOLD), 1.6f, true);
+-        ClientUiDraw.textC(g, this.font, kind.title + "  " + DomainRewards.ROMAN[d] + "   ·   choose ONE set: " + ClientDomainScreen.stars(d),
++        ClientUiDraw.textC(g, this.font, kind.title + "  " + DomainRewards.ROMAN[d] + "   ·   choose ONE set for your Domain Pouch: " + ClientDomainScreen.stars(d),
+                 cx, 24f, argb(in, ClientUiTheme.TEXT), 0.7f, false);
+         float cw = 150f, ch = 170f, gap = 16f;
+         for (int i = 0; i < 2; i++) {
+diff --git a/src/main/java/com/upgradearsenal/DomainPouch.java b/src/main/java/com/upgradearsenal/DomainPouch.java
+new file mode 100644
+index 0000000..f97ea15
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/DomainPouch.java
+@@ -0,0 +1,28 @@
++package com.upgradearsenal;
++
++import com.mojang.serialization.Codec;
++import com.mojang.serialization.codecs.RecordCodecBuilder;
++import io.netty.buffer.ByteBuf;
++import net.minecraft.network.codec.ByteBufCodecs;
++import net.minecraft.network.codec.StreamCodec;
++
++/** What a Domain Pouch holds: the Domain, the set chosen (0 or 1) and the difficulty cleared. COMMON class. */
++public record DomainPouch(String kind, int choice, int difficulty) {
++    public static final Codec<DomainPouch> CODEC = RecordCodecBuilder.create(i -> i.group(
++            Codec.STRING.fieldOf("kind").forGetter(DomainPouch::kind),
++            Codec.intRange(0, 1).fieldOf("set").forGetter(DomainPouch::choice),
++            Codec.intRange(1, DomainRewards.MAX).fieldOf("difficulty").forGetter(DomainPouch::difficulty)).apply(i, DomainPouch::new));
++    public static final StreamCodec<ByteBuf, DomainPouch> STREAM = StreamCodec.composite(
++            ByteBufCodecs.stringUtf8(64), DomainPouch::kind, ByteBufCodecs.VAR_INT, DomainPouch::choice,
++            ByteBufCodecs.VAR_INT, DomainPouch::difficulty, DomainPouch::new);
++
++    public DomainKind domain() {
++        return DomainKind.of(kind);
++    }
++
++    /** The chosen set's id, or "" for an unknown Domain. */
++    public String set() {
++        DomainKind k = domain();
++        return k == null ? "" : k.set(choice);
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/DomainPouchItem.java b/src/main/java/com/upgradearsenal/DomainPouchItem.java
+new file mode 100644
+index 0000000..0a8d60b
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/DomainPouchItem.java
+@@ -0,0 +1,52 @@
++package com.upgradearsenal;
++
++import java.util.function.Consumer;
++import net.minecraft.ChatFormatting;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.TooltipFlag;
++import net.minecraft.world.item.component.TooltipDisplay;
++import net.minecraft.world.level.Level;
++
++/**
++ * A Domain Pouch: a cleared Domain's reward, waiting to be opened. Using it starts the roll (DomainPouches): the server
++ * decides everything at once and the pieces come out one by one. COMMON class.
++ */
++public class DomainPouchItem extends Item {
++    public DomainPouchItem(Item.Properties props) {
++        super(props);
++    }
++
++    @Override
++    public InteractionResult use(Level level, Player player, InteractionHand hand) {
++        ItemStack stack = player.getItemInHand(hand);
++        DomainPouch data = stack.get(Artifacts.POUCH.get());
++        if (data == null || data.domain() == null) return InteractionResult.FAIL;
++        if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
++        if (!DomainPouches.open(sp, data, sp.getRandom())) return InteractionResult.FAIL;
++        stack.consume(1, player);
++        return InteractionResult.SUCCESS_SERVER;
++    }
++
++    @Override
++    public void appendHoverText(ItemStack stack, TooltipContext ctx, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
++        DomainPouch data = stack.get(Artifacts.POUCH.get());
++        DomainKind kind = data == null ? null : data.domain();
++        if (kind == null) {
++            out.accept(Component.literal("An empty pouch.").withStyle(ChatFormatting.DARK_GRAY));
++            return;
++        }
++        int d = Math.max(1, Math.min(DomainRewards.MAX, data.difficulty()));
++        out.accept(Component.literal(kind.title + " · Difficulty " + DomainRewards.ROMAN[d]).withColor(kind.rgb));
++        ArtifactSets.Set set = ArtifactSets.get(data.set());
++        out.accept(Component.literal("Set: " + (set == null ? data.set() : set.name())).withColor(set == null ? 0xAAAAAA : set.rgb()));
++        for (String line : DomainRewards.odds(d)) out.accept(Component.literal(" · " + line).withStyle(ChatFormatting.GRAY));
++        out.accept(Component.literal("Use to open").withStyle(ChatFormatting.YELLOW));
++        super.appendHoverText(stack, ctx, display, out, flag);
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/DomainPouches.java b/src/main/java/com/upgradearsenal/DomainPouches.java
+new file mode 100644
+index 0000000..20837e4
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/DomainPouches.java
+@@ -0,0 +1,241 @@
++package com.upgradearsenal;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import java.util.concurrent.ConcurrentHashMap;
++import net.minecraft.ChatFormatting;
++import net.minecraft.network.chat.Component;
++import net.minecraft.network.chat.MutableComponent;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.neoforge.event.entity.player.PlayerEvent;
++import net.neoforged.neoforge.event.server.ServerStoppingEvent;
++
++/**
++ * Opening Domain Pouches: a short Idle Death Gamble style roll. The server rolls the whole reward the moment the pouch
++ * is used (DomainRewards.roll); the reels spin for {@link #SPIN} ticks, then the pieces come out one every
++ * {@link #POP} ticks, coloured by their stars; a carried relic hits the jackpot. One pouch at a time per player.
++ * Whatever is still inside when the player logs out (or the server stops) is given at once. Also holds the clear
++ * rewards of players who were in a run but offline when it was cleared (in memory: a restart forgets them).
++ * COMMON class.
++ */
++public final class DomainPouches {
++    private DomainPouches() {}
++
++    /** Ticks the reels spin before the first piece comes out. */
++    static final int SPIN = 24;
++    /** Ticks between two pieces. Two to six pieces: 2.0 to 3.4 seconds in all (three or four, the usual: 2.3 to 2.7). */
++    static final int POP = 7;
++    /** Ticks the result stays on the reels after the last piece. */
++    static final int TAIL = 8;
++
++    static final int GOLD = 0xFFD23A, WHITE = 0xF4F4FF;
++
++    static final class Opening {
++        final UUID player;
++        final DomainKind kind;
++        final DomainPouch data;
++        final List<ItemStack> items;
++        int t;
++        int given;
++        int a = 1, b = 2, c = 3;
++
++        Opening(UUID player, DomainKind kind, DomainPouch data, List<ItemStack> items) {
++            this.player = player;
++            this.kind = kind;
++            this.data = data;
++            this.items = items;
++        }
++
++        int length() {
++            return SPIN + (items.size() - 1) * POP + 1 + TAIL;
++        }
++    }
++
++    static final Map<UUID, Opening> OPENING = new ConcurrentHashMap<>();
++    /** Players who were in a cleared run while offline: "kind:difficulty", given on their next login. */
++    static final Map<UUID, String> OWED = new ConcurrentHashMap<>();
++
++    /** A Domain Pouch of this Domain, set (0 or 1) and difficulty. */
++    static ItemStack stack(DomainKind kind, int choice, int difficulty) {
++        ItemStack s = new ItemStack(Artifacts.POUCH_ITEM.get());
++        s.set(Artifacts.POUCH.get(), new DomainPouch(kind.id, choice == 0 ? 0 : 1, Math.max(1, Math.min(DomainRewards.MAX, difficulty))));
++        return s;
++    }
++
++    /** Into the inventory, or at the player's feet when it is full. */
++    static void give(ServerPlayer p, ItemStack s) {
++        if (s.isEmpty()) return;
++        if (!p.getInventory().add(s) && !s.isEmpty() && p.level() instanceof ServerLevel l) p.spawnAtLocation(l, s);
++    }
++
++    static boolean opening(ServerPlayer p) {
++        return OPENING.containsKey(p.getUUID());
++    }
++
++    /** Starts opening one pouch. False (nothing used) while another is opening or the pouch names no Domain. */
++    static boolean open(ServerPlayer p, DomainPouch data, RandomSource r) {
++        DomainKind kind = data.domain();
++        if (kind == null) return false;
++        if (opening(p)) {
++            U.overlay(p, "Your other pouch is still opening.", ChatFormatting.GRAY);
++            return false;
++        }
++        List<ItemStack> items = new ArrayList<>(DomainRewards.roll(kind, data.choice(), data.difficulty(), r));
++        if (items.isEmpty()) return false;
++        Opening o = new Opening(p.getUUID(), kind, data, items);
++        OPENING.put(p.getUUID(), o);
++        ArtifactSets.Set set = ArtifactSets.get(data.set());
++        U.tell(p, "Domain Pouch: " + kind.title + " " + DomainRewards.ROMAN[data.difficulty()] + ", " + (set == null ? "?" : set.name()),
++                ChatFormatting.GOLD);
++        ServerLevel l = (ServerLevel) p.level();
++        Vec3 at = front(p);
++        // the reels start: shutter doors in the Domain's colour, the machine's start chime
++        Vec3 look = p.getLookAngle();
++        Vec3 side = new Vec3(-look.z, 0, look.x);
++        side = side.lengthSqr() < 1.0e-4 ? new Vec3(1, 0, 0) : side.normalize();
++        TechC.bespoke(l, TechCGamble.FX_DOORS, at, side, 1.1f, SPIN + 6, kind.rgb, WHITE, null);
++        TechC.prim(l, Vfx.PILLAR, at.add(0, -0.8, 0), 0.4f, SPIN, kind.rgb, WHITE);
++        Fx.sound(l, at, SoundEvents.NOTE_BLOCK_BIT.value(), 1f, TechC.note(12));
++        Fx.sound(l, at, SoundEvents.IRON_DOOR_OPEN, 0.8f, 0.9f);
++        return true;
++    }
++
++    /** Where the pieces come out: an arm's length in front of the player, at chest height. */
++    static Vec3 front(ServerPlayer p) {
++        Vec3 look = p.getLookAngle();
++        Vec3 flat = new Vec3(look.x, 0, look.z);
++        flat = flat.lengthSqr() < 1.0e-4 ? new Vec3(0, 0, 1) : flat.normalize();
++        return p.position().add(flat.scale(1.4)).add(0, 1.1, 0);
++    }
++
++    static void tickAll(MinecraftServer server) {
++        if (OPENING.isEmpty()) return;
++        for (Opening o : List.copyOf(OPENING.values())) {
++            ServerPlayer p = server.getPlayerList().getPlayer(o.player);
++            if (p == null || !p.isAlive() || !(p.level() instanceof ServerLevel)) continue; // waits (a logout gives it all)
++            try {
++                if (tick(p, o)) OPENING.remove(o.player, o);
++            } catch (RuntimeException e) {
++                UpgradeArsenal.LOG.error("Domain Pouch roll failed", e);
++                finish(p);
++            }
++        }
++    }
++
++    /** One tick of one opening; true when it is over. */
++    static boolean tick(ServerPlayer p, Opening o) {
++        ServerLevel l = (ServerLevel) p.level();
++        RandomSource r = l.getRandom();
++        int t = o.t++;
++        Vec3 at = front(p);
++        boolean popping = t >= SPIN && (t - SPIN) % POP == 0 && o.given < o.items.size();
++        if (popping) {
++            pop(l, p, o, o.items.get(o.given++), at);
++        } else if (o.given < o.items.size() && t % 2 == 0) {
++            o.a = 1 + r.nextInt(9);
++            o.b = 1 + r.nextInt(9);
++            o.c = 1 + r.nextInt(9);
++            Fx.sound(l, at, SoundEvents.NOTE_BLOCK_HAT.value(), 0.5f, 1.2f);
++        }
++        p.sendOverlayMessage(reels(o));
++        if (o.given >= o.items.size() && t >= o.length() - 1) {
++            Fx.sound(l, p.position(), SoundEvents.NOTE_BLOCK_CHIME.value(), 0.8f, TechC.note(19));
++            U.overlay(p, "The pouch is empty.", ChatFormatting.GRAY);
++            return true;
++        }
++        return false;
++    }
++
++    /** One piece comes out: a burst in its star colour and a bell; a relic is a jackpot. */
++    private static void pop(ServerLevel l, ServerPlayer p, Opening o, ItemStack s, Vec3 at) {
++        ArtifactData d = s.get(Artifacts.DATA.get());
++        boolean relic = s.getItem() instanceof ArtifactRelicItem;
++        int rank = d != null ? d.rank() : 1;
++        int rgb = relic ? GOLD : d != null ? ArtifactItem.rankRgb(rank) : s.is(Artifacts.VOW.get()) ? 0xD58CFF : 0xB0B0B0;
++        o.a = o.b = o.c = relic ? 7 : d != null ? rank : 1 + l.getRandom().nextInt(9);
++        Vfx.world(l, Vfx.BURST, at, null, relic ? 1.6f : 0.5f + 0.15f * rank, 8, rgb, WHITE, null);
++        Vfx.world(l, Vfx.RING, at.add(0, -0.3, 0), null, 0.6f + 0.15f * rank, 8, rgb, WHITE, null);
++        Fx.sound(l, at, SoundEvents.NOTE_BLOCK_BELL.value(), 1f, TechC.note(12 + 4 * Math.min(4, rank - 1)));
++        Fx.sound(l, at, SoundEvents.ITEM_PICKUP, 0.6f, 0.8f + 0.1f * rank);
++        if (d != null && rank >= 4) Fx.sound(l, at, SoundEvents.NOTE_BLOCK_PLING.value(), 1f, TechC.note(14 + 2 * rank));
++        if (relic) jackpot(l, p, s);
++        DomainRewards.giveOne(p, s);
++    }
++
++    /** A carried relic out of the pouch: Idle Death Gamble's jackpot, scaled down to one player. */
++    private static void jackpot(ServerLevel l, ServerPlayer p, ItemStack relic) {
++        Vec3 c = TechC.mid(p);
++        TechC.bespoke(l, TechCGamble.FX_JACKPOT, c, null, 2.5f, 40, GOLD, WHITE, p);
++        TechC.prim(l, Vfx.BURST, c, 2.5f, 12, GOLD, WHITE);
++        TechC.prim(l, Vfx.PILLAR, p.position(), 0.8f, 20, GOLD, WHITE);
++        Vfx.screen(p, Vfx.SCREEN_FLASH, 0.22f, 6, 0xFFF0A0);
++        Vfx.screen(p, Vfx.SCREEN_SHAKE, 0.6f, 10, 0);
++        Fx.sound(l, c, SoundEvents.PLAYER_LEVELUP, 1f, 1.2f);
++        Fx.sound(l, c, SoundEvents.TOTEM_USE, 0.5f, 1.4f);
++        TechCGamble.fanfare(p);
++        U.title(p, Component.literal("JACKPOT!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
++                Component.literal("7  7  7   |   " + relic.getHoverName().getString()).withStyle(ChatFormatting.YELLOW), 2, 40, 12);
++    }
++
++    /** The action-bar reels, as Idle Death Gamble shows its own. */
++    static Component reels(Opening o) {
++        boolean spinning = o.given < o.items.size();
++        MutableComponent out = Component.literal("[ " + o.a + " | ").withStyle(ChatFormatting.WHITE);
++        out.append(Component.literal(spinning ? "?" : String.valueOf(o.b)).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));
++        out.append(Component.literal(" | " + o.c + " ]  ").withStyle(ChatFormatting.WHITE));
++        if (o.given == 0) {
++            out.append(Component.literal("spinning").withStyle(ChatFormatting.GRAY));
++        } else {
++            ItemStack last = o.items.get(o.given - 1);
++            ArtifactData d = last.get(Artifacts.DATA.get());
++            if (last.getItem() instanceof ArtifactRelicItem) out.append(Component.literal("JACKPOT! ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
++            out.append(Component.literal(last.getHoverName().getString() + (d == null ? "" : " " + "★".repeat(d.rank())))
++                    .withColor(d == null ? 0xCCCCCC : ArtifactItem.rankRgb(d.rank())));
++        }
++        out.append(Component.literal("   " + o.given + "/" + o.items.size()).withStyle(ChatFormatting.DARK_GRAY));
++        return out;
++    }
++
++    /** Everything still inside, at once (logout, server stop, an error). */
++    static void finish(ServerPlayer p) {
++        Opening o = OPENING.remove(p.getUUID());
++        if (o == null) return;
++        while (o.given < o.items.size()) DomainRewards.giveOne(p, o.items.get(o.given++));
++    }
++
++    @SubscribeEvent
++    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
++        if (event.getEntity() instanceof ServerPlayer p) finish(p); // before the player is saved
++    }
++
++    @SubscribeEvent
++    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
++        if (!(event.getEntity() instanceof ServerPlayer p)) return;
++        String owed = OWED.remove(p.getUUID());
++        if (owed == null) return;
++        String[] parts = owed.split(":");
++        DomainKind kind = DomainKind.of(parts[0]);
++        int difficulty = 1;
++        try {
++            difficulty = Integer.parseInt(parts[1]);
++        } catch (RuntimeException ignored) {
++            // keeps difficulty I
++        }
++        if (kind != null) DomainRewards.reward(p, kind, difficulty);
++    }
++
++    @SubscribeEvent
++    public static void onStop(ServerStoppingEvent event) {
++        for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) finish(p);
++        OPENING.clear();
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/DomainRewards.java b/src/main/java/com/upgradearsenal/DomainRewards.java
+index bce9cc0..d2ade5b 100644
+--- a/src/main/java/com/upgradearsenal/DomainRewards.java
++++ b/src/main/java/com/upgradearsenal/DomainRewards.java
+@@ -43,6 +43,16 @@ public final class DomainRewards {
+         return Math.min(RELIC_CAP, RELIC_BASE + RELIC_PER_DIFFICULTY * difficulty);
+     }
+ 
++    /**
++     * Renown for a clear, by difficulty (index 1..8), given to every player who was in the run (Progress.addRenown, so
++     * New Game Plus adds its share). Kills in the run give their usual renown on top.
++     */
++    public static final int[] CLEAR_RENOWN = {0, 28, 50, 95, 150, 205, 230, 275, 320};
++
++    public static int clearRenown(int difficulty) {
++        return CLEAR_RENOWN[Math.max(1, Math.min(MAX, difficulty))];
++    }
++
+     /** Highest difficulty this player may start. */
+     public static int maxFor(PlayerData d) {
+         return maxFor(d, Progress.level(d));
+@@ -90,22 +100,63 @@ public final class DomainRewards {
+         return out;
+     }
+ 
+-    /** Gives the rolled reward to the player (dropping what does not fit) and tells them what it was. */
++    /** The odds of {@link #roll} at this difficulty, one line each (the pouch tooltip and the guide). */
++    public static List<String> odds(int difficulty) {
++        int d = Math.max(1, Math.min(MAX, difficulty));
++        List<String> out = new ArrayList<>();
++        out.add((d <= 2 ? "1 artifact" : d <= 5 ? "1 or 2 artifacts (50%)" : "2 artifacts") + " of the chosen set");
++        StringBuilder stars = new StringBuilder("Stars:");
++        int total = 0;
++        for (int i = 1; i <= 5; i++) total += RANKS[d][i];
++        for (int i = 1; i <= 5; i++) if (RANKS[d][i] > 0) stars.append(' ').append(i).append("★ ").append(Math.round(100f * RANKS[d][i] / total)).append('%');
++        out.add(stars.toString());
++        out.add((2 * d) + " to " + (2 * d + 2) + " Sealed Remnant");
++        if (d >= 4) out.add("Binding Vow Seal: " + Math.round(Math.min(1f, 0.08f * d) * 100) + "%");
++        out.add("Carried relic: " + Math.round(relicChance(d) * 100) + "% (grade " + (d >= 7 ? "III" : d >= 4 ? "II" : "I") + ")");
++        if (d >= 7) out.add("Star of Providence: " + Math.round(0.03f * (d - 6) * 100) + "%");
++        return out;
++    }
++
++    /** Gives one rolled piece to the player (at their feet when it does not fit) and tells them what it was. */
++    static void giveOne(ServerPlayer p, ItemStack s) {
++        String name = s.getHoverName().getString();
++        ArtifactData d = s.get(Artifacts.DATA.get());
++        String stars = d == null ? "" : " " + "★".repeat(d.rank());
++        U.tell(p, "  + " + (s.getCount() > 1 ? s.getCount() + "x " : "") + name + stars,
++                d == null ? (s.getItem() instanceof ArtifactRelicItem ? ChatFormatting.YELLOW : ChatFormatting.GRAY) : ArtifactItem.rankColor(d.rank()));
++        DomainPouches.give(p, s.copy());
++    }
++
++    /** Gives the whole rolled reward at once (no pouch). */
+     public static List<ItemStack> grant(ServerPlayer p, DomainKind kind, int choice, int difficulty, RandomSource r) {
+         List<ItemStack> items = roll(kind, choice, difficulty, r);
+-        for (ItemStack s : items) {
+-            String name = s.getHoverName().getString();
+-            ArtifactData d = s.get(Artifacts.DATA.get());
+-            String stars = d == null ? "" : " " + "★".repeat(d.rank());
+-            U.tell(p, "  + " + (s.getCount() > 1 ? s.getCount() + "x " : "") + name + stars,
+-                    d == null ? ChatFormatting.GRAY : ArtifactItem.rankColor(d.rank()));
+-            ItemStack give = s.copy();
+-            if (!p.getInventory().add(give)) p.drop(give, false, net.minecraft.util.Prediction.SERVER_ONLY);
+-        }
++        for (ItemStack s : items) giveOne(p, s);
+         return items;
+     }
+ 
+-    /** The screen's choice (0 or 1) for the unclaimed reward. */
++    /**
++     * A clear, for one player who was in the run (alive or not, recovering or not): the clear renown, a reward to
++     * choose (an older unclaimed one is taken for them first), the Domain's cooldown and the clear count.
++     */
++    static void reward(ServerPlayer p, DomainKind kind, int difficulty) {
++        ArtifactLoadout l = ArtifactLoadout.get(p);
++        if (!l.pending.isEmpty()) {
++            U.tell(p, "Your earlier unclaimed reward is taken for you (first set).", ChatFormatting.GRAY);
++            choose(p, 0);
++        }
++        int d = Math.max(1, Math.min(MAX, difficulty));
++        l.pending = kind.id + ":" + d;
++        l.clears++;
++        l.cooldowns.put(kind.id, p.level().getGameTime() + Domains.COOLDOWN);
++        int renown = clearRenown(d);
++        Progress.addRenown(p, renown);
++        U.tell(p, kind.title + " " + ROMAN[d] + " cleared: +" + renown + " renown. Choose a set for your Domain Pouch.", ChatFormatting.GOLD);
++        Lairs.cleared(p, "domain_" + kind.id);
++        prompt(p);
++        ArtifactNet.sync(p);
++    }
++
++    /** The screen's choice (0 or 1) for the unclaimed reward: a Domain Pouch of that set, opened by using it. */
+     static void choose(ServerPlayer p, int choice) {
+         ArtifactLoadout l = ArtifactLoadout.get(p);
+         if (l.pending.isEmpty() || choice < 0 || choice > 1) return;
+@@ -115,9 +166,10 @@ public final class DomainRewards {
+         l.pending = "";
+         if (kind == null) return;
+         ArtifactSets.Set set = ArtifactSets.get(kind.set(choice));
+-        U.tell(p, kind.title + " " + ROMAN[Math.max(1, Math.min(MAX, difficulty))] + ": you take the " + (set == null ? "?" : set.name()) + " reward",
++        int d = Math.max(1, Math.min(MAX, difficulty));
++        U.tell(p, kind.title + " " + ROMAN[d] + ": you take the " + (set == null ? "?" : set.name()) + " reward, a Domain Pouch. Use it to open.",
+                 ChatFormatting.GOLD);
+-        grant(p, kind, choice, difficulty, p.getRandom());
++        DomainPouches.give(p, DomainPouches.stack(kind, choice, d));
+         ArtifactNet.sync(p);
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/DomainRun.java b/src/main/java/com/upgradearsenal/DomainRun.java
+index 0c84294..c6e6d95 100644
+--- a/src/main/java/com/upgradearsenal/DomainRun.java
++++ b/src/main/java/com/upgradearsenal/DomainRun.java
+@@ -1,7 +1,6 @@
+ package com.upgradearsenal;
+ 
+ import java.util.ArrayList;
+-import java.util.HashSet;
+ import java.util.LinkedHashSet;
+ import java.util.List;
+ import java.util.Map;
+@@ -43,8 +42,12 @@ public final class DomainRun {
+     final Domains.Arena arena;
+     final int difficulty;
+     final Set<UUID> party = new LinkedHashSet<>();
+-    /** Party members that were not recovering from this Domain when it started: they get a reward. */
+-    final Set<UUID> eligible = new HashSet<>();
++    /**
++     * Everyone who was in the run at any point (the party at the start, anyone who stepped onto the floor later),
++     * including those who fell or left: every one of them gets the clear reward. Recovering from this Domain does not
++     * matter here; the cooldown only gates starting a new trial (Domains.start).
++     */
++    final Set<UUID> participants = new LinkedHashSet<>();
+     final List<LivingEntity> mobs = new ArrayList<>();
+     final ServerBossEvent bar;
+     final int waves;
+@@ -83,13 +86,10 @@ public final class DomainRun {
+         }
+         long now = l.getGameTime();
+         for (ServerPlayer p : joined) {
+-            run.party.add(p.getUUID());
+-            if (ArtifactLoadout.get(p).cooldowns.getOrDefault(a.kind().id, 0L) <= now) run.eligible.add(p.getUUID());
+-            run.bar.addPlayer(p);
++            run.join(p);
+             if (!a.onFloor(p.position())) p.teleportTo(c.x, c.y, c.z + DomainPiece.R - 4);
+             U.title(p, Component.literal(a.kind().title).withColor(a.kind().rgb),
+                     Component.literal("Difficulty " + DomainRewards.ROMAN[difficulty] + "  ·  " + run.waves + " waves and a guardian"), 5, 50, 10);
+-            if (!run.eligible.contains(p.getUUID())) U.tell(p, "You are still recovering from this Domain: you fight, but win nothing.", ChatFormatting.GRAY);
+         }
+         run.endAt = now + timeLimit(difficulty);
+         run.nextWaveAt = now + 60;
+@@ -99,6 +99,12 @@ public final class DomainRun {
+         Fx.sound(l, c, SoundEvents.WITHER_SPAWN, 0.8f, 1.4f);
+     }
+ 
++    void join(ServerPlayer p) {
++        party.add(p.getUUID());
++        participants.add(p.getUUID());
++        bar.addPlayer(p);
++    }
++
+     static Vec3 centre(Domains.Arena a) {
+         return new Vec3(a.centre().getX() + 0.5, a.centre().getY() + 1.05, a.centre().getZ() + 0.5);
+     }
+@@ -150,6 +156,13 @@ public final class DomainRun {
+             }
+             here.add(p);
+         }
++        // a player who steps onto the floor during the trial is sealed in with the party and shares the reward
++        for (ServerPlayer p : level.players()) {
++            if (party.contains(p.getUUID()) || p.isSpectator() || !p.isAlive() || !arena.onFloor(p.position()) || of(p) != null) continue;
++            join(p);
++            here.add(p);
++            U.overlay(p, "You stepped into " + arena.kind().title + ": the trial counts you in.", ChatFormatting.GOLD);
++        }
+         if (here.isEmpty()) {
+             fail("Everyone fell. The Domain closes.");
+             return;
+@@ -308,26 +321,26 @@ public final class DomainRun {
+ 
+     // ------------------------------------------------------------------ the end
+ 
++    /**
++     * Every participant (in the arena or not, fallen or not, recovering or not) gets the clear renown and a Domain
++     * Pouch to choose; one who is offline gets it at their next login.
++     */
+     void clear(List<ServerPlayer> here) {
+-        long now = level.getGameTime();
+         Vec3 c = centre(arena);
+         Vfx.world(level, Vfx.PILLAR, c, new Vec3(0, 16, 0), 2.5f, 40, arena.kind().rgb, 0xFFFFFF, null);
+         Fx.sound(level, c, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
+-        for (ServerPlayer p : here) {
+-            U.title(p, Component.literal("Domain cleared").withStyle(ChatFormatting.GOLD),
+-                    Component.literal(arena.kind().title + " " + DomainRewards.ROMAN[difficulty]), 5, 60, 10);
+-            if (!eligible.contains(p.getUUID())) continue;
+-            ArtifactLoadout l = ArtifactLoadout.get(p);
+-            if (!l.pending.isEmpty()) {
+-                U.tell(p, "Your earlier unclaimed reward is taken for you (first set).", ChatFormatting.GRAY);
+-                DomainRewards.choose(p, 0);
++        int renown = DomainRewards.clearRenown(difficulty);
++        for (UUID id : participants) {
++            ServerPlayer p = null;
++            for (ServerPlayer h : here) if (h.getUUID().equals(id)) p = h;
++            if (p == null) p = level.getServer().getPlayerList().getPlayer(id);
++            if (p == null) {
++                DomainPouches.OWED.put(id, arena.kind().id + ":" + difficulty);
++                continue;
+             }
+-            l.pending = arena.kind().id + ":" + difficulty;
+-            l.clears++;
+-            l.cooldowns.put(arena.kind().id, now + Domains.COOLDOWN);
+-            Lairs.cleared(p, "domain_" + arena.kind().id);
+-            DomainRewards.prompt(p);
+-            ArtifactNet.sync(p);
++            U.title(p, Component.literal("Domain cleared").withStyle(ChatFormatting.GOLD),
++                    Component.literal(arena.kind().title + " " + DomainRewards.ROMAN[difficulty] + "  ·  +" + renown + " renown"), 5, 60, 10);
++            DomainRewards.reward(p, arena.kind(), difficulty);
+         }
+         end();
+     }
+diff --git a/src/main/java/com/upgradearsenal/DomainTest.java b/src/main/java/com/upgradearsenal/DomainTest.java
+index d800bea..0d182ed 100644
+--- a/src/main/java/com/upgradearsenal/DomainTest.java
++++ b/src/main/java/com/upgradearsenal/DomainTest.java
+@@ -11,13 +11,16 @@ import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.Mob;
+ import net.minecraft.world.entity.item.ItemEntity;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.util.RandomSource;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.Items;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.phys.AABB;
+ import net.minecraft.world.phys.Vec3;
+ 
+-/** Development only: Domain trial loot (gradlew runSelfTest -Pselftest.only=modules:Domains). */
++/** Development only: Domain trial loot, clear rewards and Domain Pouches (gradlew runSelfTest -Pselftest.only=modules:Domains). */
+ final class DomainTest {
+     private DomainTest() {}
+ 
+@@ -28,6 +31,221 @@ final class DomainTest {
+     static void run(ServerLevel l, ServerPlayer p) {
+         relicChance();
+         noDrops(l, p);
++        List<ItemStack> kept = emptyInventory(p);
++        try {
++            relicRate();
++            pouchRoll(l, p);
++            pouchItem(l, p);
++            pouchLogout(l, p);
++            clearReward(l, p);
++        } finally {
++            DomainPouches.OPENING.clear();
++            var inv = p.getInventory();
++            for (int i = 0; i < inv.getContainerSize(); i++) inv.setItem(i, kept.get(i));
++        }
++    }
++
++    static List<ItemStack> emptyInventory(ServerPlayer p) {
++        var inv = p.getInventory();
++        List<ItemStack> kept = new ArrayList<>();
++        for (int i = 0; i < inv.getContainerSize(); i++) {
++            kept.add(inv.getItem(i).copy());
++            inv.setItem(i, ItemStack.EMPTY);
++        }
++        return kept;
++    }
++
++    /** Everything in the inventory, then emptied. */
++    static List<ItemStack> takeAll(ServerPlayer p) {
++        var inv = p.getInventory();
++        List<ItemStack> out = new ArrayList<>();
++        for (int i = 0; i < inv.getContainerSize(); i++) {
++            if (!inv.getItem(i).isEmpty()) out.add(inv.getItem(i).copy());
++            inv.setItem(i, ItemStack.EMPTY);
++        }
++        return out;
++    }
++
++    /** Same items, counts and components, in any order. */
++    static boolean same(List<ItemStack> a, List<ItemStack> b) {
++        if (a.size() != b.size()) return false;
++        List<ItemStack> left = new ArrayList<>(b);
++        for (ItemStack s : a) {
++            int hit = -1;
++            for (int i = 0; i < left.size() && hit < 0; i++) if (ItemStack.matches(s, left.get(i))) hit = i;
++            if (hit < 0) return false;
++            left.remove(hit);
++        }
++        return true;
++    }
++
++    static String names(List<ItemStack> items) {
++        StringBuilder sb = new StringBuilder();
++        for (ItemStack s : items) {
++            ArtifactData d = s.get(Artifacts.DATA.get());
++            sb.append(s.getCount()).append("x ").append(s.getHoverName().getString()).append(d == null ? "" : " " + d.rank() + "*").append("; ");
++        }
++        return sb.toString();
++    }
++
++    /** Runs one opening to its end, tick by tick; returns the ticks it took. */
++    static int runOut(ServerPlayer p) {
++        DomainPouches.Opening o = DomainPouches.OPENING.get(p.getUUID());
++        int ticks = 0;
++        while (o != null && ticks < 400) {
++            ticks++;
++            if (DomainPouches.tick(p, o)) DomainPouches.OPENING.remove(p.getUUID());
++            o = DomainPouches.OPENING.get(p.getUUID());
++        }
++        return ticks;
++    }
++
++    /** The relic chance over many rolls, with the 31% cap. */
++    static void relicRate() {
++        DomainKind k = DomainKind.values()[0];
++        StringBuilder sb = new StringBuilder();
++        boolean ok = true;
++        for (int d : new int[] {1, 5, 8}) {
++            RandomSource r = RandomSource.create(1234 + d);
++            int n = 4000, relics = 0;
++            for (int i = 0; i < n; i++) {
++                for (ItemStack s : DomainRewards.roll(k, 0, d, r)) {
++                    if (s.getItem() instanceof ArtifactRelicItem && !s.is(Artifacts.RELIC_ITEMS.get("star_of_providence").get())) {
++                        relics++;
++                        break;
++                    }
++                }
++            }
++            double rate = relics / (double) n;
++            ok &= Math.abs(rate - DomainRewards.relicChance(d)) < 0.025;
++            sb.append(DomainRewards.ROMAN[d]).append(String.format(" %.3f (want %.2f) ", rate, DomainRewards.relicChance(d)));
++        }
++        int seed = -1;
++        for (int s = 0; s < 500 && seed < 0; s++) {
++            for (ItemStack x : DomainRewards.roll(k, 0, 8, RandomSource.create(s))) if (x.getItem() instanceof ArtifactRelicItem) seed = s;
++        }
++        sb.append("; first seed with a relic for ").append(k.id).append(" VIII: ").append(seed);
++        check("relic rate in rolls", ok, sb.toString());
++    }
++
++    /** A roll with a fixed random gives exactly what DomainRewards.roll gives with the same seed, one piece at a time. */
++    static void pouchRoll(ServerLevel l, ServerPlayer p) {
++        DomainKind k = DomainKind.values()[1];
++        DomainPouch data = new DomainPouch(k.id, 1, 8);
++        List<ItemStack> want = DomainRewards.roll(k, 1, 8, RandomSource.create(77));
++        takeAll(p);
++        boolean started = DomainPouches.open(p, data, RandomSource.create(77));
++        DomainPouches.Opening o = DomainPouches.OPENING.get(p.getUUID());
++        // nothing comes out while the reels spin; then one piece per POP ticks
++        int early = 0;
++        for (int t = 0; t < DomainPouches.SPIN && o != null; t++) DomainPouches.tick(p, o);
++        early = takeAll(p).size();
++        if (o != null) DomainPouches.tick(p, o); // the first piece
++        int first = takeAll(p).size();
++        List<ItemStack> got = new ArrayList<>();
++        DomainPouches.OPENING.remove(p.getUUID());
++        if (o != null) {
++            got.add(o.items.get(0).copy());
++            DomainPouches.OPENING.put(p.getUUID(), o);
++        }
++        int ticks = DomainPouches.SPIN + 1 + runOut(p);
++        got.addAll(takeAll(p));
++        boolean timing = ticks >= 40 && ticks <= 72;
++        check("pouch roll fixed random", started && early == 0 && first == 1 && same(got, want) && timing,
++                "spin " + early + " then " + first + "; " + ticks + " ticks; " + names(got));
++    }
++
++    /** Using the pouch item: it is spent, the roll runs; a second pouch cannot be opened meanwhile. */
++    static void pouchItem(ServerLevel l, ServerPlayer p) {
++        DomainKind k = DomainKind.values()[2];
++        takeAll(p);
++        ItemStack two = DomainPouches.stack(k, 0, 3);
++        two.setCount(2);
++        p.setItemInHand(InteractionHand.MAIN_HAND, two);
++        InteractionResult r1 = two.getItem().use(l, p, InteractionHand.MAIN_HAND);
++        int afterFirst = p.getMainHandItem().getCount();
++        InteractionResult r2 = p.getMainHandItem().getItem().use(l, p, InteractionHand.MAIN_HAND);
++        int afterSecond = p.getMainHandItem().getCount();
++        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
++        int ticks = runOut(p);
++        List<ItemStack> got = takeAll(p);
++        int artifacts = 0, remnant = 0;
++        for (ItemStack s : got) {
++            if (s.getItem() instanceof ArtifactItem ai && ai.set.equals(k.setA)) artifacts++;
++            if (s.is(Artifacts.RESIDUE.get())) remnant += s.getCount();
++        }
++        check("pouch opens from the item", r1.consumesAction() && afterFirst == 1 && !r2.consumesAction() && afterSecond == 1
++                        && artifacts >= 1 && remnant >= 6 && !DomainPouches.opening(p),
++                r1 + " -> " + afterFirst + " left, second use " + r2 + " -> " + afterSecond + " left; " + ticks + " ticks; " + names(got));
++    }
++
++    /** Logging out mid-roll gives everything still inside at once. */
++    static void pouchLogout(ServerLevel l, ServerPlayer p) {
++        DomainKind k = DomainKind.values()[3];
++        takeAll(p);
++        List<ItemStack> want = DomainRewards.roll(k, 0, 7, RandomSource.create(9));
++        DomainPouches.open(p, new DomainPouch(k.id, 0, 7), RandomSource.create(9));
++        DomainPouches.Opening o = DomainPouches.OPENING.get(p.getUUID());
++        for (int t = 0; t <= DomainPouches.SPIN && o != null; t++) DomainPouches.tick(p, o); // one piece out
++        int before = takeAll(p).size();
++        List<ItemStack> got = new ArrayList<>();
++        if (o != null) got.add(o.items.get(0).copy());
++        DomainPouches.onLogout(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
++        got.addAll(takeAll(p));
++        check("pouch given on logout", before == 1 && !DomainPouches.opening(p) && same(got, want),
++                "1 out before, " + (got.size() - 1) + " given at logout; " + names(got));
++    }
++
++    /** A clear: every participant (one who fell, one offline) gets the clear renown, a reward to choose and the cooldown. */
++    static void clearReward(ServerLevel l, ServerPlayer p) {
++        int[] want = {0, 28, 50, 95, 150, 205, 230, 275, 320};
++        boolean table = true;
++        for (int d = 1; d <= 8; d++) table &= DomainRewards.clearRenown(d) == want[d];
++        check("clear renown table", table, java.util.Arrays.toString(DomainRewards.CLEAR_RENOWN));
++        Domains.Arena a = arena(l, p, 3200);
++        PlayerData pd = PlayerData.get(p);
++        ArtifactLoadout lo = ArtifactLoadout.get(p);
++        String path = pd.path, pending = lo.pending;
++        int renown = pd.renown, ng = pd.ngTier, clears = lo.clears;
++        Long cooldown = lo.cooldowns.get(a.kind().id);
++        try {
++            pd.path = "energy";
++            pd.ngTier = 0;
++            lo.pending = "";
++            lo.cooldowns.put(a.kind().id, l.getGameTime() + 99_999); // recovering: still rewarded
++            DomainRun.begin(l, a, p, 4);
++            DomainRun run = DomainRun.RUNS.get(a.key());
++            if (run == null) {
++                check("clear reward", false, "no run");
++                return;
++            }
++            java.util.UUID offline = java.util.UUID.randomUUID();
++            run.participants.add(offline);
++            run.party.remove(p.getUUID()); // fell during the run
++            int r0 = pd.renown;
++            run.clear(List.of(p)); // the test player is not in the server's player list: handed in as "here"
++            int gained = pd.renown - r0;
++            boolean ok = gained == 150 && lo.pending.equals(a.kind().id + ":4") && lo.clears == clears + 1
++                    && lo.cooldowns.getOrDefault(a.kind().id, 0L) == l.getGameTime() + Domains.COOLDOWN
++                    && (a.kind().id + ":4").equals(DomainPouches.OWED.get(offline)) && !DomainRun.RUNS.containsKey(a.key());
++            DomainRewards.choose(p, 1);
++            List<ItemStack> got = takeAll(p);
++            DomainPouch pouch = null;
++            for (ItemStack s : got) if (s.get(Artifacts.POUCH.get()) != null) pouch = s.get(Artifacts.POUCH.get());
++            ok &= pouch != null && pouch.choice() == 1 && pouch.difficulty() == 4 && pouch.kind().equals(a.kind().id) && lo.pending.isEmpty();
++            check("clear reward for every participant", ok, "renown +" + gained + ", pending " + a.kind().id + ":4, owed offline "
++                    + DomainPouches.OWED.get(offline) + ", pouch " + pouch);
++            DomainPouches.OWED.remove(offline);
++        } finally {
++            pd.path = path;
++            pd.ngTier = ng;
++            pd.renown = renown;
++            lo.pending = pending;
++            lo.clears = clears;
++            if (cooldown == null) lo.cooldowns.remove(a.kind().id); else lo.cooldowns.put(a.kind().id, cooldown);
++            DomainRun.stopAll();
++            force(l, a.centre(), false);
++        }
+     }
+ 
+     /** min(0.31, 0.10 + 0.04 x difficulty): I 14% ... V 30%, VI to VIII 31%. */
+diff --git a/src/main/java/com/upgradearsenal/Domains.java b/src/main/java/com/upgradearsenal/Domains.java
+index 448dc8f..71e18f3 100644
+--- a/src/main/java/com/upgradearsenal/Domains.java
++++ b/src/main/java/com/upgradearsenal/Domains.java
+@@ -84,6 +84,7 @@ public final class Domains {
+         PIECES.register(modBus);
+         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> ModItems.addToSeriesTab(e, GATE_ITEM.get()));
+         NeoForge.EVENT_BUS.register(Domains.class);
++        NeoForge.EVENT_BUS.register(DomainPouches.class);
+     }
+ 
+     // ------------------------------------------------------------------ arenas
+@@ -215,6 +216,7 @@ public final class Domains {
+     @SubscribeEvent
+     public static void onTick(ServerTickEvent.Post event) {
+         DomainRun.tickAll(event.getServer().overworld().getGameTime());
++        DomainPouches.tickAll(event.getServer());
+     }
+ 
+     // ------------------------------------------------------------------ no loot from trial mobs
+diff --git a/src/main/java/com/upgradearsenal/TechCGamble.java b/src/main/java/com/upgradearsenal/TechCGamble.java
+index 3364ccc..9304c8e 100644
+--- a/src/main/java/com/upgradearsenal/TechCGamble.java
++++ b/src/main/java/com/upgradearsenal/TechCGamble.java
+@@ -1027,6 +1027,11 @@ public final class TechCGamble {
+     private static final int[] MOTIF = {12, 16, 19, 16};
+     private static final int[] OUTRO = {19, 16, 12, 7};
+ 
++    /** The jackpot fanfare alone, for other jackpots (a relic out of a Domain Pouch). */
++    static void fanfare(ServerPlayer p) {
++        jingle(p, FANFARE, 3, 1.2f, true);
++    }
++
+     private static void jingle(ServerPlayer p, int[] notes, int spacing, float volume, boolean bells) {
+         for (int i = 0; i < notes.length; i++) {
+             int n = notes[i];
+diff --git a/src/main/resources/assets/upgradearsenal/guide/sources.json b/src/main/resources/assets/upgradearsenal/guide/sources.json
+index 36775ec..87cf095 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/sources.json
++++ b/src/main/resources/assets/upgradearsenal/guide/sources.json
+@@ -2668,7 +2668,7 @@
+       "chapter": "artifacts",
+       "group": "Guide",
+       "from": [
+-        "Won in Domains: clear a trial, then choose one of its two sets.|upgradearsenal:domain_gate|topic:domains"
++        "Won in Domains: clear a trial, choose one of its two sets and open the Domain Pouch.|upgradearsenal:domain_gate|topic:domains"
+       ]
+     },
+     {
+@@ -2676,7 +2676,7 @@
+       "chapter": "artifacts",
+       "group": "Domains",
+       "from": [
+-        "Won with every Domain clear (more on higher difficulties).|upgradearsenal:domain_gate|topic:domains"
++        "In every Domain Pouch (more on higher difficulties).|upgradearsenal:domain_gate|topic:domains"
+       ]
+     },
+     {
+@@ -2687,6 +2687,14 @@
+         "Sometimes won in Domains of difficulty IV or higher.|upgradearsenal:domain_gate|topic:domains"
+       ]
+     },
++    {
++      "match": "domain_pouch",
++      "chapter": "artifacts",
++      "group": "Domains",
++      "from": [
++        "Given to everyone who took part when a Domain is cleared: choose a set, then use the pouch to open it.|upgradearsenal:domain_gate|topic:domains"
++      ]
++    },
+     {
+       "match": "domain_gate",
+       "chapter": "artifacts",
+diff --git a/src/main/resources/assets/upgradearsenal/guide/topics.json b/src/main/resources/assets/upgradearsenal/guide/topics.json
+index fea6d6b..f8229f6 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/topics.json
++++ b/src/main/resources/assets/upgradearsenal/guide/topics.json
+@@ -2172,9 +2172,13 @@
+         "- Difficulty I to V open as you level (V at level 18). VI, VII and VIII need New Game Plus tiers 1, 2 and 3.",
+         "- Everyone standing in the arena joins. The arena is sealed: survive every wave of cursed spirits and beat the guardian before time runs out.",
+         "- More players make it tougher: each player beyond the first adds 80% of the solo health to every enemy and the guardian (x1.8 for two, x2.6 for three, x3.4 for four) and brings two more enemies a wave.",
+-        "- When it is cleared, each player picks ONE of the Domain's two sets and gets 1 or 2 artifacts of it, plus Sealed Remnant. Higher difficulty means more stars.",
+-        "- The waves and the guardian drop nothing (experience only): the clear reward is a Domain's only loot. It may hold a carried relic: 14% at I, 4% more each difficulty, at most 31% (I 14%, II 18%, III 22%, IV 26%, V 30%, VI to VIII 31%).",
+-        "- A Domain recovers for 8 minutes per player. A Binding Vow Seal skips the wait. The walls of a Domain can never be broken.",
++        "- When it is cleared, everyone who took part gets the reward: the party, anyone who stepped onto the floor during the trial, those who fell, and those still recovering from this Domain. A player who was offline gets it at their next login.",
++        "- Clear renown, to every one of them: I 28, II 50, III 95, IV 150, V 205, VI 230, VII 275, VIII 320. Kills in the trial pay their usual renown on top.",
++        "- Each player then picks ONE of the Domain's two sets and gets a Domain Pouch of it (at their feet when the inventory is full). Use the pouch to open it: the reels spin like Idle Death Gamble's and the pieces come out one by one, coloured by their stars; a carried relic hits the jackpot. Its tooltip lists the odds. One pouch opens at a time; logging out mid-roll gives you the rest at once.",
++        "- A pouch holds 1 artifact of the chosen set at I and II, 1 or 2 (even odds) at III to V, 2 at VI to VIII, plus 2 x difficulty to 2 x difficulty + 2 Sealed Remnant. From IV a Binding Vow Seal at 8% per difficulty (32% at IV, 64% at VIII). At VII and VIII a Star of Providence at 3% and 6%.",
++        "- Stars by difficulty: I 1★ 60%, 2★ 40%. II 1★ 10%, 2★ 55%, 3★ 35%. III 2★ 30%, 3★ 55%, 4★ 15%. IV 3★ 50%, 4★ 45%, 5★ 5%. V 3★ 20%, 4★ 60%, 5★ 20%. VI 4★ 60%, 5★ 40%. VII 4★ 40%, 5★ 60%. VIII 4★ 20%, 5★ 80%.",
++        "- The waves and the guardian drop nothing (experience only): the pouch is a Domain's only loot. It may hold a carried relic: 14% at I, 4% more each difficulty, at most 31% (I 14%, II 18%, III 22%, IV 26%, V 30%, VI to VIII 31%).",
++        "- After a clear, the Domain recovers for 8 minutes for everyone who was in it: until then you cannot open a new trial there (a Binding Vow Seal skips the wait), but you can still join someone else's and win a pouch. The walls of a Domain can never be broken.",
+         "- If you close the reward screen, press O to claim it later.",
+         "- Shrine of Severance: Malevolent Cleaver or Overtime Ledger.",
+         "- Garden of Shadows: Shadow Garden Regalia or Snake-Fang Collar.",
+@@ -2191,7 +2195,7 @@
+         "- Starlit Stage: Twenty-Four Frames or Star Chart Charm.",
+         "- Demon Gate Bastion: Demon Realm Sigil or Veil Warden.",
+         "- Thread Loom: Cradle Threadwork or Zetsu Shroud.",
+-        "@items domain_gate binding_vow_seal"
++        "@items domain_gate domain_pouch binding_vow_seal"
+       ]
+     },
+     {
+diff --git a/src/main/resources/assets/upgradearsenal/items/domain_pouch.json b/src/main/resources/assets/upgradearsenal/items/domain_pouch.json
+new file mode 100644
+index 0000000..1fabb1d
+--- /dev/null
++++ b/src/main/resources/assets/upgradearsenal/items/domain_pouch.json
+@@ -0,0 +1,11 @@
++{
++  "model": {
++    "type": "minecraft:model",
++    "model": "upgradearsenal:item/domain_pouch",
++    "tints": [
++      {
++        "type": "upgradearsenal:domain_pouch"
++      }
++    ]
++  }
++}
+diff --git a/src/main/resources/assets/upgradearsenal/lang/en_us.json b/src/main/resources/assets/upgradearsenal/lang/en_us.json
+index 0ce9003..c3cc3bc 100644
+--- a/src/main/resources/assets/upgradearsenal/lang/en_us.json
++++ b/src/main/resources/assets/upgradearsenal/lang/en_us.json
+@@ -1600,6 +1600,7 @@
+   "block.upgradearsenal.domain_gate": "Domain Gate",
+   "item.upgradearsenal.sealed_remnant": "Sealed Remnant",
+   "item.upgradearsenal.binding_vow_seal": "Binding Vow Seal",
++  "item.upgradearsenal.domain_pouch": "Domain Pouch",
+   "screen.upgradearsenal.artifacts": "Artifacts",
+   "screen.upgradearsenal.domain": "Domain Gate",
+   "screen.upgradearsenal.domain_reward": "Domain Reward",
+diff --git a/src/main/resources/assets/upgradearsenal/models/item/domain_pouch.json b/src/main/resources/assets/upgradearsenal/models/item/domain_pouch.json
+new file mode 100644
+index 0000000..4be3b59
+--- /dev/null
++++ b/src/main/resources/assets/upgradearsenal/models/item/domain_pouch.json
+@@ -0,0 +1,7 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "upgradearsenal:item/domain_pouch_cloth",
++    "layer1": "upgradearsenal:item/domain_pouch"
++  }
++}
+diff --git a/src/main/resources/assets/upgradearsenal/textures/item/domain_pouch.png b/src/main/resources/assets/upgradearsenal/textures/item/domain_pouch.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..8aa861f747be265d0625c23c109f5fa68e369c24
+GIT binary patch
+literal 238
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`TRmMILn`JZCoC|VAQ1G6|Im*c
+z6{f}$4zMw*#k6sL;7Cjre#*)w^h9E!Wt>&a|Lb~X2@e9gl6UOe$91@Yx!ukn$MS1)
+z;_a#VJubHmbUis-dD103I5hv(e|#rbHhCh02XC9Jki{R~PeMG8OV_f9F+0rKH~;&u
+z|NkF%{l6}zkto4*`Ebkmo!|BEC0w}jmXTdf@4yiUh9^7kC@*PYJnDIZAzb2tk2cF?
+mD=|}vi*6?bk`~QUVPH7*FQnPEPLCPr0R~T3KbLh*2~7ZP8e3-o
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/upgradearsenal/textures/item/domain_pouch_cloth.png b/src/main/resources/assets/upgradearsenal/textures/item/domain_pouch_cloth.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..552cfdea71effd15e02d6b663664e94129882f46
+GIT binary patch
+literal 213
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`b39!fLn`K+owSknfC3LoBjb#w
+zSxucY+BIi%G&OZ;Mkq{Fwslf#@yIOdb^K6wTj9w2jJ2|wOPkkg9+O!AwWG=_Ec>q1
+zsZi0FImKf4e&7B*e}Z-S^EpfYtz>EnU$~><Y0BEYO7cq{CB3tAGf)fEcGp{EyDDN^
+zK)lWE<R)2(6wOq>1zV>bn^D&w&vC)L)0t!M-j|Y!Ez%9IHU6=yhir{cnz7Wx59m$?
+MPgg&ebxsLQ06!U1$^ZZW
+
+literal 0
+HcmV?d00001
+
+diff --git a/tools/domain_pouch/draw.py b/tools/domain_pouch/draw.py
+new file mode 100644
+index 0000000..b35a4b0
+--- /dev/null
++++ b/tools/domain_pouch/draw.py
+@@ -0,0 +1,98 @@
++"""Domain Pouch item texture for Upgrade Arsenal: a drawstring pouch in the Domain's colour with a gold charm.
++
++Two 16x16 layers, in the mod's item style (dark outline, flat lit-top-left ramps, no anti-aliasing):
++
++* domain_pouch_cloth.png  the cloth alone, in greys. The item model tints it with the pouch's Domain colour
++                          (item tint "upgradearsenal:domain_pouch", ClientDomainPouchTint).
++* domain_pouch.png        everything drawn over it untinted: outline, the gathered neck's creases, the gold
++                          drawstring and the gold charm (a round seal with a dark eye, hung from the knot).
++
++    python tools/domain_pouch/draw.py                 # from the UpgradeArsenal folder
++    python tools/domain_pouch/draw.py --preview DIR   # also writes 12x previews in four Domain colours into DIR
++"""
++import os
++import sys
++
++from PIL import Image
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(os.path.dirname(HERE))
++ITEM_DIR = os.path.join(ROOT, "src", "main", "resources", "assets", "upgradearsenal", "textures", "item")
++N = 16
++
++# The pouch, one character per pixel.
++#   . empty     O outline            1-4 cloth, light to dark (tinted layer)
++#   k crease (dark cloth line, drawn untinted over the cloth)
++#   y g G d     gold: highlight, light, base, dark       b gold outline (dark brown)
++ART = [
++    "................",
++    "....OO.OO.OO....",
++    "...O12O12O23O...",
++    "...O12k22k23O...",
++    "....O122223O....",
++    "...bgyGGGGGdb...",
++    "...O1222d233O...",
++    "..O11222d2233O..",
++    ".O11222bbb2333O.",
++    ".O1122bgyGb233O.",
++    ".O1222bGkdb233O.",
++    ".O1222bGddb334O.",
++    "..O1222bbb334O..",
++    "...O22333344O...",
++    "....OOOOOOOO....",
++    "................",
++]
++
++CLOTH = {"1": (242, 242, 242), "2": (206, 206, 206), "3": (160, 160, 160), "4": (118, 118, 118)}
++OVER = {
++    "O": (24, 18, 34),    # outline: near-black violet, as the mod's other items
++    "k": (40, 30, 52),    # creases: read as dark folds whatever the tint
++    "y": (255, 241, 168), "g": (247, 207, 74), "G": (214, 160, 34), "d": (150, 98, 18),
++    "b": (74, 44, 10),
++}
++
++
++def layers():
++    assert len(ART) == N and all(len(r) == N for r in ART), "ART must be 16 rows of 16"
++    cloth = Image.new("RGBA", (N, N), (0, 0, 0, 0))
++    over = Image.new("RGBA", (N, N), (0, 0, 0, 0))
++    for y, row in enumerate(ART):
++        for x, ch in enumerate(row):
++            if ch in CLOTH:
++                cloth.putpixel((x, y), CLOTH[ch] + (255,))
++            elif ch in OVER:
++                over.putpixel((x, y), OVER[ch] + (255,))
++    return cloth, over
++
++
++def tinted(cloth, over, rgb):
++    out = Image.new("RGBA", (N, N), (0, 0, 0, 0))
++    for y in range(N):
++        for x in range(N):
++            r, g, b, a = cloth.getpixel((x, y))
++            if a:
++                out.putpixel((x, y), (r * rgb[0] // 255, g * rgb[1] // 255, b * rgb[2] // 255, 255))
++    out.alpha_composite(over)
++    return out
++
++
++def main(argv):
++    cloth, over = layers()
++    cloth.save(os.path.join(ITEM_DIR, "domain_pouch_cloth.png"))
++    over.save(os.path.join(ITEM_DIR, "domain_pouch.png"))
++    print("wrote domain_pouch_cloth.png and domain_pouch.png")
++    if "--preview" in argv:
++        out_dir = argv[argv.index("--preview") + 1]
++        os.makedirs(out_dir, exist_ok=True)
++        # Crimson Vein, Garden of Shadows-like dark, Hall of Infinity blue, the fallback violet
++        colours = [(0xC0, 0x18, 0x2A), (0x3A, 0x8F, 0x5C), (0x5A, 0x9C, 0xFF), (0x7A, 0x3F, 0xC8)]
++        sheet = Image.new("RGBA", (len(colours) * 200, 200), (58, 58, 58, 255))
++        for i, c in enumerate(colours):
++            im = tinted(cloth, over, c).resize((192, 192), Image.NEAREST)
++            sheet.alpha_composite(im, (i * 200 + 4, 4))
++        sheet.save(os.path.join(out_dir, "domain_pouch_preview.png"))
++        print("wrote", os.path.join(out_dir, "domain_pouch_preview.png"))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+-- 
+2.49.0.windows.1
+

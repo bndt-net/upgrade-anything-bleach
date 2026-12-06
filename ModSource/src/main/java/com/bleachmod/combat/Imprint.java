@@ -148,7 +148,7 @@ public final class Imprint {
 
     private static void complete(ServerPlayer player, int slot, ItemStack asauchi) {
         boolean wasUsing = player.isUsingItem() && player.getUseItem() == asauchi;
-        ZanpakutoSpirit spirit = SoulAffinity.outcome(asauchi, asauchi.get(CombatComponents.OWNER.get()));
+        ZanpakutoSpirit spirit = SoulAffinity.outcome(asauchi, player); // the owner's rolled spirit (SpiritRoll)
         ItemStack sealed = asauchi.transmuteCopy(CombatItems.sword(spirit, ZanpakutoItem.SEALED));
         sealed.remove(CombatComponents.AFFINITY.get());
         sealed.set(CombatComponents.SPIRIT.get(), spirit.id());

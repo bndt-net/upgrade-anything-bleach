@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/byobu_screen"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/byobu_screen",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/byobu_screen",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/byobu_screen",
+      "y": 270
+    }
+  }
+}

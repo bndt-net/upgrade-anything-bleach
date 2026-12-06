@@ -62,16 +62,16 @@ final class OverworldLayouts {
         boolean lingering = b.random.nextFloat() < 0.6F;
         BlockState cobble = s(Blocks.COBBLESTONE);
         BlockState mossy = s(Blocks.MOSSY_COBBLESTONE);
-        BlockState bricks = s(Blocks.STONE_BRICKS);
+        BlockState bricks = SiteBlocks.riverStone(); // the plinths: river stone
         Block tiles = Detail.kawaraStairs();
 
-        Detail.terrace(b, -3, -2, 3, 4, 6, cobble, cobble);
+        Detail.terrace(b, -3, -2, 3, 4, 6, cobble, SiteBlocks.riverStone());
         // a little paved yard, mossy at the edges
         for (int x = -3; x <= 3; x++)
             for (int z = -2; z <= 4; z++) {
                 boolean edge = Math.abs(x) == 3 || z == -2 || z == 4;
                 b.set(x, 0, z, edge ? pick(b, x, 0, z, 0.35, s(Blocks.GRASS_BLOCK), 0.3, mossy, s(Blocks.COARSE_DIRT))
-                        : pick(b, x, 0, z, 0.2, mossy, 0.25, s(Blocks.GRAVEL), cobble));
+                        : pick(b, x, 0, z, 0.2, mossy, 0.25, s(Blocks.GRAVEL), SiteBlocks.ishidatami()));
             }
 
         switch (variant) {
@@ -81,7 +81,7 @@ final class OverworldLayouts {
                 for (int x = -1; x <= 1; x++) if (b.chance(x, 1, 2, 0.4)) b.set(x, 1, 2, s(Blocks.MOSSY_STONE_BRICKS));
                 b.fill(0, 2, 2, 0, 2, 3, Detail.pinePlanks());
                 b.set(0, 2, 1, SiteBlocks.shutter(Detail.pineTrapdoor(), NORTH));
-                b.set(-1, 2, 1, s(Blocks.CANDLE));
+                b.set(-1, 2, 1, SiteBlocks.incenseBurner(NORTH));
                 b.set(1, 2, 1, s(Blocks.POTTED_WHITE_TULIP));
                 b.set(1, 2, 2, Detail.teaCup());
                 gableMini(b, -2, 2, 0, 4, 3, tiles, Detail.kawara(), Detail.kawaraSlab());
@@ -105,7 +105,7 @@ final class OverworldLayouts {
                     b.set(x, 3, 2, SiteBlocks.mc("red_carpet"));
                 }
                 b.set(-1, 1, 1, s(Blocks.POTTED_POPPY));
-                b.set(1, 1, 1, s(Blocks.CANDLE));
+                b.set(1, 1, 1, SiteBlocks.incenseBurner(NORTH));
                 b.set(2, 1, 2, Detail.teaCup()); // an offering of tea between the posts
                 b.chest(0, 1, 1, NORTH, "roadside_shrine");
                 Detail.toro(b, 3, 1, -1);
@@ -120,13 +120,13 @@ final class OverworldLayouts {
                 b.set(0, 3, 3, SiteBlocks.stair(Blocks.STONE_BRICK_STAIRS, NORTH, false));
                 b.set(0, 3, 2, bricks);
                 b.set(0, 4, 2, SiteBlocks.slab(Blocks.STONE_BRICK_SLAB, false));
-                b.set(-1, 2, 1, s(Blocks.CANDLE));
+                b.set(-1, 2, 1, SiteBlocks.incenseBurner(NORTH));
                 b.set(1, 2, 1, s(Blocks.POTTED_RED_TULIP));
                 b.set(-1, 2, 2, Detail.teaCup());
                 BlockState red = SiteBlocks.mc("mangrove_fence");
                 b.pillar(-1, -2, 1, 2, red);
                 b.pillar(1, -2, 1, 2, red);
-                b.set(0, 2, -2, SiteBlocks.slab(Blocks.MANGROVE_SLAB, true));
+                b.set(0, 2, -2, SiteBlocks.vermilionPlanks()); // the little torii's tie beam, vermilion
                 b.fill(-2, 3, -2, 2, 3, -2, SiteBlocks.slab(Blocks.POLISHED_BLACKSTONE_SLAB, false));
                 b.set(-2, 3, -2, SiteBlocks.stair(Blocks.POLISHED_BLACKSTONE_STAIRS, WEST, false));
                 b.set(2, 3, -2, SiteBlocks.stair(Blocks.POLISHED_BLACKSTONE_STAIRS, EAST, false));
@@ -138,7 +138,7 @@ final class OverworldLayouts {
         // stepping stones down to the road
         for (int z = -6; z <= -3; z++) {
             int x = b.noise(0, 7, z) < 0.6 ? 0 : (Math.floorMod(z, 2) == 0 ? 1 : -1);
-            onSurface(b, x, z, b.chance(x, 9, z, 0.4) ? mossy : cobble);
+            onSurface(b, x, z, b.chance(x, 9, z, 0.4) ? mossy : SiteBlocks.ishidatami());
         }
         Detail.garden(b, -5, -5, 5, 5, 0.25, 3, s(Blocks.SHORT_GRASS), s(Blocks.FERN), s(Blocks.DANDELION));
 
@@ -175,23 +175,25 @@ final class OverworldLayouts {
      * tree bound with a straw rope.
      */
     static void toriiShrine(Builder b) {
-        BlockState red = SiteBlocks.mc("red_concrete");
+        BlockState red = SiteBlocks.vermilionPillar(Direction.Axis.Y); // posts: vermilion
+        BlockState beam = SiteBlocks.vermilionPlanks();
         BlockState black = s(Blocks.POLISHED_BLACKSTONE);
-        BlockState bricks = s(Blocks.STONE_BRICKS);
+        BlockState bricks = SiteBlocks.riverStone(); // the terrace: river stone
         BlockState planks = Detail.engawa();
         BlockState wall = SiteBlocks.mc("white_terracotta");
         BlockState gravel = s(Blocks.GRAVEL);
         boolean copper = b.random.nextBoolean();
         int gates = 2 + b.random.nextInt(2);
 
-        Detail.terrace(b, -12, -15, 12, 14, 10, s(Blocks.STONE), s(Blocks.STONE_BRICKS));
+        Detail.terrace(b, -12, -15, 12, 14, 10, s(Blocks.STONE), SiteBlocks.riverStone());
 
-        // the approach: ground at y 0, a gravel path edged with stone
+        // the approach: ground at y 0, a path of ishidatami flags edged with river stone
+        BlockState flags = SiteBlocks.ishidatami();
         for (int x = -11; x <= 11; x++)
             for (int z = -15; z <= -3; z++) {
                 boolean path = Math.abs(x) <= 1;
                 boolean kerb = Math.abs(x) == 2;
-                b.set(x, 0, z, path ? gravel : kerb ? pick(b, x, 0, z, 0.3, s(Blocks.MOSSY_COBBLESTONE), 0, gravel, s(Blocks.COBBLESTONE))
+                b.set(x, 0, z, path ? flags : kerb ? pick(b, x, 0, z, 0.3, s(Blocks.MOSSY_COBBLESTONE), 0, gravel, SiteBlocks.riverStone())
                         : pick(b, x, 0, z, 0.15, s(Blocks.COARSE_DIRT), 0.15, s(Blocks.PODZOL), s(Blocks.GRASS_BLOCK)));
             }
 
@@ -201,15 +203,15 @@ final class OverworldLayouts {
             for (int z = -1; z <= 14; z++) {
                 boolean rim = Math.abs(x) == 11 || z == -1 || z == 14;
                 if (rim) {
-                    for (int y = 0; y <= 2; y++) if (b.chance(x, y, z, 0.3)) b.set(x, y, z, s(Blocks.MOSSY_STONE_BRICKS));
+                    for (int y = 0; y <= 2; y++) if (b.chance(x, y, z, 0.3)) b.set(x, y, z, s(Blocks.MOSSY_COBBLESTONE));
                 } else {
-                    b.set(x, 2, z, Math.abs(x) <= 1 && z < 3 ? s(Blocks.STONE_BRICKS)
+                    b.set(x, 2, z, Math.abs(x) <= 1 && z < 3 ? flags
                             : pick(b, x, 2, z, 0.75, gravel, 0.1, s(Blocks.MOSS_BLOCK), s(Blocks.COARSE_DIRT)));
                 }
             }
-        b.fill(-1, 1, -3, 1, 1, -3, SiteBlocks.stair(Blocks.STONE_BRICK_STAIRS, SOUTH, false));
+        b.fill(-1, 1, -3, 1, 1, -3, SiteBlocks.stair(SiteBlocks.ishidatamiStairs(), SOUTH, false));
         b.fill(-1, 1, -2, 1, 1, -2, bricks);
-        b.fill(-1, 2, -2, 1, 2, -2, SiteBlocks.stair(Blocks.STONE_BRICK_STAIRS, SOUTH, false));
+        b.fill(-1, 2, -2, 1, 2, -2, SiteBlocks.stair(SiteBlocks.ishidatamiStairs(), SOUTH, false));
         // the purification basin (chozuya) by the steps: a stone basin under a little roof on four posts
         b.set(-6, 3, 0, Detail.koiBasin());
         for (int x : new int[] {-7, -5})
@@ -217,16 +219,16 @@ final class OverworldLayouts {
         gableMini(b, -7, -5, -1, 1, 5, Detail.kawaraStairs(), Detail.kawara(), Detail.kawaraSlab());
         // a low wall round the terrace with a gap for the steps
         for (int x = -11; x <= 11; x++) {
-            if (Math.abs(x) > 2) b.set(x, 3, -1, s(Blocks.STONE_BRICK_WALL));
-            b.set(x, 3, 14, s(Blocks.STONE_BRICK_WALL));
+            if (Math.abs(x) > 2) b.set(x, 3, -1, SiteBlocks.riverStoneWall());
+            b.set(x, 3, 14, SiteBlocks.riverStoneWall());
         }
         for (int z = -1; z <= 14; z++) {
-            b.set(-11, 3, z, s(Blocks.STONE_BRICK_WALL));
-            b.set(11, 3, z, s(Blocks.STONE_BRICK_WALL));
+            b.set(-11, 3, z, SiteBlocks.riverStoneWall());
+            b.set(11, 3, z, SiteBlocks.riverStoneWall());
         }
 
         // three torii along the approach
-        for (int z : gates == 3 ? new int[] {-13, -9, -5} : new int[] {-12, -6}) torii(b, z, red, black);
+        for (int z : gates == 3 ? new int[] {-13, -9, -5} : new int[] {-12, -6}) torii(b, z, red, beam, black);
         // stone lanterns between the gates
         for (int z : new int[] {-11, -7})
             for (int x : new int[] {-3, 3}) toro(b, x, 1, z, Detail.stoneLantern());
@@ -284,8 +286,8 @@ final class OverworldLayouts {
         for (int x : new int[] {-2, 0, 2}) b.set(x, 4, 6, Detail.zabuton());
         b.fill(-3, 4, 10, 3, 4, 10, SiteBlocks.slab(Detail.pineSlab(), true));
         b.set(0, 5, 10, s(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE)); // the round mirror
-        b.set(-2, 5, 10, s(Blocks.CANDLE));
-        b.set(2, 5, 10, s(Blocks.CANDLE));
+        b.set(-2, 5, 10, SiteBlocks.incenseBurner(NORTH));
+        b.set(2, 5, 10, SiteBlocks.incenseBurner(NORTH));
         b.set(-1, 5, 10, Detail.teaCup());
         b.set(1, 5, 10, Detail.teaCup());
         b.set(-3, 5, 10, Detail.bonsai());
@@ -311,9 +313,8 @@ final class OverworldLayouts {
         for (int x = tx - 2; x <= tx + 1; x++)
             for (int z = tz - 1; z <= tz + 2; z++)
                 if (b.chance(x, 3, z, 0.5)) b.setIfOpen(x, 3, z, s(Blocks.MOSS_CARPET));
-        // a second, smaller tree on the far side
-        Detail.roundTree(b.sub(0, 2, 0, net.minecraft.world.level.block.Rotation.NONE, 7), 9, 0, 4, log(Blocks.CHERRY_LOG, Direction.Axis.Y),
-                SiteBlocks.leaves(Blocks.CHERRY_LEAVES), 2.4);
+        // a second, smaller tree on the far side: a momiji maple
+        SoulDetail.mapleTree(b.sub(0, 2, 0, net.minecraft.world.level.block.Rotation.NONE, 7), 9, 0, 6);
         for (int x : new int[] {-9, 9}) Detail.toro(b, x, 3, 3);
 
         // residents: 1-2 Plus souls by day; at night one ordinary Hollow stalks them
@@ -324,14 +325,14 @@ final class OverworldLayouts {
     }
 
     /** A vermilion torii across the path at {@code z}: two posts on black feet, a tie beam, a dark curved top. */
-    private static void torii(Builder b, int z, BlockState red, BlockState black) {
+    private static void torii(Builder b, int z, BlockState red, BlockState beam, BlockState black) {
         for (int x : new int[] {-2, 2}) {
             b.set(x, 1, z, black);
             b.pillar(x, z, 2, 6, red);
         }
-        b.fill(-3, 4, z, 3, 4, z, red);
+        b.fill(-3, 4, z, 3, 4, z, beam);
         b.set(0, 5, z, Detail.pinePlanks()); // the name plaque between the beams
-        b.fill(-3, 6, z, 3, 6, z, red);
+        b.fill(-3, 6, z, 3, 6, z, beam);
         b.fill(-4, 7, z, 4, 7, z, black);
         b.set(-5, 7, z, SiteBlocks.stair(Blocks.POLISHED_BLACKSTONE_STAIRS, WEST, false));
         b.set(5, 7, z, SiteBlocks.stair(Blocks.POLISHED_BLACKSTONE_STAIRS, EAST, false));
@@ -347,14 +348,13 @@ final class OverworldLayouts {
      * made a den under the graves.
      */
     static void soulBurialGround(Builder b) {
-        BlockState cobble = s(Blocks.COBBLESTONE);
         boolean roofedGate = b.random.nextBoolean();
 
-        Detail.terrace(b, -11, -10, 11, 11, 8, s(Blocks.COBBLESTONE), s(Blocks.STONE_BRICKS));
+        Detail.terrace(b, -11, -10, 11, 11, 8, s(Blocks.COBBLESTONE), SiteBlocks.riverStone());
         for (int x = -10; x <= 10; x++)
             for (int z = -9; z <= 10; z++) {
                 boolean path = Math.abs(x) <= 1 && z < 6;
-                b.set(x, 0, z, path ? pick(b, x, 0, z, 0.6, s(Blocks.GRAVEL), 0.2, cobble, s(Blocks.COARSE_DIRT))
+                b.set(x, 0, z, path ? pick(b, x, 0, z, 0.45, SiteBlocks.ishidatami(), 0.35, s(Blocks.GRAVEL), s(Blocks.COARSE_DIRT))
                         : pick(b, x, 0, z, 0.2, s(Blocks.COARSE_DIRT), 0.12, s(Blocks.PODZOL), s(Blocks.GRASS_BLOCK)));
             }
 
@@ -388,7 +388,7 @@ final class OverworldLayouts {
             b.set(0, 3, -9, Detail.paperLantern(true));
         } else {
             for (int x : new int[] {-2, 2}) {
-                b.pillar(x, -9, 1, 2, s(Blocks.STONE_BRICKS));
+                b.pillar(x, -9, 1, 2, SiteBlocks.riverStone());
                 b.set(x, 3, -9, Detail.stoneLantern());
             }
         }
@@ -404,10 +404,10 @@ final class OverworldLayouts {
             }
 
         // the memorial stone at the end of the path
-        b.fill(-1, 1, 7, 1, 1, 7, s(Blocks.STONE_BRICKS));
+        b.fill(-1, 1, 7, 1, 1, 7, SiteBlocks.riverStone());
         b.pillar(0, 7, 2, 3, s(Blocks.CHISELED_STONE_BRICKS));
         b.set(0, 4, 7, SiteBlocks.slab(Blocks.STONE_BRICK_SLAB, false));
-        b.set(-1, 2, 7, s(Blocks.CANDLE));
+        b.set(-1, 2, 7, SiteBlocks.incenseBurner(NORTH));
         b.set(1, 2, 7, s(Blocks.POTTED_WHITE_TULIP));
         b.set(0, 1, 6, SiteBlocks.slab(Blocks.STONE_SLAB, false));
 
@@ -419,10 +419,10 @@ final class OverworldLayouts {
         int hx2 = -4;
         int hz1 = 5;
         int hz2 = 9;
-        BlockState planks = Detail.pinePlanks();
-        b.fill(hx1, 0, hz1, hx2, 0, hz2, s(Blocks.COBBLESTONE));
+        b.fill(hx1, 0, hz1, hx2, 0, hz2, SiteBlocks.riverStone());
         b.fill(hx1 + 1, 0, hz1 + 1, hx2 - 1, 0, hz2 - 1, Detail.engawa());
-        Detail.frameWalls(b, hx1, hz1, hx2, hz2, 1, 4, Detail.pineLog(Direction.Axis.Y), planks, s(Blocks.COBBLESTONE), 100, false);
+        // old weathered plaster between the posts, a river stone sill
+        Detail.frameWalls(b, hx1, hz1, hx2, hz2, 1, 4, Detail.pineLog(Direction.Axis.Y), SiteBlocks.weatheredPlaster(), SiteBlocks.riverStone(), 100, false);
         b.air(-6, 1, hz1, -6, 2, hz1); // the door gap, facing the graves
         b.set(-7, 2, hz1, Detail.shoji());
         b.set(hx1, 2, 7, Detail.shoji());
@@ -458,7 +458,7 @@ final class OverworldLayouts {
     private static void graveWall(Builder b, int x, int z) {
         double n = b.noise(x, 50, z);
         if (n < 0.12) return;
-        BlockState st = b.chance(x, 51, z, 0.4) ? s(Blocks.MOSSY_COBBLESTONE_WALL) : s(Blocks.COBBLESTONE_WALL);
+        BlockState st = b.chance(x, 51, z, 0.4) ? s(Blocks.MOSSY_COBBLESTONE_WALL) : SiteBlocks.riverStoneWall();
         b.set(x, 1, z, st);
         if (n > 0.35) b.set(x, 2, z, st);
     }
@@ -492,7 +492,7 @@ final class OverworldLayouts {
         }
         double offer = b.noise(x, 64, z);
         if (offer < 0.25) b.set(x, 1, z - 1, s(Blocks.POTTED_POPPY));
-        else if (offer < 0.4) b.set(x, 1, z - 1, s(Blocks.CANDLE));
+        else if (offer < 0.4) b.set(x, 1, z - 1, SiteBlocks.incenseBurner(NORTH)); // incense for the dead
         else if (offer < 0.5) b.set(x, 1, z - 1, s(Blocks.POTTED_LILY_OF_THE_VALLEY));
         else if (offer < 0.62) b.set(x, 1, z - 1, Detail.teaCup()); // tea left for the dead
     }
@@ -527,7 +527,7 @@ final class OverworldLayouts {
         BlockState planks = Detail.pinePlanks();
         BlockState pane = s(Blocks.GLASS_PANE);
 
-        Detail.terrace(b, -8, -8, 8, 8, 8, s(Blocks.COBBLESTONE), s(Blocks.STONE_BRICKS));
+        Detail.terrace(b, -8, -8, 8, 8, 8, s(Blocks.COBBLESTONE), SiteBlocks.riverStone());
         // the yard: a concrete path to the door, a low hedge, grass
         for (int x = -7; x <= 7; x++)
             for (int z = -7; z <= 7; z++) b.set(x, 0, z, pick(b, x, 0, z, 0.2, s(Blocks.COARSE_DIRT), 0, s(Blocks.DIRT), s(Blocks.GRASS_BLOCK)));
@@ -639,6 +639,12 @@ final class OverworldLayouts {
                 if (b.noise(-7, y, z) < 0.18) b.setIfOpen(-7, y, z, SiteBlocks.with(s(Blocks.VINE), "east", "true"));
                 if (b.noise(7, y, z) < 0.18) b.setIfOpen(7, y, z, SiteBlocks.with(s(Blocks.VINE), "west", "true"));
             }
+        // half the time a Plus soul still waits in the waiting room (drawn last)
+        boolean ghost = b.random.nextFloat() < Site.CLINIC_GHOST_CHANCE;
+        b.guardHome(-1, 1, -2, Site.PLUS, ghost, -1, 1, -2, Site.LINGER_RADIUS);
+        // the old doctor, who sees souls, still tends the clinic for them (after the ghost, so its draw is unchanged)
+        int[] doc = Site.DOCTOR_SPOT;
+        b.guardHome(doc[0], doc[1], doc[2], Site.DOCTOR, true, doc[0], doc[1], doc[2], Site.DOCTOR_RADIUS);
     }
 
     /** A bed whose foot is at (x, y, z) and whose head lies one block towards {@code facing}. */
@@ -664,7 +670,7 @@ final class OverworldLayouts {
         BlockState slab = s(Blocks.SMOOTH_STONE);
         BlockState rock = s(Blocks.STONE);
 
-        Detail.terrace(b, -14, -11, 14, 11, 10, s(Blocks.COBBLESTONE), s(Blocks.STONE_BRICKS));
+        Detail.terrace(b, -14, -11, 14, 11, 10, s(Blocks.COBBLESTONE), SiteBlocks.riverStone());
 
         // ---- the cavern, dug first: a stone shell, a painted sky, a sandy floor
         b.fill(-CAVE_R, CAVE_FLOOR - 1, -CAVE_R, CAVE_R, CAVE_CEIL, CAVE_R, rock);
@@ -819,10 +825,13 @@ final class OverworldLayouts {
         b.set(16, cy, -13, s(Blocks.CAMPFIRE));
         b.set(16, cy + 1, -13, Detail.kettle(WEST));
         // two empty sword racks, and the banner of the Fifth Division its captain never gave back
-        b.set(11, cy, -15, Detail.swordStand(SOUTH, false));
-        b.set(15, cy, -15, Detail.swordStand(SOUTH, false));
+        b.set(11, cy, -15, SiteBlocks.swordRack(SOUTH));
+        b.set(15, cy, -15, SiteBlocks.swordRack(SOUTH));
         b.set(13, cy, -16, Detail.divisionBanner(SOUTH, 5));
         b.dummy(8, cy, -10, NORTH);
+        // Shinji Hirako by the dummy, waiting for someone to spar with (drawn last)
+        int[] s = Site.SHINJI_SPOT;
+        b.guardHome(s[0], s[1], s[2], Site.SHINJI, true, s[0], s[1], s[2], Site.SHINJI_RADIUS);
     }
 
     /** How cloudy the painted sky is here: smooth blobs from a coarse grid of the position noise. */
@@ -1021,6 +1030,9 @@ final class OverworldLayouts {
             for (int z = -10; z <= 10; z++)
                 if (insidePentagon(vx, vz, x, z) && b.chance(x, 93, z, 0.07)) b.setIfOpen(x, 1, z, s(Blocks.MOSS_CARPET));
         Detail.garden(b, -13, -13, 13, 19, 0.2, 13, s(Blocks.FERN), s(Blocks.SHORT_GRASS), s(Blocks.SHORT_GRASS), s(Blocks.FERN));
+        // a wandering Quincy keeps watch over the courtyard (drawn last)
+        int[] q = Site.QUINCY_SPOT;
+        b.guardHome(q[0], q[1], q[2], Site.QUINCY, true, q[0], q[1], q[2], Site.QUINCY_RADIUS);
     }
 
     private static boolean insidePentagon(double[] vx, double[] vz, int x, int z) {
@@ -1061,7 +1073,7 @@ final class OverworldLayouts {
         BlockState oak = Detail.pinePlanks();
         int fl = LOUNGE_FLOOR;
 
-        Detail.terrace(b, -5, -6, 5, 5, 8, s(Blocks.COBBLESTONE), s(Blocks.STONE_BRICKS));
+        Detail.terrace(b, -5, -6, 5, 5, 8, s(Blocks.COBBLESTONE), SiteBlocks.riverStone());
 
         // ---- below: the lounge shell (x -4..11, z -11..10), carved
         b.fill(-4, fl - 1, -11, 11, -6, 10, dark);
@@ -1183,5 +1195,8 @@ final class OverworldLayouts {
         // a couple of fish in the tank
         b.guard(1, fl + 3, -10, Site.TANK_FISH);
         b.guard(7, fl + 3, -9, Site.TANK_FISH);
+        // Kugo Ginjo lounging by the sofa pit (after the fish, so their draws are unchanged)
+        int[] g = Site.GINJO_SPOT;
+        b.guardHome(g[0], g[1], g[2], Site.GINJO, true, g[0], g[1], g[2], Site.GINJO_RADIUS);
     }
 }

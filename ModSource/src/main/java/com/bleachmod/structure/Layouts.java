@@ -39,7 +39,7 @@ final class Layouts {
      * a rocky desert under a painted sky, with a hot spring in one corner.
      */
     static void uraharaShop(Builder b) {
-        BlockState plinth = Blocks.STONE_BRICKS.defaultBlockState();
+        BlockState plinth = SiteBlocks.riverStone(); // the plinth and footings: river stone
         BlockState post = Detail.pineLog(Direction.Axis.Y);
         BlockState plaster = Detail.plaster();
         BlockState planks = Detail.pinePlanks();
@@ -83,7 +83,7 @@ final class Layouts {
         b.set(2, floor + 2, 15, Detail.spiritLantern());
         b.set(-2, floor + 1, 15, Blocks.BARREL.defaultBlockState());
         b.set(-2, floor + 2, 15, Detail.kettle(NORTH));
-        b.set(-3, floor + 1, 13, Detail.swordStand(EAST, false));
+        b.set(-3, floor + 1, 13, SiteBlocks.swordRack(EAST));
 
         // ---- the shaft under the hatch, a ladder down the whole way on a stone column
         b.fill(2, ceil, 0, 4, -1, 2, stone);
@@ -94,7 +94,7 @@ final class Layouts {
         for (int x = -10; x <= 10; x++)
             for (int z = -15; z <= -7; z++) {
                 double n = b.noise(x, 0, z);
-                BlockState g = Math.abs(x) <= 1 ? (n < 0.2 ? Blocks.POLISHED_ANDESITE : Blocks.STONE_BRICKS).defaultBlockState()
+                BlockState g = Math.abs(x) <= 1 ? (n < 0.2 ? SiteBlocks.riverStone() : SiteBlocks.ishidatami())
                         : (n < 0.12 ? Blocks.COARSE_DIRT : n < 0.2 ? doma.getBlock() : Blocks.GRAVEL).defaultBlockState();
                 b.set(x, 0, z, g);
             }
@@ -192,7 +192,7 @@ final class Layouts {
         Detail.roundTree(b, 11, 9, 4, Blocks.CHERRY_LOG.defaultBlockState(), SiteBlocks.leaves(Blocks.CHERRY_LEAVES), 2.2);
         Detail.garden(b, -12, -6, 12, 11, 0.22, 0, Blocks.SHORT_GRASS.defaultBlockState(), Blocks.FERN.defaultBlockState(),
                 Blocks.AZALEA.defaultBlockState(), Blocks.LILY_OF_THE_VALLEY.defaultBlockState());
-        Detail.steppingStones(b, 10, -6, 10, 6, Blocks.POLISHED_ANDESITE.defaultBlockState());
+        Detail.steppingStones(b, 10, -6, 10, 6, SiteBlocks.ishidatami());
 
         // Kisuke Urahara behind the counter, facing the door (Design/Expansion.md, section 5)
         b.resident(-2, 1, 1, Site.URAHARA, NORTH, 2);

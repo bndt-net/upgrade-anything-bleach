@@ -504,7 +504,7 @@ public final class Hollow {
         Vec3 start = player.position();
         Vec3 toward = target.position().subtract(start);
         double reach = Math.max(0, toward.length() - (target.getBbWidth() / 2 + 0.6));
-        Vec3 offset = Abilities.clearPath(player, toward.normalize(), reach);
+        Vec3 offset = FlashStep.offsetOrStay(player, toward, reach); // lands on footing next to the foe, up or down
         player.teleportTo(start.x + offset.x, start.y + offset.y, start.z + offset.z);
         player.resetFallDistance();
         // HOLLOW_LUNGE in Hollow red, then REND at the target.

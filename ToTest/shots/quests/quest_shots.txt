@@ -1,0 +1,47 @@
+# Bleach quest line in Upgrade Arsenal's quest screen (quest lane, 2026-12-05).
+# Run: see ToTest/parts/quest-line-pack.md. Superflat creative world made by Upgrade Arsenal's shot harness.
+cmd gamerule send_command_feedback false
+cmd time set noon
+cmd difficulty normal
+wait 80
+cmd bleach path quincy
+wait 100
+# 1. The Reiatsu line, first chapter
+quests open bleachmod/something_in_the_dark
+wait 30
+shot quests_01_bleach_line
+quests close
+# 2. Finish the first quest for real (a Hollow killed by the player), then claim it as a Quincy
+cmd summon bleachmod:fishbone_d ~ ~ ~4
+wait 10
+cmd damage @e[type=bleachmod:fishbone_d,limit=1,sort=nearest] 1000 minecraft:player_attack by @s
+wait 40
+quests open bleachmod/something_in_the_dark
+wait 20
+shot quests_02_step_ready_path_rewards
+quests claim bleachmod/something_in_the_dark
+wait 30
+shot quests_03_step_claimed
+quests close
+wait 10
+# chat: "For your path: 1 x Spirit Arrow Quiver"; inventory holds the quiver, not an Asauchi
+shot quests_04_chat_path_items
+# 3. Boss steps
+quests open bleachmod/menos_grande
+wait 30
+shot quests_05_boss_menos_grande
+quests select bleachmod/vasto_lorde
+wait 20
+shot quests_06_boss_vasto_lorde
+quests select bleachmod/sixth_espada
+wait 20
+shot quests_07_boss_espada_no_trial
+quests select bleachmod/duel_byakuya
+wait 20
+shot quests_08_boss_captain_duel
+quests select bleachmod/the_grand_fisher
+wait 20
+shot quests_09_boss_grand_fisher
+quests log
+quests close
+wait 10

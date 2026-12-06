@@ -18,6 +18,8 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -68,7 +70,8 @@ public final class AwakenTest extends GameTestInstance {
             "undecided_takes_discipline", AwakenTest::undecidedTakesDiscipline,
             "legacy_save_is_soul_reaper", AwakenTest::legacySaveIsSoulReaper,
             "forsake_clears_undecided", AwakenTest::forsakeClearsUndecided,
-            "unawakened_purchase_refused", AwakenTest::unawakenedPurchaseRefused);
+            "unawakened_purchase_refused", AwakenTest::unawakenedPurchaseRefused,
+            "bonus_skill_points", AwakenTest::bonusSkillPoints);
 
     /** Spirit XP given to a test player so that level and XP are not zero when they are compared. */
     private static final int SOME_XP = 500;
@@ -315,6 +318,58 @@ public final class AwakenTest extends GameTestInstance {
         Node hollow = pathNode(helper, SoulData.PATH_SOUL_REAPER);
         helper.assertTrue(Skills.buy(player, hollow.id()) != null, "a path's node is refused without that discipline");
         helper.assertValueEqual(Skills.rank(player, hollow.id()), 0, "rank after the refused path node");
+    }
+
+    /**
+     * Bonus skill points (the pack's Awakening Insight): added on top of the level formula, past its cap, never below 0;
+     * an old save loads with none; they survive a save and a load, the sync to clients, a skill-tree reset, a change of
+     * path and forsaking the path.
+     */
+    private static void bonusSkillPoints(GameTestHelper helper) {
+        ServerPlayer player = player(helper, GameType.SURVIVAL);
+        helper.assertTrue(Progression.choosePath(player, SoulData.PATH_SOUL_REAPER), "a Human becomes a Soul Reaper");
+        Progression.set(player, Progression.get(player).withLevel(Progression.MAX_LEVEL).withStage(Stage.VISORED));
+        int cap = SkillTree.AWAKEN_POINTS + Progression.MAX_LEVEL + SkillTree.STAGE_POINTS * (Stage.VISORED - Stage.SOUL_REAPER);
+        helper.assertValueEqual(Skills.levelPoints(Progression.get(player)), cap, "level-formula points at level 50, stage 4");
+        helper.assertValueEqual(Skills.pointsEarned(player), cap, "points earned at the level cap with no bonus");
+
+        helper.assertValueEqual(Progression.addBonusSkillPoints(player, 1), 1, "bonus after one point");
+        helper.assertValueEqual(Skills.pointsEarned(player), cap + 1, "a bonus point raises the points past the level cap");
+        helper.assertValueEqual(Progression.addBonusSkillPoints(player, 2), 3, "bonus after three points");
+        helper.assertValueEqual(Skills.pointsEarned(player), cap + 3, "points earned with three bonus points");
+        helper.assertValueEqual(Progression.addBonusSkillPoints(player, -10), 0, "taking back more than the bonus stops at 0");
+        helper.assertValueEqual(Skills.pointsEarned(player), cap, "points earned with the bonus taken back");
+        Progression.addBonusSkillPoints(player, 3);
+
+        // Saved and loaded, and sent to clients, unchanged; a save from before the bonus loads with none.
+        SoulData saved = Progression.get(player);
+        SoulData reloaded = SoulData.CODEC.codec().encodeStart(JsonOps.INSTANCE, saved).result()
+                .flatMap(json -> SoulData.CODEC.codec().parse(JsonOps.INSTANCE, json).result()).orElse(null);
+        helper.assertTrue(saved.equals(reloaded), "the bonus saves and loads unchanged");
+        helper.assertValueEqual(Skills.pointsEarned(reloaded), cap + 3, "points earned after a reload");
+        ByteBuf buf = Unpooled.buffer();
+        SoulData.STREAM_CODEC.encode(buf, saved);
+        helper.assertTrue(saved.equals(SoulData.STREAM_CODEC.decode(buf)), "the bonus reaches the client unchanged");
+        buf.release();
+        JsonObject old = new JsonObject();
+        old.addProperty("stage", Stage.SHIKAI);
+        old.addProperty("level", 12);
+        SoulData oldSave = SoulData.CODEC.codec().parse(JsonOps.INSTANCE, old).result().orElse(null);
+        helper.assertTrue(oldSave != null, "an old save without the bonus still loads");
+        helper.assertValueEqual(oldSave.bonusSkillPoints(), 0, "bonus of an old save");
+
+        // Kept through a skill-tree reset, a change of path and forsaking the path.
+        Skills.reset(player);
+        helper.assertValueEqual(Skills.pointsEarned(player), cap + 3, "points earned after a skill-tree reset");
+        helper.assertTrue(Progression.changePath(player, SoulData.PATH_QUINCY), "an operator's path change moves the player");
+        SoulData quincy = Progression.get(player);
+        helper.assertValueEqual(quincy.bonusSkillPoints(), 3, "bonus after a change of path");
+        helper.assertValueEqual(Skills.pointsEarned(player), Skills.levelPoints(quincy) + 3, "points earned after a change of path");
+        Progression.forsake(player);
+        helper.assertValueEqual(Progression.get(player).bonusSkillPoints(), 3, "bonus after forsaking the path");
+        helper.assertValueEqual(Skills.pointsEarned(player), 0, "no points while Human");
+        helper.assertTrue(Progression.awaken(player), "the card awakens the player again");
+        helper.assertValueEqual(Skills.pointsEarned(player), Skills.levelPoints(Progression.get(player)) + 3, "the bonus counts again once awakened");
     }
 
     // ---------------------------------------------------------------- helpers

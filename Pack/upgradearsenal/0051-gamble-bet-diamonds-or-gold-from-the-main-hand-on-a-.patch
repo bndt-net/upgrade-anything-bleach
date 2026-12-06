@@ -1,0 +1,977 @@
+From 326f10057ef6f3c162b19f289d0b461973587291 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 17:15:27 -0800
+Subject: [PATCH 51/53] /gamble: bet diamonds or gold from the main hand on a
+ three-reel slot machine
+
+Odds in one table (Gamble.ODDS): lose 40% (0-40% back), push 20% (the bet),
+win 35% (x1.2-1.8), jackpot 5% (x3-4); payouts round down, paid in the same
+coin. Mean payout 0.979 of the bet over 200000 rolls; under 1.0 for every
+coin and bet size (1 nugget 0.70 ... 64 ingots 0.98). The bet is taken at
+once; the payout comes on Collect, close, logout or the clock, once (it
+rides on the Domain Pouch opening). 3 s cooldown, open to everyone.
+Self-tests (modules:Gamble): odds, mean payout per coin, payout worth,
+refusals, conservation over 200 bets, cooldown, logout jackpot: 10 pass.
+
+Development only: -Pgamble.forced=WIN,LOSE,BIG on runShots forces the next
+outcomes for recordings. Not yet done: the win/loss GIFs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ build.gradle                                  |   4 +
+ .../java/com/upgradearsenal/ArtifactNet.java  |  18 ++
+ .../com/upgradearsenal/ClientArtifacts.java   |   4 +
+ .../ClientDomainPouchScreen.java              |   6 +-
+ .../upgradearsenal/ClientGambleScreen.java    | 297 ++++++++++++++++++
+ .../com/upgradearsenal/DomainPouches.java     |  12 +-
+ src/main/java/com/upgradearsenal/Gamble.java  | 267 ++++++++++++++++
+ .../java/com/upgradearsenal/GambleTest.java   | 181 +++++++++++
+ .../com/upgradearsenal/UpgradeArsenal.java    |   2 +-
+ .../assets/upgradearsenal/guide/topics.json   |  12 +
+ 10 files changed, 798 insertions(+), 5 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/ClientGambleScreen.java
+ create mode 100644 src/main/java/com/upgradearsenal/Gamble.java
+ create mode 100644 src/main/java/com/upgradearsenal/GambleTest.java
+
+diff --git a/build.gradle b/build.gradle
+index dfdb51b..4baf94a 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -96,6 +96,10 @@ neoForge {
+             if (project.hasProperty('shots.keep')) {
+                 systemProperty 'upgradearsenal.shots.keep', 'true'
+             }
++            // -Pgamble.forced=WIN,LOSE,BIG: the next /gamble bets come out in this order (for recordings).
++            if (project.hasProperty('gamble.forced')) {
++                systemProperty 'upgradearsenal.gamble.forced', project.property('gamble.forced').toString()
++            }
+             // A fixed window size makes the PNGs comparable between runs.
+             programArguments.addAll '--width', '1280', '--height', '720'
+         }
+diff --git a/src/main/java/com/upgradearsenal/ArtifactNet.java b/src/main/java/com/upgradearsenal/ArtifactNet.java
+index 9204c50..d29d4ce 100644
+--- a/src/main/java/com/upgradearsenal/ArtifactNet.java
++++ b/src/main/java/com/upgradearsenal/ArtifactNet.java
+@@ -91,12 +91,30 @@ public final class ArtifactNet {
+         }
+     }
+ 
++    /**
++     * Opens the /gamble slot machine on what the server already rolled: the bet, the outcome ({@link Gamble.Outcome}
++     * ordinal), the multiple in percent, the three reels' symbols and the payout. Collected like a pouch.
++     */
++    public record Gamble(ItemStack bet, int outcome, int percent, List<ItemStack> reels, List<ItemStack> payout) implements CustomPacketPayload {
++        public static final Type<Gamble> TYPE = new Type<>(UpgradeArsenal.id("gamble"));
++        public static final StreamCodec<RegistryFriendlyByteBuf, Gamble> CODEC = StreamCodec.composite(
++                ItemStack.OPTIONAL_STREAM_CODEC, Gamble::bet, ByteBufCodecs.VAR_INT, Gamble::outcome, ByteBufCodecs.VAR_INT, Gamble::percent,
++                ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(8)), Gamble::reels,
++                ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(64)), Gamble::payout, Gamble::new);
++
++        @Override
++        public Type<Gamble> type() {
++            return TYPE;
++        }
++    }
++
+     static void register(RegisterPayloadHandlersEvent event) {
+         PayloadRegistrar r = event.registrar("1");
+         r.playToClient(Sync.TYPE, Sync.CODEC);
+         r.playToClient(Open.TYPE, Open.CODEC);
+         r.playToClient(Reward.TYPE, Reward.CODEC);
+         r.playToClient(Pouch.TYPE, Pouch.CODEC);
++        r.playToClient(Gamble.TYPE, Gamble.CODEC);
+         r.playToServer(Op.TYPE, Op.CODEC, (payload, ctx) -> {
+             if (ctx.player() instanceof ServerPlayer p) ctx.enqueueWork(() -> handle(p, payload));
+         });
+diff --git a/src/main/java/com/upgradearsenal/ClientArtifacts.java b/src/main/java/com/upgradearsenal/ClientArtifacts.java
+index c722fba..ab9e37c 100644
+--- a/src/main/java/com/upgradearsenal/ClientArtifacts.java
++++ b/src/main/java/com/upgradearsenal/ClientArtifacts.java
+@@ -62,6 +62,10 @@ public final class ClientArtifacts {
+                 Minecraft.getInstance().gui.setScreen(new ClientDomainPouchScreen(payload));
+                 ClientUi.sound(ClientUi.Sfx.OPEN);
+             }));
++            e.register(ArtifactNet.Gamble.TYPE, (payload, ctx) -> ctx.enqueueWork(() -> {
++                Minecraft.getInstance().gui.setScreen(new ClientGambleScreen(payload));
++                ClientUi.sound(ClientUi.Sfx.OPEN);
++            }));
+         });
+         NeoForge.EVENT_BUS.addListener(ClientArtifacts::tick);
+         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+diff --git a/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java b/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java
+index 425b5ff..b88d24e 100644
+--- a/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java
++++ b/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java
+@@ -310,7 +310,7 @@ public class ClientDomainPouchScreen extends ClientUiScreen {
+     }
+ 
+     /** One item icon centred at (cx, cy), size units wide, squashed by turn (-1..1) and tilted by rot radians. */
+-    private static void item(GuiGraphicsExtractor g, ItemStack s, float cx, float cy, float size, float turn, float rot) {
++    static void item(GuiGraphicsExtractor g, ItemStack s, float cx, float cy, float size, float turn, float rot) {
+         float sx = turn < 0f ? Math.min(-0.3f, turn) : Math.max(0.3f, turn);
+         Matrix3x2fStack pose = g.pose();
+         pose.pushMatrix();
+@@ -341,7 +341,7 @@ public class ClientDomainPouchScreen extends ClientUiScreen {
+     }
+ 
+     /** Two shutter doors over a box: open 0 = shut, 1 = gone. */
+-    private static void doors(GuiGraphicsExtractor g, float x, float y, float w, float h, float open, int rgb, float alpha) {
++    static void doors(GuiGraphicsExtractor g, float x, float y, float w, float h, float open, int rgb, float alpha) {
+         if (open >= 0.999f) return;
+         float half = w / 2f * (1f - open);
+         int dark = ClientUiDraw.shade(rgb, 0.45f);
+@@ -438,7 +438,7 @@ public class ClientDomainPouchScreen extends ClientUiScreen {
+         }
+     }
+ 
+-    private static void play(SoundEvent sound, float pitch, float volume) {
++    static void play(SoundEvent sound, float pitch, float volume) {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.getSoundManager() != null) mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+     }
+diff --git a/src/main/java/com/upgradearsenal/ClientGambleScreen.java b/src/main/java/com/upgradearsenal/ClientGambleScreen.java
+new file mode 100644
+index 0000000..07e3344
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/ClientGambleScreen.java
+@@ -0,0 +1,297 @@
++package com.upgradearsenal;
++
++import com.mojang.blaze3d.platform.InputConstants;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Random;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.input.MouseButtonEvent;
++import net.minecraft.network.chat.Component;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.util.Mth;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++
++import static com.upgradearsenal.ClientUiDraw.argb;
++
++/**
++ * The /gamble slot machine: green shutters open on three reels that stop on what the server rolled ({@link Gamble}),
++ * then the outcome (LOSE, PUSH, WIN or, behind slammed gold shutters, JACKPOT) with its multiple, the bet and the
++ * payout, and Collect. Like the Domain Pouch's screen it only animates: Collect, Enter, Esc or the screen closing ask
++ * the server for the payout, which gives it once. CLIENT class.
++ */
++public class ClientGambleScreen extends ClientUiScreen {
++    private static final int STRIP = 20;
++    private static final float REEL_W = 58f, REEL_H = 84f, REEL_GAP = 10f, SPACING = 34f, ICON = 30f, TOP = 58f;
++    private static final float RESULT_Y = TOP + REEL_H + 20f;
++    private static final int GOLD = 0xFFD23A, FELT = 0x1F9D55, LOSE = 0x9A9AA8, PUSH = 0x7FD48A;
++
++    private final ArtifactNet.Gamble data;
++    private final Gamble.Outcome outcome;
++    private final List<List<ItemStack>> strips = new ArrayList<>();
++    private final boolean[] stopped = new boolean[Gamble.REELS];
++    private boolean collected, resultShown;
++    private float skip;
++    private ItemStack hoverStack = ItemStack.EMPTY;
++    private float mouse0x = Float.NaN, mouse0y;
++    private boolean mouseMoved;
++
++    public ClientGambleScreen(ArtifactNet.Gamble data) {
++        super(Component.translatableWithFallback("screen.upgradearsenal.gamble", "Gamble"));
++        this.data = data;
++        Gamble.Outcome[] all = Gamble.Outcome.values();
++        this.outcome = all[Mth.clamp(data.outcome(), 0, all.length - 1)];
++        List<ItemStack> decoys = new ArrayList<>();
++        decoys.add(data.bet().copyWithCount(1));
++        decoys.add(new ItemStack(Items.DIAMOND_BLOCK));
++        decoys.add(new ItemStack(Items.GOLD_BLOCK));
++        decoys.add(new ItemStack(Items.EMERALD));
++        decoys.add(new ItemStack(Items.COAL));
++        decoys.add(new ItemStack(Items.ROTTEN_FLESH));
++        decoys.add(new ItemStack(Items.REDSTONE));
++        decoys.add(new ItemStack(Items.BONE));
++        Random r = new Random(data.percent() * 31L + data.outcome());
++        for (int i = 0; i < Gamble.REELS; i++) {
++            List<ItemStack> strip = new ArrayList<>();
++            ItemStack target = i < data.reels().size() ? data.reels().get(i) : ItemStack.EMPTY;
++            ItemStack prev = ItemStack.EMPTY;
++            for (int j = 0; j < STRIP - 1; j++) {
++                ItemStack s = decoys.get(r.nextInt(decoys.size()));
++                if (ItemStack.isSameItem(s, prev) || (j == STRIP - 2 && ItemStack.isSameItem(s, target))) s = decoys.get((decoys.indexOf(s) + 1) % decoys.size());
++                strip.add(s);
++                prev = s;
++            }
++            strip.add(target);
++            strips.add(strip);
++        }
++    }
++
++    private float time() {
++        return age() + skip;
++    }
++
++    private static float stopAt(int i) {
++        return Gamble.stopTick(i) / 20f;
++    }
++
++    private static float resultAt() {
++        return Gamble.length() / 20f;
++    }
++
++    private int colour() {
++        return switch (outcome) {
++            case BIG, WIN -> GOLD;
++            case PUSH -> PUSH;
++            case LOSE -> LOSE;
++        };
++    }
++
++    @Override
++    protected void draw(GuiGraphicsExtractor g, float partialTick) {
++        double now = ClientUiDraw.now();
++        float t = time();
++        float in = ClientUiDraw.easeOutCubic(age() / 0.25f);
++        dim(g, 0.62f * in, 0x05040E);
++        float cx = vw / 2f;
++        hoverStack = ItemStack.EMPTY;
++        if (Float.isNaN(mouse0x) || t < resultAt()) {
++            mouse0x = mx;
++            mouse0y = my;
++        }
++        mouseMoved |= Math.abs(mx - mouse0x) + Math.abs(my - mouse0y) > 2f;
++
++        float machineW = Gamble.REELS * REEL_W + (Gamble.REELS - 1) * REEL_GAP;
++        float mx0 = cx - machineW / 2f, my0 = TOP;
++        float last = t - stopAt(Gamble.REELS - 1);
++        boolean big = outcome == Gamble.Outcome.BIG;
++        float shake = big && last >= 0f && last < 0.35f ? Mth.sin(last * 90f) * 2.5f * (1f - last / 0.35f) : 0f;
++        my0 += shake;
++
++        // header: the bet, then the outcome once the last reel stops
++        float oa = last < 0f ? 0f : clamp01(last / 0.12f);
++        float ha = in * (1f - oa);
++        ClientUiDraw.textC(g, this.font, "GAMBLE", cx, 8f, argb(ha, GOLD), 0.8f, true);
++        ClientUiDraw.textC(g, this.font, "Bet: " + data.bet().getCount() + " " + data.bet().getHoverName().getString(), cx, 20f, argb(ha, 0xF4F4FF), 1.4f, true);
++        ClientUiDraw.textC(g, this.font, "Lose 40%  ·  Push 20%  ·  Win 35%  ·  Jackpot 5%", cx, 36f, argb(ha * 0.8f, ClientUiTheme.TEXT_DIM), 0.6f, false);
++        if (oa > 0f) outcomeText(g, cx, last, now);
++
++        // the cabinet
++        float pad = 10f;
++        ClientUiDraw.glow(g, cx, my0 + REEL_H / 2f, machineW * 0.8f, FELT, 0.22f * in);
++        if (big && last >= 0f && last < 3f) ClientUiDraw.rotated(g, ClientUiDraw.ADD, ClientUiDraw.RAYS, cx, my0 + REEL_H / 2f, 420f, 420f, (float) (now * 0.3),
++                argb(0.55f * clamp01(1.5f - last * 0.5f), GOLD));
++        ClientUiDraw.panel(g, ClientUiDraw.PANEL, mx0 - pad, my0 - pad, machineW + pad * 2f, REEL_H + pad * 2f, in);
++        ClientUiDraw.rect(g, mx0 - pad + 3f, my0 - pad + 3f, machineW + pad * 2f - 6f, 2f, argb(in, FELT));
++        ClientUiDraw.rect(g, mx0 - pad + 3f, my0 + REEL_H + pad - 5f, machineW + pad * 2f - 6f, 2f, argb(in, FELT));
++        for (int i = 0; i < Gamble.REELS; i++) drawReel(g, i, mx0 + i * (REEL_W + REEL_GAP), my0, t, now, in);
++
++        float open = ClientUiDraw.easeInOut(clamp01((t - 0.08f) / 0.3f));
++        ClientDomainPouchScreen.doors(g, mx0 - pad, my0 - pad, machineW + pad * 2f, REEL_H + pad * 2f, open, FELT, in);
++        if (big && last >= 0f && last < 0.4f) {
++            float shut = last < 0.08f ? last / 0.08f : 1f - ClientUiDraw.easeOutCubic((last - 0.08f) / 0.3f);
++            ClientDomainPouchScreen.doors(g, mx0 - pad, my0 - pad, machineW + pad * 2f, REEL_H + pad * 2f, 1f - shut, GOLD, 1f);
++        }
++
++        if (t >= resultAt()) result(g, cx, RESULT_Y, t - resultAt(), in);
++        else ClientUiDraw.textC(g, this.font, "Click: skip   ·   Enter / Esc: collect now", cx, vh - 12f, argb(in * 0.6f, ClientUiTheme.TEXT_FAINT), 0.6f, false);
++        if (big && last >= 0f && last < 0.45f) ClientUiDraw.rectAdd(g, 0f, 0f, vw, vh, argb(0.55f * (1f - last / 0.45f), GOLD));
++        if (!hoverStack.isEmpty() && mouseMoved && !shotHover.equals("none")) g.setTooltipForNextFrame(this.font, hoverStack, Math.round(mx * k), Math.round(my * k));
++    }
++
++    /** The outcome over the cabinet: big and gold for a jackpot, plain for the rest. */
++    private void outcomeText(GuiGraphicsExtractor g, float cx, float last, double now) {
++        float pop = ClientUiDraw.easeOutBack(clamp01(last / 0.3f));
++        float a = clamp01(last / 0.12f);
++        int col = colour();
++        String head = switch (outcome) {
++            case BIG -> "JACKPOT!";
++            case WIN -> "WIN!";
++            case PUSH -> "PUSH";
++            case LOSE -> "LOSE";
++        };
++        float hs = (outcome == Gamble.Outcome.BIG ? 2.6f : 1.8f) * (0.6f + 0.4f * pop);
++        if (outcome == Gamble.Outcome.BIG || outcome == Gamble.Outcome.WIN) ClientUiDraw.glow(g, cx, 22f, 150f, col, (0.4f + 0.2f * ClientUiDraw.pulse(now, 0.5f)) * a);
++        ClientUiDraw.textC(g, this.font, head, cx, 4f, argb(a, ClientUiDraw.lerpRgb(col, 0xFFFFFF, 0.25f)), hs, true);
++        String sub = outcome == Gamble.Outcome.PUSH ? "your bet back" : String.format("x%.2f", data.percent() / 100f);
++        ClientUiDraw.textC(g, this.font, sub, cx, 4f + 8f * hs + 2f, argb(a, 0xFFF2C0), 1.1f, true);
++    }
++
++    private void drawReel(GuiGraphicsExtractor g, int i, float x, float y, float t, double now, float in) {
++        List<ItemStack> strip = strips.get(i);
++        float T = stopAt(i);
++        float u = clamp01(t / T);
++        float e = 1f - (1f - u) * (1f - u) * (1f - u);
++        float pos = (STRIP - 1) * e;
++        float land = t - T;
++        boolean done = land >= 0f;
++        if (done && !stopped[i]) {
++            stopped[i] = true;
++            onStop(i);
++        }
++        int col = colour();
++        float cxR = x + REEL_W / 2f, cyR = y + REEL_H / 2f;
++        ClientUiDraw.nine(g, ClientUiDraw.PANEL_INSET, x, y, REEL_W, REEL_H, 8f, 1f / 6f, argb(in, 0xFFFFFF));
++        if (done) ClientUiDraw.rectAdd(g, x + 3f, y + 3f, REEL_W - 6f, REEL_H - 6f, argb(0.08f + 0.4f * clamp01(1f - land / 0.5f), col));
++        g.enableScissor(Mth.floor(x + 3f), Mth.floor(y + 3f), Mth.ceil(x + REEL_W - 3f), Mth.ceil(y + REEL_H - 3f));
++        int centre = Math.round(pos);
++        for (int j = centre - 2; j <= centre + 2; j++) {
++            if (j < 0 || j >= STRIP) continue;
++            float iy = cyR - (j - pos) * SPACING;
++            float d = Math.abs(iy - cyR) / (REEL_H / 2f);
++            float a = in * clamp01(1.2f - d * d * 0.8f);
++            if (a <= 0.02f) continue;
++            float turn = done && j == STRIP - 1 ? Mth.cos(0.45f * Mth.sin((float) (now * 1.6 + i)))
++                    : 0.68f + 0.32f * Mth.cos((float) (now * 9.0 + j * 1.3 + i * 0.7));
++            float size = ICON * (done && j == STRIP - 1 ? 1f + 0.25f * ClientUiDraw.easeOutBack(clamp01(land / 0.25f)) * clamp01(1f - (land - 0.25f) / 0.3f) : 1f);
++            ClientDomainPouchScreen.item(g, strip.get(j), cxR, iy, size, turn, done ? 0f : 0.06f * Mth.sin((float) now * 7f + j));
++            if (a < 0.98f) ClientUiDraw.rect(g, x + 3f, iy - SPACING / 2f, REEL_W - 6f, SPACING, argb(1f - a, 0x0B0A14));
++        }
++        g.disableScissor();
++        ClientUiDraw.gradV(g, x + 3f, y + 3f, REEL_W - 6f, 16f, argb(0.9f * in, 0x0B0A14), argb(0f, 0x0B0A14));
++        ClientUiDraw.gradV(g, x + 3f, y + REEL_H - 19f, REEL_W - 6f, 16f, argb(0f, 0x0B0A14), argb(0.9f * in, 0x0B0A14));
++        if (done) {
++            float p = clamp01(land / 0.45f);
++            if (p < 1f) ClientUiDraw.addC(g, ClientUiDraw.RING, cxR, cyR, 20f + 80f * ClientUiDraw.easeOutCubic(p), 20f + 80f * ClientUiDraw.easeOutCubic(p), argb(1f - p, col));
++            ClientUiDraw.rect(g, x, y, REEL_W, 1.5f, argb(in, col));
++            ClientUiDraw.rect(g, x, y + REEL_H - 1.5f, REEL_W, 1.5f, argb(in, col));
++            ClientUiDraw.rect(g, x, y, 1.5f, REEL_H, argb(in, col));
++            ClientUiDraw.rect(g, x + REEL_W - 1.5f, y, 1.5f, REEL_H, argb(in, col));
++        }
++    }
++
++    /** A reel lands: a click and a bell; the last one plays the outcome. */
++    private void onStop(int i) {
++        ClientDomainPouchScreen.play(SoundEvents.UI_BUTTON_CLICK.value(), 1.7f, 0.35f);
++        if (i < Gamble.REELS - 1) {
++            ClientDomainPouchScreen.play(SoundEvents.NOTE_BLOCK_BELL.value(), 1.0f + 0.15f * i, 0.5f);
++            return;
++        }
++        switch (outcome) {
++            case BIG -> {
++                ClientDomainPouchScreen.play(SoundEvents.IRON_DOOR_CLOSE, 1.3f, 0.6f);
++                ClientDomainPouchScreen.play(SoundEvents.NOTE_BLOCK_BELL.value(), 2.0f, 0.8f);
++            }
++            case WIN -> ClientDomainPouchScreen.play(SoundEvents.NOTE_BLOCK_PLING.value(), 1.5f, 0.7f);
++            case PUSH -> ClientDomainPouchScreen.play(SoundEvents.NOTE_BLOCK_BELL.value(), 1.2f, 0.6f);
++            case LOSE -> ClientDomainPouchScreen.play(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6f, 0.8f);
++        }
++    }
++
++    /** The bet, the payout and Collect. */
++    private void result(GuiGraphicsExtractor g, float cx, float y, float since, float in) {
++        if (!resultShown) {
++            resultShown = true;
++            ClientUi.sound(ClientUi.Sfx.REVEAL);
++        }
++        float a = in * clamp01(since / 0.25f);
++        float cell = 22f;
++        List<ItemStack> pay = data.payout();
++        float betW = cell, payW = Math.max(cell, pay.size() * cell), gap = 34f;
++        float x0 = cx - (betW + gap + payW) / 2f;
++        float iy = y + 22f;
++        ClientUiDraw.textC(g, this.font, "BET", x0 + betW / 2f, y + 6f, argb(a, ClientUiTheme.TEXT_DIM), 0.7f, true);
++        prize(g, data.bet(), x0 + betW / 2f, iy, a, LOSE);
++        ClientUiDraw.textC(g, this.font, ">", x0 + betW + gap / 2f, iy - 4f, argb(a, colour()), 1.2f, true);
++        float px = x0 + betW + gap;
++        ClientUiDraw.textC(g, this.font, "PAYOUT", px + payW / 2f, y + 6f, argb(a, colour()), 0.7f, true);
++        if (pay.isEmpty()) ClientUiDraw.textC(g, this.font, "nothing", px + payW / 2f, iy - 3f, argb(a, LOSE), 0.7f, true);
++        for (int i = 0; i < pay.size(); i++) prize(g, pay.get(i), px + i * cell + cell / 2f, iy, a, colour());
++        float bw = 90f, bh = 18f;
++        boolean hover = button(g, "Collect", cx - bw / 2f, y + 38f, bw, bh, GOLD, !collected, false);
++        hoverSound(hover ? "collect" : "");
++        ClientUiDraw.textC(g, this.font, "Enter / Esc: collect", cx, y + 60f, argb(a * 0.6f, ClientUiTheme.TEXT_FAINT), 0.6f, false);
++    }
++
++    private void prize(GuiGraphicsExtractor g, ItemStack s, float ix, float iy, float a, int glow) {
++        ClientUiDraw.glow(g, ix, iy, 16f, glow, 0.35f * a);
++        ClientDomainPouchScreen.item(g, s, ix, iy, 16f, 1f, 0f);
++        if (s.getCount() > 1) ClientUiDraw.textR(g, this.font, String.valueOf(s.getCount()), ix + 9f, iy + 3f, argb(a, 0xFFFFFF), 0.6f, true);
++        if (inside(ix - 9f, iy - 9f, 18f, 18f)) hoverStack = s;
++    }
++
++    /** Asks the server for the payout, once; the screen closes. */
++    private void collect() {
++        if (!collected) {
++            collected = true;
++            ClientUi.sound(ClientUi.Sfx.CONFIRM);
++            ClientArtifacts.send(ArtifactNet.COLLECT, 0, 0, 0L);
++        }
++        if (this.minecraft != null && this.minecraft.gui.screen() == this) this.onClose();
++    }
++
++    @Override
++    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
++        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
++        if (time() < resultAt()) {
++            skip = resultAt() - age();
++            return true;
++        }
++        if (inside(vw / 2f - 45f, RESULT_Y + 38f, 90f, 18f)) collect();
++        return true;
++    }
++
++    @Override
++    public boolean keyPressed(KeyEvent event) {
++        if (event.isConfirmation() || event.isEscape()) {
++            collect();
++            return true;
++        }
++        return super.keyPressed(event);
++    }
++
++    @Override
++    public boolean shouldCloseOnEsc() {
++        return false;
++    }
++
++    @Override
++    public void removed() {
++        super.removed();
++        // closed any other way (another screen, a disconnect): the server still gives the payout
++        if (!collected) {
++            collected = true;
++            ClientArtifacts.send(ArtifactNet.COLLECT, 0, 0, 0L);
++        }
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/DomainPouches.java b/src/main/java/com/upgradearsenal/DomainPouches.java
+index dd8ee11..a8db752 100644
+--- a/src/main/java/com/upgradearsenal/DomainPouches.java
++++ b/src/main/java/com/upgradearsenal/DomainPouches.java
+@@ -32,6 +32,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
+  * the screen; a FakePlayer at once when the reels stop). The entry leaves {@link #OPENING} before anything is given,
+  * so nothing is ever given twice. A dead player gets them on respawn. One pouch at a time per player. Also holds the
+  * clear rewards of players who were in a run but offline when it was cleared (in memory: a restart forgets them).
++ * A /gamble bet ({@link Gamble}) runs on the same machine: its payout is given the same way, once.
+  * COMMON class.
+  */
+ public final class DomainPouches {
+@@ -64,6 +65,9 @@ public final class DomainPouches {
+         final DomainPouch data;
+         final DomainHaul.Haul haul;
+         int t;
++        /** A /gamble bet instead of a pouch (kind and data null; the payout is the haul's extras). */
++        Gamble.Roll gamble;
++        List<ItemStack> gambleReels = List.of();
+ 
+         Opening(UUID player, DomainKind kind, DomainPouch data, DomainHaul.Haul haul) {
+             this.player = player;
+@@ -147,7 +151,7 @@ public final class DomainPouches {
+             try {
+                 tick(p, o);
+             } catch (RuntimeException e) {
+-                UpgradeArsenal.LOG.error("Domain Pouch roll failed", e);
++                UpgradeArsenal.LOG.error(o.gamble != null ? "Gamble failed" : "Domain Pouch roll failed", e);
+                 collect(p);
+             }
+         }
+@@ -156,6 +160,12 @@ public final class DomainPouches {
+     /** One tick of one opening: the world side of each reel stop, and the give-anyway clock. */
+     static void tick(ServerPlayer p, Opening o) {
+         int t = o.t++;
++        if (o.gamble != null) {
++            Gamble.tick(p, o, t);
++            if (t >= Gamble.length() && !screen(p)) collect(p);
++            else if (t >= Gamble.length() + TIMEOUT) collect(p);
++            return;
++        }
+         List<ItemStack> reels = o.haul.reels();
+         for (int i = 0; i < reels.size(); i++) if (t == stopTick(i)) stop(p, reels.get(i));
+         if (t >= length() && !screen(p)) collect(p);
+diff --git a/src/main/java/com/upgradearsenal/Gamble.java b/src/main/java/com/upgradearsenal/Gamble.java
+new file mode 100644
+index 0000000..532f32b
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/Gamble.java
+@@ -0,0 +1,267 @@
++package com.upgradearsenal;
++
++import com.mojang.brigadier.arguments.IntegerArgumentType;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import net.minecraft.ChatFormatting;
++import net.minecraft.commands.Commands;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.IEventBus;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.neoforge.common.NeoForge;
++import net.neoforged.neoforge.event.RegisterCommandsEvent;
++import net.neoforged.neoforge.network.PacketDistributor;
++
++/**
++ * /gamble [amount]: the diamonds or gold in the main hand are the bet, taken at once. The server rolls one of
++ * {@link #ODDS} and pays in the same coin (the held item first, the rest in smaller ones), shown on the slot machine
++ * (ClientGambleScreen): three reels, the bet and the payout, and a jackpot for a big win. The payout is given exactly
++ * like a Domain Pouch's prizes ({@link DomainPouches}): on Collect, the screen closing, a logout or the server
++ * stopping, once. Open to every player. COMMON class.
++ */
++public final class Gamble {
++    private Gamble() {}
++
++    public enum Outcome { LOSE, PUSH, WIN, BIG }
++
++    /** One outcome: its chance in percent and the payout as a multiple of the bet, drawn evenly from lo to hi. */
++    public record Odds(Outcome outcome, int percent, float lo, float hi) {}
++
++    /**
++     * The odds, in one place. The mean payout is 0.40 x 0.20 + 0.20 + 0.35 x 1.5 + 0.05 x 3.5 = 0.98 of the bet before
++     * rounding; every payout is rounded down to a whole coin, so the house keeps about 3%, more on small bets.
++     */
++    public static final List<Odds> ODDS = List.of(
++            new Odds(Outcome.LOSE, 40, 0f, 0.40f),
++            new Odds(Outcome.PUSH, 20, 1f, 1f),
++            new Odds(Outcome.WIN, 35, 1.2f, 1.8f),
++            new Odds(Outcome.BIG, 5, 3f, 4f));
++
++    /** Ticks between two bets of one player (3 s). */
++    public static final int COOLDOWN = 60;
++    /** The reels stop at 14, 21 and 28 ticks; the result row comes 8 ticks later (1.8 s in all). */
++    public static final int REELS = 3, STOP_FIRST = 14, STOP_GAP = 7, TAIL = 8;
++
++    public static int stopTick(int i) {
++        return STOP_FIRST + i * STOP_GAP;
++    }
++
++    public static int length() {
++        return stopTick(REELS - 1) + TAIL;
++    }
++
++    /** A coin family: its items from the largest, and what each is worth in the smallest. */
++    public enum Coin {
++        DIAMOND(new Item[] {Items.DIAMOND_BLOCK, Items.DIAMOND}, new int[] {9, 1}),
++        GOLD(new Item[] {Items.GOLD_BLOCK, Items.GOLD_INGOT, Items.GOLD_NUGGET}, new int[] {81, 9, 1});
++
++        final Item[] items;
++        final int[] worth;
++
++        Coin(Item[] items, int[] worth) {
++            this.items = items;
++            this.worth = worth;
++        }
++
++        int worth(Item item) {
++            for (int i = 0; i < items.length; i++) if (items[i] == item) return worth[i];
++            return 0;
++        }
++
++        public static Coin of(Item item) {
++            for (Coin c : values()) if (c.worth(item) > 0) return c;
++            return null;
++        }
++    }
++
++    /** One bet's outcome: the multiple drawn, and the bet and payout in the coin's smallest unit. */
++    public record Roll(Outcome outcome, float multiple, int bet, int pay) {}
++
++    private static final Map<UUID, Long> LAST = new HashMap<>();
++    /**
++     * Development only (the screenshot harness): -Dupgradearsenal.gamble.forced=WIN,LOSE,BIG makes the next bets come
++     * out in this order. A JVM switch, so no player can reach it.
++     */
++    private static final java.util.ArrayDeque<Outcome> FORCED = new java.util.ArrayDeque<>();
++
++    static {
++        String forced = System.getProperty("upgradearsenal.gamble.forced");
++        if (forced != null) for (String s : forced.split(",")) FORCED.add(Outcome.valueOf(s.trim().toUpperCase(java.util.Locale.ROOT)));
++    }
++
++    /** The random a bet from the command uses: the player's own, or a seed that lands on the next forced outcome. */
++    private static RandomSource random(ServerPlayer p) {
++        Outcome want = FORCED.poll();
++        if (want == null) return p.getRandom();
++        long seed = p.getRandom().nextLong();
++        while (roll(64, RandomSource.create(seed)).outcome() != want) seed++;
++        return RandomSource.create(seed);
++    }
++
++    public static void init(IEventBus modBus) {
++        NeoForge.EVENT_BUS.register(Gamble.class);
++    }
++
++    /** The outcome for a bet worth this much. */
++    public static Roll roll(int bet, RandomSource r) {
++        int x = r.nextInt(100);
++        Odds pick = ODDS.get(ODDS.size() - 1);
++        for (Odds o : ODDS) {
++            if (x < o.percent()) {
++                pick = o;
++                break;
++            }
++            x -= o.percent();
++        }
++        float m = pick.lo() + (pick.hi() - pick.lo()) * r.nextFloat();
++        int pay = pick.outcome() == Outcome.PUSH ? bet : (int) Math.floor(bet * (double) m);
++        return new Roll(pick.outcome(), m, bet, pay);
++    }
++
++    /** This much of a coin, in the held item first and the smaller ones for the rest; never bigger than the held item. */
++    public static List<ItemStack> pay(Coin coin, Item held, int value) {
++        List<ItemStack> out = new ArrayList<>();
++        int left = value;
++        boolean started = false;
++        for (int i = 0; i < coin.items.length; i++) {
++            started |= coin.items[i] == held;
++            if (!started) continue;
++            int n = left / coin.worth[i];
++            left -= n * coin.worth[i];
++            int max = coin.items[i].getDefaultMaxStackSize();
++            while (n > 0) {
++                int k = Math.min(max, n);
++                out.add(new ItemStack(coin.items[i], k));
++                n -= k;
++            }
++        }
++        return out;
++    }
++
++    /** The three symbols the reels land on, left to right: the server decides them so every client shows the same. */
++    static List<ItemStack> symbols(Coin coin, Item held, Outcome o, RandomSource r) {
++        ItemStack top = new ItemStack(coin.items[0]), coinStack = new ItemStack(held);
++        Item[] junk = {Items.COAL, Items.ROTTEN_FLESH, Items.REDSTONE, Items.BONE, Items.FLINT};
++        List<ItemStack> out = new ArrayList<>();
++        switch (o) {
++            case BIG -> { for (int i = 0; i < REELS; i++) out.add(top.copy()); }
++            case WIN -> { for (int i = 0; i < REELS; i++) out.add(coinStack.copy()); }
++            case PUSH -> {
++                int odd = r.nextInt(REELS);
++                for (int i = 0; i < REELS; i++) out.add(i == odd ? new ItemStack(Items.EMERALD) : coinStack.copy());
++            }
++            case LOSE -> {
++                int a = r.nextInt(junk.length), b = (a + 1 + r.nextInt(junk.length - 1)) % junk.length;
++                out.add(coinStack.copy());
++                out.add(new ItemStack(junk[a]));
++                out.add(new ItemStack(junk[b]));
++                for (int i = out.size() - 1; i > 0; i--) { // shuffled
++                    int j = r.nextInt(i + 1);
++                    ItemStack t = out.get(i);
++                    out.set(i, out.get(j));
++                    out.set(j, t);
++                }
++            }
++        }
++        return out;
++    }
++
++    /** Why a bet is refused, or null. Nothing is taken. */
++    static String refusal(ServerPlayer p, int amount) {
++        ItemStack hand = p.getMainHandItem();
++        if (hand.isEmpty() || Coin.of(hand.getItem()) == null) return "Hold diamonds or gold in your main hand";
++        if (amount > hand.getCount()) return "You only hold " + hand.getCount();
++        if (DomainPouches.opening(p)) return "Collect your last spin first";
++        Long last = LAST.get(p.getUUID());
++        if (last != null && p.level().getGameTime() - last < COOLDOWN) return "Wait a moment before the next bet";
++        return null;
++    }
++
++    /** Takes the bet from the main hand and starts the machine. False (nothing taken) when refused. */
++    static boolean bet(ServerPlayer p, int amount, RandomSource r) {
++        ItemStack hand = p.getMainHandItem();
++        int n = amount <= 0 ? hand.getCount() : amount;
++        String why = refusal(p, n);
++        if (why != null) {
++            U.tell(p, why + ".", ChatFormatting.RED);
++            return false;
++        }
++        Item held = hand.getItem();
++        Coin coin = Coin.of(held);
++        ItemStack betStack = hand.copyWithCount(n);
++        hand.shrink(n);
++        if (hand.isEmpty()) p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
++        LAST.put(p.getUUID(), p.level().getGameTime());
++        Roll roll = roll(n * coin.worth(held), r);
++        List<ItemStack> payout = pay(coin, held, roll.pay());
++        List<ItemStack> reels = symbols(coin, held, roll.outcome(), r);
++        DomainPouches.Opening o = new DomainPouches.Opening(p.getUUID(), null, null, new DomainHaul.Haul(List.of(), payout));
++        o.gamble = roll;
++        o.gambleReels = reels;
++        DomainPouches.OPENING.put(p.getUUID(), o);
++        if (DomainPouches.screen(p)) {
++            PacketDistributor.sendToPlayer(p, new ArtifactNet.Gamble(betStack, roll.outcome().ordinal(), Math.round(roll.multiple() * 100),
++                    reels.stream().map(ItemStack::copy).toList(), payout.stream().map(ItemStack::copy).toList()));
++        }
++        ServerLevel l = (ServerLevel) p.level();
++        Fx.sound(l, DomainPouches.front(p), SoundEvents.NOTE_BLOCK_BIT.value(), 1f, TechC.note(12));
++        return true;
++    }
++
++    /** One tick of a bet on the server: the world side of the last reel's stop. */
++    static void tick(ServerPlayer p, DomainPouches.Opening o, int t) {
++        if (t != stopTick(REELS - 1)) return;
++        ServerLevel l = (ServerLevel) p.level();
++        Vec3 at = DomainPouches.front(p);
++        switch (o.gamble.outcome()) {
++            case BIG -> {
++                Vec3 c = TechC.mid(p);
++                TechC.bespoke(l, TechCGamble.FX_JACKPOT, c, null, 2.5f, 40, DomainPouches.GOLD, DomainPouches.WHITE, p);
++                Fx.sound(l, c, SoundEvents.PLAYER_LEVELUP, 1f, 1.2f);
++                TechCGamble.fanfare(p);
++                Component line = Component.literal(p.getName().getString() + " hit the JACKPOT: "
++                        + String.format("x%.2f", o.gamble.multiple())).withColor(DomainPouches.GOLD);
++                for (ServerPlayer other : l.players()) if (other != p && other.distanceToSqr(p) < 32 * 32) other.sendOverlayMessage(line);
++            }
++            case WIN -> {
++                Vfx.world(l, Vfx.BURST, at, null, 0.7f, 10, DomainPouches.GOLD, DomainPouches.WHITE, null);
++                Fx.sound(l, at, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.9f, TechC.note(19));
++            }
++            case PUSH -> Vfx.world(l, Vfx.BURST, at, null, 0.5f, 8, 0x7FD48A, DomainPouches.WHITE, null);
++            case LOSE -> {
++                Vfx.world(l, Vfx.BURST, at, null, 0.5f, 8, 0x707070, 0x303030, null);
++                Fx.sound(l, at, SoundEvents.NOTE_BLOCK_BASS.value(), 0.8f, 0.6f);
++            }
++        }
++    }
++
++    @SubscribeEvent
++    public static void onCommands(RegisterCommandsEvent event) {
++        event.getDispatcher().register(Commands.literal("gamble")
++                .executes(c -> bet(c.getSource().getPlayerOrException(), 0, random(c.getSource().getPlayerOrException())) ? 1 : 0)
++                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 64000))
++                        .executes(c -> bet(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "amount"),
++                                random(c.getSource().getPlayerOrException())) ? 1 : 0)));
++    }
++
++    /** Forgets a player's cooldown (the self-test). */
++    static void forget(ServerPlayer p) {
++        LAST.remove(p.getUUID());
++    }
++
++    public static void selfTest(ServerLevel l, ServerPlayer p) {
++        GambleTest.run(l, p);
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/GambleTest.java b/src/main/java/com/upgradearsenal/GambleTest.java
+new file mode 100644
+index 0000000..31a383e
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/GambleTest.java
+@@ -0,0 +1,181 @@
++package com.upgradearsenal;
++
++import java.util.List;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++
++/** Development only: /gamble's odds, its payouts and its bets (gradlew runSelfTest -Pselftest.only=modules:Gamble). */
++final class GambleTest {
++    private GambleTest() {}
++
++    private static void check(String name, boolean ok, String detail) {
++        SelfTest.check("gamble " + name, ok, detail);
++    }
++
++    static void run(ServerLevel l, ServerPlayer p) {
++        odds();
++        everyCoin();
++        payouts();
++        List<ItemStack> kept = DomainTest.emptyInventory(p);
++        try {
++            bets(p);
++        } finally {
++            DomainPouches.OPENING.remove(p.getUUID());
++            Gamble.forget(p);
++            var inv = p.getInventory();
++            for (int i = 0; i < inv.getContainerSize(); i++) inv.setItem(i, kept.get(i));
++        }
++    }
++
++    /** The table adds up to 100, and 200000 rolls land on it: each outcome's share, its multiples, and the mean payout. */
++    static void odds() {
++        int total = 0;
++        for (Gamble.Odds o : Gamble.ODDS) total += o.percent();
++        RandomSource r = RandomSource.create(42);
++        int n = 200_000, bet = 1000;
++        int[] hits = new int[Gamble.Outcome.values().length];
++        long paid = 0;
++        boolean ranges = true;
++        for (int i = 0; i < n; i++) {
++            Gamble.Roll roll = Gamble.roll(bet, r);
++            hits[roll.outcome().ordinal()]++;
++            paid += roll.pay();
++            Gamble.Odds o = Gamble.ODDS.get(roll.outcome().ordinal());
++            ranges &= roll.multiple() >= o.lo() - 1e-6f && roll.multiple() <= o.hi() + 1e-6f && roll.pay() <= (long) Math.floor(bet * (double) o.hi());
++        }
++        boolean shares = true;
++        StringBuilder sb = new StringBuilder();
++        for (Gamble.Odds o : Gamble.ODDS) {
++            double share = hits[o.outcome().ordinal()] / (double) n;
++            shares &= Math.abs(share - o.percent() / 100.0) < 0.006;
++            sb.append(o.outcome()).append(String.format(" %.3f (want %.2f, x%.2f-%.2f), ", share, o.percent() / 100.0, o.lo(), o.hi()));
++        }
++        double ev = paid / ((double) n * bet);
++        check("odds", total == 100 && shares && ranges && ev > 0.94 && ev < 0.99,
++                sb + String.format("mean payout %.4f of the bet over %d rolls of %d", ev, n, bet));
++    }
++
++    /** The mean payout stays under the bet for every coin and every size of bet, where rounding down matters most. */
++    static void everyCoin() {
++        Item[] items = {Items.DIAMOND, Items.DIAMOND_BLOCK, Items.GOLD_NUGGET, Items.GOLD_INGOT, Items.GOLD_BLOCK};
++        boolean ok = true;
++        StringBuilder sb = new StringBuilder();
++        RandomSource r = RandomSource.create(7);
++        for (Item it : items) {
++            Gamble.Coin coin = Gamble.Coin.of(it);
++            sb.append(new ItemStack(it).getHoverName().getString()).append(':');
++            for (int count : new int[] {1, 8, 64}) {
++                int bet = count * coin.worth(it);
++                long paid = 0;
++                int n = 50_000;
++                for (int i = 0; i < n; i++) paid += Gamble.roll(bet, r).pay();
++                double ev = paid / ((double) n * bet);
++                ok &= ev < 1.0;
++                sb.append(String.format(" %dx %.3f", count, ev));
++            }
++            sb.append("; ");
++        }
++        check("mean payout under 1 for every coin", ok, sb.toString());
++    }
++
++    /** A payout is worth exactly what was won, never in a coin bigger than the one bet, and in whole stacks. */
++    static void payouts() {
++        boolean ok = true;
++        StringBuilder sb = new StringBuilder();
++        Item[] items = {Items.DIAMOND, Items.DIAMOND_BLOCK, Items.GOLD_NUGGET, Items.GOLD_INGOT, Items.GOLD_BLOCK};
++        for (Item it : items) {
++            Gamble.Coin coin = Gamble.Coin.of(it);
++            int top = coin.worth(it);
++            for (int v : new int[] {0, 1, 8, 9, 10, 80, 81, 82, 730, 20_736}) {
++                int sum = 0;
++                for (ItemStack s : Gamble.pay(coin, it, v)) {
++                    sum += s.getCount() * coin.worth(s.getItem());
++                    ok &= coin.worth(s.getItem()) <= top && s.getCount() <= s.getMaxStackSize() && s.getCount() > 0;
++                }
++                ok &= sum == v;
++            }
++        }
++        sb.append("1 block of gold as 82 nuggets' worth: ").append(Gamble.pay(Gamble.Coin.GOLD, Items.GOLD_BLOCK, 82))
++                .append("; 730 diamonds' worth bet in blocks: ").append(Gamble.pay(Gamble.Coin.DIAMOND, Items.DIAMOND_BLOCK, 730));
++        check("payouts keep their worth", ok, sb.toString());
++    }
++
++    /** A bet from the hand: taken at once, paid once when the machine stops, refused for other items and too soon. */
++    static void bets(ServerPlayer p) {
++        // refused: another item, an empty hand, more than is held; nothing taken
++        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_INGOT, 10));
++        boolean iron = !Gamble.bet(p, 0, RandomSource.create(1)) && p.getMainHandItem().is(Items.IRON_INGOT) && p.getMainHandItem().getCount() == 10;
++        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
++        boolean empty = !Gamble.bet(p, 0, RandomSource.create(1));
++        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 5));
++        boolean tooMany = !Gamble.bet(p, 6, RandomSource.create(1)) && p.getMainHandItem().getCount() == 5;
++        boolean none = !DomainPouches.opening(p);
++        check("refuses other items", iron && empty && tooMany && none, "iron " + iron + ", empty hand " + empty + ", 6 of 5 " + tooMany + ", nothing opened " + none);
++
++        // conservation over many bets: what is held at the end is what was held, minus the bets, plus the payouts
++        DomainTest.takeAll(p);
++        boolean kept = true, once = true, cooldown = true;
++        long betTotal = 0, paidTotal = 0;
++        for (int i = 0; i < 200; i++) {
++            Item it = i % 3 == 0 ? Items.GOLD_INGOT : i % 3 == 1 ? Items.DIAMOND : Items.GOLD_BLOCK;
++            Gamble.Coin coin = Gamble.Coin.of(it);
++            DomainTest.takeAll(p);
++            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(it, 64));
++            int amount = 1 + (i * 7) % 64;
++            Gamble.forget(p);
++            if (!Gamble.bet(p, amount, RandomSource.create(1000 + i))) {
++                kept = false;
++                break;
++            }
++            DomainPouches.Opening o = DomainPouches.OPENING.get(p.getUUID());
++            int expect = o == null || o.gamble == null ? -1 : o.gamble.pay();
++            kept &= p.getMainHandItem().getCount() == 64 - amount;
++            // a second bet while it spins, or within 3 s, is refused
++            cooldown &= !Gamble.bet(p, 1, RandomSource.create(5));
++            int ticks = DomainTest.runOut(p);
++            int worth = 0;
++            for (ItemStack s : DomainTest.takeAll(p)) worth += s.getCount() * coin.worth(s.getItem());
++            int left = (64 - amount) * coin.worth(it);
++            kept &= worth - left == expect && ticks <= Gamble.length() + 2;
++            betTotal += (long) amount * coin.worth(it);
++            paidTotal += expect;
++            // a collect afterwards gives nothing more
++            DomainPouches.collect(p);
++            once &= DomainTest.takeAll(p).isEmpty();
++        }
++        check("bets conserve items and pay once", kept && once && cooldown,
++                "kept " + kept + ", paid once " + once + ", refused while spinning " + cooldown + String.format("; 200 bets paid %.3f of what was bet", paidTotal / (double) betTotal));
++
++        // the cooldown: refused right after a bet that was already paid
++        DomainTest.takeAll(p);
++        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 10));
++        Gamble.forget(p);
++        boolean first = Gamble.bet(p, 2, RandomSource.create(3));
++        DomainTest.runOut(p);
++        boolean second = Gamble.bet(p, 2, RandomSource.create(4));
++        check("three second cooldown", first && !second && Gamble.COOLDOWN == 60, "first " + first + ", second at once " + second);
++
++        // a logout mid-spin pays at once, and only once; a jackpot is forced by trying seeds until one comes up
++        DomainTest.takeAll(p);
++        int seed = 0;
++        while (Gamble.roll(64, RandomSource.create(seed)).outcome() != Gamble.Outcome.BIG) seed++;
++        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLD_INGOT, 64));
++        Gamble.forget(p);
++        boolean placed = Gamble.bet(p, 64, RandomSource.create(seed));
++        DomainPouches.Opening o = DomainPouches.OPENING.get(p.getUUID());
++        int want = o == null || o.gamble == null ? -1 : o.gamble.pay();
++        DomainPouches.onLogout(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
++        int got = 0;
++        for (ItemStack s : DomainTest.takeAll(p)) got += s.getCount() * Gamble.Coin.GOLD.worth(s.getItem());
++        DomainPouches.onLogout(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
++        DomainPouches.collect(p);
++        int again = DomainTest.takeAll(p).size();
++        check("logout pays a jackpot once", placed && want >= 64 * 9 * 3 && got == want && again == 0 && !DomainPouches.opening(p),
++                "bet 64 gold ingots, jackpot worth " + want + " nuggets, " + got + " given at logout, " + again + " stacks after");
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/UpgradeArsenal.java b/src/main/java/com/upgradearsenal/UpgradeArsenal.java
+index f4d6fff..f58d7c9 100644
+--- a/src/main/java/com/upgradearsenal/UpgradeArsenal.java
++++ b/src/main/java/com/upgradearsenal/UpgradeArsenal.java
+@@ -15,7 +15,7 @@ public class UpgradeArsenal {
+     public static final Logger LOG = LogUtils.getLogger();
+ 
+     /** Feature modules, each with a static init(IEventBus). Looked up by name so each can be built on its own. */
+-    static final String[] MODULES = {"Sorcery", "Bestiary", "Ruins", "Horror", "Creatures", "Titans", "TechA", "TechB", "TechC", "Curses", "Disasters", "Fingers", "Mahoraga", "Shikigami", "Metals", "Armory", "Caves", "Guide", "Quests", "Dungeons", "TitanTowns", "Lairs", "Smeltery", "Shifters", "PersonalLoot", "Relics", "Menagerie", "ScoutGear", "TitanKinds", "QuestTitans", "QuestMinecraft", "BossSense", "LootVariety", "Decor", "Squads", "Wild1", "Wild2", "Wild3", "Wild4", "WildCrowKoi", "Wild6Jjk", "Wild6Hxh", "Wild7Hxh", "Wild8Aot", "Wild8Jjk", "Wild6Aot", "Compat", "SpawnFix", "StructureRates", "Scaling", "Ascension", "LimitlessTree", "TreeCommon", "Protect", "Nen", "Hx2", "AotNpcs", "TechD", "KinVillagers", "TechE", "TechF", "TechG", "Hxh", "JjkNpcs", "CursedTools", "Aot2", "Artifacts", "Domains", "SixEyes", "HxhArcs", "Portals", "JjkArcs", "AotArcs", "StructureApart"};
++    static final String[] MODULES = {"Sorcery", "Bestiary", "Ruins", "Horror", "Creatures", "Titans", "TechA", "TechB", "TechC", "Curses", "Disasters", "Fingers", "Mahoraga", "Shikigami", "Metals", "Armory", "Caves", "Guide", "Quests", "Dungeons", "TitanTowns", "Lairs", "Smeltery", "Shifters", "PersonalLoot", "Relics", "Menagerie", "ScoutGear", "TitanKinds", "QuestTitans", "QuestMinecraft", "BossSense", "LootVariety", "Decor", "Squads", "Wild1", "Wild2", "Wild3", "Wild4", "WildCrowKoi", "Wild6Jjk", "Wild6Hxh", "Wild7Hxh", "Wild8Aot", "Wild8Jjk", "Wild6Aot", "Compat", "SpawnFix", "StructureRates", "Scaling", "Ascension", "LimitlessTree", "TreeCommon", "Protect", "Nen", "Hx2", "AotNpcs", "TechD", "KinVillagers", "TechE", "TechF", "TechG", "Hxh", "JjkNpcs", "CursedTools", "Aot2", "Artifacts", "Domains", "Gamble", "SixEyes", "HxhArcs", "Portals", "JjkArcs", "AotArcs", "StructureApart"};
+ 
+     /**
+      * Named effect kinds (the bespoke client compositions, research/NAMED_KINDS.md) are on by default. Modules test
+diff --git a/src/main/resources/assets/upgradearsenal/guide/topics.json b/src/main/resources/assets/upgradearsenal/guide/topics.json
+index 6061639..536f527 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/topics.json
++++ b/src/main/resources/assets/upgradearsenal/guide/topics.json
+@@ -2570,6 +2570,18 @@
+         "@link topic:teams|Teams, pings and the map"
+       ]
+     },
++    {
++      "id": "cmd_gamble",
++      "chapter": "commands",
++      "group": "Commands",
++      "title": "/gamble",
++      "icon": "minecraft:gold_ingot",
++      "text": [
++        "Hold diamonds or gold (nuggets, ingots or blocks) in your main hand: /gamble bets the whole stack, /gamble 5 bets five.",
++        "Three reels spin and pay in the same coin: 40% lose (up to 40% back), 20% your bet back, 35% win (1.2 to 1.8 times), 5% jackpot (3 to 4 times). Payouts round down, so in the long run the house keeps about 3%.",
++        "The winnings are yours when you Collect, close the screen or log out. One bet every 3 seconds."
++      ]
++    },
+     {
+       "id": "cmd_titanmastery",
+       "chapter": "commands",
+-- 
+2.49.0.windows.1
+

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bleachmod:spirit_paper",
+    "bleachmod:spirit_paper",
+    "bleachmod:spirit_thread",
+    "minecraft:gold_ingot",
+    "bleachmod:pine_log"
+  ],
+  "result": {
+    "id": "bleachmod:royal_palace_talisman"
+  }
+}

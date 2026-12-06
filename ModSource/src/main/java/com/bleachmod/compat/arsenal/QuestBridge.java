@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import com.bleachmod.BleachMod;
-import com.bleachmod.progression.Progression;
 import com.bleachmod.quest.PackQuests;
 import com.bleachmod.quest.QuestBook;
 import com.upgradearsenal.QuestPath;
@@ -31,8 +30,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * chain the screen draws and the tracker follows. Every other quest is an optional step that opens when the quests it
  * needs are done, as in the handbook.</li>
  * <li>Goals read the handbook's progress live ({@link PackQuests#progress}); the handbook stays the only counter.</li>
- * <li>Items are paid by Upgrade Arsenal's Claim. Spirit XP and Kan are "extra" rewards: shown there, paid here
- * ({@link PackQuests#paid}), which also records the claim in the handbook's own data.</li>
+ * <li>Each step is made by {@link QuestLine}: path-neutral items are paid by Upgrade Arsenal's Claim; the items of the
+ * player's path, spirit XP (renown on another path) and Kan are "extra" rewards: shown there, paid here
+ * ({@link PackQuests#paid}), which also records the claim in the handbook's own data. Boss quests are boss steps.</li>
  * <li>Claims made in the handbook before are settled in Upgrade Arsenal without paying, at login and once a second
  * ({@link PackQuests#reconcile}).</li>
  * </ul>
@@ -46,9 +46,6 @@ public final class QuestBridge {
     static final String STEP = ArsenalBridge.PATH + "/";
     /** Chapter ids of the handbook's chapters ({@link ArsenalBridge#build}); its other chapters are not ours. */
     static final String HANDBOOK_CHAPTER = "chapter_";
-    /** Text of the two rewards this mod pays: the handbook's own lines ("+%s spirit XP", "+%s Kan"). */
-    static final String XP_TEXT = "quest.bleachmod.ui.xp";
-    static final String KAN_TEXT = "quest.bleachmod.ui.kan";
     /** How often (ticks) every player's claims are compared; the same beat as Upgrade Arsenal's own update. */
     static final int RECONCILE_INTERVAL = 20;
 
@@ -75,11 +72,13 @@ public final class QuestBridge {
         }
         QuestPath path;
         try {
+            QuestLine.bosses(); // before the path: Upgrade Arsenal drops the boss steps of bosses it does not know
             path = build();
         } catch (ReflectiveOperationException e) {
             BleachMod.LOGGER.error("Quest bridge: the handbook's path could not be built, the handbook keeps its own quest tracker and rewards", e);
             return;
         }
+        QuestLine.hooks(); // the reward table learns who is on another of Upgrade Arsenal's paths
         Quests.register(path); // same id: replaces the mirror
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, QuestBridge::onLogin);
         NeoForge.EVENT_BUS.addListener(QuestBridge::onServerTick);
@@ -88,9 +87,6 @@ public final class QuestBridge {
     }
 
     // ------------------------------------------------------------------ the path
-
-    /** Lang key of "<role> only", then the path number ({@code SoulData.PATH_*}). */
-    private static final String ROLE_ONLY = "quest.bleachmod.arsenal.only.";
 
     static QuestPath build() throws ReflectiveOperationException {
         QuestPath path = ArsenalBridge.build();
@@ -110,51 +106,11 @@ public final class QuestBridge {
             QuestPath.Chapter chapter = (line ? path.chapter(HANDBOOK_CHAPTER + c) : path.side(HANDBOOK_CHAPTER + c))
                     .title(QuestBook.chapterKey(c));
             for (QuestBook.Quest q : quests) {
-                step(chapter, q);
+                QuestLine.step(chapter, q, extra);
             }
         }
         path.chapters.addAll(others);
         return path;
-    }
-
-    private static void step(QuestPath.Chapter chapter, QuestBook.Quest q) throws ReflectiveOperationException {
-        QuestPath.Step step = chapter.step(q.id()).text(q.key("title"), q.key("desc")).icon(q.icon());
-        if (!q.main()) {
-            // Off the main line: open whenever the quests it needs are done, in any order, as in the handbook.
-            step.optional();
-            for (String need : q.requires()) {
-                step.opens(QuestPath.Goal.step(STEP + need));
-            }
-            // A quest of one role stays locked for the other roles, with the reason shown ("Quincy only"): the
-            // handbook hides it from them, the pack's screen has no per-player hiding. The table never puts a
-            // one-role quest on the main line (QuestBook), so it is always optional here.
-            if (q.role() != QuestBook.EVERY_ROLE) {
-                final int role = q.role();
-                step.opens(QuestPath.Goal.check(ROLE_ONLY + role, p -> Progression.path(p) == role));
-            }
-        }
-        for (int i = 0; i < q.objectives().size(); i++) {
-            final int index = i;
-            step.goal(QuestPath.Goal.value(q.key("obj" + i), q.objectives().get(i).count(), p -> PackQuests.progress(p, q, index)));
-        }
-        for (QuestBook.Reward reward : q.items()) {
-            step.item(reward.item(), reward.count());
-        }
-        if (q.honour()) {
-            step.grantTitle(q.key("honour"));
-        }
-        if (q.xp() <= 0 && q.kan() <= 0) {
-            // The payment below is also what records the claim in the handbook; without it the claim would look unpaid there.
-            throw new IllegalStateException("Quest " + q.id() + " pays neither spirit XP nor Kan");
-        }
-        // Both lines call the same payment; it pays the two together and only once.
-        Consumer<ServerPlayer> pay = p -> PackQuests.paid(p, q);
-        if (q.xp() > 0) {
-            extra.invoke(step, XP_TEXT, q.xp(), pay);
-        }
-        if (q.kan() > 0) {
-            extra.invoke(step, KAN_TEXT, q.kan(), pay);
-        }
     }
 
     // ------------------------------------------------------------------ old saves, and keeping the two in line
@@ -175,7 +131,7 @@ public final class QuestBridge {
         }
     }
 
-    private static void reconcile(ServerPlayer player) {
+    static void reconcile(ServerPlayer player) {
         List<QuestBook.Quest> paidBefore = PackQuests.reconcile(player, q -> Quests.claimed(player, STEP + q.id()));
         if (paidBefore.isEmpty()) {
             return;

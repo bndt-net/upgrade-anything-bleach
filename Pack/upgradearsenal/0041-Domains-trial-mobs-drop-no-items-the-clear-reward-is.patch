@@ -1,0 +1,344 @@
+From 144c7ec7c1c460d815add119d058ad6cc7f47365 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 14:50:28 -0800
+Subject: [PATCH 41/53] Domains: trial mobs drop no items; the clear reward is
+ the only loot, relic chance capped at 31%
+
+Wave enemies and the guardian (DomainRun.TAG) lose every item drop: loot tables
+and other modules' extras are cleared in LivingDropsEvent (lowest priority), and
+items other modules put straight into the world at a dying trial mob (fingers,
+curse extras, cards) are stopped on join. Experience still drops. The guardian's
+50% carried relic is gone. DomainRewards relic chance is now
+min(RELIC_CAP 0.31, RELIC_BASE 0.10 + RELIC_PER_DIFFICULTY 0.04 x difficulty):
+I 14%, II 18%, III 22%, IV 26%, V 30%, VI-VIII 31%. Guide updated.
+New DomainTest (modules:Domains): relic chances, and a full difficulty VIII
+trial killed by a player leaves no items.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ArtifactRelics.java    |   6 +-
+ .../com/upgradearsenal/DomainRewards.java     |  14 +-
+ .../java/com/upgradearsenal/DomainRun.java    |   3 +-
+ .../java/com/upgradearsenal/DomainTest.java   | 128 ++++++++++++++++++
+ src/main/java/com/upgradearsenal/Domains.java |  40 ++++++
+ .../assets/upgradearsenal/guide/sources.json  |   2 +-
+ .../assets/upgradearsenal/guide/topics.json   |   3 +-
+ 7 files changed, 185 insertions(+), 11 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/DomainTest.java
+
+diff --git a/src/main/java/com/upgradearsenal/ArtifactRelics.java b/src/main/java/com/upgradearsenal/ArtifactRelics.java
+index 3e84ee6..de7fd3c 100644
+--- a/src/main/java/com/upgradearsenal/ArtifactRelics.java
++++ b/src/main/java/com/upgradearsenal/ArtifactRelics.java
+@@ -407,17 +407,13 @@ public final class ArtifactRelics implements Stats.Source {
+ 
+     // ------------------------------------------------------------------ where they are found
+ 
+-    public static final String GUARDIAN_TAG = "upgradearsenal.domain_guardian";
+-
+     @SubscribeEvent
+     public static void onDrops(LivingDropsEvent event) {
+         LivingEntity e = event.getEntity();
+         if (e.entityTags().isEmpty() || !(e.level() instanceof ServerLevel l)) return;
+         RandomSource r = l.getRandom();
+         ItemStack drop = ItemStack.EMPTY;
+-        if (e.entityTags().contains(GUARDIAN_TAG)) {
+-            if (r.nextFloat() < 0.5f) drop = roll(r, 2 + (r.nextFloat() < 0.35f ? 1 : 0));
+-        } else if (Bosses.isBoss(e)) {
++        if (Bosses.isBoss(e)) { // a Domain guardian drops nothing: the clear reward is the Domain's only loot
+             if (r.nextFloat() < RareDrops.of(0.02f)) drop = make("omen_die", MAX_GRADE); // very rare (1.72%)
+             else if (r.nextFloat() < RareDrops.of(0.35f)) drop = roll(r, 2 + (r.nextBoolean() ? 1 : 0)); // 30.1%
+         }
+diff --git a/src/main/java/com/upgradearsenal/DomainRewards.java b/src/main/java/com/upgradearsenal/DomainRewards.java
+index 2e6fe18..bce9cc0 100644
+--- a/src/main/java/com/upgradearsenal/DomainRewards.java
++++ b/src/main/java/com/upgradearsenal/DomainRewards.java
+@@ -33,6 +33,16 @@ public final class DomainRewards {
+             {0, 0, 0, 0, 40, 60},
+             {0, 0, 0, 0, 20, 80}};
+ 
++    /** Chance of a carried relic in a clear reward: {@link #RELIC_BASE} plus {@link #RELIC_PER_DIFFICULTY} a difficulty, at most {@link #RELIC_CAP}. */
++    public static final float RELIC_BASE = 0.10f;
++    public static final float RELIC_PER_DIFFICULTY = 0.04f;
++    public static final float RELIC_CAP = 0.31f;
++
++    /** I 14%, II 18%, III 22%, IV 26%, V 30%, VI to VIII 31%. */
++    public static float relicChance(int difficulty) {
++        return Math.min(RELIC_CAP, RELIC_BASE + RELIC_PER_DIFFICULTY * difficulty);
++    }
++
+     /** Highest difficulty this player may start. */
+     public static int maxFor(PlayerData d) {
+         return maxFor(d, Progress.level(d));
+@@ -61,7 +71,7 @@ public final class DomainRewards {
+         return 1;
+     }
+ 
+-    /** Everything one player gets for choosing set {@code choice} (0 or 1) after a clear of this difficulty. */
++    /** Everything one player gets for choosing set {@code choice} (0 or 1) after a clear of this difficulty (the only loot of a Domain: its mobs drop nothing). */
+     public static List<ItemStack> roll(DomainKind kind, int choice, int difficulty, RandomSource r) {
+         String set = kind.set(choice == 0 ? 0 : 1);
+         List<ItemStack> out = new ArrayList<>();
+@@ -74,7 +84,7 @@ public final class DomainRewards {
+         out.add(new ItemStack(Artifacts.RESIDUE.get(), 2 * difficulty + r.nextInt(3)));
+         if (difficulty >= 4 && r.nextFloat() < 0.08f * difficulty) out.add(new ItemStack(Artifacts.VOW.get()));
+         // a carried relic now and then: grade II from difficulty IV, grade III from VII
+-        if (r.nextFloat() < 0.10f + 0.04f * difficulty) out.add(ArtifactRelics.roll(r, difficulty >= 7 ? 3 : difficulty >= 4 ? 2 : 1));
++        if (r.nextFloat() < relicChance(difficulty)) out.add(ArtifactRelics.roll(r, difficulty >= 7 ? 3 : difficulty >= 4 ? 2 : 1));
+         // very rarely, at the top ranks only: a Fortune relic
+         if (difficulty >= 7 && r.nextFloat() < 0.03f * (difficulty - 6)) out.add(ArtifactRelics.make("star_of_providence", ArtifactRelics.MAX_GRADE));
+         return out;
+diff --git a/src/main/java/com/upgradearsenal/DomainRun.java b/src/main/java/com/upgradearsenal/DomainRun.java
+index 3290891..0c84294 100644
+--- a/src/main/java/com/upgradearsenal/DomainRun.java
++++ b/src/main/java/com/upgradearsenal/DomainRun.java
+@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
+  * restart ends the trial (no reward, no cooldown). COMMON class.
+  */
+ public final class DomainRun {
+-    /** Every mob of a trial carries this tag. */
++    /** Every mob of a trial carries this tag. Tagged mobs drop no items at all (Domains.onDrops, Domains.onItemJoin). */
+     public static final String TAG = "upgradearsenal.domain_mob";
+ 
+     static final Map<String, DomainRun> RUNS = new ConcurrentHashMap<>();
+@@ -260,7 +260,6 @@ public final class DomainRun {
+                 scale(g, guardianHealth(difficulty, partySize) - 1f, 0.25f * difficulty);
+                 g.setCustomName(Component.literal(arena.kind().guardian).withColor(arena.kind().rgb));
+                 g.setCustomNameVisible(true);
+-                g.addTag(ArtifactRelics.GUARDIAN_TAG); // may drop a carried relic
+                 U.effect(g, MobEffects.GLOWING, 20 * 600, 0);
+             }
+             for (UUID id : party) {
+diff --git a/src/main/java/com/upgradearsenal/DomainTest.java b/src/main/java/com/upgradearsenal/DomainTest.java
+new file mode 100644
+index 0000000..d800bea
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/DomainTest.java
+@@ -0,0 +1,128 @@
++package com.upgradearsenal;
++
++import java.util.ArrayList;
++import java.util.List;
++import net.minecraft.core.BlockPos;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.EntityTypes;
++import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.Mob;
++import net.minecraft.world.entity.item.ItemEntity;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++
++/** Development only: Domain trial loot (gradlew runSelfTest -Pselftest.only=modules:Domains). */
++final class DomainTest {
++    private DomainTest() {}
++
++    private static void check(String name, boolean ok, String detail) {
++        SelfTest.check("domain " + name, ok, detail);
++    }
++
++    static void run(ServerLevel l, ServerPlayer p) {
++        relicChance();
++        noDrops(l, p);
++    }
++
++    /** min(0.31, 0.10 + 0.04 x difficulty): I 14% ... V 30%, VI to VIII 31%. */
++    static void relicChance() {
++        float[] want = {0, 0.14f, 0.18f, 0.22f, 0.26f, 0.30f, 0.31f, 0.31f, 0.31f};
++        boolean ok = true;
++        StringBuilder sb = new StringBuilder();
++        for (int d = 1; d <= DomainRewards.MAX; d++) {
++            ok &= Math.abs(DomainRewards.relicChance(d) - want[d]) < 1e-5f;
++            sb.append(DomainRewards.ROMAN[d]).append(' ').append(Math.round(DomainRewards.relicChance(d) * 100)).append("% ");
++        }
++        check("relic chance", ok, sb.toString());
++    }
++
++    /** A flat floor far from everything, in forced chunks, with an arena registered on it. */
++    static Domains.Arena arena(ServerLevel l, ServerPlayer p, int dx) {
++        BlockPos centre = new BlockPos(p.getBlockX() + dx, 200, p.getBlockZ() + 3000);
++        for (int x = -DomainPiece.R - 2; x <= DomainPiece.R + 2; x++)
++            for (int z = -DomainPiece.R - 2; z <= DomainPiece.R + 2; z++) l.setBlock(centre.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 2);
++        force(l, centre, true);
++        DomainKind kind = DomainKind.values()[0];
++        return Domains.arena(l, centre, kind, centre.offset(DomainPiece.GATE));
++    }
++
++    static void force(ServerLevel l, BlockPos centre, boolean on) {
++        for (int cx = (centre.getX() - 32) >> 4; cx <= (centre.getX() + 32) >> 4; cx++)
++            for (int cz = (centre.getZ() - 32) >> 4; cz <= (centre.getZ() + 32) >> 4; cz++) l.setChunkForced(cx, cz, on);
++    }
++
++    static List<ItemEntity> items(ServerLevel l, Domains.Arena a) {
++        return l.getEntitiesOfClass(ItemEntity.class, AABB.of(a.box()).inflate(4), e -> true);
++    }
++
++    static void kill(ServerLevel l, ServerPlayer p, LivingEntity e) {
++        e.setLastHurtByPlayer(p, 100);
++        e.hurtServer(l, l.damageSources().playerAttack(p), 1_000_000f);
++        if (e.isAlive()) e.kill(l);
++    }
++
++    static Mob zombie(ServerLevel l, Vec3 at, boolean tagged) {
++        Mob z = EntityTypes.ZOMBIE.create(l, EntitySpawnReason.MOB_SUMMONED);
++        z.snapTo(at.x, at.y, at.z, 0f, 0f);
++        z.setNoAi(true);
++        z.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND));
++        z.setGuaranteedDrop(EquipmentSlot.MAINHAND);
++        if (tagged) z.addTag(DomainRun.TAG);
++        l.addFreshEntity(z);
++        return z;
++    }
++
++    /** Waves, guardian and every kind of drop: nothing reaches the floor while the trial runs. */
++    static void noDrops(ServerLevel l, ServerPlayer p) {
++        Domains.Arena a = arena(l, p, 3000);
++        Vec3 c = DomainRun.centre(a);
++        try {
++            for (ItemEntity i : items(l, a)) i.discard();
++            DomainRun.begin(l, a, p, 8);
++            DomainRun run = DomainRun.RUNS.get(a.key());
++            check("trial starts", run != null, a.key());
++            if (run == null) return;
++            // control: an untagged zombie with a guaranteed held drop does drop it
++            kill(l, p, zombie(l, c.add(3, 0, 0), false));
++            int control = items(l, a).size();
++            for (ItemEntity i : items(l, a)) i.discard();
++            // every wave and the guardian, killed by the player
++            int killed = 0;
++            List<String> kinds = new ArrayList<>();
++            for (int w = 0; w <= run.waves; w++) {
++                run.spawnWave(1);
++                for (LivingEntity e : List.copyOf(run.mobs)) {
++                    kinds.add(e.getType().toShortString());
++                    kill(l, p, e);
++                    killed++;
++                }
++                run.mobs.clear();
++            }
++            // a tagged zombie with a guaranteed held drop, and an item put straight into the world at a dying trial mob
++            Mob z = zombie(l, c.add(-3, 0, 0), true);
++            kill(l, p, z);
++            boolean direct = l.addFreshEntity(new ItemEntity(l, z.getX(), z.getY() + 0.5, z.getZ(), new ItemStack(Items.EMERALD)));
++            // a thrown item (a player's own) next to it is not touched
++            ItemEntity thrown = new ItemEntity(l, z.getX(), z.getY() + 0.5, z.getZ(), new ItemStack(Items.STICK));
++            thrown.setThrower(p);
++            boolean own = l.addFreshEntity(thrown);
++            List<ItemEntity> left = items(l, a);
++            left.remove(thrown);
++            check("trial mobs drop no items", control > 0 && killed > 0 && left.isEmpty() && !direct && own,
++                    "control " + control + ", killed " + killed + " (" + String.join(",", kinds.subList(0, Math.min(6, kinds.size()))) + "...), items left " + left.size()
++                            + (left.isEmpty() ? "" : " " + left.get(0).getItem()) + ", direct item stopped " + !direct + ", thrown kept " + own);
++            run.fail("Self-test over.");
++        } finally {
++            for (ItemEntity i : items(l, a)) i.discard();
++            DomainRun.clearStrays(l, a);
++            DomainRun.stopAll();
++            force(l, a.centre(), false);
++        }
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/Domains.java b/src/main/java/com/upgradearsenal/Domains.java
+index f11a329..448dc8f 100644
+--- a/src/main/java/com/upgradearsenal/Domains.java
++++ b/src/main/java/com/upgradearsenal/Domains.java
+@@ -21,10 +21,15 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
+ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+ import net.minecraft.world.level.material.MapColor;
+ import net.minecraft.world.level.material.PushReaction;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.item.ItemEntity;
++import net.neoforged.bus.api.EventPriority;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.neoforge.common.NeoForge;
+ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
++import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
++import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+ import net.neoforged.neoforge.event.level.BlockEvent;
+ import net.neoforged.neoforge.event.level.ExplosionEvent;
+ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+@@ -212,6 +217,41 @@ public final class Domains {
+         DomainRun.tickAll(event.getServer().overworld().getGameTime());
+     }
+ 
++    // ------------------------------------------------------------------ no loot from trial mobs
++
++    /**
++     * Trial mobs (DomainRun.TAG, the guardian too) drop no items: no loot table, no carried relic, no finger, nothing
++     * other modules add. The clear reward is a Domain's only loot. Experience still drops.
++     */
++    @SubscribeEvent(priority = EventPriority.LOWEST)
++    public static void onDrops(LivingDropsEvent event) {
++        if (event.getEntity().entityTags().contains(DomainRun.TAG)) event.getDrops().clear();
++    }
++
++    /**
++     * Some modules put their death drops straight into the world (spawnAtLocation, a new item entity at the body):
++     * a fresh, unthrown item appearing where a trial mob lies dying is stopped as well.
++     */
++    @SubscribeEvent(priority = EventPriority.HIGHEST)
++    public static void onItemJoin(EntityJoinLevelEvent event) {
++        if (DomainRun.RUNS.isEmpty() || event.loadedFromDisk() || !(event.getEntity() instanceof ItemEntity item)
++                || item.getOwner() != null || !(event.getLevel() instanceof ServerLevel l)) return;
++        if (fromTrialMob(l, item.position())) event.setCanceled(true);
++    }
++
++    /** A trial mob is dying with its feet under this spot (half a block across, a body's height up). */
++    static boolean fromTrialMob(ServerLevel l, net.minecraft.world.phys.Vec3 at) {
++        var box = new net.minecraft.world.phys.AABB(at, at).inflate(0.5, 3.5, 0.5);
++        return !l.getEntitiesOfClass(LivingEntity.class, box, e -> e.isDeadOrDying() && e.entityTags().contains(DomainRun.TAG)
++                && (e.getX() - at.x) * (e.getX() - at.x) + (e.getZ() - at.z) * (e.getZ() - at.z) < 0.25
++                && at.y >= e.getY() - 0.5 && at.y <= e.getY() + e.getBbHeight() + 0.5).isEmpty();
++    }
++
++    /** gradlew runSelfTest -Pselftest.only=modules:Domains */
++    public static void selfTest(ServerLevel l, ServerPlayer p) {
++        DomainTest.run(l, p);
++    }
++
+     @SubscribeEvent
+     public static void onStop(ServerStoppingEvent event) {
+         DomainRun.stopAll();
+diff --git a/src/main/resources/assets/upgradearsenal/guide/sources.json b/src/main/resources/assets/upgradearsenal/guide/sources.json
+index b252fd0..36775ec 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/sources.json
++++ b/src/main/resources/assets/upgradearsenal/guide/sources.json
+@@ -2700,7 +2700,7 @@
+       "chapter": "progression",
+       "group": "Relics",
+       "from": [
+-        "Found in dungeon, temple and treasure chests, won in Domain clears, dropped by Domain guardians and bosses.|minecraft:chest|topic:carried_relics"
++        "Found in dungeon, temple and treasure chests, won in Domain clears and dropped by bosses.|minecraft:chest|topic:carried_relics"
+       ]
+     },
+     {
+diff --git a/src/main/resources/assets/upgradearsenal/guide/topics.json b/src/main/resources/assets/upgradearsenal/guide/topics.json
+index c630523..fea6d6b 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/topics.json
++++ b/src/main/resources/assets/upgradearsenal/guide/topics.json
+@@ -2173,6 +2173,7 @@
+         "- Everyone standing in the arena joins. The arena is sealed: survive every wave of cursed spirits and beat the guardian before time runs out.",
+         "- More players make it tougher: each player beyond the first adds 80% of the solo health to every enemy and the guardian (x1.8 for two, x2.6 for three, x3.4 for four) and brings two more enemies a wave.",
+         "- When it is cleared, each player picks ONE of the Domain's two sets and gets 1 or 2 artifacts of it, plus Sealed Remnant. Higher difficulty means more stars.",
++        "- The waves and the guardian drop nothing (experience only): the clear reward is a Domain's only loot. It may hold a carried relic: 14% at I, 4% more each difficulty, at most 31% (I 14%, II 18%, III 22%, IV 26%, V 30%, VI to VIII 31%).",
+         "- A Domain recovers for 8 minutes per player. A Binding Vow Seal skips the wait. The walls of a Domain can never be broken.",
+         "- If you close the reward screen, press O to claim it later.",
+         "- Shrine of Severance: Malevolent Cleaver or Overtime Ledger.",
+@@ -2243,7 +2244,7 @@
+         "Carried relics are small charms that work just by being in your inventory: the hotbar, the bag or the off hand. No slot, no equipping.",
+         "- Each has a grade, I to III. Grade I gives 60% of the listed bonus, II gives 80%, III gives all of it.",
+         "- Copies never stack: only the best copy of each relic counts. Different relics add up.",
+-        "- Found in dungeon, temple, ancient city and treasure chests (the richest chests hold the better grades), won in Domain clears, dropped by Domain guardians and bosses. Some can be crafted (always grade I).",
++        "- Found in dungeon, temple, ancient city and treasure chests (the richest chests hold the better grades), won in Domain clears and dropped by bosses (Domain guardians drop nothing). Some can be crafted (always grade I).",
+         "- Fortune relics are very rare: a boss now and then drops an Omen Die, Domain clears at difficulty VII and VIII can give a Star of Providence, and the Jackpot Charm has a very hard recipe. Two different Fortune relics add up, to at most 10% for the rarest technique. The tooltip shows what it does for Limitless.",
+         "- Cursed Reservoir (Jujutsu): max cursed energy +25% (cursed energy users).",
+         "- Flowing Prayer Bead (Jujutsu): cursed energy regen +30% (cursed energy users).",
+-- 
+2.49.0.windows.1
+

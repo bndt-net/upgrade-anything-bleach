@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#bleachmod:cedar_logs"
+  ],
+  "result": {
+    "id": "bleachmod:cedar_planks",
+    "count": 4
+  }
+}

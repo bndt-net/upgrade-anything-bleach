@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bleachmod:block/sword_rack"
+    },
+    "facing=east": {
+      "model": "bleachmod:block/sword_rack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bleachmod:block/sword_rack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bleachmod:block/sword_rack",
+      "y": 270
+    }
+  }
+}

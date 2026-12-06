@@ -1,0 +1,316 @@
+From 7d0712e097ad6b57feca066b27c90e349d4db1e7 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 14:43:50 -0800
+Subject: [PATCH 40/53] Important drops 14% rarer: fingers, relics, Six Eyes
+ pieces, boss weapons, Titan fluid
+
+One multiplier (RareDrops.MULT = 0.86) on the chance of every important
+drop: Sukuna's fingers (vanilla chests, finger carriers, the cave tomb and
+the special-grade clear chests), carried relics in vanilla chests and from
+bosses, the Omen Die, the Fate Die from bosses, the Six Eyes pieces (drops
+and chests), the human bosses' own weapons and the Titans' spinal fluid
+and trophies. Common materials are unchanged; first-kill and pity
+guarantees still hold. The finger carrier line in the guide says 43%.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ArtifactRelics.java    |  8 +++----
+ src/main/java/com/upgradearsenal/Bosses.java  |  2 +-
+ .../java/com/upgradearsenal/DungeonsTest.java |  2 +-
+ .../java/com/upgradearsenal/FingerHosts.java  |  2 +-
+ src/main/java/com/upgradearsenal/Fingers.java |  3 ++-
+ .../java/com/upgradearsenal/FingersTest.java  |  3 ++-
+ .../com/upgradearsenal/MenagerieDrops.java    |  2 +-
+ .../com/upgradearsenal/MenagerieTest.java     |  4 ++--
+ .../java/com/upgradearsenal/RareDrops.java    | 21 +++++++++++++++++++
+ .../java/com/upgradearsenal/ShifterLoot.java  |  8 +++----
+ src/main/java/com/upgradearsenal/SixEyes.java | 10 ++++-----
+ .../assets/upgradearsenal/guide/topics.json   |  2 +-
+ .../loot_table/chests/cave_tomb.json          |  5 +++--
+ .../chests/dungeon_clear_detention.json       |  4 ++--
+ .../chests/dungeon_clear_special.json         |  4 ++--
+ 15 files changed, 52 insertions(+), 28 deletions(-)
+ create mode 100644 src/main/java/com/upgradearsenal/RareDrops.java
+
+diff --git a/src/main/java/com/upgradearsenal/ArtifactRelics.java b/src/main/java/com/upgradearsenal/ArtifactRelics.java
+index cd0b1e2..3e84ee6 100644
+--- a/src/main/java/com/upgradearsenal/ArtifactRelics.java
++++ b/src/main/java/com/upgradearsenal/ArtifactRelics.java
+@@ -418,8 +418,8 @@ public final class ArtifactRelics implements Stats.Source {
+         if (e.entityTags().contains(GUARDIAN_TAG)) {
+             if (r.nextFloat() < 0.5f) drop = roll(r, 2 + (r.nextFloat() < 0.35f ? 1 : 0));
+         } else if (Bosses.isBoss(e)) {
+-            if (r.nextFloat() < 0.02f) drop = make("omen_die", MAX_GRADE); // very rare
+-            else if (r.nextFloat() < 0.35f) drop = roll(r, 2 + (r.nextBoolean() ? 1 : 0));
++            if (r.nextFloat() < RareDrops.of(0.02f)) drop = make("omen_die", MAX_GRADE); // very rare (1.72%)
++            else if (r.nextFloat() < RareDrops.of(0.35f)) drop = roll(r, 2 + (r.nextBoolean() ? 1 : 0)); // 30.1%
+         }
+         if (!drop.isEmpty()) Foes.drop(event, l, drop);
+     }
+@@ -429,8 +429,8 @@ public final class ArtifactRelics implements Stats.Source {
+             "desert_pyramid", "jungle_temple", "ancient_city", "bastion_treasure", "bastion_other", "end_city_treasure",
+             "buried_treasure", "shipwreck_treasure", "woodland_mansion", "pillager_outpost", "ruined_portal", "trial_chambers/reward");
+     static final String POOL = "upgradearsenal_carried_relics";
+-    /** Out of 1000. */
+-    static final int CHANCE = 125;
++    /** Out of 1000 (was 125: 14% rarer, RareDrops). */
++    static final int CHANCE = 108;
+ 
+     static LootPool pool(boolean rich) {
+         LootPool.Builder b = LootPool.lootPool().name(POOL);
+diff --git a/src/main/java/com/upgradearsenal/Bosses.java b/src/main/java/com/upgradearsenal/Bosses.java
+index f0146a2..4076138 100644
+--- a/src/main/java/com/upgradearsenal/Bosses.java
++++ b/src/main/java/com/upgradearsenal/Bosses.java
+@@ -484,7 +484,7 @@ public final class Bosses {
+         Foes.add(out, r, Items.GOLDEN_APPLE, 2, 4);
+         if (r.nextFloat() < 0.5f) Foes.add(out, r, Items.NETHERITE_INGOT, 1, 1);
+         if (r.nextFloat() < 0.1f) Foes.add(out, r, Items.ENCHANTED_GOLDEN_APPLE, 1, 1);
+-        if (r.nextFloat() < 0.12f) {
++        if (r.nextFloat() < RareDrops.of(0.12f)) { // 10.32%
+             // Owned by another module; skipped if that module is not installed.
+             BuiltInRegistries.ITEM.getOptional(UpgradeArsenal.id("fate_die"))
+                     .ifPresent(item -> out.add(new ItemStack(item)));
+diff --git a/src/main/java/com/upgradearsenal/DungeonsTest.java b/src/main/java/com/upgradearsenal/DungeonsTest.java
+index e08d80f..5abbd1b 100644
+--- a/src/main/java/com/upgradearsenal/DungeonsTest.java
++++ b/src/main/java/com/upgradearsenal/DungeonsTest.java
+@@ -273,7 +273,7 @@ final class DungeonsTest {
+                     }
+                 }
+                 double f = fingers / (double) n;
+-                boolean good = items > n && (clear && k.special() ? Math.abs(f - 0.125) < 0.02 : fingers == 0);
++                boolean good = items > n && (clear && k.special() ? Math.abs(f - 0.054) < 0.015 : fingers == 0);
+                 ok("loot " + Dungeons.table(k, clear).identifier().getPath() + " (" + k.id + ")", good,
+                         String.format("%.1f items, %.1f crystals a chest, finger %.4f", items / (double) n, crystals / (double) n, f));
+             }
+diff --git a/src/main/java/com/upgradearsenal/FingerHosts.java b/src/main/java/com/upgradearsenal/FingerHosts.java
+index 68930a9..3ab3fcc 100644
+--- a/src/main/java/com/upgradearsenal/FingerHosts.java
++++ b/src/main/java/com/upgradearsenal/FingerHosts.java
+@@ -216,7 +216,7 @@ public final class FingerHosts {
+     }
+ 
+     static boolean rollDrop(boolean host, CreatureDef d, RandomSource r) {
+-        if (host) return r.nextDouble() < DROP_CHANCE;
++        if (host) return r.nextDouble() < RareDrops.of(DROP_CHANCE); // 43%
+         return d != null && d.family == CreatureDef.Family.CURSE && rank(d) == 5 && r.nextDouble() < SPECIAL_GRADE_DROP;
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/Fingers.java b/src/main/java/com/upgradearsenal/Fingers.java
+index 7c3a040..f3259b7 100644
+--- a/src/main/java/com/upgradearsenal/Fingers.java
++++ b/src/main/java/com/upgradearsenal/Fingers.java
+@@ -416,6 +416,7 @@ public final class Fingers {
+     public static final List<ResourceKey<LootTable>> CHESTS = List.of(BuiltInLootTables.ANCIENT_CITY,
+             BuiltInLootTables.BASTION_TREASURE, BuiltInLootTables.END_CITY_TREASURE, BuiltInLootTables.WOODLAND_MANSION,
+             BuiltInLootTables.STRONGHOLD_LIBRARY);
++    /** Before {@link RareDrops#MULT}: 5.16%, 5.16%, 4.3%, 4.3%, 3.44% in play. */
+     public static final float[] CHEST_CHANCE = {0.06f, 0.06f, 0.05f, 0.05f, 0.04f};
+ 
+     @SubscribeEvent
+@@ -424,7 +425,7 @@ public final class Fingers {
+         if (i < 0) return;
+         event.getTable().addPool(LootPool.lootPool().name("upgradearsenal_sukuna_finger")
+                 .add(LootItem.lootTableItem(FINGER.get()))
+-                .when(Holder.direct(LootItemRandomChanceCondition.randomChance(CHEST_CHANCE[i]).build()))
++                .when(Holder.direct(LootItemRandomChanceCondition.randomChance(RareDrops.of(CHEST_CHANCE[i])).build()))
+                 .build());
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/FingersTest.java b/src/main/java/com/upgradearsenal/FingersTest.java
+index 11ccd2e..115ee6e 100644
+--- a/src/main/java/com/upgradearsenal/FingersTest.java
++++ b/src/main/java/com/upgradearsenal/FingersTest.java
+@@ -194,7 +194,8 @@ final class FingersTest {
+         int hits = 0, N = 20000;
+         for (int i = 0; i < N; i++) if (FingerHosts.rollDrop(true, null, r)) hits++;
+         double rate = hits / (double) N;
+-        SelfTest.check("fingers drop roll 50%", Math.abs(rate - 0.5) < 0.015, String.format("%.2f%% over %d rolls", rate * 100, N));
++        double want = RareDrops.of(FingerHosts.DROP_CHANCE); // 43% (50%, 14% rarer)
++        SelfTest.check("fingers drop roll 43%", Math.abs(rate - want) < 0.015, String.format("%.2f%% over %d rolls (want %.2f%%)", rate * 100, N, want * 100));
+ 
+         Vec3 at = fake.position().add(-14, 0, 6);
+         int kills = 40, got = 0;
+diff --git a/src/main/java/com/upgradearsenal/MenagerieDrops.java b/src/main/java/com/upgradearsenal/MenagerieDrops.java
+index c0eff41..f5850f5 100644
+--- a/src/main/java/com/upgradearsenal/MenagerieDrops.java
++++ b/src/main/java/com/upgradearsenal/MenagerieDrops.java
+@@ -50,7 +50,7 @@ final class MenagerieDrops {
+     static boolean roll(RandomSource r, int winsBefore, int dry, boolean first, double chance, int pity) {
+         if (first && winsBefore == 0) return true;
+         if (pity > 0 && dry + 1 >= pity) return true;
+-        return r.nextDouble() < chance;
++        return r.nextDouble() < RareDrops.of(chance); // the bosses' own weapons: 14% rarer
+     }
+ 
+     private static ItemStack item(String path, int n) {
+diff --git a/src/main/java/com/upgradearsenal/MenagerieTest.java b/src/main/java/com/upgradearsenal/MenagerieTest.java
+index eedf624..e91869e 100644
+--- a/src/main/java/com/upgradearsenal/MenagerieTest.java
++++ b/src/main/java/com/upgradearsenal/MenagerieTest.java
+@@ -308,8 +308,8 @@ final class MenagerieTest {
+         for (int i = 0; i < 4; i++) star.add(MenagerieDrops.star(p, r));
+         p.setData(MenagerieDrops.COUNTS, saved);
+         clear(l, p.position());
+-        check("guarantees", first && later && third && kept && pity && n > 850 && n < 1150 && star.size() == 4,
+-                "first win certain, third dry win certain, " + n + " of 3000 at one in three, four wins give four Frozen Star pieces");
++        check("guarantees", first && later && third && kept && pity && n > 700 && n < 1020 && star.size() == 4,
++                "first win certain, third dry win certain, " + n + " of 3000 at one in three x0.86 (860 expected), four wins give four Frozen Star pieces");
+     }
+ 
+     private static void hatching(ServerLevel l, ServerPlayer fake, Vec3 home) {
+diff --git a/src/main/java/com/upgradearsenal/RareDrops.java b/src/main/java/com/upgradearsenal/RareDrops.java
+new file mode 100644
+index 0000000..4c8b4ed
+--- /dev/null
++++ b/src/main/java/com/upgradearsenal/RareDrops.java
+@@ -0,0 +1,21 @@
++package com.upgradearsenal;
++
++/**
++ * Shonen Awakening 2.5.4: the important drops (Sukuna's fingers, carried relics and the Omen Die, the Six Eyes
++ * pieces, the Fate Die from bosses, the human bosses' own weapons, the Titans' spinal fluid and trophies) are 14%
++ * rarer than before. Every one of those chances is its old value times {@link #MULT}; common materials are not.
++ */
++final class RareDrops {
++    private RareDrops() {}
++
++    /** Multiplier on the chance of every important drop (0.86 = 14% rarer). */
++    static final double MULT = 0.86;
++
++    static float of(float chance) {
++        return (float) (chance * MULT);
++    }
++
++    static double of(double chance) {
++        return chance * MULT;
++    }
++}
+diff --git a/src/main/java/com/upgradearsenal/ShifterLoot.java b/src/main/java/com/upgradearsenal/ShifterLoot.java
+index 106da34..d9373f2 100644
+--- a/src/main/java/com/upgradearsenal/ShifterLoot.java
++++ b/src/main/java/com/upgradearsenal/ShifterLoot.java
+@@ -74,8 +74,8 @@ final class ShifterLoot {
+         // from the third kill on the body often leaves nothing
+         if (before >= 2 && r.nextFloat() >= 0.35f) return out;
+         boolean first = before == 0;
+-        if (first || r.nextFloat() < pw.later()) add(out, pw.trophy(), pw.min() + r.nextInt(pw.max() - pw.min() + 1));
+-        float serum = first ? pw.id().equals("founding") ? 0.50f : 0.25f : 0.08f;
++        if (first || r.nextFloat() < RareDrops.of(pw.later())) add(out, pw.trophy(), pw.min() + r.nextInt(pw.max() - pw.min() + 1));
++        float serum = RareDrops.of(first ? pw.id().equals("founding") ? 0.50f : 0.25f : 0.08f);
+         if (r.nextFloat() < serum) add(out, Aot2.FLUID_ID, 1); // aot2: serums are crafted now; bosses give the spinal fluid
+         return out;
+     }
+@@ -84,8 +84,8 @@ final class ShifterLoot {
+         RandomSource r = e.getRandom();
+         List<ItemStack> out = new ArrayList<>();
+         // trophies that come only once (keys, cores) stay with the boss
+-        if (e.power().later() > 0 && r.nextFloat() < 0.10f) add(out, e.power().trophy(), 1);
+-        if (r.nextFloat() < 0.03f) add(out, Aot2.FLUID_ID, 1); // aot2: serums are crafted now
++        if (e.power().later() > 0 && r.nextFloat() < RareDrops.of(0.10f)) add(out, e.power().trophy(), 1);
++        if (r.nextFloat() < RareDrops.of(0.03f)) add(out, Aot2.FLUID_ID, 1); // aot2: serums are crafted now
+         return out;
+     }
+ 
+diff --git a/src/main/java/com/upgradearsenal/SixEyes.java b/src/main/java/com/upgradearsenal/SixEyes.java
+index d7799f0..80bef8b 100644
+--- a/src/main/java/com/upgradearsenal/SixEyes.java
++++ b/src/main/java/com/upgradearsenal/SixEyes.java
+@@ -301,10 +301,10 @@ public final class SixEyes {
+         float r = l.getRandom().nextFloat();
+         boolean special = e instanceof CreatureEntity c && Curses.RANK.getOrDefault(c.def().id, 0) >= 5
+                 && !c.entityTags().contains(Foes.MINION_TAG);
+-        if (special && r < 0.30f) Foes.drop(event, l, new ItemStack(VOID_SHARD.get()));
+-        else if (Mobs.ownBoss(e) && r < 0.25f) Foes.drop(event, l, new ItemStack(VOID_SHARD.get()));
+-        if (e.getType() == EntityTypes.WARDEN && r < 0.60f) Foes.drop(event, l, new ItemStack(CLOUDED_IRIS.get()));
+-        if (e.getType() == EntityTypes.ELDER_GUARDIAN && r < 0.35f) Foes.drop(event, l, new ItemStack(CLOUDED_IRIS.get()));
++        if (special && r < RareDrops.of(0.30f)) Foes.drop(event, l, new ItemStack(VOID_SHARD.get()));
++        else if (Mobs.ownBoss(e) && r < RareDrops.of(0.25f)) Foes.drop(event, l, new ItemStack(VOID_SHARD.get()));
++        if (e.getType() == EntityTypes.WARDEN && r < RareDrops.of(0.60f)) Foes.drop(event, l, new ItemStack(CLOUDED_IRIS.get()));
++        if (e.getType() == EntityTypes.ELDER_GUARDIAN && r < RareDrops.of(0.35f)) Foes.drop(event, l, new ItemStack(CLOUDED_IRIS.get()));
+     }
+ 
+     private static final Map<ResourceKey<LootTable>, float[]> CHESTS = new HashMap<>();
+@@ -334,7 +334,7 @@ public final class SixEyes {
+             Item item = items.get(i).get();
+             event.getTable().addPool(LootPool.lootPool().name("upgradearsenal_six_eyes_" + i)
+                     .add(LootItem.lootTableItem(item))
+-                    .when(Holder.direct(LootItemRandomChanceCondition.randomChance(c[i]).build()))
++                    .when(Holder.direct(LootItemRandomChanceCondition.randomChance(RareDrops.of(c[i])).build()))
+                     .build());
+         }
+     }
+diff --git a/src/main/resources/assets/upgradearsenal/guide/topics.json b/src/main/resources/assets/upgradearsenal/guide/topics.json
+index e6f4419..c630523 100644
+--- a/src/main/resources/assets/upgradearsenal/guide/topics.json
++++ b/src/main/resources/assets/upgradearsenal/guide/topics.json
+@@ -1048,7 +1048,7 @@
+       "icon": "upgradearsenal:sukuna_finger",
+       "title": "Sukuna's Fingers",
+       "text": [
+-        "Some cursed spirits carry a finger: 4% of Grade 4 spirits, up to 30% of Special Grades. Carriers are bigger and tougher (75% more health) and hit 40% harder. They drop the finger half the time. The Finger Bearer always carries one.",
++        "Some cursed spirits carry a finger: 4% of Grade 4 spirits, up to 30% of Special Grades. Carriers are bigger and tougher (75% more health) and hit 40% harder. They drop the finger a little less than half the time (43%). The Finger Bearer always carries one.",
+         "# Eating one",
+         "- Cursed Energy path: more energy and stronger techniques, for good. The first three give the most; all twenty give about 142% more energy and 63% more technique damage.",
+         "- Heaven's Pact path: health and attack damage instead.",
+diff --git a/src/main/resources/data/upgradearsenal/loot_table/chests/cave_tomb.json b/src/main/resources/data/upgradearsenal/loot_table/chests/cave_tomb.json
+index ad895a6..78fd365 100644
+--- a/src/main/resources/data/upgradearsenal/loot_table/chests/cave_tomb.json
++++ b/src/main/resources/data/upgradearsenal/loot_table/chests/cave_tomb.json
+@@ -127,11 +127,12 @@
+       "entries": [
+         {
+           "type": "minecraft:empty",
+-          "weight": 99
++          "weight": 4957
+         },
+         {
+           "type": "minecraft:item",
+-          "name": "upgradearsenal:sukuna_finger"
++          "name": "upgradearsenal:sukuna_finger",
++          "weight": 43
+         }
+       ],
+       "rolls": 1
+diff --git a/src/main/resources/data/upgradearsenal/loot_table/chests/dungeon_clear_detention.json b/src/main/resources/data/upgradearsenal/loot_table/chests/dungeon_clear_detention.json
+index 028fcc7..7ea51b6 100644
+--- a/src/main/resources/data/upgradearsenal/loot_table/chests/dungeon_clear_detention.json
++++ b/src/main/resources/data/upgradearsenal/loot_table/chests/dungeon_clear_detention.json
+@@ -197,12 +197,12 @@
+       "entries": [
+         {
+           "type": "minecraft:empty",
+-          "weight": 15
++          "weight": 757
+         },
+         {
+           "name": "upgradearsenal:sukuna_finger",
+           "type": "minecraft:item",
+-          "weight": 1
++          "weight": 43
+         }
+       ],
+       "rolls": 1
+diff --git a/src/main/resources/data/upgradearsenal/loot_table/chests/dungeon_clear_special.json b/src/main/resources/data/upgradearsenal/loot_table/chests/dungeon_clear_special.json
+index 1839768..d2f1581 100644
+--- a/src/main/resources/data/upgradearsenal/loot_table/chests/dungeon_clear_special.json
++++ b/src/main/resources/data/upgradearsenal/loot_table/chests/dungeon_clear_special.json
+@@ -197,12 +197,12 @@
+       "entries": [
+         {
+           "type": "minecraft:empty",
+-          "weight": 15
++          "weight": 757
+         },
+         {
+           "name": "upgradearsenal:sukuna_finger",
+           "type": "minecraft:item",
+-          "weight": 1
++          "weight": 43
+         }
+       ],
+       "rolls": 1
+-- 
+2.49.0.windows.1
+

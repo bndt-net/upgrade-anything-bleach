@@ -49,6 +49,13 @@ SHADE = C("2a1e14")                                                          # u
 OUT = C("08080c")
 
 
+def _finish(s):
+    """Refresh outline: each part's own ink (refresh.finish_item) instead of one near-black line."""
+    import refresh as R
+    R.finish_item(s, GREEN, GCOL, HATG, UBLK, WOOD, PAPER, RIB, WHITE, BLACK)
+    return s
+
+
 def diamond(gx, y, y0):
     """White lozenges three texels tall from row y0, one texel apart; a tone or None."""
     r = y - y0
@@ -230,43 +237,38 @@ def hat_icon():
                 c = tone(striped(phi), 0.8 + dx / trx * 0.8 + (py - ty) / try_ * 0.4)
             if c is not None:
                 s.put(x, y, c)
-    s.outline(OUT)
-    return s
+    return _finish(s)
 
 
 def haori_icon():
-    """The haori open over the green jacket: same cut as the other robe icons."""
+    """The dark haori open over the green jacket: the haori cut of the robe icons (long hanging sleeves), white
+    lozenges along the hem of the sleeves and body panels, the jacket's green cuffs inside the sleeves."""
     import armor_sets as icons
-    gr = [GREEN[1], GREEN[2], GREEN[3], GREEN[5]]
-    s = icons.robe_icon(gr, under=(GREEN[0], GREEN[2]), lapel=(GREEN[1],), sash=(GREEN[2], GREEN[4]), vfill=C("14100e"))
-    dark = {gr[0]: UBLK[0], gr[1]: UBLK[2], gr[2]: UBLK[3], gr[3]: UBLK[4]}
-    for (x, y), c in list(s.px.items()):
-        if c == icons.OUT_DARK:
-            continue
-        sleeve = x <= 8 or x >= 23
-        panel = (9 <= x <= 12 or 19 <= x <= 22) and y >= 4
-        shoulder = y in (4, 5)
-        if sleeve or panel or shoulder:
-            n = dark.get(c, UBLK[2])
-            if x in (12,):
-                n = UBLK[1]                             # lapel edges catch light
-            if x == 19:
-                n = UBLK[4]
-            s.put(x, y, n)
-    # green sleeve ends of the jacket inside the wide haori sleeves
-    for x in list(range(3, 8)) + list(range(24, 29)):
-        if s.has(x, 21):
-            s.put(x, 21, GREEN[3] if x >= 24 else GREEN[2])
-    # white diamonds along the hem of the body panels
-    for x in list(range(9, 13)) + list(range(19, 23)):
-        k = x % 4
-        if k == 1:
-            s.put(x, 24, PAPER[0])
-            s.put(x, 26, PAPER[3])
-        if k in (0, 1, 2):
-            s.put(x, 25, PAPER[0] if k == 1 else PAPER[2])
-    s.outline(OUT)
-    return s
+    R = icons.R
+    hr = R.soft_ramp(UBLK[2], 6, 0.42)
+    gr = R.soft_ramp(GREEN[2], 6, 0.38)
+
+    def hem(s, parts):
+        for part_ in (parts["L"], parts["R"], parts["panels"]):
+            bot = {}
+            for (x, y) in part_:
+                bot[x] = max(bot.get(x, 0), y)
+            for x, yb in bot.items():
+                k = x % 4
+                if k == 1:
+                    s.put(x, yb - 4, PAPER[0])
+                    s.put(x, yb - 2, PAPER[3])
+                if k in (0, 1, 2):
+                    s.put(x, yb - 3, PAPER[0] if k == 1 else PAPER[2])
+
+    def extra(s, parts):
+        for part_ in (parts["L"], parts["R"]):
+            xs = sorted({x for (x, _) in part_})
+            for x in xs[2:-1]:
+                if s.has(x, 21):
+                    s.put(x, 21, gr[2] if x > 16 else gr[3])
+    return icons.robe_icon(gr, under=(gr[5], gr[3]), lapel=(gr[4],), sash=(gr[2], gr[1]), vfill=C("14100e"),
+                           cut="hanging", haori=hr, hem=hem, extra=extra)
 
 
 def samue_icon():
@@ -301,8 +303,7 @@ def samue_icon():
         s.put(x, 5, T(GREEN, 1.0))
         s.put(x, 6, T(GREEN, 3.8))
     s.stamp([".a.a.", "abbba", ".c.c.", ".c.d."], {"a": PAPER[0], "b": PAPER[2], "c": PAPER[3], "d": PAPER[5]}, 13, 5)
-    s.outline(OUT)
-    return s
+    return _finish(s)
 
 
 def geta_icon():
@@ -334,8 +335,7 @@ def geta_icon():
             s.put(x, y, cord)
         s.put(ox + 10, oy - 2, hi)
         s.put(ox + 12, oy - 1, hi)
-    s.outline(OUT)
-    return s
+    return _finish(s)
 
 
 def fan_icon():
@@ -378,8 +378,7 @@ def fan_icon():
         s.put(x, y, T(RIB, 3.4))
     s.put(5, 26, C("d8c070"))                           # brass rivet
     s.put(6, 27, C("8a7430"))
-    s.outline(OUT)
-    return s
+    return _finish(s)
 
 
 ICONS = {"urahara_hat": hat_icon, "urahara_haori": haori_icon, "urahara_samue": samue_icon,

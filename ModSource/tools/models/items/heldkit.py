@@ -367,6 +367,85 @@ class HeldModel:
 
     # ---- painting
     def paint(self):
+        if type(self).__name__ in REFRESH_MODELS:
+            return self.paint_refresh()
+        return self.paint_dithered()
+
+    def paint_refresh(self):
+        """The texture refresh (tools/textures/STYLE.md): every material on a soft ramp (its own shades with a
+        midway shade between each pair), each face eased from its lit corner toward its far corner by about one
+        shade, soft blotches from a smooth 3D value field (brushed-metal and grain streaks stretched along the
+        part) in place of per-texel noise, and a plain rounding onto the ramp in place of the Bayer dither. Bevel
+        highlights, rims, contact shadow and the hard-edged patterns (wrap diamonds, hamon, seams) are unchanged,
+        so edges stay pixel-crisp. Same atlas, same rectangles: only the texels inside them change."""
+        T = self.T
+        img = np.zeros((T, T, 4), np.uint8)
+        L = self.light_dir
+        for el in self.els:
+            mat = el.mat
+            ramps = [soft_ramp_of(mat.ramp)] + [soft_ramp_of(a) for a in mat.alts]
+            for d, (x0, y0, w, h) in el.faces.items():
+                c, U, V = el.face_geom(d)
+                n = el.normal(d)
+                ii, jj = np.meshgrid(np.arange(w), np.arange(h))
+                s = ((ii + 0.5) / w).reshape(-1)
+                t = ((jj + 0.5) / h).reshape(-1)
+                P_loc = c + s[:, None] * U + t[:, None] * V
+                P = el.to_model(P_loc)
+                tone = np.full(len(P), float(mat.tone))
+                tone -= mat.light * float(np.dot(n, L))
+                # one soft step across the face toward the light (no pillow: a plain lean, lit side lighter)
+                Lp = L - n * float(np.dot(n, L))
+                if np.linalg.norm(Lp) > 0.15 and len(P) > 1:
+                    pr = (P - P.mean(0)) @ (Lp / np.linalg.norm(Lp))
+                    span = float(pr.max() - pr.min())
+                    if span > 1e-6:
+                        tone -= FACE_LEAN * (pr - pr.min()) / span - FACE_LEAN * 0.5
+                if mat.ao:
+                    occ = np.zeros(len(P))
+                    for dist, wgt in ((0.3, 0.9), (0.75, 0.5)):
+                        q = P + n * dist
+                        hit = np.zeros(len(P), bool)
+                        for o in self.els:
+                            if o is el:
+                                continue
+                            hit |= o.contains(q, eps=0)
+                        occ += hit * wgt
+                    tone += mat.ao * np.minimum(occ, 1.2)
+                tone += self._bevel(el, d, c, U, V, s, t, w, h, n, mat)
+                # soft blotches and streaks from smooth fields (no per-texel noise)
+                if mat.noise:
+                    tone += mat.noise * BLOTCH * (smooth3(P * 0.42 + 5.0) - 0.5) * 2
+                if mat.streak:
+                    lp = P_loc
+                    tone += mat.streak * BLOTCH * (smooth3(np.stack([lp[:, 0] * 1.1 + 2.0, lp[:, 2] * 1.1,
+                                                                     lp[:, 1] * 0.16], 1)) - 0.5) * 2
+                alt = None
+                if mat.pattern is not None:
+                    res = mat.pattern(P, n, el, d)
+                    if res is not None:
+                        dt, alt = res
+                        if dt is not None:
+                            tone += dt
+                cols = np.zeros((len(P), 3))
+                altv = np.zeros(len(P), int) if alt is None else np.asarray(alt, int)
+                for k, rp in enumerate(ramps):
+                    sel = altv == k
+                    if not sel.any():
+                        continue
+                    # ramp index i of the source ramp sits at 2 i on the soft ramp
+                    idx = np.floor(tone[sel] * 2.0 + 0.5).astype(int)
+                    idx = np.clip(idx, 0, len(rp) - 1)
+                    cols[sel] = np.asarray(rp, float)[idx]
+                img[y0:y0 + h, x0:x0 + w, :3] = cols.reshape(h, w, 3).astype(np.uint8)
+                img[y0:y0 + h, x0:x0 + w, 3] = 255
+                img[y0 - 1, x0:x0 + w] = img[y0, x0:x0 + w]
+                img[y0 + h, x0:x0 + w] = img[y0 + h - 1, x0:x0 + w]
+                img[y0 - 1:y0 + h + 1, x0 - 1] = img[y0 - 1:y0 + h + 1, x0]
+                img[y0 - 1:y0 + h + 1, x0 + w] = img[y0 - 1:y0 + h + 1, x0 + w - 1]
+        return img
+
+    def paint_dithered(self):
         T = self.T
         img = np.zeros((T, T, 4), np.uint8)
         bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
@@ -520,12 +599,16 @@ GLOW_MODELS = {"ryujin_jakka", "senbonzakura", "senbonzakura_kageyoshi", "hakka_
 def item_definition(item_id):
     """Trident pattern: sprite for gui/ground/fixed/on_shelf, the 3D model everywhere else."""
     held_type = "bleachmod:glowing_model" if item_id in GLOW_MODELS else "minecraft:model"
+    cases = [{"when": SPRITE_CONTEXTS,
+              "model": {"type": "minecraft:model", "model": "bleachmod:item/" + item_id}}]
+    # An item worn on the head (worn_hollow_mask.py writes item/<id>_worn) keeps its "head" case first.
+    if os.path.exists(os.path.join(os.path.dirname(ITEMDEF_DIR), "models", "item", item_id + "_worn.json")):
+        cases.insert(0, {"when": "head", "model": {"type": "minecraft:model", "model": "bleachmod:item/" + item_id + "_worn"}})
     return {
         "model": {
             "type": "minecraft:select",
             "property": "minecraft:display_context",
-            "cases": [{"when": SPRITE_CONTEXTS,
-                       "model": {"type": "minecraft:model", "model": "bleachmod:item/" + item_id}}],
+            "cases": cases,
             "fallback": {"type": held_type, "model": "bleachmod:item/" + item_id + "_held"},
         }
     }
@@ -566,6 +649,57 @@ def hash3(P):
     q = np.floor(P)
     v = np.sin(q[:, 0] * 127.1 + q[:, 1] * 311.7 + q[:, 2] * 74.7) * 43758.5453
     return v - np.floor(v)
+
+
+def smooth3(P):
+    """Smooth 3D value noise 0..1 (smoothstep between hash3 lattice values): soft blotches, never speckle."""
+    P = np.asarray(P, float)
+    i = np.floor(P)
+    f = P - i
+    f = f * f * (3 - 2 * f)
+    out = np.zeros(len(P))
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = ((f[:, 0] if dx else 1 - f[:, 0]) * (f[:, 1] if dy else 1 - f[:, 1])
+                     * (f[:, 2] if dz else 1 - f[:, 2]))
+                out += w * hash3(i + np.array([dx, dy, dz], float))
+    return out
+
+
+# ----------------------------------------------------------------------------- the texture refresh
+# Models painted the refreshed way (STYLE.md: soft close shades, crisp edges, no dither, no random noise): the
+# held swords (HeldModel), the worn charms (worn_designs.WornModel) and the Shikai / Bankai looks
+# (gen_looks.LookModel). Any other subclass keeps the dithered painter: the armour kit, and the Quincy bows
+# (quincy_bow.BowModel), which are already flat crisp steps with no light or noise and are drawn through their
+# copied <id>_fx atlas.
+REFRESH_MODELS = {"HeldModel", "WornModel", "LookModel"}
+FACE_LEAN = 0.7          # tone lean across one face toward the light (source-ramp steps, so one soft-ramp step)
+BLOTCH = 1.6             # smooth-field amplitude per unit of a material's old noise / streak
+DARKEST = 22             # no texel darker than this in every channel (STYLE.md: no pure black outside voids)
+_SOFT = {}
+
+
+def soft_ramp_of(rp):
+    """A source ramp (light -> dark) with a midway shade between each neighbouring pair: 2n - 1 close shades,
+    so a surface steps through them gently. Shades darker than DARKEST are lifted to it."""
+    key = tuple(tuple(int(v) for v in c[:3]) for c in rp)
+    if key in _SOFT:
+        return _SOFT[key]
+    out = []
+    for k, c in enumerate(key):
+        if k:
+            a = key[k - 1]
+            out.append(tuple(int(round((a[j] + c[j]) / 2.0)) for j in range(3)))
+        out.append(c)
+    lifted = []
+    for c in out:
+        m = max(c)
+        if m < DARKEST:
+            c = tuple(min(255, v + DARKEST - m) for v in c)
+        lifted.append(c)
+    _SOFT[key] = lifted
+    return lifted
 
 
 # ----------------------------------------------------------------------------- grip anchoring

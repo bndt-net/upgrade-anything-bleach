@@ -2,8 +2,9 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 1149537111,
-    "separation": 13,
-    "spacing": 32,
+    "separation": 12,
+    "spacing": 30,
+    "frequency": 0.97,
     "exclusion_zone": {
       "other_set": "bleachmod:seireitei_origin",
       "chunk_count": 10

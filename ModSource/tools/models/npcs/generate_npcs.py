@@ -3,6 +3,8 @@ wandering exiles, expedition survivor, Rukongai merchant, mod souls).
 
     python ModSource/tools/models/npcs/generate_npcs.py              # all 18 + batch 2
     python ModSource/tools/models/npcs/generate_npcs.py batch2       # just batch 2 (_npc_batch2_contact_sheet.png)
+    python ModSource/tools/models/npcs/generate_npcs.py royal        # the Royal Guard (_squad_zero_sheet.png)
+    python ModSource/tools/models/npcs/generate_npcs.py structures   # batch 3 (_npc_batch_structures_contact_sheet.png)
     python ModSource/tools/models/npcs/generate_npcs.py jidanbo      # just some
     python ModSource/tools/models/npcs/generate_npcs.py --no-preview
 
@@ -28,18 +30,23 @@ import geo  # noqa: E402
 import preview as pv  # noqa: E402
 import validate  # noqa: E402
 from anims import anim_file  # noqa: E402
-from registry import NPC_ROSTER, NPC_CAPTAINS, NPC_FLIERS, NPC_BATCH2, NPC_FLIERS2, npc2_anims  # noqa: E402
+from registry import (NPC_ROSTER, NPC_CAPTAINS, NPC_FLIERS, NPC_BATCH2, NPC_FLIERS2, npc2_anims, NPC_ROYAL,  # noqa: E402
+                      ROYAL_ANIMS, NPC_STRUCT, npc3_anims)
 import humanoid  # noqa: E402
 from humanoid import NPCS, standard_set  # noqa: E402
 
 import importlib  # noqa: E402
 
-for _mid in NPC_ROSTER + NPC_BATCH2:         # one module per NPC: npc_<id>.py
+for _mid in NPC_ROSTER + NPC_BATCH2 + NPC_ROYAL + NPC_STRUCT:         # one module per NPC: npc_<id>.py
     if os.path.exists(os.path.join(HERE, "npc_%s.py" % _mid)):
         importlib.import_module("npc_" + _mid)
 
 
 def extras(mid):
+    if mid in NPC_ROYAL:
+        return ()
+    if mid in NPC_STRUCT:
+        return tuple(n.split(".", 1)[1] for n in npc3_anims(mid) if n in ("misc.release", "misc.roar"))
     if mid in NPC_BATCH2:
         e = []
         if mid.startswith("privaron_"):
@@ -70,6 +77,11 @@ def build(mid):
     if mid in NPC_BATCH2:                     # exactly the names the entity class plays
         keep = set(npc2_anims(mid))
         anims = [a for a in anims if a.name in keep]
+    if mid in NPC_ROYAL:                      # peaceful: exactly the Royal Guard set
+        anims = [a for a in anims if a.name in ROYAL_ANIMS]
+    if mid in NPC_STRUCT:
+        keep = set(npc3_anims(mid))
+        anims = [a for a in anims if a.name in keep]
     hook = m.params.get("anim_hook")
     if hook:
         anims = hook(m, anims)
@@ -92,15 +104,23 @@ def load(mid):
     return g, a, t
 
 
+def rest_scale(anims):
+    """The scale keys misc.idle holds at its start, as a pose: a prop that only forms in an attack (scale 0 at
+    rest) stays hidden in the still views, as in game."""
+    p = pv.pose_at(anims.get("misc.idle"), 0.0)
+    return {b: {"scale": chs["scale"]} for b, chs in p.items() if "scale" in chs}
+
+
 def sheet(mid):
     g, anims, tex = load(mid)
+    rest = rest_scale(anims)
     lo, hi = pv.model_extent(g)
     span = max(hi[1] - min(0, lo[1]), hi[0] - lo[0], hi[2] - lo[2]) * 1.12
     big = 300
     scale = big * 0.86 / span
     panels = []
     for yaw, pitch, label in [(0, 0, "front"), (-38, 14, "3/4"), (-90, 0, "side"), (180, 0, "back")]:
-        im = pv.render(g, tex, {}, yaw, pitch, (big, big), scale, (0, 0))
+        im = pv.render(g, tex, rest, yaw, pitch, (big, big), scale, (0, 0))
         ImageDraw.Draw(im).text((4, 2), label, fill=(200, 200, 210))
         panels.append(im)
     bones = {b["name"]: b for b in g["minecraft:geometry"][0]["bones"]}
@@ -111,7 +131,7 @@ def sheet(mid):
     for yaw in (-25, 0):
         V = pv.rx(math.radians(8))[:3, :3] @ pv.ry(math.radians(yaw))[:3, :3]
         pvt = V @ np.array([0, hy + reg * 0.18, 0], dtype=float)
-        im = pv.render(g, tex, {}, yaw, 8, (big, big), hs, (pvt[0], pvt[1] - reg * 0.42))
+        im = pv.render(g, tex, rest, yaw, 8, (big, big), hs, (pvt[0], pvt[1] - reg * 0.42))
         ImageDraw.Draw(im).text((4, 2), "head", fill=(200, 200, 210))
         panels.append(im)
     small = 190
@@ -152,7 +172,8 @@ def contact_sheet(ids, cols=6, name="_npc_contact_sheet.png"):
         lo, hi = pv.model_extent(g)
         span = max(hi[1] - min(0, lo[1]), (hi[0] - lo[0]) * 0.8)
         s = TH * 0.86 / span
-        body = pv.render(g, tex, {}, -32, 8, (TW, TH), s, (0, 0))
+        rest = rest_scale(a)
+        body = pv.render(g, tex, rest, -32, 8, (TW, TH), s, (0, 0))
         bones = {b["name"]: b for b in g["minecraft:geometry"][0]["bones"]}
         hy = bones["head"]["pivot"][1]
         sy = hy / 24.0                        # rig height scale
@@ -160,7 +181,7 @@ def contact_sheet(ids, cols=6, name="_npc_contact_sheet.png"):
         hs = FH * 0.9 / (12.0 * max(sx, sy))
         V = pv.rx(math.radians(5))[:3, :3] @ pv.ry(math.radians(-22))[:3, :3]
         p = V @ np.array([0, hy + 4.0 * sy, 0])
-        face = pv.render(g, tex, {}, -22, 5, (TW, FH), hs, (p[0], p[1] - (FH * 0.42) / hs))
+        face = pv.render(g, tex, rest, -22, 5, (TW, FH), hs, (p[0], p[1] - (FH * 0.42) / hs))
         tiles.append((mid, body, face, hi[1] / 16))
     rows = (len(tiles) + cols - 1) // cols
     CH = 18 + TH + FH
@@ -180,7 +201,11 @@ def main(argv):
     ids = [a for a in argv if not a.startswith("--")]
     if ids == ["batch2"]:
         ids = list(NPC_BATCH2)
-    ids = ids or list(NPC_ROSTER) + list(NPC_BATCH2)
+    if ids == ["royal"]:
+        ids = list(NPC_ROYAL)
+    if ids == ["structures"]:
+        ids = list(NPC_STRUCT)
+    ids = ids or list(NPC_ROSTER) + list(NPC_BATCH2) + list(NPC_ROYAL) + list(NPC_STRUCT)
     handmade = geo.load_handmade()
     for mid in ids:
         m, anims = build(mid)
@@ -198,6 +223,10 @@ def main(argv):
             contact_sheet(NPC_ROSTER)
         if all(i in ids for i in NPC_BATCH2):
             contact_sheet(NPC_BATCH2, 5, "_npc_batch2_contact_sheet.png")
+        if all(i in ids for i in NPC_ROYAL):
+            contact_sheet(NPC_ROYAL, 5, "_npc_royal_contact_sheet.png")
+        if all(i in ids for i in NPC_STRUCT):
+            contact_sheet(NPC_STRUCT, 4, "_npc_batch_structures_contact_sheet.png")
     return 0 if ok else 1
 
 

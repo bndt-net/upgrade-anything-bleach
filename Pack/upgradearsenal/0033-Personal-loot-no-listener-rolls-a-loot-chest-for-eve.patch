@@ -1,0 +1,185 @@
+From 60302dae738624305ad746ed2f2763bf3efc97f9 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 13:53:26 -0800
+Subject: [PATCH 33/53] Personal loot: no listener rolls a loot chest for
+ everyone; Greed Island cards in each player's own roll
+
+GreedIsland.onOpenChest (normal priority) unpacked a container's vanilla loot table into the shared
+block entity whenever it still carried one. PersonalLoot claims at LOWEST priority, so a chest that
+was not claimed yet (a table set in a loaded chunk, a refill, a click with a Trial Seal in hand, any
+case where QuestMinecraft's HIGH listener did not happen to claim it first) became an ordinary chest
+with one roll shared by all players. GreedIsland now leaves claimed (or claimable) containers alone,
+and its card goes into each player's own share through a new PersonalLoot.onRoll hook, so cards
+turn up in personal chests again (they never did while personal loot was on).
+
+SelfTest: -Pselftest.only=modules:A,B runs only those modules' self-tests.
+PersonalLootTest: an earlier listener does not roll the chest for everyone; cards come in own rolls.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../java/com/upgradearsenal/GreedIsland.java  | 10 +++++-
+ .../java/com/upgradearsenal/PersonalLoot.java | 23 ++++++++++++++
+ .../com/upgradearsenal/PersonalLootTest.java  | 31 +++++++++++++++++++
+ .../java/com/upgradearsenal/SelfTest.java     | 23 ++++++++++++++
+ 4 files changed, 86 insertions(+), 1 deletion(-)
+
+diff --git a/src/main/java/com/upgradearsenal/GreedIsland.java b/src/main/java/com/upgradearsenal/GreedIsland.java
+index e919405..ebd626b 100644
+--- a/src/main/java/com/upgradearsenal/GreedIsland.java
++++ b/src/main/java/com/upgradearsenal/GreedIsland.java
+@@ -86,6 +86,12 @@ public final class GreedIsland {
+ 
+     static void bootstrap() {
+         // class load registers the items above
++        PersonalLoot.onRoll((l, table, p, items) -> {
++            if (!cardMayGoIn(table) || l.getRandom().nextDouble() >= HunterConfig.chestCardChance()) return;
++            List<Integer> free = new ArrayList<>();
++            for (int i = 0; i < items.size(); i++) if (items.get(i).isEmpty()) free.add(i);
++            if (!free.isEmpty()) items.set(free.get(l.getRandom().nextInt(free.size())), randomDrop(l, GreedIslandCards.Rank.S, 0.25));
++        });
+     }
+ 
+     // ------------------------------------------------------------------ card stacks
+@@ -255,7 +261,9 @@ public final class GreedIsland {
+     public static void onOpenChest(PlayerInteractEvent.RightClickBlock event) {
+         if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getLevel() instanceof ServerLevel l)) return;
+         if (p.isSpectator() || !(l.getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity c)) return;
+-        if (c.getLootTable() == null) return;
++        // A personal loot container (claimed here if it was not yet) gets its card in each player's own roll
++        // (bootstrap); unpacking its table here would give every player one shared roll.
++        if (c.getLootTable() == null || PersonalLoot.claim(c) != null) return;
+         boolean cardFits = cardMayGoIn(c.getLootTable());
+         c.unpackLootTable(p);
+         if (!cardFits || l.getRandom().nextDouble() >= HunterConfig.chestCardChance()) return;
+diff --git a/src/main/java/com/upgradearsenal/PersonalLoot.java b/src/main/java/com/upgradearsenal/PersonalLoot.java
+index a59b66e..cb15b41 100644
+--- a/src/main/java/com/upgradearsenal/PersonalLoot.java
++++ b/src/main/java/com/upgradearsenal/PersonalLoot.java
+@@ -138,6 +138,22 @@ public final class PersonalLoot {
+     }
+     static int refreshDays;
+ 
++    /**
++     * Something another module adds to a share right after it is rolled (a Greed Island card). A listener that wants to
++     * add to a container's loot must use this instead of reading the block entity's own loot table, because once the
++     * container is claimed that table is gone, and rolling it before the claim gives one shared roll to everyone.
++     */
++    @FunctionalInterface
++    interface Extra {
++        void add(ServerLevel level, ResourceKey<LootTable> table, ServerPlayer player, List<ItemStack> items);
++    }
++
++    private static final List<Extra> EXTRAS = new ArrayList<>();
++
++    static void onRoll(Extra extra) {
++        EXTRAS.add(extra);
++    }
++
+     /** Minecart id to the sneaking player whose hit is being handled, and the game time of that hit. */
+     private record Hit(ServerPlayer player, long time) {}
+ 
+@@ -339,6 +355,13 @@ public final class PersonalLoot {
+         PersonalLootData.Share share = new PersonalLootData.Share(level.getGameTime(), List.of());
+         var items = share.items(size);
+         for (int i = 0; i < size; i++) items.set(i, allowed(rolled.getItem(i), d.table) ? rolled.getItem(i) : ItemStack.EMPTY);
++        for (Extra extra : EXTRAS) {
++            try {
++                extra.add(level, d.table, player, items);
++            } catch (RuntimeException e) {
++                UpgradeArsenal.LOG.error("Personal loot extra failed", e);
++            }
++        }
+         d.players.put(player.getUUID(), share);
+         markSaved(holder);
+         return share;
+diff --git a/src/main/java/com/upgradearsenal/PersonalLootTest.java b/src/main/java/com/upgradearsenal/PersonalLootTest.java
+index 552f126..4a9e5c5 100644
+--- a/src/main/java/com/upgradearsenal/PersonalLootTest.java
++++ b/src/main/java/com/upgradearsenal/PersonalLootTest.java
+@@ -10,6 +10,7 @@ import java.util.UUID;
+ import java.util.function.Consumer;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.Connection;
+@@ -118,6 +119,7 @@ final class PersonalLootTest {
+             step("ordinary", () -> ordinary(a, b));
+             step("switch off", () -> off(a));
+             step("sync", () -> sync(a, b));
++            step("other listeners", () -> others(a, b));
+         } finally {
+             a.leave();
+             b.leave();
+@@ -861,4 +863,33 @@ final class PersonalLootTest {
+         ok("payload round trip", back.x() == -5 && back.z() == 9 && back.cells().equals(c.cells()) && java.util.Arrays.equals(back.states(), c.states())
+                 && round(PersonalLootSync.Cart.CODEC, new PersonalLootSync.Cart(70000, (byte) 2)).equals(new PersonalLootSync.Cart(70000, (byte) 2)), "both payloads");
+     }
++    /**
++     * A listener that runs before ours (Greed Island's card, at normal priority) must not roll the table into the shared
++     * chest: that made a fresh loot chest an ordinary one, one roll for everybody. Cards now go into each player's own roll.
++     */
++    static void others(Mock a, Mock b) {
++        BlockPos pos = chest();
++        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
++        GreedIsland.onOpenChest(new PlayerInteractEvent.RightClickBlock(a.p, InteractionHand.MAIN_HAND, pos, hit));
++        BlockEntity be = level.getBlockEntity(pos);
++        boolean kept = TABLE.equals(PersonalLoot.table(be)) && be instanceof RandomizableContainerBlockEntity c && c.getLootTable() == null && c.isEmpty();
++        a.use(pos);
++        String one = a.open() ? text(a.view()) : "shut";
++        a.p.closeContainer();
++        b.use(pos);
++        String two = b.open() ? text(b.view()) : "shut";
++        b.p.closeContainer();
++        ok("an earlier listener does not roll it for everyone", kept && !one.equals(two) && !one.equals("shut"),
++                "kept " + kept + ", one: " + one + "/ two: " + two);
++        int cards = 0, rolls = 60;
++        for (int i = 0; i < rolls; i++) {
++            PersonalLoot.reset(level, pos);
++            a.use(pos);
++            if (!a.open()) break;
++            PersonalLootView v = a.view();
++            for (int s = 0; s < v.getContainerSize(); s++) if (v.getItem(s).is(GreedIsland.CARD.get()) || BuiltInRegistries.ITEM.getKey(v.getItem(s).getItem()).getPath().startsWith("gi_spell")) cards++;
++            a.p.closeContainer();
++        }
++        ok("greed island cards come in each player's own roll", cards > 0 && cards < rolls, cards + " in " + rolls + " rolls (chance " + HunterConfig.chestCardChance() + ")");
++    }
+ }
+diff --git a/src/main/java/com/upgradearsenal/SelfTest.java b/src/main/java/com/upgradearsenal/SelfTest.java
+index 1387a36..fa85c84 100644
+--- a/src/main/java/com/upgradearsenal/SelfTest.java
++++ b/src/main/java/com/upgradearsenal/SelfTest.java
+@@ -69,6 +69,29 @@ public final class SelfTest {
+             data.renown = 42;
+             check("player_data", PlayerData.get(fake).renown == 42, "attachment round trip");
+             data.renown = 0;
++            String only = System.getProperty("upgradearsenal.selftest.only", "");
++            if (only.startsWith("modules:")) {
++                // gradlew runSelfTest -Pselftest.only=modules:PersonalLoot,Domains : those modules' self-tests alone
++                Terrain.suspended = true;
++                net.minecraft.world.phys.Vec3 at = fake.position();
++                for (String module : only.substring("modules:".length()).split(",")) {
++                    try {
++                        fake.snapTo(at.x, at.y, at.z, 0f, 20f);
++                        fake.setHealth(fake.getMaxHealth());
++                        Class.forName("com.upgradearsenal." + module.trim()).getMethod("selfTest", ServerLevel.class, ServerPlayer.class).invoke(null, level, fake);
++                        Scheduler.fastForward(3000);
++                        check("module " + module.trim(), true, "self-test ran");
++                    } catch (Throwable t) {
++                        Throwable cause = t.getCause() != null ? t.getCause() : t;
++                        check("module " + module.trim(), false, cause.toString());
++                        UpgradeArsenal.LOG.error("SELFTEST exception", cause);
++                    }
++                }
++                Terrain.suspended = false;
++                UpgradeArsenal.LOG.info("SELFTEST DONE pass={} fail={}", pass, fail);
++                server.halt(false);
++                return;
++            }
+             WildSpawnTest.run(level, fake); // natural spawning of the 2.4 wild animals
+             if ("spawns".equals(System.getProperty("upgradearsenal.selftest.only"))) {
+                 // gradlew runSelfTest -Pselftest.only=spawns : the spawn checks alone (about two minutes)
+-- 
+2.49.0.windows.1
+

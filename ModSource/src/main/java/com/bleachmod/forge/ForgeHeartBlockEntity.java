@@ -7,6 +7,13 @@ import org.jspecify.annotations.Nullable;
 
 import com.bleachmod.vfx.Vfx;
 import com.bleachmod.vfx.VfxKind;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -23,15 +30,31 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Checks the Great Forge every second and keeps the Heart's {@code kindled} state in step (any broken part unkindles it).
  * While a ghost outline is asked for, it draws the faulty positions for one player with particles sent from the server.
+ * <p>
+ * It is also the animated model of the built forge (geckolib/models/block/great_forge, drawn by
+ * {@code forge.client.ForgeHeartRenderer} while kindled): "idle" always runs, "assemble" is triggered when the forge
+ * is completed and "strike" on every judged hammer blow on its anvil.
  */
-public class ForgeHeartBlockEntity extends BlockEntity {
+public class ForgeHeartBlockEntity extends BlockEntity implements GeoBlockEntity {
     private static final int COLOR_MISSING = 0x55D8FF;
     private static final int COLOR_WRONG = 0xFF3030;
     private static final double[] CORNERS = {0.02, 0.98};
 
+    public static final String BUILD = "build";
+    public static final String ASSEMBLE = "assemble";
+    public static final String HAMMER = "hammer";
+    public static final String STRIKE = "strike";
+    private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation ASSEMBLE_ANIM = RawAnimation.begin().thenPlay(ASSEMBLE);
+    private static final RawAnimation STRIKE_ANIM = RawAnimation.begin().thenPlay(STRIKE);
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID ghostFor;
     private long ghostUntil;
     private List<GreatForge.Fault> ghost = List.of();
+    /** Client: the rotation the built forge stands in (see {@link GreatForge#rotation}), looked up at most once a second. */
+    private int rotation = -1;
+    private long rotationCheckedAt = Long.MIN_VALUE;
 
     public ForgeHeartBlockEntity(BlockPos pos, BlockState state) {
         super(ForgeBlocks.FORGE_HEART_ENTITY.get(), pos, state);
@@ -42,6 +65,24 @@ public class ForgeHeartBlockEntity extends BlockEntity {
         this.ghostFor = player.getUUID();
         this.ghostUntil = player.level().getGameTime() + ForgeStats.GHOST_TICKS;
         this.ghost = faults.subList(0, Math.min(faults.size(), ForgeStats.GHOST_MAX_BLOCKS));
+    }
+
+    /** Client: the rotation of the complete forge around this Heart, 0..3, or -1 while it is incomplete. */
+    public int builtRotation() {
+        if (this.level == null) {
+            return -1;
+        }
+        long now = this.level.getGameTime();
+        if (now < this.rotationCheckedAt || now - this.rotationCheckedAt >= ForgeStats.STRUCTURE_CHECK_TICKS) {
+            this.rotationCheckedAt = now;
+            this.rotation = GreatForge.rotation(this.level, this.worldPosition);
+        }
+        return this.rotation;
+    }
+
+    /** Server: plays the hammer's fall on the built forge's model, seen by everyone nearby. */
+    public void strikeAnimation() {
+        triggerAnim(HAMMER, STRIKE);
     }
 
     static void serverTick(Level level, BlockPos pos, BlockState state, ForgeHeartBlockEntity heart) {
@@ -57,6 +98,8 @@ public class ForgeHeartBlockEntity extends BlockEntity {
                     Vec3 at = Vec3.atCenterOf(pos).add(0, 1.5, 0);
                     Vfx.play(server, at, VfxKind.RELEASE_SHIKAI, Vec3.ZERO, 1.5f, 0x7FD8FF);
                     level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 0.8f);
+                    level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 0.7f);
+                    heart.triggerAnim(BUILD, ASSEMBLE);
                     heart.ghost = List.of();
                     heart.ghostFor = null;
                 } else {
@@ -84,5 +127,21 @@ public class ForgeHeartBlockEntity extends BlockEntity {
             }
             server.sendParticles(player, dust, true, true, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 1, 0, 0, 0, 0);
         }
+    }
+
+    // ------------------------------------------------------------------ GeckoLib
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<ForgeHeartBlockEntity>("idle", 0, test -> test.setAndContinue(IDLE_ANIM)));
+        controllers.add(new AnimationController<ForgeHeartBlockEntity>(BUILD, 0, test -> PlayState.STOP)
+                .triggerableAnim(ASSEMBLE, ASSEMBLE_ANIM));
+        controllers.add(new AnimationController<ForgeHeartBlockEntity>(HAMMER, 0, test -> PlayState.STOP)
+                .triggerableAnim(STRIKE, STRIKE_ANIM));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
     }
 }

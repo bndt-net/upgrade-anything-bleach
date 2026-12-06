@@ -365,7 +365,7 @@ final class Fullbring {
         Vec3 start = player.position();
         Vec3 toward = target.position().subtract(start);
         double reach = Math.max(0, toward.length() - (target.getBbWidth() / 2 + 0.6));
-        Vec3 offset = toward.lengthSqr() < 1.0E-4 ? Vec3.ZERO : Abilities.clearPath(player, toward.normalize(), reach);
+        Vec3 offset = FlashStep.offsetOrStay(player, toward, reach); // lands on footing next to the foe, up or down
         player.teleportTo(start.x + offset.x, start.y + offset.y, start.z + offset.z);
         player.resetFallDistance();
         // BRINGER_LIGHT along the leap, FULLBRING_IMPACT where the boot lands.

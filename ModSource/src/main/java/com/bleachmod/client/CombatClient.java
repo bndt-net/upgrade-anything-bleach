@@ -62,6 +62,10 @@ public final class CombatClient {
     private static long senseAt;
 
     public static void init(IEventBus modBus) {
+        if (SpiritRollShots.DIR != null) { // development only: pictures of the Zanpakuto roll's reveal
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                    (net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> SpiritRollShots.tick());
+        }
         modBus.addListener(CombatClient::renderers);
         modBus.addListener((RegisterClientPayloadHandlersEvent event) -> event.register(HollowSensePayload.TYPE, (payload, context) -> {
             senseBand = payload.band();

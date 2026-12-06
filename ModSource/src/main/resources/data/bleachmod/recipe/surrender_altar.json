@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "W": "minecraft:white_wool",
+    "C": "bleachmod:reishi_crystal",
+    "L": "bleachmod:black_lacquer_planks"
+  },
+  "pattern": [
+    "G G",
+    "WCW",
+    "LLL"
+  ],
+  "result": {
+    "id": "bleachmod:surrender_altar"
+  }
+}

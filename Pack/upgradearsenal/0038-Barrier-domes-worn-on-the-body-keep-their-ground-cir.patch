@@ -1,0 +1,49 @@
+From ba89c3d669f3472ff76bb6cc8b1c308ce8813142 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 14:39:04 -0800
+Subject: [PATCH 38/53] Barrier domes worn on the body keep their ground
+ circles on the ground
+
+The dome effect draws its rune circle, ring and glow flat at its centre's
+height. Domes centred on a body and following it (Feitan's Umbrella Shield,
+Netero's dome, the old Spirit Wall) put that centre a block above the feet,
+so the circles floated at waist height, cut through their owner and swept
+across the first person view. They now lie at the followed entity's feet.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/main/java/com/upgradearsenal/ClientFxKinds.java | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ClientFxKinds.java b/src/main/java/com/upgradearsenal/ClientFxKinds.java
+index 5e43d30..4efe203 100644
+--- a/src/main/java/com/upgradearsenal/ClientFxKinds.java
++++ b/src/main/java/com/upgradearsenal/ClientFxKinds.java
+@@ -669,17 +669,20 @@ public final class ClientFxKinds {
+             float vis = Math.min(1f, open * 1.2f) * close;
+             float time = g.time;
+             domeShell(g, e.x, e.y, e.z, R, e.rgbA, e.rgbB, vis, time, e.seed);
++            // The ground circles lie at the followed entity's feet: a dome centred on the body (Feitan's, Netero's)
++            // used to float them at waist height, slicing through its owner and across their first person view.
++            double floor = e.hasEntity ? e.y - e.offY : e.y;
+             float gy = 0.05f;
+             g.layer(Tex.RING_THIN, true, 3).toon(0.8f).color(whiten(e.rgbA, 0.3f), vis);
+-            g.ground(e.x, e.y + gy, e.z, R * 1.14f, 0);
++            g.ground(e.x, floor + gy, e.z, R * 1.14f, 0);
+             g.layer(Tex.RUNE, true, 2).fx(0, 0.5f, 0, 0).color(e.rgbA, 0.6f * vis);
+-            g.ground(e.x, e.y + gy, e.z, R * 0.92f, time * 0.12f);
++            g.ground(e.x, floor + gy, e.z, R * 0.92f, time * 0.12f);
+             g.layer(Tex.GLOW_SOFT, true, 2).fx(0, 0, 0, 0).color(e.rgbB, 0.18f * vis);
+-            g.ground(e.x, e.y + gy, e.z, R * 1.5f, 0);
++            g.ground(e.x, floor + gy, e.z, R * 1.5f, 0);
+             float f = 1f - ramp(t, 0, 7);
+             if (f > 0.02f) {
+                 glow(g, Tex.GLOW_SOFT, e.x, e.y + R * 0.4f, e.z, e.scale * 1.6f, whiten(e.rgbA, 0.4f), 0.5f * f, 0.5f);
+-                shockRing(g, Tex.RING_SHOCK, e.x, e.y + 0.1, e.z, 0, 1, 0, e.scale * (0.4f + 1.5f * easeOut(1f - f)), whiten(e.rgbA, 0.4f), f, 0);
++                shockRing(g, Tex.RING_SHOCK, e.x, floor + 0.1, e.z, 0, 1, 0, e.scale * (0.4f + 1.5f * easeOut(1f - f)), whiten(e.rgbA, 0.4f), f, 0);
+             }
+             float c = ramp(u, 0.88f, 1f);
+             if (c > 0.02f && c < 0.98f) flash(g, e.x, e.y + R * 0.3f, e.z, e.scale * 0.6f, e.rgbA, Mth.sin(c * Mth.PI), e.seed);
+-- 
+2.49.0.windows.1
+

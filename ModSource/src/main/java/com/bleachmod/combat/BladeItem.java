@@ -12,8 +12,8 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
 /**
- * Shared sword behaviour: only the owner may use it; sneak + hold use is the Ritual of Surrender at an altar
- * ({@link Surrender}), else Jinzen where the form allows it.
+ * Shared sword behaviour: only the owner may use it; sneak + hold use is the Ritual of Surrender on a Reforging Pool
+ * ({@link Surrender}; the Shrine of Surrender's altar is used instead), else Jinzen where the form allows it.
  */
 public abstract class BladeItem extends Item {
     protected BladeItem(Properties properties) {
@@ -35,14 +35,14 @@ public abstract class BladeItem extends Item {
             return InteractionResult.FAIL;
         }
         if (player.isShiftKeyDown() && Imprint.isOwner(stack, player)) {
-            // Kneeling at a Reforging Pool or a ring of Spirit Lanterns: the Ritual of Surrender, in any form.
+            // Kneeling on a Reforging Pool: the Ritual of Surrender, in any form.
             if (Surrender.begin(player)) {
                 player.startUsingItem(hand);
                 return InteractionResult.CONSUME;
             }
             if (player instanceof ServerPlayer serverPlayer) {
-                // Lanterns near but no full ring: say what the ritual still lacks, then meditate as usual.
-                Surrender.hintIncompleteRing(serverPlayer);
+                // A Surrender Altar near: say the sword goes on the altar, then meditate as usual.
+                Surrender.hintNearAltar(serverPlayer);
             }
             if (allowsJinzen()) {
                 Jinzen.begin(player);

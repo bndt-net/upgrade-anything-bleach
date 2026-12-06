@@ -29,7 +29,7 @@ enum Site {
     RUKONGAI_VILLAGE("rukongai_village", Placement.SURFACE, 27, 10, 14, 6),
     SEIREITEI("seireitei", Placement.LEVELLED, 124, 26, 64, 0),
     SHIBA_HOUSE("shiba_house", Placement.SURFACE, 21, 12, 34, 8),
-    ROYAL_PALACE("royal_palace", Placement.PALACE, 99, 48, 56, 0),
+    ROYAL_PALACE("royal_palace", Placement.PALACE, 123, 60, 57, 0),
     // Hueco Mundo: the fortress of the Espada (Design/Factions.md, "Las Noches")
     LAS_NOCHES("las_noches", Placement.LEVELLED, 100, 26, 74, 0),
     // Hueco Mundo, Design/Expansion.md 21.2: the Proving Pit, the three Privaron towers, the lost expedition camps
@@ -52,15 +52,26 @@ enum Site {
         LEVELLED,
         /**
          * In the sky over the centre of a {@link #PALACE_GRID} region, landing floor at {@link #PALACE_FLOOR_Y}; only the
-         * chunk whose corner is that centre may start one (the structure set offers a candidate every 32 chunks).
+         * chunk whose corner lies {@link #PALACE_START_DZ} blocks south (+z) of that centre may start one (the structure
+         * set offers a candidate every 4 chunks).
          */
         PALACE
     }
 
-    /** Must match the World lane's WorldRules.PALACE_GRID: one palace per 1024 x 1024 region, at its centre. */
+    /**
+     * Must match the World lane's WorldRules.PALACE_GRID: the palace hangs over the centre of a 1024 x 1024 region. Since
+     * 2026-12-05 only the region at the origin has one ({@link UniqueSites#PALACE_LANDING}).
+     */
     static final int PALACE_GRID = 1024;
     /** Must match WorldRules.PALACE_LANDING_Y - 1: the landing disc's floor blocks. */
     static final int PALACE_FLOOR_Y = 261;
+    /**
+     * How far behind the landing (+z) the palace's start chunk lies. A structure's blocks are only written within 8
+     * chunks of its start chunk (ChunkGenerator.createReferences), -128..+143 blocks from a chunk-corner start; the
+     * palace reaches z -12..179 from the landing, so it starts 64 blocks further in (-64..+207). The site's local
+     * (0, 0, 0) stays the landing floor. A multiple of 64: the structure set's grid is 4 chunks.
+     */
+    static final int PALACE_START_DZ = 64;
 
     /** One district of a site: a box in the site's local frame, built by its own piece. */
     record Part(int x1, int y1, int z1, int x2, int y2, int z2) {
@@ -133,6 +144,37 @@ enum Site {
     static final List<String> TANK_FISH = List.of("minecraft:tropical_fish");
     /** The Rukongai stall keeper (Design/Expansion.md 21). */
     static final String RUKONGAI_MERCHANT = "bleachmod:rukongai_merchant";
+    /** The Arrancar grunt (NpcKind.ARRANCAR): Las Noches, and one holding each outpost's chamber. */
+    static final List<String> ARRANCAR = List.of("bleachmod:arrancar");
+    /**
+     * People added 2026-12-05 to sites that had none (owner: "NPCs in structures that have none"): Soul Reapers keep
+     * within POST_RADIUS of their post (Senkaimon shrine gate guards, the Academy dojo's instructor and student), the
+     * outpost's Arrancar within OUTPOST_RADIUS of its chamber, Plus souls within LINGER_RADIUS of their spot (the Shiba
+     * House's two servants, the abandoned clinic's waiting ghost, there CLINIC_GHOST_CHANCE of the time).
+     */
+    static final int POST_RADIUS = 6, OUTPOST_RADIUS = 10, LINGER_RADIUS = 5;
+    static final float CLINIC_GHOST_CHANCE = 0.5F;
+    /**
+     * The people made for the sites that still had nobody (Entity lane's FolkEntity, 2026-12-05): one each, always there,
+     * drawn after everything else in the layout. Spots are local (x, y, z); each keeps within its radius (these match
+     * NpcKind's *_HOME, which a spawn-egg copy uses).
+     */
+    static final List<String> SHINJI = List.of("bleachmod:visored_shinji"), GINJO = List.of("bleachmod:xcution_ginjo"),
+            QUINCY = List.of("bleachmod:quincy_wanderer"), PIT_MASTER = List.of("bleachmod:pit_master"),
+            KUKAKU = List.of("bleachmod:kukaku_shiba"), DOCTOR = List.of("bleachmod:clinic_doctor");
+    /** Shinji on the training cavern's floor by the camp and its dummy (cavern floor y -26). */
+    static final int[] SHINJI_SPOT = {10, -25, -10};
+    /** Ginjo in the lounge beside the sofa pit (lounge floor y -12). */
+    static final int[] GINJO_SPOT = {9, -11, 3};
+    /** The Quincy in the courtyard, a few steps behind the soul-silver heart of the cross. */
+    static final int[] QUINCY_SPOT = {0, 1, 3};
+    /** The pit master on the top tier at the south side, looking down at the gong. */
+    static final int[] PIT_MASTER_SPOT = {3, 1, 15};
+    /** Kukaku in the cellar firing chamber, beside the cannon (out of its 3-block firing ring). */
+    static final int[] KUKAKU_SPOT = {-3, -7, 10};
+    /** The doctor in the examination room. */
+    static final int[] DOCTOR_SPOT = {1, 1, 3};
+    static final int SHINJI_RADIUS = 14, GINJO_RADIUS = 8, QUINCY_RADIUS = 10, PIT_MASTER_RADIUS = 6, KUKAKU_RADIUS = 4, DOCTOR_RADIUS = 4;
 
     static final Codec<Site> CODEC = Codec.STRING.comapFlatMap(s -> {
         Site site = byId(s);

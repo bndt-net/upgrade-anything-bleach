@@ -82,8 +82,15 @@ public final class Balance {
     public static final double MAX_PATH_STRENGTH = 30;
     /** Gear: +1 per 4 extra max health, +1 per 5 armour, +1 per 4 toughness, at most 10 (Upgrade Arsenal's measure). */
     private static final double GEAR_PER_HEALTH = 4, GEAR_PER_ARMOR = 5, GEAR_PER_TOUGHNESS = 4, GEAR_MAX = 10;
-    /** Ordinary enemies, per point of strength. The health cap is the option; damage stops at this share of it. */
-    private static final double HEALTH_PER_STRENGTH = 0.05, DAMAGE_PER_STRENGTH = 0.03, DAMAGE_CAP_SHARE = 0.6;
+    /**
+     * Ordinary enemies, per point of strength. Health is 18% below the first tuning (5% a point, cap 1.5). The health
+     * cap is the option; damage stops at this share of it, which keeps the default damage cap at +90%.
+     */
+    private static final double HEALTH_PER_STRENGTH = 0.041, DAMAGE_PER_STRENGTH = 0.03, DAMAGE_CAP_SHARE = 0.9 / 1.23;
+    /** Default of the health cap option. */
+    private static final double HEALTH_CAP_DEFAULT = 1.23;
+    /** Share of a boss's extra toughness (g above 1) that applies to a player's blows on it: 18% below g itself. */
+    private static final double BOSS_HEALTH_SHARE = 0.82;
     private static final double ARMOR_PER_STRENGTH = 0.1, ARMOR_CAP = 4, KNOCKBACK_PER_STRENGTH = 0.01, KNOCKBACK_CAP = 0.3;
     /** The nearest player within this many blocks decides an enemy's buff. */
     public static final double RADIUS = 128;
@@ -145,11 +152,11 @@ public final class Balance {
                         "Off: every enemy of this mod has its table values for everyone, and spiritual pressure counts for nothing in Upgrade Arsenal.")
                 .translation("bleachmod.configuration.scaling").define("scaling", true);
         SCALING_PER_LEVEL = b.comment("Strength one spirit level is worth. Strength = this x level, +5 from Shikai, +7 from Bankai, +8 from the mask (at most 30),",
-                        "plus 0 to 10 for extra health, armour and toughness. Each point is +5% health, +3% damage and 0.1 armour on enemies.")
+                        "plus 0 to 10 for extra health, armour and toughness. Each point is +4.1% health, +3% damage and 0.1 armour on enemies.")
                 .translation("bleachmod.configuration.scalingStrengthPerLevel").defineInRange("scalingStrengthPerLevel", 0.4, 0.0, 2.0);
-        SCALING_CAP = b.comment("Highest health bonus from scaling (1.5 = +150%); the damage bonus stops at 0.6 of it.",
+        SCALING_CAP = b.comment("Highest health bonus from scaling (1.23 = +123%); the damage bonus stops at 0.73 of it (+90% at the default).",
                         "Not used with Upgrade Arsenal, which has its own caps.")
-                .translation("bleachmod.configuration.scalingHealthCap").defineInRange("scalingHealthCap", 1.5, 0.0, 10.0);
+                .translation("bleachmod.configuration.scalingHealthCap").defineInRange("scalingHealthCap", HEALTH_CAP_DEFAULT, 0.0, 10.0);
         IMPRINT_TO_AWAKEN = b.comment("Imprint an Asauchi needs to awaken as its owner's Zanpakuto. What gives Imprint is unchanged, so lower is faster.",
                         "An Asauchi already at or past the number awakens the next time it gains Imprint.")
                 .translation("bleachmod.configuration.asauchiImprintToAwaken")
@@ -313,7 +320,8 @@ public final class Balance {
                 factor *= bossFactor(player);
             }
         } else if (attacker instanceof ServerPlayer player && bossesHere() && isBoss(victim)) {
-            factor = 1.0 / bossFactor(player);
+            double g = bossFactor(player);
+            factor = 1.0 / (g <= 1.0 ? g : 1.0 + BOSS_HEALTH_SHARE * (g - 1.0));
         }
         if (factor != 1.0) {
             event.setAmount((float) (event.getAmount() * factor));

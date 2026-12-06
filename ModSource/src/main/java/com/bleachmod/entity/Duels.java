@@ -111,6 +111,7 @@ public final class Duels {
         player.sendSystemMessage(Component.translatable("message.bleachmod.duel.won", captain.getDisplayName()).withStyle(ChatFormatting.GOLD));
         player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, player.getSoundSource(), 0.8f, 1f);
         Quests.trigger(player, QuestEvent.KILL_HOLLOW, k.id, 1);
+        BossInsight.onDuelWon(player, captain);
         if (first) {
             k.duelRewards().forEach(r -> give(player, r));
             if (k.duelXp() > 0) Progression.awardXp(player, k.duelXp());

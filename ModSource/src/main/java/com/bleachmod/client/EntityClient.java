@@ -73,6 +73,21 @@ public final class EntityClient {
             Map.entry("rukongai_merchant", "soul_reaper"),
             Map.entry("mod_soul_kon", "mod_soul"),
             Map.entry("mod_soul", "soul_reaper"),
+            // The Royal Guard (Squad Zero), until the Modeler's files land.
+            Map.entry("ichibe_hyosube", "soul_reaper"),
+            Map.entry("tenjiro_kirinji", "soul_reaper"),
+            Map.entry("kirio_hikifune", "soul_reaper"),
+            Map.entry("oetsu_nimaiya", "soul_reaper"),
+            Map.entry("senjumaru_shutara", "soul_reaper"),
+            // The people of the sites (FolkEntity), until the Modeler's files land: Shinji masked falls back to his
+            // own unmasked model, the pit master to the Arrancar grunt, the rest to the Soul Reaper's body.
+            Map.entry("visored_shinji", "soul_reaper"),
+            Map.entry("visored_shinji_released", "visored_shinji"),
+            Map.entry("xcution_ginjo", "soul_reaper"),
+            Map.entry("quincy_wanderer", "soul_reaper"),
+            Map.entry("pit_master", "arrancar"),
+            Map.entry("kukaku_shiba", "soul_reaper"),
+            Map.entry("clinic_doctor", "soul_reaper"),
             Map.entry("bawabawa", "adjuchas_sung_sun"));
 
     private static final DataTicket<String> MODEL_KEY = DataTicket.create("bleachmod_model_key", String.class);

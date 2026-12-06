@@ -111,7 +111,8 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
                 .add(Attributes.ATTACK_DAMAGE, k.attack)
                 .add(Attributes.ARMOR, k.armour)
                 .add(Attributes.MOVEMENT_SPEED, k.speed)
-                .add(Attributes.KNOCKBACK_RESISTANCE, k.isBoss() || k.role == NpcKind.Role.GATEKEEPER ? 0.8 : 0.2)
+                .add(Attributes.KNOCKBACK_RESISTANCE, k.role == NpcKind.Role.ROYAL_GUARD ? 1.0
+                        : k.isBoss() || k.role == NpcKind.Role.GATEKEEPER ? 0.8 : 0.2)
                 .add(Attributes.STEP_HEIGHT, Math.clamp(k.height * 0.3, 0.6, 1.5))
                 .add(Attributes.FOLLOW_RANGE, k.isBoss() ? 48.0 : 32.0);
     }
@@ -356,6 +357,7 @@ public class NpcEntity extends PathfinderMob implements BleachAnimatable {
             case ESPADA -> NpcKind.HALL_RADIUS;
             case GATEKEEPER -> (int) NpcKind.JIDANBO_LEASH;
             case CAPTAIN -> (int) (NpcKind.RING_RADIUS + NpcKind.FORFEIT_MARGIN);
+            case ROYAL_GUARD -> NpcKind.GUARD_POST_RADIUS;
             default -> 48;
         };
     }

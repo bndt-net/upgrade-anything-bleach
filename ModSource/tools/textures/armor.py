@@ -24,46 +24,55 @@ EQUIP = os.path.join(TEX, "entity", "equipment")
 EFFECT_DIR = os.path.join(TEX, "mob_effect")
 
 
+import refresh as R  # noqa: E402
+
+STEEL = R.soft_ramp(C("b8c2cc"), 5, 0.45)
+REISHI = R.soft_ramp(C("6ec8f0"), 5, 0.45)
+ICE = R.soft_ramp(C("9cd8f4"), 6, 0.40)
+HILT = R.soft_ramp(C("2b3f78"), 4, 0.40)
+BRASS = R.soft_ramp(C("d6a83c"), 4, 0.40)
+
+
 def resonance():
+    """Resonance (refresh style): a small sword pointing up-right, a clean two-tone spiral of pale reishi wound
+    round it, sparkles as tiny crosses; each part outlined in its own ink."""
     s = Sprite(18)
-    # small sword silhouette, hilt bottom-left
-    for i in range(10):
-        s.put(5 + i, 12 - i, C("e8eef4") if i > 2 else C("2b3f78"))
-        if i > 2:
-            s.put(6 + i, 12 - i, C("9aa6b2"))
-    for (x, y) in [(6, 10), (8, 12), (7, 11)]:
-        s.put(x, y, C("d6a83c"))
-    s.put(4, 13, C("2b3f78"))
-    s.put(3, 14, C("d6a83c"))
-    # pale-blue reishi swirl (spiral around the blade)
-    for k in range(0, 300):
-        a = math.radians(k * 2.0)
-        r = 3.0 + k / 300 * 5.0
-        x = int(round(8.5 + r * math.cos(a)))
-        y = int(round(8.5 + r * math.sin(a) * 0.9))
-        if not s.has(x, y):
-            s.put(x, y, C("bff0ff") if k % 40 < 28 else C("6ec8f0"))
-    for (x, y) in [(2, 3), (15, 15), (16, 4)]:
+    for i in range(3, 11):                                     # blade: lit upper edge, shaded lower edge
+        s.put(5 + i, 12 - i, STEEL[4] if i < 9 else STEEL[3])
+        s.put(6 + i, 12 - i, STEEL[2])
+    s.put(15, 3, STEEL[4])
+    for (x, y) in [(6, 10), (7, 11), (8, 12)]:
+        s.put(x, y, BRASS[3] if x == 6 else BRASS[2] if x == 7 else BRASS[1])     # guard
+    for (x, y) in [(5, 12), (4, 13)]:
+        s.put(x, y, HILT[2] if x == 5 else HILT[1])
+    s.put(3, 14, BRASS[2])
+    spiral = []
+    for k in range(0, 260):
+        a = math.radians(k * 2.4)
+        r = 2.6 + k / 260 * 5.0
+        p = (int(round(8.5 + r * math.cos(a))), int(round(8.5 + r * math.sin(a) * 0.9)))
+        if p not in spiral:
+            spiral.append(p)
+    for i, p in enumerate(spiral):
+        if not s.has(*p):
+            s.put(*p, REISHI[4] if (i // 6) % 3 else REISHI[2])
+    for (x, y) in [(2, 3), (16, 15)]:
         s.put(x, y, C("ffffff"))
-    s.outline(C("1e4c80"))
+    R.finish_item(s, STEEL, REISHI, HILT, BRASS)
     return s
 
 
 def frozen():
-    """Frozen effect: a small figure locked in a block of ice, snowflake over it."""
+    """Frozen (refresh style): a small figure locked in a block of ice: the ice shaded softly from the top-left
+    with two crisp glint lines, the figure a dark silhouette inside, a snowflake over the corner."""
     s = Sprite(18)
-    ice = ramp("ffffff", "dcf6ff", "a8e0f8", "6cb4e8", "3a78c8")
     block = poly_set([(3, 6), (6, 3), (13, 3), (13, 14), (11, 16), (3, 16)])
-    for (x, y) in block:
-        k = 2
-        if x <= 4 or y <= 4:
-            k = 1
-        if x >= 12 or y >= 15:
-            k = 3
-        if (x + y) % 7 == 0 and 4 < x < 12:
-            k = 1                              # diagonal ice glints
-        s.put(x, y, ice[k])
-    # the figure trapped inside (dark blue silhouette)
+    R.soft_shade(s, block, ICE, 1, 5)
+    R.rim_light(s, block, ICE)
+    R.shade_edge(s, block, ICE)
+    for (x, y) in R.line_pts(5, 13, 10, 8) + R.line_pts(6, 15, 11, 10):
+        if (x, y) in block:
+            s.put(x, y, ICE[5])                                # two glint lines across the face
     fig = C("1e3c78")
     for (x, y) in ellipse_set(7.5, 7.5, 1.6, 1.6):
         s.put(x, y, fig)
@@ -71,23 +80,21 @@ def frozen():
                    (6, 12), (7, 12), (8, 12), (9, 12), (7, 13), (8, 13), (6, 14), (7, 14), (8, 14), (9, 14),
                    (6, 15), (9, 15), (6, 16), (9, 16)]:
         s.put(x, y, fig)
-    s.put(4, 9, ice[0])
-    s.put(4, 10, ice[0])
-    s.put(11, 5, ice[0])
-    s.outline(C("1e4c80"))
-    # snowflake in the top right
-    cx, cy = 13, 4
-    arms = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)]
-    flake = set()
-    for dx, dy in arms:
+    R.finish_item(s, ICE)
+    cx, cy = 14, 4
+    flake = {(cx, cy)}
+    for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)]:
         ln = 3 if dx == 0 or dy == 0 else 2
         for i in range(1, ln + 1):
             flake.add((cx + dx * i, cy + dy * i))
-    flake.add((cx, cy))
     for p in flake:
         s.put(*p, C("ffffff"))
-    s.outline(C("1e4c80"), only=flake)
-    s.put(cx, cy, C("bff0ff"))
+    for p in flake:
+        for dx, dy in N4:
+            q = (p[0] + dx, p[1] + dy)
+            if q not in flake and s.inb(*q) and (not s.has(*q) or q not in block):
+                s.put(*q, R.ink(ICE[0]))
+    s.put(cx, cy, ICE[4])
     return s
 
 

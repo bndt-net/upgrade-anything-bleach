@@ -9,6 +9,7 @@ import com.bleachmod.quest.PackQuests;
 import com.bleachmod.quest.QuestBook;
 import com.bleachmod.quest.QuestData;
 import com.bleachmod.quest.QuestNet;
+import com.bleachmod.quest.QuestRewards;
 import com.bleachmod.quest.QuestState;
 
 import net.minecraft.client.Minecraft;
@@ -419,7 +420,11 @@ public class QuestScreen extends Screen {
         QuestDraw.text(g, font, QuestClient.tr("rewards"), DET_X + 2, y, QuestDraw.RED, SMALL);
         y += 9;
         float x = DET_X + 3;
-        for (QuestBook.Reward r : q.items()) {
+        // What this player's path gets (QuestRewards): a Quincy sees the Quincy Uniform where a Soul Reaper sees the shihakusho.
+        int rewardPath = path(); // the client knows the Bleach path only; another mod's path reads the table as written
+        List<QuestBook.Reward> rewards = QuestRewards.items(q, rewardPath);
+        int xp = QuestRewards.xp(q, rewardPath);
+        for (QuestBook.Reward r : rewards) {
             ItemStack stack = QuestClient.stack(r.item(), r.count());
             if (x + 18 > DET_X + DET_W - 4) {
                 x = DET_X + 3;
@@ -438,15 +443,19 @@ public class QuestScreen extends Screen {
             }
             x += 20;
         }
-        if (!q.items().isEmpty()) {
+        if (!rewards.isEmpty()) {
             y += 20;
         }
-        if (q.xp() > 0) {
-            QuestDraw.text(g, font, QuestClient.tr("xp", q.xp()), DET_X + 3, y, QuestDraw.GOLD, SMALL);
+        if (xp > 0) {
+            QuestDraw.text(g, font, QuestClient.tr("xp", xp), DET_X + 3, y, QuestDraw.GOLD, SMALL);
             y += 9;
         }
         if (q.kan() > 0) {
             QuestDraw.text(g, font, QuestClient.tr("kan", q.kan()), DET_X + 3, y, QuestDraw.GOLD, SMALL);
+            y += 9;
+        }
+        if (QuestRewards.insight(q) > 0) { // a boss quest's skill points (BossLine)
+            QuestDraw.text(g, font, QuestClient.tr("insight", QuestRewards.insight(q)), DET_X + 3, y, QuestDraw.GOLD, SMALL);
             y += 9;
         }
         if (q.honour()) {

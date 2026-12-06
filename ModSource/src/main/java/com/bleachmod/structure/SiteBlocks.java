@@ -202,4 +202,117 @@ final class SiteBlocks {
     static BlockState reforgingPool() {
         return of("bleachmod:reforging_pool", Blocks.CAULDRON);
     }
+
+    /** The block registered under {@code id}, or null while it is not registered (for blocks with no stand-in). */
+    static BlockState ofOrNull(String id) {
+        Identifier key = Identifier.tryParse(id);
+        return key != null && BuiltInRegistries.BLOCK.containsKey(key) ? BuiltInRegistries.BLOCK.getValue(key).defaultBlockState() : null;
+    }
+
+    private static BlockState axis(BlockState s, Direction.Axis a) {
+        return with(s, "axis", a.getSerializedName());
+    }
+
+    private static BlockState facing(BlockState s, Direction f) {
+        return with(s, "facing", f.getSerializedName());
+    }
+
+    // ---- the 2026-12 building set (World lane's blocks, by id; vanilla look-alikes until they are registered)
+
+    /** Grey flagstone paving (ishidatami): paths, courtyards, temple yards. */
+    static BlockState ishidatami() {
+        return of("bleachmod:ishidatami", Blocks.POLISHED_ANDESITE);
+    }
+
+    static Block ishidatamiSlab() {
+        return of("bleachmod:ishidatami_slab", Blocks.POLISHED_ANDESITE_SLAB).getBlock();
+    }
+
+    static Block ishidatamiStairs() {
+        return of("bleachmod:ishidatami_stairs", Blocks.POLISHED_ANDESITE_STAIRS).getBlock();
+    }
+
+    /** Rounded river cobbles: footings, foundations, well kerbs, terrace walls. */
+    static BlockState riverStone() {
+        return of("bleachmod:river_stone", Blocks.COBBLESTONE);
+    }
+
+    static BlockState riverStoneWall() {
+        return of("bleachmod:river_stone_wall", Blocks.COBBLESTONE_WALL);
+    }
+
+    /** Cracked old white plaster: Rukongai walls and ruins. */
+    static BlockState weatheredPlaster() {
+        return of("bleachmod:weathered_plaster", mc("white_terracotta").getBlock());
+    }
+
+    /** Vermilion lacquered boards and posts (torii, shrines, gates). */
+    static BlockState vermilionPlanks() {
+        return of("bleachmod:vermilion_planks", Blocks.MANGROVE_PLANKS);
+    }
+
+    static BlockState vermilionPillar(Direction.Axis a) {
+        return axis(of("bleachmod:vermilion_pillar", Blocks.STRIPPED_MANGROVE_LOG), a);
+    }
+
+    /** Black lacquered boards: noble rooms, the First Division, the palace's inner halls. */
+    static BlockState blackLacquer() {
+        return of("bleachmod:black_lacquer_planks", mc("black_concrete").getBlock());
+    }
+
+    /** The Royal Palace's white marble. */
+    static BlockState soulKingMarble() {
+        return of("bleachmod:soul_king_marble", Blocks.QUARTZ_BLOCK);
+    }
+
+    /** Gold leaf trim: beams, eaves and ridge ends of the palace. */
+    static BlockState goldLeafTrim() {
+        return of("bleachmod:gold_leaf_trim", Blocks.GOLD_BLOCK);
+    }
+
+    static BlockState cedarLog(Direction.Axis a) {
+        return axis(of("bleachmod:cedar_log", Blocks.SPRUCE_LOG), a);
+    }
+
+    static BlockState cedarLeaves() {
+        return leaves(of("bleachmod:cedar_leaves", Blocks.SPRUCE_LEAVES).getBlock());
+    }
+
+    /** Maple wood: the momiji's trunk, and the ginkgo's. */
+    static BlockState mapleLog(Direction.Axis a) {
+        return axis(of("bleachmod:maple_log", Blocks.DARK_OAK_LOG), a);
+    }
+
+    static BlockState mapleLeaves() {
+        return leaves(of("bleachmod:maple_leaves", Blocks.CHERRY_LEAVES).getBlock());
+    }
+
+    static BlockState ginkgoLeaves() {
+        return leaves(of("bleachmod:ginkgo_leaves", Blocks.BIRCH_LEAVES).getBlock());
+    }
+
+    // ---- the 2026-12 decorations
+
+    static BlockState taikoDrum(Direction f) {
+        return facing(of("bleachmod:taiko_drum", Blocks.BARREL), f);
+    }
+
+    static BlockState incenseBurner(Direction f) {
+        return facing(of("bleachmod:incense_burner", Blocks.DECORATED_POT), f);
+    }
+
+    /** A rack of practice swords on the floor (the Zanpakuto stand is one blade; this is the dojo's rack). */
+    static BlockState swordRack(Direction f) {
+        return facing(of("bleachmod:sword_rack", Blocks.SPRUCE_FENCE), f);
+    }
+
+    /** The bamboo deer-scarer by a pond, its spout towards {@code f}. */
+    static BlockState shishiOdoshi(Direction f) {
+        return facing(of("bleachmod:shishi_odoshi", Blocks.BAMBOO_FENCE), f);
+    }
+
+    /** A folding screen standing on the floor, its painted face towards {@code f}. */
+    static BlockState byobu(Direction f) {
+        return facing(of("bleachmod:byobu_screen", mc("white_stained_glass_pane").getBlock()), f);
+    }
 }

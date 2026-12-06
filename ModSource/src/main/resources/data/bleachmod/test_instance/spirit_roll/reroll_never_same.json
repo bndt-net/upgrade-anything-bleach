@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:spirit_roll",
+  "check": "reroll_never_same",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 20,
+  "required": true
+}

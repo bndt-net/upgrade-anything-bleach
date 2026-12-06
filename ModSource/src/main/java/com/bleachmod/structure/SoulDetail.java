@@ -220,11 +220,12 @@ final class SoulDetail {
     }
 
     /**
-     * A Seireitei wall round the rectangle (its middle line), {@code 2t+1} thick: a grey footing course one wider than
-     * the wall at y 1, white from y 2 to {@code h}, the orange tile ridge above. Openings are cut afterwards by the caller.
+     * A Seireitei wall round the rectangle (its middle line), {@code 2t+1} thick: a river stone footing course one wider
+     * than the wall at y 1, white from y 2 to {@code h}, the orange tile ridge above. Openings are cut afterwards by the
+     * caller.
      */
     static void seireiteiWall(Builder b, int x1, int z1, int x2, int z2, int h, int t) {
-        BlockState foot = footing();
+        BlockState foot = SiteBlocks.riverStone();
         BlockState white = SiteBlocks.seireiteiWall();
         b.columns(x1 - t - 1, z1 - t - 1, x2 + t + 1, z2 + t + 1, (x, z) -> {
             int a = Math.abs(off(x, z, x1, z1, x2, z2));
@@ -237,11 +238,11 @@ final class SoulDetail {
 
     /**
      * A small roofed gate (yakuimon) across a wall running along x at z: the opening x -w..w from y 1 to {@code h}
-     * (cut, cap and all), dark posts either side, a beam over it and a little orange hip roof, a paper lantern hung
+     * (cut, cap and all), vermilion posts either side, a beam over it and a little orange hip roof, a paper lantern hung
      * under the eave on both faces.
      */
     static void roofedGate(Builder b, int z, int w, int h) {
-        BlockState post = Detail.pineLog(Direction.Axis.Y);
+        BlockState post = SiteBlocks.vermilionPillar(Direction.Axis.Y);
         b.air(-w, 1, z - 1, w, h + 3, z + 1);
         for (int x : new int[] {-w - 1, w + 1}) b.pillar(x, z, 1, h + 1, post);
         b.fill(-w - 2, h + 1, z, w + 2, h + 1, z, Detail.strippedPine(Direction.Axis.X));
@@ -354,7 +355,7 @@ final class SoulDetail {
      */
     static void kura(Builder b, int hw, int hd, int h) {
         BlockState white = SiteBlocks.seireiteiWall();
-        b.fill(-hw - 1, 0, -hd - 1, hw + 1, 0, hd + 1, footing());
+        b.fill(-hw - 1, 0, -hd - 1, hw + 1, 0, hd + 1, SiteBlocks.riverStone());
         b.fill(-hw, 1, -hd, hw, 1, hd, s(Blocks.POLISHED_BLACKSTONE_BRICKS));
         b.fill(-hw, 2, -hd, hw, h, hd, white);
         for (int x : new int[] {-hw, hw})
@@ -437,8 +438,8 @@ final class SoulDetail {
      */
     static void canal(Builder b, int x, int z1, int z2, int[] bridges) {
         b.fill(x - 1, -3, z1, x + 2, -3, z2, kerb());
-        b.fill(x - 1, -2, z1, x - 1, 0, z2, footing());
-        b.fill(x + 2, -2, z1, x + 2, 0, z2, footing());
+        b.fill(x - 1, -2, z1, x - 1, 0, z2, SiteBlocks.riverStone());
+        b.fill(x + 2, -2, z1, x + 2, 0, z2, SiteBlocks.riverStone());
         b.fill(x, -2, z1, x + 1, -1, z2, s(Blocks.WATER));
         b.air(x, 0, z1, x + 1, 2, z2);
         for (int bz : bridges) {
@@ -460,15 +461,90 @@ final class SoulDetail {
         b.blob(x + 1, h + 1, z + 1, 1.6, 1.2, 1.6, persimmonLeaves(2), null, 0.3);
     }
 
+    // ================================================================ the 2026-12 trees (hand-shaped, leaves persistent)
+
+    /** Leaves into the box around (cx, cy, cz) wherever {@code inside} says, never into walls or roofs. */
+    private interface Shape {
+        boolean at(int dx, int dy, int dz);
+    }
+
+    private static void crown(Builder b, int cx, int cy, int cz, int rx, int ry, BlockState leaves, Shape inside) {
+        for (int x = cx - rx; x <= cx + rx; x++)
+            for (int z = cz - rx; z <= cz + rx; z++) {
+                if (!b.touches(x, z, x, z)) continue;
+                for (int y = cy - ry; y <= cy + ry; y++)
+                    if (inside.at(x - cx, y - cy, z - cz)) Detail.leaf(b, x, y, z, leaves);
+            }
+    }
+
+    /**
+     * A sugi (Japanese cedar): a straight trunk of {@code h} blocks (12-20) from the ground at (x, z) and a tall narrow
+     * cone of needles from a third of the way up to a spike over the top, in shaggy tiers.
+     */
+    static void cedarTree(Builder b, int x, int z, int h) {
+        BlockState log = SiteBlocks.cedarLog(Direction.Axis.Y);
+        BlockState leaves = SiteBlocks.cedarLeaves();
+        int base = Math.max(3, h / 3);
+        int top = h + 2;
+        double rMax = 2.2 + h * 0.07;
+        crown(b, x, (base + top) / 2, z, (int) Math.ceil(rMax) + 1, (top - base) / 2 + 1, leaves, (dx, dy, dz) -> {
+            int y = (base + top) / 2 + dy;
+            if (y < base || y > top) return false;
+            double t = (top - y) / (double) (top - base);
+            double r = 0.6 + rMax * t + (Math.floorMod(y, 3) == 0 ? 0.6 : 0.0);
+            return Math.hypot(dx, dz) + b.noise(x + dx, y, z + dz) * 0.5 <= r;
+        });
+        for (int y = 1; y <= h; y++) b.set(x, y, z, log);
+    }
+
+    /** A momiji (Japanese maple): a short trunk of {@code h} - 4 blocks (h 6-8) forking into a low, wide red dome. */
+    static void mapleTree(Builder b, int x, int z, int h) {
+        BlockState log = SiteBlocks.mapleLog(Direction.Axis.Y);
+        BlockState leaves = SiteBlocks.mapleLeaves();
+        int t = Math.max(2, h - 4);
+        double rx = 3.2 + (h - 6) * 0.3;
+        int cy = t + 2;
+        crown(b, x, cy, z, (int) Math.ceil(rx) + 1, 3, leaves, (dx, dy, dz) -> {
+            double d = Math.sqrt(dx * dx / (rx * rx) + dy * dy / 4.0 + dz * dz / (rx * rx));
+            return dy >= -1 && d + b.noise(x + dx, cy + dy, z + dz) * 0.3 <= 1.0;
+        });
+        for (int y = 1; y <= t + 1; y++) b.set(x, y, z, log);
+        b.set(x + 1, t, z, Detail.axis(log, Direction.Axis.X));
+        b.set(x - 1, t + 1, z, Detail.axis(log, Direction.Axis.X));
+        b.set(x, t + 1, z + 1, Detail.axis(log, Direction.Axis.Z));
+    }
+
+    /** A ginkgo: a straight maple-wood trunk of {@code h} - 2 blocks (h 9-13) under an upright golden oval. */
+    static void ginkgoTree(Builder b, int x, int z, int h) {
+        BlockState log = SiteBlocks.mapleLog(Direction.Axis.Y);
+        BlockState leaves = SiteBlocks.ginkgoLeaves();
+        double ry = h * 0.36;
+        double rx = 2.1 + h * 0.06;
+        int cy = h - (int) Math.round(ry) + 1;
+        crown(b, x, cy, z, (int) Math.ceil(rx) + 1, (int) Math.ceil(ry) + 1, leaves, (dx, dy, dz) -> {
+            double d = Math.sqrt(dx * dx / (rx * rx) + dy * dy / (ry * ry) + dz * dz / (rx * rx));
+            return d + b.noise(x + dx, cy + dy, z + dz) * 0.25 <= 1.0;
+        });
+        for (int y = 1; y <= h - 2; y++) b.set(x, y, z, log);
+        b.set(x + 1, h / 2 + 1, z, Detail.axis(log, Direction.Axis.X));
+        b.set(x, h / 2 + 2, z - 1, Detail.axis(log, Direction.Axis.Z));
+    }
+
+    /** A shishi-odoshi by a pond: the bamboo deer-scarer on a stone at (x, z), its spout towards {@code f}. */
+    static void shishiOdoshi(Builder b, int x, int z, Direction f) {
+        b.set(x, 1, z, SiteBlocks.shishiOdoshi(f));
+        b.setIfOpen(x - f.getStepX(), 1, z - f.getStepZ(), SiteBlocks.riverStone());
+    }
+
     /** A wooden bucket well: a stone kerb, water, two posts with a beam and a pulley, a little thatch roof. */
     static void well(Builder b) {
-        b.fill(-1, -5, -1, 1, -1, 1, s(Blocks.COBBLESTONE));
+        b.fill(-1, -5, -1, 1, -1, 1, SiteBlocks.riverStone());
         b.fill(0, -4, 0, 0, 0, 0, s(Blocks.WATER));
         for (int x = -1; x <= 1; x++)
             for (int z = -1; z <= 1; z++) {
                 if (x == 0 && z == 0) continue;
-                b.set(x, 0, z, s(Blocks.COBBLESTONE));
-                b.set(x, 1, z, b.chance(x, 1, z, 0.4) ? s(Blocks.MOSSY_COBBLESTONE_WALL) : s(Blocks.COBBLESTONE_WALL));
+                b.set(x, 0, z, SiteBlocks.riverStone());
+                b.set(x, 1, z, b.chance(x, 1, z, 0.3) ? s(Blocks.MOSSY_COBBLESTONE_WALL) : SiteBlocks.riverStoneWall());
             }
         BlockState post = Detail.strippedPine(Direction.Axis.Y);
         b.pillar(-2, 0, 1, 3, post);

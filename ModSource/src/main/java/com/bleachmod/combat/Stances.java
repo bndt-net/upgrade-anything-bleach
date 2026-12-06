@@ -135,9 +135,9 @@ public final class Stances {
         player.sendOverlayMessage(Component.translatable("message.bleachmod.stance." + key, args));
     }
 
-    /** Share of the way from spirit level 0 to the level cap. */
+    /** Share of the way from spirit level 0 to {@link CombatStats#STANCE_FULL_LEVEL} (was the level cap until 2026-12-05). */
     private static float levelShare(Player player) {
-        return Math.clamp(Progression.get(player).level() / (float) Progression.MAX_LEVEL, 0f, 1f);
+        return Math.clamp(Progression.get(player).level() / (float) CombatStats.STANCE_FULL_LEVEL, 0f, 1f);
     }
 
     // ------------------------------------------------------------------ STRIKE

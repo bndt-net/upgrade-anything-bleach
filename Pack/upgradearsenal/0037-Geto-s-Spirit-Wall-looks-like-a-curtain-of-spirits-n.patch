@@ -1,0 +1,189 @@
+From 72b160e6254be96e02a3d60a70f31c9c50631973 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 14:36:39 -0800
+Subject: [PATCH 37/53] Geto's Spirit Wall looks like a curtain of spirits, not
+ a bright force field
+
+Cursed Spirit Manipulation's Spirit Wall ("a curtain of spirits circles
+you") was drawn with the generic barrier dome: a bright white-lilac hex
+lattice sphere, centred a block above the caster's feet so its ground rune
+circle and ring floated at waist height and moved with the caster, plus a
+six-second column of smoke rising out of the waist. It read as a shield
+bubble, nothing like a dark spirit veil, and filled the caster's first
+person view with the lattice.
+
+It now has its own effect (techd_spirit_wall): a dark band of swirling
+smoke and purple wisps from the ground to about head height at the edge of
+the move's reach, open above, with smoke spirits and their eyes racing
+round it and a faint ring on the ground. The rising swarm is a short
+release puff. The move's reach, timing and effects are unchanged.
+
+/arsenal cast now also takes a technique's skill-tree moves (5 and up), so
+the screenshot harness can show them.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../com/upgradearsenal/ArsenalCommands.java   | 13 +++--
+ .../com/upgradearsenal/ClientFxTechD.java     | 50 +++++++++++++++++++
+ src/main/java/com/upgradearsenal/TechD.java   |  4 +-
+ .../java/com/upgradearsenal/TechDSpirits.java |  6 ++-
+ 4 files changed, 67 insertions(+), 6 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ArsenalCommands.java b/src/main/java/com/upgradearsenal/ArsenalCommands.java
+index 6bb24c0..fb2f3a9 100644
+--- a/src/main/java/com/upgradearsenal/ArsenalCommands.java
++++ b/src/main/java/com/upgradearsenal/ArsenalCommands.java
+@@ -36,7 +36,7 @@ public final class ArsenalCommands {
+                         .then(Commands.argument("player", EntityArgument.player())
+                                 .then(Commands.argument("id", StringArgumentType.word()).executes(ArsenalCommands::pact))))
+                 .then(Commands.literal("cast")
+-                        .then(Commands.argument("move", IntegerArgumentType.integer(1, 4)).executes(ArsenalCommands::cast)))
++                        .then(Commands.argument("move", IntegerArgumentType.integer(1, 16)).executes(ArsenalCommands::cast)))
+                 .then(Commands.literal("demo")
+                         .then(Commands.argument("item", StringArgumentType.word()).executes(ArsenalCommands::demo)))
+                 .then(Commands.literal("summon")
+@@ -110,7 +110,7 @@ public final class ArsenalCommands {
+         return 1;
+     }
+ 
+-    /** /arsenal cast <1-4>: fires that move of your own art, free and without cooldown. */
++    /** /arsenal cast <n>: fires that move of your own art (1-4, then its skill-tree moves), free and without cooldown. */
+     private static int cast(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+         ServerPlayer p = ctx.getSource().getPlayerOrException();
+         PlayerData d = PlayerData.get(p);
+@@ -119,7 +119,14 @@ public final class ArsenalCommands {
+             ctx.getSource().sendFailure(Component.literal("You have no cursed art. Use /arsenal art first."));
+             return 0;
+         }
+-        Arts.Move move = java.util.List.of(art.m1(), art.m2(), art.m3(), art.ult()).get(IntegerArgumentType.getInteger(ctx, "move") - 1);
++        java.util.List<Arts.Move> moves = new java.util.ArrayList<>(java.util.List.of(art.m1(), art.m2(), art.m3(), art.ult()));
++        for (SkillTree.Extra x : SkillTree.extras(art.id())) moves.add(x.move());
++        int n = IntegerArgumentType.getInteger(ctx, "move");
++        if (n > moves.size()) {
++            ctx.getSource().sendFailure(Component.literal(art.name() + " has " + moves.size() + " moves."));
++            return 0;
++        }
++        Arts.Move move = moves.get(n - 1);
+         boolean fired = move.cast().cast(p.level(), p);
+         say(ctx, (fired ? "Cast " : "Refused: ") + move.name());
+         return fired ? 1 : 0;
+diff --git a/src/main/java/com/upgradearsenal/ClientFxTechD.java b/src/main/java/com/upgradearsenal/ClientFxTechD.java
+index 802405e..b459d92 100644
+--- a/src/main/java/com/upgradearsenal/ClientFxTechD.java
++++ b/src/main/java/com/upgradearsenal/ClientFxTechD.java
+@@ -53,6 +53,7 @@ public final class ClientFxTechD {
+         ClientFxWorld.register(TechD.K_CAGE, new Cage());
+         ClientFxWorld.register(TechD.K_MALICE, new Malice());
+         ClientFxWorld.register(TechD.K_REVERSE, new Reverse());
++        ClientFxWorld.register(TechD.K_WALL, new SpiritWall());
+         sounds();
+     }
+ 
+@@ -63,6 +64,7 @@ public final class ClientFxTechD {
+         snd(TechD.K_ORB, ClientFxSound.cue("fx.implode", 0.6f, 1.4f));
+         snd(TechD.K_RELEASE, ClientFxSound.cue("show.shadow_summon", 1.0f, 0.8f));
+         snd(TechD.K_SWARM, ClientFxSound.cue("fx.whoosh", 1.0f, 0.6f), ClientFxSound.cue("fx.hum", 0.7f, 0.5f).delay(4));
++        snd(TechD.K_WALL, ClientFxSound.cue("fx.whoosh", 1.0f, 0.5f).every(30), ClientFxSound.cue("fx.hum", 0.6f, 0.45f).delay(4));
+         snd(TechD.K_UZUMAKI, ClientFxSound.cue("show.purple_charge", 1.4f, 0.7f), ClientFxSound.cue("show.purple_release", 2.0f, 0.7f).delay(30));
+         snd(TechD.K_ARC, ClientFxSound.cue("fx.zap", 0.9f, 1.2f).jitter(0.15f), ClientFxSound.cue("fx.crackle", 0.6f, 1.3f));
+         snd(TechD.K_AMBER, ClientFxSound.cue("fx.crackle", 0.8f, 1.0f).jitter(0.1f));
+@@ -264,6 +266,54 @@ public final class ClientFxTechD {
+         }
+     }
+ 
++    /**
++     * Spirit Wall: a dark curtain of cursed spirits circling the caster for its life. pos = the caster's feet,
++     * scale = radius. A swirling band of smoke from the ground to about head height and a little over, with wisps and
++     * the spirits' eyes racing round it; a faint ring on the ground. It stays open above, so the caster's own view
++     * is not covered.
++     */
++    static final class SpiritWall implements Kind {
++        @Override
++        public void tick(Inst e) {
++            if (e.age >= e.duration - 4) return;
++            palette(e, 0x1A1024, 0x8A5ACF);
++            Particles ps = e.particles(320);
++            float R = e.scale;
++            for (int i = 0; i < 7; i++) {
++                float a = e.next() * Mth.TWO_PI, h = e.next() * 2.6f, sp = 0.22f + e.next() * 0.12f;
++                float cx = Mth.cos(a), cz = Mth.sin(a);
++                // tangential: the curtain turns anticlockwise seen from above
++                int p = ps.add(e.next() < 0.7f ? ClientFxWorld.P_SMOKE : ClientFxWorld.P_SMOKE_ADD, cx * R, h, cz * R,
++                        -cz * sp, 0.015f, cx * sp, 12 + e.next() * 8, 0.55f, 1.0f, e.rgbA, e.rgbB, 0.85f);
++                ps.phys(p, 0.99f, 0f, 0f);
++                if (e.next() < 0.18f) {
++                    int eye = ps.add(ClientFxWorld.P_STAR, cx * R * 0.97f, h, cz * R * 0.97f, -cz * sp, 0f, cx * sp, 10, 0.07f, 0.04f, 0xFFE8A0, 0xFF5050, 1f);
++                    ps.phys(eye, 0.99f, 0f, 0f);
++                }
++            }
++        }
++
++        @Override
++        public void draw(Inst e, G g, float t) {
++            palette(e, 0x1A1024, 0x8A5ACF);
++            float vis = env(e, t, 5, 8);
++            if (vis <= 0.02f) return;
++            float R = e.scale * (0.85f + 0.15f * easeOut(ramp(t, 0, 6)));
++            float time = g.time;
++            // the band of the sphere from the ground (polar 90 degrees) up to about 2.7 blocks: a wall, open above
++            float top = (float) Math.acos(Math.min(0.95f, 2.7f / R));
++            // dark body eaten through in places (the cursed site veil's recipe), turning; purple wisps over it
++            g.layer(Tex.WHITE, false, 1).fx(0.38f, 0, 0, 0).noise(0.45f, time * 0.03f, time * 0.01f).color(0x0C0612, 0.72f * vis);
++            g.sphere(e.x, e.y, e.z, R, 6, 40, top, Mth.HALF_PI, 4, 1, 0, 0, ClientFxRender.FRESNEL_NONE, 1f, 1f);
++            g.layer(Tex.CLOUD, false, 1).fx(0, 0, 0.15f, 0.6f).noise(0.6f, time * 0.04f, 0).color(e.rgbA, 0.6f * vis);
++            g.sphere(e.x, e.y, e.z, R * 0.995f, 6, 40, top, Mth.HALF_PI, 5, 1, time * 0.03f, 0, ClientFxRender.FRESNEL_NONE, 1f, 1f);
++            g.layer(Tex.WISP, true, 2).fx(0.1f, 0, 0.2f, 0.7f).noise(0.4f, time * 0.05f, 0).color(e.rgbB, 0.55f * vis);
++            g.sphere(e.x, e.y, e.z, R * 1.01f, 6, 40, top, Mth.HALF_PI, 6, 1, time * 0.06f, 0, ClientFxRender.FRESNEL_NONE, 1f, 1f);
++            g.layer(Tex.RING_SOFT, true, 2).color(e.rgbB, 0.35f * vis);
++            g.ground(e.x, e.y + 0.05, e.z, R * 1.06f, 0);
++        }
++    }
++
+     /** Maximum: Uzumaki. Spirits wind into a spiral ball (30 ticks), then it is fired as a twisting beam along dir. */
+     static final class Uzumaki implements Kind {
+         static final int FIRE = 30;
+diff --git a/src/main/java/com/upgradearsenal/TechD.java b/src/main/java/com/upgradearsenal/TechD.java
+index 766af2a..6c7c439 100644
+--- a/src/main/java/com/upgradearsenal/TechD.java
++++ b/src/main/java/com/upgradearsenal/TechD.java
+@@ -69,10 +69,11 @@ public final class TechD {
+     public static final String K_CAGE = "techd_light_cage";         // six bars of light pinning a target (follow)
+     public static final String K_MALICE = "techd_malice";           // killing intent made matter
+     public static final String K_REVERSE = "techd_reverse_transcendence"; // Dabura's domain
++    public static final String K_WALL = "techd_spirit_wall";        // Geto's Spirit Wall: a dark curtain of spirits circling (pos = feet, follow)
+ 
+     /** Every kind above, for the client registration check in the self-test. */
+     public static final List<String> KINDS = List.of(K_FRAMES, K_DASH, K_PALACE, K_ORB, K_RELEASE, K_SWARM, K_UZUMAKI,
+-            K_ARC, K_AMBER, K_STAFF, K_FLOCK, K_BIRDSTRIKE, K_THREAD, K_WEB, K_LANCE, K_CAGE, K_MALICE, K_REVERSE);
++            K_ARC, K_AMBER, K_STAFF, K_FLOCK, K_BIRDSTRIKE, K_THREAD, K_WEB, K_LANCE, K_CAGE, K_MALICE, K_REVERSE, K_WALL);
+ 
+     /** Stand-in primitive for each kind, used while named effects are switched off. */
+     private static final Map<String, String> FALLBACK = new HashMap<>();
+@@ -96,6 +97,7 @@ public final class TechD {
+         FALLBACK.put(K_CAGE, Vfx.PILLAR);
+         FALLBACK.put(K_MALICE, Vfx.IMPLODE);
+         FALLBACK.put(K_REVERSE, Vfx.DOME);
++        FALLBACK.put(K_WALL, Vfx.DOME);
+     }
+ 
+     public static void init(IEventBus modBus) {
+diff --git a/src/main/java/com/upgradearsenal/TechDSpirits.java b/src/main/java/com/upgradearsenal/TechDSpirits.java
+index 7e2db3b..d91120b 100644
+--- a/src/main/java/com/upgradearsenal/TechDSpirits.java
++++ b/src/main/java/com/upgradearsenal/TechDSpirits.java
+@@ -429,8 +429,10 @@ public final class TechDSpirits {
+     }
+ 
+     static boolean wall(ServerLevel l, ServerPlayer p) {
+-        Vfx.world(l, Vfx.DOME, p.position().add(0, 1, 0), null, 3.2f, 120, PURPLE, DARK, p);
+-        TechD.fx(l, TechD.K_SWARM, p.position().add(0, 1, 0), new Vec3(0, 2, 0), 1.2f, 120, DARK, PURPLE, p);
++        // A dark curtain of spirits circling at the edge of the 3.6-block reach, on the ground around the caster (it used
++        // to be the generic bright barrier sphere, centred a block up so its ground circle floated at the waist).
++        TechD.fx(l, TechD.K_WALL, p.position(), null, 3.4f, 120, DARK, PURPLE, p);
++        TechD.fx(l, TechD.K_SWARM, p.position().add(0, 1, 0), new Vec3(0, 2, 0), 1.2f, 20, DARK, PURPLE, p);
+         TechD.sound(l, p.position(), SoundEvents.VEX_AMBIENT, 1.4f, 0.5f);
+         Scheduler.repeat(60, 2, i -> {
+             if (!p.isAlive()) return;
+-- 
+2.49.0.windows.1
+

@@ -1,0 +1,64 @@
+From 5694f521a928ce34dd8bb2f4be93435e5154fae2 Mon Sep 17 00:00:00 2001
+From: bndt-net <57233929+bndt-net@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 16:13:14 -0800
+Subject: [PATCH 45/53] fixup! Domain Pouch: a slot-machine screen with five
+ reels, Sukuna's Finger and a rare reel
+
+---
+ .../ClientDomainPouchScreen.java              | 33 ++++++++++++-------
+ 1 file changed, 21 insertions(+), 12 deletions(-)
+
+diff --git a/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java b/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java
+index 6ce44bc..8cb6b8f 100644
+--- a/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java
++++ b/src/main/java/com/upgradearsenal/ClientDomainPouchScreen.java
+@@ -368,18 +368,19 @@ public class ClientDomainPouchScreen extends ClientUiScreen {
+             ClientUi.sound(ClientUi.Sfx.REVEAL);
+         }
+         float a = in * clamp01(since / 0.25f);
+-        List<ItemStack> all = new ArrayList<>(reels);
+-        all.addAll(extras);
+-        ClientUiDraw.textC(g, this.font, "YOU WON", cx, y + 4f, argb(a, GOLD), 0.8f, true);
+-        float cell = 22f;
+-        float x0 = cx - all.size() * cell / 2f;
+-        for (int i = 0; i < all.size(); i++) {
+-            ItemStack s = all.get(i);
+-            float ix = x0 + i * cell + cell / 2f, iy = y + 24f;
+-            ClientUiDraw.glow(g, ix, iy, 16f, colour(s), 0.35f * a);
+-            item(g, s, ix, iy, 16f, 1f, 0f);
+-            if (s.getCount() > 1) ClientUiDraw.textR(g, this.font, String.valueOf(s.getCount()), ix + 9f, iy + 3f, argb(a, 0xFFFFFF), 0.6f, true);
+-            if (inside(ix - 9f, iy - 9f, 18f, 18f)) hoverStack = s;
++        // the five reel prizes, then (set apart and labelled) the pouch's fixed bonus: its Sealed Remnant, and any
++        // hit beyond five reels
++        float cell = 22f, gap = 18f;
++        float reelW = reels.size() * cell, bonusW = extras.size() * cell;
++        float x0 = cx - (reelW + (extras.isEmpty() ? 0f : gap + bonusW)) / 2f;
++        float iy = y + 24f;
++        ClientUiDraw.textC(g, this.font, "YOU WON", x0 + reelW / 2f, y + 6f, argb(a, GOLD), 0.8f, true);
++        for (int i = 0; i < reels.size(); i++) prize(g, reels.get(i), x0 + i * cell + cell / 2f, iy, a);
++        if (!extras.isEmpty()) {
++            float bx = x0 + reelW + gap;
++            ClientUiDraw.textC(g, this.font, "+", bx - gap / 2f, iy - 4f, argb(a, ClientUiTheme.TEXT_DIM), 1f, true);
++            ClientUiDraw.textC(g, this.font, "POUCH BONUS", bx + bonusW / 2f, y + 7f, argb(a * 0.85f, ClientUiTheme.TEXT_DIM), 0.55f, true);
++            for (int i = 0; i < extras.size(); i++) prize(g, extras.get(i), bx + i * cell + cell / 2f, iy, a);
+         }
+         float bw = 90f, bh = 18f;
+         boolean hover = button(g, "Collect", cx - bw / 2f, y + 40f, bw, bh, GOLD, !collected, false);
+@@ -387,6 +388,14 @@ public class ClientDomainPouchScreen extends ClientUiScreen {
+         ClientUiDraw.textC(g, this.font, "Enter / Esc: collect", cx, y + 62f, argb(a * 0.6f, ClientUiTheme.TEXT_FAINT), 0.6f, false);
+     }
+ 
++    /** One prize of the result row, with its count and a tooltip on hover. */
++    private void prize(GuiGraphicsExtractor g, ItemStack s, float ix, float iy, float a) {
++        ClientUiDraw.glow(g, ix, iy, 16f, colour(s), 0.35f * a);
++        item(g, s, ix, iy, 16f, 1f, 0f);
++        if (s.getCount() > 1) ClientUiDraw.textR(g, this.font, String.valueOf(s.getCount()), ix + 9f, iy + 3f, argb(a, 0xFFFFFF), 0.6f, true);
++        if (inside(ix - 9f, iy - 9f, 18f, 18f)) hoverStack = s;
++    }
++
+     /** A reel lands: a click and a bell, pitched by what it is; a big hit becomes the jackpot. */
+     private void onStop(int i, ItemStack s) {
+         DomainHaul.Hit h = DomainHaul.hit(s);
+-- 
+2.49.0.windows.1
+

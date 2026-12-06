@@ -457,6 +457,21 @@ final class Builder {
         if (e instanceof Mob m) m.setHomeTo(world(x, y, z), radius);
     }
 
+    /**
+     * A named keeper of a place (the Squad Zero officers at the Royal Palace): spawned once when this chunk is generated,
+     * facing {@code facing} (local), persistent, kept within {@code radius} of the spot. Unlike {@link #resident} it is
+     * left as vulnerable as its own entity class makes it. Skipped silently while {@code id} is not registered; draws
+     * nothing from {@link #random}.
+     */
+    void keeper(int x, int y, int z, String id, Direction facing, int radius) {
+        if (!inChunk(x, y, z)) return;
+        float yaw = dir(facing).toYRot();
+        Entity e = spawn(world(x, y, z), id, yaw);
+        if (e == null) return;
+        e.setYHeadRot(yaw);
+        if (e instanceof Mob m) m.setHomeTo(world(x, y, z), radius);
+    }
+
     private Entity spawn(BlockPos p, String id, float yaw) {
         if (rec != null) {
             rec.mark(p, "mob", id);

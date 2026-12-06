@@ -21,8 +21,16 @@ import net.minecraft.network.codec.StreamCodec;
  * @param flags   bit set of one-off achievements, see the FLAG_ constants
  * @param path    which kind of spirit user the player is, one of the PATH_ constants
  * @param rank    Gotei 13 rank, 0 (none) to 6 (Captain-Commander); see Design/Factions.md
+ * @param bonusSkillPoints skill points from outside the level formula (the pack's Awakening Insight, through
+ *                pack compat), 0 or more; added by {@link Progression#addBonusSkillPoints}. Kept through death, a
+ *                change of path and a skill-tree reset; only {@code /bleach reset} clears it.
+ * @param zanpakuto the Zanpakuto spirit id the player rolled ({@code combat.ZanpakutoSpirit#id()}), "" none yet: what
+ *                their Asauchi becomes (Design/Zanpakuto.md, "Which sword"). Rolled once on becoming a Soul Reaper
+ *                ({@code combat.SpiritRoll}); kept through death; changed only by an operator, a Name Slip, the
+ *                Reforging Pool or the Ritual of Surrender; cleared when the player leaves the Soul Reaper path.
  */
-public record SoulData(int stage, int level, int xp, float reiatsu, int release, boolean masked, int flags, int path, int rank) {
+public record SoulData(int stage, int level, int xp, float reiatsu, int release, boolean masked, int flags, int path, int rank,
+        int bonusSkillPoints, String zanpakuto) {
     /** Meditated with the sword (Jinzen); needed for Shikai. */
     public static final int FLAG_JINZEN = 1;
     /** Killed a Vasto Lorde; needed for Bankai. */
@@ -37,6 +45,11 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
      * counts as a Soul Reaper.
      */
     public static final int FLAG_UNDECIDED = 1 << 3;
+    /**
+     * The rolled {@link #zanpakuto} has not been shown to the player yet: its reveal plays at the next chance (also after
+     * a logout in the middle of it). Not an achievement. Set and cleared by {@code combat.SpiritRoll} only.
+     */
+    public static final int FLAG_SPIRIT_UNSEEN = 1 << 4;
 
     /**
      * No path chosen yet. A player saved before paths existed with stage 1+ counts as a Soul Reaper; one with
@@ -52,7 +65,7 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
     public static final int MAX_PATH = PATH_HOLLOW;
     public static final int MAX_RANK = 6;
 
-    public static final SoulData DEFAULT = new SoulData(Stage.HUMAN, 0, 0, 0f, 0, false, 0, PATH_NONE, 0);
+    public static final SoulData DEFAULT = new SoulData(Stage.HUMAN, 0, 0, 0f, 0, false, 0, PATH_NONE, 0, 0, "");
 
     public static final MapCodec<SoulData> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.INT.optionalFieldOf("stage", 0).forGetter(SoulData::stage),
@@ -63,7 +76,9 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
             Codec.BOOL.optionalFieldOf("masked", false).forGetter(SoulData::masked),
             Codec.INT.optionalFieldOf("flags", 0).forGetter(SoulData::flags),
             Codec.INT.optionalFieldOf("path", 0).forGetter(SoulData::path),
-            Codec.INT.optionalFieldOf("rank", 0).forGetter(SoulData::rank)
+            Codec.INT.optionalFieldOf("rank", 0).forGetter(SoulData::rank),
+            Codec.INT.optionalFieldOf("bonus_skill_points", 0).forGetter(SoulData::bonusSkillPoints),
+            Codec.STRING.optionalFieldOf("zanpakuto", "").forGetter(SoulData::zanpakuto)
     ).apply(i, SoulData::new));
 
     public static final StreamCodec<ByteBuf, SoulData> STREAM_CODEC = StreamCodec.composite(
@@ -76,6 +91,8 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
             ByteBufCodecs.VAR_INT, SoulData::flags,
             ByteBufCodecs.VAR_INT, SoulData::path,
             ByteBufCodecs.VAR_INT, SoulData::rank,
+            ByteBufCodecs.VAR_INT, SoulData::bonusSkillPoints,
+            ByteBufCodecs.STRING_UTF8, SoulData::zanpakuto,
             SoulData::new);
 
     public boolean hasFlag(int flag) {
@@ -124,42 +141,57 @@ public record SoulData(int stage, int level, int xp, float reiatsu, int release,
 
     /** Sets the path (or none) and ends the undecided state: only {@link Progression#awaken} makes a player undecided. */
     public SoulData withPath(int v) {
-        return new SoulData(stage, level, xp, reiatsu, release, masked, flags & ~FLAG_UNDECIDED, v, rank);
+        return new SoulData(stage, level, xp, reiatsu, release, masked, flags & ~FLAG_UNDECIDED, v, rank, bonusSkillPoints, zanpakuto);
     }
 
     public SoulData withRank(int v) {
-        return new SoulData(stage, level, xp, reiatsu, release, masked, flags, path, v);
+        return new SoulData(stage, level, xp, reiatsu, release, masked, flags, path, v, bonusSkillPoints, zanpakuto);
     }
 
     public SoulData withStage(int v) {
-        return new SoulData(v, level, xp, reiatsu, release, masked, flags, path, rank);
+        return new SoulData(v, level, xp, reiatsu, release, masked, flags, path, rank, bonusSkillPoints, zanpakuto);
     }
 
     public SoulData withLevel(int v) {
-        return new SoulData(stage, v, xp, reiatsu, release, masked, flags, path, rank);
+        return new SoulData(stage, v, xp, reiatsu, release, masked, flags, path, rank, bonusSkillPoints, zanpakuto);
     }
 
     public SoulData withXp(int v) {
-        return new SoulData(stage, level, v, reiatsu, release, masked, flags, path, rank);
+        return new SoulData(stage, level, v, reiatsu, release, masked, flags, path, rank, bonusSkillPoints, zanpakuto);
     }
 
     public SoulData withReiatsu(float v) {
-        return new SoulData(stage, level, xp, v, release, masked, flags, path, rank);
+        return new SoulData(stage, level, xp, v, release, masked, flags, path, rank, bonusSkillPoints, zanpakuto);
     }
 
     public SoulData withRelease(int v) {
-        return new SoulData(stage, level, xp, reiatsu, v, masked, flags, path, rank);
+        return new SoulData(stage, level, xp, reiatsu, v, masked, flags, path, rank, bonusSkillPoints, zanpakuto);
     }
 
     public SoulData withMasked(boolean v) {
-        return new SoulData(stage, level, xp, reiatsu, release, v, flags, path, rank);
+        return new SoulData(stage, level, xp, reiatsu, release, v, flags, path, rank, bonusSkillPoints, zanpakuto);
     }
 
     public SoulData withoutFlag(int flag) {
-        return new SoulData(stage, level, xp, reiatsu, release, masked, flags & ~flag, path, rank);
+        return new SoulData(stage, level, xp, reiatsu, release, masked, flags & ~flag, path, rank, bonusSkillPoints, zanpakuto);
+    }
+
+    /** Sets the bonus skill points (never below 0). */
+    public SoulData withBonusSkillPoints(int v) {
+        return new SoulData(stage, level, xp, reiatsu, release, masked, flags, path, rank, Math.max(0, v), zanpakuto);
+    }
+
+    /** Sets the rolled Zanpakuto spirit id ("" = none rolled yet; null counts as ""). */
+    public SoulData withZanpakuto(String v) {
+        return new SoulData(stage, level, xp, reiatsu, release, masked, flags, path, rank, bonusSkillPoints, v == null ? "" : v);
+    }
+
+    /** True once a Zanpakuto spirit has been rolled (or set) for this player. */
+    public boolean hasZanpakuto() {
+        return !zanpakuto.isEmpty();
     }
 
     public SoulData withFlag(int flag) {
-        return new SoulData(stage, level, xp, reiatsu, release, masked, flags | flag, path, rank);
+        return new SoulData(stage, level, xp, reiatsu, release, masked, flags | flag, path, rank, bonusSkillPoints, zanpakuto);
     }
 }

@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:unique",
+  "check": "start_rule",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 20,
+  "required": true
+}

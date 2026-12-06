@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "bleachmod:block/ishidatami",
+    "side": "bleachmod:block/ishidatami",
+    "top": "bleachmod:block/ishidatami"
+  }
+}

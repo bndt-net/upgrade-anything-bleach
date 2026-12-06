@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bleachmod:block/ishidatami_slab"
+    },
+    "type=double": {
+      "model": "bleachmod:block/ishidatami"
+    },
+    "type=top": {
+      "model": "bleachmod:block/ishidatami_slab_top"
+    }
+  }
+}

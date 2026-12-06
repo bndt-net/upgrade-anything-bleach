@@ -28,13 +28,17 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Operator-only test commands:
  * {@code /bleach info}, {@code /bleach level <n>}, {@code /bleach stage <0-4>}, {@code /bleach refill}, {@code /bleach reset},
  * {@code /bleach rank <0-6>}, {@code /bleach path <none|soul_reaper|quincy|fullbringer|hollow|undecided>}, {@code /bleach pressure},
- * {@code /bleach spirit <id>}, {@code /bleach charms clear [targets]}, {@code /bleach skills reset [player]}.
+ * {@code /bleach spirit <id>}, {@code /bleach charms clear [targets]}, {@code /bleach skills reset [player]},
+ * {@code /bleach skills bonus <points>}.
  *
  * <p>The commands that move a player between paths ({@code path}, {@code reset}, {@code stage 0}, and {@code level} or
  * {@code stage} used by a Human) go through {@link Progression#changePath}, so the path's items, forms and skill tree
  * change with it exactly as a change of role does in play.
  */
 public final class BleachCommands {
+    /** Highest bonus {@code /bleach skills bonus} sets (a test command; Awakening Insights have no cap). */
+    private static final int MAX_BONUS_POINTS = 1000;
+
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("bleach")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -56,7 +60,11 @@ public final class BleachCommands {
                 .then(Commands.literal("skills").then(Commands.literal("reset")
                         .executes(ctx -> resetSkills(ctx, List.of(ctx.getSource().getPlayerOrException())))
                         .then(Commands.argument("player", EntityArgument.players())
-                                .executes(ctx -> resetSkills(ctx, EntityArgument.getPlayers(ctx, "player"))))))
+                                .executes(ctx -> resetSkills(ctx, EntityArgument.getPlayers(ctx, "player")))))
+                        // Sets the bonus skill points (SoulData.bonusSkillPoints); a lower bonus that no longer
+                        // covers the spent points wipes the tree in update(), as a lowered level does.
+                        .then(Commands.literal("bonus").then(Commands.argument("points", IntegerArgumentType.integer(0, MAX_BONUS_POINTS))
+                                .executes(ctx -> update(ctx, d -> d.withBonusSkillPoints(IntegerArgumentType.getInteger(ctx, "points")))))))
                 .then(Commands.literal("spirit").then(Commands.argument("id", StringArgumentType.word())
                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(SoulAffinity.spiritIds(), builder))
                         .executes(BleachCommands::spirit))));

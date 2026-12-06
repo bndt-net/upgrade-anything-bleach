@@ -1,0 +1,8 @@
+{
+  "type": "bleachmod:skill",
+  "check": "table_is_sound",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 20,
+  "required": true
+}
