@@ -28,9 +28,9 @@ public class QuincyCrossItem extends Item {
             return InteractionResult.SUCCESS;
         }
         SoulData data = Progression.get(serverPlayer);
-        // A Quincy draws Kojaku; so does a Creative player on another path (Unbound lends the Quincy keys). A Human or an
-        // undecided soul in Creative still binds the Cross, as in Survival.
-        if (data.isQuincy() || Unbound.active(serverPlayer) && Paths.taken(data, SoulData.PATH_QUINCY)) {
+        // Only a Quincy draws Kojaku. A player of another class is refused even in Creative: the Cross never changes a
+        // player's class or abilities (owner, 2026-12-05). A Human or an undecided soul binds it.
+        if (data.isQuincy()) {
             Quincy.toggleBow(serverPlayer);
             return InteractionResult.SUCCESS;
         }

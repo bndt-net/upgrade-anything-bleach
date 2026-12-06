@@ -42,9 +42,19 @@ public final class Unbound {
         return player.isCreative();
     }
 
-    /** In Creative and holding a grown Zanpakuto: the keys act as a Soul Reaper's for that sword, whatever the path. */
+    /**
+     * In Creative and holding a grown Zanpakuto: the keys act as a Soul Reaper's for that sword. Only for a player with
+     * no class of their own or a Soul Reaper: holding a sword never changes a Quincy's, Fullbringer's or Hollow's
+     * abilities (owner, 2026-12-05).
+     */
     public static boolean wields(Player player) {
-        return active(player) && ZanpakutoItem.formOf(player.getMainHandItem()) >= 0;
+        return active(player) && ZanpakutoItem.formOf(player.getMainHandItem()) >= 0
+                && mayBorrow(Progression.get(player), SoulData.PATH_SOUL_REAPER);
+    }
+
+    /** A player may borrow {@code path}'s keys only with no class of their own, or when it is their own class. */
+    static boolean mayBorrow(SoulData data, int path) {
+        return !data.hasDiscipline() || owns(data, path);
     }
 
     /**
@@ -86,15 +96,20 @@ public final class Unbound {
         }
         ItemStack held = player.getMainHandItem();
         if (held.is(CombatItems.QUINCY_CROSS.get()) || held.getItem() instanceof ReishiBowItem || held.is(CombatItems.SEELE_SCHNEIDER.get())) {
-            return SoulData.PATH_QUINCY;
+            return own(player, SoulData.PATH_QUINCY);
         }
         if (held.is(CombatItems.FULLBRING_FOCUS.get())) {
-            return SoulData.PATH_FULLBRINGER;
+            return own(player, SoulData.PATH_FULLBRINGER);
         }
         if (held.is(CombatItems.BOUND_MASK.get()) || held.getItem() instanceof SealedBladeItem) {
-            return SoulData.PATH_HOLLOW;
+            return own(player, SoulData.PATH_HOLLOW);
         }
         return SoulData.PATH_NONE;
+    }
+
+    /** {@code path} if the player may borrow it ({@link #mayBorrow}); a player with another class keeps their own keys. */
+    private static int own(Player player, int path) {
+        return mayBorrow(Progression.get(player), path) ? path : SoulData.PATH_NONE;
     }
 
     /** Which key set the ability keys use: a held sword in Creative, then a lending item in Creative, then the player's own path. */
